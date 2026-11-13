@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "easy-saga"
+version = "0.1.0"
+description = "Local desktop tool for audio saga production: script analysis, rush checking, Reaper montage."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.gui-scripts]
+easy-saga = "easy_saga.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+easy_saga = ["i18n/*.qm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
