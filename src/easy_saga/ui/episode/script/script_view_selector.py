@@ -1,7 +1,7 @@
 """Row of buttons above the script: choose the full script or a list per element type.
 
 The buttons are colored like the text, so the row is also the color legend.
-A ☰ button on the left shows or hides the chapter panel; ✎ turns the script into the editor.
+A ☰ button on the left shows or hides the chapter panel.
 """
 
 from PySide6.QtCore import QEvent, Signal
@@ -32,7 +32,6 @@ class ScriptViewSelector(QWidget):
 
     view_selected = Signal(str)  # one of VIEW_KEYS
     chapter_panel_toggled = Signal(bool)  # True when the panel must be shown
-    edit_mode_toggled = Signal(bool)  # True: the script view becomes the editor
 
     def __init__(self) -> None:
         super().__init__()
@@ -40,14 +39,11 @@ class ScriptViewSelector(QWidget):
         self.chapter_panel_button = QToolButton(checkable=True, checked=True)
         self.chapter_panel_button.setText("☰")
         self.chapter_panel_button.toggled.connect(self.chapter_panel_toggled)
-        self.edit_button = QToolButton(checkable=True, checked=True)  # the editor is the default view
-        self.edit_button.toggled.connect(self.edit_mode_toggled)
         self._view_button_group = QButtonGroup(self)
         self.view_buttons = {view_key: QToolButton(checkable=True) for view_key in VIEW_KEYS}
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.chapter_panel_button)
-        layout.addWidget(self.edit_button)
         for view_key, view_button in self.view_buttons.items():
             self._view_button_group.addButton(view_button)
             view_button.clicked.connect(lambda _checked, key=view_key: self.view_selected.emit(key))
@@ -67,12 +63,6 @@ class ScriptViewSelector(QWidget):
     def select_view(self, view_key: str) -> None:
         """Check the button of a view (without emitting view_selected)."""
         self.view_buttons[view_key].setChecked(True)
-
-    def set_edit_mode(self, is_editing: bool) -> None:
-        """Reflect the edit mode on the ✎ button (without emitting edit_mode_toggled)."""
-        self.edit_button.blockSignals(True)
-        self.edit_button.setChecked(is_editing)
-        self.edit_button.blockSignals(False)
 
     def set_chapter_panel_shown(self, is_shown: bool) -> None:
         """Reflect the chapter panel visibility on the ☰ button."""
@@ -102,10 +92,6 @@ class ScriptViewSelector(QWidget):
             view_count = self._counts_by_view.get(view_key)
             view_button.setText(view_names[view_key] if view_count is None else f"{view_names[view_key]} ({view_count})")
         self.chapter_panel_button.setToolTip(self.tr("Show or hide the chapters"))
-        self.edit_button.setText(self.tr("✎ Edit"))
-        self.edit_button.setToolTip(
-            self.tr("Edit the script: Return goes from character to dialog and back, Tab changes the line type")
-        )
 
     def _update_colors(self) -> None:
         """Color each button like its element type in the text (legend role)."""

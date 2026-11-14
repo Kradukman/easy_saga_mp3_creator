@@ -3,6 +3,8 @@
 Right-click (Ctrl+click on macOS, handled by Qt; also Ctrl+click on Windows/Linux):
 - with a selection: the selected text of each line is retyped;
 - without a selection: the whole segment under the mouse is retyped.
+A plain left click (not a drag selecting text) asks to edit the script at the clicked line; Esc asks
+for the read view.
 The view only emits requests; the Script tab applies them (with undo).
 """
 
@@ -10,7 +12,7 @@ import sys
 from collections.abc import Callable
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QAction, QMouseEvent
+from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit
 
 from easy_saga.core.script_analysis.classified_script import ClassifiedLine, ClassifiedSegment
@@ -29,6 +31,8 @@ class ScriptTextView(QPlainTextEdit):
 
     type_change_requested = Signal(list, object)  # list[LineRange], ScriptElementType
     type_reset_requested = Signal(list)  # list[LineRange]
+    edit_requested = Signal(int)  # line clicked: edit the script there
+    read_requested = Signal()  # Esc: back to the read view
 
     def __init__(self) -> None:
         super().__init__()
@@ -69,6 +73,19 @@ class ScriptTextView(QPlainTextEdit):
             self._show_context_menu(event.position().toPoint())
             return
         super().mousePressEvent(event)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and not event.modifiers():
+            self.read_requested.emit()
+            return
+        super().keyPressEvent(event)
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        """A click without a selection switches to the editor; a drag keeps its selection."""
+        super().mouseReleaseEvent(event)
+        is_plain_click = event.button() == Qt.MouseButton.LeftButton and not event.modifiers()
+        if is_plain_click and not self.textCursor().hasSelection():
+            self.edit_requested.emit(self.cursorForPosition(event.position().toPoint()).blockNumber())
 
     def _show_context_menu(self, menu_position: QPoint) -> None:
         """Standard Copy/Select all menu, plus Change type, Reset and the extra actions."""

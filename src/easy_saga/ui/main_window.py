@@ -109,6 +109,7 @@ class MainWindow(QMainWindow):
             return
         self._current_page_key = page_key
         self.sidebar.select_page(page_key)
+        self._update_window_title()
         self._refresh_character_details()
 
     def show_episode_tab(self, tab_index: int) -> None:
@@ -129,6 +130,7 @@ class MainWindow(QMainWindow):
         if self.pages_stack.currentWidget() is self.episode_pages:
             self._current_page_key = build_episode_page_key(episode_id)
             self.sidebar.select_page(self._current_page_key)
+            self._update_window_title()
 
     # ----- Menus ----------------------------------------------------------------
 
@@ -145,6 +147,11 @@ class MainWindow(QMainWindow):
         )
         self.toggle_project_tree_action.setCheckable(True)
         self.toggle_project_tree_action.setChecked(True)
+        self.toggle_chapter_panel_action = self._add_menu_action(
+            self.show_menu, "view.toggle_chapter_panel", self._on_toggle_chapter_panel_triggered, QKeySequence("C")
+        )
+        self.toggle_chapter_panel_action.setCheckable(True)
+        self.view_menu.aboutToShow.connect(self._sync_chapter_panel_check)
         self.color_theme_menu = self.view_menu.addMenu("")
         self.color_theme_actions = self._build_color_theme_actions()
         self.tools_menu = self.menuBar().addMenu("")
@@ -220,6 +227,18 @@ class MainWindow(QMainWindow):
         """View ▸ Show ▸ Project tree: the sidebar follows the action's check mark."""
         self.sidebar.setVisible(self.toggle_project_tree_action.isChecked())
 
+    def _on_toggle_chapter_panel_triggered(self) -> None:
+        """View ▸ Show ▸ Chapters: show or hide the chapter panel of the episode's script."""
+        if self.pages_stack.currentWidget() is not self.episode_pages:
+            self.show_episode_tab(SCRIPT_TAB_INDEX)  # the panel is in the script: show it there
+        script_tab = self.episode_pages.get_current_script_tab()
+        script_tab.set_chapter_panel_shown(not script_tab.is_chapter_panel_shown())
+        self._sync_chapter_panel_check()
+
+    def _sync_chapter_panel_check(self) -> None:
+        """The panel can also be toggled with ☰ or its right-click menu: the check mark follows."""
+        self.toggle_chapter_panel_action.setChecked(self.episode_pages.get_current_script_tab().is_chapter_panel_shown())
+
     def _build_color_theme_actions(self) -> dict[str, QAction]:
         """Create the exclusive System / Light / Dark actions; return them by theme code."""
         saved_theme_code = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
@@ -289,6 +308,7 @@ class MainWindow(QMainWindow):
         self.episode_pages.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
         self.episode_pages.layout_editing_requested.connect(self._edit_page_layout)
         self.episode_pages.episodes_changed.connect(self._refresh_sidebar)
+        self.episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode
         self.episode_pages.current_episode_changed.connect(self._on_current_episode_changed)
         self.settings_dialog.language_chosen.connect(self._change_language)
         self.settings_dialog.color_theme_chosen.connect(self._change_color_theme)
@@ -349,10 +369,20 @@ class MainWindow(QMainWindow):
         self.actors_page.set_people(self.project_controller.get_actors(), self.project_controller.get_characters())
 
     def _update_window_title(self) -> None:
+        """Project — page shown (episode, Characters, Actors) — app: readable even with the tree hidden."""
         unsaved_mark = " •" if self.project_controller.has_unsaved_changes() else ""
         self.setWindowTitle(
-            self.tr("{0}{1} — Easy Saga MP3 Creator").format(self.project_controller.get_project_name(), unsaved_mark)
+            self.tr("{0}{1} — {2} — Easy Saga MP3 Creator").format(
+                self.project_controller.get_project_name(), unsaved_mark, self._get_shown_page_name()
+            )
         )
+
+    def _get_shown_page_name(self) -> str:
+        if self.pages_stack.currentWidget() is self.characters_tab:
+            return self.tr("Characters")
+        if self.pages_stack.currentWidget() is self.actors_page:
+            return self.tr("Actors")
+        return self.episode_pages.get_current_script_tab().get_title()
 
     def _on_new_project_triggered(self) -> None:
         if self.confirm_unsaved_changes():
@@ -583,6 +613,7 @@ class MainWindow(QMainWindow):
         self.view_menu.setTitle(self.tr("&View"))
         self.show_menu.setTitle(self.tr("Show"))
         self.toggle_project_tree_action.setText(self.tr("Project tree"))
+        self.toggle_chapter_panel_action.setText(self.tr("Chapters"))
         self.color_theme_menu.setTitle(self.tr("Theme"))
         self.color_theme_actions["system"].setText(self.tr("System"))
         self.color_theme_actions["light"].setText(self.tr("Light"))

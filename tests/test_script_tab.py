@@ -26,7 +26,7 @@ def test_open_script_file_displays_its_text(qtbot, tmp_path: Path):
     script_tab.open_script_file(script_path)
 
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == "DUPONT\nBonjour !")
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page  # the editor is the default
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor  # the editor is the default
     assert [element.text for element in script_tab.script_editor.get_elements()] == ["DUPONT", "Bonjour !"]
     assert script_tab.file_name_label.text() == "Imported from episode_01.txt"
     assert script_tab.get_episode().source.file_format == "txt"
@@ -36,8 +36,8 @@ def test_a_new_tab_is_an_empty_episode_in_the_editor(qtbot):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
 
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
-    assert script_tab.view_selector.edit_button.isEnabled() and script_tab.is_empty()
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
+    assert script_tab.is_empty()
     assert script_tab.file_name_label.text() == "Script typed in the app"
     qtbot.keyClicks(script_tab.script_editor, "Episode 1")
     with qtbot.waitSignal(script_tab.episode_changed):
@@ -73,7 +73,7 @@ def test_unreadable_script_shows_a_warning(qtbot, tmp_path: Path, monkeypatch):
     script_tab.open_script_file(broken_docx_path)
 
     qtbot.waitUntil(lambda: len(shown_warnings) == 1)
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert script_tab.is_empty()
 
 
@@ -121,7 +121,7 @@ def test_script_tab_is_translated_to_french(qtbot):
     assert languages.set_language("fr")
     try:
         # The LanguageChange event is delivered through the event loop.
-        qtbot.waitUntil(lambda: script_tab.open_script_button.text() == "Importer un script…")
+        qtbot.waitUntil(lambda: script_tab.edit_hint_label.text() == "Échap : vue lecture")
     finally:
         languages.set_language("en")
 
@@ -142,7 +142,7 @@ def _open_chaptered_script(qtbot, tmp_path: Path) -> ScriptTab:
     script_tab.resize(1000, 600)
     script_tab.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.chapter_panel.chapter_list.count() == 2)
-    script_tab.view_selector.edit_button.click()  # the read view: lines as in the file
+    _show_original(qtbot, script_tab)  # lines as in the file
     return script_tab
 
 
@@ -226,8 +226,21 @@ def _open_embarquement_script(qtbot, tmp_path: Path) -> ScriptTab:
     qtbot.addWidget(script_tab)
     script_tab.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("NELI"))
-    script_tab.view_selector.edit_button.click()  # the read view, where the type corrections are made
+    _show_original(qtbot, script_tab)  # where the type corrections are made
     return script_tab
+
+
+def _show_original(qtbot, script_tab: ScriptTab) -> None:
+    """Esc (read view), then right-click ▸ Show original: the text as in the file, colored by type."""
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
+    script_tab.show_original_action.trigger()
+
+
+def _click_read_view(qtbot, script_tab: ScriptTab, line_index: int = 0) -> None:
+    """A plain left click on a line of the original text."""
+    text_view = script_tab.script_text_view
+    line_cursor = QTextCursor(text_view.document().findBlockByNumber(line_index))
+    qtbot.mouseClick(text_view.viewport(), Qt.MouseButton.LeftButton, pos=text_view.cursorRect(line_cursor).center())
 
 
 def _select_text(script_tab: ScriptTab, selected_text: str) -> None:
@@ -295,13 +308,13 @@ def test_right_click_without_selection_retypes_the_segment_under_the_mouse(qtbot
 
 def test_jumping_to_a_line_in_the_editor_finds_its_element(qtbot, tmp_path: Path):
     script_tab = _open_embarquement_script(qtbot, tmp_path)
-    script_tab.view_selector.edit_button.click()  # back to the editor
+    _click_read_view(qtbot, script_tab)  # back to the editor
     script_tab.view_selector.view_buttons["indication"].click()
 
     occurrence_table = script_tab.occurrence_table
     occurrence_table.activated.emit(occurrence_table.model().index(0, 0))
 
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert script_tab.script_editor.textCursor().block().text() == "Explosions en fond, fuites partout"
 
 
@@ -497,13 +510,13 @@ def _open_edit_script(qtbot, tmp_path: Path) -> ScriptTab:
 
 def test_edit_mode_shows_the_script_as_elements(qtbot, tmp_path: Path):
     script_tab = _open_edit_script(qtbot, tmp_path)
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     edited_types = [element.element_type for element in script_tab.script_editor.get_elements()[:4]]
     assert edited_types == [
         ScriptElementType.CHARACTER, ScriptElementType.DIALOG, ScriptElementType.INDICATION, ScriptElementType.CHARACTER
     ]
-    script_tab.view_selector.edit_button.click()
-    assert script_tab.view_pages.currentWidget() is script_tab.script_text_view
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor and script_tab.script_editor.isReadOnly()
 
 
 def test_typing_a_new_character_updates_the_views(qtbot, tmp_path: Path):
@@ -550,3 +563,149 @@ def test_original_formatting_layout_is_saved_with_the_episode(qtbot):
     reloaded_script_tab = ScriptTab(script_tab.get_episode())
     qtbot.addWidget(reloaded_script_tab)
     assert reloaded_script_tab.editor_toolbar.get_page_layout().uses_source_formatting
+
+
+def test_esc_shows_the_formatted_read_view_without_line_types(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    script_tab.show()
+    edited_text = script_tab.script_editor.toPlainText()
+    assert script_tab.editor_toolbar.type_combo.isVisible()
+
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
+    editor = script_tab.script_editor
+    assert script_tab.view_pages.currentWidget() is editor and editor.isReadOnly()
+    assert not editor._gutter.isVisible() and not script_tab.editor_toolbar.type_combo.isVisible()
+    assert script_tab.editor_toolbar.layout_combo.isVisible()  # the formatting stays
+    assert script_tab.edit_hint_label.text() == "Click the script to edit it"
+    qtbot.keyClicks(editor, "xyz")
+    qtbot.keyClick(editor, Qt.Key.Key_Return)
+    assert editor.toPlainText() == edited_text  # nothing typed in the read view
+
+
+def test_clicking_the_read_view_edits_where_clicked(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    script_tab.show()
+    editor = script_tab.script_editor
+    qtbot.keyClick(editor, Qt.Key.Key_Escape)
+    third_line = editor.document().findBlockByNumber(2)
+    qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, pos=editor.cursorRect(QTextCursor(third_line)).center())
+    assert not editor.isReadOnly() and editor._gutter.isVisible()
+    assert editor.textCursor().blockNumber() == 2
+    assert script_tab.edit_hint_label.text() == "Esc: read view"
+
+
+def test_show_original_and_back_to_the_read_view(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    script_tab.show()
+    assert script_tab.view_pages.currentWidget() is script_tab.script_text_view
+    assert script_tab.show_original_action.isChecked()
+    assert not script_tab.editor_toolbar.isVisible()
+
+    qtbot.keyClick(script_tab.script_text_view, Qt.Key.Key_Escape)
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor and script_tab.script_editor.isReadOnly()
+    assert script_tab.editor_toolbar.isVisible()
+
+    _show_original(qtbot, script_tab)
+    script_tab.show_original_action.trigger()  # unchecked: back to the read view
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor and script_tab.script_editor.isReadOnly()
+
+
+def test_clicking_the_original_text_edits_at_that_line(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    script_tab.show()
+    _click_read_view(qtbot, script_tab, line_index=2)
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
+    assert not script_tab.script_editor.isReadOnly()
+    assert script_tab.script_editor.textCursor().block().text() == "Explosions en fond, fuites partout"
+
+
+def test_selecting_text_in_the_original_text_stays_there(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    script_tab.show()
+    _select_text(script_tab, "NELI")
+    text_view = script_tab.script_text_view
+    release_position = text_view.cursorRect().center()
+    qtbot.mouseRelease(text_view.viewport(), Qt.MouseButton.LeftButton, pos=release_position)
+    assert script_tab.view_pages.currentWidget() is text_view
+
+
+def test_the_chapter_panel_has_no_title(qtbot):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    assert not hasattr(script_tab.chapter_panel, "title_label")
+
+
+def test_right_click_hide_chapters_hides_the_panel_and_unchecks_the_button(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab.show()
+    script_tab.set_chapter_panel_shown(True)
+    assert script_tab.chapter_panel.isVisible()
+
+    assert script_tab.chapter_panel.hide_action in script_tab.chapter_panel.actions()
+    script_tab.chapter_panel.hide_action.trigger()
+    assert not script_tab.chapter_panel.isVisible()
+    assert not script_tab.view_selector.chapter_panel_button.isChecked()
+
+    script_tab.set_chapter_panel_shown(True)
+    assert script_tab.chapter_panel.isVisible() and script_tab.is_chapter_panel_shown()
+
+
+def _select_lines(editor, first_line: int, last_line: int) -> None:
+    """Select whole lines of the editor, from the start of the first to the end of the last."""
+    selection_cursor = QTextCursor(editor.document().findBlockByNumber(first_line))
+    last_block = editor.document().findBlockByNumber(last_line)
+    selection_cursor.setPosition(last_block.position() + len(last_block.text()), QTextCursor.MoveMode.KeepAnchor)
+    editor.setTextCursor(selection_cursor)
+
+
+def test_copy_paste_into_another_script_keeps_the_line_types(qtbot, tmp_path: Path):
+    source_tab = _open_edit_script(qtbot, tmp_path)
+    source_elements = source_tab.script_editor.get_elements()[:3]
+    _select_lines(source_tab.script_editor, 0, 4)  # an empty line separates speeches
+    source_tab.script_editor.copy()
+
+    target_tab = ScriptTab()
+    qtbot.addWidget(target_tab)
+    target_tab.script_editor.paste()
+
+    pasted_elements = target_tab.script_editor.get_elements()
+    assert [(element.element_type, element.text) for element in pasted_elements[:3]] == [
+        (element.element_type, element.text) for element in source_elements
+    ]
+    target_tab.script_editor.undo()
+    assert target_tab.script_editor.get_elements() == []  # one undo step
+
+
+def test_pasting_in_the_middle_of_a_line_keeps_its_type_for_the_first_part(qtbot, tmp_path: Path):
+    source_tab = _open_edit_script(qtbot, tmp_path)
+    editor = source_tab.script_editor
+    first_types = [element.element_type for element in editor.get_elements()[:2]]
+    _select_lines(editor, 0, 1)  # NELI / Par ici !
+    editor.copy()
+    chapter_cursor = editor.textCursor()
+    chapter_cursor.movePosition(QTextCursor.MoveOperation.End)
+    chapter_cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+    chapter_cursor.movePosition(QTextCursor.MoveOperation.Right)
+    editor.setTextCursor(chapter_cursor)
+    last_type = editor.get_elements()[-1].element_type
+
+    editor.paste()
+
+    pasted_lines = editor.get_elements()[-len(first_types):]
+    assert (pasted_lines[0].text, pasted_lines[0].element_type) == ("ONELI", last_type)  # keeps its type
+    assert (pasted_lines[1].text, pasted_lines[1].element_type) == ("Par ici !k.", first_types[1])
+
+
+def test_copy_from_the_read_view_keeps_the_line_types(qtbot, tmp_path: Path):
+    source_tab = _open_edit_script(qtbot, tmp_path)
+    qtbot.keyClick(source_tab.script_editor, Qt.Key.Key_Escape)
+    assert source_tab.script_editor.isReadOnly()
+    source_types = [element.element_type for element in source_tab.script_editor.get_elements()[:2]]
+    _select_lines(source_tab.script_editor, 0, 1)  # NELI / Par ici !
+    source_tab.script_editor.copy()
+
+    target_tab = ScriptTab()
+    qtbot.addWidget(target_tab)
+    target_tab.script_editor.paste()
+
+    assert [element.element_type for element in target_tab.script_editor.get_elements()] == source_types

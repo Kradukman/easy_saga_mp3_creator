@@ -1,6 +1,7 @@
-"""Left side panel listing the chapters; clicking one jumps to it in the script."""
+"""Left side panel listing the chapters; clicking one jumps to it in the script, right-click hides the panel."""
 
 from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
 
 from easy_saga.core.script_analysis.script_overview import ScriptChapter, find_chapter_at
@@ -12,11 +13,11 @@ class ChapterNavigationPanel(QWidget):
     """Chapter list, or a hint when the script has no detected chapter."""
 
     chapter_activated = Signal(int)  # line index of the chapter heading
+    hide_requested = Signal()  # right-click ▸ Hide chapters
 
     def __init__(self) -> None:
         super().__init__()
         self._chapters: list[ScriptChapter] = []
-        self.title_label = QLabel()
         self.chapter_list = QListWidget()
         # Long titles end with "…" (full title in the tooltip) instead of a horizontal scrollbar.
         self.chapter_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -32,9 +33,14 @@ class ChapterNavigationPanel(QWidget):
         self._content_pages.addWidget(self.chapter_list)
         self._content_pages.addWidget(self.no_chapter_label)
 
+        # Right-click anywhere on the panel (the list passes the event up): Hide chapters.
+        self.hide_action = QAction(self)
+        self.hide_action.triggered.connect(self.hide_requested)
+        self.addAction(self.hide_action)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.title_label)
         layout.addWidget(self._content_pages, stretch=1)
         self.retranslate()
 
@@ -66,8 +72,8 @@ class ChapterNavigationPanel(QWidget):
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
-        self.title_label.setText(self.tr("Chapters"))
         self.no_chapter_label.setText(self.tr("No chapters detected"))
+        self.hide_action.setText(self.tr("Hide chapters"))
 
     def _on_chapter_item_clicked(self, chapter_item: QListWidgetItem) -> None:
         self.chapter_activated.emit(chapter_item.data(_LINE_INDEX_ROLE))

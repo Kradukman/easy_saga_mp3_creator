@@ -6,17 +6,22 @@
   with selected words in a dialog, cycles their type; with selected lines, their type.
 - Character lines propose the known character names.
 - In the "original formatting" layout, Ctrl+B / Ctrl+I / Ctrl+U format the selected words.
+- Copy / Cut / Paste keep the type of each line, also from one episode to another.
+- Esc asks for the read view. In the read view (read-only, no type column) a click asks to edit there.
 The page layout (indents, capitals…) comes from `core/script_layout/page_layouts.py`.
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 
-from PySide6.QtCore import QEvent, QPoint, QStringListModel, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QStringListModel, Qt, QTimer, Signal
 from PySide6.QtGui import (
+    QAction,
     QFont,
     QFontMetricsF,
     QKeyEvent,
     QKeySequence,
+    QMouseEvent,
     QTextBlock,
     QTextBlockFormat,
     QTextCharFormat,
@@ -31,6 +36,12 @@ from easy_saga.core.script_analysis.element_type_navigation import (
     get_origin_of_new_line,
     get_origin_type,
     get_type_after_return,
+)
+from easy_saga.core.script_analysis.script_element_clipboard import (
+    ELEMENTS_MIME_TYPE,
+    clip_element,
+    read_elements_json,
+    write_elements_json,
 )
 from easy_saga.core.script_analysis.script_element_type import ScriptElementType
 from easy_saga.core.script_analysis.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
@@ -76,6 +87,8 @@ class ScriptEditor(QTextEdit):
 
     elements_changed = Signal()
     current_type_changed = Signal(object)  # ScriptElementType of the line (or words) at the cursor
+    read_requested = Signal()  # Esc: leave the editor for the read view
+    edit_requested = Signal()  # read view clicked: edit there (the cursor is already at the click)
 
     def __init__(self) -> None:
         super().__init__()
@@ -94,6 +107,7 @@ class ScriptEditor(QTextEdit):
         self._character_names_model = QStringListModel(self)
         self._completer = self._build_completer()
         self._context_menu_extender: ContextMenuExtender | None = None
+        self._read_only_menu_actions: list[QAction] = []
         self.set_script_font(get_default_script_font())
 
     # ----- Content ------------------------------------------------------------
@@ -106,14 +120,7 @@ class ScriptEditor(QTextEdit):
         for line_number, script_element in enumerate(lines_to_show):
             if line_number:
                 insert_cursor.insertBlock()
-            line_state = EditorLineState(
-                script_element.element_type,
-                None if script_element.element_type in DIRECTION_TYPES else script_element.element_type,
-                script_element.is_in_speech,
-                script_element.is_centered,
-                script_element.is_indented,
-            )
-            insert_cursor.setBlockFormat(self._build_block_format(line_state))
+            insert_cursor.setBlockFormat(self._build_block_format(_build_line_state(script_element)))
             self._insert_text_with_inline_parts(insert_cursor, script_element)
             self._apply_source_runs(insert_cursor.block(), script_element)
         self._change_timer.stop()  # loading is not an edit
@@ -131,11 +138,81 @@ class ScriptEditor(QTextEdit):
             block = block.next()
         return script_elements
 
+    # ----- Clipboard (and drag and drop of text) --------------------------------
+
+    def createMimeDataFromSelection(self) -> QMimeData:
+        """Plain text for other apps, plus the selected lines as typed elements for the script editors."""
+        # A plain QMimeData: Qt's own one lists fixed formats, so the clipboard would drop the elements.
+        mime_data = QMimeData()
+        mime_data.setText(self.textCursor().selection().toPlainText())
+        mime_data.setData(ELEMENTS_MIME_TYPE, write_elements_json(self._list_selected_elements()).encode("utf-8"))
+        return mime_data
+
+    def canInsertFromMimeData(self, source: QMimeData) -> bool:
+        return source.hasFormat(ELEMENTS_MIME_TYPE) or super().canInsertFromMimeData(source)
+
+    def insertFromMimeData(self, source: QMimeData) -> None:
+        """Paste copied script lines with their types; anything else as plain text."""
+        pasted_elements = []
+        if source.hasFormat(ELEMENTS_MIME_TYPE):
+            pasted_elements = read_elements_json(bytes(source.data(ELEMENTS_MIME_TYPE)).decode("utf-8"))
+        if pasted_elements:
+            self._insert_elements(pasted_elements)
+        else:
+            super().insertFromMimeData(source)
+
+    def _list_selected_elements(self) -> list[ScriptElement]:
+        """Each line touched by the selection, cut to the selected part (first and last lines)."""
+        text_cursor = self.textCursor()
+        selection_start, selection_end = text_cursor.selectionStart(), text_cursor.selectionEnd()
+        selected_elements = []
+        block = self.document().findBlock(selection_start)
+        while block.isValid() and block.position() <= selection_end:
+            start_in_line = max(selection_start - block.position(), 0)
+            end_in_line = min(selection_end - block.position(), len(block.text()))
+            selected_elements.append(clip_element(_build_element_from_block(block), start_in_line, end_in_line))
+            block = block.next()
+        return selected_elements
+
+    def _insert_elements(self, script_elements: list[ScriptElement]) -> None:
+        """Insert typed lines at the cursor, in one undo step.
+
+        The first one joins the cursor's line (an empty line takes its type, like typing in it);
+        each next one is a new line of its own type. Text after the cursor follows the last one.
+        """
+        insert_cursor = self.textCursor()
+        insert_cursor.beginEditBlock()
+        insert_cursor.removeSelectedText()
+        first_element = script_elements[0]
+        if not insert_cursor.block().text():
+            insert_cursor.setBlockFormat(self._build_block_format(_build_line_state(first_element)))
+            self._insert_text_with_inline_parts(insert_cursor, first_element)
+            self._apply_source_runs(insert_cursor.block(), first_element)
+        else:
+            self._insert_text_with_inline_parts(insert_cursor, replace(first_element, runs=()))
+        for script_element in script_elements[1:]:
+            insert_cursor.insertBlock(self._build_block_format(_build_line_state(script_element)), QTextCharFormat())
+            self._insert_text_with_inline_parts(insert_cursor, script_element)
+            self._apply_source_runs(insert_cursor.block(), script_element)
+        insert_cursor.endEditBlock()
+        self.setTextCursor(insert_cursor)
+
     def flush_pending_change(self) -> None:
         """Emit `elements_changed` now if the user typed less than 0.5 s ago (before saving)."""
         if self._change_timer.isActive():
             self._change_timer.stop()
             self.elements_changed.emit()
+
+    def set_read_only_view(self, is_read_only: bool) -> None:
+        """Read view: same formatting, no typing and no type column (the margin stays: no text jump)."""
+        self.setReadOnly(is_read_only)
+        self._gutter.setVisible(not is_read_only)
+        if is_read_only:
+            self._completer.popup().hide()
+
+    def set_read_only_menu_actions(self, actions: list[QAction]) -> None:
+        """Actions added at the end of the context menu of the read view (e.g. Show original)."""
+        self._read_only_menu_actions = actions
 
     def set_context_menu_extender(self, context_menu_extender: ContextMenuExtender) -> None:
         """Let the owner add actions about the element under the cursor to the context menu."""
@@ -188,6 +265,13 @@ class ScriptEditor(QTextEdit):
         contents_rect = self.contentsRect()
         self._gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
 
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        """In the read view, a click without a selection asks to edit there; a drag keeps its selection."""
+        super().mouseReleaseEvent(event)
+        is_plain_click = event.button() == Qt.MouseButton.LeftButton and not event.modifiers()
+        if self.isReadOnly() and is_plain_click and not self.textCursor().hasSelection():
+            self.edit_requested.emit()
+
     def _apply_layout_to_all_lines(self) -> None:
         self.setLineWrapColumnOrWidth(round(self._page_layout.text_width * self.logicalDpiX()) + GUTTER_WIDTH)
         was_modified = self.document().isModified()
@@ -225,6 +309,9 @@ class ScriptEditor(QTextEdit):
     # ----- Keys ---------------------------------------------------------------
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
+        if self.isReadOnly():
+            super().keyPressEvent(event)  # moving and copying only
+            return
         if self._completer.popup().isVisible() and event.key() in _COMPLETER_KEYS:
             event.ignore()  # the completion list handles them
             return
@@ -235,6 +322,8 @@ class ScriptEditor(QTextEdit):
             self._cycle_type(step=1)
         elif event.key() == Qt.Key.Key_Backtab:
             self._cycle_type(step=-1)
+        elif event.key() == Qt.Key.Key_Escape and has_no_modifier:
+            self.read_requested.emit()  # an open completion list was closed by the first Esc (above)
         elif self._toggle_source_format_for_shortcut(event):
             return
         else:
@@ -361,10 +450,14 @@ class ScriptEditor(QTextEdit):
             self.setTextCursor(self.cursorForPosition(menu_position))
         context_menu = self.createStandardContextMenu(menu_position)
         context_menu.addSeparator()
-        context_menu.addMenu(build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type))
+        if not self.isReadOnly():  # the read view hides the line types
+            context_menu.addMenu(build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type))
         cursor_block = self.textCursor().block()
         if self._context_menu_extender is not None and cursor_block.text().strip():
             self._context_menu_extender(context_menu, _get_element_index(cursor_block), self.textCursor().positionInBlock())
+        if self.isReadOnly() and self._read_only_menu_actions:
+            context_menu.addSeparator()
+            context_menu.addActions(self._read_only_menu_actions)
         context_menu.exec(self.viewport().mapToGlobal(menu_position))
         context_menu.deleteLater()
 
@@ -409,6 +502,17 @@ def _retype_line_state(line_state: EditorLineState, element_type: ScriptElementT
         return EditorLineState(element_type, element_type, False)
     origin_type = get_origin_type(line_state.element_type, line_state.origin_type, line_state.is_in_speech)
     return EditorLineState(element_type, origin_type, origin_type == ScriptElementType.DIALOG)
+
+
+def _build_line_state(script_element: ScriptElement) -> EditorLineState:
+    """Line state of an element written in the editor (a direction has no origin type of its own)."""
+    return EditorLineState(
+        script_element.element_type,
+        None if script_element.element_type in DIRECTION_TYPES else script_element.element_type,
+        script_element.is_in_speech,
+        script_element.is_centered,
+        script_element.is_indented,
+    )
 
 
 def _build_element_from_block(block: QTextBlock) -> ScriptElement:

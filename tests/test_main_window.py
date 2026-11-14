@@ -56,7 +56,7 @@ def test_the_app_starts_in_the_editor_of_an_empty_episode(qtbot):
 
     script_tab = window.episode_pages.get_current_script_tab()
     assert window.episode_pages.count() == 1
-    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert not window.project_controller.has_unsaved_changes()
 
 
@@ -417,3 +417,43 @@ def test_the_project_tree_toggles_from_the_view_menu_and_its_key_outside_text_ed
     script_editor.setFocus()
     qtbot.keyClick(script_editor, Qt.Key.Key_T)
     assert window.sidebar.isVisible()
+
+
+def test_the_window_title_names_the_project_and_the_shown_page(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    first_episode_id = window.episode_pages.get_script_tab(0).get_episode().episode_id
+    second_episode_id = window.episode_pages.get_script_tab(1).get_episode().episode_id
+
+    window.show_page(build_episode_page_key(first_episode_id))
+    assert window.windowTitle().endswith(" — Episode 1 — Easy Saga MP3 Creator")
+    assert window.windowTitle().startswith("Untitled project")
+
+    window.characters_tab.episode_line_requested.emit(second_episode_id, 0)
+    assert window.windowTitle().endswith(" — Episode 2 — Easy Saga MP3 Creator")
+    window.sidebar.episode_renamed.emit(second_episode_id, "Le retour")
+    assert window.windowTitle().endswith(" — Le retour — Easy Saga MP3 Creator")
+
+    window.show_page(CHARACTERS_PAGE_KEY)
+    assert window.windowTitle().endswith(" — Characters — Easy Saga MP3 Creator")
+
+
+def test_the_c_key_toggles_the_chapter_panel_outside_text_editing(qtbot):
+    window = _build_window(qtbot)
+    window.show()
+    with qtbot.waitActive(window):
+        window.activateWindow()
+    script_tab = window.episode_pages.get_current_script_tab()
+    script_tab.set_chapter_panel_shown(True)
+
+    script_tab.view_selector.chapter_panel_button.setFocus()
+    qtbot.keyClick(script_tab.view_selector.chapter_panel_button, Qt.Key.Key_C)
+    assert not script_tab.is_chapter_panel_shown()
+    assert not window.toggle_chapter_panel_action.isChecked()
+
+    script_tab.script_editor.setFocus()
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_C)
+    assert not script_tab.is_chapter_panel_shown()  # typed as a letter
+
+    window.toggle_chapter_panel_action.trigger()
+    assert script_tab.is_chapter_panel_shown()

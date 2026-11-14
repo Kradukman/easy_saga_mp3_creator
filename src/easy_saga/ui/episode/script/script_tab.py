@@ -11,7 +11,7 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence, QTextCursor, QUndoCommand, QUndoStack
+from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QKeySequence, QShowEvent, QTextCursor, QUndoCommand, QUndoStack
 from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenu,
     QMessageBox,
-    QPushButton,
     QSplitter,
     QStackedWidget,
     QVBoxLayout,
@@ -82,12 +81,17 @@ _CHAPTER_PANEL_VISIBLE_SETTING = "script/chapter_panel_visible"
 _SPLITTER_STATE_SETTING = "script/splitter_state"
 _DEFAULT_SPLITTER_SIZES = [220, 880]
 _FOUNTAIN_EXTENSION = ".fountain"
+# How the full script is shown: the editor, the editor read-only without line types, or the
+# original text colored by type (where the types are corrected).
+EDIT_MODE = "edit"
+READ_MODE = "read"
+ORIGINAL_MODE = "original"
 # Dashed outline shown while a valid file is dragged over the tab.
 _DROP_HIGHLIGHT_STYLE = "#ScriptTab { border: 2px dashed palette(highlight); border-radius: 6px; }"
 
 
 class ScriptTab(QWidget):
-    """One episode: the script editor (default) or the colored read view, the type lists and characters."""
+    """One episode: the script editor (default), its read view or the original text, the type lists and characters."""
 
     ai_analysis_requested = Signal()  # the user clicked the "download the AI models" link
     episode_changed = Signal()  # something saved in the project changed (text, analysis, decisions, layout)
@@ -118,7 +122,7 @@ class ScriptTab(QWidget):
         self._title = ""
         self._source: EpisodeSource | None = None
         self._export_path = ""
-        self._is_edit_mode = True
+        self._display_mode = EDIT_MODE
         self._is_text_edited = False  # the analysis now comes from the editor
         self.undo_stack = QUndoStack(self)
         self._ai_cancel_event: threading.Event | None = None
@@ -148,7 +152,7 @@ class ScriptTab(QWidget):
         self.undo_stack.clear()
         self.editor_toolbar.select_page_layout(episode.page_layout_key)
         self.script_editor.set_page_layout(self.editor_toolbar.get_page_layout())
-        self._show_new_script(edit_mode=True)
+        self._show_new_script()
 
     def get_episode(self) -> Episode:
         """Everything the project saves about this episode, as it is now."""
@@ -177,7 +181,8 @@ class ScriptTab(QWidget):
 
     def is_empty(self) -> bool:
         """True for an episode with no script yet (an imported script can go there)."""
-        has_no_text = not self.script_editor.get_elements() if self._is_edit_mode else not self._analyzed_script.classified_lines
+        is_editor_shown = self._display_mode != ORIGINAL_MODE
+        has_no_text = not self.script_editor.get_elements() if is_editor_shown else not self._analyzed_script.classified_lines
         return self._source is None and self._latest_requested_script_path is None and has_no_text
 
     def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
@@ -245,44 +250,47 @@ class ScriptTab(QWidget):
     # ----- Widgets and translations -----------------------------------------
 
     def _build_widgets(self) -> None:
-        """Create the toolbar row (button + file name) and the hint/text area."""
-        self.open_script_button = QPushButton()
-        self.open_script_button.clicked.connect(self.choose_script_files)
+        """Create the script page, then the info row below it (source, AI, format, edit hint)."""
         self.file_name_label = QLabel()
-
         self.format_summary_label = QLabel()
         self.ai_status_label = QLabel()
         self.ai_status_label.linkActivated.connect(lambda _link: self.ai_analysis_requested.emit())
+        self.edit_hint_label = QLabel()
+        self.edit_hint_label.setEnabled(False)  # greyed: a hint, not information
 
-        toolbar_layout = QHBoxLayout()
-        toolbar_layout.addWidget(self.open_script_button)
-        toolbar_layout.addWidget(self.file_name_label, stretch=1)
-        toolbar_layout.addWidget(self.ai_status_label)
-        toolbar_layout.addWidget(self.format_summary_label)
+        info_layout = QHBoxLayout()
+        info_layout.addWidget(self.file_name_label, stretch=1)
+        info_layout.addWidget(self.ai_status_label)
+        info_layout.addWidget(self.format_summary_label)
+        info_layout.addWidget(self.edit_hint_label)
 
         self.script_text_view = ScriptTextView()
         self.script_text_view.type_change_requested.connect(self._on_type_change_requested)
         self.script_text_view.type_reset_requested.connect(self._on_type_reset_requested)
-        self.script_text_view.add_context_menu_actions(self._build_undo_actions())
+        self.script_text_view.edit_requested.connect(self._on_edit_requested)
+        self.script_text_view.read_requested.connect(self._on_read_requested)
+        self.show_original_action = QAction(self, checkable=True)
+        self.show_original_action.triggered.connect(self._on_show_original_triggered)
+        self.script_text_view.add_context_menu_actions([self.show_original_action, *self._build_undo_actions()])
         self.script_text_view.set_context_menu_extender(self._add_structure_actions_at_line)
         self.script_highlighter = ScriptHighlighter(self.script_text_view.document())
 
-        # View buttons, then the editor (default), the colored script or a list.
+        # View buttons and the editor toolbar, then the editor (default), the original text or a list.
         self.script_page = self._build_script_page()
 
         main_layout = QVBoxLayout(self)
-        main_layout.addLayout(toolbar_layout)
         main_layout.addWidget(self.script_page, stretch=1)
+        main_layout.addLayout(info_layout)
 
     def _build_script_page(self) -> QWidget:
-        """View buttons on top; below, the chapter panel next to the chosen view."""
+        """View buttons and editor toolbar on top; below, the chapter panel next to the chosen view."""
         self.view_selector = ScriptViewSelector()
         self.view_selector.view_selected.connect(self._on_view_selected)
         self.view_selector.chapter_panel_toggled.connect(self._on_chapter_panel_toggled)
-        self.view_selector.edit_mode_toggled.connect(self._on_edit_mode_toggled)
-        self.editor_page = self._build_editor_page()
+        self._build_editor()
         self.chapter_panel = ChapterNavigationPanel()
         self.chapter_panel.chapter_activated.connect(self._go_to_script_line)
+        self.chapter_panel.hide_requested.connect(lambda: self.set_chapter_panel_shown(False))
         self.script_text_view.verticalScrollBar().valueChanged.connect(self._on_script_scrolled)
         self.character_overview = CharacterOverview()
         self.character_overview.line_activated.connect(self._go_to_script_line)
@@ -292,8 +300,9 @@ class ScriptTab(QWidget):
 
         # The full script, the characters view, or one shared table for the other lists.
         self.view_pages = QStackedWidget()
-        for view_page in (self.script_text_view, self.character_overview, self.occurrence_table, self.editor_page):
+        for view_page in (self.script_text_view, self.character_overview, self.occurrence_table, self.script_editor):
             self.view_pages.addWidget(view_page)
+        self.view_pages.currentChanged.connect(self._on_view_page_changed)
 
         self.chapter_splitter = QSplitter(Qt.Orientation.Horizontal)
         self.chapter_splitter.addWidget(self.chapter_panel)
@@ -307,10 +316,12 @@ class ScriptTab(QWidget):
         script_page_layout = QVBoxLayout(script_page)
         script_page_layout.setContentsMargins(0, 0, 0, 0)
         script_page_layout.addWidget(self.view_selector)
+        # Above the splitter, so the chapter list starts at the same height as the script text.
+        script_page_layout.addWidget(self.editor_toolbar)
         script_page_layout.addWidget(self.chapter_splitter, stretch=1)
         return script_page
 
-    def _build_editor_page(self) -> QWidget:
+    def _build_editor(self) -> None:
         """The editor and its toolbar (type, layout, font)."""
         self.script_editor = ScriptEditor()
         self.editor_toolbar = ScriptEditorToolbar()
@@ -323,12 +334,9 @@ class ScriptTab(QWidget):
         self.editor_toolbar.script_font_changed.connect(self.script_editor.set_script_font)
         self.script_editor.current_type_changed.connect(self.editor_toolbar.show_current_type)
         self.script_editor.elements_changed.connect(self._on_editor_elements_changed)
-        editor_page = QWidget()
-        editor_page_layout = QVBoxLayout(editor_page)
-        editor_page_layout.setContentsMargins(0, 0, 0, 0)
-        editor_page_layout.addWidget(self.editor_toolbar)
-        editor_page_layout.addWidget(self.script_editor, stretch=1)
-        return editor_page
+        self.script_editor.read_requested.connect(self._on_read_requested)
+        self.script_editor.edit_requested.connect(self._on_editor_edit_requested)
+        self.script_editor.set_read_only_menu_actions([self.show_original_action])
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange:
@@ -348,7 +356,7 @@ class ScriptTab(QWidget):
         """Show the full script, the characters, or the list of one element type."""
         self._current_view_key = view_key
         if view_key == SCRIPT_VIEW:
-            self.view_pages.setCurrentWidget(self.editor_page if self._is_edit_mode else self.script_text_view)
+            self.view_pages.setCurrentWidget(self.script_text_view if self._display_mode == ORIGINAL_MODE else self.script_editor)
         elif view_key == ScriptElementType.CHARACTER.value:
             self.view_pages.setCurrentWidget(self.character_overview)
         else:
@@ -377,8 +385,8 @@ class ScriptTab(QWidget):
         """Show the full script, scrolled to this line, with the line selected."""
         self._current_view_key = SCRIPT_VIEW
         self.view_selector.select_view(SCRIPT_VIEW)
-        if self._is_edit_mode:
-            self.view_pages.setCurrentWidget(self.editor_page)
+        if self._display_mode != ORIGINAL_MODE:
+            self.view_pages.setCurrentWidget(self.script_editor)
             self.script_editor.go_to_element(self._find_element_index(line_index))
             self.script_editor.setFocus()
             return
@@ -415,6 +423,18 @@ class ScriptTab(QWidget):
         """Highlight, in the chapter panel, the chapter at the top of the visible text."""
         self.chapter_panel.highlight_chapter_at(self.script_text_view.firstVisibleBlock().blockNumber())
 
+    def set_chapter_panel_shown(self, is_shown: bool) -> None:
+        """Show or hide the chapter panel (through the ☰ button, which remembers the choice)."""
+        self.view_selector.set_chapter_panel_shown(is_shown)
+
+    def is_chapter_panel_shown(self) -> bool:
+        return self.view_selector.chapter_panel_button.isChecked()
+
+    def showEvent(self, event: QShowEvent) -> None:
+        """Follow the last show/hide choice, which may have been made in another episode."""
+        self.set_chapter_panel_shown(QSettings().value(_CHAPTER_PANEL_VISIBLE_SETTING, True, type=bool))
+        super().showEvent(event)
+
     def _on_chapter_panel_toggled(self, is_shown: bool) -> None:
         """☰ button: show or hide the chapter panel, and remember it."""
         self.chapter_panel.setVisible(is_shown)
@@ -435,7 +455,8 @@ class ScriptTab(QWidget):
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
-        self.open_script_button.setText(self.tr("Import script…"))
+        self._update_edit_hint()
+        self.show_original_action.setText(self.tr("Show original"))
         extensions_list = ", ".join(SUPPORTED_SCRIPT_EXTENSIONS)
         self.script_editor.setPlaceholderText(
             self.tr(
@@ -484,17 +505,17 @@ class ScriptTab(QWidget):
         self._structure_decisions = StructureDecisions()
         self._analyzed_script = self._build_corrected_script()
         self.undo_stack.clear()
-        self._show_new_script(edit_mode=True)
+        self._show_new_script()
         self.episode_changed.emit()
         self.start_ai_type_refinement()
 
-    def _show_new_script(self, edit_mode: bool) -> None:
-        """Display a script just opened or created, in the editor or the read view."""
+    def _show_new_script(self) -> None:
+        """Display a script just opened or created, in the editor."""
         self._update_file_name_label()
         self._show_read_view_text()
         self._update_format_summary()
         self._refresh_analysis_views()
-        self._set_edit_mode(edit_mode, reload_editor=True)
+        self._set_display_mode(EDIT_MODE, reload_editor=True)
 
     def _show_read_view_text(self) -> None:
         """The colored text of the read view (segments first: colored in the same pass as displayed)."""
@@ -687,7 +708,7 @@ class ScriptTab(QWidget):
         self._automatic_script = refined_script
         self._show_corrected_script()
         self.episode_changed.emit()
-        if self._is_edit_mode and not self._is_text_edited:
+        if self._display_mode != ORIGINAL_MODE and not self._is_text_edited:
             self.script_editor.set_elements(build_script_elements(self._analyzed_script))  # nothing typed yet
         self.ai_status_label.setText(
             self.tr("AI: {0} directions retyped").format(count_ai_typed_segments(refined_script))
@@ -720,23 +741,59 @@ class ScriptTab(QWidget):
         self.script_editor.set_page_layout(page_layout)
         self.episode_changed.emit()
 
-    def _on_edit_mode_toggled(self, is_editing: bool) -> None:
-        self._set_edit_mode(is_editing, reload_editor=not self._is_text_edited or bool(self._type_corrections))
+    def _on_edit_requested(self, line_index: int) -> None:
+        """A click in the original text: edit the script, the cursor on the clicked line."""
+        self._set_display_mode(EDIT_MODE, reload_editor=self._is_editor_reload_needed())
+        self.script_editor.go_to_element(self._find_element_index(line_index))
 
-    def _set_edit_mode(self, is_editing: bool, reload_editor: bool) -> None:
-        """Show the editor (filled from the current analysis if needed) or the read view."""
-        self._is_edit_mode = is_editing
-        self.view_selector.set_edit_mode(is_editing)
-        if is_editing and reload_editor and self._analyzed_script is not None:
+    def _on_editor_edit_requested(self) -> None:
+        """A click in the read view: edit there (the editor already holds the text and the cursor)."""
+        self._set_display_mode(EDIT_MODE, reload_editor=False)
+
+    def _on_read_requested(self) -> None:
+        """Esc in the editor or the original text: the read view."""
+        self._set_display_mode(READ_MODE, reload_editor=self._display_mode == ORIGINAL_MODE and self._is_editor_reload_needed())
+
+    def _on_show_original_triggered(self, is_checked: bool) -> None:
+        """Right-click ▸ Show original: the original text (where types are corrected), or back to the read view."""
+        if is_checked:
+            self._set_display_mode(ORIGINAL_MODE, reload_editor=False)
+        else:
+            self._set_display_mode(READ_MODE, reload_editor=self._is_editor_reload_needed())
+
+    def _is_editor_reload_needed(self) -> bool:
+        """Back from the original text: the editor shows the analysis again, unless the user's typing is newer."""
+        return not self._is_text_edited or bool(self._type_corrections)
+
+    def _update_edit_hint(self) -> None:
+        """How to switch mode, now that no button does it."""
+        if self._display_mode == EDIT_MODE:
+            self.edit_hint_label.setText(self.tr("Esc: read view"))
+        else:
+            self.edit_hint_label.setText(self.tr("Click the script to edit it"))
+
+    def _set_display_mode(self, display_mode: str, reload_editor: bool) -> None:
+        """Show the editor (filled from the current analysis if asked), its read view, or the original text."""
+        self._display_mode = display_mode
+        is_original_shown = display_mode == ORIGINAL_MODE
+        self._update_edit_hint()
+        if not is_original_shown and reload_editor and self._analyzed_script is not None:
             self.script_editor.set_elements(build_script_elements(self._analyzed_script))
         self.script_editor.set_character_names(self._list_proposed_character_names())
-        if not is_editing and self._is_text_edited:
+        if is_original_shown and self._is_text_edited:
             self._show_read_view_text()
+        self.script_editor.set_read_only_view(display_mode == READ_MODE)
+        self.editor_toolbar.set_type_choice_shown(display_mode == EDIT_MODE)
+        self.show_original_action.setChecked(is_original_shown)
         self._current_view_key = SCRIPT_VIEW
         self.view_selector.select_view(SCRIPT_VIEW)
-        self.view_pages.setCurrentWidget(self.editor_page if is_editing else self.script_text_view)
-        if is_editing:
-            self.script_editor.setFocus()
+        shown_view = self.script_text_view if is_original_shown else self.script_editor
+        self.view_pages.setCurrentWidget(shown_view)
+        shown_view.setFocus()
+
+    def _on_view_page_changed(self, _page_index: int) -> None:
+        """The editor toolbar is shown with the editor only."""
+        self.editor_toolbar.setVisible(self.view_pages.currentWidget() is self.script_editor)
 
     def _on_editor_elements_changed(self) -> None:
         """The user typed: rebuild the analysis from the editor (types known, nothing guessed)."""

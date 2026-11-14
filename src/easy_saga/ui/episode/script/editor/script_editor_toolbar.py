@@ -67,6 +67,11 @@ class ScriptEditorToolbar(QWidget):
     def get_page_layout(self) -> ScriptPageLayout:
         return find_page_layout(self._page_layout_key, self._custom_layouts)
 
+    def set_type_choice_shown(self, is_shown: bool) -> None:
+        """The read view hides the line type; the layout and font stay."""
+        self.type_label.setVisible(is_shown)
+        self.type_combo.setVisible(is_shown)
+
     def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
         """The user's own layouts of the project (the chosen layout stays chosen if it still exists)."""
         self._custom_layouts = custom_layouts
