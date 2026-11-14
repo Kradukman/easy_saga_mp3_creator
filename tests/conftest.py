@@ -1,0 +1,87 @@
+"""Shared pytest setup: headless Qt and isolated settings."""
+
+import gc
+import os
+
+import pytest
+from PySide6.QtCore import QSettings, QStandardPaths, QThreadPool
+from PySide6.QtWidgets import QMessageBox
+
+from easy_saga.ml.model_files import are_models_downloaded
+from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
+from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
+
+# Run Qt without opening real windows (works on CI and over SSH too).
+# Set before pytest-qt creates the QApplication, which is all that matters.
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(autouse=True, scope="session")
+def isolated_qt_settings(qapp):
+    """Store QSettings written by tests apart from the user's real app settings."""
+    qapp.setOrganizationName("EasySagaTests")
+    qapp.setApplicationName("Easy Saga MP3 Creator Tests")
+
+
+@pytest.fixture(autouse=True)
+def isolated_app_data_folder(monkeypatch, tmp_path):
+    """Files the app saves (e.g. type corrections) go to a temporary folder, not the user's."""
+    app_data_folder = tmp_path / "app_data"
+    monkeypatch.setattr(QStandardPaths, "writableLocation", lambda _location: str(app_data_folder))
+    return app_data_folder
+
+
+@pytest.fixture(autouse=True)
+def no_last_project():
+    """Each test starts like a first launch: no project saved by another test, default shortcuts."""
+    QSettings().remove(LAST_PROJECT_FOLDER_SETTING)
+    QSettings().remove("shortcuts")
+
+
+@pytest.fixture(autouse=True)
+def no_blocking_message_boxes(monkeypatch):
+    """A message box would wait forever for a click (e.g. "Save the project?" when a test window closes).
+
+    Tests that check the answer patch these again with their own.
+    """
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Discard)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: QMessageBox.StandardButton.Ok)
+
+
+@pytest.fixture(autouse=True)
+def no_real_ai_models(monkeypatch):
+    """GUI tests never run the real AI models (only `real_ai_models_folder` gives them)."""
+    monkeypatch.delenv(MODELS_FOLDER_ENVIRONMENT_VARIABLE, raising=False)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def garbage_collected_on_main_thread():
+    """As in the app (ui/common/main_thread_garbage_collector.py): a background task must never collect Qt objects."""
+    gc.disable()
+    yield
+    gc.enable()
+
+
+@pytest.fixture(autouse=True)
+def finished_background_tasks(qapp):
+    """Wait for the background tasks of a test, then collect its garbage on the main thread."""
+    yield
+    QThreadPool.globalInstance().waitForDone()
+    qapp.processEvents()
+    gc.collect()
+
+
+@pytest.fixture(scope="session")
+def real_ai_models_folder(qapp):
+    """Folder of the AI models downloaded by the app (or $EASY_SAGA_MODELS_FOLDER); skip when missing.
+
+    Session scope: it runs before the per-test app data isolation, under the real app name.
+    """
+    qapp.setOrganizationName("EasySaga")
+    qapp.setApplicationName("Easy Saga MP3 Creator")
+    models_folder = get_models_folder()
+    qapp.setOrganizationName("EasySagaTests")
+    qapp.setApplicationName("Easy Saga MP3 Creator Tests")
+    if not are_models_downloaded(models_folder):
+        pytest.skip("AI models not downloaded (Tools > AI analysis…)")
+    return models_folder

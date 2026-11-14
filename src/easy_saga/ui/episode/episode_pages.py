@@ -1,0 +1,233 @@
+"""The episodes of the project, one page each (Script | Rushes | Montage), one shown at a time.
+
+The navigation sidebar lists them: it adds, renames, reorders and removes episodes through
+this class. Scripts dropped or chosen in an episode go to it when it is still empty, else
+each one becomes a new episode.
+"""
+
+from pathlib import Path
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QMessageBox, QStackedWidget
+
+from easy_saga.core.project.project_model import Episode, build_empty_episode
+from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.script_analysis.character_identity import ProjectNameKnowledge
+from easy_saga.core.script_layout.page_layouts import ScriptPageLayout
+from easy_saga.ui.episode.episode_page import EpisodePage
+from easy_saga.ui.episode.script.script_tab import ScriptTab
+
+
+class EpisodePages(QStackedWidget):
+    """One EpisodePage per episode, in project order; the current one is shown."""
+
+    episodes_changed = Signal()  # an episode was added, removed, renamed or moved
+    current_episode_changed = Signal(str)  # episode id now shown
+    episode_changed = Signal(str)  # episode id whose content changed
+    ai_analysis_requested = Signal()
+    layout_editing_requested = Signal(object, bool)  # (layout, is_new)
+    setup_created = Signal(str, str, str)  # character id, marker, setup name
+    marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
+    marker_staged = Signal(str, str)  # character id, marker (not a setup)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
+        self.currentChanged.connect(self._on_current_page_changed)
+
+    # ----- Episodes ---------------------------------------------------------
+
+    def set_episodes(self, episodes: tuple[Episode, ...], custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
+        """Show the episodes of an opened project (an empty episode if it has none)."""
+        self._custom_layouts = custom_layouts
+        while self.count():
+            self._remove_page_at(0)
+        for episode in episodes:
+            self._add_episode_page(episode)
+        if not episodes:
+            self.add_new_episode()
+        self.setCurrentIndex(0)
+
+    def list_episodes(self) -> tuple[Episode, ...]:
+        """The episodes in tab order, as they are now."""
+        return tuple(self.get_script_tab(tab_index).get_episode() for tab_index in range(self.count()))
+
+    def get_episode_page(self, page_index: int) -> EpisodePage:
+        return self.widget(page_index)
+
+    def get_script_tab(self, page_index: int) -> ScriptTab:
+        return self.get_episode_page(page_index).script_tab
+
+    def get_current_episode_page(self) -> EpisodePage:
+        return self.currentWidget()
+
+    def get_current_script_tab(self) -> ScriptTab:
+        return self.get_current_episode_page().script_tab
+
+    def get_episode_title(self, page_index: int) -> str:
+        return self.get_script_tab(page_index).get_title()
+
+    def list_episode_titles(self) -> list[tuple[str, str]]:
+        """(episode id, title) of each episode, in order (for the sidebar)."""
+        return [
+            (self.get_script_tab(page_index).get_episode().episode_id, self.get_episode_title(page_index))
+            for page_index in range(self.count())
+        ]
+
+    def find_script_tab(self, episode_id: str) -> ScriptTab | None:
+        episode_page = self._find_episode_page(episode_id)
+        return episode_page.script_tab if episode_page is not None else None
+
+    def show_episode(self, episode_id: str, tab_index: int | None = None) -> None:
+        """Show this episode (and one of its tabs: Script, Rushes, Montage)."""
+        episode_page = self._find_episode_page(episode_id)
+        if episode_page is None:
+            return
+        self.setCurrentWidget(episode_page)
+        if tab_index is not None:
+            episode_page.show_tab(tab_index)
+
+    def show_neighbor_episode(self, step: int) -> None:
+        """Previous (-1) or next (1) episode, wrapping around."""
+        if self.count():
+            self.setCurrentIndex((self.currentIndex() + step) % self.count())
+
+    def rename_episode(self, episode_id: str, title: str) -> None:
+        script_tab = self.find_script_tab(episode_id)
+        if script_tab is not None and title.strip():
+            script_tab.set_title(title.strip())
+
+    def reorder_episodes(self, episode_ids: list[str]) -> None:
+        """Put the episodes in this order (ids of all the episodes)."""
+        current_page = self.currentWidget()
+        pages_by_id = {
+            self.get_script_tab(page_index).get_episode().episode_id: self.get_episode_page(page_index)
+            for page_index in range(self.count())
+        }
+        for target_index, episode_id in enumerate(episode_ids):
+            episode_page = pages_by_id.get(episode_id)
+            if episode_page is not None and self.indexOf(episode_page) != target_index:
+                self.removeWidget(episode_page)
+                self.insertWidget(target_index, episode_page)
+        self.setCurrentWidget(current_page)
+        self.episodes_changed.emit()
+
+    def add_new_episode(self) -> ScriptTab:
+        """A new empty episode, shown, ready to type in."""
+        episode_page = self._add_episode_page(build_empty_episode(self._build_new_episode_title()))
+        self.setCurrentWidget(episode_page)
+        episode_page.script_tab.script_editor.setFocus()
+        self.episodes_changed.emit()
+        return episode_page.script_tab
+
+    def import_script_files(self, script_paths: list[Path]) -> None:
+        """Each script becomes an episode named after its file (the current one if it is still empty)."""
+        for script_path in script_paths:
+            current_tab = self.get_current_script_tab()
+            script_tab = current_tab if current_tab is not None and current_tab.is_empty() else self.add_new_episode()
+            script_tab.set_title(script_path.stem)
+            script_tab.open_script_file(script_path)
+            self.show_episode(script_tab.get_episode().episode_id)
+        self.episodes_changed.emit()
+
+    def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
+        """The user's own layouts changed: offer them in every episode."""
+        self._custom_layouts = custom_layouts
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).set_custom_layouts(custom_layouts)
+
+    def set_project_name_knowledge(self, knowledge_by_episode_id: dict[str, ProjectNameKnowledge]) -> None:
+        """Give each episode what the other episodes know about character names."""
+        for tab_index in range(self.count()):
+            script_tab = self.get_script_tab(tab_index)
+            episode_id = script_tab.get_episode().episode_id
+            script_tab.set_project_name_knowledge(knowledge_by_episode_id.get(episode_id, ProjectNameKnowledge()))
+
+    def set_recording_setups(self, setups_by_episode_id: dict[str, EpisodeRecordingSetups]) -> None:
+        """Give each episode the recording setups of its characters."""
+        for tab_index in range(self.count()):
+            script_tab = self.get_script_tab(tab_index)
+            episode_id = script_tab.get_episode().episode_id
+            script_tab.set_recording_setups(setups_by_episode_id.get(episode_id, EpisodeRecordingSetups()))
+
+    def start_ai_type_refinement(self) -> None:
+        """Tools > Re-analyze with AI: the current episode."""
+        self.get_current_script_tab().start_ai_type_refinement()
+
+    def stop_ai_type_refinement(self) -> None:
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).stop_ai_type_refinement()
+
+    def close_current_episode(self) -> None:
+        self.remove_episode(self.get_current_script_tab().get_episode().episode_id)
+
+    def remove_episode(self, episode_id: str) -> None:
+        """Remove an episode from the project, after asking (unless it is empty)."""
+        episode_page = self._find_episode_page(episode_id)
+        if episode_page is None:
+            return
+        script_tab = episode_page.script_tab
+        if not script_tab.is_empty():
+            answer = QMessageBox.question(
+                self,
+                self.tr("Remove episode"),
+                self.tr("Remove “{0}” from the project? Its script and analysis will be deleted at the next save.").format(
+                    script_tab.get_title()
+                ),
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self._remove_page_at(self.indexOf(episode_page))
+        if not self.count():
+            self.add_new_episode()
+        self.episodes_changed.emit()
+
+    # ----- Pages ------------------------------------------------------------
+
+    def _find_episode_page(self, episode_id: str) -> EpisodePage | None:
+        for page_index in range(self.count()):
+            if self.get_script_tab(page_index).get_episode().episode_id == episode_id:
+                return self.get_episode_page(page_index)
+        return None
+
+    def _on_current_page_changed(self, page_index: int) -> None:
+        if page_index >= 0:
+            self.current_episode_changed.emit(self.get_script_tab(page_index).get_episode().episode_id)
+
+    def _add_episode_page(self, episode: Episode) -> EpisodePage:
+        episode_page = EpisodePage(episode)
+        script_tab = episode_page.script_tab
+        script_tab.set_custom_layouts(self._custom_layouts)
+        script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
+        script_tab.script_files_chosen.connect(self.import_script_files)
+        script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
+        script_tab.layout_editing_requested.connect(self.layout_editing_requested)
+        character_overview = script_tab.character_overview
+        character_overview.setup_created.connect(self.setup_created)
+        character_overview.marker_added_to_setup.connect(self.marker_added_to_setup)
+        character_overview.marker_staged.connect(self.marker_staged)
+        self.addWidget(episode_page)
+        return episode_page
+
+    def _on_episode_page_changed(self, episode_page: EpisodePage) -> None:
+        """A new title is a change of the episode list (the sidebar shows it); always tell the project."""
+        script_tab = episode_page.script_tab
+        if episode_page.listed_title != script_tab.get_title():
+            episode_page.listed_title = script_tab.get_title()
+            self.episodes_changed.emit()
+        self.episode_changed.emit(script_tab.get_episode().episode_id)
+
+    def _remove_page_at(self, page_index: int) -> None:
+        episode_page = self.get_episode_page(page_index)
+        episode_page.script_tab.blockSignals(True)  # a removed episode no longer changes the project
+        episode_page.script_tab.stop_ai_type_refinement()
+        self.removeWidget(episode_page)
+        episode_page.deleteLater()
+
+    def _build_new_episode_title(self) -> str:
+        """ "Episode N", with the first N not used by another episode."""
+        used_titles = {self.get_episode_title(page_index) for page_index in range(self.count())}
+        episode_number = self.count() + 1
+        while self.tr("Episode {0}").format(episode_number) in used_titles:
+            episode_number += 1
+        return self.tr("Episode {0}").format(episode_number)

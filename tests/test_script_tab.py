@@ -1,0 +1,552 @@
+"""Tests for the Script tab (one episode): background loading, editor by default, corrections and translations."""
+
+from pathlib import Path
+
+from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
+from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+from easy_saga.core.script_analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
+from easy_saga.core.script_analysis.script_structure import SpeechRelation
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.i18n import LanguageManager
+from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
+from easy_saga.ui.episode.script import script_tab as script_tab_module
+from easy_saga.ui.common.ai_models import SharedAiModels
+from easy_saga.ui.episode.script.script_highlighter import get_element_type_color
+from easy_saga.ui.episode.script.script_tab import ScriptTab
+
+
+def test_open_script_file_displays_its_text(qtbot, tmp_path: Path):
+    script_path = tmp_path / "episode_01.txt"
+    script_path.write_text("DUPONT\nBonjour !", encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    script_tab.open_script_file(script_path)
+
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == "DUPONT\nBonjour !")
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page  # the editor is the default
+    assert [element.text for element in script_tab.script_editor.get_elements()] == ["DUPONT", "Bonjour !"]
+    assert script_tab.file_name_label.text() == "Imported from episode_01.txt"
+    assert script_tab.get_episode().source.file_format == "txt"
+
+
+def test_a_new_tab_is_an_empty_episode_in_the_editor(qtbot):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.view_selector.edit_button.isEnabled() and script_tab.is_empty()
+    assert script_tab.file_name_label.text() == "Script typed in the app"
+    qtbot.keyClicks(script_tab.script_editor, "Episode 1")
+    with qtbot.waitSignal(script_tab.episode_changed):
+        pass
+    assert not script_tab.is_empty()
+    assert script_tab.get_episode().is_text_edited
+
+
+def test_character_cues_are_colored_and_summarized(qtbot, tmp_path: Path):
+    script_path = tmp_path / "episode_02.txt"
+    script_path.write_text("\n".join(["NELI -- Par ici !", "KERGAN -- Vite !"] * 3), encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    script_tab.open_script_file(script_path)
+
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("NELI"))
+    first_line_formats = script_tab.script_text_view.document().firstBlock().layout().formats()
+    character_format = next(format_range for format_range in first_line_formats if format_range.start == 0)
+    assert character_format.length == len("NELI")
+    assert character_format.format.fontWeight() == QFont.Weight.Bold
+    assert "2" in script_tab.format_summary_label.text()  # 2 characters
+
+
+def test_unreadable_script_shows_a_warning(qtbot, tmp_path: Path, monkeypatch):
+    broken_docx_path = tmp_path / "broken.docx"
+    broken_docx_path.write_bytes(b"not a real docx")
+    shown_warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: shown_warnings.append(args))
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    script_tab.open_script_file(broken_docx_path)
+
+    qtbot.waitUntil(lambda: len(shown_warnings) == 1)
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.is_empty()
+
+
+def test_drag_accepts_supported_script_and_refuses_audio(qtbot, tmp_path: Path):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    def is_drag_accepted(dragged_file_name: str) -> bool:
+        mime_data = QMimeData()
+        mime_data.setUrls([QUrl.fromLocalFile(str(tmp_path / dragged_file_name))])
+        drag_event = QDragEnterEvent(
+            QPointF(10, 10),
+            Qt.DropAction.CopyAction,
+            mime_data,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        script_tab.dragEnterEvent(drag_event)
+        return drag_event.isAccepted()
+
+    assert is_drag_accepted("episode_01.fountain")
+    assert not is_drag_accepted("take_01.mp3")
+
+
+def test_dropped_scripts_are_passed_on_to_the_episode_pages(qtbot, tmp_path: Path):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    mime_data = QMimeData()
+    script_paths = [tmp_path / "ep1.docx", tmp_path / "ep2.fountain"]
+    mime_data.setUrls([QUrl.fromLocalFile(str(script_path)) for script_path in script_paths])
+    drop_event = QDropEvent(
+        QPointF(10, 10), Qt.DropAction.CopyAction, mime_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+    )
+
+    with qtbot.waitSignal(script_tab.script_files_chosen) as chosen_signal:
+        script_tab.dropEvent(drop_event)
+
+    assert chosen_signal.args == [script_paths]
+
+def test_script_tab_is_translated_to_french(qtbot):
+    languages = LanguageManager()
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    assert languages.set_language("fr")
+    try:
+        # The LanguageChange event is delivered through the event loop.
+        qtbot.waitUntil(lambda: script_tab.open_script_button.text() == "Importer un script…")
+    finally:
+        languages.set_language("en")
+
+
+CHAPTERED_SCRIPT_TEXT = "\n".join(
+    ["SEQUENCE 01", "Tyfus - Bien dormi.", "Thuna - Ah oui.", "Tyfus - On y va ?", "[Bruitage de porte]", ""]
+    + ["SEQUENCE 02"]
+    + [f"Thuna - Réplique {number}." for number in range(60)]
+)
+
+
+def _open_chaptered_script(qtbot, tmp_path: Path) -> ScriptTab:
+    """A Script tab showing a two-chapter script, loading finished."""
+    script_path = tmp_path / "chapters.txt"
+    script_path.write_text(CHAPTERED_SCRIPT_TEXT, encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.resize(1000, 600)
+    script_tab.open_script_file(script_path)
+    qtbot.waitUntil(lambda: script_tab.chapter_panel.chapter_list.count() == 2)
+    script_tab.view_selector.edit_button.click()  # the read view: lines as in the file
+    return script_tab
+
+
+def test_view_buttons_show_counts_and_switch_views(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    view_buttons = script_tab.view_selector.view_buttons
+
+    assert view_buttons["sound_design"].text() == "Sound design (1)"
+    assert not view_buttons["music"].isEnabled()
+
+    view_buttons["sound_design"].click()
+    assert script_tab.view_pages.currentWidget() is script_tab.occurrence_table
+    assert script_tab.occurrence_table.model().rowCount() == 1
+
+    view_buttons["character"].click()
+    assert script_tab.view_pages.currentWidget() is script_tab.character_overview
+
+
+def test_selecting_a_character_lists_their_lines(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab.view_selector.view_buttons["character"].click()
+
+    script_tab.character_overview.select_character(0)  # sorted by lines: Thuna first
+
+    character_lines_model = script_tab.character_overview.character_lines_table.model()
+    assert character_lines_model.rowCount() == 61
+
+
+def test_activating_a_row_jumps_to_the_script_line(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab.view_selector.view_buttons["sound_design"].click()
+
+    occurrence_table = script_tab.occurrence_table
+    occurrence_table.activated.emit(occurrence_table.model().index(0, 0))
+
+    assert script_tab.view_pages.currentWidget() is script_tab.script_text_view
+    assert script_tab.view_selector.view_buttons["script"].isChecked()
+    assert script_tab.script_text_view.textCursor().selectedText() == "[Bruitage de porte]"
+
+
+def test_clicking_a_chapter_scrolls_the_script(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    chapter_list = script_tab.chapter_panel.chapter_list
+
+    chapter_list.itemClicked.emit(chapter_list.item(1))
+
+    assert script_tab.script_text_view.textCursor().block().blockNumber() == 6
+    assert script_tab.script_text_view.textCursor().selectedText() == "SEQUENCE 02"
+
+
+def test_chapter_panel_toggle_hides_and_shows_the_panel(qtbot, tmp_path: Path):
+    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab.show()
+    panel_button = script_tab.view_selector.chapter_panel_button
+
+    panel_button.click()
+    assert not script_tab.chapter_panel.isVisible()
+    panel_button.click()
+    assert script_tab.chapter_panel.isVisible()
+
+
+EMBARQUEMENT_SCRIPT_TEXT = "\n".join(
+    [
+        "NELI -- Par ici! Il y a une navette prete a partir!",
+        "",
+        "(Explosions en fond, fuites partout)",
+        "",
+        "KERGAN -- Putain mais tout est bouche!",
+        "NELI -- Ok! Une nouvelle passerelle!",
+        "KERGAN -- Super, Go! Go!",
+        "NELI -- Partez en premier!",
+        "(Explosions)",
+    ]
+)
+
+
+def _open_embarquement_script(qtbot, tmp_path: Path) -> ScriptTab:
+    script_path = tmp_path / "embarquement.txt"
+    script_path.write_text(EMBARQUEMENT_SCRIPT_TEXT, encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.open_script_file(script_path)
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("NELI"))
+    script_tab.view_selector.edit_button.click()  # the read view, where the type corrections are made
+    return script_tab
+
+
+def _select_text(script_tab: ScriptTab, selected_text: str) -> None:
+    """Select the first occurrence of `selected_text` in the script view."""
+    text_view = script_tab.script_text_view
+    selection_start = text_view.toPlainText().index(selected_text)
+    text_cursor = text_view.textCursor()
+    text_cursor.setPosition(selection_start)
+    text_cursor.setPosition(selection_start + len(selected_text), QTextCursor.MoveMode.KeepAnchor)
+    text_view.setTextCursor(text_cursor)
+
+
+def _block_format_at(script_tab: ScriptTab, line_index: int, position_in_line: int):
+    """Character format the highlighter applied at a position of a line."""
+    block_layout = script_tab.script_text_view.document().findBlockByNumber(line_index).layout()
+    return next(
+        # Copy: the format belongs to a temporary list freed by Qt.
+        QTextCharFormat(format_range.format)
+        for format_range in block_layout.formats()
+        if format_range.start <= position_in_line < format_range.start + format_range.length
+    )
+
+
+def test_change_type_of_selected_text_to_sound_design(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    view_buttons = script_tab.view_selector.view_buttons
+    assert view_buttons["sound_design"].text() == "Sound design (0)"
+    assert view_buttons["to_check"].text() == "To check (1)"  # the short "(Explosions)"
+
+    _select_text(script_tab, "Explosions en fond, fuites partout")
+    target_line_ranges = script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0))
+    script_tab.script_text_view.type_change_requested.emit(target_line_ranges, ScriptElementType.SOUND_DESIGN)
+
+    assert target_line_ranges == [(2, 0, len("(Explosions en fond, fuites partout)"))]  # brackets included
+    assert view_buttons["sound_design"].text() == "Sound design (1)"
+    sound_design_format = _block_format_at(script_tab, 2, 5)
+    assert sound_design_format.foreground().color() == get_element_type_color(ScriptElementType.SOUND_DESIGN, False)
+
+    _select_text(script_tab, "(Explosions)")
+    script_tab.script_text_view.type_change_requested.emit(
+        script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0)), ScriptElementType.SOUND_DESIGN
+    )
+    assert view_buttons["sound_design"].text() == "Sound design (2)"
+    assert view_buttons["to_check"].text() == "To check (0)"
+    assert not view_buttons["to_check"].isEnabled()  # nothing left to check
+
+    script_tab.undo_stack.undo()
+    script_tab.undo_stack.undo()
+    assert view_buttons["sound_design"].text() == "Sound design (0)"
+    assert view_buttons["to_check"].text() == "To check (1)"
+
+
+def test_right_click_without_selection_retypes_the_segment_under_the_mouse(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    text_view = script_tab.script_text_view
+    script_tab.resize(800, 600)
+    script_tab.show()
+    explosions_block = text_view.document().findBlockByNumber(8)
+    mouse_position = text_view.cursorRect(QTextCursor(explosions_block)).center() + QPoint(10, 0)
+
+    target_line_ranges = text_view.get_target_line_ranges(mouse_position)
+
+    assert target_line_ranges == [(8, 0, len("(Explosions)"))]
+
+
+def test_jumping_to_a_line_in_the_editor_finds_its_element(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    script_tab.view_selector.edit_button.click()  # back to the editor
+    script_tab.view_selector.view_buttons["indication"].click()
+
+    occurrence_table = script_tab.occurrence_table
+    occurrence_table.activated.emit(occurrence_table.model().index(0, 0))
+
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert script_tab.script_editor.textCursor().block().text() == "Explosions en fond, fuites partout"
+
+
+def test_corrections_are_kept_when_the_episode_is_reloaded(qtbot, tmp_path: Path):
+    script_tab = _open_embarquement_script(qtbot, tmp_path)
+    _select_text(script_tab, "(Explosions en fond, fuites partout)")
+    script_tab.script_text_view.type_change_requested.emit(
+        script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0)), ScriptElementType.MUSIC
+    )
+
+    reloaded_script_tab = ScriptTab(script_tab.get_episode())
+    qtbot.addWidget(reloaded_script_tab)
+
+    assert reloaded_script_tab.view_selector.view_buttons["music"].text() == "Music (1)"
+
+
+CHARACTERS_SCRIPT_TEXT = "\n".join(
+    [
+        "SEQUENCE 01",
+        "Joe - Bonjour.",
+        "Lala - Salut Joe.",
+        "Joe - On y va ?",
+        "Lala - Allez.",
+        "Joe - Encore ?",
+        "Lala - Oui.",
+        "Joe + Lala - Oh no, not that !",
+        "Coquelicod - Moi aussi.",
+        "Coquelicod - Encore.",
+        "Coquelicot - Toujours.",
+        "Tous - Hourra !",
+    ]
+)
+
+
+def _open_characters_script(qtbot, tmp_path: Path) -> ScriptTab:
+    script_path = tmp_path / "characters.txt"
+    script_path.write_text(CHARACTERS_SCRIPT_TEXT, encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.open_script_file(script_path)
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("SEQUENCE"))
+    script_tab.view_selector.view_buttons["character"].click()
+    return script_tab
+
+
+def _character_lines_of(script_tab: ScriptTab, character_name: str) -> list[str]:
+    character_overview = script_tab.character_overview
+    for row in range(character_overview.characters_tree.model().rowCount()):
+        if character_overview.characters_tree.model().index(row, 0).data() == character_name:
+            character_overview.select_character(row)
+            lines_model = character_overview.character_lines_table.model()
+            return [lines_model.index(line_row, 3).data() for line_row in range(lines_model.rowCount())]
+    raise AssertionError(f"{character_name} is not in the characters table")
+
+
+def test_merge_similar_names_from_the_characters_view(qtbot, tmp_path: Path):
+    script_tab = _open_characters_script(qtbot, tmp_path)
+    characters_button = script_tab.view_selector.view_buttons["character"]
+    assert characters_button.text() == "Characters (6)"
+    assert script_tab.character_overview.similar_names_panel.pair_count() == 1
+
+    script_tab.character_overview.similar_names_panel.merge_requested.emit("Coquelicot", "Coquelicod")
+
+    assert characters_button.text() == "Characters (5)"
+    assert "Toujours." in _character_lines_of(script_tab, "Coquelicod")
+    script_tab.undo_stack.undo()
+    assert characters_button.text() == "Characters (6)"
+
+
+def test_split_shared_lines_and_choose_group_speakers(qtbot, tmp_path: Path):
+    script_tab = _open_characters_script(qtbot, tmp_path)
+    character_overview = script_tab.character_overview
+
+    character_overview.shared_lines_panel.split_requested.emit("Joe + Lala", ("Joe", "Lala"))
+    tous_line_index = 11
+    character_overview.group_lines_panel.line_speakers_chosen.emit([tous_line_index], ("Joe", "Lala"))
+
+    for character_name in ("Joe", "Lala"):
+        character_lines = _character_lines_of(script_tab, character_name)
+        assert "Oh no, not that !" in character_lines
+        assert "Hourra !" in character_lines
+    assert character_overview.group_lines_panel.line_count() == 0
+
+
+def test_character_decisions_are_kept_when_the_episode_is_reloaded(qtbot, tmp_path: Path):
+    script_tab = _open_characters_script(qtbot, tmp_path)
+    script_tab.character_overview.similar_names_panel.merge_requested.emit("Coquelicot", "Coquelicod")
+
+    reloaded_script_tab = ScriptTab(script_tab.get_episode())
+    qtbot.addWidget(reloaded_script_tab)
+
+    assert reloaded_script_tab.view_selector.view_buttons["character"].text() == "Characters (5)"
+
+
+def test_speech_relation_from_the_menu_is_undoable_and_saved(qtbot, tmp_path: Path):
+    script_tab = _open_characters_script(qtbot, tmp_path)
+    lala_speech = script_tab._structure.speeches[1]
+    script_lines = script_tab.get_episode().rule_based_script.loaded_script.lines
+    new_decisions = script_tab.get_episode().structure_decisions.with_speech_relation(
+        lala_speech.first_line_index, script_lines[lala_speech.first_line_index].text, SpeechRelation.INTERJECTION
+    )
+
+    script_tab._on_structure_decisions_requested(new_decisions)
+
+    assert script_tab._structure.speeches[1].relation == SpeechRelation.INTERJECTION
+    assert script_tab.get_episode().structure_decisions == new_decisions
+    script_tab.undo_stack.undo()
+    assert script_tab._structure.speeches[1].relation == SpeechRelation.REPLY
+
+
+# ----- AI second opinion (fake models: instant, no download) -----------------
+
+AI_SCRIPT_TEXT = "\n".join(
+    ["NELI -- Par ici !", "(Des voix crient au loin)", "KERGAN -- Vite !"]
+    + ["NELI -- On y va.", "KERGAN -- Allez !"] * 3
+)
+_SOUND_EXAMPLE_TEXTS = {
+    example.text for example in DIRECTION_TYPE_EXAMPLES if example.element_type == ScriptElementType.SOUND_DESIGN
+}
+
+
+class _FakeSoundEmbedder:
+    """Puts "Des voix crient au loin" right next to the sound design examples."""
+
+    model_name = "fake-embedder"
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        return [[1.0, 0.0] if text in _SOUND_EXAMPLE_TEXTS or "crient" in text else [0.0, 1.0] for text in texts]
+
+
+class _FakeReranker:
+    model_name = "fake-reranker"
+
+    def rank_labels(self, question: str, labels: list[str]) -> list[float]:
+        return [1.0 / len(labels)] * len(labels)
+
+
+def _use_fake_ai_models(monkeypatch, tmp_path: Path) -> None:
+    result_cache = ModelResultCache(tmp_path / "ai_cache.json")
+    fake_models = SharedAiModels(
+        CachingTextEmbedder(_FakeSoundEmbedder(), result_cache),
+        CachingLabelReranker(_FakeReranker(), result_cache),
+        result_cache,
+    )
+    monkeypatch.setattr(script_tab_module, "are_ai_models_downloaded", lambda: True)
+    monkeypatch.setattr(script_tab_module, "get_shared_ai_models", lambda: fake_models)
+
+
+def _open_ai_script(qtbot, tmp_path: Path) -> ScriptTab:
+    script_path = tmp_path / "ai.txt"
+    script_path.write_text(AI_SCRIPT_TEXT, encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.open_script_file(script_path)
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == AI_SCRIPT_TEXT)
+    return script_tab
+
+
+def test_without_models_the_tab_offers_to_download_them(qtbot, tmp_path: Path):
+    script_tab = _open_ai_script(qtbot, tmp_path)
+    assert "download the models" in script_tab.ai_status_label.text()
+    with qtbot.waitSignal(script_tab.ai_analysis_requested):
+        script_tab.ai_status_label.linkActivated.emit("ai")
+
+
+def test_ai_retypes_a_direction_in_the_background(qtbot, tmp_path: Path, monkeypatch):
+    _use_fake_ai_models(monkeypatch, tmp_path)
+    script_tab = _open_ai_script(qtbot, tmp_path)
+    sound_design_button = script_tab.view_selector.view_buttons[ScriptElementType.SOUND_DESIGN.value]
+
+    qtbot.waitUntil(lambda: "retyped" in script_tab.ai_status_label.text())
+
+    assert script_tab.ai_status_label.text() == "AI: 1 directions retyped"
+    assert sound_design_button.text() == "Sound design (1)"
+    script_tab.stop_ai_type_refinement()
+    assert sound_design_button.text() == "Sound design (0)"
+
+
+# ----- Editor: edit mode, live analysis, save -----------------------------------
+
+EDIT_SCRIPT_TEXT = "\n".join(["NELI -- Par ici !", "(Explosions)", "KERGAN -- Vite !"] + ["NELI -- Go.", "KERGAN -- Ok."] * 2)
+
+
+def _open_edit_script(qtbot, tmp_path: Path) -> ScriptTab:
+    script_path = tmp_path / "hangar.txt"
+    script_path.write_text(EDIT_SCRIPT_TEXT, encoding="utf-8")
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.open_script_file(script_path)
+    qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == EDIT_SCRIPT_TEXT)
+    return script_tab
+
+
+def test_edit_mode_shows_the_script_as_elements(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    edited_types = [element.element_type for element in script_tab.script_editor.get_elements()[:4]]
+    assert edited_types == [
+        ScriptElementType.CHARACTER, ScriptElementType.DIALOG, ScriptElementType.INDICATION, ScriptElementType.CHARACTER
+    ]
+    script_tab.view_selector.edit_button.click()
+    assert script_tab.view_pages.currentWidget() is script_tab.script_text_view
+
+
+def test_typing_a_new_character_updates_the_views(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.End)
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Return)  # Dialog -> Character
+    qtbot.keyClicks(script_tab.script_editor, "Mere")
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Return)  # Character -> Dialog
+    qtbot.keyClicks(script_tab.script_editor, "Attendez !")
+
+    characters_button = script_tab.view_selector.view_buttons["character"]
+    qtbot.waitUntil(lambda: characters_button.text() == "Characters (3)")
+    assert script_tab.file_name_label.text() == "Imported from hangar.txt (edited)"
+
+
+def test_export_writes_fountain_and_importing_it_keeps_the_types(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Start)
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Down)
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Down)  # "(Explosions)" line
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Tab)  # Indication -> Sound design
+    edited_elements = script_tab.script_editor.get_elements()
+    fountain_path = tmp_path / "hangar.fountain"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "hangar"), ""))
+
+    assert script_tab.export_fountain()  # also takes the last typed change into account
+
+    assert fountain_path.is_file() and script_tab.get_episode().export_path == str(fountain_path)
+    imported_script_tab = ScriptTab()
+    qtbot.addWidget(imported_script_tab)
+    imported_script_tab.open_script_file(fountain_path)
+    qtbot.waitUntil(lambda: imported_script_tab.script_text_view.toPlainText().startswith("NELI\n"))
+    assert imported_script_tab.script_editor.get_elements() == edited_elements
+    assert edited_elements[2].element_type == ScriptElementType.SOUND_DESIGN
+
+
+def test_original_formatting_layout_is_saved_with_the_episode(qtbot):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+
+    script_tab.show_page_layout("original")
+
+    assert script_tab.get_episode().page_layout_key == "original"
+    reloaded_script_tab = ScriptTab(script_tab.get_episode())
+    qtbot.addWidget(reloaded_script_tab)
+    assert reloaded_script_tab.editor_toolbar.get_page_layout().uses_source_formatting

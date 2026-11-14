@@ -1,0 +1,138 @@
+"""Tests for saving and loading a project folder: nothing is analyzed again, nothing is lost."""
+
+import json
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from easy_saga.core.project.project_model import (
+    Actor,
+    ActorContact,
+    Project,
+    ProjectCharacter,
+    RecordingSetup,
+    build_empty_episode,
+)
+from easy_saga.core.project.project_storage import (
+    EPISODES_FOLDER_NAME,
+    PROJECT_FILE_NAME,
+    SOURCES_FOLDER_NAME,
+    ProjectFileError,
+    build_episode_source,
+    load_project,
+    save_project,
+)
+from easy_saga.core.script_analysis.character_identity import CharacterDecisions
+from easy_saga.core.script_analysis.script_analyzer import analyze_script
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.script_analysis.script_structure import SpeechRelation, StructureDecisions
+from easy_saga.core.script_analysis.type_corrections import TypeCorrection
+from easy_saga.core.script_layout.page_layouts import US_PODCAST_LAYOUT, build_custom_layout
+
+SCRIPT_TEXT = "\n".join(
+    [
+        "SEQUENCE 01",
+        "NELI -- Par ici ! (hurlant) Vite !",
+        "MERE -- Oh non.",
+        "NELI -- On y va.",
+        "MERE -- Attends.",
+        "NELI -- Encore.",
+        "MERE -- Oui.",
+        "[porte qui claque]",
+    ]
+)
+
+
+def _build_project(tmp_path: Path) -> Project:
+    """A project with an imported episode (with decisions) and a typed one."""
+    script_path = tmp_path / "ep1.txt"
+    script_path.write_text(SCRIPT_TEXT, encoding="utf-8")
+    analyzed_script = analyze_script(script_path)
+    script_lines = analyzed_script.loaded_script.lines
+    imported_episode = replace(
+        build_empty_episode("Episode 1"),
+        rule_based_script=analyzed_script,
+        automatic_script=analyzed_script,
+        is_text_edited=False,
+        source=build_episode_source(script_path),
+        type_corrections=(TypeCorrection(7, 0, 18, ScriptElementType.MUSIC, script_lines[7].text),),
+        character_decisions=CharacterDecisions().with_merge("MERE", "NELI"),
+        structure_decisions=StructureDecisions().with_speech_relation(2, script_lines[2].text, SpeechRelation.SIMULTANEOUS),
+        page_layout_key="original",
+    )
+    custom_layout = build_custom_layout(US_PODCAST_LAYOUT, (), "Mon format")
+    return Project(
+        name="Ma saga",
+        episodes=(imported_episode, build_empty_episode("Episode 2")),
+        characters=(
+            ProjectCharacter(
+                "ch_1",
+                "Neli",
+                "Une sorcière",
+                ("NELI",),
+                recording_setups=(RecordingSetup("su_1", "VO", ("vo", "voix off")),),
+                staging_markers=("au telephone",),
+                actor_id="ac_1",
+            ),
+        ),
+        actors=(Actor("ac_1", "Alice", (ActorContact("Discord", "alice#1234"),), "Free on weekends"),),
+        page_layouts=(custom_layout,),
+        dismissed_similar_pairs=(("Dupond", "Dupont"),),
+    )
+
+
+def test_a_saved_project_loads_back_equal(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+
+    save_project(project_folder, project)
+    loaded_project = load_project(project_folder)
+
+    assert loaded_project.unreadable_episode_files == ()
+    assert loaded_project.project == project
+    first_episode_id = project.episodes[0].episode_id
+    assert (project_folder / SOURCES_FOLDER_NAME / f"{first_episode_id}.txt").read_text(encoding="utf-8") == SCRIPT_TEXT
+
+
+def test_saving_only_changed_episodes_and_removing_deleted_ones(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "saga.esaga"
+    save_project(project_folder, project)
+    first_episode, second_episode = project.episodes
+    renamed_project = project.with_episode(replace(second_episode, title="Épisode 2 bis")).without_episode(
+        first_episode.episode_id
+    )
+
+    save_project(project_folder, renamed_project, changed_episode_ids={second_episode.episode_id})
+
+    assert sorted(path.stem for path in (project_folder / EPISODES_FOLDER_NAME).iterdir()) == [second_episode.episode_id]
+    assert load_project(project_folder).project == renamed_project
+
+
+def test_a_damaged_episode_is_reported_and_the_others_still_open(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "saga.esaga"
+    save_project(project_folder, project)
+    damaged_episode_id = project.episodes[0].episode_id
+    (project_folder / EPISODES_FOLDER_NAME / f"{damaged_episode_id}.json").write_text("{not json", encoding="utf-8")
+
+    loaded_project = load_project(project_folder)
+
+    assert loaded_project.unreadable_episode_files == (f"{damaged_episode_id}.json",)
+    assert [episode.title for episode in loaded_project.project.episodes] == ["Episode 2"]
+
+
+@pytest.mark.parametrize("project_file_content", ["[1, 2]", "{broken", json.dumps({"format_version": 99, "episodes": []})])
+def test_a_damaged_or_newer_project_file_is_refused(tmp_path: Path, project_file_content: str):
+    project_folder = tmp_path / "saga.esaga"
+    project_folder.mkdir()
+    (project_folder / PROJECT_FILE_NAME).write_text(project_file_content, encoding="utf-8")
+
+    with pytest.raises(ProjectFileError):
+        load_project(project_folder)
+
+
+def test_a_missing_project_is_refused(tmp_path: Path):
+    with pytest.raises(ProjectFileError):
+        load_project(tmp_path / "nothing.esaga")

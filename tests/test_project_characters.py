@@ -1,0 +1,138 @@
+"""Tests for the global characters: one per saga character, whatever the episodes call them."""
+
+from dataclasses import replace
+from pathlib import Path
+
+from easy_saga.core.project.project_characters import (
+    find_project_character,
+    find_similar_project_characters,
+    list_character_appearances,
+    list_project_name_knowledge,
+    sync_project_characters,
+    with_character_changed,
+    with_characters_merged,
+    with_similar_characters_dismissed,
+)
+from easy_saga.core.project.project_model import Project, build_empty_episode
+from easy_saga.core.script_analysis.character_identity import NameSimilarityVerdict
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
+from easy_saga.core.script_analysis.script_elements import ScriptElement, analyze_script_elements
+
+
+def _build_episode(title: str, speeches: list[tuple[str, str]]):
+    script_elements = []
+    for character_name, dialog_text in speeches:
+        script_elements += [ScriptElement(Type.CHARACTER, character_name), ScriptElement(Type.DIALOG, dialog_text)]
+    analyzed_script = analyze_script_elements(script_elements, Path(f"{title}.fountain"))
+    return replace(build_empty_episode(title), rule_based_script=analyzed_script, automatic_script=analyzed_script)
+
+
+def _build_project() -> Project:
+    first_episode = _build_episode("Episode 1", [("Neli", "Par ici !"), ("Joe", "Oui."), ("Neli", "Vite.")])
+    second_episode = _build_episode("Episode 2", [("NELI", "Encore moi."), ("Tous", "Hourra !")])
+    return Project(name="Saga", episodes=(first_episode, second_episode))
+
+
+def test_a_character_coming_back_in_another_episode_is_one_character():
+    project = sync_project_characters(_build_project())
+
+    assert sorted(character.name for character in project.characters) == ["Joe", "Neli"]
+    neli = find_project_character(project.characters, "NELI")
+    appearances = list_character_appearances(project)[neli.character_id]
+    assert [(appearance.episode_title, appearance.spoken_line_count) for appearance in appearances] == [
+        ("Episode 1", 2),
+        ("Episode 2", 1),
+    ]
+
+
+def test_renaming_keeps_the_link_with_the_scripts():
+    project = sync_project_characters(_build_project())
+    neli = find_project_character(project.characters, "Neli")
+
+    project = with_character_changed(project, neli.character_id, "Néli la sorcière", "Jeune sorcière colérique")
+
+    renamed_neli = find_project_character(project.characters, "NELI")
+    assert (renamed_neli.name, renamed_neli.description) == ("Néli la sorcière", "Jeune sorcière colérique")
+    assert len(list_character_appearances(project)[renamed_neli.character_id]) == 2
+    assert sync_project_characters(project).characters == project.characters
+
+
+def test_merging_two_characters_keeps_both_names_and_descriptions():
+    project = sync_project_characters(_build_project())
+    neli = find_project_character(project.characters, "Neli")
+    joe = find_project_character(project.characters, "Joe")
+    project = with_character_changed(project, joe.character_id, "Joe", "Son frère")
+
+    project = with_characters_merged(project, neli.character_id, joe.character_id)
+
+    assert [character.name for character in project.characters] == ["Neli"]
+    assert find_project_character(project.characters, "Joe").description == "Son frère"
+    appearances = list_character_appearances(project)[neli.character_id]
+    assert [appearance.script_name for appearance in appearances] == ["Joe", "Neli", "NELI"]
+
+
+def test_characters_without_episode_or_description_are_dropped():
+    project = sync_project_characters(_build_project())
+    joe = find_project_character(project.characters, "Joe")
+    project = with_character_changed(project, joe.character_id, "Joe", "")
+
+    project_without_episode_1 = sync_project_characters(project.without_episode(project.episodes[0].episode_id))
+
+    assert [character.name for character in project_without_episode_1.characters] == ["Neli"]
+
+
+def _build_typo_project() -> Project:
+    first_episode = _build_episode("Episode 1", [("Coquelicod", "Bonjour."), ("Joe", "Salut."), ("Coquelicod", "Ça va ?"), ("Joe", "Oui.")])
+    second_episode = _build_episode("Episode 2", [("Coquelicot", "Me revoilà."), ("Joe", "Super.")])
+    return sync_project_characters(Project(name="Saga", episodes=(first_episode, second_episode)))
+
+
+def test_each_episode_knows_the_names_of_the_other_episodes_only():
+    project = _build_typo_project()
+    first_episode, second_episode = project.episodes
+
+    knowledge_by_episode_id = list_project_name_knowledge(project)
+
+    second_knowledge = knowledge_by_episode_id[second_episode.episode_id]
+    assert sorted(second_knowledge.line_counts) == [("Coquelicod", 2, "Episode 1"), ("Joe", 2, "Episode 1")]
+    assert ("Joe", 3, "Episode 1") not in knowledge_by_episode_id[first_episode.episode_id].line_counts
+
+
+def test_similar_global_characters_across_episodes_are_proposed():
+    project = _build_typo_project()
+    appearances_by_id = list_character_appearances(project)
+
+    similar_pairs = find_similar_project_characters(project, appearances_by_id)
+
+    assert [(pair.first_name, pair.second_name, pair.verdict) for pair in similar_pairs] == [
+        ("Coquelicod", "Coquelicot", NameSimilarityVerdict.TYPO)
+    ]
+    assert similar_pairs[0].known_from_episode == "Episode 2"
+
+
+def test_global_characters_replying_to_each_other_are_two_characters():
+    episode = _build_episode("Episode 1", [("Dupont", "Bonjour."), ("Dupond", "Bonjour."), ("Dupont", "Ah.")])
+    project = sync_project_characters(Project(name="Saga", episodes=(episode,)))
+
+    similar_pairs = find_similar_project_characters(project, list_character_appearances(project))
+
+    assert similar_pairs[0].verdict == NameSimilarityVerdict.TWO_CHARACTERS
+
+
+def test_characters_said_different_are_not_proposed_again_anywhere():
+    project = with_similar_characters_dismissed(_build_typo_project(), "Coquelicot", "Coquelicod")
+
+    assert find_similar_project_characters(project, list_character_appearances(project)) == []
+    second_knowledge = list_project_name_knowledge(project)[project.episodes[1].episode_id]
+    assert ("Coquelicod", "Coquelicot") in second_knowledge.dismissed_pairs
+
+
+def test_a_global_merge_is_proposed_in_the_episode_that_has_both_names():
+    episode = _build_episode("Episode 1", [("Neli", "Bonjour."), ("Joe", "Oui."), ("Néli", "Salut.")])
+    project = sync_project_characters(Project(name="Saga", episodes=(episode,)))
+    neli = find_project_character(project.characters, "Neli")
+    project = with_characters_merged(project, neli.character_id, find_project_character(project.characters, "Néli").character_id)
+
+    knowledge = list_project_name_knowledge(project)[episode.episode_id]
+
+    assert ("Neli", "Néli") in knowledge.same_character_names

@@ -1,0 +1,335 @@
+"""Save and load a project folder.
+
+    MySaga.esaga/
+      project.json          name, episode order, global characters, custom layouts
+      episodes/<id>.json    one episode: its lines with formatting, analyses, user's decisions
+      sources/<id>.<ext>    copy of each imported file (reference only, never read again)
+
+Each file is written to a temporary file first, then renamed over the old one, so a
+crash never leaves a half-written file. Only changed episodes need to be rewritten.
+A damaged episode file does not stop the project from opening: it is reported instead.
+"""
+
+import hashlib
+import json
+import os
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+from easy_saga.core.project.analyzed_script_json import (
+    AnalyzedScriptJsonError,
+    analysis_from_json,
+    analysis_to_json,
+    loaded_script_from_json,
+    loaded_script_to_json,
+)
+from easy_saga.core.project.project_model import (
+    Actor,
+    ActorContact,
+    Episode,
+    EpisodeSource,
+    Project,
+    ProjectCharacter,
+    RecordingSetup,
+)
+from easy_saga.core.script_analysis.character_identity import character_decisions_from_json, character_decisions_to_json
+from easy_saga.core.script_analysis.script_structure import structure_decisions_from_json, structure_decisions_to_json
+from easy_saga.core.script_analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
+from easy_saga.core.script_layout.page_layouts import DEFAULT_LAYOUT_KEY, page_layout_from_json, page_layout_to_json
+
+FORMAT_VERSION = 1
+PROJECT_FOLDER_SUFFIX = ".esaga"
+PROJECT_FILE_NAME = "project.json"
+EPISODES_FOLDER_NAME = "episodes"
+SOURCES_FOLDER_NAME = "sources"
+_TEMPORARY_SUFFIX = ".tmp"
+
+
+class ProjectFileError(Exception):
+    """The project cannot be opened (missing, damaged, or made by a newer version of the app)."""
+
+
+@dataclass(frozen=True)
+class LoadedProject:
+    """A project read from its folder.
+
+    Attributes:
+        project: Everything that could be read.
+        unreadable_episode_files: Names of the episode files that are damaged (left out).
+    """
+
+    project: Project
+    unreadable_episode_files: tuple[str, ...] = ()
+
+
+def save_project(project_folder: Path, project: Project, changed_episode_ids: set[str] | None = None) -> None:
+    """Write the project file and the episodes (all, or only the changed ones).
+
+    Episode files of removed episodes are deleted; imported files are copied once into sources/.
+
+    Raises:
+        OSError: the folder cannot be written.
+    """
+    episodes_folder = project_folder / EPISODES_FOLDER_NAME
+    episodes_folder.mkdir(parents=True, exist_ok=True)
+    for episode in project.episodes:
+        if changed_episode_ids is None or episode.episode_id in changed_episode_ids:
+            _write_json_file(episodes_folder / _get_episode_file_name(episode.episode_id), episode_to_json(episode))
+            _copy_source_file(project_folder, episode)
+    _write_json_file(project_folder / PROJECT_FILE_NAME, _project_to_json(project))
+    _delete_removed_episode_files(episodes_folder, project)
+
+
+def load_project(project_folder: Path) -> LoadedProject:
+    """Read a project folder.
+
+    Raises:
+        ProjectFileError: project.json is missing, damaged or from a newer version.
+    """
+    json_project = _read_json_file(project_folder / PROJECT_FILE_NAME)
+    try:
+        episode_entries = list(json_project["episodes"])
+        characters = tuple(_character_from_json(json_character) for json_character in json_project.get("characters", []))
+        page_layouts = tuple(
+            page_layout
+            for page_layout in (page_layout_from_json(json_layout) for json_layout in json_project.get("page_layouts", []))
+            if page_layout is not None
+        )
+        project_name = str(json_project.get("name", project_folder.stem))
+        actors = tuple(_actor_from_json(json_actor) for json_actor in json_project.get("actors", []))
+        dismissed_similar_pairs = tuple(
+            tuple(sorted((str(first_name), str(second_name))))
+            for first_name, second_name in json_project.get("dismissed_similar_pairs", [])
+        )
+    except (KeyError, TypeError, ValueError) as error:
+        raise ProjectFileError(f"Damaged project file: {error}") from error
+    episodes, unreadable_episode_files = _load_episodes(project_folder, episode_entries)
+    project = Project(
+        name=project_name,
+        episodes=episodes,
+        characters=characters,
+        page_layouts=page_layouts,
+        actors=actors,
+        dismissed_similar_pairs=dismissed_similar_pairs,
+    )
+    return LoadedProject(project, unreadable_episode_files)
+
+
+def build_episode_source(script_path: Path) -> EpisodeSource:
+    """Remember where a script was imported from, and a hash of its content.
+
+    Raises:
+        OSError: the file cannot be read.
+    """
+    file_hash = hashlib.sha1(script_path.read_bytes()).hexdigest()
+    return EpisodeSource(str(script_path.resolve()), script_path.suffix.lstrip(".").lower(), file_hash)
+
+
+def is_project_folder(folder: Path) -> bool:
+    """True if the folder holds a project file."""
+    return (folder / PROJECT_FILE_NAME).is_file()
+
+
+# ----- Episodes -----------------------------------------------------------------
+
+
+def episode_to_json(episode: Episode) -> dict:
+    """An episode as a JSON-ready dictionary (the lines are written once for both analyses)."""
+    is_automatic_same = episode.automatic_script == episode.rule_based_script
+    return {
+        "format_version": FORMAT_VERSION,
+        "episode_id": episode.episode_id,
+        "title": episode.title,
+        "source": _source_to_json(episode.source),
+        "page_layout_key": episode.page_layout_key,
+        "is_text_edited": episode.is_text_edited,
+        "export_path": episode.export_path,
+        "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
+        "rule_based_analysis": analysis_to_json(episode.rule_based_script),
+        "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
+        "type_corrections": type_corrections_to_json(list(episode.type_corrections)),
+        "character_decisions": character_decisions_to_json(episode.character_decisions),
+        "structure_decisions": structure_decisions_to_json(episode.structure_decisions),
+    }
+
+
+def episode_from_json(json_episode: dict) -> Episode:
+    """Rebuild an episode, without analyzing anything again.
+
+    Raises:
+        ProjectFileError: the episode is damaged or from a newer version.
+    """
+    _check_format_version(json_episode)
+    try:
+        loaded_script = loaded_script_from_json(json_episode["script"])
+        rule_based_script = analysis_from_json(json_episode["rule_based_analysis"], loaded_script)
+        json_automatic_analysis = json_episode.get("automatic_analysis")
+        automatic_script = (
+            rule_based_script if json_automatic_analysis is None else analysis_from_json(json_automatic_analysis, loaded_script)
+        )
+        script_lines = loaded_script.lines
+        return Episode(
+            episode_id=str(json_episode["episode_id"]),
+            title=str(json_episode["title"]),
+            rule_based_script=rule_based_script,
+            automatic_script=automatic_script,
+            type_corrections=tuple(type_corrections_from_json(json_episode.get("type_corrections", []), script_lines)),
+            character_decisions=character_decisions_from_json(json_episode.get("character_decisions", {}), script_lines),
+            structure_decisions=structure_decisions_from_json(json_episode.get("structure_decisions", {}), script_lines),
+            is_text_edited=bool(json_episode.get("is_text_edited", False)),
+            source=_source_from_json(json_episode.get("source")),
+            page_layout_key=str(json_episode.get("page_layout_key", DEFAULT_LAYOUT_KEY)),
+            export_path=str(json_episode.get("export_path", "")),
+        )
+    except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
+        raise ProjectFileError(f"Damaged episode: {error}") from error
+
+
+def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[Episode, ...], tuple[str, ...]]:
+    """The episodes listed in project.json, in order; damaged ones are reported, not loaded."""
+    episodes = []
+    unreadable_episode_files = []
+    for episode_entry in episode_entries:
+        episode_file_name = _get_episode_file_name(str(episode_entry.get("id", "")) if isinstance(episode_entry, dict) else "")
+        try:
+            episodes.append(episode_from_json(_read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name)))
+        except ProjectFileError:
+            unreadable_episode_files.append(episode_file_name)
+    return tuple(episodes), tuple(unreadable_episode_files)
+
+
+def _get_episode_file_name(episode_id: str) -> str:
+    return f"{episode_id}.json"
+
+
+def _copy_source_file(project_folder: Path, episode: Episode) -> None:
+    """Keep a copy of the imported file in the project, once (a missing original is skipped)."""
+    if episode.source is None:
+        return
+    copied_path = project_folder / SOURCES_FOLDER_NAME / f"{episode.episode_id}.{episode.source.file_format}"
+    original_path = Path(episode.source.original_path)
+    if copied_path.exists() or not original_path.exists():
+        return
+    copied_path.parent.mkdir(parents=True, exist_ok=True)
+    if original_path.is_dir():  # .rtfd "files" are folders on macOS
+        shutil.copytree(original_path, copied_path)
+    else:
+        shutil.copy2(original_path, copied_path)
+
+
+def _delete_removed_episode_files(episodes_folder: Path, project: Project) -> None:
+    kept_file_names = {_get_episode_file_name(episode.episode_id) for episode in project.episodes}
+    for episode_path in episodes_folder.glob("*.json"):
+        if episode_path.name not in kept_file_names:
+            episode_path.unlink(missing_ok=True)
+
+
+def _source_to_json(source: EpisodeSource | None) -> dict | None:
+    if source is None:
+        return None
+    return {"original_path": source.original_path, "file_format": source.file_format, "sha1": source.sha1}
+
+
+def _source_from_json(json_source: object) -> EpisodeSource | None:
+    if not isinstance(json_source, dict):
+        return None
+    return EpisodeSource(str(json_source["original_path"]), str(json_source["file_format"]), str(json_source["sha1"]))
+
+
+# ----- Project file -------------------------------------------------------------
+
+
+def _project_to_json(project: Project) -> dict:
+    return {
+        "format_version": FORMAT_VERSION,
+        "name": project.name,
+        "episodes": [{"id": episode.episode_id, "title": episode.title} for episode in project.episodes],
+        "characters": [_character_to_json(character) for character in project.characters],
+        "page_layouts": [page_layout_to_json(page_layout) for page_layout in project.page_layouts],
+        "actors": [_actor_to_json(actor) for actor in project.actors],
+        "dismissed_similar_pairs": [list(dismissed_pair) for dismissed_pair in project.dismissed_similar_pairs],
+    }
+
+
+def _character_to_json(character: ProjectCharacter) -> dict:
+    return {
+        "id": character.character_id,
+        "name": character.name,
+        "description": character.description,
+        "script_names": list(character.script_names),
+        "recording_setups": [
+            {"id": setup.setup_id, "name": setup.name, "markers": list(setup.markers)}
+            for setup in character.recording_setups
+        ],
+        "staging_markers": list(character.staging_markers),
+        "actor_id": character.actor_id,
+    }
+
+
+def _character_from_json(json_character: dict) -> ProjectCharacter:
+    return ProjectCharacter(
+        character_id=str(json_character["id"]),
+        name=str(json_character["name"]),
+        description=str(json_character.get("description", "")),
+        script_names=tuple(str(script_name) for script_name in json_character.get("script_names", [])),
+        recording_setups=tuple(
+            RecordingSetup(str(json_setup["id"]), str(json_setup["name"]), tuple(str(marker) for marker in json_setup.get("markers", [])))
+            for json_setup in json_character.get("recording_setups", [])
+        ),
+        staging_markers=tuple(str(marker) for marker in json_character.get("staging_markers", [])),
+        actor_id=str(json_character.get("actor_id", "")),
+    )
+
+
+def _actor_to_json(actor: Actor) -> dict:
+    return {
+        "id": actor.actor_id,
+        "name": actor.name,
+        "contacts": [{"kind": contact.kind, "value": contact.value} for contact in actor.contacts],
+        "notes": actor.notes,
+    }
+
+
+def _actor_from_json(json_actor: dict) -> Actor:
+    return Actor(
+        actor_id=str(json_actor["id"]),
+        name=str(json_actor["name"]),
+        contacts=tuple(
+            ActorContact(str(json_contact.get("kind", "")), str(json_contact.get("value", "")))
+            for json_contact in json_actor.get("contacts", [])
+        ),
+        notes=str(json_actor.get("notes", "")),
+    )
+
+
+# ----- JSON files ---------------------------------------------------------------
+
+
+def _write_json_file(file_path: Path, json_content: dict) -> None:
+    """Write next to the file, then rename: the old file stays whole until the new one is complete."""
+    temporary_path = file_path.with_name(file_path.name + _TEMPORARY_SUFFIX)
+    temporary_path.write_text(json.dumps(json_content, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(temporary_path, file_path)
+
+
+def _read_json_file(file_path: Path) -> dict:
+    """Content of a project or episode file, checked for its format version.
+
+    Raises:
+        ProjectFileError: missing, unreadable, not a JSON object, or newer format.
+    """
+    try:
+        json_content = json.loads(file_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ProjectFileError(f"Cannot read {file_path.name}: {error}") from error
+    if not isinstance(json_content, dict):
+        raise ProjectFileError(f"{file_path.name} is not a project file")
+    _check_format_version(json_content)
+    return json_content
+
+
+def _check_format_version(json_content: dict) -> None:
+    format_version = json_content.get("format_version")
+    if not isinstance(format_version, int) or format_version > FORMAT_VERSION:
+        raise ProjectFileError("This project was saved by a newer version of the app")

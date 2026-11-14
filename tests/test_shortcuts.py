@@ -1,0 +1,52 @@
+"""Tests for the editable shortcuts: defaults, saved choices, conflicts, reset, settings page."""
+
+from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtWidgets import QMessageBox
+
+from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.application.shortcuts_page import ShortcutsPage
+
+
+def _build_registry(qapp) -> tuple[ShortcutRegistry, QAction, QAction]:
+    registry = ShortcutRegistry()
+    save_action = QAction("&Save project", qapp)
+    export_action = QAction("&Export script", qapp)
+    registry.register("file.save_project", save_action, QKeySequence("Ctrl+S"))
+    registry.register("file.export_fountain", export_action, QKeySequence("Ctrl+E"))
+    return registry, save_action, export_action
+
+
+def test_a_saved_shortcut_is_applied_at_startup_and_reset_gives_the_default(qapp):
+    registry, save_action, _export_action = _build_registry(qapp)
+    registry.set_shortcut("file.save_project", QKeySequence("Ctrl+Shift+K"))
+
+    restarted_registry, restarted_save_action, _ = _build_registry(qapp)
+
+    assert restarted_save_action.shortcut() == QKeySequence("Ctrl+Shift+K")
+    restarted_registry.reset("file.save_project")
+    assert restarted_save_action.shortcut() == QKeySequence("Ctrl+S")
+    assert _build_registry(qapp)[1].shortcut() == QKeySequence("Ctrl+S")
+
+
+def test_conflicts_are_found_and_names_have_no_mnemonic(qapp):
+    registry, _save_action, _export_action = _build_registry(qapp)
+
+    assert registry.find_conflicts(QKeySequence("Ctrl+E")) == ["file.export_fountain"]
+    assert registry.find_conflicts(QKeySequence("Ctrl+E"), ignored_action_id="file.export_fountain") == []
+    assert registry.get_action_name("file.save_project") == "Save project"
+
+
+def test_the_shortcuts_page_changes_an_action_and_takes_a_used_shortcut_when_agreed(qtbot, qapp, monkeypatch):
+    registry, save_action, export_action = _build_registry(qapp)
+    shortcuts_page = ShortcutsPage(registry)
+    qtbot.addWidget(shortcuts_page)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    save_row_edit = shortcuts_page.shortcuts_table.cellWidget(0, 1)
+
+    save_row_edit.setKeySequence(QKeySequence("Ctrl+E"))
+    save_row_edit.editingFinished.emit()
+
+    assert save_action.shortcut() == QKeySequence("Ctrl+E")
+    assert export_action.shortcut().isEmpty()  # it gave its shortcut away
+    shortcuts_page.search_field.setText("export")
+    assert shortcuts_page.shortcuts_table.isRowHidden(0) and not shortcuts_page.shortcuts_table.isRowHidden(1)

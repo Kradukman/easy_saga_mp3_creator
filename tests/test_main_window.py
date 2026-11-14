@@ -1,12 +1,19 @@
-import os
+"""Tests for the main window: language switch, projects with several episodes, global characters."""
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
 
+from easy_saga.core.script_analysis.character_identity import NameSimilarityVerdict
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.main_window import MainWindow
+from easy_saga.ui.navigation_sidebar import ACTORS_PAGE_KEY, CHARACTERS_PAGE_KEY, build_episode_page_key
+
+EPISODE_1_TEXT = "\n".join(["NELI -- Par ici !", "JOE -- Oui.", "NELI -- Vite.", "JOE -- Go.", "NELI -- Allez.", "JOE -- Ok."])
+EPISODE_2_TEXT = "\n".join(["NELI -- Encore moi.", "KERGAN -- Salut.", "NELI -- Bon.", "KERGAN -- Bien.", "NELI -- Ok.", "KERGAN -- Go."])
 
 
 @pytest.fixture(scope="module")
@@ -14,16 +21,399 @@ def app():
     return QApplication.instance() or QApplication([])
 
 
+def _build_window(qtbot) -> MainWindow:
+    window = MainWindow(LanguageManager())
+    qtbot.addWidget(window)
+    return window
+
+
+def _import_two_episodes(qtbot, window: MainWindow, tmp_path: Path) -> None:
+    script_paths = [tmp_path / "Episode 1.txt", tmp_path / "Episode 2.txt"]
+    script_paths[0].write_text(EPISODE_1_TEXT, encoding="utf-8")
+    script_paths[1].write_text(EPISODE_2_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files(script_paths)
+    qtbot.waitUntil(lambda: all(not window.episode_pages.get_script_tab(index).is_empty() for index in range(2)))
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 3)
+
+
 def test_language_switch_updates_labels(app):
     languages = LanguageManager()
     window = MainWindow(languages)
-    assert window.tabs.tabText(1) == "Rushes"
+    assert window.go_actors_action.text() == "Actors"
 
     assert languages.set_language("fr")
     app.processEvents()
-    assert window.tabs.tabText(1) == "Rushs"
+    assert window.go_actors_action.text() == "Comédiens"
     assert window.language_menu.title() == "&Langue"
 
     assert languages.set_language("en")
     app.processEvents()
-    assert window.tabs.tabText(1) == "Rushes"
+    assert window.go_actors_action.text() == "Actors"
+
+
+def test_the_app_starts_in_the_editor_of_an_empty_episode(qtbot):
+    window = _build_window(qtbot)
+
+    script_tab = window.episode_pages.get_current_script_tab()
+    assert window.episode_pages.count() == 1
+    assert script_tab.view_pages.currentWidget() is script_tab.editor_page
+    assert not window.project_controller.has_unsaved_changes()
+
+
+def test_quitting_an_untitled_project_with_changes_asks(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+    qtbot.keyClicks(window.episode_pages.get_current_script_tab().script_editor, "Episode 1")
+    qtbot.waitUntil(window.project_controller.has_unsaved_changes)
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Cancel)
+
+    assert not window.close()  # cancelled: the window stays open
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Discard)
+    assert window.close()
+
+
+def test_imported_scripts_become_episodes_with_shared_characters(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+
+    _import_two_episodes(qtbot, window, tmp_path)
+
+    assert [window.episode_pages.get_episode_title(index) for index in range(2)] == ["Episode 1", "Episode 2"]
+    characters_model = window.characters_tab.characters_model
+    rows_by_name = {characters_model.get_character(row).name: row for row in range(characters_model.rowCount())}
+    neli_appearances = characters_model.get_appearances(rows_by_name["NELI"])
+    assert [appearance.episode_title for appearance in neli_appearances] == ["Episode 1", "Episode 2"]
+
+
+def test_a_saved_project_reopens_without_analyzing_again(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    characters_model = window.characters_tab.characters_model
+    neli_row = next(row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "NELI")
+    characters_model.setData(characters_model.index(neli_row, 1), "Jeune sorcière")
+    window.episode_pages.get_script_tab(1).show_page_layout("original")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "Ma saga"), ""))
+    assert window.save_project_as()
+    project_folder = tmp_path / "Ma saga.esaga"
+    assert not window.project_controller.has_unsaved_changes()
+    window.close()
+
+    reopened_window = _build_window(qtbot)  # the last project is reopened at startup
+
+    assert reopened_window.project_controller.project_folder == project_folder
+    episode_pages = reopened_window.episode_pages
+    assert [episode_pages.get_episode_title(index) for index in range(episode_pages.count())] == ["Episode 1", "Episode 2"]
+    second_script_tab = episode_pages.get_script_tab(1)
+    assert second_script_tab.file_name_label.text() == "Imported from Episode 2.txt"  # no "Loading…": not analyzed
+    assert second_script_tab.editor_toolbar.get_page_layout().uses_source_formatting
+    reopened_characters = reopened_window.project_controller.get_characters()
+    assert {character.name: character.description for character in reopened_characters}["NELI"] == "Jeune sorcière"
+
+
+def test_a_saved_project_is_saved_again_automatically(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga.esaga"), ""))
+    assert window.save_project_as()
+
+    qtbot.keyClicks(window.episode_pages.get_current_script_tab().script_editor, "Scene 1")
+
+    qtbot.waitUntil(window.project_controller.has_unsaved_changes)
+    qtbot.waitUntil(lambda: not window.project_controller.has_unsaved_changes(), timeout=6000)
+    assert "Scene 1" in next((tmp_path / "saga.esaga" / "episodes").iterdir()).read_text(encoding="utf-8")
+
+
+def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    second_episode_id = window.episode_pages.get_script_tab(1).get_episode().episode_id
+    window.episode_pages.setCurrentIndex(0)
+
+    window.characters_tab.episode_character_requested.emit(second_episode_id, "KERGAN")
+
+    script_tab = window.episode_pages.get_current_script_tab()
+    assert script_tab.get_episode().episode_id == second_episode_id
+    assert script_tab.view_pages.currentWidget() is script_tab.character_overview
+    lines_model = script_tab.character_overview.character_lines_table.model()
+    assert lines_model.rowCount() == 3
+
+
+def test_new_episodes_and_removing_one(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+
+    window.new_episode_action.trigger()
+    assert [window.episode_pages.get_episode_title(index) for index in range(2)] == ["Episode 1", "Episode 2"]
+    qtbot.keyClicks(window.episode_pages.get_current_script_tab().script_editor, "Texte")
+    qtbot.waitUntil(lambda: not window.episode_pages.get_current_script_tab().is_empty())
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    window.close_episode_action.trigger()
+
+    assert window.episode_pages.count() == 1
+
+
+def test_a_custom_layout_is_offered_in_every_episode(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+    window.new_episode_action.trigger()
+    first_script_tab = window.episode_pages.get_script_tab(0)
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+
+    first_script_tab.editor_toolbar.layout_editing_requested.emit(first_script_tab.editor_toolbar.get_page_layout(), True)
+
+    custom_layouts = window.project_controller.get_page_layouts()
+    assert [page_layout.name for page_layout in custom_layouts] == ["My layout 1"]
+    second_layout_combo = window.episode_pages.get_script_tab(1).editor_toolbar.layout_combo
+    assert second_layout_combo.findData(custom_layouts[0].key) >= 0
+    assert window.episode_pages.get_current_script_tab().get_episode().page_layout_key == custom_layouts[0].key
+    assert custom_layouts[0].formats[ScriptElementType.CHARACTER].is_all_caps
+
+
+TYPO_EPISODE_1_TEXT = "\n".join(
+    ["Coquelicod -- Bonjour.", "Joe -- Salut.", "Coquelicod -- Ca va ?", "Joe -- Oui.", "Coquelicod -- Bien.", "Joe -- Ok.", "Coquelicot -- Hop."]
+)
+TYPO_EPISODE_2_TEXT = "\n".join(["Joe -- Encore.", "Coquelicot -- Me revoila.", "Joe -- Super.", "Momo -- Coucou."] * 2)
+
+
+def _import_typo_episodes(qtbot, window: MainWindow, tmp_path: Path) -> None:
+    script_paths = [tmp_path / "Episode 1.txt", tmp_path / "Episode 2.txt"]
+    script_paths[0].write_text(TYPO_EPISODE_1_TEXT, encoding="utf-8")
+    script_paths[1].write_text(TYPO_EPISODE_2_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files(script_paths)
+    qtbot.waitUntil(lambda: all(not window.episode_pages.get_script_tab(index).is_empty() for index in range(2)))
+    qtbot.waitUntil(lambda: window.characters_tab.similar_names_panel.pair_count() > 0)
+
+
+def test_a_merge_made_in_one_episode_is_suggested_first_in_the_others(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_typo_episodes(qtbot, window, tmp_path)
+    first_overview = window.episode_pages.get_script_tab(0).character_overview
+    second_panel = window.episode_pages.get_script_tab(1).character_overview.similar_names_panel
+
+    first_overview.similar_names_panel.merge_requested.emit("Coquelicot", "Coquelicod")
+
+    def is_merge_suggested() -> bool:
+        first_pair = second_panel.get_similar_pairs()[0] if second_panel.pair_count() else None
+        return first_pair is not None and first_pair.verdict == NameSimilarityVerdict.KNOWN_ELSEWHERE
+
+    qtbot.waitUntil(is_merge_suggested)
+    first_pair = second_panel.get_similar_pairs()[0]
+    assert (first_pair.first_name, first_pair.second_name, first_pair.known_from_episode) == (
+        "Coquelicod", "Coquelicot", "Episode 1"
+    )
+    second_script_tab = window.episode_pages.get_script_tab(1)
+    assert "Coquelicod" in second_script_tab.script_editor._character_names_model.stringList()  # typing proposes it
+
+
+def test_the_characters_tab_proposes_typos_across_episodes_and_remembers_different(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_typo_episodes(qtbot, window, tmp_path)
+    tab_panel = window.characters_tab.similar_names_panel
+    tab_pair = tab_panel.get_similar_pairs()[0]
+    assert (tab_pair.first_name, tab_pair.second_name) == ("Coquelicod", "Coquelicot")
+
+    tab_panel.pair_dismissed.emit("Coquelicod", "Coquelicot")
+
+    qtbot.waitUntil(lambda: tab_panel.pair_count() == 0)
+    second_panel = window.episode_pages.get_script_tab(1).character_overview.similar_names_panel
+    assert not any(pair.second_name == "Coquelicot" for pair in second_panel.get_similar_pairs())
+    assert window.project_controller.get_project().dismissed_similar_pairs == (("Coquelicod", "Coquelicot"),)
+
+
+def test_same_character_in_the_characters_tab_merges_the_global_characters(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_typo_episodes(qtbot, window, tmp_path)
+    tab_panel = window.characters_tab.similar_names_panel
+    window.show_page(CHARACTERS_PAGE_KEY)
+    window.show()
+    tab_panel.focus_first_pair()
+
+    qtbot.keyClick(tab_panel.focusWidget(), Qt.Key.Key_Return)
+
+    character_names = [character.name for character in window.project_controller.get_characters()]
+    assert "Coquelicot" not in character_names and "Coquelicod" in character_names
+
+
+SETUP_SCRIPT_TEXT = "\n".join(
+    [
+        "Jerefa VO -- Bienvenue.",
+        "Olrich -- Salut.",
+        "Jerefa -- Bonjour.",
+        "Olrich -- Ca va ?",
+        "Jerefa VO -- Encore moi.",
+        "Olrich -- Ok.",
+        "Jerefa, essoufflee -- J'arrive.",
+        "Olrich -- Bien.",
+        "Jerefa, essoufflee -- Ouf.",
+    ]
+)
+
+
+def _select_character_in_tab(window: MainWindow, character_name: str) -> None:
+    characters_tab = window.characters_tab
+    characters_model = characters_tab.characters_model
+    character_row = next(
+        row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == character_name
+    )
+    proxy_index = characters_tab._filter_model.mapFromSource(characters_model.index(character_row, 0))
+    characters_tab.characters_tree.setCurrentIndex(proxy_index)
+
+
+def test_recording_setups_are_proposed_confirmed_and_nested_in_the_character(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 2)
+    window.show_page(CHARACTERS_PAGE_KEY)
+    window.show()
+    detail_panel = window.characters_tab.detail_panel
+
+    _select_character_in_tab(window, "Jerefa")
+
+    assert detail_panel.lines_model.rowCount() == 5
+    setup_panel = detail_panel.setup_panel
+    assert setup_panel.suggestion_count() == 2  # VO (2 lines), essoufflee (2 lines)
+    setup_panel.focus_first_suggestion()
+    qtbot.keyClick(setup_panel.focusWidget(), Qt.Key.Key_Return)  # "VO" is a setup
+
+    jerefa = next(character for character in window.project_controller.get_characters() if character.name == "Jerefa")
+    assert [setup.name for setup in jerefa.recording_setups] == ["VO"]
+    characters_model = window.characters_tab.characters_model
+    jerefa_index = characters_model.index(characters_model.find_character_row(jerefa.character_id), 0)
+    setup_rows = [
+        (characters_model.index(row, 0, jerefa_index).data(), characters_model.index(row, 3, jerefa_index).data())
+        for row in range(characters_model.rowCount(jerefa_index))
+    ]
+    assert setup_rows == [("(normal voice)", 3), ("VO", 2)]
+    assert setup_panel.suggestion_count() == 1  # the next suggestion has the focus
+    qtbot.keyClick(setup_panel.focusWidget(), Qt.Key.Key_Down)  # stays on the only row
+    focused_row_buttons = setup_panel.focusWidget().findChildren(QPushButton)
+    staging_button = next(button for button in focused_row_buttons if button.text() == "Not a setup")
+    staging_button.click()
+
+    assert setup_panel.suggestion_count() == 0
+    vo_setup_index = window.characters_tab._filter_model.mapFromSource(characters_model.index(1, 0, jerefa_index))
+    window.characters_tab.characters_tree.setCurrentIndex(vo_setup_index)
+    assert detail_panel.lines_model.rowCount() == 2  # only the VO lines
+
+
+def test_double_clicking_a_character_line_opens_it_in_its_episode(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 2)
+    window.show_page(CHARACTERS_PAGE_KEY)
+    _select_character_in_tab(window, "Olrich")
+    lines_table = window.characters_tab.detail_panel.lines_table
+
+    lines_table.activated.emit(lines_table.model().index(1, 0))
+
+    script_tab = window.episode_pages.get_current_script_tab()
+    assert window.pages_stack.currentWidget() is window.episode_pages
+    cue_block = script_tab.script_editor.textCursor().block()
+    assert (cue_block.text(), cue_block.next().text()) == ("Olrich", "Ca va ?")  # the cue of the chosen line
+
+
+def test_recording_setups_in_the_characters_view_of_an_episode(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    overview = script_tab.character_overview
+    qtbot.waitUntil(lambda: overview.recording_setup_panel.suggestion_count() == 2)
+    window.show()
+    script_tab.view_selector.view_buttons["character"].click()
+
+    overview.recording_setup_panel.focus_first_suggestion()
+    qtbot.keyClick(overview.recording_setup_panel.focusWidget(), Qt.Key.Key_Return)  # "Jerefa — VO" is a setup
+
+    stats_model = overview.character_stats_model
+    jerefa_row = next(row for row in range(stats_model.rowCount()) if stats_model.get_character_name(row) == "Jerefa")
+    jerefa_index = stats_model.index(jerefa_row, 0)
+    qtbot.waitUntil(lambda: stats_model.rowCount(jerefa_index) == 2)
+    setup_rows = [
+        (stats_model.index(row, 0, jerefa_index).data(), stats_model.index(row, 1, jerefa_index).data())
+        for row in range(stats_model.rowCount(jerefa_index))
+    ]
+    assert setup_rows == [("(normal voice)", 3), ("VO", 2)]
+    vo_proxy_index = overview.characters_tree.model().mapFromSource(stats_model.index(1, 0, jerefa_index))
+    overview.characters_tree.setCurrentIndex(vo_proxy_index)
+    lines_model = overview.character_lines_table.model()
+    shown_lines = [(lines_model.index(row, 2).data(), lines_model.index(row, 3).data()) for row in range(lines_model.rowCount())]
+    assert shown_lines == [("VO", "VO"), ("VO", "Bienvenue."), ("VO", "VO"), ("VO", "Encore moi.")]
+    global_jerefa = next(character for character in window.project_controller.get_characters() if character.name == "Jerefa")
+    assert [setup.name for setup in global_jerefa.recording_setups] == ["VO"]
+
+
+def test_the_sidebar_shows_episodes_and_follows_the_shown_page(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    second_episode_id = window.episode_pages.get_script_tab(1).get_episode().episode_id
+    first_episode_id = window.episode_pages.get_script_tab(0).get_episode().episode_id
+
+    window.show_page(build_episode_page_key(first_episode_id))
+    window.characters_tab.episode_line_requested.emit(second_episode_id, 0)
+
+    assert window.pages_stack.currentWidget() is window.episode_pages
+    assert window.episode_pages.get_current_script_tab().get_episode().episode_id == second_episode_id
+    assert window.sidebar.currentIndex().data() == "Episode 2"
+    window.sidebar.episode_renamed.emit(second_episode_id, "Le retour")
+    assert window.episode_pages.get_episode_title(1) == "Le retour"
+    window.sidebar.episodes_reordered.emit([second_episode_id, first_episode_id])
+    assert [episode.title for episode in window.project_controller.get_project().episodes] == ["Le retour", "Episode 1"]
+
+
+def test_actors_are_cast_and_saved_with_the_project(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 2)
+    window.show_page(ACTORS_PAGE_KEY)
+
+    window.actors_page.actor_add_requested.emit()
+    actors_page = window.actors_page
+    actors_page.name_field.setText("Alice")
+    actors_page._send_actor_card()
+    jerefa_item = next(
+        actors_page.characters_list.item(row)
+        for row in range(actors_page.characters_list.count())
+        if actors_page.characters_list.item(row).text() == "Jerefa"
+    )
+    jerefa_item.setCheckState(Qt.CheckState.Checked)
+
+    characters_model = window.characters_tab.characters_model
+    jerefa_row = next(row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "Jerefa")
+    assert characters_model.index(jerefa_row, 4).data() == "Alice"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+    assert window.save_project_as()
+    window.close()
+    reopened_window = _build_window(qtbot)
+    reopened_jerefa = next(c for c in reopened_window.project_controller.get_characters() if c.name == "Jerefa")
+    reopened_actors = reopened_window.project_controller.get_actors()
+    assert [actor.name for actor in reopened_actors] == ["Alice"]
+    assert reopened_jerefa.actor_id == reopened_actors[0].actor_id
+
+
+def test_the_project_tree_toggles_from_the_view_menu_and_its_key_outside_text_editing(qtbot):
+    window = _build_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    assert window.sidebar.isVisible()
+
+    window.toggle_project_tree_action.trigger()
+    assert not window.sidebar.isVisible()
+
+    with qtbot.waitActive(window):
+        window.activateWindow()
+    window.show_page(ACTORS_PAGE_KEY)
+    actors_button = window.actors_page.add_actor_button
+    actors_button.setFocus()
+    qtbot.keyClick(actors_button, Qt.Key.Key_T)
+    assert window.sidebar.isVisible()
+    assert window.toggle_project_tree_action.isChecked()
+
+    window.show_page(build_episode_page_key(window.episode_pages.get_current_script_tab().get_episode().episode_id))
+    script_editor = window.episode_pages.get_current_script_tab().script_editor
+    script_editor.setFocus()
+    qtbot.keyClick(script_editor, Qt.Key.Key_T)
+    assert window.sidebar.isVisible()
