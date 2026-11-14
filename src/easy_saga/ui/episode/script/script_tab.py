@@ -214,6 +214,17 @@ class ScriptTab(QWidget):
         self.view_pages.setCurrentWidget(self.character_overview)
         self.character_overview.select_character_named(character_name)
 
+    def show_view(self, view_key: str) -> None:
+        """Show the full script or one list (VIEW_KEYS), as its view button does (e.g. from the project tree)."""
+        self.view_selector.select_view(view_key)
+        self._on_view_selected(view_key)
+
+    def list_chapters(self) -> list[tuple[str, int]]:
+        """(title, line index) of each chapter of the script, in order (for the project tree)."""
+        if self._analyzed_script is None:
+            return []
+        return [(chapter.title, chapter.line_index) for chapter in list_chapters(self._analyzed_script)]
+
     def go_to_line(self, line_index: int) -> None:
         """Show this line of the analysis (in the editor or the read view), e.g. from the Characters tab."""
         self._go_to_script_line(line_index)

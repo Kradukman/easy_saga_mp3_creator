@@ -33,9 +33,10 @@ def isolated_app_data_folder(monkeypatch, tmp_path):
 
 @pytest.fixture(autouse=True)
 def no_last_project():
-    """Each test starts like a first launch: no project saved by another test, default shortcuts."""
+    """Each test starts like a first launch: no project saved by another test, default shortcuts and tree."""
     QSettings().remove(LAST_PROJECT_FOLDER_SETTING)
     QSettings().remove("shortcuts")
+    QSettings().remove("navigation")
 
 
 @pytest.fixture(autouse=True)

@@ -14,8 +14,9 @@ from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.core.episode.script.character_identity import ProjectNameKnowledge
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
-from easy_saga.ui.episode.episode_page import EpisodePage
+from easy_saga.ui.episode.episode_page import SECTIONS, EpisodePage, TabMenuExtender
 from easy_saga.ui.episode.script.script_tab import ScriptTab
+from easy_saga.ui.episode.script.script_view_selector import VIEW_KEYS, ButtonMenuExtender
 
 
 class EpisodePages(QStackedWidget):
@@ -29,10 +30,16 @@ class EpisodePages(QStackedWidget):
     setup_created = Signal(str, str, str)  # character id, marker, setup name
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
     marker_staged = Signal(str, str)  # character id, marker (not a setup)
+    element_dropped_as_tab = Signal(str)  # element key of a tree node dropped on a page or the list buttons
 
     def __init__(self) -> None:
         super().__init__()
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
+        # What the user shows as tabs (the other sections and lists are in the project tree or hidden).
+        self._tab_sections: list[str] = list(SECTIONS)
+        self._shown_list_views: list[str] = list(VIEW_KEYS)
+        self._tab_menu_extender: TabMenuExtender | None = None
+        self._button_menu_extender: ButtonMenuExtender | None = None
         self.currentChanged.connect(self._on_current_page_changed)
 
     # ----- Episodes ---------------------------------------------------------
@@ -66,6 +73,25 @@ class EpisodePages(QStackedWidget):
 
     def get_episode_title(self, page_index: int) -> str:
         return self.get_script_tab(page_index).get_title()
+
+    def set_tab_choices(self, tab_sections: list[str], shown_list_views: list[str]) -> None:
+        """The sections shown as tabs and the Script lists shown as view buttons, in every episode."""
+        self._tab_sections, self._shown_list_views = list(tab_sections), list(shown_list_views)
+        for page_index in range(self.count()):
+            self._apply_tab_choices(self.get_episode_page(page_index))
+
+    def set_menu_extenders(self, tab_menu_extender: TabMenuExtender, button_menu_extender: ButtonMenuExtender) -> None:
+        """Right-click menus of the section tabs and list buttons of every episode (e.g. Move to tree)."""
+        self._tab_menu_extender, self._button_menu_extender = tab_menu_extender, button_menu_extender
+        for page_index in range(self.count()):
+            self._apply_tab_choices(self.get_episode_page(page_index))
+
+    def list_episode_chapters(self) -> dict[str, list[tuple[str, int]]]:
+        """Episode id -> (title, line index) of its chapters (for the project tree)."""
+        return {
+            self.get_script_tab(page_index).get_episode().episode_id: self.get_script_tab(page_index).list_chapters()
+            for page_index in range(self.count())
+        }
 
     def list_episode_titles(self) -> list[tuple[str, str]]:
         """(episode id, title) of each episode, in order (for the sidebar)."""
@@ -202,12 +228,22 @@ class EpisodePages(QStackedWidget):
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         script_tab.layout_editing_requested.connect(self.layout_editing_requested)
+        episode_page.section_dropped.connect(self.element_dropped_as_tab)
+        script_tab.view_selector.list_dropped.connect(self.element_dropped_as_tab)
         character_overview = script_tab.character_overview
         character_overview.setup_created.connect(self.setup_created)
         character_overview.marker_added_to_setup.connect(self.marker_added_to_setup)
         character_overview.marker_staged.connect(self.marker_staged)
+        self._apply_tab_choices(episode_page)
         self.addWidget(episode_page)
         return episode_page
+
+    def _apply_tab_choices(self, episode_page: EpisodePage) -> None:
+        episode_page.set_tab_sections(self._tab_sections)
+        episode_page.script_tab.view_selector.set_shown_views(self._shown_list_views)
+        if self._tab_menu_extender is not None:
+            episode_page.set_tab_menu_extender(self._tab_menu_extender)
+            episode_page.script_tab.view_selector.set_button_menu_extender(self._button_menu_extender)
 
     def _on_episode_page_changed(self, episode_page: EpisodePage) -> None:
         """A new title is a change of the episode list (the sidebar shows it); always tell the project."""

@@ -63,8 +63,9 @@ class ProjectController(QObject):
     project_changed = Signal()  # characters, layouts, name or the unsaved state changed
     autosave_failed = Signal(str)  # error message
 
-    def __init__(self, episode_pages: EpisodePages, default_project_name: str) -> None:
-        super().__init__()
+    def __init__(self, episode_pages: EpisodePages, default_project_name: str, parent: QObject | None = None) -> None:
+        # With the window as parent, its timers stop when the window is deleted (never on deleted pages).
+        super().__init__(parent)
         self._episode_pages = episode_pages
         self.project_folder: Path | None = None
         self._project = Project(name=default_project_name)

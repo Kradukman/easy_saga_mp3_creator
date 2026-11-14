@@ -38,16 +38,28 @@ from easy_saga.ui.common.color_theme import (
     DEFAULT_COLOR_THEME,
     apply_color_theme,
 )
-from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_TAB_INDEX
+from easy_saga.ui.common.navigation_element_drag import build_list_key, build_section_key
+from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
-from easy_saga.ui.navigation.navigation_sidebar import (
+from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
+    CHAPTERS_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
-    NavigationSidebar,
+    EPISODE_LEVEL,
+    SCRIPT_LEVEL,
+    NavigationLayout,
+    Placement,
     build_episode_page_key,
-    get_episode_id,
+    get_list_view_key,
+    get_navigation_element,
+    get_section,
+    load_navigation_layout,
+    parse_episode_page_key,
+    save_navigation_layout,
 )
+from easy_saga.ui.navigation.navigation_layout_dialog import NavigationLayoutDialog
+from easy_saga.ui.navigation.navigation_sidebar import NavigationSidebar
 from easy_saga.ui.project.actors.actors_page import ActorsPage
 from easy_saga.ui.project.characters.project_characters_tab import ProjectCharactersTab
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING, ProjectController
@@ -80,7 +92,7 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([_SIDEBAR_WIDTH, _DEFAULT_WINDOW_SIZE[0] - _SIDEBAR_WIDTH])
         self.setCentralWidget(splitter)
-        self.project_controller = ProjectController(self.episode_pages, self.tr("Untitled project"))
+        self.project_controller = ProjectController(self.episode_pages, self.tr("Untitled project"), self)
 
         # Kept between openings, so a download goes on when the dialog is closed.
         self.ai_analysis_dialog = AiAnalysisDialog(self)
@@ -89,6 +101,11 @@ class MainWindow(QMainWindow):
         self.sound_library_window = self._build_sound_library_window()
         self._connect_signals()
         self.retranslate()
+        self.navigation_layout = load_navigation_layout()
+        self.navigation_layout_dialog = NavigationLayoutDialog(self)
+        self.navigation_layout_dialog.layout_chosen.connect(self.apply_navigation_layout)
+        self.episode_pages.set_menu_extenders(self._extend_section_tab_menu, self._extend_list_button_menu)
+        self._apply_navigation_layout_to_pages()
         self._refresh_sidebar()
         self.show_page(build_episode_page_key(self.episode_pages.get_current_script_tab().get_episode().episode_id))
         self._reopen_last_project()
@@ -96,21 +113,81 @@ class MainWindow(QMainWindow):
     # ----- Pages ----------------------------------------------------------------
 
     def show_page(self, page_key: str) -> None:
-        """Show a page of the sidebar: project characters, actors, or an episode."""
-        episode_id = get_episode_id(page_key)
+        """Show a page of the sidebar: project characters, actors, an episode or one of its nodes."""
+        episode_page_parts = parse_episode_page_key(page_key)
         if page_key == CHARACTERS_PAGE_KEY:
             self.pages_stack.setCurrentWidget(self.characters_tab)
         elif page_key == ACTORS_PAGE_KEY:
             self.pages_stack.setCurrentWidget(self.actors_page)
-        elif episode_id is not None and self.episode_pages.find_script_tab(episode_id) is not None:
-            self.pages_stack.setCurrentWidget(self.episode_pages)
-            self.episode_pages.show_episode(episode_id)
+        elif episode_page_parts is not None and self.episode_pages.find_script_tab(episode_page_parts[0]) is not None:
+            self._show_episode_node(*episode_page_parts)
         else:
             return
         self._current_page_key = page_key
         self.sidebar.select_page(page_key)
         self._update_window_title()
         self._refresh_character_details()
+
+    def _show_episode_node(self, episode_id: str, element_key: str, chapter_line: int | None) -> None:
+        """The episode itself, one of its sections, a Script list or a chapter."""
+        self.pages_stack.setCurrentWidget(self.episode_pages)
+        self.episode_pages.show_episode(episode_id)
+        episode_page = self.episode_pages.get_current_episode_page()
+        if element_key == "":
+            episode_page.show_default_section()
+        elif get_section(element_key) is not None:
+            episode_page.show_section(get_section(element_key))
+        elif element_key == CHAPTERS_ELEMENT_KEY and chapter_line is not None:
+            episode_page.show_section(SCRIPT_SECTION)
+            episode_page.script_tab.go_to_line(chapter_line)
+        elif get_list_view_key(element_key) is not None:
+            episode_page.show_section(SCRIPT_SECTION)
+            episode_page.script_tab.show_view(get_list_view_key(element_key))
+
+    # ----- Navigation layout (what the project tree shows) -----------------------
+
+    def apply_navigation_layout(self, layout: NavigationLayout) -> None:
+        """Use and remember a new tree layout (the only place where it changes)."""
+        if layout == self.navigation_layout:
+            return
+        self.navigation_layout = layout
+        save_navigation_layout(layout)
+        self._apply_navigation_layout_to_pages()
+        self._refresh_sidebar()
+
+    def _apply_navigation_layout_to_pages(self) -> None:
+        layout = self.navigation_layout
+        tab_sections = [get_section(key) for key in layout.list_keys_in(Placement.TAB, EPISODE_LEVEL)]
+        shown_list_views = [get_list_view_key(key) for key in layout.list_keys_in(Placement.TAB, SCRIPT_LEVEL)]
+        self.episode_pages.set_tab_choices(tab_sections, shown_list_views)
+        self.sidebar.set_layout(layout)
+        self.navigation_layout_dialog.set_layout(layout)
+
+    def _show_navigation_layout_dialog(self) -> None:
+        """View ▸ Customize tree…: non-modal, changes apply at once."""
+        self.navigation_layout_dialog.set_layout(self.navigation_layout)
+        self.navigation_layout_dialog.show()
+        self.navigation_layout_dialog.raise_()
+        self.navigation_layout_dialog.activateWindow()
+
+    def _extend_section_tab_menu(self, tab_menu: QMenu, section: str) -> None:
+        """Right-click on Script / Rushes / Montage tab: move it to the tree, or hide it."""
+        self._add_move_actions(tab_menu, build_section_key(section))
+
+    def _extend_list_button_menu(self, button_menu: QMenu, view_key: str) -> None:
+        """Right-click on a Script list button (Dialog, To check…): move it to the tree, or hide it."""
+        self._add_move_actions(button_menu, build_list_key(view_key))
+
+    def _add_move_actions(self, menu: QMenu, element_key: str) -> None:
+        allowed = get_navigation_element(element_key).allowed
+        menu.addAction(self.tr("Move to tree"), lambda: self._move_element(element_key, Placement.TREE))
+        if Placement.HIDDEN in allowed:
+            menu.addAction(self.tr("Hide"), lambda: self._move_element(element_key, Placement.HIDDEN))
+        menu.addSeparator()
+        menu.addAction(self.tr("Customize tree…"), self._show_navigation_layout_dialog)
+
+    def _move_element(self, element_key: str, placement: Placement) -> None:
+        self.apply_navigation_layout(self.navigation_layout.with_placement(element_key, placement))
 
     def show_episode_tab(self, tab_index: int) -> None:
         """Go ▸ Script / Rushes / Montage: that tab of the current episode."""
@@ -120,10 +197,12 @@ class MainWindow(QMainWindow):
 
     def _show_neighbor_episode(self, step: int) -> None:
         self.episode_pages.show_neighbor_episode(step)
-        self.show_episode_tab(self.episode_pages.get_current_episode_page().episode_tab_widget.currentIndex())
+        self.show_episode_tab(self.episode_pages.get_current_episode_page().get_current_tab_index())
 
     def _refresh_sidebar(self) -> None:
         self.sidebar.set_project(self.project_controller.get_project_name(), self.episode_pages.list_episode_titles())
+        if self.navigation_layout.is_in(CHAPTERS_ELEMENT_KEY, Placement.TREE):
+            self.sidebar.set_episode_chapters(self.episode_pages.list_episode_chapters())
 
     def _on_current_episode_changed(self, episode_id: str) -> None:
         """Another episode shown (new, imported, previous / next): the sidebar follows."""
@@ -152,6 +231,7 @@ class MainWindow(QMainWindow):
         )
         self.toggle_chapter_panel_action.setCheckable(True)
         self.view_menu.aboutToShow.connect(self._sync_chapter_panel_check)
+        self.customize_tree_action = self._add_menu_action(self.view_menu, "view.customize_tree", self._show_navigation_layout_dialog)
         self.color_theme_menu = self.view_menu.addMenu("")
         self.color_theme_actions = self._build_color_theme_actions()
         self.tools_menu = self.menuBar().addMenu("")
@@ -322,6 +402,9 @@ class MainWindow(QMainWindow):
         self.sidebar.import_requested.connect(self._on_import_script_triggered)
         self.sidebar.episode_removal_requested.connect(self.episode_pages.remove_episode)
         self.sidebar.script_files_dropped.connect(self._import_dropped_scripts)
+        self.sidebar.layout_change_requested.connect(self.apply_navigation_layout)
+        self.sidebar.customize_requested.connect(self._show_navigation_layout_dialog)
+        self.episode_pages.element_dropped_as_tab.connect(lambda element_key: self._move_element(element_key, Placement.TAB))
 
     def _connect_project_signals(self) -> None:
         self.project_controller.project_changed.connect(self._on_project_changed)
@@ -614,6 +697,7 @@ class MainWindow(QMainWindow):
         self.show_menu.setTitle(self.tr("Show"))
         self.toggle_project_tree_action.setText(self.tr("Project tree"))
         self.toggle_chapter_panel_action.setText(self.tr("Chapters"))
+        self.customize_tree_action.setText(self.tr("Customize tree…"))
         self.color_theme_menu.setTitle(self.tr("Theme"))
         self.color_theme_actions["system"].setText(self.tr("System"))
         self.color_theme_actions["light"].setText(self.tr("Light"))
