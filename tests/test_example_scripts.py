@@ -1,0 +1,96 @@
+"""Checks on the real example scripts in example/scripts/ (local only, not in git).
+
+These tests are skipped when the folder is missing (e.g. on another computer or in CI).
+"""
+
+from pathlib import Path
+
+import pytest
+
+from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.script_analysis.character_identity import (
+    CharacterDecisions,
+    NameSimilarityVerdict,
+    find_group_lines,
+    find_shared_line_candidates,
+    find_similar_name_pairs,
+)
+from easy_saga.core.script_analysis.script_analyzer import analyze_script
+from easy_saga.core.script_analysis.script_overview import compute_character_stats, list_chapters
+
+EXAMPLE_SCRIPTS_FOLDER = Path(__file__).parent.parent / "example" / "scripts"
+
+pytestmark = pytest.mark.skipif(not EXAMPLE_SCRIPTS_FOLDER.is_dir(), reason="example scripts not available")
+
+# File name -> (expected cue style, characters that must be found, names that must not be characters).
+EXPECTED_ANALYSIS_BY_FILE_NAME = {
+    "013 - Episode 13.docx": (CharacterCueStyle.NAME_LINE_WITH_COLON, {"Tyfus", "Thuna", "Escro’aka"}, {"Siridius", "WolF"}),
+    "CLO_contagion.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Zarbi", "Jerefa", "Olrich"}, set()),
+    "Code Lyok Ouille _ Paris, Tu Dois Rêver.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Jerefa", "Olrich", "Xananas"}, {"GeeF"}),
+    "Faites entrer l'accusé.docx": (CharacterCueStyle.INLINE, {"Juge", "Lebrun", "Trubli", "Feuille"}, {"Maître LeBrun"}),
+    "La loge 4.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Bohort", "Kradukman", "Cladall"}, {"La loge 4"}),
+    "RPG - Episode 1.docx": (CharacterCueStyle.INLINE, {"Guillaume", "Quentin", "Thomas"}, set()),
+    "Tasheman s2e0.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Mike Powel", "Chimère 1", "Obiwan"}, {"Mike powel"}),
+    "edit_ep6_embarquement.txt": (CharacterCueStyle.INLINE, {"NELI", "KERGAN", "MERE", "OUVRIER 1"}, set()),
+    "scenariste.rtfd": (CharacterCueStyle.UPPERCASE_NAME_LINE, {"ERNEST", "JOHN"}, set()),
+}
+
+
+@pytest.mark.parametrize("file_name", sorted(EXPECTED_ANALYSIS_BY_FILE_NAME))
+def test_example_script_conventions_and_characters(file_name: str):
+    expected_cue_style, expected_characters, forbidden_characters = EXPECTED_ANALYSIS_BY_FILE_NAME[file_name]
+
+    analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / file_name)
+
+    assert analyzed_script.format_profile.cue_style == expected_cue_style
+    character_names = set(analyzed_script.character_names)
+    assert expected_characters <= character_names
+    assert not forbidden_characters & character_names
+
+
+def test_same_script_gives_same_characters_in_docx_odt_and_pdf():
+    character_names_by_format = {
+        extension: analyze_script(EXAMPLE_SCRIPTS_FOLDER / f"013 - Episode 13.{extension}").character_names
+        for extension in ("docx", "odt", "pdf")
+    }
+    assert character_names_by_format["docx"] == character_names_by_format["odt"] == character_names_by_format["pdf"]
+
+
+def test_episode_13_chapters_and_most_talkative_character():
+    for extension in ("docx", "odt", "pdf"):
+        analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / f"013 - Episode 13.{extension}")
+        chapter_titles = [chapter.title for chapter in list_chapters(analyzed_script)]
+        assert [title for title in chapter_titles if title.startswith("SEQUENCE")] == [
+            f"SEQUENCE 0{number}" for number in range(1, 7)
+        ]
+        most_talkative = max(compute_character_stats(analyzed_script), key=lambda stats: stats.spoken_line_count)
+        assert most_talkative.name == "Thuna"
+
+
+def test_character_review_suggestions_on_real_scripts():
+    decisions = CharacterDecisions()
+    expected_verdicts_by_script = {
+        "Code Lyok Ouille _ Paris, Tu Dois Rêver.docx": {
+            ("Coquelicod", "Coqulicod"): NameSimilarityVerdict.TYPO,
+            ("Coquelicot", "Coquelicod"): NameSimilarityVerdict.TWO_CHARACTERS,
+        },
+        "CLO_contagion.docx": {
+            ("Assistant", "Assistant du directeur"): NameSimilarityVerdict.TYPO,
+            ("Coquelicod", "Coquelicot"): NameSimilarityVerdict.TWO_CHARACTERS,
+        },
+        "RPG - Episode 1.docx": {("Maman Thomas", "Mamant Thomas"): NameSimilarityVerdict.TYPO},
+    }
+    for file_name, expected_verdicts in expected_verdicts_by_script.items():
+        analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / file_name)
+        similar_pairs = find_similar_name_pairs(analyzed_script, compute_character_stats(analyzed_script), decisions)
+        assert {(pair.first_name, pair.second_name): pair.verdict for pair in similar_pairs} == expected_verdicts
+
+    loge_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / "La loge 4.docx")
+    shared_candidates = find_shared_line_candidates(loge_script.character_names, decisions)
+    assert [(candidate.name, candidate.suggested_parts) for candidate in shared_candidates] == [
+        ("Kradukman + Zylann", ("Kradukman", "Zylann"))
+    ]
+
+    for file_name, group_name in (("Faites entrer l'accusé.docx", "Tous"), ("CLO_contagion.docx", "Tout le monde")):
+        group_lines = find_group_lines(analyze_script(EXAMPLE_SCRIPTS_FOLDER / file_name), decisions)
+        assert group_lines and all(group_line.speaker_name == group_name for group_line in group_lines)

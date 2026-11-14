@@ -1,0 +1,80 @@
+"""Tests for chapters, occurrence lists and character statistics."""
+
+from pathlib import Path
+
+from easy_saga.core.script_analysis.script_analyzer import analyze_script
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
+from easy_saga.core.script_analysis.script_overview import (
+    compute_character_stats,
+    find_chapter_at,
+    list_chapters,
+    list_occurrences,
+)
+
+SAMPLE_SCRIPT_TEXT = """Casting : Tyfus = Siridius
+
+SEQUENCE 01
+(Panique dans la taverne)
+Tyfus - (baille) Bien dormi.
+Thuna - Ah ça oui, très bien.
+Tyfus - On y va ?
+
+SEQUENCE 02
+[Bruitage de porte]
+Thuna - Allez !
+Tyfus - J'arrive. [Générique]
+Thuna - (en fond) Vite.
+[porte]
+"""
+
+
+def _analyze_sample(tmp_path: Path):
+    script_path = tmp_path / "sample.txt"
+    script_path.write_text(SAMPLE_SCRIPT_TEXT, encoding="utf-8")
+    return analyze_script(script_path)
+
+
+def test_chapters_cover_the_lines_until_the_next_chapter(tmp_path: Path):
+    chapters = list_chapters(_analyze_sample(tmp_path))
+
+    assert [(chapter.title, chapter.line_index, chapter.end_line_index) for chapter in chapters] == [
+        ("SEQUENCE 01", 2, 8),
+        ("SEQUENCE 02", 8, 15),
+    ]
+    assert find_chapter_at(chapters, 1) is None
+    assert find_chapter_at(chapters, 9).title == "SEQUENCE 02"
+
+
+def test_occurrences_have_chapter_and_speaker(tmp_path: Path):
+    analyzed_script = _analyze_sample(tmp_path)
+
+    sound_and_music = list_occurrences(analyzed_script, {Type.SOUND_DESIGN, Type.MUSIC})
+
+    assert [(occurrence.element_type, occurrence.text, occurrence.chapter_title) for occurrence in sound_and_music] == [
+        (Type.SOUND_DESIGN, "[Bruitage de porte]", "SEQUENCE 02"),
+        (Type.MUSIC, "[Générique]", "SEQUENCE 02"),
+    ]
+    assert sound_and_music[1].speaker_name == "Tyfus"
+
+
+def test_occurrences_of_one_character(tmp_path: Path):
+    analyzed_script = _analyze_sample(tmp_path)
+
+    thuna_lines = list_occurrences(analyzed_script, {Type.DIALOG, Type.INDICATION}, speaker_name="Thuna")
+
+    assert [occurrence.text for occurrence in thuna_lines] == ["Ah ça oui, très bien.", "Allez !", "(en fond)", "Vite."]
+
+
+def test_doubtful_only_and_notes_include_front_matter(tmp_path: Path):
+    analyzed_script = _analyze_sample(tmp_path)
+
+    assert [occurrence.text for occurrence in list_occurrences(analyzed_script, only_doubtful=True)] == ["[porte]"]
+    assert list_occurrences(analyzed_script, {Type.NOTE})[0].text == "Casting : Tyfus = Siridius"
+
+
+def test_character_stats_count_cues_and_dialog_words(tmp_path: Path):
+    stats_by_name = {stats.name: stats for stats in compute_character_stats(_analyze_sample(tmp_path))}
+
+    assert stats_by_name["Tyfus"].spoken_line_count == 3
+    assert stats_by_name["Tyfus"].word_count == len("Bien dormi. On y va ? J'arrive.".split())
+    assert stats_by_name["Thuna"].first_chapter_title == "SEQUENCE 01"

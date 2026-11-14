@@ -1,0 +1,128 @@
+"""Tests for format profile detection and line classification on small synthetic scripts."""
+
+from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
+from easy_saga.core.script_analysis.script_format_profile import detect_script_format_profile
+from easy_saga.core.script_analysis.script_line import ScriptLine
+from easy_saga.core.script_analysis.script_line_classifier import classify_script_lines
+
+
+def _classify(lines: list[ScriptLine]):
+    """Detect the profile and classify; return (profile, classified lines, character names)."""
+    script_lines = tuple(lines)
+    profile = detect_script_format_profile(script_lines)
+    classified_lines, character_names = classify_script_lines(script_lines, profile)
+    return profile, classified_lines, character_names
+
+
+def _typed_texts(lines: list[ScriptLine], classified_line) -> list[tuple[Type, str]]:
+    """(type, text) of each segment of one classified line."""
+    line_text = lines[classified_line.line_index].text
+    return [(segment.element_type, line_text[segment.start : segment.end]) for segment in classified_line.segments]
+
+
+def _block_style_script() -> list[ScriptLine]:
+    """Centered names, casting list on top, VO and case variants, directions."""
+    lines = [ScriptLine(text="Distribution"), ScriptLine(text="GeeF : Jerefa"), ScriptLine(text="")]
+    for speaker, dialog in [
+        ("Jerefa VO", "Je m'appelle Jerefa."),
+        ("Olrich", "Bon, Jerefa, tu arrêtes."),
+        ("Jerefa", "Mais Olrich ! Je remets le son."),
+        ("Olrich", "(soupire) Jusqu'à preuve du contraire."),
+        ("JEREFA", "Même avec la nouvelle orthographe ?"),
+        ("Olrich", "Oui."),
+    ]:
+        lines += [ScriptLine(text=speaker, is_centered=True, is_bold=True), ScriptLine(text=dialog), ScriptLine(text="")]
+    lines += [ScriptLine(text="Bruitage de train", is_italic=True), ScriptLine(text="[Générique]")]
+    return lines
+
+
+def test_block_style_profile_skips_the_casting_list():
+    profile, classified_lines, character_names = _classify(_block_style_script())
+
+    assert profile.cue_style == CharacterCueStyle.CENTERED_NAME_LINE
+    assert profile.body_start_line_index == 3
+    assert classified_lines[1].segments[0].element_type == Type.FRONT_MATTER
+    assert character_names == ("Jerefa", "Olrich")
+
+
+def test_block_style_segments():
+    lines = _block_style_script()
+    _profile, classified_lines, _names = _classify(lines)
+
+    assert _typed_texts(lines, classified_lines[3]) == [(Type.CHARACTER, "Jerefa"), (Type.INDICATION, "VO")]
+    assert classified_lines[4].speaker_name == "Jerefa"
+    # Keywords inside dialog are not sound design.
+    assert _typed_texts(lines, classified_lines[10]) == [(Type.DIALOG, "Mais Olrich ! Je remets le son.")]
+    assert _typed_texts(lines, classified_lines[13]) == [
+        (Type.INDICATION, "(soupire)"),
+        (Type.DIALOG, "Jusqu'à preuve du contraire."),
+    ]
+    assert classified_lines[16].speaker_name == "Jerefa"  # "JEREFA" spelled in upper case
+    assert _typed_texts(lines, classified_lines[-2]) == [(Type.SOUND_DESIGN, "Bruitage de train")]
+    assert _typed_texts(lines, classified_lines[-1]) == [(Type.MUSIC, "[Générique]")]
+
+
+def test_inline_style_with_qualifiers():
+    lines = [ScriptLine(text="(Panique dans un hangar)")]
+    for _ in range(3):
+        lines += [
+            ScriptLine(text="Juge - (coup de marteau) Silence !"),
+            ScriptLine(text="Feuille (Richoult sera caché) - (hurlant) 2 PLUS 2 !"),
+        ]
+    profile, classified_lines, character_names = _classify(lines)
+
+    assert profile.cue_style == CharacterCueStyle.INLINE and profile.inline_separator == " - "
+    assert character_names == ("Feuille", "Juge")
+    assert _typed_texts(lines, classified_lines[2]) == [
+        (Type.CHARACTER, "Feuille"),
+        (Type.INDICATION, "(Richoult sera caché)"),
+        (Type.INDICATION, "(hurlant)"),
+        (Type.DIALOG, "2 PLUS 2 !"),
+    ]
+    assert _typed_texts(lines, classified_lines[0]) == [(Type.INDICATION, "(Panique dans un hangar)")]
+
+
+def test_name_line_with_colon_and_headings():
+    lines = [ScriptLine(text="CASTING"), ScriptLine(text="Tyfus : Siridius"), ScriptLine(text="")]
+    lines += [ScriptLine(text="SEQUENCE 01"), ScriptLine(text="(Tyfus se réveille)", is_italic=True)]
+    for _ in range(3):
+        lines += [ScriptLine(text="Tyfus : "), ScriptLine(text="(baille)", is_italic=True), ScriptLine(text="Piouf."), ScriptLine(text="")]
+    profile, classified_lines, character_names = _classify(lines)
+
+    assert profile.cue_style == CharacterCueStyle.NAME_LINE_WITH_COLON
+    assert profile.body_start_line_index == 3
+    assert classified_lines[3].segments[0].element_type == Type.CHAPTER
+    assert character_names == ("Tyfus",)
+    assert [classified_lines[index].segments[0].element_type for index in (5, 6, 7)] == [
+        Type.CHARACTER,
+        Type.INDICATION,
+        Type.DIALOG,
+    ]
+
+
+def test_native_fdx_types_are_used():
+    lines = [
+        ScriptLine(text="DUPONT", source_element_type="Character"),
+        ScriptLine(text="(en chuchotant)", source_element_type="Parenthetical"),
+        ScriptLine(text="Viens ici.", source_element_type="Dialogue"),
+        ScriptLine(text="Une porte grince.", source_element_type="Action"),
+    ]
+    profile, classified_lines, character_names = _classify(lines)
+
+    assert profile.cue_style == CharacterCueStyle.NATIVE
+    assert character_names == ("DUPONT",)
+    assert [classified_line.segments[0].element_type for classified_line in classified_lines] == [
+        Type.CHARACTER,
+        Type.INDICATION,
+        Type.DIALOG,
+        Type.INDICATION,
+    ]
+    assert classified_lines[2].speaker_name == "DUPONT"
+    assert classified_lines[3].speaker_name == ""  # an action ends the speech
+
+
+def test_notes_are_not_play_content():
+    lines = [ScriptLine(text="// idée : blague sur le PQ")]
+    _profile, classified_lines, _names = _classify(lines)
+    assert classified_lines[0].segments[0].element_type == Type.NOTE
