@@ -8,9 +8,9 @@ import time
 
 import pytest
 
-from easy_saga.core.script_analysis.ai_type_refinement import refine_direction_types
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.analysis.ai_type_refinement import refine_direction_types
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import EMBEDDING_MODEL, LABEL_MODEL, get_model_folder
 from easy_saga.ml.text_embedder import TextEmbedder

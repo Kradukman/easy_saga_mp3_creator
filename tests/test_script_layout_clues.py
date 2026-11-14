@@ -12,7 +12,8 @@ from odf.text import P, Span
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QPageSize, QPainter, QPdfWriter
 
-from easy_saga.core.script_analysis import ScriptLine, load_script
+from easy_saga.core.episode.script.loading.script_loader import load_script
+from easy_saga.core.episode.script.script_line import ScriptLine
 
 LONG_DIALOG_LINE = "Je te dis que la porte du grenier était ouverte quand je suis rentrée hier soir."
 

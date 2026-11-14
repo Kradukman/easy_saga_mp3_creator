@@ -7,11 +7,11 @@ In the original formatting layout, the source file formatting of the words is dr
 
 from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_line import TextRun
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import TextRun
 from easy_saga.ui.episode.script.editor.editor_block_properties import list_inline_ranges, list_source_runs, read_line_state
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
-from easy_saga.core.script_layout.page_layouts import (
+from easy_saga.core.episode.script.editing.page_layouts import (
     US_PODCAST_LAYOUT,
     ElementPageFormat,
     ScriptPageLayout,

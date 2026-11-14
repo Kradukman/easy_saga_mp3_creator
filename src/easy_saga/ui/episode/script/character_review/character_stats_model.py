@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelIndex, Qt
 
-from easy_saga.core.script_analysis.script_overview import CharacterStats
+from easy_saga.core.episode.script.script_overview import CharacterStats
 
 COLUMN_COUNT = 4
 NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_CHAPTER_COLUMN = range(COLUMN_COUNT)

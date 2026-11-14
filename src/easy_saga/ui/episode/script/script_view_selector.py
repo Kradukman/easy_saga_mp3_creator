@@ -7,7 +7,7 @@ A ☰ button on the left shows or hides the chapter panel.
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QToolButton, QWidget
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
 
 # View keys: the full script, one per element type, and the doubtful segments.

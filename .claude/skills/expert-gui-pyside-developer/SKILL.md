@@ -19,7 +19,8 @@ app's own settings, the whole project, or one episode. This extends the folder r
 ```
 src/easy_saga/ui/
 ├── main_window.py           # window: navigation sidebar + pages, menus (File, Go, Application…)
-├── navigation_sidebar.py    # the project tree: project pages, then the episodes
+├── navigation/              # the project tree: navigation_sidebar.py, which elements it shows
+│                            #   (navigation_layout.py, its dialog) and tab ↔ tree drag and drop
 ├── project_controller.py    # the open project (shared by every page)
 ├── application/             # APPLICATION level (top menu "Application"): settings, shortcuts, AI analysis
 │                            #   later: sound_library/ (its algorithms will move to a shared core package)
@@ -37,8 +38,8 @@ src/easy_saga/ui/
 - **One folder per level, then one per feature** (`project/actors/`, `episode/script/`); a feature
   gets sub-feature folders once it has 3 or more files of one kind (`episode/script/editor/`).
   Never deeper than `ui/<level>/<feature>/<sub-feature>/`. Reuse the `core/` names when they exist.
-- **The `ui/` root** holds only the window-level pieces: `main_window.py`, the navigation sidebar and
-  the project controller. Never put a new widget there "for now".
+- **The `ui/` root** holds only the window-level pieces: `main_window.py`, the project controller
+  and `navigation/` (the project tree). Never put a new widget there "for now".
 - **A level's own files** (e.g. `episode/episode_pages.py`) assemble that level's features: they may
   import their features' folders (`episode/script/`).
 - **`common/`** holds what 2 or more features use (`background_task.py`, `collapsible_section.py`,

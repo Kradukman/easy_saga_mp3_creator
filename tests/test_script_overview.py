@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_overview import (
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.script_overview import (
     compute_character_stats,
     find_chapter_at,
     list_chapters,

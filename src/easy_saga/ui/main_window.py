@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, ProjectFileError, is_project_folder
-from easy_saga.core.script_layout.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
+from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LANGUAGES, LanguageManager
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.settings_dialog import SettingsDialog
@@ -41,7 +41,7 @@ from easy_saga.ui.common.color_theme import (
 from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_TAB_INDEX
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
-from easy_saga.ui.navigation_sidebar import (
+from easy_saga.ui.navigation.navigation_sidebar import (
     ACTORS_PAGE_KEY,
     CHARACTERS_PAGE_KEY,
     NavigationSidebar,

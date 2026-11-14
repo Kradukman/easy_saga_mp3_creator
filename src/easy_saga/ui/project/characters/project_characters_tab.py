@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
-from easy_saga.core.script_analysis.character_identity import SimilarNamePair
+from easy_saga.core.episode.script.character_identity import SimilarNamePair
 from easy_saga.ui.project.characters.character_detail_panel import CharacterDetailPanel
 from easy_saga.ui.project.characters.project_characters_model import (
     ACTOR_COLUMN,

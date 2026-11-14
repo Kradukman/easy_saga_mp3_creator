@@ -33,10 +33,10 @@ from easy_saga.core.project.project_model import (
     ProjectCharacter,
     RecordingSetup,
 )
-from easy_saga.core.script_analysis.character_identity import character_decisions_from_json, character_decisions_to_json
-from easy_saga.core.script_analysis.script_structure import structure_decisions_from_json, structure_decisions_to_json
-from easy_saga.core.script_analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
-from easy_saga.core.script_layout.page_layouts import DEFAULT_LAYOUT_KEY, page_layout_from_json, page_layout_to_json
+from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
+from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
+from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
+from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, page_layout_from_json, page_layout_to_json
 
 FORMAT_VERSION = 1
 PROJECT_FOLDER_SUFFIX = ".esaga"

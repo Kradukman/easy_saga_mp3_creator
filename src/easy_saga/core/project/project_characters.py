@@ -21,9 +21,9 @@ from easy_saga.core.project.project_model import (
     build_corrected_script,
     build_new_id,
 )
-from easy_saga.core.script_analysis.character_cue_parsing import normalize_character_name
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.character_identity import (
+from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
     ProjectNameKnowledge,
     SimilarNamePair,
@@ -36,7 +36,7 @@ from easy_saga.core.script_analysis.character_identity import (
     list_speaking_turns,
     sort_similar_name_pairs,
 )
-from easy_saga.core.script_analysis.script_overview import CharacterStats, compute_character_stats
+from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats
 
 
 @dataclass(frozen=True)

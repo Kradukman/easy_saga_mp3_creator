@@ -12,8 +12,8 @@ from PySide6.QtWidgets import QMessageBox, QStackedWidget
 
 from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.core.script_analysis.character_identity import ProjectNameKnowledge
-from easy_saga.core.script_layout.page_layouts import ScriptPageLayout
+from easy_saga.core.episode.script.character_identity import ProjectNameKnowledge
+from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_page import EpisodePage
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 

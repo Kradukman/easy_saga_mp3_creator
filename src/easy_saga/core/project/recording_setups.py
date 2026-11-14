@@ -15,9 +15,9 @@ from dataclasses import dataclass, field, replace
 
 from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
 from easy_saga.core.project.project_model import SETUP_ID_PREFIX, Project, ProjectCharacter, RecordingSetup, build_new_id
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_structure import Speech, build_script_structure
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
 
 # A marker seen this many times for a character is suggested even if it is not a usual setup word.
 _MIN_REPEATED_MARKER_LINES = 2

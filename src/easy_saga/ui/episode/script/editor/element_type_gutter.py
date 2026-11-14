@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QTextEdit, QWidget
 
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
-from easy_saga.core.script_layout.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
+from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 
 GUTTER_WIDTH = 52
 _TAG_RIGHT_PADDING = 8

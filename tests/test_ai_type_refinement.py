@@ -3,7 +3,7 @@
 import math
 from pathlib import Path
 
-from easy_saga.core.script_analysis.ai_type_refinement import (
+from easy_saga.core.episode.script.analysis.ai_type_refinement import (
     AI_RERANKING_RULE_NAME,
     AI_SIMILARITY_RULE_NAME,
     DIRECTION_TYPE_EXAMPLES,
@@ -12,9 +12,9 @@ from easy_saga.core.script_analysis.ai_type_refinement import (
     find_directions_to_refine,
     refine_direction_types,
 )
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.type_corrections import TypeCorrection
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 
 SOUND_LINE = "(Des voix crient au loin)"
 AMBIGUOUS_LINE = "(Le vieux poste grésille)"

@@ -2,17 +2,17 @@
 
 from pathlib import Path
 
-from easy_saga.core.script_analysis.fountain_writer import save_fountain_file, write_fountain_text
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_elements import (
+from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file, write_fountain_text
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.editing.script_elements import (
     InlineSegment,
     ScriptElement,
     analyze_script_elements,
     build_script_elements,
 )
-from easy_saga.core.script_analysis.script_line import TextRun
-from easy_saga.core.script_analysis.script_overview import compute_character_stats
+from easy_saga.core.episode.script.script_line import TextRun
+from easy_saga.core.episode.script.script_overview import compute_character_stats
 
 INLINE_SCRIPT_TEXT = "\n".join(
     [

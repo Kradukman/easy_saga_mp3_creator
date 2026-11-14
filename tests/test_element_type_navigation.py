@@ -1,13 +1,13 @@
 """Tests for the Return / Tab rules of the script editor."""
 
-from easy_saga.core.script_analysis.element_type_navigation import (
+from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_next_inline_type,
     get_next_selection_type,
     get_next_type_in_cycle,
     get_origin_of_new_line,
     get_type_after_return,
 )
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 
 
 def test_return_alternates_character_and_dialog():

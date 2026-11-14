@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
 
-from easy_saga.core.script_analysis.character_identity import (
+from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
     find_group_lines,
     ProjectNameKnowledge,
@@ -25,9 +25,9 @@ from easy_saga.core.script_analysis.character_identity import (
     find_similar_name_pairs,
     is_group_name,
 )
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_overview import CharacterStats, compute_character_stats, list_occurrences
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
 from easy_saga.ui.episode.script.character_review.character_stats_model import (

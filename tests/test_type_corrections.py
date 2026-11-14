@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.type_corrections import (
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.analysis.type_corrections import (
     TypeCorrection,
     apply_type_corrections,
     remove_corrections_overlapping,

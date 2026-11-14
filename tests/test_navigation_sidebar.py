@@ -1,6 +1,6 @@
 """Tests for the navigation sidebar: project pages, episodes, rename, reorder."""
 
-from easy_saga.ui.navigation_sidebar import (
+from easy_saga.ui.navigation.navigation_sidebar import (
     ACTORS_PAGE_KEY,
     CHARACTERS_PAGE_KEY,
     NavigationSidebar,

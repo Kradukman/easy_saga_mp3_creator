@@ -11,8 +11,8 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, QStandardPaths
 
-from easy_saga.core.script_analysis.ai_type_refinement import TypeExample, refine_direction_types
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import EMBEDDING_MODEL, LABEL_MODEL, are_models_downloaded, get_model_folder
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache

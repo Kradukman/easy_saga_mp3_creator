@@ -6,9 +6,9 @@ from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from easy_saga.core.script_analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
-from easy_saga.core.script_analysis.script_structure import SpeechRelation
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
+from easy_saga.core.episode.script.script_structure import SpeechRelation
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
 from easy_saga.ui.episode.script import script_tab as script_tab_module

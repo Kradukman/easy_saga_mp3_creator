@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from easy_saga.core.script_analysis.character_identity import (
+from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
     NameSimilarityVerdict,
     ProjectNameKnowledge,
@@ -14,9 +14,9 @@ from easy_saga.core.script_analysis.character_identity import (
     find_similar_name_pairs,
     is_group_name,
 )
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_overview import CharacterStats, compute_character_stats, list_occurrences
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 
 SAMPLE_SCRIPT_TEXT = "\n".join(
     [

@@ -7,9 +7,9 @@ change, which keeps long scripts fast.
 
 from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
-from easy_saga.core.script_analysis.ai_type_refinement import AI_RULE_NAMES
-from easy_saga.core.script_analysis.classified_script import ClassifiedLine, ClassifiedSegment
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.ai_type_refinement import AI_RULE_NAMES
+from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 # Element type -> (color on a light background, color on a dark background). Dialog keeps the text color.
 _ELEMENT_TYPE_COLORS = {

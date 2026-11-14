@@ -9,7 +9,7 @@ After an answer, the focus goes to the next suggestion.
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from easy_saga.core.script_analysis.character_identity import NameSimilarityVerdict, SimilarNamePair
+from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict, SimilarNamePair
 from easy_saga.ui.common.keyboard_row import KeyboardAnswerRow, focus_row
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 

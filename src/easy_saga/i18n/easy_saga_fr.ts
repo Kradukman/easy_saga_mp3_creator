@@ -689,42 +689,42 @@
 <context>
     <name>NavigationSidebar</name>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="103"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="103"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="104"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="104"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="104"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="104"/>
         <source>Actors</source>
         <translation>Comédiens</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="107"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="107"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="162"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="162"/>
         <source>New episode</source>
         <translation>Nouvel épisode</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="163"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="163"/>
         <source>Import script…</source>
         <translation>Importer un script…</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="166"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="166"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../ui/navigation_sidebar.py" line="167"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="167"/>
         <source>Remove episode…</source>
         <translation>Retirer l’épisode…</translation>
     </message>

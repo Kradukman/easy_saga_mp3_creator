@@ -9,7 +9,7 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QColor, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import QMenu, QWidget
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
 
 # Types offered in the menu, in the order of the view buttons.

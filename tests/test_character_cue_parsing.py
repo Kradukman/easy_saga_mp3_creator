@@ -2,12 +2,12 @@
 
 import pytest
 
-from easy_saga.core.script_analysis.character_cue_parsing import (
+from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCueStyle,
     normalize_character_name,
     parse_character_cue,
 )
-from easy_saga.core.script_analysis.script_line import ScriptLine
+from easy_saga.core.episode.script.script_line import ScriptLine
 
 
 def _parse_first_line(first_line: ScriptLine, cue_style: CharacterCueStyle, inline_separator: str = ""):

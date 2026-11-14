@@ -7,7 +7,7 @@ Script tab can jump to it. Model/view keeps long lists fast.
 from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView, QWidget
 
-from easy_saga.core.script_analysis.script_overview import ScriptOccurrence
+from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
 
 _CHAPTER_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)

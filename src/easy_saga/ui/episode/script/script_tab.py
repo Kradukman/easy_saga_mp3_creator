@@ -25,12 +25,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.core.script_analysis import (
+from easy_saga.core.episode.script.loading.script_loader import (
     SUPPORTED_SCRIPT_EXTENSIONS,
     is_supported_script_file,
 )
-from easy_saga.core.script_analysis.ai_type_refinement import build_user_type_examples, count_ai_typed_segments
-from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.analysis.ai_type_refinement import build_user_type_examples, count_ai_typed_segments
+from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
 from easy_saga.core.project.project_model import (
     Episode,
     EpisodeSource,
@@ -39,26 +39,26 @@ from easy_saga.core.project.project_model import (
 )
 from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.core.script_analysis.character_identity import CharacterDecisions, ProjectNameKnowledge
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.fountain_writer import save_fountain_file
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_elements import (
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, ProjectNameKnowledge
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.editing.script_elements import (
     analyze_script_elements,
     build_script_elements,
     list_element_source_positions,
 )
-from easy_saga.core.script_analysis.script_overview import ScriptOccurrence, list_chapters, list_occurrences
-from easy_saga.core.script_analysis.script_structure import (
+from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_chapters, list_occurrences
+from easy_saga.core.episode.script.script_structure import (
     ScriptStructure,
     StructureDecisions,
     build_script_structure,
     reanchor_structure_decisions,
     remap_structure_decisions,
 )
-from easy_saga.core.script_analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
-from easy_saga.core.script_layout.page_layouts import ScriptPageLayout
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
+from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.common.ai_models import (
     are_ai_models_downloaded,
     get_shared_ai_models,

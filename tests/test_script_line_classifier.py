@@ -1,10 +1,10 @@
 """Tests for format profile detection and line classification on small synthetic scripts."""
 
-from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_format_profile import detect_script_format_profile
-from easy_saga.core.script_analysis.script_line import ScriptLine
-from easy_saga.core.script_analysis.script_line_classifier import classify_script_lines
+from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.analysis.script_format_profile import detect_script_format_profile
+from easy_saga.core.episode.script.script_line import ScriptLine
+from easy_saga.core.episode.script.analysis.script_line_classifier import classify_script_lines
 
 
 def _classify(lines: list[ScriptLine]):

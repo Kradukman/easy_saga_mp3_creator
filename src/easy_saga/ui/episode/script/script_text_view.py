@@ -15,9 +15,9 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit
 
-from easy_saga.core.script_analysis.classified_script import ClassifiedLine, ClassifiedSegment
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.type_corrections import USER_CORRECTION_RULE_NAME, snap_range_to_text
+from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.type_corrections import USER_CORRECTION_RULE_NAME, snap_range_to_text
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 
 # A line range is (line_index, start, end) in the line text.

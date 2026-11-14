@@ -14,9 +14,9 @@ from easy_saga.core.project.project_characters import (
     with_similar_characters_dismissed,
 )
 from easy_saga.core.project.project_model import Project, build_empty_episode
-from easy_saga.core.script_analysis.character_identity import NameSimilarityVerdict
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_elements import ScriptElement, analyze_script_elements
+from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 
 
 def _build_episode(title: str, speeches: list[tuple[str, str]]):

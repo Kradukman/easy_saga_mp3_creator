@@ -18,15 +18,30 @@ src/easy_saga/
 ├── ui/             # PySide6 widgets and windows only (no business logic), by level (application,
 │                   # project, episode) then feature:
 │                   # see the folder rules of the expert-gui-pyside-developer skill
-├── core/           # Pure logic: script parsing, characters, alignment, Reaper export, project file
+├── core/           # Pure logic (no PySide6), by the same levels as ui/, then feature:
+│   ├── project/                # the project: model, storage, characters, actors, recording setups
+│   └── episode/
+│       └── script/             # an episode's script: shared models (script_line, script_element_type,
+│           │                   #   classified_script…), structure, chapters, character identity
+│           ├── loading/        # script files -> lines (script_loader, readers/ per format)
+│           ├── analysis/       # line types: classifier, markers, cues, format profile, corrections, AI
+│           └── editing/        # the editor's model: typed elements, navigation, clipboard,
+│                               #   page layouts, Fountain export
+│                               # later: episode/rushes/, episode/montage/, application/ (sound library)
 ├── audio/          # Audio loading, playback, waveform data, SRT
-├── ml/             # Speech-to-text, sound tagging, embeddings (torch-based, CPU/CUDA)
+├── ml/             # Speech-to-text, sound tagging, embeddings (torch-based, CPU/CUDA), shared by levels
 └── i18n/           # FR/EN translations (.ts sources, compiled .qm)
 tests/              # pytest, one test file per module: tests/test_<module>.py
 features_txt/       # Feature specs (git-ignored, read-only reference)
 ```
 
-- One module = one responsibility (e.g. `core/script_parser_fountain.py`, not `core/utils.py`).
+- `core/` mirrors `ui/`: a module goes in the level of the data it works on (project or episode), then
+  in its feature folder (`core/episode/script/`). A feature gets sub-feature folders once it has 3 or more
+  files of one kind (`loading/`, `analysis/`, `editing/`); modules used by several sub-folders stay at the
+  feature root. Never deeper than `core/<level>/<feature>/<sub-feature>/` (a format's `readers/` excepted).
+- Every folder is a package with an `__init__.py` whose docstring says what it contains; import names from
+  their real module (no re-exports in `__init__.py`).
+- One module = one responsibility (e.g. `core/episode/script/loading/readers/fountain_reader.py`, not `core/utils.py`).
 - `ui/` may import from `core/`, `audio/`, `ml/`; never the reverse.
 - `core/` must not import PySide6, so it stays testable without a GUI.
 - Every user-visible string goes through `self.tr(...)` and is added to `i18n/easy_saga_fr.ts`

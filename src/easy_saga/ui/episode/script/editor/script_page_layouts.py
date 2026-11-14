@@ -1,12 +1,12 @@
 """Qt side of the page layouts: their translated names and the script font.
 
-The layouts themselves are plain data in `core/script_layout/page_layouts.py`.
+The layouts themselves are plain data in `core/episode/script/editing/page_layouts.py`.
 """
 
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QFont, QFontDatabase
 
-from easy_saga.core.script_layout.page_layouts import (
+from easy_saga.core.episode.script.editing.page_layouts import (
     BBC_RADIO_LAYOUT,
     ORIGINAL_FORMATTING_LAYOUT,
     US_PODCAST_LAYOUT,

@@ -46,8 +46,8 @@ from easy_saga.core.project.recording_setups import (
     with_setup_removed,
     with_setup_renamed,
 )
-from easy_saga.core.script_analysis.character_identity import SimilarNamePair
-from easy_saga.core.script_layout.page_layouts import ScriptPageLayout
+from easy_saga.core.episode.script.character_identity import SimilarNamePair
+from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_pages import EpisodePages
 
 LAST_PROJECT_FOLDER_SETTING = "project/last_folder"

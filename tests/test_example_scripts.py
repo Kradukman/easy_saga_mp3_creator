@@ -7,16 +7,16 @@ from pathlib import Path
 
 import pytest
 
-from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
-from easy_saga.core.script_analysis.character_identity import (
+from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
     NameSimilarityVerdict,
     find_group_lines,
     find_shared_line_candidates,
     find_similar_name_pairs,
 )
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_overview import compute_character_stats, list_chapters
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_overview import compute_character_stats, list_chapters
 
 EXAMPLE_SCRIPTS_FOLDER = Path(__file__).parent.parent / "example" / "scripts"
 

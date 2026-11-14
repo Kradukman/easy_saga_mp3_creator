@@ -4,7 +4,7 @@ from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
 
-from easy_saga.core.script_analysis.script_overview import ScriptChapter, find_chapter_at
+from easy_saga.core.episode.script.script_overview import ScriptChapter, find_chapter_at
 
 _LINE_INDEX_ROLE = Qt.ItemDataRole.UserRole
 

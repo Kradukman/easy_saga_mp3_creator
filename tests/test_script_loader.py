@@ -1,4 +1,4 @@
-"""Tests for easy_saga.core.script_analysis: one test per supported script format."""
+"""Tests for the script loader (core/episode/script/loading): one test per supported script format."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from odf.opendocument import OpenDocumentText
 from odf.text import H, P
 from PySide6.QtGui import QPageSize, QPainter, QPdfWriter
 
-from easy_saga.core.script_analysis import (
+from easy_saga.core.episode.script.loading.script_loader import (
     SUPPORTED_SCRIPT_EXTENSIONS,
     UnsupportedScriptFormatError,
     is_supported_script_file,

@@ -9,10 +9,10 @@ from PySide6.QtCore import QEvent, QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QSpinBox, QWidget
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.script.change_type_menu import CORRECTABLE_ELEMENT_TYPES, build_color_icon, get_translated_type_names
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
-from easy_saga.core.script_layout.page_layouts import (
+from easy_saga.core.episode.script.editing.page_layouts import (
     BBC_RADIO_LAYOUT,
     DEFAULT_LAYOUT_KEY,
     ORIGINAL_FORMATTING_LAYOUT,

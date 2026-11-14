@@ -3,7 +3,7 @@
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from easy_saga.core.script_analysis.character_identity import GroupLine
+from easy_saga.core.episode.script.character_identity import GroupLine
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
 _CHECKBOX_COLUMN_COUNT = 3

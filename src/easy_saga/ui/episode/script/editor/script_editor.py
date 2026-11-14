@@ -1,14 +1,14 @@
 """WYSIWYG script editor: one typed element per line, Return / Tab to move between types.
 
 - Return: Character -> Dialog, Dialog -> Character, a direction -> back to its origin type
-  (see `core/script_analysis/element_type_navigation.py`); in the middle of a line, a split.
+  (see `core/episode/script/editing/element_type_navigation.py`); in the middle of a line, a split.
 - Tab / Shift+Tab: cycles the type of the line (origin, Indication, Sound design, Music);
   with selected words in a dialog, cycles their type; with selected lines, their type.
 - Character lines propose the known character names.
 - In the "original formatting" layout, Ctrl+B / Ctrl+I / Ctrl+U format the selected words.
 - Copy / Cut / Paste keep the type of each line, also from one episode to another.
 - Esc asks for the read view. In the read view (read-only, no type column) a click asks to edit there.
-The page layout (indents, capitals…) comes from `core/script_layout/page_layouts.py`.
+The page layout (indents, capitals…) comes from `core/episode/script/editing/page_layouts.py`.
 """
 
 from collections.abc import Callable
@@ -29,7 +29,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QCompleter, QMenu, QTextEdit
 
-from easy_saga.core.script_analysis.element_type_navigation import (
+from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_next_inline_type,
     get_next_selection_type,
     get_next_type_in_cycle,
@@ -37,14 +37,14 @@ from easy_saga.core.script_analysis.element_type_navigation import (
     get_origin_type,
     get_type_after_return,
 )
-from easy_saga.core.script_analysis.script_element_clipboard import (
+from easy_saga.core.episode.script.editing.script_element_clipboard import (
     ELEMENTS_MIME_TYPE,
     clip_element,
     read_elements_json,
     write_elements_json,
 )
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     SOURCE_BOLD_PROPERTY,
@@ -62,7 +62,7 @@ from easy_saga.ui.episode.script.editor.editor_block_properties import (
 )
 from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH, ElementTypeGutter
 from easy_saga.ui.episode.script.editor.script_editor_highlighter import ScriptEditorHighlighter
-from easy_saga.core.script_layout.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, get_element_page_format
+from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, get_element_page_format
 from easy_saga.ui.episode.script.editor.script_page_layouts import get_default_script_font
 
 _CHANGE_DEBOUNCE_MILLISECONDS = 500

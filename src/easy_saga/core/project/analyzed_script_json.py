@@ -8,12 +8,12 @@ which keeps the episode files small and readable.
 from dataclasses import fields
 from pathlib import Path
 
-from easy_saga.core.script_analysis.character_cue_parsing import CharacterCueStyle
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
-from easy_saga.core.script_analysis.loaded_script import LoadedScript
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_format_profile import ScriptFormatProfile
-from easy_saga.core.script_analysis.script_line import ScriptLine, TextRun
+from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.loaded_script import LoadedScript
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
+from easy_saga.core.episode.script.script_line import ScriptLine, TextRun
 
 _LINE_CLUE_FIELD_NAMES = tuple(line_field.name for line_field in fields(ScriptLine) if line_field.name not in ("text", "runs"))
 _RUN_FORMAT_FIELD_NAMES = tuple(run_field.name for run_field in fields(TextRun) if run_field.name not in ("start", "end"))

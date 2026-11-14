@@ -12,8 +12,8 @@ from dataclasses import dataclass, replace
 
 from PySide6.QtGui import QTextBlock, QTextBlockFormat, QTextCharFormat, QTextFormat
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_line import TextRun
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import TextRun
 
 _FIRST_USER_PROPERTY = QTextFormat.Property.UserProperty.value
 ELEMENT_TYPE_PROPERTY = _FIRST_USER_PROPERTY + 1

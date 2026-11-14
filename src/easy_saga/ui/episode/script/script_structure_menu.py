@@ -11,9 +11,9 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QMenu
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_line import ScriptLine
-from easy_saga.core.script_analysis.script_structure import (
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import ScriptLine
+from easy_saga.core.episode.script.script_structure import (
     SPANNING_DIRECTION_TYPES,
     Direction,
     IndicationTarget,

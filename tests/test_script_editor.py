@@ -3,11 +3,11 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QTextCursor
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
-from easy_saga.core.script_layout.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
+from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 
 
 def _build_editor(qtbot, script_elements: list[ScriptElement]) -> ScriptEditor:

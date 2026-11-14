@@ -8,12 +8,12 @@ import secrets
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from easy_saga.core.script_analysis.character_identity import CharacterDecisions, apply_character_decisions
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.script_elements import analyze_script_elements
-from easy_saga.core.script_analysis.script_structure import StructureDecisions
-from easy_saga.core.script_analysis.type_corrections import TypeCorrection, apply_type_corrections
-from easy_saga.core.script_layout.page_layouts import DEFAULT_LAYOUT_KEY, ScriptPageLayout
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.editing.script_elements import analyze_script_elements
+from easy_saga.core.episode.script.script_structure import StructureDecisions
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, apply_type_corrections
+from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, ScriptPageLayout
 
 _ID_RANDOM_BYTES = 4
 EPISODE_ID_PREFIX = "ep_"

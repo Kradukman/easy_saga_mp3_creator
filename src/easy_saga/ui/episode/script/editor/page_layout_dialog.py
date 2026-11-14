@@ -22,9 +22,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_elements import InlineSegment, ScriptElement
-from easy_saga.core.script_layout.page_layouts import LAID_OUT_TYPES, ElementPageFormat, ScriptPageLayout
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.editing.page_layouts import LAID_OUT_TYPES, ElementPageFormat, ScriptPageLayout
 from easy_saga.ui.episode.script.change_type_menu import get_translated_type_names
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 

@@ -6,11 +6,11 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
 
-from easy_saga.core.script_analysis.character_identity import NameSimilarityVerdict
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.main_window import MainWindow
-from easy_saga.ui.navigation_sidebar import ACTORS_PAGE_KEY, CHARACTERS_PAGE_KEY, build_episode_page_key
+from easy_saga.ui.navigation.navigation_sidebar import ACTORS_PAGE_KEY, CHARACTERS_PAGE_KEY, build_episode_page_key
 
 EPISODE_1_TEXT = "\n".join(["NELI -- Par ici !", "JOE -- Oui.", "NELI -- Vite.", "JOE -- Go.", "NELI -- Allez.", "JOE -- Ok."])
 EPISODE_2_TEXT = "\n".join(["NELI -- Encore moi.", "KERGAN -- Salut.", "NELI -- Bon.", "KERGAN -- Bien.", "NELI -- Ok.", "KERGAN -- Go."])

@@ -21,7 +21,7 @@ from easy_saga.core.project.recording_setups import (
     with_setup_created,
     with_setup_removed,
 )
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 
 # Centered-name convention is not available in plain text: the inline convention carries the qualifiers.
 SCRIPT_TEXT = "\n".join(

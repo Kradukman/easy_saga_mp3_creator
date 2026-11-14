@@ -3,7 +3,7 @@
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
 
-from easy_saga.core.script_analysis.character_identity import SharedLineCandidate
+from easy_saga.core.episode.script.character_identity import SharedLineCandidate
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
 

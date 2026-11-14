@@ -2,17 +2,17 @@
 
 from pathlib import Path
 
-from easy_saga.core.script_analysis.character_identity import CharacterDecisions, apply_character_decisions
-from easy_saga.core.script_analysis.classified_script import AnalyzedScript
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType as Type
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_elements import (
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.editing.script_elements import (
     ScriptElement,
     analyze_script_elements,
     build_script_elements,
     list_element_source_positions,
 )
-from easy_saga.core.script_analysis.script_structure import (
+from easy_saga.core.episode.script.script_structure import (
     IndicationTarget,
     ScriptPosition,
     SpeechRelation,

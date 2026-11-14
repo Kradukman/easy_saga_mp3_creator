@@ -2,8 +2,8 @@
 
 import pytest
 
-from easy_saga.core.script_analysis.direction_classification import classify_direction_text
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
 @pytest.mark.parametrize(

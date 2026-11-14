@@ -10,8 +10,8 @@ from odf.text import P, Span
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QFont, QPageSize, QPainter, QPdfWriter
 
-from easy_saga.core.script_analysis import ScriptLine, load_script
-from easy_saga.core.script_analysis.script_line import TextRun, clip_text_runs, locate_text_runs
+from easy_saga.core.episode.script.loading.script_loader import load_script
+from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs, locate_text_runs
 
 
 def _get_run_texts(script_line: ScriptLine) -> list[str]:

@@ -23,12 +23,12 @@ from easy_saga.core.project.project_storage import (
     load_project,
     save_project,
 )
-from easy_saga.core.script_analysis.character_identity import CharacterDecisions
-from easy_saga.core.script_analysis.script_analyzer import analyze_script
-from easy_saga.core.script_analysis.script_element_type import ScriptElementType
-from easy_saga.core.script_analysis.script_structure import SpeechRelation, StructureDecisions
-from easy_saga.core.script_analysis.type_corrections import TypeCorrection
-from easy_saga.core.script_layout.page_layouts import US_PODCAST_LAYOUT, build_custom_layout
+from easy_saga.core.episode.script.character_identity import CharacterDecisions
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_structure import SpeechRelation, StructureDecisions
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
+from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, build_custom_layout
 
 SCRIPT_TEXT = "\n".join(
     [
