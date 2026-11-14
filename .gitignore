@@ -221,3 +221,9 @@ __marimo__/
 
 # Feature specs (kept local)
 features_txt/
+
+# Real example scripts from authors (kept local, not to be published)
+example/
+
+# macOS folder metadata
+.DS_Store

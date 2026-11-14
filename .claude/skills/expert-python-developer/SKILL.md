@@ -15,7 +15,9 @@ Put code where it belongs. Do not create new top-level folders without asking.
 src/easy_saga/
 ├── app.py          # Entry point: creates QApplication, loads settings, opens MainWindow
 ├── __main__.py     # Allows `python -m easy_saga`
-├── ui/             # PySide6 widgets and windows only (no business logic)
+├── ui/             # PySide6 widgets and windows only (no business logic), by level (application,
+│                   # project, episode) then feature:
+│                   # see the folder rules of the expert-gui-pyside-developer skill
 ├── core/           # Pure logic: script parsing, characters, alignment, Reaper export, project file
 ├── audio/          # Audio loading, playback, waveform data, SRT
 ├── ml/             # Speech-to-text, sound tagging, embeddings (torch-based, CPU/CUDA)
@@ -70,6 +72,9 @@ features_txt/       # Feature specs (git-ignored, read-only reference)
 
 - Optimize for the reader, not for writing speed: clear and obvious beats short and clever.
 - No dense one-liners, nested comprehensions or tricks; split them into named steps.
+- All imports go at the beginning of the file, right after the module docstring. Never import
+  inside a function, a method, a class body or an `if` block (this includes tests).
+  Group them as in PEP 8: standard library, then third-party packages, then `easy_saga` modules.
 - Keep a top-down order in each module: public functions first, private helpers below.
 - Keep code consistent with the existing style so a reader never has to switch mental model.
 

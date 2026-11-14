@@ -1,6 +1,6 @@
 ---
 name: expert-gui-pyside-developer
-description: GUI rules for writing or changing PySide6 (Qt) code in this project (Easy Saga MP3 Creator). Use before adding or modifying windows, tabs, widgets, dialogs, menus, signals/slots, waveform views, or translations under src/easy_saga/ui/. Builds on the expert-python-developer rules and adds widget reuse, no over-engineering, fast/responsive and interactive UI, ease of use with drag and drop, a pretty look that never costs performance, and translations.
+description: GUI rules for writing or changing PySide6 (Qt) code in this project (Easy Saga MP3 Creator). Use before adding or modifying windows, tabs, widgets, dialogs, menus, signals/slots, waveform views, or translations under src/easy_saga/ui/. Builds on the expert-python-developer rules and adds the ui/ folder architecture (application / project / episode levels, then features; common/ for shared pieces), widget reuse, no over-engineering, fast/responsive and interactive UI, ease of use with drag and drop, a pretty look that never costs performance, and translations.
 ---
 
 # Expert GUI PySide6 developer
@@ -9,14 +9,59 @@ description: GUI rules for writing or changing PySide6 (Qt) code in this project
 (`.claude/skills/expert-python-developer/SKILL.md`): folder architecture, surgical changes,
 explicit names, comments, code reuse, short functions. The rules below add GUI-specific guidance.
 
+## 0. Folder architecture of `ui/`
+
+The app has three levels (see `features_txt/00_architecture.txt`), and `ui/` follows them, so a
+file is found from what it shows. **The level of a page is the level of the data it shows**: the
+app's own settings, the whole project, or one episode. This extends the folder rules of
+`expert-python-developer`.
+
+```
+src/easy_saga/ui/
+├── main_window.py           # window: navigation sidebar + pages, menus (File, Go, Application…)
+├── navigation_sidebar.py    # the project tree: project pages, then the episodes
+├── project_controller.py    # the open project (shared by every page)
+├── application/             # APPLICATION level (top menu "Application"): settings, shortcuts, AI analysis
+│                            #   later: sound_library/ (its algorithms will move to a shared core package)
+├── project/                 # PROJECT level (sidebar, under the project)
+│   ├── characters/          # the saga's characters across episodes, recording setups
+│   └── actors/              # actors and their contacts, who plays whom
+├── episode/                 # EPISODE level: episode_pages.py, episode_page.py (Script | Rushes | Montage)
+│   └── script/              # the Script tab: ScriptTab, read view, lists, menus
+│       ├── editor/          # script editor, its toolbar, highlighting, page layouts and layout dialog
+│       └── character_review/  # the episode's characters: similar names, setups, shared and group lines
+│                            #   later: rushes/, montage/ next to script/
+└── common/                  # pieces used by several features: helpers, small generic widgets
+```
+
+- **One folder per level, then one per feature** (`project/actors/`, `episode/script/`); a feature
+  gets sub-feature folders once it has 3 or more files of one kind (`episode/script/editor/`).
+  Never deeper than `ui/<level>/<feature>/<sub-feature>/`. Reuse the `core/` names when they exist.
+- **The `ui/` root** holds only the window-level pieces: `main_window.py`, the navigation sidebar and
+  the project controller. Never put a new widget there "for now".
+- **A level's own files** (e.g. `episode/episode_pages.py`) assemble that level's features: they may
+  import their features' folders (`episode/script/`).
+- **`common/`** holds what 2 or more features use (`background_task.py`, `collapsible_section.py`,
+  `similar_names_panel.py`…). When a second feature needs a module, move it to `common/` (and update the
+  imports) instead of importing across features. Nothing feature-specific goes in `common/`.
+- **Import directions:** `main_window` may import any folder; a feature imports its own files, its
+  sub-features and `common/`; `common/` imports no feature. Two features never import each other.
+- **Every folder is a package** with an `__init__.py` whose docstring says what it contains.
+- **Keep explicit file names** (`script_editor_toolbar.py`, not `toolbar.py`): a name must stay clear
+  in an import, a traceback or a search, outside its folder.
+- **Before adding a file**, choose its level and folder with these rules; if none fits, ask rather than
+  add it to the root.
+- Tests stay flat (`tests/test_<module>.py`), as in `expert-python-developer`.
+
 ## 1. Re-use code and widgets
 
-- Before creating a widget, look in `src/easy_saga/ui/` for one that already does the job or can take a parameter.
+- Before creating a widget, look in `src/easy_saga/ui/common/` and in the feature's folder for one that already does the job or can take a parameter.
 - Prefer Qt built-ins over custom widgets: `QTableView`, `QListWidget`, `QFileDialog`, `QMessageBox`,
   `QProgressDialog`, `QSettings`, `QUndoStack`. Use `pyqtgraph` for the waveform and markers.
 - Reuse the language system as it is: `easy_saga.i18n.LanguageManager`, `self.tr(...)`, and a
   `retranslate()` method called from `changeEvent(QEvent.LanguageChange)` (see `ui/main_window.py`).
-- When the same UI block appears twice, extract it once into a small widget class in `ui/`.
+- When the same UI block appears twice, extract it once into a small widget class: in the feature folder,
+  or in `ui/common/` when two features use it.
 
 ## 2. No over-engineering
 
@@ -30,15 +75,16 @@ explicit names, comments, code reuse, short functions. The rules below add GUI-s
 
 - Widgets display state and forward user actions. Logic (parsing, analysis, export) lives in
   `core/`, `audio/` and `ml/` and is called from the UI.
-- One file per window, tab or dialog in `ui/`, named after it: `ui/script_tab.py`, `ui/character_merge_dialog.py`.
+- One file per window, page, tab or dialog, in its level and feature folder, named after it:
+  `ui/episode/script/script_tab.py`, `ui/project/actors/actors_page.py`.
 - Connect signals with explicitly named slots (`_on_open_script_clicked`), not long lambdas.
   A short lambda is fine only to pass a fixed argument.
 
 ## 4. Fast and responsive application
 
 - The app must feel instant: startup, tab switches and clicks react in under ~100 ms.
-- Start fast: import heavy modules (`torch`, `faster_whisper`, CLAP/PANNs) lazily, only when the
-  feature is first used; load ML models once and keep them in memory.
+- Start fast: imports stay at the top of files (see `expert-python-developer`), so do no heavy work
+  at startup; load ML models only when a feature is first used, once, and keep them in memory.
 - Display large data efficiently: model/view (`QTableView` + `QAbstractTableModel`) for long lists,
   downsampled peaks for waveforms, and cached analysis results instead of recomputing them.
 - Batch UI updates (block signals or update once per batch) instead of refreshing on every item.
