@@ -30,6 +30,7 @@ class CharacterHighlightPanel(QWidget):
     highlight_settings_requested = Signal()  # right-click ▸ Highlight colors…
     hide_requested = Signal()  # right-click ▸ Hide the navigator
     character_clicked = Signal(str)  # a name clicked (and selected) while "Jump to the next line on click" is on
+    character_rename_requested = Signal(str)  # right-click ▸ Rename…
 
     def __init__(self) -> None:
         super().__init__()
@@ -100,6 +101,16 @@ class CharacterHighlightPanel(QWidget):
         self._update_colors()
         self.character_color_chosen.emit(character_name, color)
 
+    def rename_character(self, old_name: str, new_name: str) -> None:
+        """A character was renamed: it stays selected with the same color (the new list comes after)."""
+        self._selection_order = [new_name if name == old_name else name for name in self._selection_order]
+        self._colors_by_name = {new_name if name == old_name else name: color for name, color in self._colors_by_name.items()}
+
+    def get_current_character_name(self) -> str:
+        """The character of the current item ("" without one)."""
+        current_item = self.character_list.currentItem()
+        return current_item.data(_CHARACTER_NAME_ROLE) if current_item is not None else ""
+
     def clear_highlight(self) -> None:
         self.character_list.clearSelection()
 
@@ -125,6 +136,7 @@ class CharacterHighlightPanel(QWidget):
         self.character_list.setToolTip(
             self.tr("Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range.")
         )
+        self.rename_action.setText(self.tr("Rename…"))
         self.highlight_settings_action.setText(self.tr("Highlight colors…"))
         self.reset_color_action.setText(self.tr("Use the selection color"))
         self.clear_highlight_action.setText(self.tr("Clear the highlight"))
@@ -134,6 +146,8 @@ class CharacterHighlightPanel(QWidget):
     # ----- Private ------------------------------------------------------------
 
     def _build_menu_actions(self) -> None:
+        self.rename_action = QAction(self)
+        self.rename_action.triggered.connect(lambda: self.character_rename_requested.emit(self._menu_character_name))
         self.highlight_settings_action = QAction(self)
         self.highlight_settings_action.triggered.connect(self.highlight_settings_requested)
         self.reset_color_action = QAction(self)
@@ -152,6 +166,9 @@ class CharacterHighlightPanel(QWidget):
         self.reset_color_action.setEnabled(self._menu_character_name in self._own_colors)
         self.clear_highlight_action.setEnabled(bool(self._selection_order))
         context_menu = QMenu(self)
+        if self._menu_character_name:
+            context_menu.addAction(self.rename_action)
+            context_menu.addSeparator()
         context_menu.addAction(self.highlight_settings_action)
         context_menu.addAction(self.reset_color_action)
         context_menu.addAction(self.clear_highlight_action)

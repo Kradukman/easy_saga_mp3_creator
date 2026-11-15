@@ -7,6 +7,7 @@ decide which episode receives them.
 """
 
 import threading
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QFileDialog,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QMenu,
     QMessageBox,
@@ -43,11 +45,24 @@ from easy_saga.core.project.project_model import (
 from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.core.episode.script.character_highlight import (
+    HighlightRange,
+    find_cue_segment,
     find_next_cue_line,
     list_cue_highlight_ranges,
     move_ranges_to_elements,
 )
-from easy_saga.core.episode.script.character_identity import CharacterDecisions, ProjectNameKnowledge
+from easy_saga.core.episode.script.character_rename import (
+    contains_name,
+    match_case_style,
+    rename_in_character_decisions,
+    rename_names_in_text,
+)
+from easy_saga.core.episode.script.character_identity import (
+    CharacterDecisions,
+    ProjectNameKnowledge,
+    list_merged_variants,
+    without_unused_merges,
+)
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
@@ -62,8 +77,10 @@ from easy_saga.core.episode.script.script_structure import (
     ScriptStructure,
     StructureDecisions,
     build_script_structure,
+    find_speech_at_line,
     reanchor_structure_decisions,
     remap_structure_decisions,
+    with_current_line_texts,
 )
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
@@ -74,6 +91,7 @@ from easy_saga.ui.common.ai_models import (
     run_ai_type_refinement,
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
+from easy_saga.ui.episode.script.character_rename_menu import add_character_rename_actions
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
@@ -108,6 +126,9 @@ class ScriptTab(QWidget):
     layout_editing_requested = Signal(object, bool)  # (layout, is_new), from the layout list
     character_color_chosen = Signal(str, str)  # character name, own highlight color ("" for the selection colors)
     highlight_settings_requested = Signal()  # the navigator's right-click ▸ Highlight colors…
+    character_rename_requested = Signal(str)  # "Rename…" on a character: rename it everywhere (asked by the window)
+    character_rename_typed = Signal(str, str)  # old name, new name typed in place: rename everywhere
+    characters_merge_requested = Signal(str, str)  # merged name, kept name: the other episodes and the project follow
 
     def __init__(self, episode: Episode | None = None) -> None:
         super().__init__()
@@ -128,6 +149,11 @@ class ScriptTab(QWidget):
         # What the other episodes of the project know about the names (for the name suggestions).
         self._project_knowledge = ProjectNameKnowledge()
         self._current_view_key = SCRIPT_VIEW
+        # Cue lines picked with Shift-click in the script area (analysis line indexes).
+        self._picked_line_indexes: set[int] = set()
+        self._pick_anchor_line: int | None = None  # the cue line a Shift-click range starts from
+        # New texts of the lines just renamed, so an edited script's decisions follow them (see _rewrite_elements).
+        self._renamed_line_texts: dict[int, str] = {}
         # What the project saves about the episode besides its analysis.
         self._episode_id = ""
         self._title = ""
@@ -303,6 +329,10 @@ class ScriptTab(QWidget):
         self.show_original_action.triggered.connect(self._on_show_original_triggered)
         self.script_text_view.add_context_menu_actions([self.show_original_action, *self._build_undo_actions()])
         self.script_text_view.set_context_menu_extender(self._add_structure_actions_at_line)
+        self.script_text_view.cue_pick_requested.connect(self._toggle_picked_line)
+        self.script_text_view.cue_range_pick_requested.connect(self._pick_cue_range_to)
+        self.script_text_view.line_clicked.connect(self._on_line_clicked)
+        self.script_text_view.picks_clear_requested.connect(self._clear_picked_lines)
         self.script_highlighter = ScriptHighlighter(self.script_text_view.document())
 
         # View buttons and the editor toolbar, then the editor (default), the original text or a list.
@@ -330,12 +360,20 @@ class ScriptTab(QWidget):
         self.character_panel.highlight_settings_requested.connect(self.highlight_settings_requested)
         self.character_panel.hide_requested.connect(lambda: self.set_navigator_shown(False))
         self.character_panel.character_clicked.connect(self._go_to_next_line_of_character)
+        self.character_panel.character_rename_requested.connect(self.character_rename_requested)
         self.script_text_view.verticalScrollBar().valueChanged.connect(self._on_script_scrolled)
         self.character_overview = CharacterOverview()
         self.character_overview.line_activated.connect(self._go_to_script_line)
         self.character_overview.character_decisions_requested.connect(self._on_character_decisions_requested)
+        self.character_overview.character_rename_requested.connect(self.character_rename_requested)
+        self.character_overview.character_rename_typed.connect(self.character_rename_typed)
+        self.character_overview.characters_merge_requested.connect(self._merge_characters)
+        self.character_overview.character_lines_table.set_lines_menu_extender(self._add_character_actions_for_rows)
         self.occurrence_table = ScriptOccurrenceTable()
         self.occurrence_table.line_activated.connect(self._go_to_script_line)
+        self.occurrence_table.set_lines_menu_extender(self._add_character_actions_for_rows)
+        self.occurrence_table.speaker_edited.connect(self._on_speaker_edited)
+        self.character_overview.character_lines_table.speaker_edited.connect(self._on_speaker_edited)
 
         # The full script, the characters view, or one shared table for the other lists.
         self.view_pages = QStackedWidget()
@@ -384,6 +422,10 @@ class ScriptTab(QWidget):
         self.editor_toolbar.script_font_changed.connect(self.script_editor.set_script_font)
         self.script_editor.current_type_changed.connect(self.editor_toolbar.show_current_type)
         self.script_editor.elements_changed.connect(self._on_editor_elements_changed)
+        self.script_editor.cue_pick_requested.connect(self._on_editor_cue_pick_requested)
+        self.script_editor.cue_range_pick_requested.connect(self._on_editor_cue_range_pick_requested)
+        self.script_editor.line_clicked.connect(self._on_editor_line_clicked)
+        self.script_editor.picks_clear_requested.connect(self._clear_picked_lines)
         self.script_editor.read_requested.connect(self._on_read_requested)
         self.script_editor.edit_requested.connect(self._on_editor_edit_requested)
         self.script_editor.set_read_only_menu_actions([self.show_original_action])
@@ -620,6 +662,8 @@ class ScriptTab(QWidget):
 
     def _refresh_analysis_views(self) -> None:
         """Feed the current (corrected) analysis to the text view, panel, buttons and lists."""
+        self._set_picked_lines(set())  # the lines may have moved
+        self._pick_anchor_line = None
         self.script_text_view.set_classified_lines(self._analyzed_script.classified_lines)
         self.scene_panel.set_scenes(list_scenes(self._analyzed_script))
         self.character_panel.set_characters(self._analyzed_script.character_names)
@@ -637,12 +681,239 @@ class ScriptTab(QWidget):
         if self._analyzed_script is None:
             return
         highlight_ranges = list_cue_highlight_ranges(self._analyzed_script, self.character_panel.get_highlight_colors())
+        highlight_ranges += self._list_picked_line_ranges()  # after: drawn on top
         self.script_text_view.set_highlight_ranges(highlight_ranges)
         if self._is_text_edited:  # the editor's elements are the analysis lines
             self.script_editor.set_highlight_ranges(highlight_ranges)
         else:
             element_positions = list_element_source_positions(self._analyzed_script)
             self.script_editor.set_highlight_ranges(move_ranges_to_elements(highlight_ranges, element_positions))
+
+    # ----- Characters: rename everywhere, rename or re-assign chosen cue lines -----
+
+    def rename_character(self, old_name: str, new_name: str, other_old_names: tuple[str, ...] = ()) -> None:
+        """Rename a character in this episode: its cue lines are rewritten, the character decisions follow.
+
+        The cues of the names that are the same character are rewritten too: the names merged into it in this
+        episode, and `other_old_names` (the global character's other names, from the project).
+        """
+        if self._analyzed_script is None:
+            return
+        old_names = (old_name, *list_merged_variants(self._character_decisions, old_name), *other_old_names)
+        renamed_decisions = rename_in_character_decisions(self._character_decisions, old_name, new_name)
+        new_text_by_element_index = {
+            element_index: rename_names_in_text(script_element.text, old_names, new_name)
+            for element_index, script_element in enumerate(self._list_current_elements())
+            if script_element.element_type == ScriptElementType.CHARACTER
+            and any(contains_name(script_element.text, name) for name in old_names)
+        }
+        if not new_text_by_element_index and renamed_decisions == self._character_decisions:
+            return
+        self._character_decisions = renamed_decisions
+        self.character_panel.rename_character(old_name, new_name)
+        self.character_overview.rename_character(old_name, new_name)
+        if new_text_by_element_index:
+            self._rewrite_elements(new_text_by_element_index)
+        else:
+            self._show_corrected_script()
+            self.episode_changed.emit()
+
+    def _on_speaker_edited(self, line_index: int, new_name: str) -> None:
+        """A name typed in the Character cell of a list row: only that line's cue gets it."""
+        cue_line_index = self._find_cue_line_of(line_index)
+        if cue_line_index is not None:
+            self.reassign_cue_lines([cue_line_index], new_name)
+
+    def _merge_characters(self, merged_name: str, kept_name: str) -> None:
+        """"Same character" in this episode: the merged name's cues become the kept name here at once,
+        then in the other episodes and the project (through the window)."""
+        self.rename_character(merged_name, kept_name)
+        self.characters_merge_requested.emit(merged_name, kept_name)
+
+    def reassign_cue_lines(self, cue_line_indexes: list[int], new_name: str) -> None:
+        """Give these cue lines to `new_name` (a new or existing character); the other lines do not change."""
+        cue_line_indexes = [line_index for line_index in cue_line_indexes if self._is_cue_line(line_index)]
+        cue_element_indexes = self._find_cue_element_indexes(cue_line_indexes)
+        current_elements = self._list_current_elements()
+        self._rewrite_elements(
+            {
+                element_index: match_case_style(new_name, current_elements[element_index].text)
+                for element_index in cue_element_indexes
+            }
+        )
+
+    def get_focused_character_name(self) -> str:
+        """The character the keyboard focus is on ("" if none), for the Rename character shortcut."""
+        focused_widget = QApplication.focusWidget()
+        if focused_widget is self.character_panel.character_list:
+            return self.character_panel.get_current_character_name()
+        if focused_widget is self.character_overview.characters_tree:
+            return self.character_overview.get_current_character_name()
+        for lines_table in (self.occurrence_table, self.character_overview.character_lines_table):
+            if focused_widget is lines_table and lines_table.get_current_line_index() is not None:
+                return self._get_first_speaker(lines_table.get_current_line_index())
+        if focused_widget is self.script_text_view:
+            return self._get_first_speaker(self.script_text_view.textCursor().blockNumber())
+        if focused_widget is self.script_editor and self._analyzed_script is not None:
+            return self._get_first_speaker(self._get_current_script_line())
+        return ""
+
+    def _add_character_actions_at_line(self, context_menu: QMenu, line_index: int) -> None:
+        """Right-click in the script: rename the line's characters; re-assign all the picked lines (or this cue)."""
+        if self._picked_line_indexes:
+            cue_line_indexes = sorted(self._picked_line_indexes)
+        else:
+            cue_line_indexes = [line_index] if self._is_cue_line(line_index) else []
+        self._add_character_actions(context_menu, self._list_speakers([line_index]), cue_line_indexes)
+
+    def _add_character_actions_for_rows(self, context_menu: QMenu, line_indexes: list[int]) -> None:
+        """Right-click on rows of a list (Dialog tab, a character's lines): the cue lines of their speeches."""
+        cue_line_indexes = sorted(
+            {cue_line_index for line_index in line_indexes if (cue_line_index := self._find_cue_line_of(line_index)) is not None}
+        )
+        self._add_character_actions(context_menu, self._list_speakers(line_indexes), cue_line_indexes)
+
+    def _add_character_actions(self, context_menu: QMenu, speaker_names: list[str], cue_line_indexes: list[int]) -> None:
+        add_character_rename_actions(
+            context_menu,
+            speaker_names,
+            len(cue_line_indexes),
+            self._list_proposed_character_names(),
+            self.character_rename_requested.emit,
+            lambda: self._ask_cue_lines_name(cue_line_indexes),
+            lambda new_name: self.reassign_cue_lines(cue_line_indexes, new_name),
+        )
+
+    def _ask_cue_lines_name(self, cue_line_indexes: list[int]) -> None:
+        """Re-assign to ▸ New character…: the name typed goes to these cue lines only."""
+        new_name, is_accepted = QInputDialog.getText(
+            self,
+            self.tr("New character"),
+            self.tr("Name of the new character for these {0} lines:").format(len(cue_line_indexes)),
+        )
+        if is_accepted and new_name.strip():
+            self.reassign_cue_lines(cue_line_indexes, new_name.strip())
+
+    def _rewrite_elements(self, new_text_by_element_index: dict[int, str]) -> None:
+        """Rewrite these editor lines and analyze again, as if typed (autosaved; Cmd+Z in the editor undoes it)."""
+        if not new_text_by_element_index:
+            return
+        if not self._is_text_edited:  # the editor shows the analysis: make sure it is the current one
+            self.script_editor.set_elements(build_script_elements(self._analyzed_script))
+        else:  # edited scripts are followed by line text: the renamed lines are not "changed" lines
+            self._renamed_line_texts = dict(new_text_by_element_index)
+        self.script_editor.replace_element_texts(new_text_by_element_index)
+        self.script_editor.flush_pending_change()
+        self._renamed_line_texts = {}
+
+    def _list_current_elements(self) -> list:
+        """The script elements as the editor has (or would load) them."""
+        if self._is_text_edited:
+            return self.script_editor.get_elements()
+        return build_script_elements(self._analyzed_script)
+
+    def _find_cue_element_indexes(self, cue_line_indexes: list[int]) -> list[int]:
+        """The editor element holding the cue of each line (one per line once the text is edited)."""
+        if self._is_text_edited:
+            return list(cue_line_indexes)
+        cue_ranges = [
+            HighlightRange(line_index, cue_segment.start, cue_segment.end, "")
+            for line_index in cue_line_indexes
+            if (cue_segment := find_cue_segment(self._analyzed_script.classified_lines[line_index])) is not None
+        ]
+        element_positions = list_element_source_positions(self._analyzed_script)
+        return [element_range.line_index for element_range in move_ranges_to_elements(cue_ranges, element_positions)]
+
+    def _find_cue_line_of(self, line_index: int) -> int | None:
+        """The cue line starting the speech this line belongs to (itself for a cue line), None outside speeches."""
+        if self._is_cue_line(line_index):
+            return line_index
+        speech = find_speech_at_line(self._structure, line_index)
+        return speech.first_line_index if speech is not None and self._is_cue_line(speech.first_line_index) else None
+
+    def _is_cue_line(self, line_index: int) -> bool:
+        classified_lines = self._analyzed_script.classified_lines if self._analyzed_script else ()
+        return 0 <= line_index < len(classified_lines) and find_cue_segment(classified_lines[line_index]) is not None
+
+    def _list_speakers(self, line_indexes: list[int]) -> list[str]:
+        """The characters speaking these lines, each once, in order."""
+        classified_lines = self._analyzed_script.classified_lines if self._analyzed_script else ()
+        speaker_names = [
+            speaker_name
+            for line_index in line_indexes
+            if 0 <= line_index < len(classified_lines)
+            for speaker_name in classified_lines[line_index].speaker_names
+        ]
+        return list(dict.fromkeys(speaker_names))
+
+    def _get_first_speaker(self, line_index: int) -> str:
+        speaker_names = self._list_speakers([line_index])
+        return speaker_names[0] if speaker_names else ""
+
+    # ----- Picked cue lines (Shift-click in the script) -------------------------
+
+    def _element_to_line(self, element_index: int) -> int:
+        """The analysis line of an editor element (-1 for none)."""
+        if element_index < 0 or self._analyzed_script is None or self._is_text_edited:
+            return element_index
+        element_positions = list_element_source_positions(self._analyzed_script)
+        return element_positions[element_index][0] if element_index < len(element_positions) else -1
+
+    def _on_editor_cue_pick_requested(self, element_index: int) -> None:
+        self._toggle_picked_line(self._element_to_line(element_index))
+
+    def _on_editor_cue_range_pick_requested(self, element_index: int) -> None:
+        self._pick_cue_range_to(self._element_to_line(element_index))
+
+    def _on_editor_line_clicked(self, element_index: int) -> None:
+        self._on_line_clicked(self._element_to_line(element_index))
+
+    def _on_line_clicked(self, line_index: int) -> None:
+        """A plain click forgets the picks; on a cue line, it is where a Shift-click range starts."""
+        if self._picked_line_indexes:
+            self._clear_picked_lines()
+        self._pick_anchor_line = line_index if self._is_cue_line(line_index) else None
+
+    def _toggle_picked_line(self, line_index: int) -> None:
+        """Shift+Cmd-click (Shift+Ctrl-click): pick or unpick one cue line."""
+        if self._is_cue_line(line_index):
+            self._set_picked_lines(self._picked_line_indexes ^ {line_index})
+            self._pick_anchor_line = line_index
+            self._apply_character_highlight()
+
+    def _pick_cue_range_to(self, line_index: int) -> None:
+        """Shift-click: pick every cue line from the anchor (the last clicked cue) to this one."""
+        if not self._is_cue_line(line_index):
+            return
+        if self._pick_anchor_line is None:
+            self._toggle_picked_line(line_index)
+            return
+        first_line, last_line = sorted((self._pick_anchor_line, line_index))
+        range_cue_lines = {cue_line for cue_line in range(first_line, last_line + 1) if self._is_cue_line(cue_line)}
+        self._set_picked_lines(self._picked_line_indexes | range_cue_lines)
+        self._pick_anchor_line = line_index
+        self._apply_character_highlight()
+
+    def _clear_picked_lines(self) -> None:
+        self._set_picked_lines(set())
+        self._apply_character_highlight()
+
+    def _set_picked_lines(self, picked_line_indexes: set[int]) -> None:
+        self._picked_line_indexes = picked_line_indexes
+        self.script_editor.has_picked_lines = self.script_text_view.has_picked_lines = bool(picked_line_indexes)
+
+    def _list_picked_line_ranges(self) -> list[HighlightRange]:
+        """The cue of each picked line, in the selection colors."""
+        selection_color = self.palette().highlight().color().name()
+        selected_text_color = self.palette().highlightedText().color().name()
+        picked_ranges = []
+        for line_index in sorted(self._picked_line_indexes):
+            cue_segment = find_cue_segment(self._analyzed_script.classified_lines[line_index])
+            if cue_segment is not None:
+                picked_ranges.append(
+                    HighlightRange(line_index, cue_segment.start, cue_segment.end, selection_color, selected_text_color)
+                )
+        return picked_ranges
 
     # ----- User corrections: types (right-click) and characters (Characters view) -----
 
@@ -665,6 +936,7 @@ class ScriptTab(QWidget):
 
     def _add_structure_actions_at_line(self, context_menu: QMenu, line_index: int, position_in_line: int) -> None:
         """Right-click in the read view: the line is a line of the analysis."""
+        self._add_character_actions_at_line(context_menu, line_index)
         add_structure_actions(
             context_menu,
             self._structure,
@@ -906,6 +1178,8 @@ class ScriptTab(QWidget):
         script_elements = self.script_editor.get_elements()
         edited_script = analyze_script_elements(script_elements, self._get_analysis_path())
         self._structure_decisions = self._follow_structure_decisions(edited_script)
+        # A merged name whose cues are gone is free again (typed later, it is a new character).
+        self._character_decisions = without_unused_merges(self._character_decisions, edited_script.character_names)
         self._is_text_edited = True
         self._type_corrections = []  # they are in the edited text now
         self.undo_stack.clear()
@@ -919,7 +1193,12 @@ class ScriptTab(QWidget):
         """Keep the structure decisions on the same text after an edit (lines moved or split into elements)."""
         new_lines = edited_script.loaded_script.lines
         if self._is_text_edited:
-            return reanchor_structure_decisions(self._structure_decisions, self._rule_based_script.loaded_script.lines, new_lines)
+            old_lines = tuple(
+                replace(line, text=self._renamed_line_texts[line_index]) if line_index in self._renamed_line_texts else line
+                for line_index, line in enumerate(self._rule_based_script.loaded_script.lines)
+            )
+            followed_decisions = reanchor_structure_decisions(self._structure_decisions, old_lines, new_lines)
+            return with_current_line_texts(followed_decisions, new_lines) if self._renamed_line_texts else followed_decisions
         element_positions = list_element_source_positions(self._analyzed_script)
         return remap_structure_decisions(self._structure_decisions, element_positions, new_lines)
 

@@ -96,9 +96,31 @@ user corrections, decisions, structure) and the undo stack.
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
 - **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
   `script_highlighter.py` (type colors, also used by buttons/gutter), `change_type_menu.py`.
-- **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`).
+- **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`; several
+  rows selectable, right-click filled by `set_lines_menu_extender`). Also the Characters tab's line list.
 - **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels).
 - **Structure menu** — `script_structure_menu.py` (speech relations, indication targets: right-click actions).
+- **Rename characters** — everywhere: "Rename…" (navigator, script area, Characters tab, list tabs, project
+  Characters page and its inline name edit) or Tools ▸ Rename character… (F2 / ⌘⇧R, `MainWindow._find_focused_character_name`)
+  → `character_rename_requested` → `MainWindow.rename_character` (dialog; merge question via
+  `ProjectController.find_other_character_name`) → `ProjectController.rename_character` (`with_character_renamed` in
+  `core/project/project_characters.py`, then `EpisodePages.rename_character` → each `ScriptTab.rename_character`;
+  the cues of names merged into the character are rewritten too: episode merges `list_merged_variants`, project
+  `script_names`; `rename_names_in_text`).
+  Double-click a name: Characters tab table (`CharacterStatsTreeModel.character_name_edited` → `ScriptTab.character_rename_typed`
+  → rename everywhere); Character cell of a list row (`ScriptOccurrenceTable.speaker_edited` → `ScriptTab._on_speaker_edited`
+  → that line's cue only); other cells still jump to the line.
+  Merging = renaming the merged name to the kept one: `ProjectController.merge_characters` (Characters page) and
+  the episode's "Same character" (`CharacterOverview.characters_merge_requested` → `ScriptTab._merge_characters`,
+  then `EpisodePages.characters_merge_requested` → `ProjectController.rename_character`) rewrite every script.
+  A merged name no cue uses any more is forgotten (free again): `without_unused_merges` at each edit
+  (`ScriptTab._on_editor_elements_changed`), unused `script_names` dropped by `sync_project_characters`.
+  Chosen cue lines only: in the editor / original text, a plain click on a cue is the anchor (`line_clicked`),
+  Shift-click picks the cue lines from it (`cue_range_pick_requested`), Shift+Cmd/Ctrl-click one (`cue_pick_requested`);
+  drawn with the highlight; the menu acts on all picks. Or rows selected in a list → "Re-assign to ▸" (names, then "New character…";
+  `character_rename_menu.py`) → `ScriptTab.reassign_cue_lines`. Both rewrite cues with `_rewrite_elements`
+  (editor `replace_element_texts`, then the usual edit path; `core/episode/script/character_rename.py` for the
+  text and decisions; edited scripts' structure decisions follow via `_renamed_line_texts` + `with_current_line_texts`).
 
 ## Script core — `core/episode/script/`
 - Models: `script_line.py` (lines, text runs), `script_element_type.py`, `loaded_script.py`, `classified_script.py`.
@@ -120,9 +142,9 @@ Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isol
 Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
-- `ui/episode/script/script_tab.py` (~970 lines): analysis state + display modes + AI + export in one class;
-  split candidates: AI refinement, display modes, corrections/undo.
-- `ui/main_window.py` (~720 lines): menus + routing + navigation layout; split candidates: menu building,
+- `ui/episode/script/script_tab.py` (~1260 lines): analysis state + display modes + AI + export + character rename and picks in one class;
+  split candidates: AI refinement, display modes, corrections/undo, character rename + picked cue lines.
+- `ui/main_window.py` (~790 lines): menus + routing + navigation layout; split candidates: menu building,
   navigation layout handling.
 - `ui/episode/script/editor/script_editor.py` (~540 lines): typing rules + clipboard + read-only view.
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).

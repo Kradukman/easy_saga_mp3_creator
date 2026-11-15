@@ -15,6 +15,8 @@ from PySide6.QtCore import QObject, QSettings, QTimer, Signal
 from easy_saga.core.project.project_characters import (
     CharacterAppearance,
     EpisodeCharacterSummary,
+    find_other_character,
+    find_project_character,
     find_similar_project_characters,
     list_character_appearances,
     list_highlight_colors,
@@ -23,6 +25,7 @@ from easy_saga.core.project.project_characters import (
     sync_project_characters,
     with_character_changed,
     with_character_highlight_color,
+    with_character_renamed,
     with_characters_merged,
     with_similar_characters_dismissed,
 )
@@ -220,11 +223,31 @@ class ProjectController(QObject):
         self._mark_project_changed()
         self._send_highlight_colors(script_name)
 
-    def merge_characters(self, kept_character_id: str, merged_character_id: str) -> None:
-        """Two global characters are the same one."""
-        self._project = with_characters_merged(self.get_project(), kept_character_id, merged_character_id)
+    def rename_character(self, old_name: str, new_name: str) -> None:
+        """Rename a character everywhere: every episode's cue lines and the global character (merged into the
+        character already called `new_name`, if there is one)."""
+        project = self.get_project()
+        renamed_character = find_project_character(project.characters, old_name)
+        # The global character's other names (a merged "Joey") are the same character: their cues are renamed too.
+        other_old_names = (renamed_character.name, *renamed_character.script_names) if renamed_character else ()
+        self._project = with_character_renamed(project, old_name, new_name)
+        self._episode_pages.rename_character(old_name, new_name, other_old_names)
         self._mark_project_changed()
         self._sync_characters()
+
+    def find_other_character_name(self, old_name: str, new_name: str) -> str:
+        """The name of the other character already called `new_name` ("" if none): renaming would merge them."""
+        other_character = find_other_character(self.get_project(), old_name, new_name)
+        return other_character.name if other_character is not None else ""
+
+    def merge_characters(self, kept_character_id: str, merged_character_id: str) -> None:
+        """Two global characters are the same one: the merged one is renamed to the kept one everywhere,
+        so its cues are rewritten in every script (setups, description, color and actor are merged)."""
+        characters_by_id = {character.character_id: character for character in self._project.characters}
+        kept_character = characters_by_id.get(kept_character_id)
+        merged_character = characters_by_id.get(merged_character_id)
+        if kept_character is not None and merged_character is not None and kept_character is not merged_character:
+            self.rename_character(merged_character.name, kept_character.name)
 
     def dismiss_similar_characters(self, first_name: str, second_name: str) -> None:
         """Two characters are different: no episode or tab proposes them again."""

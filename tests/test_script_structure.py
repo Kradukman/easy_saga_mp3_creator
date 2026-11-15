@@ -12,6 +12,7 @@ from easy_saga.core.episode.script.editing.script_elements import (
     build_script_elements,
     list_element_source_positions,
 )
+from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.script_structure import (
     IndicationTarget,
     ScriptPosition,
@@ -24,6 +25,7 @@ from easy_saga.core.episode.script.script_structure import (
     remap_structure_decisions,
     structure_decisions_from_json,
     structure_decisions_to_json,
+    with_current_line_texts,
 )
 
 SCRIPT_ELEMENTS = [
@@ -183,3 +185,10 @@ def test_decisions_follow_their_line_when_a_line_is_inserted_above():
 
     assert [decision[0] for decision in reanchored_decisions.speech_relations] == [5]
     assert [(decision[0], decision[3]) for decision in reanchored_decisions.direction_spans] == [(1, 8)]
+
+
+def test_decisions_take_the_texts_of_renamed_lines():
+    decisions = StructureDecisions().with_speech_relation(1, "TYFUS", SpeechRelation.SIMULTANEOUS)
+    lines = (ScriptLine(text="SEQUENCE 01"), ScriptLine(text="TYFIUS"))
+
+    assert with_current_line_texts(decisions, lines).speech_relations == ((1, "TYFIUS", SpeechRelation.SIMULTANEOUS),)

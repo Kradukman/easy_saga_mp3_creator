@@ -59,6 +59,9 @@ class CharacterOverview(QWidget):
     setup_created = Signal(str, str, str)  # character id, marker, setup name (for the whole project)
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
     marker_staged = Signal(str, str)  # character id, marker (not a setup)
+    character_rename_requested = Signal(str)  # right-click ▸ Rename… on a character
+    character_rename_typed = Signal(str, str)  # old name, new name typed in the characters table
+    characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character")
 
     def __init__(self) -> None:
         super().__init__()
@@ -66,6 +69,8 @@ class CharacterOverview(QWidget):
         self._character_decisions = CharacterDecisions()
         self._character_stats: list[CharacterStats] = []
         self._recording_setups = EpisodeRecordingSetups()
+        # Names renamed since the last refresh (old -> new): the selected character stays selected.
+        self._renamed_names: dict[str, str] = {}
         self.character_stats_model = CharacterStatsTreeModel()
         self._sort_proxy_model = QSortFilterProxyModel(self)
         self._sort_proxy_model.setSourceModel(self.character_stats_model)
@@ -104,8 +109,8 @@ class CharacterOverview(QWidget):
         self._character_decisions = character_decisions
         character_stats = compute_character_stats(analyzed_script)
         self._character_stats = character_stats
+        self.character_lines_table.set_occurrences([])  # refilled below if the selected character is still there
         self._refresh_characters_tree()
-        self.character_lines_table.set_occurrences([])
         self.similar_names_panel.set_similar_pairs(
             find_similar_name_pairs(analyzed_script, character_stats, character_decisions, project_knowledge)
         )
@@ -135,6 +140,10 @@ class CharacterOverview(QWidget):
         ]
         self.recording_setup_panel.set_suggestions(suggestion_pairs, shows_character_names=True)
         self.retranslate()
+
+    def rename_character(self, old_name: str, new_name: str) -> None:
+        """A character is being renamed: if it is selected, its new name is selected after the next refresh."""
+        self._renamed_names[old_name] = new_name
 
     def select_character(self, row: int) -> None:
         """Select the character on this (sorted) row."""
@@ -174,11 +183,8 @@ class CharacterOverview(QWidget):
     def _build_review_panels(self) -> None:
         """Create the three review panels and turn their answers into decisions."""
         self.similar_names_panel = SimilarNamesPanel()
-        self.similar_names_panel.merge_requested.connect(
-            lambda variant_name, kept_name: self._request_decisions(
-                self._character_decisions.with_merge(variant_name, kept_name)
-            )
-        )
+        self.similar_names_panel.merge_requested.connect(self.characters_merge_requested)
+        self.character_stats_model.character_name_edited.connect(self.character_rename_typed)
         self.similar_names_panel.pair_dismissed.connect(
             lambda first_name, second_name: self._request_decisions(
                 self._character_decisions.with_dismissed_pair(first_name, second_name)
@@ -234,10 +240,23 @@ class CharacterOverview(QWidget):
     # ----- Characters table -------------------------------------------------
 
     def _refresh_characters_tree(self) -> None:
-        """Characters with their setup rows, the most talkative first."""
+        """Characters with their setup rows, the most talkative first; the selected character stays selected."""
+        selected_name = self._get_selected_character_name()
+        selected_name = self._renamed_names.get(selected_name, selected_name)
+        self._renamed_names = {}
         self.character_stats_model.set_character_stats(self._character_stats, self._build_setup_rows_by_name())
         self.characters_tree.sortByColumn(LINES_COLUMN, Qt.SortOrder.DescendingOrder)
         self.characters_tree.expandAll()  # the only children are the setups: always shown
+        if selected_name:
+            self.select_character_named(selected_name)  # lists its lines again
+
+    def _get_selected_character_name(self) -> str:
+        """The character of the current row, also when it is one of their setup rows ("" without one)."""
+        current_index = self.characters_tree.currentIndex()
+        if not current_index.isValid():
+            return ""
+        character_index = current_index.parent() if current_index.parent().isValid() else current_index
+        return self._get_character_name_at(character_index.siblingAtColumn(0))
 
     def _build_setup_rows_by_name(self) -> dict[str, list[SetupRowStats]]:
         """For each speaking name whose global character has setups: normal voice, then each setup."""
@@ -295,6 +314,13 @@ class CharacterOverview(QWidget):
             for line_index in range(character_line.first_line_index, character_line.last_line_index + 1)
         }
 
+    def get_current_character_name(self) -> str:
+        """The character of the current row of the characters table ("" without one, or on a setup row)."""
+        current_index = self.characters_tree.currentIndex()
+        if not current_index.isValid() or current_index.parent().isValid():
+            return ""
+        return self._get_character_name_at(current_index)
+
     def _get_character_name_at(self, proxy_index: QModelIndex) -> str:
         return self.character_stats_model.get_character_name_at(self._sort_proxy_model.mapToSource(proxy_index))
 
@@ -305,6 +331,8 @@ class CharacterOverview(QWidget):
             return  # the menu is about a character, not one of its setups
         character_name = self._get_character_name_at(clicked_index)
         character_menu = QMenu(self)
+        character_menu.addAction(self.tr("Rename…"), lambda: self.character_rename_requested.emit(character_name))
+        character_menu.addSeparator()
         character_menu.addAction(self.tr("Split…"), lambda: self._add_shared_line_candidate(character_name))
         if not is_group_name(character_name, self._character_decisions):
             character_menu.addAction(
@@ -352,7 +380,9 @@ def _configure_characters_tree(characters_tree: QTreeView) -> None:
     """Whole-row selection, sortable headers, compact columns, right-click menu."""
     characters_tree.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     characters_tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    characters_tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+    # Double-click a name to rename the character (Enter renames it everywhere); the setups are always shown.
+    characters_tree.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
+    characters_tree.setExpandsOnDoubleClick(False)
     characters_tree.setSortingEnabled(True)
     characters_tree.setAlternatingRowColors(True)
     characters_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

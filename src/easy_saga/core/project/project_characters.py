@@ -102,10 +102,18 @@ def find_project_character(characters: tuple[ProjectCharacter, ...], script_name
 def sync_project_characters(project: Project, summaries: list[EpisodeCharacterSummary] | None = None) -> Project:
     """Add a global character for each new speaking name; drop empty ones no episode uses any more.
 
-    A character the user described is kept even when no script names them any more.
+    A character the user described is kept even when no script names them any more. A script name no episode
+    uses any more is forgotten (a merged "Joey" whose cues are gone): typed again later, it is a new character.
     """
     summaries = summaries if summaries is not None else summarize_episodes(project)
-    characters = list(project.characters)
+    used_name_keys = _list_used_name_keys(summaries)
+    characters = [
+        replace(
+            character,
+            script_names=tuple(name for name in character.script_names if normalize_character_name(name) in used_name_keys),
+        )
+        for character in project.characters
+    ]
     for summary in summaries:
         for character_stats in summary.character_stats:
             if find_project_character(tuple(characters), character_stats.name) is None:
@@ -202,6 +210,7 @@ def with_characters_merged(project: Project, kept_character_id: str, merged_char
         recording_setups=kept_character.recording_setups + added_setups,
         staging_markers=tuple(dict.fromkeys((*kept_character.staging_markers, *merged_character.staging_markers))),
         actor_id=kept_character.actor_id or merged_character.actor_id,
+        highlight_color=kept_character.highlight_color or merged_character.highlight_color,
     )
     characters = tuple(
         merged_into_kept if character.character_id == kept_character_id else character
@@ -261,12 +270,77 @@ def find_similar_project_characters(
     return sort_similar_name_pairs(keep_best_typo_targets(similar_pairs))
 
 
+def find_other_character(project: Project, old_name: str, new_name: str) -> ProjectCharacter | None:
+    """The global character already called `new_name`, when it is not the one called `old_name` (renaming merges them).
+
+    A change of case or spacing ("Tyfus" -> "TYFUS") is the same character: None.
+    """
+    other_character = find_project_character(project.characters, new_name)
+    renamed_character = find_project_character(project.characters, old_name)
+    if other_character is None or other_character is renamed_character:
+        return None
+    return other_character
+
+
+def with_character_renamed(project: Project, old_name: str, new_name: str) -> Project:
+    """The global character called `old_name` is now called `new_name` (the scripts are rewritten by the caller).
+
+    When another character is already called `new_name`, the renamed one is merged into it. `old_name` is no
+    longer one of its script names: a new character typed with the old name is a new character.
+    """
+    renamed_character = find_project_character(project.characters, old_name)
+    if renamed_character is None:
+        return project
+    other_character = find_other_character(project, old_name, new_name)
+    if other_character is not None:
+        project = with_characters_merged(project, other_character.character_id, renamed_character.character_id)
+        kept_character_id = other_character.character_id
+    else:
+        project = _with_character_name(project, renamed_character.character_id, new_name)
+        kept_character_id = renamed_character.character_id
+    project = _without_script_name(project, kept_character_id, old_name)
+    dismissed_pairs = tuple(
+        tuple(sorted((new_name if first == old_name else first, new_name if second == old_name else second)))
+        for first, second in project.dismissed_similar_pairs
+    )
+    return replace(project, dismissed_similar_pairs=dismissed_pairs)
+
+
 def with_similar_characters_dismissed(project: Project, first_name: str, second_name: str) -> Project:
     """The user said these two characters are different: no episode or tab proposes them again."""
     dismissed_pair = tuple(sorted((first_name, second_name)))
     if dismissed_pair in project.dismissed_similar_pairs:
         return project
     return replace(project, dismissed_similar_pairs=project.dismissed_similar_pairs + (dismissed_pair,))
+
+
+def _list_used_name_keys(summaries: list[EpisodeCharacterSummary]) -> set[str]:
+    """The names the episodes' cues use, as written and after the user's decisions (normalized)."""
+    used_names = set()
+    for summary in summaries:
+        used_names.update(summary.episode.automatic_script.character_names)
+        used_names.update(summary.corrected_script.character_names)
+    return {normalize_character_name(name) for name in used_names}
+
+
+def _with_character_name(project: Project, character_id: str, name: str) -> Project:
+    characters = tuple(
+        replace(character, name=name) if character.character_id == character_id else character
+        for character in project.characters
+    )
+    return replace(project, characters=characters)
+
+
+def _without_script_name(project: Project, character_id: str, script_name: str) -> Project:
+    """Drop `script_name` (and its spellings) from the character's script names, unless it is its name."""
+    name_key = normalize_character_name(script_name)
+    changed_characters = []
+    for character in project.characters:
+        if character.character_id == character_id and normalize_character_name(character.name) != name_key:
+            kept_names = tuple(name for name in character.script_names if normalize_character_name(name) != name_key)
+            character = replace(character, script_names=kept_names)
+        changed_characters.append(character)
+    return replace(project, characters=tuple(changed_characters))
 
 
 def _build_project_character_stats(

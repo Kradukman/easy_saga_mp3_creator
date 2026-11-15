@@ -10,6 +10,7 @@ differently across episodes (arrows + Return, or a click, to answer).
 """
 
 from PySide6.QtCore import QAbstractItemModel, QEvent, QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -62,6 +63,7 @@ class ProjectCharactersTab(QWidget):
     setup_removed = Signal(str, str)  # character id, setup id
     episode_line_requested = Signal(str, int)  # episode id, line index
     actor_assigned = Signal(str, str)  # character id, actor id ("" uncasts)
+    character_rename_requested = Signal(str)  # character name: right-click ▸ Rename…
 
     def __init__(self) -> None:
         super().__init__()
@@ -245,6 +247,11 @@ class ProjectCharactersTab(QWidget):
             self._show_setup_menu(menu_position, character, setup_id)
             return
         character_menu = self._build_episodes_menu(self.characters_model.get_appearances(source_index.row()))
+        rename_action = QAction(self.tr("Rename…"), character_menu)
+        rename_action.triggered.connect(lambda: self.character_rename_requested.emit(character.name))
+        first_action = character_menu.actions()[0] if character_menu.actions() else None
+        character_menu.insertAction(first_action, rename_action)
+        character_menu.insertSeparator(first_action)
         merge_menu = character_menu.addMenu(self.tr("Same character as"))
         for other_row in range(self.characters_model.rowCount()):
             other_character = self.characters_model.get_character(other_row)

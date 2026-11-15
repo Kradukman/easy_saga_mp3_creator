@@ -9,14 +9,17 @@ and the layouts): new, open, save. A saved project is also saved automatically a
 change. The last project is reopened at startup.
 """
 
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QFileDialog,
+    QInputDialog,
     QLabel,
     QMainWindow,
     QMenu,
@@ -26,6 +29,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
 from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, ProjectFileError, is_project_folder
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LANGUAGES, LanguageManager
@@ -66,6 +70,8 @@ from easy_saga.ui.project.characters.project_characters_tab import ProjectCharac
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING, ProjectController
 
 _STATUS_MESSAGE_MILLISECONDS = 4000
+# Rename character: F2 is the usual rename key on Windows and Linux; Mac keyboards hide F keys (⌘⇧R).
+_RENAME_CHARACTER_SHORTCUT = QKeySequence("Ctrl+Shift+R") if sys.platform == "darwin" else QKeySequence(Qt.Key.Key_F2)
 _SIDEBAR_WIDTH = 220
 _DEFAULT_WINDOW_SIZE = (1300, 800)
 
@@ -240,6 +246,10 @@ class MainWindow(QMainWindow):
         self.reanalyze_with_ai_action = self._add_menu_action(
             self.tools_menu, "tools.reanalyze_with_ai", self.episode_pages.start_ai_type_refinement
         )
+        self.tools_menu.addSeparator()
+        self.rename_character_action = self._add_menu_action(
+            self.tools_menu, "character.rename", self._on_rename_character_triggered, _RENAME_CHARACTER_SHORTCUT
+        )
 
     def _build_file_menu(self) -> None:
         """Project actions, then episode actions."""
@@ -344,6 +354,64 @@ class MainWindow(QMainWindow):
 
     # ----- Application ----------------------------------------------------------
 
+    # ----- Characters: rename everywhere ----------------------------------------
+
+    def rename_character(self, old_name: str, new_name: str | None = None) -> None:
+        """Ask the new name (unless given), ask before merging with another character, then rename everywhere."""
+        if new_name is None:
+            new_name, is_accepted = QInputDialog.getText(
+                self, self.tr("Rename character"), self.tr("New name of {0}, in every episode:").format(old_name), text=old_name
+            )
+            if not is_accepted:
+                return
+        new_name = new_name.strip()
+        if not new_name:  # the same name is fine: the cues of the names merged into it are rewritten
+            return
+        other_name = self.project_controller.find_other_character_name(old_name, new_name)
+        if other_name and not self._confirm_character_merge(old_name, other_name):
+            return
+        self.project_controller.rename_character(old_name, other_name or new_name)
+
+    def _confirm_character_merge(self, old_name: str, other_name: str) -> bool:
+        answer = QMessageBox.question(
+            self,
+            self.tr("Merge characters?"),
+            self.tr("{1} already exists. Renaming {0} to {1} merges the two characters: every line of {0} goes to {1}.").format(
+                old_name, other_name
+            ),
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _on_rename_character_triggered(self) -> None:
+        """The Rename character shortcut: the character the focus is on (in the tree, F2 still renames an episode)."""
+        if QApplication.focusWidget() is self.sidebar:
+            self.sidebar.edit(self.sidebar.currentIndex())
+            return
+        character_name = self._find_focused_character_name()
+        if character_name:
+            self.rename_character(character_name)
+        else:
+            self.statusBar().showMessage(self.tr("Select a character to rename it."), _STATUS_MESSAGE_MILLISECONDS)
+
+    def _find_focused_character_name(self) -> str:
+        if QApplication.focusWidget() is self.characters_tab.characters_tree:
+            return self._get_project_character_name(self.characters_tab.get_selected_character_id())
+        script_tab = self.episode_pages.get_current_script_tab()
+        return script_tab.get_focused_character_name() if script_tab is not None else ""
+
+    def _on_project_character_changed(self, character_id: str, name: str, description: str) -> None:
+        """The Characters page edited a name or a description: a new name renames the character everywhere."""
+        old_name = self._get_project_character_name(character_id)
+        if old_name and name.strip() and normalize_character_name(name) != normalize_character_name(old_name):
+            self.rename_character(old_name, name)
+        current_name = self._get_project_character_name(character_id)
+        if current_name:  # gone when merged into another character
+            self.project_controller.change_character(character_id, current_name, description)
+
+    def _get_project_character_name(self, character_id: str) -> str:
+        characters_by_id = {character.character_id: character for character in self.project_controller.get_characters()}
+        return characters_by_id[character_id].name if character_id in characters_by_id else ""
+
     def _change_highlight_slot_colors(self, slot_colors: list[str]) -> None:
         """Settings ▸ Highlight: remember the selection colors and use them in every episode now."""
         save_slot_colors(slot_colors)
@@ -407,6 +475,9 @@ class MainWindow(QMainWindow):
         self.settings_dialog.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
         self.settings_dialog.highlight_colors_page.slot_colors_changed.connect(self._change_highlight_slot_colors)
         self.episode_pages.highlight_settings_requested.connect(self._show_highlight_settings)
+        self.episode_pages.character_rename_requested.connect(self.rename_character)
+        self.episode_pages.character_rename_typed.connect(self.rename_character)
+        self.episode_pages.characters_merge_requested.connect(self.project_controller.rename_character)
 
     def _connect_sidebar_signals(self) -> None:
         self.sidebar.page_requested.connect(self.show_page)
@@ -423,7 +494,8 @@ class MainWindow(QMainWindow):
     def _connect_project_signals(self) -> None:
         self.project_controller.project_changed.connect(self._on_project_changed)
         self.project_controller.autosave_failed.connect(self._on_autosave_failed)
-        self.characters_tab.character_changed.connect(self.project_controller.change_character)
+        self.characters_tab.character_changed.connect(self._on_project_character_changed)
+        self.characters_tab.character_rename_requested.connect(self.rename_character)
         self.characters_tab.characters_merge_requested.connect(self.project_controller.merge_characters)
         self.characters_tab.episode_character_requested.connect(self._show_episode_character)
         self.characters_tab.similar_characters_merge_requested.connect(self.project_controller.merge_characters_named)
@@ -719,3 +791,4 @@ class MainWindow(QMainWindow):
         self.tools_menu.setTitle(self.tr("&Tools"))
         self.ai_analysis_action.setText(self.tr("AI analysis…"))
         self.reanalyze_with_ai_action.setText(self.tr("Re-analyze script with AI"))
+        self.rename_character_action.setText(self.tr("Rename character…"))

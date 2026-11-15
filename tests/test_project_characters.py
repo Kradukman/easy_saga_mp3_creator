@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from easy_saga.core.project.project_characters import (
+    find_other_character,
     find_project_character,
     find_similar_project_characters,
     list_character_appearances,
@@ -12,6 +13,7 @@ from easy_saga.core.project.project_characters import (
     sync_project_characters,
     with_character_changed,
     with_character_highlight_color,
+    with_character_renamed,
     with_characters_merged,
     with_similar_characters_dismissed,
 )
@@ -153,3 +155,37 @@ def test_coloring_an_unknown_name_adds_a_global_character():
     colored_project = with_character_highlight_color(Project(name="Saga"), "Lala", "#00ff00")
 
     assert list_highlight_colors(colored_project, ("Lala",)) == {"Lala": "#00ff00"}
+
+
+def test_a_renamed_character_keeps_its_id_and_color():
+    project = with_character_highlight_color(sync_project_characters(_build_project()), "Neli", "#ff0000")
+    neli_id = find_project_character(project.characters, "Neli").character_id
+
+    renamed_project = with_character_renamed(project, "Neli", "Nelia")
+
+    nelia = find_project_character(renamed_project.characters, "Nelia")
+    assert (nelia.character_id, nelia.name, nelia.highlight_color) == (neli_id, "Nelia", "#ff0000")
+    assert find_project_character(renamed_project.characters, "Neli") is None
+
+
+def test_renaming_onto_another_character_merges_them():
+    project = sync_project_characters(_build_project())
+    joe_id = find_project_character(project.characters, "Joe").character_id
+
+    assert find_other_character(project, "Neli", "JOE").character_id == joe_id
+    assert find_other_character(project, "Neli", "NELI") is None  # only the case changes
+    merged_project = with_character_renamed(project, "Neli", "Joe")
+
+    assert [character.name for character in merged_project.characters] == ["Joe"]
+    assert merged_project.characters[0].character_id == joe_id
+
+
+def test_a_script_name_no_episode_uses_any_more_is_forgotten():
+    project = sync_project_characters(_build_project())
+    ids_by_name = {character.name: character.character_id for character in project.characters}
+    merged_project = with_characters_merged(project, ids_by_name["Neli"], ids_by_name["Joe"])
+    assert find_project_character(sync_project_characters(merged_project).characters, "Joe").name == "Neli"
+
+    without_joe = replace(merged_project, episodes=(_build_episode("Episode 1", [("Neli", "Seule.")]),))
+
+    assert find_project_character(sync_project_characters(without_joe).characters, "Joe") is None

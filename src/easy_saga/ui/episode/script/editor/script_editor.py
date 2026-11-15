@@ -48,6 +48,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
+from easy_saga.ui.episode.script.script_text_view import emit_cue_pick_request
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     SOURCE_BOLD_PROPERTY,
     SOURCE_ITALIC_PROPERTY,
@@ -91,6 +92,10 @@ class ScriptEditor(QTextEdit):
     current_type_changed = Signal(object)  # ScriptElementType of the line (or words) at the cursor
     read_requested = Signal()  # Esc: leave the editor for the read view
     edit_requested = Signal()  # read view clicked: edit there (the cursor is already at the click)
+    cue_pick_requested = Signal(int)  # Shift+Cmd/Ctrl-click on a Character line: element index to pick or unpick
+    cue_range_pick_requested = Signal(int)  # Shift-click on a Character line: pick up to this element index
+    line_clicked = Signal(int)  # plain click: element index (-1 on an empty line), the start of a Shift-click range
+    picks_clear_requested = Signal()  # Esc while lines are picked
 
     def __init__(self) -> None:
         super().__init__()
@@ -110,6 +115,7 @@ class ScriptEditor(QTextEdit):
         self._completer = self._build_completer()
         self._context_menu_extender: ContextMenuExtender | None = None
         self._read_only_menu_actions: list[QAction] = []
+        self.has_picked_lines = False  # set by the owner, which keeps and draws the picked Character lines
         self.set_script_font(get_default_script_font())
 
     # ----- Content ------------------------------------------------------------
@@ -129,6 +135,23 @@ class ScriptEditor(QTextEdit):
         self.document().clearUndoRedoStacks()
         self.document().setModified(False)
         self.moveCursor(QTextCursor.MoveOperation.Start)
+
+    def replace_element_texts(self, new_text_by_element_index: dict[int, str]) -> None:
+        """Replace the whole text of these elements (lines keep their type), in one step of the undo history."""
+        element_blocks = self._list_element_blocks()
+        edit_cursor = QTextCursor(self.document())
+        edit_cursor.beginEditBlock()
+        # From the end, so the positions of the blocks still to change do not move.
+        for element_index in sorted(new_text_by_element_index, reverse=True):
+            if element_index >= len(element_blocks):
+                continue
+            block = element_blocks[element_index]
+            edit_cursor.setPosition(block.position() + 1)
+            first_character_format = edit_cursor.charFormat()
+            edit_cursor.setPosition(block.position())
+            edit_cursor.setPosition(block.position() + len(block.text()), QTextCursor.MoveMode.KeepAnchor)
+            edit_cursor.insertText(new_text_by_element_index[element_index], first_character_format)
+        edit_cursor.endEditBlock()
 
     def get_elements(self) -> list[ScriptElement]:
         """The typed lines of the editor (empty lines are left out)."""
@@ -291,6 +314,20 @@ class ScriptEditor(QTextEdit):
         contents_rect = self.contentsRect()
         self._gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
 
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        """Shift-click picks Character lines (a range; one with Cmd or Ctrl too), and never selects text."""
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+        clicked_block = self.cursorForPosition(event.position().toPoint()).block()
+        clicked_element_index = _get_element_index(clicked_block) if clicked_block.text().strip() else -1
+        if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            if read_line_state(clicked_block).element_type == ScriptElementType.CHARACTER and clicked_element_index >= 0:
+                emit_cue_pick_request(event, clicked_element_index, self.cue_pick_requested, self.cue_range_pick_requested)
+            return
+        self.line_clicked.emit(clicked_element_index)
+        super().mousePressEvent(event)
+
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         """In the read view, a click without a selection asks to edit there; a drag keeps its selection."""
         super().mouseReleaseEvent(event)
@@ -335,6 +372,9 @@ class ScriptEditor(QTextEdit):
     # ----- Keys ---------------------------------------------------------------
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and self.has_picked_lines:
+            self.picks_clear_requested.emit()  # the first Esc forgets the picked lines
+            return
         if self.isReadOnly():
             super().keyPressEvent(event)  # moving and copying only
             return

@@ -1,11 +1,14 @@
 """Sortable table of script segments (dialog, sound design, music…) with their context.
 
 Double-click or Enter on a row emits `line_activated` with the script line, so the
-Script tab can jump to it. Model/view keeps long lists fast.
+Script tab can jump to it. Several rows can be selected (Shift-click, Cmd- or Ctrl-click); the
+right-click menu is filled by the owner for the selected rows' lines. Model/view keeps long lists fast.
 """
 
-from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, Qt, Signal
-from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView, QWidget
+from collections.abc import Callable
+
+from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QMenu, QTableView, QWidget
 
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
@@ -13,9 +16,18 @@ from easy_saga.ui.episode.script.script_highlighter import get_element_type_colo
 _SCENE_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)
 _COLUMN_COUNT = 4
 
+# Called with the right-click menu and the script lines of the selected rows, to add actions.
+LinesMenuExtender = Callable[[QMenu, list[int]], None]
+
 
 class ScriptOccurrenceTableModel(QAbstractTableModel):
-    """Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type)."""
+    """Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type).
+
+    The Character cell of a spoken line can be edited: the new name is only emitted (the owner
+    re-assigns that line's cue, and the rows come back with the new analysis).
+    """
+
+    speaker_edited = Signal(int, str)  # script line index, new character name
 
     def __init__(self) -> None:
         super().__init__()
@@ -50,8 +62,30 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
     def columnCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
         return 0 if parent.isValid() else _COLUMN_COUNT
 
+    def flags(self, index: QModelIndex | QPersistentModelIndex) -> Qt.ItemFlag:
+        item_flags = super().flags(index)
+        if self.is_speaker_cell(index):
+            item_flags |= Qt.ItemFlag.ItemIsEditable
+        return item_flags
+
+    def setData(self, index: QModelIndex | QPersistentModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
+        """A character name typed for this line (an unchanged or empty name does nothing)."""
+        if role != Qt.ItemDataRole.EditRole or not self.is_speaker_cell(index):
+            return False
+        occurrence = self._occurrences[index.row()]
+        new_name = str(value).strip()
+        if new_name and new_name != occurrence.speaker_name:
+            self.speaker_edited.emit(occurrence.line_index, new_name)
+        return True
+
+    def is_speaker_cell(self, index: QModelIndex | QPersistentModelIndex) -> bool:
+        """The Character cell of a line somebody speaks."""
+        return index.isValid() and index.column() == _CHARACTER_COLUMN and bool(self._occurrences[index.row()].speaker_name)
+
     def data(self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
         occurrence = self._occurrences[index.row()]
+        if role == Qt.ItemDataRole.EditRole and index.column() == _CHARACTER_COLUMN:
+            return occurrence.speaker_name
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return self._get_column_text(occurrence, index.column())
         if role == Qt.ItemDataRole.ForegroundRole and index.column() == _TEXT_COLUMN:
@@ -77,6 +111,7 @@ class ScriptOccurrenceTable(QTableView):
     """Read-only, sortable table of occurrences; empty columns are hidden."""
 
     line_activated = Signal(int)  # script line index of the activated row
+    speaker_edited = Signal(int, str)  # script line index, character name typed in its Character cell
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -87,6 +122,26 @@ class ScriptOccurrenceTable(QTableView):
         self._configure_view()
         self.activated.connect(self._on_row_activated)
         self.occurrence_model.set_is_dark(is_dark_palette(self.palette()))
+        self.occurrence_model.speaker_edited.connect(self.speaker_edited)
+        self._lines_menu_extender: LinesMenuExtender | None = None
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._show_lines_menu)
+
+    def set_lines_menu_extender(self, lines_menu_extender: LinesMenuExtender) -> None:
+        """Let the owner add actions about the selected rows' lines to the right-click menu."""
+        self._lines_menu_extender = lines_menu_extender
+
+    def get_selected_line_indexes(self) -> list[int]:
+        """The script lines of the selected rows, in reading order."""
+        selected_rows = {self._sort_proxy_model.mapToSource(index).row() for index in self.selectionModel().selectedRows()}
+        return sorted({self.occurrence_model.get_occurrence(row).line_index for row in selected_rows})
+
+    def get_current_line_index(self) -> int | None:
+        """The script line of the current row, None without one."""
+        current_index = self.currentIndex()
+        if not current_index.isValid():
+            return None
+        return self.occurrence_model.get_occurrence(self._sort_proxy_model.mapToSource(current_index).row()).line_index
 
     def set_occurrences(self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None) -> None:
         """Show these occurrences in reading order and hide the columns with no content."""
@@ -106,7 +161,7 @@ class ScriptOccurrenceTable(QTableView):
     def _configure_view(self) -> None:
         """Rows selected as a whole, sortable headers, text column taking the free width."""
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSortingEnabled(True)
         self.setAlternatingRowColors(True)
@@ -116,7 +171,23 @@ class ScriptOccurrenceTable(QTableView):
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setStretchLastSection(True)
 
+    def _show_lines_menu(self, menu_position: QPoint) -> None:
+        """Right-click: a row outside the selection becomes the selection, then the owner's actions."""
+        clicked_index = self.indexAt(menu_position)
+        if self._lines_menu_extender is None or not clicked_index.isValid():
+            return
+        if not self.selectionModel().isRowSelected(clicked_index.row(), clicked_index.parent()):
+            self.selectRow(clicked_index.row())
+        lines_menu = QMenu(self)
+        self._lines_menu_extender(lines_menu, self.get_selected_line_indexes())
+        if not lines_menu.isEmpty():
+            lines_menu.exec(self.viewport().mapToGlobal(menu_position))
+        lines_menu.deleteLater()
+
     def _on_row_activated(self, proxy_index: QModelIndex) -> None:
-        """Double-click / Enter: tell which script line this row comes from."""
+        """Double-click / Enter: edit the Character cell, or (any other cell) tell which script line this row comes from."""
+        if self.occurrence_model.is_speaker_cell(self._sort_proxy_model.mapToSource(proxy_index)):
+            self.edit(proxy_index)
+            return
         source_row = self._sort_proxy_model.mapToSource(proxy_index).row()
         self.line_activated.emit(self.occurrence_model.get_occurrence(source_row).line_index)

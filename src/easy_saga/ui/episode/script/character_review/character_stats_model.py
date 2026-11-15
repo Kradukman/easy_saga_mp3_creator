@@ -7,7 +7,7 @@ lines and words of that setup in this episode.
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelIndex, Qt
+from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelIndex, Qt, Signal
 
 from easy_saga.core.episode.script.script_overview import CharacterStats
 
@@ -29,7 +29,13 @@ class SetupRowStats:
 
 
 class CharacterStatsTreeModel(QAbstractItemModel):
-    """Rows of CharacterStats (name, lines, words, first scene), with setup child rows."""
+    """Rows of CharacterStats (name, lines, words, first scene), with setup child rows.
+
+    A character's name can be edited in place: the new name is only emitted (the owner renames the
+    character everywhere, and the rows come back with the new analysis).
+    """
+
+    character_name_edited = Signal(str, str)  # old name, new name
 
     def __init__(self) -> None:
         super().__init__()
@@ -82,7 +88,25 @@ class CharacterStatsTreeModel(QAbstractItemModel):
     def columnCount(self, parent: _ModelIndex = QModelIndex()) -> int:
         return COLUMN_COUNT
 
+    def flags(self, index: _ModelIndex) -> Qt.ItemFlag:
+        item_flags = super().flags(index)
+        if self._is_character_name_cell(index):
+            item_flags |= Qt.ItemFlag.ItemIsEditable
+        return item_flags
+
+    def setData(self, index: _ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
+        """A name typed in place: tell the new name (an unchanged or empty name does nothing)."""
+        if role != Qt.ItemDataRole.EditRole or not self._is_character_name_cell(index):
+            return False
+        old_name = self._character_stats[index.row()].name
+        new_name = str(value).strip()
+        if new_name and new_name != old_name:
+            self.character_name_edited.emit(old_name, new_name)
+        return True
+
     def data(self, index: _ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+        if role == Qt.ItemDataRole.EditRole and self._is_character_name_cell(index):
+            return self._character_stats[index.row()].name
         if role != Qt.ItemDataRole.DisplayRole:
             return None
         if index.internalId() != _CHARACTER_ROW_INTERNAL_ID:
@@ -102,6 +126,9 @@ class CharacterStatsTreeModel(QAbstractItemModel):
         if orientation != Qt.Orientation.Horizontal or role != Qt.ItemDataRole.DisplayRole:
             return None
         return (self.tr("Character"), self.tr("Lines"), self.tr("Words"), self.tr("First scene"))[section]
+
+    def _is_character_name_cell(self, index: _ModelIndex) -> bool:
+        return index.isValid() and index.internalId() == _CHARACTER_ROW_INTERNAL_ID and index.column() == NAME_COLUMN
 
     def _get_character_row(self, index: _ModelIndex) -> int:
         if index.internalId() == _CHARACTER_ROW_INTERNAL_ID:

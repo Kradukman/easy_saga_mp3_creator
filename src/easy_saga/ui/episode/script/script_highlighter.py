@@ -52,7 +52,7 @@ def build_highlight_selections(
 ) -> list[QTextEdit.ExtraSelection]:
     """Extra selections coloring the ranges; `find_block` gives the text block of a range's `line_index`.
 
-    The text is black on the light highlight colors, also in dark mode, so it stays readable.
+    Each range gives its text color (black on the light highlight colors, also in dark mode).
     """
     highlight_selections = []
     for highlight_range in highlight_ranges:
@@ -66,7 +66,7 @@ def build_highlight_selections(
         highlight_selection = QTextEdit.ExtraSelection()
         highlight_selection.cursor = range_cursor
         highlight_selection.format.setBackground(QColor(highlight_range.color))
-        highlight_selection.format.setForeground(QColor("black"))
+        highlight_selection.format.setForeground(QColor(highlight_range.text_color))
         highlight_selections.append(highlight_selection)
     return highlight_selections
 

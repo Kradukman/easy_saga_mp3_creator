@@ -4,10 +4,11 @@ from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
+from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
@@ -382,7 +383,9 @@ def test_merge_similar_names_from_the_characters_view(qtbot, tmp_path: Path):
 
     assert characters_button.text() == "Characters (5)"
     assert "Toujours." in _character_lines_of(script_tab, "Coquelicod")
-    script_tab.undo_stack.undo()
+    assert "Coquelicot" not in _list_cue_texts(script_tab)  # the script is rewritten
+    script_tab.script_editor.undo()  # Cmd+Z in the script
+    script_tab.flush_pending_edits()
     assert characters_button.text() == "Characters (6)"
 
 
@@ -818,3 +821,191 @@ def test_the_navigator_and_its_toggle_only_show_on_the_script_tab(qtbot, tmp_pat
     assert script_tab.is_navigator_shown()  # the choice is kept for the Script tab
     script_tab.view_selector.view_buttons[SCRIPT_VIEW].click()
     assert script_tab.navigator.isVisible() and script_tab.navigator_button.isVisible()
+
+
+# ----- Characters: rename everywhere, rename or re-assign chosen cue lines ------
+
+
+def _list_cue_texts(script_tab: ScriptTab) -> list[str]:
+    return [
+        element.text
+        for element in script_tab.script_editor.get_elements()
+        if element.element_type == ScriptElementType.CHARACTER
+    ]
+
+
+def _find_menu_action(menu: QMenu, text: str):
+    for action in menu.actions():
+        if action.text() == text:
+            return action
+        if action.menu() is not None and (sub_action := _find_menu_action(action.menu(), text)) is not None:
+            return sub_action
+    return None
+
+
+def test_renaming_a_character_rewrites_its_cues_and_keeps_the_speech_relations(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.rename_character("Thuna", "Thunia")  # the script is now edited: one line per element
+    first_thuna_line = _list_cue_texts(script_tab).index("Thunia") * 2 + 1  # SEQUENCE 01, then cue/dialog pairs
+    edited_lines = script_tab.get_episode().rule_based_script.loaded_script.lines
+    assert edited_lines[first_thuna_line].text == "Thunia"
+    script_tab._on_structure_decisions_requested(
+        script_tab.get_episode().structure_decisions.with_speech_relation(
+            first_thuna_line, edited_lines[first_thuna_line].text, SpeechRelation.INTERJECTION
+        )
+    )
+
+    script_tab.rename_character("Thunia", "Thuna")
+
+    assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Tyfus"]
+    assert script_tab.get_episode().structure_decisions.speech_relations[0][1:] == ("Thuna", SpeechRelation.INTERJECTION)
+    character_list = script_tab.character_panel.character_list
+    assert [character_list.item(row).text() for row in range(character_list.count())] == ["Thuna", "Tyfus"]
+
+
+def test_picked_cue_lines_are_drawn_and_renamed_alone(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: line n is block n
+    for cue_line_index in (1, 8, 4):  # Tyfus, the 2nd Thuna cue of scene 2, and a sound line (not a cue)
+        script_tab.script_text_view.cue_pick_requested.emit(cue_line_index)
+    assert script_tab._picked_line_indexes == {1, 8}
+    selection_color = script_tab.palette().highlight().color().name()
+    picked_texts = [
+        selection.cursor.selectedText()
+        for selection in script_tab.script_text_view.extraSelections()
+        if selection.format.background().color().name() == selection_color
+    ]
+    assert picked_texts == ["Tyfus", "Thuna"]
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Lala", True))
+    context_menu = QMenu()
+    script_tab._add_character_actions_at_line(context_menu, 8)
+
+    assert _find_menu_action(context_menu, "Rename these lines (2)…") is None
+    reassign_actions = _find_menu_action(context_menu, "Re-assign to (2)").menu().actions()
+    assert [action.text() for action in reassign_actions[:2]] == ["Thuna", "Tyfus"]
+    assert reassign_actions[-2].isSeparator()
+    reassign_actions[-1].trigger()  # New character…
+
+    assert _list_cue_texts(script_tab)[:6] == ["Lala", "Thuna", "Tyfus", "Thuna", "Lala", "Thuna"]
+    assert script_tab._picked_line_indexes == set()
+
+
+def test_click_then_shift_click_in_the_editor_picks_the_cues_between(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.show()
+    script_tab.show_original_action.trigger()  # the read view: the editor
+    editor = script_tab.script_editor
+    element_blocks = editor._list_element_blocks()
+    shift = Qt.KeyboardModifier.ShiftModifier
+
+    def click(element_index: int, modifiers=Qt.KeyboardModifier.NoModifier) -> None:
+        block_rect = editor.cursorRect(QTextCursor(element_blocks[element_index]))
+        qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, modifiers, block_rect.center())
+
+    click(5)  # the 2nd Tyfus cue (elements: SEQUENCE 01, Tyfus, dialog, Thuna, dialog, Tyfus…)
+    click(1, shift)  # the 1st Tyfus cue
+    assert script_tab._picked_line_indexes == {1, 2, 3}  # the Thuna cue between is picked, not the dialogs
+    assert not editor.textCursor().hasSelection()
+    click(3, shift | Qt.KeyboardModifier.ControlModifier)  # Shift+Cmd (Shift+Ctrl): one cue out
+    assert script_tab._picked_line_indexes == {1, 3}
+    click(2, shift)  # a dialog line: nothing
+    assert script_tab._picked_line_indexes == {1, 3}
+    click(2)  # a plain click forgets the picks
+    assert script_tab._picked_line_indexes == set()
+
+
+def test_a_shift_click_range_in_the_original_text_and_the_menu_acts_on_all_picks(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: line n is block n
+    text_view = script_tab.script_text_view
+
+    text_view.line_clicked.emit(8)
+    text_view.cue_range_pick_requested.emit(1)
+    assert script_tab._picked_line_indexes == {1, 2, 3, 7, 8}
+    text_view.cue_pick_requested.emit(2)
+    assert script_tab._picked_line_indexes == {1, 3, 7, 8}
+
+    for right_clicked_line in (3, 9):  # a picked cue, a cue that is not picked
+        context_menu = QMenu()
+        script_tab._add_character_actions_at_line(context_menu, right_clicked_line)
+        assert _find_menu_action(context_menu, "Re-assign to (4)") is not None
+
+
+def test_rows_of_the_dialog_tab_are_re_assigned_to_another_character(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    context_menu = QMenu()
+
+    script_tab._add_character_actions_for_rows(context_menu, [1, 3])  # Tyfus's two lines
+
+    assert _find_menu_action(context_menu, "Rename Tyfus…") is not None
+    _find_menu_action(context_menu, "Thuna").trigger()  # Re-assign to ▸ Thuna
+    assert "Tyfus" not in _list_cue_texts(script_tab)
+
+
+def test_the_characters_tab_keeps_the_renamed_character_selected(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    overview = script_tab.character_overview
+    overview.select_character_named("Tyfus")
+    assert overview.character_lines_table.model().rowCount() == 2
+
+    script_tab.rename_character("Tyfus", "Tyfius")
+
+    assert overview.get_current_character_name() == "Tyfius"
+    assert overview.character_lines_table.model().rowCount() == 2
+    script_tab._show_corrected_script()  # any other refresh keeps it too
+    assert overview.get_current_character_name() == "Tyfius"
+    assert overview.character_lines_table.model().rowCount() == 2
+
+
+def test_renaming_a_character_also_rewrites_the_names_merged_into_it(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("Thuna", "Tyfus"))
+
+    script_tab.rename_character("Tyfus", "Tyfius")
+
+    assert set(_list_cue_texts(script_tab)) == {"Tyfius"}
+
+
+def test_a_merged_name_whose_cues_are_gone_is_a_new_character_when_typed_again(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("Thuna", "Tyfus"))
+    script_tab.rename_character("Tyfus", "Tyfus")  # rewrites the merged Thuna cues: no Thuna written any more
+    assert script_tab.get_episode().character_decisions.merged_names == ()
+
+    script_tab.reassign_cue_lines([1], "Thuna")
+
+    character_list = script_tab.character_panel.character_list
+    assert [character_list.item(row).text() for row in range(character_list.count())] == ["Thuna", "Tyfus"]
+
+
+def test_a_name_typed_in_the_characters_table_asks_to_rename_the_character(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    characters_tree = script_tab.character_overview.characters_tree
+    tyfus_index = next(
+        characters_tree.model().index(row, 0)
+        for row in range(characters_tree.model().rowCount())
+        if characters_tree.model().index(row, 0).data() == "Tyfus"
+    )
+    assert characters_tree.model().flags(tyfus_index) & Qt.ItemFlag.ItemIsEditable
+
+    with qtbot.waitSignal(script_tab.character_rename_typed) as rename_signal:
+        characters_tree.model().setData(tyfus_index, "Tyfius")
+
+    assert rename_signal.args == ["Tyfus", "Tyfius"]
+
+
+def test_a_name_typed_in_a_dialog_row_re_assigns_only_that_line(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+    dialog_table = script_tab.occurrence_table
+    table_model = dialog_table.model()
+    second_tyfus_row = [row for row in range(table_model.rowCount()) if table_model.index(row, 1).data() == "Tyfus"][1]
+    text_index = table_model.index(second_tyfus_row, 3)
+    character_index = table_model.index(second_tyfus_row, 1)
+
+    with qtbot.waitSignal(dialog_table.line_activated):
+        dialog_table.activated.emit(text_index)  # double-click on the dialog: jump to the script
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+    with qtbot.assertNotEmitted(dialog_table.line_activated):
+        dialog_table.activated.emit(character_index)  # double-click on the name: edit it
+    table_model.setData(character_index, "Lala")
+
+    assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Lala"]

@@ -11,7 +11,7 @@ The view only emits requests; the Script tab applies them (with undo).
 import sys
 from collections.abc import Callable
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal, SignalInstance
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit
 
@@ -28,6 +28,14 @@ LineRange = tuple[int, int, int]
 ContextMenuExtender = Callable[[QMenu, int, int], None]
 
 
+def emit_cue_pick_request(
+    event: QMouseEvent, clicked_index: int, one_pick_signal: SignalInstance, range_pick_signal: SignalInstance
+) -> None:
+    """Shift+Cmd (Shift+Ctrl) picks or unpicks one cue line, Shift alone picks a range (Qt calls Cmd "Control" on macOS)."""
+    is_one_line_pick = event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifier)
+    (one_pick_signal if is_one_line_pick else range_pick_signal).emit(clicked_index)
+
+
 class ScriptTextView(QPlainTextEdit):
     """The colored script; its context menu requests type changes for line ranges."""
 
@@ -35,6 +43,10 @@ class ScriptTextView(QPlainTextEdit):
     type_reset_requested = Signal(list)  # list[LineRange]
     edit_requested = Signal(int)  # line clicked: edit the script there
     read_requested = Signal()  # Esc: back to the read view
+    cue_pick_requested = Signal(int)  # Shift+Cmd/Ctrl-click on a cue line: line index to pick or unpick
+    cue_range_pick_requested = Signal(int)  # Shift-click on a cue line: pick up to this line index
+    line_clicked = Signal(int)  # plain click: line index, the start of a Shift-click range
+    picks_clear_requested = Signal()  # Esc while lines are picked
 
     def __init__(self) -> None:
         super().__init__()
@@ -44,6 +56,7 @@ class ScriptTextView(QPlainTextEdit):
         self._classified_lines: tuple[ClassifiedLine, ...] = ()
         self._extra_menu_actions: list[QAction] = []
         self._context_menu_extender: ContextMenuExtender | None = None
+        self.has_picked_lines = False  # set by the owner, which keeps and draws the picked cue lines
 
     def set_classified_lines(self, classified_lines: tuple[ClassifiedLine, ...]) -> None:
         """Segments currently displayed (used to find the segment under the mouse)."""
@@ -69,6 +82,14 @@ class ScriptTextView(QPlainTextEdit):
         return [segment_range] if segment_range else []
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
+        clicked_line_index = self.cursorForPosition(event.position().toPoint()).blockNumber()
+        if event.button() == Qt.MouseButton.LeftButton and event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            # Shift-click picks cue lines (a range; one with Cmd or Ctrl too), and never selects text.
+            if self._has_character_cue(clicked_line_index):
+                emit_cue_pick_request(event, clicked_line_index, self.cue_pick_requested, self.cue_range_pick_requested)
+            return
+        if event.button() == Qt.MouseButton.LeftButton and not event.modifiers():
+            self.line_clicked.emit(clicked_line_index)
         # macOS already turns Ctrl+click into a right-click; do the same on Windows/Linux.
         is_control_click = (
             sys.platform != "darwin"
@@ -81,6 +102,9 @@ class ScriptTextView(QPlainTextEdit):
         super().mousePressEvent(event)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and self.has_picked_lines:
+            self.picks_clear_requested.emit()  # the first Esc forgets the picked lines
+            return
         if event.key() == Qt.Key.Key_Escape and not event.modifiers():
             self.read_requested.emit()
             return
@@ -147,6 +171,12 @@ class ScriptTextView(QPlainTextEdit):
     def _get_type_at(self, line_index: int, position_in_line: int) -> ScriptElementType | None:
         segment = self._find_segment(line_index, position_in_line)
         return segment.element_type if segment else None
+
+    def _has_character_cue(self, line_index: int) -> bool:
+        if line_index >= len(self._classified_lines):
+            return False
+        segments = self._classified_lines[line_index].segments
+        return any(segment.element_type == ScriptElementType.CHARACTER for segment in segments)
 
     def _find_segment(self, line_index: int, position_in_line: int) -> ClassifiedSegment | None:
         """Segment containing this position of the line (the end of a segment counts too)."""

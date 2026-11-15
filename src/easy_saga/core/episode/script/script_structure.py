@@ -271,6 +271,28 @@ def reanchor_structure_decisions(
     return StructureDecisions(speech_relations, indication_targets, direction_spans)
 
 
+def with_current_line_texts(decisions: StructureDecisions, lines: tuple[ScriptLine, ...]) -> StructureDecisions:
+    """The same decisions, their stored line texts taken from `lines` (after lines were renamed in place)."""
+
+    def get_text(line_index: int, stored_text: str) -> str:
+        return lines[line_index].text if 0 <= line_index < len(lines) else stored_text
+
+    return StructureDecisions(
+        tuple(
+            (line_index, get_text(line_index, line_text), relation)
+            for line_index, line_text, relation in decisions.speech_relations
+        ),
+        tuple(
+            (line_index, get_text(line_index, line_text), start, target)
+            for line_index, line_text, start, target in decisions.indication_targets
+        ),
+        tuple(
+            (line_index, get_text(line_index, line_text), start, end_line_index, get_text(end_line_index, end_line_text))
+            for line_index, line_text, start, end_line_index, end_line_text in decisions.direction_spans
+        ),
+    )
+
+
 def structure_decisions_to_json(decisions: StructureDecisions) -> dict:
     """Convert the decisions to a JSON-ready dictionary."""
     return {

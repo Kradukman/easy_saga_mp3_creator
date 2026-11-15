@@ -194,6 +194,40 @@ class GroupLine:
     suggested_speakers: tuple[str, ...]
 
 
+def list_merged_variants(decisions: CharacterDecisions, kept_name: str) -> tuple[str, ...]:
+    """The names merged into `kept_name` by the user, also through a chain (Joey -> Jo -> Joe)."""
+    kept_names_by_variant = dict(decisions.merged_names)
+    return tuple(
+        variant_name
+        for variant_name in kept_names_by_variant
+        if variant_name != kept_name and _follow_merges(variant_name, kept_names_by_variant) == kept_name
+    )
+
+
+def without_unused_merges(decisions: CharacterDecisions, written_names: tuple[str, ...]) -> CharacterDecisions:
+    """Forget the merges of names no cue uses anymore: such a name, typed again later, is a new character.
+
+    Args:
+        written_names: The script's character names as written (before the user's decisions).
+
+    A merge is kept while its name is written, or reached through a kept merge (Joey -> Jo -> Joe keeps
+    Jo -> Joe while "Joey" is written); the parts of a split and the chosen group speakers count as written.
+    """
+    used_keys = {_comparison_key(name) for name in written_names}
+    used_keys |= {_comparison_key(part) for _shared_name, parts in decisions.split_names for part in parts}
+    used_keys |= {_comparison_key(speaker) for _index, _text, speakers in decisions.line_speakers for speaker in speakers}
+    kept_merges: list[tuple[str, str]] = []
+    has_new_merge = True
+    while has_new_merge:  # a kept merge makes its kept name used: chains are followed
+        new_merges = [
+            merge for merge in decisions.merged_names if merge not in kept_merges and _comparison_key(merge[0]) in used_keys
+        ]
+        kept_merges += new_merges
+        used_keys |= {_comparison_key(kept_name) for _variant, kept_name in new_merges}
+        has_new_merge = bool(new_merges)
+    return replace(decisions, merged_names=tuple(merge for merge in decisions.merged_names if merge in kept_merges))
+
+
 def is_group_name(name: str, decisions: CharacterDecisions) -> bool:
     """True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups."""
     name_key = _comparison_key(name)

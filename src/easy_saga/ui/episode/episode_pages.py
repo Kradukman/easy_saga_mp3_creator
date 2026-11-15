@@ -33,6 +33,9 @@ class EpisodePages(QStackedWidget):
     element_dropped_as_tab = Signal(str)  # element key of a tree node dropped on a page or the list buttons
     character_color_chosen = Signal(str, str)  # character name, own highlight color ("" for the selection colors)
     highlight_settings_requested = Signal()
+    character_rename_requested = Signal(str)  # character name: "Rename…" in an episode
+    character_rename_typed = Signal(str, str)  # old name, new name typed in place (a table cell)
+    characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character" in an episode)
 
     def __init__(self) -> None:
         super().__init__()
@@ -172,6 +175,11 @@ class EpisodePages(QStackedWidget):
             episode_id = script_tab.get_episode().episode_id
             script_tab.set_project_name_knowledge(knowledge_by_episode_id.get(episode_id, ProjectNameKnowledge()))
 
+    def rename_character(self, old_name: str, new_name: str, other_old_names: tuple[str, ...] = ()) -> None:
+        """Rewrite the character's cue lines in every episode (also those of its other names)."""
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).rename_character(old_name, new_name, other_old_names)
+
     def set_highlight_own_colors(self, own_colors: dict[str, str]) -> None:
         """The highlight colors the user gave to characters (character name -> color), for every episode."""
         self._highlight_own_colors = dict(own_colors)
@@ -245,6 +253,9 @@ class EpisodePages(QStackedWidget):
         script_tab.set_highlight_own_colors(self._highlight_own_colors)
         script_tab.character_color_chosen.connect(self.character_color_chosen)
         script_tab.highlight_settings_requested.connect(self.highlight_settings_requested)
+        script_tab.character_rename_requested.connect(self.character_rename_requested)
+        script_tab.character_rename_typed.connect(self.character_rename_typed)
+        script_tab.characters_merge_requested.connect(self.characters_merge_requested)
         episode_page.section_dropped.connect(self.element_dropped_as_tab)
         script_tab.view_selector.list_dropped.connect(self.element_dropped_as_tab)
         character_overview = script_tab.character_overview

@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox, QPushButton
 
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
-from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict
+from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX
@@ -197,25 +197,28 @@ def _import_typo_episodes(qtbot, window: MainWindow, tmp_path: Path) -> None:
     qtbot.waitUntil(lambda: window.characters_tab.similar_names_panel.pair_count() > 0)
 
 
-def test_a_merge_made_in_one_episode_is_suggested_first_in_the_others(qtbot, tmp_path: Path):
+def test_a_merge_made_in_one_episode_rewrites_every_episode(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     _import_typo_episodes(qtbot, window, tmp_path)
     first_overview = window.episode_pages.get_script_tab(0).character_overview
-    second_panel = window.episode_pages.get_script_tab(1).character_overview.similar_names_panel
 
     first_overview.similar_names_panel.merge_requested.emit("Coquelicot", "Coquelicod")
 
-    def is_merge_suggested() -> bool:
-        first_pair = second_panel.get_similar_pairs()[0] if second_panel.pair_count() else None
-        return first_pair is not None and first_pair.verdict == NameSimilarityVerdict.KNOWN_ELSEWHERE
+    for episode_index in range(2):
+        assert "Coquelicot" not in _list_episode_cue_texts(window, episode_index)
+    assert "Coquelicod" in _list_episode_cue_texts(window, 1)
+    character_names = [character.name for character in window.project_controller.get_characters()]
+    assert "Coquelicot" not in character_names and "Coquelicod" in character_names
 
-    qtbot.waitUntil(is_merge_suggested)
-    first_pair = second_panel.get_similar_pairs()[0]
-    assert (first_pair.first_name, first_pair.second_name, first_pair.known_from_episode) == (
-        "Coquelicod", "Coquelicot", "Episode 1"
-    )
-    second_script_tab = window.episode_pages.get_script_tab(1)
-    assert "Coquelicod" in second_script_tab.script_editor._character_names_model.stringList()  # typing proposes it
+
+def test_merging_on_the_characters_page_rewrites_the_scripts(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    ids_by_name = {character.name: character.character_id for character in window.project_controller.get_characters()}
+
+    window.project_controller.merge_characters(ids_by_name["NELI"], ids_by_name["JOE"])
+
+    assert set(_list_episode_cue_texts(window, 0)) == {"NELI"}
 
 
 def test_the_characters_tab_proposes_typos_across_episodes_and_remembers_different(qtbot, tmp_path: Path):
@@ -653,3 +656,108 @@ def test_toggling_the_navigator_from_another_tab_goes_to_the_script_tab(qtbot):
 
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert script_tab.navigator.isVisible()
+
+
+def _list_episode_cue_texts(window: MainWindow, episode_index: int) -> list[str]:
+    script_tab = window.episode_pages.get_script_tab(episode_index)
+    return [
+        element.text
+        for element in script_tab._list_current_elements()
+        if element.element_type == ScriptElementType.CHARACTER
+    ]
+
+
+def test_renaming_a_character_rewrites_every_episode_and_keeps_the_character(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    neli_id = next(character.character_id for character in window.project_controller.get_characters() if character.name == "NELI")
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Nelia", True))
+
+    window.episode_pages.get_current_script_tab().character_panel.character_rename_requested.emit("NELI")
+
+    assert _list_episode_cue_texts(window, 0)[:2] == ["NELIA", "JOE"]
+    assert _list_episode_cue_texts(window, 1)[:2] == ["NELIA", "KERGAN"]
+    nelia = next(character for character in window.project_controller.get_characters() if character.name == "Nelia")
+    assert nelia.character_id == neli_id
+
+
+def test_renaming_onto_another_character_asks_before_merging(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    answers = []
+    # The window asks again when it closes at the end of the test: no answer queued means Discard.
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: answers.pop(0) if answers else QMessageBox.StandardButton.Discard)
+
+    answers.append(QMessageBox.StandardButton.No)
+    window.rename_character("Joe", "Kergan")
+    assert _list_episode_cue_texts(window, 0)[:2] == ["NELI", "JOE"]
+
+    answers.append(QMessageBox.StandardButton.Yes)
+    window.rename_character("Joe", "Kergan")
+    assert _list_episode_cue_texts(window, 0)[:2] == ["NELI", "KERGAN"]
+    assert sorted(character.name for character in window.project_controller.get_characters()) == ["KERGAN", "NELI"]
+
+
+def test_the_rename_shortcut_renames_the_character_under_the_focus(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    window.show()
+    _import_two_episodes(qtbot, window, tmp_path)
+    character_list = window.episode_pages.get_current_script_tab().character_panel.character_list
+    character_list.setFocus()
+    character_list.setCurrentRow(0)
+    asked_names = []
+    monkeypatch.setattr(QInputDialog, "getText", lambda _parent, _title, label, **kwargs: (asked_names.append(label), ("", False))[1])
+
+    window.rename_character_action.trigger()
+
+    assert asked_names == [f"New name of {character_list.item(0).text()}, in every episode:"]
+
+
+def test_renaming_a_character_rewrites_the_cues_of_a_character_merged_into_it(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    ids_by_name = {character.name: character.character_id for character in window.project_controller.get_characters()}
+    window.project_controller.merge_characters(ids_by_name["NELI"], ids_by_name["JOE"])  # Characters page: same character
+
+    window.rename_character("NELI", "Nelia")
+
+    assert set(_list_episode_cue_texts(window, 0)) == {"NELIA"}
+
+
+def test_a_merged_name_typed_again_after_its_cues_are_gone_is_a_new_character(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    ids_by_name = {character.name: character.character_id for character in window.project_controller.get_characters()}
+    window.project_controller.merge_characters(ids_by_name["NELI"], ids_by_name["JOE"])
+    window.rename_character("NELI", "Nelia")  # the JOE cues become NELIA: no JOE written any more
+
+    first_script_tab = window.episode_pages.get_script_tab(0)
+    first_script_tab.reassign_cue_lines([1], "Joe")  # a dialog line: nothing changes
+    assert _list_episode_cue_texts(window, 0)[:2] == ["NELIA", "NELIA"]
+    first_script_tab.reassign_cue_lines([2], "Joe")  # the edited script: line 2 is the 2nd cue
+    window.project_controller._sync_characters()
+
+    joe = next(character for character in window.project_controller.get_characters() if character.name == "JOE")
+    assert joe.character_id != ids_by_name["NELI"]
+
+
+def test_renaming_a_character_to_its_own_name_rewrites_names_merged_before(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    first_script_tab = window.episode_pages.get_script_tab(0)
+    # A merge recorded before merges rewrote the scripts: the JOE cues are still written.
+    first_script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("JOE", "NELI"))
+    assert "JOE" in _list_episode_cue_texts(window, 0)
+
+    window.rename_character("NELI", "NELI")
+
+    assert set(_list_episode_cue_texts(window, 0)) == {"NELI"}
+
+
+def test_a_name_typed_in_the_characters_tab_renames_the_character_everywhere(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+
+    window.episode_pages.get_script_tab(0).character_rename_typed.emit("NELI", "Nelia")
+
+    assert _list_episode_cue_texts(window, 1)[:2] == ["NELIA", "KERGAN"]
