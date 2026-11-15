@@ -28,7 +28,7 @@ core package.
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
 
 ## src/easy_saga/core/episode/script/__init__.py
-The script of an episode: shared models (lines, types, analyzed script), structure, chapters and characters.
+The script of an episode: shared models (lines, types, analyzed script), structure, scenes and characters.
 
 ## src/easy_saga/core/episode/script/analysis/__init__.py
 Analysis of a loaded script: writing convention, line types, directions, user and AI type corrections.
@@ -86,7 +86,7 @@ Classify every line of a script into typed segments, using its format profile.
 Simple checks on a single line: heading, writer's note, direction look.
 - uses: core.episode.script.analysis.direction_classification, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
-- functions: `is_chapter_heading()`: True for a heading: a Word heading style, or a short "Sequence 1"-like line.; `is_writer_note()`: True for a writer's comment line such as "// idea for later".; `is_enclosed_direction()`: True if the whole line is a direction: inside brackets/parentheses, or entirely italic.; `looks_like_direction()`: True if the line is enclosed/italic, or names a sound or a music ("Bruitage de porte").
+- functions: `is_scene_heading()`: True for a heading: a Word heading style, or a short "Sequence 1"-like line.; `is_writer_note()`: True for a writer's comment line such as "// idea for later".; `is_enclosed_direction()`: True if the whole line is a direction: inside brackets/parentheses, or entirely italic.; `looks_like_direction()`: True if the line is enclosed/italic, or names a sound or a music ("Bruitage de porte").
 
 ## src/easy_saga/core/episode/script/analysis/type_corrections.py
 User corrections of segment types ("this indication is really a sound design").
@@ -108,7 +108,7 @@ Who really speaks: the user's decisions about character names, applied on top of
 - class `SpeakingTurn`: A cue line: who speaks, and whether a direction came since the previous turn.
 - class `SharedLineCandidate`: A name that looks like several characters speaking together ("Joe + Lala").
 - class `GroupLine`: A line said by a collective name ("Tous"), waiting for the user to choose its speakers.
-- functions: `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `find_similar_name_pairs()`: Pairs of names that look like the same character written differently, known ones and likely typos first.; `build_similar_name_pair()`: The most frequent name first (alphabetical on a tie), then the rarer one (the possible typo), with the verdict.; `sort_similar_name_pairs()`: Known pairs first, then likely typos, unsure pairs, and probable different characters.; `is_shared_name()`: True for a name made of several names ("Joe + Lala").; `are_names_similar()`: Close spelling, or one name starting the other; numbered names ("Type 1"/"Type 2") differ.; `list_speaking_turns()`: The cue lines in order, each noting whether a direction (or sound, music, chapter) came before it.; `keep_best_typo_targets()`: A typo close to several names ("Coqulicod": Coquelicod, Coquelicot) is proposed once, with its best target.; `find_shared_line_candidates()`: Names made of several names ("Curling + Lala"), with their parts in known spellings (this episode's first).; `find_group_lines()`: Cue lines of collective names without chosen speakers, with suggested speakers.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.
+- functions: `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `find_similar_name_pairs()`: Pairs of names that look like the same character written differently, known ones and likely typos first.; `build_similar_name_pair()`: The most frequent name first (alphabetical on a tie), then the rarer one (the possible typo), with the verdict.; `sort_similar_name_pairs()`: Known pairs first, then likely typos, unsure pairs, and probable different characters.; `is_shared_name()`: True for a name made of several names ("Joe + Lala").; `are_names_similar()`: Close spelling, or one name starting the other; numbered names ("Type 1"/"Type 2") differ.; `list_speaking_turns()`: The cue lines in order, each noting whether a direction (or sound, music, scene) came before it.; `keep_best_typo_targets()`: A typo close to several names ("Coqulicod": Coquelicod, Coquelicot) is proposed once, with its best target.; `find_shared_line_candidates()`: Names made of several names ("Curling + Lala"), with their parts in known spellings (this episode's first).; `find_group_lines()`: Cue lines of collective names without chosen speakers, with suggested speakers.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.
 
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
@@ -227,6 +227,7 @@ Entry point to read a script file of any supported format.
 Kinds of content found in an audio fiction script.
 - used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_highlighter, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
+  - methods:  (+1 private)
 
 ## src/easy_saga/core/episode/script/script_line.py
 One line (paragraph) of a script, with the layout clues needed to classify it.
@@ -238,13 +239,13 @@ One line (paragraph) of a script, with the layout clues needed to classify it.
 - functions: `locate_text_runs()`: Place formatted pieces of text (as read from a file, in order) on the line text.; `clip_text_runs()`: The runs inside text[start:end], with positions relative to `start` (for a part of a line).
 
 ## src/easy_saga/core/episode/script/script_overview.py
-Overviews of an analyzed script: chapters, lists of elements per type, character statistics.
+Overviews of an analyzed script: scenes, lists of elements per type, character statistics.
 - uses: core.episode.script.classified_script, core.episode.script.script_element_type
-- used by: core.episode.script.character_identity, core.project.project_characters, ui.episode.script.chapter_navigation_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.character_stats_model, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab
-- class `ScriptChapter`: A chapter heading and the lines it covers.
+- used by: core.episode.script.character_identity, core.project.project_characters, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.character_stats_model, ui.episode.script.scene_navigation_panel, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab
+- class `ScriptScene`: A scene heading and the lines it covers.
 - class `ScriptOccurrence`: One classified segment, with its context, for list views.
 - class `CharacterStats`: How much a character speaks.
-- functions: `list_chapters()`: Return the chapters in reading order; each one ends where the next one starts.; `find_chapter_at()`: Return the chapter containing `line_index`, or None before the first chapter.; `list_occurrences()`: Return the segments matching the filters, in reading order.; `compute_character_stats()`: Return, for each character, the number of cues and of dialog words, in name order.
+- functions: `list_scenes()`: Return the scenes in reading order; each one ends where the next one starts.; `find_scene_at()`: Return the scene containing `line_index`, or None before the first scene.; `list_occurrences()`: Return the segments matching the filters, in reading order.; `compute_character_stats()`: Return, for each character, the number of cues and of dialog words, in name order.
 
 ## src/easy_saga/core/episode/script/script_structure.py
 How the parts of a script relate: who says each speech, and what each direction applies to.
@@ -519,7 +520,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - used by: ui.main_window, ui.project_controller
 - class `EpisodePages`: One EpisodePage per episode, in project order; the current one is shown.
   - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str)
-  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_chapters, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_project_name_knowledge, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
+  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_project_name_knowledge, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
 - connects: character_overview.marker_added_to_setup → self.marker_added_to_setup
 - connects: character_overview.marker_staged → self.marker_staged
 - connects: character_overview.setup_created → self.setup_created
@@ -541,17 +542,6 @@ The "Change type ▸" menu shared by the script view and the script editor.
 - functions: `build_change_type_menu()`: The submenu; `on_type_chosen(element_type)` is called when the user picks a type.; `get_translated_type_names()`: Names of the element types in the current language.; `build_color_icon()`: Small square of the type color (empty for types drawn in the normal text color).
 - constants: CORRECTABLE_ELEMENT_TYPES
 - connects: type_action.triggered → lambda _checked, chosen_type=element_type: on_type_chosen(chosen_type)
-
-## src/easy_saga/ui/episode/script/chapter_navigation_panel.py
-Left side panel listing the chapters; clicking one jumps to it in the script, right-click hides the panel.
-- uses: core.episode.script.script_overview
-- used by: ui.episode.script.script_tab
-- class `ChapterNavigationPanel`: Chapter list, or a hint when the script has no detected chapter.
-  - signals: chapter_activated(int), hide_requested()
-  - methods: __init__, set_chapters, highlight_chapter_at, changeEvent, retranslate (+1 private)
-- connects: self.chapter_list.itemActivated → self._on_chapter_item_clicked
-- connects: self.chapter_list.itemClicked → self._on_chapter_item_clicked
-- connects: self.hide_action.triggered → self.hide_requested
 
 ## src/easy_saga/ui/episode/script/character_review/__init__.py
 Characters view of an episode: who speaks, similar names, shared lines and group lines.
@@ -580,9 +570,9 @@ An episode's characters as a two-level tree: each character, then its recording 
 - uses: core.episode.script.script_overview
 - used by: ui.episode.script.character_review.character_overview
 - class `SetupRowStats`: One setup of a character in this episode ("" setup id for the normal voice).
-- class `CharacterStatsTreeModel`: Rows of CharacterStats (name, lines, words, first chapter), with setup child rows.
+- class `CharacterStatsTreeModel`: Rows of CharacterStats (name, lines, words, first scene), with setup child rows.
   - methods: __init__, set_character_stats, get_character_name, get_character_name_at, get_setup_id_at, index, parent, rowCount, columnCount, data, headerData (+2 private)
-- constants: COLUMN_COUNT, NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_CHAPTER_COLUMN
+- constants: COLUMN_COUNT, NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN
 
 ## src/easy_saga/ui/episode/script/character_review/group_lines_panel.py
 Group lines ("Tous", "Tout le monde"…): choose, line by line, which characters say them.
@@ -592,7 +582,7 @@ Group lines ("Tous", "Tout le monde"…): choose, line by line, which characters
   - signals: line_speakers_chosen(list, tuple)
   - methods: __init__, set_group_lines, line_count, changeEvent (+5 private)
 - connects: apply_button.clicked → lambda: self._choose_speakers([group_line.line_index], speaker_checkb…
-- connects: apply_to_chapter_button.clicked → lambda: self._choose_speakers(self._get_chapter_line_indexes(group_li…
+- connects: apply_to_scene_button.clicked → lambda: self._choose_speakers(self._get_scene_line_indexes(group_line…
 
 ## src/easy_saga/ui/episode/script/character_review/shared_lines_panel.py
 Shared lines ("Joe + Lala"): choose the characters who all say the lines of a name.
@@ -684,6 +674,17 @@ Qt side of the page layouts: their translated names and the script font.
 - functions: `get_layout_names()`: Display name of each built-in layout, in the current language.; `get_layout_display_name()`: Translated name of a built-in layout, or the name the user gave a custom one.; `get_default_script_font()`: The first installed typewriter font, else the system's fixed-width font, in 12 pt.
 - constants: DEFAULT_FONT_SIZE
 
+## src/easy_saga/ui/episode/script/scene_navigation_panel.py
+Left side panel listing the scenes; clicking one jumps to it in the script, right-click hides the panel.
+- uses: core.episode.script.script_overview
+- used by: ui.episode.script.script_tab
+- class `SceneNavigationPanel`: Scene list, or a hint when the script has no detected scene.
+  - signals: scene_activated(int), hide_requested()
+  - methods: __init__, set_scenes, highlight_scene_at, changeEvent, retranslate (+1 private)
+- connects: self.hide_action.triggered → self.hide_requested
+- connects: self.scene_list.itemActivated → self._on_scene_item_clicked
+- connects: self.scene_list.itemClicked → self._on_scene_item_clicked
+
 ## src/easy_saga/ui/episode/script/script_highlighter.py
 Color the script text by element type (character, dialog, sound design…).
 - uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, core.episode.script.script_element_type
@@ -696,7 +697,7 @@ Color the script text by element type (character, dialog, sound design…).
 Sortable table of script segments (dialog, sound design, music…) with their context.
 - uses: core.episode.script.script_overview, ui.episode.script.script_highlighter
 - used by: ui.episode.script.character_review.character_overview, ui.episode.script.script_tab
-- class `ScriptOccurrenceTableModel`: Rows of ScriptOccurrence: chapter, speaking character, recording setup, text (colored by type).
+- class `ScriptOccurrenceTableModel`: Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type).
   - methods: __init__, set_occurrences, set_is_dark, get_occurrence, is_column_empty, rowCount, columnCount, data, headerData (+1 private)
 - class `ScriptOccurrenceTable`: Read-only, sortable table of occurrences; empty columns are hidden.
   - signals: line_activated(int)
@@ -715,11 +716,11 @@ Right-click actions on the structure of the script, shared by the script view an
 
 ## src/easy_saga/ui/episode/script/script_tab.py
 One episode of the project: its script in the editor (the default) or colored by type, its lists and characters.
-- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.episode.script.chapter_navigation_panel, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.scene_navigation_panel, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - used by: ui.episode.episode_page, ui.episode.episode_pages
 - class `ScriptTab`: One episode: the script editor (default), its read view or the original text, the type lists and characters.
   - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool)
-  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_recording_setups, show_page_layout, show_character, show_view, list_chapters, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_chapter_panel_shown, is_chapter_panel_shown, showEvent, retranslate, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+48 private)
+  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_recording_setups, show_page_layout, show_character, show_view, list_scenes, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_scene_panel_shown, is_scene_panel_shown, showEvent, retranslate, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+48 private)
 - class `_ScriptCorrectionsCommand`: Undoable change of the user's corrections (before -> after).
   - methods: __init__, redo, undo
 - constants: EDIT_MODE, READ_MODE, ORIGINAL_MODE
@@ -729,9 +730,6 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: load_task.signals.succeeded → partial(self._on_script_loaded, script_path)
 - connects: self._ai_progress_signals.progress_changed → self._on_ai_progress
 - connects: self.ai_status_label.linkActivated → lambda _link: self.ai_analysis_requested.emit()
-- connects: self.chapter_panel.chapter_activated → self._go_to_script_line
-- connects: self.chapter_panel.hide_requested → lambda: self.set_chapter_panel_shown(False)
-- connects: self.chapter_splitter.splitterMoved → self._save_chapter_panel_layout
 - connects: self.character_overview.character_decisions_requested → self._on_character_decisions_requested
 - connects: self.character_overview.line_activated → self._go_to_script_line
 - connects: self.editor_toolbar.element_type_chosen → self.script_editor.set_current_type
@@ -739,6 +737,9 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.editor_toolbar.page_layout_changed → self._on_page_layout_changed
 - connects: self.editor_toolbar.script_font_changed → self.script_editor.set_script_font
 - connects: self.occurrence_table.line_activated → self._go_to_script_line
+- connects: self.scene_panel.hide_requested → lambda: self.set_scene_panel_shown(False)
+- connects: self.scene_panel.scene_activated → self._go_to_script_line
+- connects: self.scene_splitter.splitterMoved → self._save_scene_panel_layout
 - connects: self.script_editor.current_type_changed → self.editor_toolbar.show_current_type
 - connects: self.script_editor.edit_requested → self._on_editor_edit_requested
 - connects: self.script_editor.elements_changed → self._on_editor_elements_changed
@@ -750,7 +751,7 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.script_text_view.verticalScrollBar().valueChanged → self._on_script_scrolled
 - connects: self.show_original_action.triggered → self._on_show_original_triggered
 - connects: self.view_pages.currentChanged → self._on_view_page_changed
-- connects: self.view_selector.chapter_panel_toggled → self._on_chapter_panel_toggled
+- connects: self.view_selector.scene_panel_toggled → self._on_scene_panel_toggled
 - connects: self.view_selector.view_selected → self._on_view_selected
 
 ## src/easy_saga/ui/episode/script/script_text_view.py
@@ -767,11 +768,11 @@ Read-only script text with a right-click menu to change the type of the selected
 Row of buttons above the script: choose the full script or a list per element type.
 - uses: core.episode.script.script_element_type, ui.common.navigation_element_drag, ui.episode.script.script_highlighter
 - used by: ui.episode.episode_pages, ui.episode.script.script_tab, ui.navigation.navigation_layout
-- class `ScriptViewSelector`: Exclusive view buttons with counts, plus the chapter panel toggle.
-  - signals: view_selected(str), chapter_panel_toggled(bool), list_dropped(str)
-  - methods: __init__, set_counts, set_button_menu_extender, build_button_menu, set_shown_views, select_view, set_chapter_panel_shown, changeEvent, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
+- class `ScriptViewSelector`: Exclusive view buttons with counts, plus the scene panel toggle.
+  - signals: view_selected(str), scene_panel_toggled(bool), list_dropped(str)
+  - methods: __init__, set_counts, set_button_menu_extender, build_button_menu, set_shown_views, select_view, set_scene_panel_shown, changeEvent, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
 - constants: SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS
-- connects: self.chapter_panel_button.toggled → self.chapter_panel_toggled
+- connects: self.scene_panel_button.toggled → self.scene_panel_toggled
 - connects: view_button.clicked → lambda _checked, key=view_key: self.view_selected.emit(key)
 - connects: view_button.customContextMenuRequested → lambda menu_position, key=view_key: self._show_button_menu(key, menu_…
 
@@ -824,7 +825,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: self.sidebar.new_episode_requested → self._on_new_episode_triggered
 - connects: self.sidebar.page_requested → self.show_page
 - connects: self.sidebar.script_files_dropped → self._import_dropped_scripts
-- connects: self.view_menu.aboutToShow → self._sync_chapter_panel_check
+- connects: self.view_menu.aboutToShow → self._sync_scene_panel_check
 
 ## src/easy_saga/ui/navigation/__init__.py
 The project tree on the left of the window: the tree, which elements it shows, and moving them to and from tabs.
@@ -837,8 +838,8 @@ Which elements the project tree shows, and where the others are: as tabs, or hid
 - class `NavigationElement`: An element the user can place: its key, its level, where it may go and where it goes by default.
 - class `NavigationLayout`: The placement of every element (immutable: changes give a new layout).
   - methods: __init__, get_placement, is_in, with_placement, list_keys_in, to_json, from_json
-- functions: `get_list_view_key()`: The view key of a Script list element, None for another element.; `get_section()`: The episode section ("rushes") of a section element ("section:rushes"), None for another element.; `get_navigation_element()`; `get_element_title()`: The element's name in the current language (tree nodes, menus, Customize tree dialog).; `load_navigation_layout()`; `save_navigation_layout()`; `build_episode_page_key()`: Page key of an episode ("episode:ep_7f3a").; `build_episode_element_page_key()`: Page key of a section or list node of an episode ("episode:ep_7f3a/section:rushes").; `build_chapter_page_key()`: Page key of a chapter node ("episode:ep_7f3a/chapter:12").; `get_episode_id()`: The episode of an episode page key (or of one of its nodes), None for another page.; `parse_episode_page_key()`: (episode id, element key, chapter line) of an episode page key; None for another page.
-- constants: PROJECT_LEVEL, EPISODE_LEVEL, SCRIPT_LEVEL, CHARACTERS_PAGE_KEY, ACTORS_PAGE_KEY, SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, MONTAGE_SECTION_KEY, SECTION_KEYS, CHAPTERS_ELEMENT_KEY, EPISODE_KEY_PREFIX, NAVIGATION_ELEMENTS, DEFAULT_NAVIGATION_LAYOUT
+- functions: `get_list_view_key()`: The view key of a Script list element, None for another element.; `get_section()`: The episode section ("rushes") of a section element ("section:rushes"), None for another element.; `get_navigation_element()`; `get_element_title()`: The element's name in the current language (tree nodes, menus, Customize tree dialog).; `load_navigation_layout()`; `save_navigation_layout()`; `build_episode_page_key()`: Page key of an episode ("episode:ep_7f3a").; `build_episode_element_page_key()`: Page key of a section or list node of an episode ("episode:ep_7f3a/section:rushes").; `build_scene_page_key()`: Page key of a scene node ("episode:ep_7f3a/scene:12").; `get_episode_id()`: The episode of an episode page key (or of one of its nodes), None for another page.; `parse_episode_page_key()`: (episode id, element key, scene line) of an episode page key; None for another page.
+- constants: PROJECT_LEVEL, EPISODE_LEVEL, SCRIPT_LEVEL, CHARACTERS_PAGE_KEY, ACTORS_PAGE_KEY, SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, MONTAGE_SECTION_KEY, SECTION_KEYS, SCENES_ELEMENT_KEY, EPISODE_KEY_PREFIX, NAVIGATION_ELEMENTS, DEFAULT_NAVIGATION_LAYOUT
 
 ## src/easy_saga/ui/navigation/navigation_layout_dialog.py
 View ▸ Customize tree…: where each element goes (tree, tab or hidden), all in one window.
@@ -857,7 +858,7 @@ Navigation sidebar: the project's pages and its episodes, in a tree.
 - used by: ui.main_window
 - class `NavigationSidebar`: The project tree: project pages, then the episodes.
   - signals: page_requested(str), episode_renamed(str, str), episodes_reordered(list), new_episode_requested(), import_requested(), episode_removal_requested(str), script_files_dropped(list), layout_change_requested(object), customize_requested()
-  - methods: __init__, set_project, set_layout, set_episode_chapters, select_page, changeEvent, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+15 private)
+  - methods: __init__, set_project, set_layout, set_episode_scenes, select_page, changeEvent, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+15 private)
 - constants: EPISODES_NODE_KEY, PROJECT_NODE_KEY, PROJECT_PAGE_KEYS
 - connects: self._tree_model.itemChanged → self._on_item_changed
 - connects: self.customContextMenuRequested → self._show_context_menu

@@ -1,6 +1,6 @@
 ---
 name: expert-software-architect
-description: Software architect of this project (Easy Saga MP3 Creator). Use BEFORE editing code whenever the files to change are not obvious from a single file — a feature request, a UI tweak ("add a line between chapters", "highlight on click"), a bug whose location is unknown, "where is X / which files", planning a feature — to rank files by their chance to be edited from the code index instead of reading the code. Use AFTER a change that adds, moves or rewires a feature, a file or a signal, to keep docs/architecture/ up to date.
+description: Software architect of this project (Easy Saga MP3 Creator). Use BEFORE editing code whenever the files to change are not obvious from a single file — a feature request, a UI tweak ("add a line between scenes", "highlight on click"), a bug whose location is unknown, "where is X / which files", planning a feature — to rank files by their chance to be edited from the code index instead of reading the code. Use AFTER a change that adds, moves or rewires a feature, a file or a signal, to keep docs/architecture/ up to date.
 ---
 
 # Expert software architect
@@ -34,17 +34,17 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
 
 ### Examples (from the user)
 
-*"Add a line separating the chapters (and characters) in the chapter area of the Script tab."*
+*"Add a line separating the scenes (and characters) in the scene area of the Script tab."*
 
 | Chance | File | Why |
 |---|---|---|
-| High | `ui/episode/script/chapter_navigation_panel.py` | the chapter area is its `QListWidget`: separators/spacing are drawn there |
-| Mid | `ui/episode/script/script_tab.py` | only if the panel needs new data (`set_chapters` is called in `_refresh_analysis_views`) |
-| Low | `core/episode/script/script_overview.py` | `ScriptChapter` data; only if a chapter needs a new field |
+| High | `ui/episode/script/scene_navigation_panel.py` | the scene area is its `QListWidget`: separators/spacing are drawn there |
+| Mid | `ui/episode/script/script_tab.py` | only if the panel needs new data (`set_scenes` is called in `_refresh_analysis_views`) |
+| Low | `core/episode/script/script_overview.py` | `ScriptScene` data; only if a scene needs a new field |
 | None | everything else | |
 
-*"Highlight on click in the chapter area."* → High: `chapter_navigation_panel.py` (`_on_chapter_item_clicked`,
-`highlight_chapter_at`). Mid: `script_tab.py` (`_go_to_script_line` receives `chapter_activated`). Low:
+*"Highlight on click in the scene area."* → High: `scene_navigation_panel.py` (`_on_scene_item_clicked`,
+`highlight_scene_at`). Mid: `script_tab.py` (`_go_to_script_line` receives `scene_activated`). Low:
 `editor/script_editor.py` (`go_to_element`), if the script itself must highlight the line.
 
 ## 2. After a change: keep the maps true (same commit)

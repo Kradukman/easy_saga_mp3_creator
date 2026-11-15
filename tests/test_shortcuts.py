@@ -1,5 +1,6 @@
 """Tests for the editable shortcuts: defaults, saved choices, conflicts, reset, settings page."""
 
+from PySide6.QtCore import QSettings
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMessageBox
 
@@ -50,3 +51,12 @@ def test_the_shortcuts_page_changes_an_action_and_takes_a_used_shortcut_when_agr
     assert export_action.shortcut().isEmpty()  # it gave its shortcut away
     shortcuts_page.search_field.setText("export")
     assert shortcuts_page.shortcuts_table.isRowHidden(0) and not shortcuts_page.shortcuts_table.isRowHidden(1)
+
+
+def test_a_shortcut_saved_under_an_old_action_id_is_still_applied(qapp):
+    QSettings().setValue("shortcuts/view.toggle_chapter_panel", "Ctrl+Shift+J")
+    toggle_action = QAction("Scenes", qapp)
+
+    ShortcutRegistry().register("view.toggle_scene_panel", toggle_action, QKeySequence("C"))
+
+    assert toggle_action.shortcut() == QKeySequence("Ctrl+Shift+J")

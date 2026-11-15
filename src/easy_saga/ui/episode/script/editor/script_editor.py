@@ -113,8 +113,8 @@ class ScriptEditor(QTextEdit):
     # ----- Content ------------------------------------------------------------
 
     def set_elements(self, script_elements: list[ScriptElement]) -> None:
-        """Show these elements (an empty script starts with a Chapter line); clears undo history."""
-        lines_to_show = script_elements or [ScriptElement(ScriptElementType.CHAPTER, "")]
+        """Show these elements (an empty script starts with a Scene line); clears undo history."""
+        lines_to_show = script_elements or [ScriptElement(ScriptElementType.SCENE, "")]
         self.document().clear()
         insert_cursor = QTextCursor(self.document())
         for line_number, script_element in enumerate(lines_to_show):

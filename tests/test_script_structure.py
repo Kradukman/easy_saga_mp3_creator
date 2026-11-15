@@ -176,7 +176,7 @@ def test_decisions_follow_their_line_when_a_line_is_inserted_above():
     old_lines = analyzed_script.loaded_script.lines
     decisions = StructureDecisions().with_speech_relation(4, old_lines[4].text, SpeechRelation.SIMULTANEOUS)
     decisions = decisions.with_direction_span(0, old_lines[0].text, 0, 7, old_lines[7].text)
-    edited_elements = [ScriptElement(Type.CHAPTER, "Scène 1"), *SCRIPT_ELEMENTS]
+    edited_elements = [ScriptElement(Type.SCENE, "Scène 1"), *SCRIPT_ELEMENTS]
     new_lines = analyze_script_elements(edited_elements, Path("ep1.fountain")).loaded_script.lines
 
     reanchored_decisions = reanchor_structure_decisions(decisions, old_lines, new_lines)

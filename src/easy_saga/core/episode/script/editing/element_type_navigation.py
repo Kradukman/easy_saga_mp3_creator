@@ -13,7 +13,7 @@ from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPE
 _TYPE_AFTER_RETURN = {
     ScriptElementType.CHARACTER: ScriptElementType.DIALOG,
     ScriptElementType.DIALOG: ScriptElementType.CHARACTER,
-    ScriptElementType.CHAPTER: ScriptElementType.INDICATION,
+    ScriptElementType.SCENE: ScriptElementType.INDICATION,
     ScriptElementType.NOTE: ScriptElementType.CHARACTER,
 }
 # Tab on selected whole lines: same order as the "Change type" menu, directions first.
@@ -23,7 +23,7 @@ _SELECTION_TYPE_CYCLE = (
     ScriptElementType.MUSIC,
     ScriptElementType.CHARACTER,
     ScriptElementType.DIALOG,
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
     ScriptElementType.NOTE,
 )
 # Tab on selected words in a line: they become a direction, then back to the line's own type (None).

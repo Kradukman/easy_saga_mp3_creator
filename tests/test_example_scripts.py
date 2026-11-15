@@ -16,7 +16,7 @@ from easy_saga.core.episode.script.character_identity import (
     find_similar_name_pairs,
 )
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
-from easy_saga.core.episode.script.script_overview import compute_character_stats, list_chapters
+from easy_saga.core.episode.script.script_overview import compute_character_stats, list_scenes
 
 EXAMPLE_SCRIPTS_FOLDER = Path(__file__).parent.parent / "example" / "scripts"
 
@@ -56,11 +56,11 @@ def test_same_script_gives_same_characters_in_docx_odt_and_pdf():
     assert character_names_by_format["docx"] == character_names_by_format["odt"] == character_names_by_format["pdf"]
 
 
-def test_episode_13_chapters_and_most_talkative_character():
+def test_episode_13_scenes_and_most_talkative_character():
     for extension in ("docx", "odt", "pdf"):
         analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / f"013 - Episode 13.{extension}")
-        chapter_titles = [chapter.title for chapter in list_chapters(analyzed_script)]
-        assert [title for title in chapter_titles if title.startswith("SEQUENCE")] == [
+        scene_titles = [scene.title for scene in list_scenes(analyzed_script)]
+        assert [title for title in scene_titles if title.startswith("SEQUENCE")] == [
             f"SEQUENCE 0{number}" for number in range(1, 7)
         ]
         most_talkative = max(compute_character_stats(analyzed_script), key=lambda stats: stats.spoken_line_count)

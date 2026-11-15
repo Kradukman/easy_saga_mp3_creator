@@ -16,7 +16,7 @@ ORIGINAL_FORMATTING_KEY = "original"
 CUSTOM_LAYOUT_KEY_PREFIX = "custom_"
 # Types that have a format in a layout, in the order the layout editor shows them.
 LAID_OUT_TYPES = (
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
     ScriptElementType.CHARACTER,
     ScriptElementType.DIALOG,
     ScriptElementType.INDICATION,
@@ -68,7 +68,7 @@ class ScriptPageLayout:
 
 
 _COMMON_TAGS = {
-    ScriptElementType.CHAPTER: "SC",
+    ScriptElementType.SCENE: "SC",
     ScriptElementType.CHARACTER: "CHAR",
     ScriptElementType.DIALOG: "DIAL",
     ScriptElementType.INDICATION: "IND",
@@ -79,7 +79,7 @@ US_PODCAST_LAYOUT = ScriptPageLayout(
     key="us_podcast",
     text_width=6.5,  # Letter page with 1" margins
     formats={
-        ScriptElementType.CHAPTER: ElementPageFormat(space_above=2, is_all_caps=True, is_bold=True),
+        ScriptElementType.SCENE: ElementPageFormat(space_above=2, is_all_caps=True, is_bold=True),
         ScriptElementType.CHARACTER: ElementPageFormat(left_indent=2.0, space_above=1, is_all_caps=True),
         ScriptElementType.DIALOG: ElementPageFormat(left_indent=1.0, right_indent=1.5),
         ScriptElementType.INDICATION: ElementPageFormat(space_above=1),
@@ -97,7 +97,7 @@ BBC_RADIO_LAYOUT = ScriptPageLayout(
     key="bbc_radio",
     text_width=6.3,  # A4 page
     formats={
-        ScriptElementType.CHAPTER: ElementPageFormat(space_above=2, is_all_caps=True, is_bold=True, is_underlined=True),
+        ScriptElementType.SCENE: ElementPageFormat(space_above=2, is_all_caps=True, is_bold=True, is_underlined=True),
         ScriptElementType.CHARACTER: ElementPageFormat(space_above=1, is_all_caps=True),
         ScriptElementType.DIALOG: ElementPageFormat(left_indent=1.5, right_indent=0.5),
         ScriptElementType.INDICATION: ElementPageFormat(left_indent=1.5, space_above=1, is_italic=True),

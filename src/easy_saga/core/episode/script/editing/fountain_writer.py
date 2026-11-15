@@ -1,7 +1,7 @@
 """Write script elements as Fountain (https://fountain.io), the open plain-text screenplay format.
 
 Every element type is written explicitly, so reading the file back gives the same types:
-    .HEADING            chapter / scene heading (forced)
+    .HEADING            scene heading (forced)
     @Name               character (forced: keeps the name's case)
     text                dialog, under its character
     (text)              direction inside a speech (SFX: / MUSIC: inside for sound / music)
@@ -31,7 +31,7 @@ _DIRECTION_PREFIXES = {
 }
 # Elements that start a new paragraph (a blank line before them).
 _PARAGRAPH_STARTING_TYPES = {
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
     ScriptElementType.CHARACTER,
     ScriptElementType.NOTE,
 }
@@ -106,7 +106,7 @@ def _list_marker_insertions(element_text: str, emphasized_runs: list[TextRun]) -
 
 def _write_element(script_element: ScriptElement) -> str:
     element_type, text = script_element.element_type, script_element.text.strip()
-    if element_type == ScriptElementType.CHAPTER:
+    if element_type == ScriptElementType.SCENE:
         return "." + text
     if element_type == ScriptElementType.CHARACTER:
         return "@" + text

@@ -11,6 +11,8 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QAction, QKeySequence
 
 _SETTING_PREFIX = "shortcuts/"
+# Action ids renamed since a shortcut may have been saved: current id -> old id, read when nothing is saved.
+_OLD_ACTION_IDS = {"view.toggle_scene_panel": "view.toggle_chapter_panel"}
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,8 @@ class ShortcutRegistry:
             default_sequence = QKeySequence(default_sequence)
         self._shortcuts[action_id] = RegisteredShortcut(action_id, action, default_sequence)
         saved_sequence = QSettings().value(_SETTING_PREFIX + action_id)
+        if saved_sequence is None and action_id in _OLD_ACTION_IDS:
+            saved_sequence = QSettings().value(_SETTING_PREFIX + _OLD_ACTION_IDS[action_id])
         action.setShortcut(QKeySequence(saved_sequence) if saved_sequence is not None else default_sequence)
 
     def list_shortcuts(self) -> list[RegisteredShortcut]:

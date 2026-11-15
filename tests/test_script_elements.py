@@ -30,7 +30,7 @@ INLINE_SCRIPT_TEXT = "\n".join(
     ]
 )
 EDITED_ELEMENTS = [
-    ScriptElement(Type.CHAPTER, "Scène 1 - Le hangar"),
+    ScriptElement(Type.SCENE, "Scène 1 - Le hangar"),
     ScriptElement(Type.SOUND_DESIGN, "Explosions en fond"),
     ScriptElement(Type.CHARACTER, "Neli"),
     ScriptElement(Type.INDICATION, "essoufflée", is_in_speech=True),
@@ -55,7 +55,7 @@ def test_imported_cue_lines_become_character_direction_and_dialog(tmp_path):
     analyzed_script = analyze_script(_write_script(tmp_path, "hangar.txt", INLINE_SCRIPT_TEXT))
     script_elements = build_script_elements(analyzed_script)
     assert script_elements[:6] == [
-        ScriptElement(Type.CHAPTER, "SEQUENCE 01"),
+        ScriptElement(Type.SCENE, "SEQUENCE 01"),
         ScriptElement(Type.INDICATION, "Explosions en fond"),  # no keyword: the rules say indication
         ScriptElement(Type.CHARACTER, "NELI"),
         ScriptElement(Type.DIALOG, "Par ici ! (hurlant) Vite !", inline_segments=(InlineSegment(10, 19, Type.INDICATION),)),
@@ -124,7 +124,7 @@ def test_fountain_files_from_other_tools_are_typed(tmp_path):
     assert typed_lines == [
         (Type.NOTE, "Title: Le hangar"),
         (Type.NOTE, "Author: Quelqu'un"),
-        (Type.CHAPTER, "INT. HANGAR - NUIT"),
+        (Type.SCENE, "INT. HANGAR - NUIT"),
         (Type.INDICATION, "Les alarmes hurlent dans tout le hangar."),  # action: typed by its keywords (none)
         (Type.CHARACTER, "NELI"),
         (Type.INDICATION, "(essoufflée)"),

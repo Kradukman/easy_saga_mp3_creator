@@ -156,8 +156,8 @@
     </message>
     <message>
         <location filename="../ui/episode/script/change_type_menu.py" line="51"/>
-        <source>Chapter</source>
-        <translation>Chapitre</translation>
+        <source>Scene</source>
+        <translation>Scène</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/change_type_menu.py" line="52"/>
@@ -188,19 +188,6 @@
         <location filename="../ui/episode/script/change_type_menu.py" line="57"/>
         <source>Note</source>
         <translation>Note</translation>
-    </message>
-</context>
-<context>
-    <name>ChapterNavigationPanel</name>
-    <message>
-        <location filename="../ui/episode/script/chapter_navigation_panel.py" line="75"/>
-        <source>No chapters detected</source>
-        <translation>Aucun chapitre détecté</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/chapter_navigation_panel.py" line="76"/>
-        <source>Hide chapters</source>
-        <translation>Masquer les chapitres</translation>
     </message>
 </context>
 <context>
@@ -323,8 +310,8 @@
     </message>
     <message>
         <location filename="../ui/episode/script/character_review/character_stats_model.py" line="104"/>
-        <source>First chapter</source>
-        <translation>Premier chapitre</translation>
+        <source>First scene</source>
+        <translation>Première scène</translation>
     </message>
 </context>
 <context>
@@ -388,8 +375,8 @@
     </message>
     <message>
         <location filename="../ui/episode/script/character_review/group_lines_panel.py" line="63"/>
-        <source>Apply to all group lines of this chapter</source>
-        <translation>Appliquer à toutes les répliques de groupe du chapitre</translation>
+        <source>Apply to all group lines of this scene</source>
+        <translation>Appliquer à toutes les répliques de groupe de la scène</translation>
     </message>
 </context>
 <context>
@@ -652,8 +639,8 @@
     </message>
     <message>
         <location filename="../ui/main_window.py" line="699"/>
-        <source>Chapters</source>
-        <translation>Chapitres</translation>
+        <source>Scenes</source>
+        <translation>Scènes</translation>
     </message>
     <message>
         <location filename="../ui/main_window.py" line="701"/>
@@ -731,13 +718,13 @@
     </message>
     <message>
         <location filename="../ui/navigation/navigation_layout.py" line="96"/>
-        <source>Chapters</source>
-        <translation>Chapitres</translation>
+        <source>Scenes</source>
+        <translation>Scènes</translation>
     </message>
     <message>
         <location filename="../ui/navigation/navigation_layout.py" line="97"/>
-        <source>Chapter list</source>
-        <translation>Liste des chapitres</translation>
+        <source>Scene list</source>
+        <translation>Liste des scènes</translation>
     </message>
     <message>
         <location filename="../ui/navigation/navigation_layout.py" line="98"/>
@@ -1076,6 +1063,19 @@
     </message>
 </context>
 <context>
+    <name>SceneNavigationPanel</name>
+    <message>
+        <location filename="../ui/episode/script/scene_navigation_panel.py" line="75"/>
+        <source>No scenes detected</source>
+        <translation>Aucune scène détectée</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/scene_navigation_panel.py" line="76"/>
+        <source>Hide scenes</source>
+        <translation>Masquer les scènes</translation>
+    </message>
+</context>
+<context>
     <name>ScriptEditorToolbar</name>
     <message>
         <location filename="../ui/episode/script/editor/script_editor_toolbar.py" line="100"/>
@@ -1117,8 +1117,8 @@
     <name>ScriptOccurrenceTableModel</name>
     <message>
         <location filename="../ui/episode/script/script_occurrence_table.py" line="64"/>
-        <source>Chapter</source>
-        <translation>Chapitre</translation>
+        <source>Scene</source>
+        <translation>Scène</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/script_occurrence_table.py" line="64"/>
@@ -1407,8 +1407,8 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/script_view_selector.py" line="124"/>
-        <source>Chapters</source>
-        <translation>Chapitres</translation>
+        <source>Scenes</source>
+        <translation>Scènes</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/script_view_selector.py" line="125"/>
@@ -1447,8 +1447,8 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/script_view_selector.py" line="136"/>
-        <source>Show or hide the chapters</source>
-        <translation>Afficher ou masquer les chapitres</translation>
+        <source>Show or hide the scenes</source>
+        <translation>Afficher ou masquer les scènes</translation>
     </message>
 </context>
 <context>

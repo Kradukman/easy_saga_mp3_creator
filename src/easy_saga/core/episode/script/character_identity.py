@@ -20,7 +20,7 @@ from enum import Enum
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
-from easy_saga.core.episode.script.script_overview import CharacterStats, find_chapter_at, list_chapters
+from easy_saga.core.episode.script.script_overview import CharacterStats, find_scene_at, list_scenes
 
 # Names meaning "several characters at once", compared without case and accents.
 _BUILT_IN_GROUP_NAME_KEYS = {
@@ -41,9 +41,9 @@ _TURN_SEPARATING_TYPES = {
     ScriptElementType.INDICATION,
     ScriptElementType.SOUND_DESIGN,
     ScriptElementType.MUSIC,
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
 }
-# Without chapters, characters speaking within this many lines around a group line are suggested.
+# Without scenes, characters speaking within this many lines around a group line are suggested.
 _GROUP_LINE_NEIGHBORHOOD = 30
 _MAX_MERGE_CHAIN_LENGTH = 10
 
@@ -188,7 +188,7 @@ class GroupLine:
     """A line said by a collective name ("Tous"), waiting for the user to choose its speakers."""
 
     line_index: int
-    chapter_title: str
+    scene_title: str
     speaker_name: str
     text: str
     suggested_speakers: tuple[str, ...]
@@ -314,7 +314,7 @@ def are_names_similar(first_name: str, second_name: str) -> bool:
 
 
 def list_speaking_turns(analyzed_script: AnalyzedScript) -> list[SpeakingTurn]:
-    """The cue lines in order, each noting whether a direction (or sound, music, chapter) came before it."""
+    """The cue lines in order, each noting whether a direction (or sound, music, scene) came before it."""
     speaking_turns = []
     has_direction_since_last_turn = False
     for classified_line in analyzed_script.classified_lines:
@@ -365,7 +365,7 @@ def find_shared_line_candidates(
 
 def find_group_lines(analyzed_script: AnalyzedScript, decisions: CharacterDecisions) -> list[GroupLine]:
     """Cue lines of collective names without chosen speakers, with suggested speakers."""
-    chapters = list_chapters(analyzed_script)
+    scenes = list_scenes(analyzed_script)
     decided_line_indexes = {line_index for line_index, _line_text, _speakers in decisions.line_speakers}
     group_lines = []
     for classified_line in analyzed_script.classified_lines:
@@ -376,14 +376,14 @@ def find_group_lines(analyzed_script: AnalyzedScript, decisions: CharacterDecisi
         )
         if not is_undecided_group_cue:
             continue
-        chapter = find_chapter_at(chapters, classified_line.line_index)
+        scene = find_scene_at(scenes, classified_line.line_index)
         group_lines.append(
             GroupLine(
                 line_index=classified_line.line_index,
-                chapter_title=chapter.title if chapter else "",
+                scene_title=scene.title if scene else "",
                 speaker_name=classified_line.speaker_name,
                 text=_collect_dialog_text(analyzed_script, classified_line.line_index),
-                suggested_speakers=_suggest_group_speakers(analyzed_script, classified_line.line_index, chapters, decisions),
+                suggested_speakers=_suggest_group_speakers(analyzed_script, classified_line.line_index, scenes, decisions),
             )
         )
     return group_lines
@@ -591,12 +591,12 @@ def _collect_dialog_text(analyzed_script: AnalyzedScript, cue_line_index: int) -
 
 
 def _suggest_group_speakers(
-    analyzed_script: AnalyzedScript, line_index: int, chapters: list, decisions: CharacterDecisions
+    analyzed_script: AnalyzedScript, line_index: int, scenes: list, decisions: CharacterDecisions
 ) -> tuple[str, ...]:
-    """Characters (not groups) speaking in the same chapter, or near the line without chapters."""
-    chapter = find_chapter_at(chapters, line_index)
-    if chapter is not None:
-        first_index, end_index = chapter.line_index, chapter.end_line_index
+    """Characters (not groups) speaking in the same scene, or near the line without scenes."""
+    scene = find_scene_at(scenes, line_index)
+    if scene is not None:
+        first_index, end_index = scene.line_index, scene.end_line_index
     else:
         first_index, end_index = line_index - _GROUP_LINE_NEIGHBORHOOD, line_index + _GROUP_LINE_NEIGHBORHOOD
     nearby_speakers = {

@@ -5,13 +5,13 @@ from PySide6.QtCore import Qt
 from easy_saga.ui.common.navigation_element_drag import build_list_key
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    CHAPTERS_ELEMENT_KEY,
+    SCENES_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
     RUSHES_SECTION_KEY,
     SCRIPT_SECTION_KEY,
     NavigationLayout,
     Placement,
-    build_chapter_page_key,
+    build_scene_page_key,
     build_episode_element_page_key,
     build_episode_page_key,
 )
@@ -89,12 +89,12 @@ def _list_children(sidebar: NavigationSidebar, page_key: str) -> list[str]:
 
 def test_the_tree_shows_what_the_layout_puts_in_it(qtbot):
     sidebar = _build_sidebar(qtbot)
-    sidebar.set_episode_chapters({"ep_1": [("SEQUENCE 01", 0), ("SEQUENCE 02", 7)]})
+    sidebar.set_episode_scenes({"ep_1": [("SEQUENCE 01", 0), ("SEQUENCE 02", 7)]})
     layout = (
         NavigationLayout()
         .with_placement(ACTORS_PAGE_KEY, Placement.HIDDEN)
         .with_placement(RUSHES_SECTION_KEY, Placement.TREE)
-        .with_placement(CHAPTERS_ELEMENT_KEY, Placement.TREE)
+        .with_placement(SCENES_ELEMENT_KEY, Placement.TREE)
         .with_placement(build_list_key("dialog"), Placement.TREE)
     )
 
@@ -104,22 +104,22 @@ def test_the_tree_shows_what_the_layout_puts_in_it(qtbot):
     assert _list_children(sidebar, build_episode_page_key("ep_1")) == ["Rushes", "SEQUENCE 01", "SEQUENCE 02", "Dialog"]
     assert _list_children(sidebar, build_episode_page_key("ep_2")) == ["Rushes", "Dialog"]
 
-    sidebar.set_layout(layout.with_placement(SCRIPT_SECTION_KEY, Placement.TREE))  # chapters and lists go under Script
+    sidebar.set_layout(layout.with_placement(SCRIPT_SECTION_KEY, Placement.TREE))  # scenes and lists go under Script
     script_key = build_episode_element_page_key("ep_1", SCRIPT_SECTION_KEY)
     assert _list_children(sidebar, build_episode_page_key("ep_1")) == ["Script", "Rushes"]
     assert _list_children(sidebar, script_key) == ["SEQUENCE 01", "SEQUENCE 02", "Dialog"]
 
 
-def test_clicking_a_chapter_node_requests_its_page(qtbot):
+def test_clicking_a_scene_node_requests_its_page(qtbot):
     sidebar = _build_sidebar(qtbot)
-    sidebar.set_episode_chapters({"ep_1": [("SEQUENCE 02", 7)]})
-    sidebar.set_layout(NavigationLayout().with_placement(CHAPTERS_ELEMENT_KEY, Placement.TREE))
+    sidebar.set_episode_scenes({"ep_1": [("SEQUENCE 02", 7)]})
+    sidebar.set_layout(NavigationLayout().with_placement(SCENES_ELEMENT_KEY, Placement.TREE))
     requested_pages = []
     sidebar.page_requested.connect(requested_pages.append)
 
-    sidebar.setCurrentIndex(sidebar._find_item(build_chapter_page_key("ep_1", 7)).index())
+    sidebar.setCurrentIndex(sidebar._find_item(build_scene_page_key("ep_1", 7)).index())
 
-    assert requested_pages == [build_chapter_page_key("ep_1", 7)]
+    assert requested_pages == [build_scene_page_key("ep_1", 7)]
 
 
 def _find_menu_action(menu, text: str):

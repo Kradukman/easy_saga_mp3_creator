@@ -2,7 +2,7 @@
 
 Rules, from the most reliable to the least:
 1. lines above the body start are front matter (title, credits, casting);
-2. writer's notes ("// …") and chapter headings;
+2. writer's notes ("// …") and scene headings;
 3. native element types stored in the file (Final Draft);
 4. character cues of the detected convention, with their qualifiers and inline dialog;
 5. lines inside a dialog block (block styles: from a cue to the next blank line);
@@ -26,7 +26,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
-    is_chapter_heading,
+    is_scene_heading,
     is_enclosed_direction,
     is_writer_note,
 )
@@ -35,7 +35,7 @@ from easy_saga.core.episode.script.analysis.script_line_markers import (
 _INLINE_DIRECTION_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 # Final Draft / Fountain element types that are not handled as cue or dialog.
 _NATIVE_TYPES_BY_FDX_TYPE = {
-    "Scene Heading": ScriptElementType.CHAPTER,
+    "Scene Heading": ScriptElementType.SCENE,
     "Parenthetical": ScriptElementType.INDICATION,
     "Transition": ScriptElementType.INDICATION,
     "Shot": ScriptElementType.INDICATION,
@@ -88,7 +88,7 @@ def _find_cues_in_body(lines: tuple[ScriptLine, ...], profile: ScriptFormatProfi
     cues_by_line_index = {}
     for line_index in range(profile.body_start_line_index, len(lines)):
         script_line = lines[line_index]
-        if is_writer_note(script_line) or is_chapter_heading(script_line):
+        if is_writer_note(script_line) or is_scene_heading(script_line):
             continue
         cue = parse_character_cue(lines, line_index, profile.cue_style, profile.inline_separator)
         if cue is not None:
@@ -136,9 +136,9 @@ def _classify_line(
         return [_whole_line(script_line, _front_matter_or_note(script_line), "front_matter")], ""
     if is_writer_note(script_line):
         return [_whole_line(script_line, ScriptElementType.NOTE, "note")], ""
-    if is_chapter_heading(script_line):
+    if is_scene_heading(script_line):
         dialog_block.speaker_key = ""
-        return [_whole_line(script_line, ScriptElementType.CHAPTER, "heading")], ""
+        return [_whole_line(script_line, ScriptElementType.SCENE, "heading")], ""
     if profile.cue_style == CharacterCueStyle.NATIVE:
         return _classify_native_line(script_line, dialog_block)
     if cue is not None:

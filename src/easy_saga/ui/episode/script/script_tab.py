@@ -49,7 +49,7 @@ from easy_saga.core.episode.script.editing.script_elements import (
     build_script_elements,
     list_element_source_positions,
 )
-from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_chapters, list_occurrences
+from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_scenes, list_occurrences
 from easy_saga.core.episode.script.script_structure import (
     ScriptStructure,
     StructureDecisions,
@@ -66,7 +66,7 @@ from easy_saga.ui.common.ai_models import (
     run_ai_type_refinement,
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
-from easy_saga.ui.episode.script.chapter_navigation_panel import ChapterNavigationPanel
+from easy_saga.ui.episode.script.scene_navigation_panel import SceneNavigationPanel
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
@@ -77,7 +77,7 @@ from easy_saga.ui.episode.script.script_text_view import LineRange, ScriptTextVi
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS, ScriptViewSelector
 
 _LAST_SCRIPT_FOLDER_SETTING = "script/last_folder"
-_CHAPTER_PANEL_VISIBLE_SETTING = "script/chapter_panel_visible"
+_SCENE_PANEL_VISIBLE_SETTING = "script/scene_panel_visible"
 _SPLITTER_STATE_SETTING = "script/splitter_state"
 _DEFAULT_SPLITTER_SIZES = [220, 880]
 _FOUNTAIN_EXTENSION = ".fountain"
@@ -219,11 +219,11 @@ class ScriptTab(QWidget):
         self.view_selector.select_view(view_key)
         self._on_view_selected(view_key)
 
-    def list_chapters(self) -> list[tuple[str, int]]:
-        """(title, line index) of each chapter of the script, in order (for the project tree)."""
+    def list_scenes(self) -> list[tuple[str, int]]:
+        """(title, line index) of each scene of the script, in order (for the project tree)."""
         if self._analyzed_script is None:
             return []
-        return [(chapter.title, chapter.line_index) for chapter in list_chapters(self._analyzed_script)]
+        return [(scene.title, scene.line_index) for scene in list_scenes(self._analyzed_script)]
 
     def go_to_line(self, line_index: int) -> None:
         """Show this line of the analysis (in the editor or the read view), e.g. from the Characters tab."""
@@ -294,14 +294,14 @@ class ScriptTab(QWidget):
         main_layout.addLayout(info_layout)
 
     def _build_script_page(self) -> QWidget:
-        """View buttons and editor toolbar on top; below, the chapter panel next to the chosen view."""
+        """View buttons and editor toolbar on top; below, the scene panel next to the chosen view."""
         self.view_selector = ScriptViewSelector()
         self.view_selector.view_selected.connect(self._on_view_selected)
-        self.view_selector.chapter_panel_toggled.connect(self._on_chapter_panel_toggled)
+        self.view_selector.scene_panel_toggled.connect(self._on_scene_panel_toggled)
         self._build_editor()
-        self.chapter_panel = ChapterNavigationPanel()
-        self.chapter_panel.chapter_activated.connect(self._go_to_script_line)
-        self.chapter_panel.hide_requested.connect(lambda: self.set_chapter_panel_shown(False))
+        self.scene_panel = SceneNavigationPanel()
+        self.scene_panel.scene_activated.connect(self._go_to_script_line)
+        self.scene_panel.hide_requested.connect(lambda: self.set_scene_panel_shown(False))
         self.script_text_view.verticalScrollBar().valueChanged.connect(self._on_script_scrolled)
         self.character_overview = CharacterOverview()
         self.character_overview.line_activated.connect(self._go_to_script_line)
@@ -315,21 +315,21 @@ class ScriptTab(QWidget):
             self.view_pages.addWidget(view_page)
         self.view_pages.currentChanged.connect(self._on_view_page_changed)
 
-        self.chapter_splitter = QSplitter(Qt.Orientation.Horizontal)
-        self.chapter_splitter.addWidget(self.chapter_panel)
-        self.chapter_splitter.addWidget(self.view_pages)
-        self.chapter_splitter.setCollapsible(0, False)  # hidden with the ☰ button, not by dragging
-        self.chapter_splitter.setStretchFactor(1, 1)
-        self.chapter_splitter.splitterMoved.connect(self._save_chapter_panel_layout)
-        self._restore_chapter_panel_layout()
+        self.scene_splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.scene_splitter.addWidget(self.scene_panel)
+        self.scene_splitter.addWidget(self.view_pages)
+        self.scene_splitter.setCollapsible(0, False)  # hidden with the ☰ button, not by dragging
+        self.scene_splitter.setStretchFactor(1, 1)
+        self.scene_splitter.splitterMoved.connect(self._save_scene_panel_layout)
+        self._restore_scene_panel_layout()
 
         script_page = QWidget()
         script_page_layout = QVBoxLayout(script_page)
         script_page_layout.setContentsMargins(0, 0, 0, 0)
         script_page_layout.addWidget(self.view_selector)
-        # Above the splitter, so the chapter list starts at the same height as the script text.
+        # Above the splitter, so the scene list starts at the same height as the script text.
         script_page_layout.addWidget(self.editor_toolbar)
-        script_page_layout.addWidget(self.chapter_splitter, stretch=1)
+        script_page_layout.addWidget(self.scene_splitter, stretch=1)
         return script_page
 
     def _build_editor(self) -> None:
@@ -431,38 +431,38 @@ class ScriptTab(QWidget):
         )
 
     def _on_script_scrolled(self, _scroll_value: int) -> None:
-        """Highlight, in the chapter panel, the chapter at the top of the visible text."""
-        self.chapter_panel.highlight_chapter_at(self.script_text_view.firstVisibleBlock().blockNumber())
+        """Highlight, in the scene panel, the scene at the top of the visible text."""
+        self.scene_panel.highlight_scene_at(self.script_text_view.firstVisibleBlock().blockNumber())
 
-    def set_chapter_panel_shown(self, is_shown: bool) -> None:
-        """Show or hide the chapter panel (through the ☰ button, which remembers the choice)."""
-        self.view_selector.set_chapter_panel_shown(is_shown)
+    def set_scene_panel_shown(self, is_shown: bool) -> None:
+        """Show or hide the scene panel (through the ☰ button, which remembers the choice)."""
+        self.view_selector.set_scene_panel_shown(is_shown)
 
-    def is_chapter_panel_shown(self) -> bool:
-        return self.view_selector.chapter_panel_button.isChecked()
+    def is_scene_panel_shown(self) -> bool:
+        return self.view_selector.scene_panel_button.isChecked()
 
     def showEvent(self, event: QShowEvent) -> None:
         """Follow the last show/hide choice, which may have been made in another episode."""
-        self.set_chapter_panel_shown(QSettings().value(_CHAPTER_PANEL_VISIBLE_SETTING, True, type=bool))
+        self.set_scene_panel_shown(QSettings().value(_SCENE_PANEL_VISIBLE_SETTING, True, type=bool))
         super().showEvent(event)
 
-    def _on_chapter_panel_toggled(self, is_shown: bool) -> None:
-        """☰ button: show or hide the chapter panel, and remember it."""
-        self.chapter_panel.setVisible(is_shown)
-        QSettings().setValue(_CHAPTER_PANEL_VISIBLE_SETTING, is_shown)
+    def _on_scene_panel_toggled(self, is_shown: bool) -> None:
+        """☰ button: show or hide the scene panel, and remember it."""
+        self.scene_panel.setVisible(is_shown)
+        QSettings().setValue(_SCENE_PANEL_VISIBLE_SETTING, is_shown)
 
-    def _save_chapter_panel_layout(self) -> None:
-        """Remember the chapter panel width chosen by dragging the splitter."""
-        QSettings().setValue(_SPLITTER_STATE_SETTING, self.chapter_splitter.saveState())
+    def _save_scene_panel_layout(self) -> None:
+        """Remember the scene panel width chosen by dragging the splitter."""
+        QSettings().setValue(_SPLITTER_STATE_SETTING, self.scene_splitter.saveState())
 
-    def _restore_chapter_panel_layout(self) -> None:
+    def _restore_scene_panel_layout(self) -> None:
         """Restore the panel width and visibility of the previous session."""
         saved_splitter_state = QSettings().value(_SPLITTER_STATE_SETTING)
-        if saved_splitter_state is None or not self.chapter_splitter.restoreState(saved_splitter_state):
-            self.chapter_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
-        is_panel_shown = QSettings().value(_CHAPTER_PANEL_VISIBLE_SETTING, True, type=bool)
-        self.chapter_panel.setVisible(is_panel_shown)
-        self.view_selector.set_chapter_panel_shown(is_panel_shown)
+        if saved_splitter_state is None or not self.scene_splitter.restoreState(saved_splitter_state):
+            self.scene_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
+        is_panel_shown = QSettings().value(_SCENE_PANEL_VISIBLE_SETTING, True, type=bool)
+        self.scene_panel.setVisible(is_panel_shown)
+        self.view_selector.set_scene_panel_shown(is_panel_shown)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
@@ -547,7 +547,7 @@ class ScriptTab(QWidget):
     def _refresh_analysis_views(self) -> None:
         """Feed the current (corrected) analysis to the text view, panel, buttons and lists."""
         self.script_text_view.set_classified_lines(self._analyzed_script.classified_lines)
-        self.chapter_panel.set_chapters(list_chapters(self._analyzed_script))
+        self.scene_panel.set_scenes(list_scenes(self._analyzed_script))
         self.character_overview.set_analyzed_script(
             self._analyzed_script, self._character_decisions, self._project_knowledge
         )

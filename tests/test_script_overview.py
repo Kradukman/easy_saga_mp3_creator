@@ -1,4 +1,4 @@
-"""Tests for chapters, occurrence lists and character statistics."""
+"""Tests for scenes, occurrence lists and character statistics."""
 
 from pathlib import Path
 
@@ -6,8 +6,8 @@ from easy_saga.core.episode.script.analysis.script_analyzer import analyze_scrip
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.script_overview import (
     compute_character_stats,
-    find_chapter_at,
-    list_chapters,
+    find_scene_at,
+    list_scenes,
     list_occurrences,
 )
 
@@ -34,23 +34,23 @@ def _analyze_sample(tmp_path: Path):
     return analyze_script(script_path)
 
 
-def test_chapters_cover_the_lines_until_the_next_chapter(tmp_path: Path):
-    chapters = list_chapters(_analyze_sample(tmp_path))
+def test_scenes_cover_the_lines_until_the_next_scene(tmp_path: Path):
+    scenes = list_scenes(_analyze_sample(tmp_path))
 
-    assert [(chapter.title, chapter.line_index, chapter.end_line_index) for chapter in chapters] == [
+    assert [(scene.title, scene.line_index, scene.end_line_index) for scene in scenes] == [
         ("SEQUENCE 01", 2, 8),
         ("SEQUENCE 02", 8, 15),
     ]
-    assert find_chapter_at(chapters, 1) is None
-    assert find_chapter_at(chapters, 9).title == "SEQUENCE 02"
+    assert find_scene_at(scenes, 1) is None
+    assert find_scene_at(scenes, 9).title == "SEQUENCE 02"
 
 
-def test_occurrences_have_chapter_and_speaker(tmp_path: Path):
+def test_occurrences_have_scene_and_speaker(tmp_path: Path):
     analyzed_script = _analyze_sample(tmp_path)
 
     sound_and_music = list_occurrences(analyzed_script, {Type.SOUND_DESIGN, Type.MUSIC})
 
-    assert [(occurrence.element_type, occurrence.text, occurrence.chapter_title) for occurrence in sound_and_music] == [
+    assert [(occurrence.element_type, occurrence.text, occurrence.scene_title) for occurrence in sound_and_music] == [
         (Type.SOUND_DESIGN, "[Bruitage de porte]", "SEQUENCE 02"),
         (Type.MUSIC, "[Générique]", "SEQUENCE 02"),
     ]
@@ -77,4 +77,9 @@ def test_character_stats_count_cues_and_dialog_words(tmp_path: Path):
 
     assert stats_by_name["Tyfus"].spoken_line_count == 3
     assert stats_by_name["Tyfus"].word_count == len("Bien dormi. On y va ? J'arrive.".split())
-    assert stats_by_name["Thuna"].first_chapter_title == "SEQUENCE 01"
+    assert stats_by_name["Thuna"].first_scene_title == "SEQUENCE 01"
+
+
+def test_the_old_chapter_type_value_reads_as_a_scene():
+    assert Type("chapter") is Type.SCENE
+    assert Type("scene") is Type.SCENE

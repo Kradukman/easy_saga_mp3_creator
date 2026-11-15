@@ -86,10 +86,10 @@ class EpisodePages(QStackedWidget):
         for page_index in range(self.count()):
             self._apply_tab_choices(self.get_episode_page(page_index))
 
-    def list_episode_chapters(self) -> dict[str, list[tuple[str, int]]]:
-        """Episode id -> (title, line index) of its chapters (for the project tree)."""
+    def list_episode_scenes(self) -> dict[str, list[tuple[str, int]]]:
+        """Episode id -> (title, line index) of its scenes (for the project tree)."""
         return {
-            self.get_script_tab(page_index).get_episode().episode_id: self.get_script_tab(page_index).list_chapters()
+            self.get_script_tab(page_index).get_episode().episode_id: self.get_script_tab(page_index).list_scenes()
             for page_index in range(self.count())
         }
 

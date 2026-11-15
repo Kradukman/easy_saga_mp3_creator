@@ -6,7 +6,7 @@
       ▾ Episodes
         ▾ Episode 1      an episode: its sections are tabs of its page...
             Rushes       ...or nodes here (the user's choice, see navigation_layout.py)
-            Chapter 1    chapters and Script lists the user put in the tree
+            Scene 1    scenes and Script lists the user put in the tree
             Dialog         (under the Script node when Script is in the tree)
           Episode 2
 
@@ -28,7 +28,7 @@ from easy_saga.core.episode.script.loading.script_loader import is_supported_scr
 from easy_saga.ui.common.navigation_element_drag import DROP_HIGHLIGHT_STYLE, read_dragged_element, start_element_drag
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    CHAPTERS_ELEMENT_KEY,
+    SCENES_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
     NAVIGATION_ELEMENTS,
     EPISODE_LEVEL,
@@ -37,7 +37,7 @@ from easy_saga.ui.navigation.navigation_layout import (
     SCRIPT_SECTION_KEY,
     NavigationLayout,
     Placement,
-    build_chapter_page_key,
+    build_scene_page_key,
     build_episode_element_page_key,
     build_episode_page_key,
     get_element_title,
@@ -76,7 +76,7 @@ class NavigationSidebar(QTreeView):
         self.customContextMenuRequested.connect(self._show_context_menu)
         self._project_name = ""
         self._episode_titles: list[tuple[str, str]] = []
-        self._chapters_by_episode_id: dict[str, list[tuple[str, int]]] = {}
+        self._scenes_by_episode_id: dict[str, list[tuple[str, int]]] = {}
         self._layout = NavigationLayout()
         self._is_rebuilding = False
         self._tree_model = QStandardItemModel(self)
@@ -99,12 +99,12 @@ class NavigationSidebar(QTreeView):
             self._layout = layout
             self._rebuild_keeping_current_page()
 
-    def set_episode_chapters(self, chapters_by_episode_id: dict[str, list[tuple[str, int]]]) -> None:
-        """(title, line index) of each episode's chapters; rebuilt only if they changed and are shown."""
-        if chapters_by_episode_id == self._chapters_by_episode_id:
+    def set_episode_scenes(self, scenes_by_episode_id: dict[str, list[tuple[str, int]]]) -> None:
+        """(title, line index) of each episode's scenes; rebuilt only if they changed and are shown."""
+        if scenes_by_episode_id == self._scenes_by_episode_id:
             return
-        self._chapters_by_episode_id = chapters_by_episode_id
-        if self._layout.is_in(CHAPTERS_ELEMENT_KEY, Placement.TREE):
+        self._scenes_by_episode_id = scenes_by_episode_id
+        if self._layout.is_in(SCENES_ELEMENT_KEY, Placement.TREE):
             self._rebuild_keeping_current_page()
 
     def select_page(self, page_key: str) -> None:
@@ -147,7 +147,7 @@ class NavigationSidebar(QTreeView):
         self._is_rebuilding = False
 
     def _build_episode_item(self, episode_id: str, episode_title: str) -> QStandardItem:
-        """The episode, its sections in the tree, then its chapters and lists (under Script if it is there)."""
+        """The episode, its sections in the tree, then its scenes and lists (under Script if it is there)."""
         episode_item = _build_item(episode_title, build_episode_page_key(episode_id))
         episode_item.setEditable(True)
         episode_item.setDragEnabled(True)
@@ -159,9 +159,9 @@ class NavigationSidebar(QTreeView):
             if section_key == SCRIPT_SECTION_KEY:
                 script_parent_item = section_item
         for element_key in self._layout.list_keys_in(Placement.TREE, SCRIPT_LEVEL):
-            if element_key == CHAPTERS_ELEMENT_KEY:
-                for chapter_title, line_index in self._chapters_by_episode_id.get(episode_id, []):
-                    script_parent_item.appendRow(_build_item(chapter_title, build_chapter_page_key(episode_id, line_index)))
+            if element_key == SCENES_ELEMENT_KEY:
+                for scene_title, line_index in self._scenes_by_episode_id.get(episode_id, []):
+                    script_parent_item.appendRow(_build_item(scene_title, build_scene_page_key(episode_id, line_index)))
             else:
                 element_page_key = build_episode_element_page_key(episode_id, element_key)
                 list_item = _build_item(get_element_title(element_key), element_page_key)
@@ -322,7 +322,7 @@ class NavigationSidebar(QTreeView):
 
 
 def _get_element_key(page_key: str) -> str | None:
-    """The layout element a node shows (a project page, a section, a list, the chapters), None for others."""
+    """The layout element a node shows (a project page, a section, a list, the scenes), None for others."""
     if page_key in PROJECT_PAGE_KEYS:
         return page_key
     episode_page_parts = parse_episode_page_key(page_key)

@@ -1,7 +1,7 @@
 """Row of buttons above the script: choose the full script or a list per element type.
 
 The buttons are colored like the text, so the row is also the color legend.
-A ☰ button on the left shows or hides the chapter panel. A list button dragged out goes to the
+A ☰ button on the left shows or hides the scene panel. A list button dragged out goes to the
 project tree; a list node of the tree dropped on the row becomes a button again.
 """
 
@@ -26,7 +26,7 @@ from easy_saga.ui.episode.script.script_highlighter import get_element_type_colo
 SCRIPT_VIEW = "script"
 TO_CHECK_VIEW = "to_check"
 _ELEMENT_TYPE_VIEWS = (
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
     ScriptElementType.CHARACTER,
     ScriptElementType.DIALOG,
     ScriptElementType.INDICATION,
@@ -42,10 +42,10 @@ ButtonMenuExtender = Callable[[QMenu, str], None]
 
 
 class ScriptViewSelector(QWidget):
-    """Exclusive view buttons with counts, plus the chapter panel toggle."""
+    """Exclusive view buttons with counts, plus the scene panel toggle."""
 
     view_selected = Signal(str)  # one of VIEW_KEYS
-    chapter_panel_toggled = Signal(bool)  # True when the panel must be shown
+    scene_panel_toggled = Signal(bool)  # True when the panel must be shown
     list_dropped = Signal(str)  # element key of a list node dropped on the row: show it as a button
 
     def __init__(self) -> None:
@@ -56,14 +56,14 @@ class ScriptViewSelector(QWidget):
         self._press_position: QPoint | None = None
         self._counts_by_view: dict[str, int] = {}
         self._button_menu_extender: ButtonMenuExtender | None = None
-        self.chapter_panel_button = QToolButton(checkable=True, checked=True)
-        self.chapter_panel_button.setText("☰")
-        self.chapter_panel_button.toggled.connect(self.chapter_panel_toggled)
+        self.scene_panel_button = QToolButton(checkable=True, checked=True)
+        self.scene_panel_button.setText("☰")
+        self.scene_panel_button.toggled.connect(self.scene_panel_toggled)
         self._view_button_group = QButtonGroup(self)
         self.view_buttons = {view_key: QToolButton(checkable=True) for view_key in VIEW_KEYS}
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.chapter_panel_button)
+        layout.addWidget(self.scene_panel_button)
         for view_key, view_button in self.view_buttons.items():
             self._view_button_group.addButton(view_button)
             view_button.clicked.connect(lambda _checked, key=view_key: self.view_selected.emit(key))
@@ -106,9 +106,9 @@ class ScriptViewSelector(QWidget):
         """Check the button of a view (without emitting view_selected)."""
         self.view_buttons[view_key].setChecked(True)
 
-    def set_chapter_panel_shown(self, is_shown: bool) -> None:
-        """Reflect the chapter panel visibility on the ☰ button."""
-        self.chapter_panel_button.setChecked(is_shown)
+    def set_scene_panel_shown(self, is_shown: bool) -> None:
+        """Reflect the scene panel visibility on the ☰ button."""
+        self.scene_panel_button.setChecked(is_shown)
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange:
@@ -121,7 +121,7 @@ class ScriptViewSelector(QWidget):
         """Button texts in the current language, with their counts."""
         view_names = {
             SCRIPT_VIEW: self.tr("Script"),
-            ScriptElementType.CHAPTER.value: self.tr("Chapters"),
+            ScriptElementType.SCENE.value: self.tr("Scenes"),
             ScriptElementType.CHARACTER.value: self.tr("Characters"),
             ScriptElementType.DIALOG.value: self.tr("Dialog"),
             ScriptElementType.INDICATION.value: self.tr("Indications"),
@@ -133,7 +133,7 @@ class ScriptViewSelector(QWidget):
         for view_key, view_button in self.view_buttons.items():
             view_count = self._counts_by_view.get(view_key)
             view_button.setText(view_names[view_key] if view_count is None else f"{view_names[view_key]} ({view_count})")
-        self.chapter_panel_button.setToolTip(self.tr("Show or hide the chapters"))
+        self.scene_panel_button.setToolTip(self.tr("Show or hide the scenes"))
 
     # ----- Drag and drop between the list buttons and the project tree ----------
 

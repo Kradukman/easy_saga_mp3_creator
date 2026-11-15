@@ -1,6 +1,6 @@
 """An episode's characters as a two-level tree: each character, then its recording setups.
 
-Columns: Character, Lines, Words, First chapter. A character with recording setups (from the
+Columns: Character, Lines, Words, First scene. A character with recording setups (from the
 project's Characters tab) has child rows: "(normal voice)" and one row per setup, with the
 lines and words of that setup in this episode.
 """
@@ -12,7 +12,7 @@ from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelInde
 from easy_saga.core.episode.script.script_overview import CharacterStats
 
 COLUMN_COUNT = 4
-NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_CHAPTER_COLUMN = range(COLUMN_COUNT)
+NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN = range(COLUMN_COUNT)
 # internalId of a character row; a setup row stores its character's row + 1.
 _CHARACTER_ROW_INTERNAL_ID = 0
 _ModelIndex = QModelIndex | QPersistentModelIndex
@@ -29,7 +29,7 @@ class SetupRowStats:
 
 
 class CharacterStatsTreeModel(QAbstractItemModel):
-    """Rows of CharacterStats (name, lines, words, first chapter), with setup child rows."""
+    """Rows of CharacterStats (name, lines, words, first scene), with setup child rows."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -95,13 +95,13 @@ class CharacterStatsTreeModel(QAbstractItemModel):
             character_stats.name,
             character_stats.spoken_line_count,
             character_stats.word_count,
-            character_stats.first_chapter_title,
+            character_stats.first_scene_title,
         )[index.column()]
 
     def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
         if orientation != Qt.Orientation.Horizontal or role != Qt.ItemDataRole.DisplayRole:
             return None
-        return (self.tr("Character"), self.tr("Lines"), self.tr("Words"), self.tr("First chapter"))[section]
+        return (self.tr("Character"), self.tr("Lines"), self.tr("Words"), self.tr("First scene"))[section]
 
     def _get_character_row(self, index: _ModelIndex) -> int:
         if index.internalId() == _CHARACTER_ROW_INTERNAL_ID:

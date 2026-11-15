@@ -92,7 +92,7 @@ def test_name_line_with_colon_and_headings():
 
     assert profile.cue_style == CharacterCueStyle.NAME_LINE_WITH_COLON
     assert profile.body_start_line_index == 3
-    assert classified_lines[3].segments[0].element_type == Type.CHAPTER
+    assert classified_lines[3].segments[0].element_type == Type.SCENE
     assert character_names == ("Tyfus",)
     assert [classified_lines[index].segments[0].element_type for index in (5, 6, 7)] == [
         Type.CHARACTER,

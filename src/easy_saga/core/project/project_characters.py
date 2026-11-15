@@ -231,7 +231,7 @@ def find_similar_project_characters(
             if not is_dismissed and are_names_similar(first_stats.name, second_stats.name):
                 similar_pair = build_similar_name_pair(first_stats, second_stats, speaking_turns)
                 rare_stats = second_stats if similar_pair.second_name == second_stats.name else first_stats
-                similar_pairs.append(replace(similar_pair, known_from_episode=rare_stats.first_chapter_title))
+                similar_pairs.append(replace(similar_pair, known_from_episode=rare_stats.first_scene_title))
     return sort_similar_name_pairs(keep_best_typo_targets(similar_pairs))
 
 
@@ -246,7 +246,7 @@ def with_similar_characters_dismissed(project: Project, first_name: str, second_
 def _build_project_character_stats(
     project: Project, appearances_by_id: dict[str, list[CharacterAppearance]]
 ) -> list[CharacterStats]:
-    """Saga-wide lines of each speaking global character (the first episode goes in the chapter field)."""
+    """Saga-wide lines of each speaking global character (the first episode goes in the scene field)."""
     character_stats = []
     for character in project.characters:
         appearances = appearances_by_id.get(character.character_id, [])

@@ -13,7 +13,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 # Element type -> (color on a light background, color on a dark background). Dialog keeps the text color.
 _ELEMENT_TYPE_COLORS = {
-    ScriptElementType.CHAPTER: ("#0b7a3b", "#7ee2a8"),
+    ScriptElementType.SCENE: ("#0b7a3b", "#7ee2a8"),
     ScriptElementType.CHARACTER: ("#1f5fbf", "#7fb2ff"),
     ScriptElementType.INDICATION: ("#6b6b6b", "#a8a8a8"),
     ScriptElementType.SOUND_DESIGN: ("#c25e00", "#ffa657"),
@@ -21,7 +21,7 @@ _ELEMENT_TYPE_COLORS = {
     ScriptElementType.NOTE: ("#9a9a9a", "#7a7a7a"),
     ScriptElementType.FRONT_MATTER: ("#9a9a9a", "#7a7a7a"),
 }
-_BOLD_ELEMENT_TYPES = {ScriptElementType.CHAPTER, ScriptElementType.CHARACTER}
+_BOLD_ELEMENT_TYPES = {ScriptElementType.SCENE, ScriptElementType.CHARACTER}
 _ITALIC_ELEMENT_TYPES = {ScriptElementType.INDICATION, ScriptElementType.NOTE}
 # Underline color of segments the classifier was not sure about.
 _DOUBTFUL_UNDERLINE_COLOR = "#e0a000"

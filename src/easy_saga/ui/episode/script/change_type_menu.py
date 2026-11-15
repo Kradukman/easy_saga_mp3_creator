@@ -14,7 +14,7 @@ from easy_saga.ui.episode.script.script_highlighter import get_element_type_colo
 
 # Types offered in the menu, in the order of the view buttons.
 CORRECTABLE_ELEMENT_TYPES = (
-    ScriptElementType.CHAPTER,
+    ScriptElementType.SCENE,
     ScriptElementType.CHARACTER,
     ScriptElementType.DIALOG,
     ScriptElementType.INDICATION,
@@ -48,7 +48,7 @@ def build_change_type_menu(
 def get_translated_type_names() -> dict[ScriptElementType, str]:
     """Names of the element types in the current language."""
     return {
-        ScriptElementType.CHAPTER: QCoreApplication.translate("ChangeTypeMenu", "Chapter"),
+        ScriptElementType.SCENE: QCoreApplication.translate("ChangeTypeMenu", "Scene"),
         ScriptElementType.CHARACTER: QCoreApplication.translate("ChangeTypeMenu", "Character"),
         ScriptElementType.DIALOG: QCoreApplication.translate("ChangeTypeMenu", "Dialog"),
         ScriptElementType.INDICATION: QCoreApplication.translate("ChangeTypeMenu", "Indication"),

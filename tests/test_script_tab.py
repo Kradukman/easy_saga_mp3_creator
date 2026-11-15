@@ -126,28 +126,28 @@ def test_script_tab_is_translated_to_french(qtbot):
         languages.set_language("en")
 
 
-CHAPTERED_SCRIPT_TEXT = "\n".join(
+SCRIPT_WITH_SCENES_TEXT = "\n".join(
     ["SEQUENCE 01", "Tyfus - Bien dormi.", "Thuna - Ah oui.", "Tyfus - On y va ?", "[Bruitage de porte]", ""]
     + ["SEQUENCE 02"]
     + [f"Thuna - Réplique {number}." for number in range(60)]
 )
 
 
-def _open_chaptered_script(qtbot, tmp_path: Path) -> ScriptTab:
-    """A Script tab showing a two-chapter script, loading finished."""
-    script_path = tmp_path / "chapters.txt"
-    script_path.write_text(CHAPTERED_SCRIPT_TEXT, encoding="utf-8")
+def _open_script_with_scenes(qtbot, tmp_path: Path) -> ScriptTab:
+    """A Script tab showing a two-scene script, loading finished."""
+    script_path = tmp_path / "scenes.txt"
+    script_path.write_text(SCRIPT_WITH_SCENES_TEXT, encoding="utf-8")
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
     script_tab.resize(1000, 600)
     script_tab.open_script_file(script_path)
-    qtbot.waitUntil(lambda: script_tab.chapter_panel.chapter_list.count() == 2)
+    qtbot.waitUntil(lambda: script_tab.scene_panel.scene_list.count() == 2)
     _show_original(qtbot, script_tab)  # lines as in the file
     return script_tab
 
 
 def test_view_buttons_show_counts_and_switch_views(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
     view_buttons = script_tab.view_selector.view_buttons
 
     assert view_buttons["sound_design"].text() == "Sound design (1)"
@@ -162,7 +162,7 @@ def test_view_buttons_show_counts_and_switch_views(qtbot, tmp_path: Path):
 
 
 def test_selecting_a_character_lists_their_lines(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.view_selector.view_buttons["character"].click()
 
     script_tab.character_overview.select_character(0)  # sorted by lines: Thuna first
@@ -172,7 +172,7 @@ def test_selecting_a_character_lists_their_lines(qtbot, tmp_path: Path):
 
 
 def test_activating_a_row_jumps_to_the_script_line(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.view_selector.view_buttons["sound_design"].click()
 
     occurrence_table = script_tab.occurrence_table
@@ -183,25 +183,25 @@ def test_activating_a_row_jumps_to_the_script_line(qtbot, tmp_path: Path):
     assert script_tab.script_text_view.textCursor().selectedText() == "[Bruitage de porte]"
 
 
-def test_clicking_a_chapter_scrolls_the_script(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
-    chapter_list = script_tab.chapter_panel.chapter_list
+def test_clicking_a_scene_scrolls_the_script(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    scene_list = script_tab.scene_panel.scene_list
 
-    chapter_list.itemClicked.emit(chapter_list.item(1))
+    scene_list.itemClicked.emit(scene_list.item(1))
 
     assert script_tab.script_text_view.textCursor().block().blockNumber() == 6
     assert script_tab.script_text_view.textCursor().selectedText() == "SEQUENCE 02"
 
 
-def test_chapter_panel_toggle_hides_and_shows_the_panel(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
+def test_scene_panel_toggle_hides_and_shows_the_panel(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
-    panel_button = script_tab.view_selector.chapter_panel_button
+    panel_button = script_tab.view_selector.scene_panel_button
 
     panel_button.click()
-    assert not script_tab.chapter_panel.isVisible()
+    assert not script_tab.scene_panel.isVisible()
     panel_button.click()
-    assert script_tab.chapter_panel.isVisible()
+    assert script_tab.scene_panel.isVisible()
 
 
 EMBARQUEMENT_SCRIPT_TEXT = "\n".join(
@@ -629,25 +629,25 @@ def test_selecting_text_in_the_original_text_stays_there(qtbot, tmp_path: Path):
     assert script_tab.view_pages.currentWidget() is text_view
 
 
-def test_the_chapter_panel_has_no_title(qtbot):
+def test_the_scene_panel_has_no_title(qtbot):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    assert not hasattr(script_tab.chapter_panel, "title_label")
+    assert not hasattr(script_tab.scene_panel, "title_label")
 
 
-def test_right_click_hide_chapters_hides_the_panel_and_unchecks_the_button(qtbot, tmp_path: Path):
-    script_tab = _open_chaptered_script(qtbot, tmp_path)
+def test_right_click_hide_scenes_hides_the_panel_and_unchecks_the_button(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
-    script_tab.set_chapter_panel_shown(True)
-    assert script_tab.chapter_panel.isVisible()
+    script_tab.set_scene_panel_shown(True)
+    assert script_tab.scene_panel.isVisible()
 
-    assert script_tab.chapter_panel.hide_action in script_tab.chapter_panel.actions()
-    script_tab.chapter_panel.hide_action.trigger()
-    assert not script_tab.chapter_panel.isVisible()
-    assert not script_tab.view_selector.chapter_panel_button.isChecked()
+    assert script_tab.scene_panel.hide_action in script_tab.scene_panel.actions()
+    script_tab.scene_panel.hide_action.trigger()
+    assert not script_tab.scene_panel.isVisible()
+    assert not script_tab.view_selector.scene_panel_button.isChecked()
 
-    script_tab.set_chapter_panel_shown(True)
-    assert script_tab.chapter_panel.isVisible() and script_tab.is_chapter_panel_shown()
+    script_tab.set_scene_panel_shown(True)
+    assert script_tab.scene_panel.isVisible() and script_tab.is_scene_panel_shown()
 
 
 def _select_lines(editor, first_line: int, last_line: int) -> None:
@@ -682,11 +682,11 @@ def test_pasting_in_the_middle_of_a_line_keeps_its_type_for_the_first_part(qtbot
     first_types = [element.element_type for element in editor.get_elements()[:2]]
     _select_lines(editor, 0, 1)  # NELI / Par ici !
     editor.copy()
-    chapter_cursor = editor.textCursor()
-    chapter_cursor.movePosition(QTextCursor.MoveOperation.End)
-    chapter_cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
-    chapter_cursor.movePosition(QTextCursor.MoveOperation.Right)
-    editor.setTextCursor(chapter_cursor)
+    scene_cursor = editor.textCursor()
+    scene_cursor.movePosition(QTextCursor.MoveOperation.End)
+    scene_cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+    scene_cursor.movePosition(QTextCursor.MoveOperation.Right)
+    editor.setTextCursor(scene_cursor)
     last_type = editor.get_elements()[-1].element_type
 
     editor.paste()

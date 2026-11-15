@@ -114,7 +114,7 @@ def test_merge_sums_the_lines_under_the_kept_name(tmp_path: Path):
 
     assert "Dupond" not in analyzed_script.character_names
     assert stats_by_name["Dupont"].spoken_line_count == 4
-    assert stats_by_name["Dupont"].first_chapter_title == "SEQUENCE 01"
+    assert stats_by_name["Dupont"].first_scene_title == "SEQUENCE 01"
 
 
 def test_split_gives_the_shared_line_to_each_character(tmp_path: Path):
@@ -145,10 +145,10 @@ def test_group_names_built_in_and_added_by_the_user():
     assert not is_group_name("Joe", decisions)
 
 
-def test_group_lines_suggest_the_characters_of_the_same_chapter(tmp_path: Path):
+def test_group_lines_suggest_the_characters_of_the_same_scene(tmp_path: Path):
     group_lines = find_group_lines(_analyze_sample(tmp_path), CharacterDecisions())
 
-    assert [(group_line.chapter_title, group_line.text) for group_line in group_lines] == [
+    assert [(group_line.scene_title, group_line.text) for group_line in group_lines] == [
         ("SEQUENCE 01", "Hourra !"),
         ("SEQUENCE 02", "Au revoir !"),
     ]

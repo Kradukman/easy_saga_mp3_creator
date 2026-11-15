@@ -18,7 +18,7 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
 )
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
-    is_chapter_heading,
+    is_scene_heading,
     looks_like_direction,
 )
 
@@ -103,7 +103,7 @@ def _find_body_start(
         # Centered lines above the first cue are title and credits, not directions.
         is_direction_above_body = looks_like_direction(script_line) and not script_line.is_centered
         is_cue_of_minor_character = line_index in cues_by_line_index
-        if not (is_chapter_heading(script_line) or is_direction_above_body or is_cue_of_minor_character):
+        if not (is_scene_heading(script_line) or is_direction_above_body or is_cue_of_minor_character):
             break
         body_start = line_index
     return body_start

@@ -44,7 +44,7 @@ from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    CHAPTERS_ELEMENT_KEY,
+    SCENES_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
     EPISODE_LEVEL,
     SCRIPT_LEVEL,
@@ -128,8 +128,8 @@ class MainWindow(QMainWindow):
         self._update_window_title()
         self._refresh_character_details()
 
-    def _show_episode_node(self, episode_id: str, element_key: str, chapter_line: int | None) -> None:
-        """The episode itself, one of its sections, a Script list or a chapter."""
+    def _show_episode_node(self, episode_id: str, element_key: str, scene_line: int | None) -> None:
+        """The episode itself, one of its sections, a Script list or a scene."""
         self.pages_stack.setCurrentWidget(self.episode_pages)
         self.episode_pages.show_episode(episode_id)
         episode_page = self.episode_pages.get_current_episode_page()
@@ -137,9 +137,9 @@ class MainWindow(QMainWindow):
             episode_page.show_default_section()
         elif get_section(element_key) is not None:
             episode_page.show_section(get_section(element_key))
-        elif element_key == CHAPTERS_ELEMENT_KEY and chapter_line is not None:
+        elif element_key == SCENES_ELEMENT_KEY and scene_line is not None:
             episode_page.show_section(SCRIPT_SECTION)
-            episode_page.script_tab.go_to_line(chapter_line)
+            episode_page.script_tab.go_to_line(scene_line)
         elif get_list_view_key(element_key) is not None:
             episode_page.show_section(SCRIPT_SECTION)
             episode_page.script_tab.show_view(get_list_view_key(element_key))
@@ -201,8 +201,8 @@ class MainWindow(QMainWindow):
 
     def _refresh_sidebar(self) -> None:
         self.sidebar.set_project(self.project_controller.get_project_name(), self.episode_pages.list_episode_titles())
-        if self.navigation_layout.is_in(CHAPTERS_ELEMENT_KEY, Placement.TREE):
-            self.sidebar.set_episode_chapters(self.episode_pages.list_episode_chapters())
+        if self.navigation_layout.is_in(SCENES_ELEMENT_KEY, Placement.TREE):
+            self.sidebar.set_episode_scenes(self.episode_pages.list_episode_scenes())
 
     def _on_current_episode_changed(self, episode_id: str) -> None:
         """Another episode shown (new, imported, previous / next): the sidebar follows."""
@@ -226,11 +226,11 @@ class MainWindow(QMainWindow):
         )
         self.toggle_project_tree_action.setCheckable(True)
         self.toggle_project_tree_action.setChecked(True)
-        self.toggle_chapter_panel_action = self._add_menu_action(
-            self.show_menu, "view.toggle_chapter_panel", self._on_toggle_chapter_panel_triggered, QKeySequence("C")
+        self.toggle_scene_panel_action = self._add_menu_action(
+            self.show_menu, "view.toggle_scene_panel", self._on_toggle_scene_panel_triggered, QKeySequence("C")
         )
-        self.toggle_chapter_panel_action.setCheckable(True)
-        self.view_menu.aboutToShow.connect(self._sync_chapter_panel_check)
+        self.toggle_scene_panel_action.setCheckable(True)
+        self.view_menu.aboutToShow.connect(self._sync_scene_panel_check)
         self.customize_tree_action = self._add_menu_action(self.view_menu, "view.customize_tree", self._show_navigation_layout_dialog)
         self.color_theme_menu = self.view_menu.addMenu("")
         self.color_theme_actions = self._build_color_theme_actions()
@@ -307,17 +307,17 @@ class MainWindow(QMainWindow):
         """View ▸ Show ▸ Project tree: the sidebar follows the action's check mark."""
         self.sidebar.setVisible(self.toggle_project_tree_action.isChecked())
 
-    def _on_toggle_chapter_panel_triggered(self) -> None:
-        """View ▸ Show ▸ Chapters: show or hide the chapter panel of the episode's script."""
+    def _on_toggle_scene_panel_triggered(self) -> None:
+        """View ▸ Show ▸ Scenes: show or hide the scene panel of the episode's script."""
         if self.pages_stack.currentWidget() is not self.episode_pages:
             self.show_episode_tab(SCRIPT_TAB_INDEX)  # the panel is in the script: show it there
         script_tab = self.episode_pages.get_current_script_tab()
-        script_tab.set_chapter_panel_shown(not script_tab.is_chapter_panel_shown())
-        self._sync_chapter_panel_check()
+        script_tab.set_scene_panel_shown(not script_tab.is_scene_panel_shown())
+        self._sync_scene_panel_check()
 
-    def _sync_chapter_panel_check(self) -> None:
+    def _sync_scene_panel_check(self) -> None:
         """The panel can also be toggled with ☰ or its right-click menu: the check mark follows."""
-        self.toggle_chapter_panel_action.setChecked(self.episode_pages.get_current_script_tab().is_chapter_panel_shown())
+        self.toggle_scene_panel_action.setChecked(self.episode_pages.get_current_script_tab().is_scene_panel_shown())
 
     def _build_color_theme_actions(self) -> dict[str, QAction]:
         """Create the exclusive System / Light / Dark actions; return them by theme code."""
@@ -696,7 +696,7 @@ class MainWindow(QMainWindow):
         self.view_menu.setTitle(self.tr("&View"))
         self.show_menu.setTitle(self.tr("Show"))
         self.toggle_project_tree_action.setText(self.tr("Project tree"))
-        self.toggle_chapter_panel_action.setText(self.tr("Chapters"))
+        self.toggle_scene_panel_action.setText(self.tr("Scenes"))
         self.customize_tree_action.setText(self.tr("Customize tree…"))
         self.color_theme_menu.setTitle(self.tr("Theme"))
         self.color_theme_actions["system"].setText(self.tr("System"))

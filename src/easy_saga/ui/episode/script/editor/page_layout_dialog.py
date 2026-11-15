@@ -36,7 +36,7 @@ _MIN_TEXT_WIDTH_INCHES = 3.0
 _FLAG_FIELD_NAMES = ("is_all_caps", "is_bold", "is_italic", "is_underlined")
 _SPEECH_DIRECTION_ROW_KEY = "speech_direction"
 _PREVIEW_ELEMENTS = [
-    ScriptElement(ScriptElementType.CHAPTER, "Scène 1 - Le hangar"),
+    ScriptElement(ScriptElementType.SCENE, "Scène 1 - Le hangar"),
     ScriptElement(ScriptElementType.SOUND_DESIGN, "Explosions en fond"),
     ScriptElement(ScriptElementType.MUSIC, "Thème de l'évasion"),
     ScriptElement(ScriptElementType.CHARACTER, "Neli"),

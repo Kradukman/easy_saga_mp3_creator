@@ -15,12 +15,12 @@ from easy_saga.ui.common.navigation_element_drag import build_element_mime_data,
 from easy_saga.ui.episode import episode_page as episode_page_module
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    CHAPTERS_ELEMENT_KEY,
+    SCENES_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
     RUSHES_SECTION_KEY,
     NavigationLayout,
     Placement,
-    build_chapter_page_key,
+    build_scene_page_key,
     build_episode_element_page_key,
     build_episode_page_key,
     load_navigation_layout,
@@ -452,28 +452,28 @@ def test_the_window_title_names_the_project_and_the_shown_page(qtbot, tmp_path: 
     assert window.windowTitle().endswith(" — Characters — Easy Saga MP3 Creator")
 
 
-def test_the_c_key_toggles_the_chapter_panel_outside_text_editing(qtbot):
+def test_the_c_key_toggles_the_scene_panel_outside_text_editing(qtbot):
     window = _build_window(qtbot)
     window.show()
     with qtbot.waitActive(window):
         window.activateWindow()
     script_tab = window.episode_pages.get_current_script_tab()
-    script_tab.set_chapter_panel_shown(True)
+    script_tab.set_scene_panel_shown(True)
 
-    script_tab.view_selector.chapter_panel_button.setFocus()
-    qtbot.keyClick(script_tab.view_selector.chapter_panel_button, Qt.Key.Key_C)
-    assert not script_tab.is_chapter_panel_shown()
-    assert not window.toggle_chapter_panel_action.isChecked()
+    script_tab.view_selector.scene_panel_button.setFocus()
+    qtbot.keyClick(script_tab.view_selector.scene_panel_button, Qt.Key.Key_C)
+    assert not script_tab.is_scene_panel_shown()
+    assert not window.toggle_scene_panel_action.isChecked()
 
     script_tab.script_editor.setFocus()
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_C)
-    assert not script_tab.is_chapter_panel_shown()  # typed as a letter
+    assert not script_tab.is_scene_panel_shown()  # typed as a letter
 
-    window.toggle_chapter_panel_action.trigger()
-    assert script_tab.is_chapter_panel_shown()
+    window.toggle_scene_panel_action.trigger()
+    assert script_tab.is_scene_panel_shown()
 
 
-def test_tree_nodes_show_the_episode_section_list_and_chapter(qtbot, tmp_path: Path):
+def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
     first_episode_id = window.episode_pages.get_script_tab(0).get_episode().episode_id
@@ -493,24 +493,24 @@ def test_tree_nodes_show_the_episode_section_list_and_chapter(qtbot, tmp_path: P
     window.show_page(build_episode_element_page_key(first_episode_id, build_list_key("dialog")))
     assert first_page.section_pages.currentWidget() is first_page.script_tab
     assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.occurrence_table
-    window.show_page(build_chapter_page_key(first_episode_id, 2))
+    window.show_page(build_scene_page_key(first_episode_id, 2))
     assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.script_editor
     assert load_navigation_layout() == layout  # remembered for the next launch
 
 
-def test_chapters_appear_in_the_tree_when_asked(qtbot, tmp_path: Path):
+def test_scenes_appear_in_the_tree_when_asked(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     script_path = tmp_path / "Chapitres.txt"
     script_path.write_text("\n".join(["SEQUENCE 01", "NELI -- Ici.", "JOE -- Oui.", "SEQUENCE 02", "NELI -- Vite."]), encoding="utf-8")
     window.episode_pages.import_script_files([script_path])
     script_tab = window.episode_pages.get_current_script_tab()
-    qtbot.waitUntil(lambda: len(script_tab.list_chapters()) == 2)
+    qtbot.waitUntil(lambda: len(script_tab.list_scenes()) == 2)
     episode_id = script_tab.get_episode().episode_id
 
-    window.apply_navigation_layout(NavigationLayout().with_placement(CHAPTERS_ELEMENT_KEY, Placement.TREE))
+    window.apply_navigation_layout(NavigationLayout().with_placement(SCENES_ELEMENT_KEY, Placement.TREE))
 
-    assert window.sidebar._find_item(build_chapter_page_key(episode_id, 0)).text() == "SEQUENCE 01"
-    assert window.sidebar._find_item(build_chapter_page_key(episode_id, 3)).text() == "SEQUENCE 02"
+    assert window.sidebar._find_item(build_scene_page_key(episode_id, 0)).text() == "SEQUENCE 01"
+    assert window.sidebar._find_item(build_scene_page_key(episode_id, 3)).text() == "SEQUENCE 02"
 
 
 def _find_menu_action(menu, text: str):

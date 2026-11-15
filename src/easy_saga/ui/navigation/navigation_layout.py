@@ -3,7 +3,7 @@
 Each element has one placement (tree, tab or hidden), the same for every episode:
 - project pages (Characters, Actors): in the tree or hidden;
 - episode sections (Script, Rushes, Montage): tabs of the episode page, or nodes under each episode;
-- the episode's chapters: nodes under the episode (or its Script node), or hidden;
+- the episode's scenes: nodes under the episode (or its Script node), or hidden;
 - the Script lists (Dialog, Sound design, To check…): view buttons of the Script tab ("tab"), tree nodes,
   or hidden.
 The layout is an app setting (QSettings, one for every project). Page keys of the tree nodes are built
@@ -34,9 +34,9 @@ SCRIPT_SECTION_KEY = build_section_key(SCRIPT_SECTION)
 RUSHES_SECTION_KEY = build_section_key(RUSHES_SECTION)
 MONTAGE_SECTION_KEY = build_section_key(MONTAGE_SECTION)
 SECTION_KEYS = (SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, MONTAGE_SECTION_KEY)
-CHAPTERS_ELEMENT_KEY = "chapters"
+SCENES_ELEMENT_KEY = "scenes"
 EPISODE_KEY_PREFIX = "episode:"
-_CHAPTER_KEY_PREFIX = "chapter:"
+_SCENE_KEY_PREFIX = "scene:"
 _SUB_KEY_SEPARATOR = "/"
 _LAYOUT_SETTING = "navigation/layout"
 
@@ -71,7 +71,7 @@ NAVIGATION_ELEMENTS = (
     NavigationElement(SCRIPT_SECTION_KEY, EPISODE_LEVEL, (Placement.TAB, Placement.TREE), Placement.TAB),
     NavigationElement(RUSHES_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(MONTAGE_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
-    NavigationElement(CHAPTERS_ELEMENT_KEY, SCRIPT_LEVEL, _TREE_OR_HIDDEN, Placement.HIDDEN),
+    NavigationElement(SCENES_ELEMENT_KEY, SCRIPT_LEVEL, _TREE_OR_HIDDEN, Placement.HIDDEN),
     *(
         NavigationElement(build_list_key(view_key), SCRIPT_LEVEL, _ANYWHERE, Placement.TAB)
         for view_key in VIEW_KEYS
@@ -93,8 +93,8 @@ def get_element_title(element_key: str) -> str:
         SCRIPT_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Script"),
         RUSHES_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Rushes"),
         MONTAGE_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Montage"),
-        CHAPTERS_ELEMENT_KEY: QCoreApplication.translate("NavigationLayout", "Chapters"),
-        build_list_key("chapter"): QCoreApplication.translate("NavigationLayout", "Chapter list"),
+        SCENES_ELEMENT_KEY: QCoreApplication.translate("NavigationLayout", "Scenes"),
+        build_list_key("scene"): QCoreApplication.translate("NavigationLayout", "Scene list"),
         build_list_key("character"): QCoreApplication.translate("NavigationLayout", "Characters of the episode"),
         build_list_key("dialog"): QCoreApplication.translate("NavigationLayout", "Dialog"),
         build_list_key("indication"): QCoreApplication.translate("NavigationLayout", "Indications"),
@@ -146,13 +146,19 @@ class NavigationLayout:
         """The saved layout; unknown elements or values are left at their default (bad JSON: the default)."""
         try:
             saved_placements = json.loads(layout_json)
-            placements = {key: Placement(value) for key, value in saved_placements.items() if value in _PLACEMENT_VALUES}
+            placements = {
+                _RENAMED_ELEMENT_KEYS.get(key, key): Placement(value)
+                for key, value in saved_placements.items()
+                if value in _PLACEMENT_VALUES
+            }
         except (ValueError, TypeError, AttributeError):
             return cls()
         return cls(placements)
 
 
 _PLACEMENT_VALUES = {placement.value for placement in Placement}
+# Keys saved before chapters were renamed scenes -> their current key.
+_RENAMED_ELEMENT_KEYS = {"chapters": SCENES_ELEMENT_KEY, build_list_key("chapter"): build_list_key("scene")}
 DEFAULT_NAVIGATION_LAYOUT = NavigationLayout()
 
 
@@ -178,9 +184,9 @@ def build_episode_element_page_key(episode_id: str, element_key: str) -> str:
     return build_episode_page_key(episode_id) + _SUB_KEY_SEPARATOR + element_key
 
 
-def build_chapter_page_key(episode_id: str, line_index: int) -> str:
-    """Page key of a chapter node ("episode:ep_7f3a/chapter:12")."""
-    return build_episode_page_key(episode_id) + _SUB_KEY_SEPARATOR + _CHAPTER_KEY_PREFIX + str(line_index)
+def build_scene_page_key(episode_id: str, line_index: int) -> str:
+    """Page key of a scene node ("episode:ep_7f3a/scene:12")."""
+    return build_episode_page_key(episode_id) + _SUB_KEY_SEPARATOR + _SCENE_KEY_PREFIX + str(line_index)
 
 
 def get_episode_id(page_key: str) -> str | None:
@@ -190,14 +196,14 @@ def get_episode_id(page_key: str) -> str | None:
 
 
 def parse_episode_page_key(page_key: str) -> tuple[str, str, int | None] | None:
-    """(episode id, element key, chapter line) of an episode page key; None for another page.
+    """(episode id, element key, scene line) of an episode page key; None for another page.
 
-    The element key is "" for the episode itself and CHAPTERS_ELEMENT_KEY (with its line) for a chapter.
+    The element key is "" for the episode itself and SCENES_ELEMENT_KEY (with its line) for a scene.
     """
     episode_id = get_episode_id(page_key)
     if episode_id is None:
         return None
     sub_key = page_key.split(_SUB_KEY_SEPARATOR, 1)[1] if _SUB_KEY_SEPARATOR in page_key else ""
-    if sub_key.startswith(_CHAPTER_KEY_PREFIX) and sub_key[len(_CHAPTER_KEY_PREFIX) :].isdigit():
-        return episode_id, CHAPTERS_ELEMENT_KEY, int(sub_key[len(_CHAPTER_KEY_PREFIX) :])
+    if sub_key.startswith(_SCENE_KEY_PREFIX) and sub_key[len(_SCENE_KEY_PREFIX) :].isdigit():
+        return episode_id, SCENES_ELEMENT_KEY, int(sub_key[len(_SCENE_KEY_PREFIX) :])
     return episode_id, sub_key, None

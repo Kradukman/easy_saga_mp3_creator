@@ -13,7 +13,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType 
 def test_return_alternates_character_and_dialog():
     assert get_type_after_return(Type.CHARACTER, Type.CHARACTER, False) == Type.DIALOG
     assert get_type_after_return(Type.DIALOG, Type.DIALOG, False) == Type.CHARACTER
-    assert get_type_after_return(Type.CHAPTER, None, False) == Type.INDICATION
+    assert get_type_after_return(Type.SCENE, None, False) == Type.INDICATION
 
 
 def test_return_after_a_tabbed_direction_goes_back_to_its_origin():
@@ -44,12 +44,12 @@ def test_tab_on_a_selection():
     assert get_next_inline_type(None, 1) == Type.INDICATION
     assert get_next_inline_type(Type.MUSIC, 1) is None
     assert get_next_inline_type(None, -1) == Type.MUSIC
-    assert get_next_selection_type(Type.DIALOG, 1) == Type.CHAPTER
+    assert get_next_selection_type(Type.DIALOG, 1) == Type.SCENE
     assert get_next_selection_type(Type.NOTE, 1) == Type.INDICATION
 
 
 def test_indication_after_a_heading_cycles_and_returns_to_character():
-    new_line_origin = get_origin_of_new_line(get_type_after_return(Type.CHAPTER, Type.CHAPTER, False))
+    new_line_origin = get_origin_of_new_line(get_type_after_return(Type.SCENE, Type.SCENE, False))
     assert new_line_origin == Type.CHARACTER
     assert get_next_type_in_cycle(Type.INDICATION, new_line_origin, False, 1) == (Type.SOUND_DESIGN, False)
     assert get_type_after_return(Type.SOUND_DESIGN, new_line_origin, False) == Type.CHARACTER

@@ -43,9 +43,9 @@ class GroupLinesPanel(QWidget):
             self._rows_layout.addWidget(self._build_group_line_row(group_line))
 
     def _build_group_line_row(self, group_line: GroupLine) -> QFrame:
-        """Chapter, speaker and text; character checkboxes; Apply buttons."""
-        chapter_prefix = f"[{group_line.chapter_title}] " if group_line.chapter_title else ""
-        line_label = QLabel(f"{chapter_prefix}<b>{group_line.speaker_name}</b> — « {group_line.text} »")
+        """Scene, speaker and text; character checkboxes; Apply buttons."""
+        scene_prefix = f"[{group_line.scene_title}] " if group_line.scene_title else ""
+        line_label = QLabel(f"{scene_prefix}<b>{group_line.speaker_name}</b> — « {group_line.text} »")
         line_label.setWordWrap(True)
         speaker_checkboxes = self._build_speaker_checkboxes(group_line.suggested_speakers)
         checkboxes_layout = QGridLayout()
@@ -59,12 +59,12 @@ class GroupLinesPanel(QWidget):
         )
         answers_layout = QHBoxLayout()
         answers_layout.addWidget(apply_button)
-        if group_line.chapter_title:
-            apply_to_chapter_button = QPushButton(self.tr("Apply to all group lines of this chapter"))
-            apply_to_chapter_button.clicked.connect(
-                lambda: self._choose_speakers(self._get_chapter_line_indexes(group_line.chapter_title), speaker_checkboxes)
+        if group_line.scene_title:
+            apply_to_scene_button = QPushButton(self.tr("Apply to all group lines of this scene"))
+            apply_to_scene_button.clicked.connect(
+                lambda: self._choose_speakers(self._get_scene_line_indexes(group_line.scene_title), speaker_checkboxes)
             )
-            answers_layout.addWidget(apply_to_chapter_button)
+            answers_layout.addWidget(apply_to_scene_button)
         answers_layout.addStretch()
 
         group_line_row = QFrame()
@@ -84,8 +84,8 @@ class GroupLinesPanel(QWidget):
             speaker_checkboxes.append(speaker_checkbox)
         return speaker_checkboxes
 
-    def _get_chapter_line_indexes(self, chapter_title: str) -> list[int]:
-        return [group_line.line_index for group_line in self._group_lines if group_line.chapter_title == chapter_title]
+    def _get_scene_line_indexes(self, scene_title: str) -> list[int]:
+        return [group_line.line_index for group_line in self._group_lines if group_line.scene_title == scene_title]
 
     def _choose_speakers(self, line_indexes: list[int], speaker_checkboxes: list[QCheckBox]) -> None:
         chosen_speakers = tuple(checkbox.text() for checkbox in speaker_checkboxes if checkbox.isChecked())

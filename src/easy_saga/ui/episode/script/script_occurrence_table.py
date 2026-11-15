@@ -10,12 +10,12 @@ from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableView, QWidge
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
 
-_CHAPTER_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)
+_SCENE_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)
 _COLUMN_COUNT = 4
 
 
 class ScriptOccurrenceTableModel(QAbstractTableModel):
-    """Rows of ScriptOccurrence: chapter, speaking character, recording setup, text (colored by type)."""
+    """Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -61,11 +61,11 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
     def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
         if orientation != Qt.Orientation.Horizontal or role != Qt.ItemDataRole.DisplayRole:
             return None
-        return (self.tr("Chapter"), self.tr("Character"), self.tr("Setup"), self.tr("Text"))[section]
+        return (self.tr("Scene"), self.tr("Character"), self.tr("Setup"), self.tr("Text"))[section]
 
     def _get_column_text(self, occurrence: ScriptOccurrence, column: int) -> str:
-        if column == _CHAPTER_COLUMN:
-            return occurrence.chapter_title
+        if column == _SCENE_COLUMN:
+            return occurrence.scene_title
         if column == _CHARACTER_COLUMN:
             return occurrence.speaker_name
         if column == _SETUP_COLUMN:

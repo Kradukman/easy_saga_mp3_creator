@@ -7,7 +7,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
 
 # "SEQUENCE 01", "Scène 3", "Episode 1 :", "CHAPITRE II", "Act 2"...
-_CHAPTER_HEADING_PATTERN = re.compile(
+_SCENE_HEADING_PATTERN = re.compile(
     r"^\s*(s[ée]quence|sc[èe]ne|chapitre|partie|[ée]pisode|acte|chapter|part|episode|act)\b",
     re.IGNORECASE,
 )
@@ -19,12 +19,12 @@ _NOTE_PREFIX = "//"
 _DIRECTION_ENCLOSURES = {"(": ")", "[": "]", "{": "}"}
 
 
-def is_chapter_heading(script_line: ScriptLine) -> bool:
+def is_scene_heading(script_line: ScriptLine) -> bool:
     """True for a heading: a Word heading style, or a short "Sequence 1"-like line."""
     if _HEADING_STYLE_PATTERN.match(script_line.style_name):
         return True
     is_short = len(script_line.text.split()) <= _MAX_HEADING_WORDS
-    return is_short and bool(_CHAPTER_HEADING_PATTERN.match(script_line.text))
+    return is_short and bool(_SCENE_HEADING_PATTERN.match(script_line.text))
 
 
 def is_writer_note(script_line: ScriptLine) -> bool:

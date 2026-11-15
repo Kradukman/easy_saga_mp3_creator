@@ -100,7 +100,7 @@ def test_tab_on_selected_lines_retypes_them(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "One"), ScriptElement(Type.DIALOG, "Two")])
     script_editor.selectAll()
     _press(qtbot, script_editor, Qt.Key.Key_Tab)
-    assert _types(script_editor) == [Type.CHAPTER, Type.CHAPTER]
+    assert _types(script_editor) == [Type.SCENE, Type.SCENE]
 
 
 def test_return_in_the_middle_splits_and_keeps_the_type(qtbot):

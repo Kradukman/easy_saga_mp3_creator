@@ -22,7 +22,7 @@ src/easy_saga/
 │   ├── project/                # the project: model, storage, characters, actors, recording setups
 │   └── episode/
 │       └── script/             # an episode's script: shared models (script_line, script_element_type,
-│           │                   #   classified_script…), structure, chapters, character identity
+│           │                   #   classified_script…), structure, scenes, character identity
 │           ├── loading/        # script files -> lines (script_loader, readers/ per format)
 │           ├── analysis/       # line types: classifier, markers, cues, format profile, corrections, AI
 │           └── editing/        # the editor's model: typed elements, navigation, clipboard,

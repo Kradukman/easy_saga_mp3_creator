@@ -30,7 +30,7 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `navigation_sidebar.py`: the tree (project pages, episodes and their nodes), episode rename/reorder/import,
   right-click menus, element drops. Emits `page_requested(page_key)` → `MainWindow.show_page`.
 - `navigation_layout.py`: where each element goes (tree / tab / hidden), saved in QSettings; page keys
-  (`episode:<id>/section:rushes`, `.../chapter:<line>`, `.../list:dialog`); translated element names.
+  (`episode:<id>/section:rushes`, `.../scene:<line>`, `.../list:dialog`); translated element names.
 - `navigation_layout_dialog.py`: View ▸ Customize tree…
 - `ui/common/navigation_element_drag.py`: drag data shared with the episode pages (tabs, list buttons).
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
@@ -59,13 +59,13 @@ Settings window (`settings_dialog.py`: General, Shortcuts, word lists), shortcut
 user corrections, decisions, structure) and the undo stack.
 - **Display modes** (`EDIT_MODE` / `READ_MODE` / `ORIGINAL_MODE` in `script_tab.py`): editor; editor read-only
   without line types (Esc); original text colored by type (right-click ▸ Show original). `_set_display_mode`.
-- **View buttons row** — `script_view_selector.py`: ☰ chapter panel toggle, Script + one button per list
+- **View buttons row** — `script_view_selector.py`: ☰ scene panel toggle, Script + one button per list
   (colors = legend, counts), list drag/drop to the tree.
-- **Chapter panel** — `chapter_navigation_panel.py`: list of chapters (`QListWidget`), "no chapters" hint,
-  right-click Hide chapters. Data: `ScriptTab._refresh_analysis_views` → `set_chapters(list_chapters(...))`
-  (`core/episode/script/script_overview.py`). Click: `chapter_activated(line)` → `ScriptTab._go_to_script_line`
+- **Scene panel** — `scene_navigation_panel.py`: list of scenes (`QListWidget`), "no scenes" hint,
+  right-click Hide scenes. Data: `ScriptTab._refresh_analysis_views` → `set_scenes(list_scenes(...))`
+  (`core/episode/script/script_overview.py`). Click: `scene_activated(line)` → `ScriptTab._go_to_script_line`
   → editor `go_to_element` or read view selection. Scroll sync: `ScriptTab._on_script_scrolled` →
-  `highlight_chapter_at`. Show/hide: ☰, right-click, View ▸ Show ▸ Chapters (`MainWindow`), QSettings.
+  `highlight_scene_at`. Show/hide: ☰, right-click, View ▸ Show ▸ Scenes (`MainWindow`), QSettings.
 - **Editor** — `editor/script_editor.py` (typing, Return/Tab types, completion, clipboard with types,
   read-only view), `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
@@ -84,7 +84,7 @@ user corrections, decisions, structure) and the undo stack.
   `ai_type_refinement.py` (+ `ml/`).
 - `editing/`: `script_elements.py` (editor model ↔ analysis), `element_type_navigation.py` (Return/Tab rules),
   `script_element_clipboard.py`, `page_layouts.py`, `fountain_writer.py` (export).
-- `script_overview.py` (chapters, occurrences, stats), `script_structure.py` (speeches, targets),
+- `script_overview.py` (scenes, occurrences, stats), `script_structure.py` (speeches, targets),
   `character_identity.py` (names, similar names, decisions).
 
 ## Translations — `i18n/`
