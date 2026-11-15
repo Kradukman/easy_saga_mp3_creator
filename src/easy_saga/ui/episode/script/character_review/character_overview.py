@@ -30,9 +30,11 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
+from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_stats_model import (
     COLUMN_COUNT,
     LINES_COLUMN,
+    NAME_COLUMN,
     CharacterStatsTreeModel,
     SetupRowStats,
 )
@@ -74,6 +76,13 @@ class CharacterOverview(QWidget):
         self.character_stats_model = CharacterStatsTreeModel()
         self._sort_proxy_model = QSortFilterProxyModel(self)
         self._sort_proxy_model.setSourceModel(self.character_stats_model)
+        # The search keeps a character with all its setup rows.
+        self._sort_proxy_model.setFilterKeyColumn(NAME_COLUMN)
+        self._sort_proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self._sort_proxy_model.setRecursiveFilteringEnabled(True)
+        self._sort_proxy_model.setAutoAcceptChildRows(True)
+        self.character_search_field = SearchField()
+        self.character_search_field.textChanged.connect(self._sort_proxy_model.setFilterFixedString)
         self.characters_tree = QTreeView()
         self.characters_tree.setModel(self._sort_proxy_model)
         _configure_characters_tree(self.characters_tree)
@@ -81,11 +90,13 @@ class CharacterOverview(QWidget):
         self.characters_tree.customContextMenuRequested.connect(self._show_character_menu)
         self.character_lines_table = ScriptOccurrenceTable()
         self.character_lines_table.line_activated.connect(self.line_activated)
+        self.lines_search_field = SearchField()
+        self.lines_search_field.textChanged.connect(self.character_lines_table.set_filter_text)
         self._build_review_panels()
 
         characters_splitter = QSplitter(Qt.Orientation.Vertical)
-        characters_splitter.addWidget(self.characters_tree)
-        characters_splitter.addWidget(self.character_lines_table)
+        characters_splitter.addWidget(_stack_vertically(self.character_search_field, self.characters_tree))
+        characters_splitter.addWidget(_stack_vertically(self.lines_search_field, self.character_lines_table))
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(characters_splitter)
         main_splitter.addWidget(self._build_review_column())
@@ -141,6 +152,11 @@ class CharacterOverview(QWidget):
         self.recording_setup_panel.set_suggestions(suggestion_pairs, shows_character_names=True)
         self.retranslate()
 
+    def focus_character_search(self) -> None:
+        """Cmd+F in the Characters tab: type to search a character."""
+        self.character_search_field.setFocus()
+        self.character_search_field.selectAll()
+
     def rename_character(self, old_name: str, new_name: str) -> None:
         """A character is being renamed: if it is selected, its new name is selected after the next refresh."""
         self._renamed_names[old_name] = new_name
@@ -164,6 +180,8 @@ class CharacterOverview(QWidget):
 
     def retranslate(self) -> None:
         """Section titles with the number of items to review."""
+        self.character_search_field.setPlaceholderText(self.tr("Search a character"))
+        self.lines_search_field.setPlaceholderText(self.tr("Search scene or text"))
         self.similar_names_section.set_title(
             self.tr("Similar names ({0})").format(self.similar_names_panel.pair_count())
         )
@@ -374,6 +392,16 @@ def _build_setup_row(setup_id: str, setup_name: str, character_lines: tuple[Char
     setup_lines = [character_line for character_line in character_lines if character_line.setup_id == setup_id]
     word_count = sum(len(character_line.dialog_text.split()) for character_line in setup_lines)
     return SetupRowStats(setup_id, setup_name, len(setup_lines), word_count)
+
+
+def _stack_vertically(top_widget: QWidget, main_widget: QWidget) -> QWidget:
+    """A search field above its list, as one widget (a splitter part)."""
+    stacked_widget = QWidget()
+    stacked_layout = QVBoxLayout(stacked_widget)
+    stacked_layout.setContentsMargins(0, 0, 0, 0)
+    stacked_layout.addWidget(top_widget)
+    stacked_layout.addWidget(main_widget, stretch=1)
+    return stacked_widget
 
 
 def _configure_characters_tree(characters_tree: QTreeView) -> None:

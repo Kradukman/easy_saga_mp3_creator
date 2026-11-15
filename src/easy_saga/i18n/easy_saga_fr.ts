@@ -236,47 +236,52 @@
 <context>
     <name>CharacterHighlightPanel</name>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="135"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="141"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="137"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="142"/>
+        <source>Search a character</source>
+        <translation>Rechercher un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="144"/>
         <source>Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range.</source>
         <translation>Cliquez pour surligner un personnage dans le script ; Cmd-clic ou Ctrl-clic pour en ajouter un, Maj-clic pour une plage.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="139"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="146"/>
         <source>Rename…</source>
         <translation>Renommer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="140"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="147"/>
         <source>Highlight colors…</source>
         <translation>Couleurs de surlignage…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="141"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="148"/>
         <source>Use the selection color</source>
         <translation>Utiliser la couleur de sélection</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="142"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="149"/>
         <source>Clear the highlight</source>
         <translation>Effacer le surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="143"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="150"/>
         <source>Hide the navigator</source>
         <translation>Masquer le navigateur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="144"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="151"/>
         <source>Jump to the next line on click</source>
         <translation>Aller à la réplique suivante au clic</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="211"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="218"/>
         <source>Color of {0}</source>
         <translation>Couleur de {0}</translation>
     </message>
@@ -284,62 +289,72 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="160"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="183"/>
+        <source>Search a character</source>
+        <translation>Rechercher un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="184"/>
+        <source>Search scene or text</source>
+        <translation>Rechercher une scène ou un texte</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="186"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="163"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="189"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="165"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="191"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="167"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="193"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="170"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="285"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="321"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="316"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="352"/>
         <source>Rename…</source>
         <translation>Renommer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="318"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="354"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="321"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="357"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="332"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="368"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="337"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="373"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="343"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="379"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -365,22 +380,22 @@
 <context>
     <name>CharacterStatsTreeModel</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="104"/>
+        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="128"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="104"/>
+        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="128"/>
         <source>Lines</source>
         <translation>Répliques</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="104"/>
+        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="128"/>
         <source>Words</source>
         <translation>Mots</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="104"/>
+        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="128"/>
         <source>First scene</source>
         <translation>Première scène</translation>
     </message>
@@ -416,18 +431,18 @@
 <context>
     <name>EpisodePages</name>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="219"/>
+        <location filename="../ui/episode/episode_pages.py" line="221"/>
         <source>Remove episode</source>
         <translation>Retirer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="220"/>
+        <location filename="../ui/episode/episode_pages.py" line="222"/>
         <source>Remove “{0}” from the project? Its script and analysis will be deleted at the next save.</source>
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="291"/>
-        <location filename="../ui/episode/episode_pages.py" line="293"/>
+        <location filename="../ui/episode/episode_pages.py" line="295"/>
+        <location filename="../ui/episode/episode_pages.py" line="297"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -491,13 +506,13 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/main_window.py" line="754"/>
+        <location filename="../ui/main_window.py" line="756"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
     </message>
     <message>
         <location filename="../ui/main_window.py" line="102"/>
-        <location filename="../ui/main_window.py" line="556"/>
+        <location filename="../ui/main_window.py" line="558"/>
         <source>Untitled project</source>
         <translation>Projet sans titre</translation>
     </message>
@@ -513,7 +528,7 @@
     </message>
     <message>
         <location filename="../ui/main_window.py" line="194"/>
-        <location filename="../ui/main_window.py" line="784"/>
+        <location filename="../ui/main_window.py" line="786"/>
         <source>Customize tree…</source>
         <translation>Personnaliser l’arborescence…</translation>
     </message>
@@ -543,287 +558,287 @@
         <translation>Sélectionnez un personnage pour le renommer.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="563"/>
+        <location filename="../ui/main_window.py" line="565"/>
         <source>Open project (a .esaga folder)</source>
         <translation>Ouvrir un projet (dossier .esaga)</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="570"/>
-        <location filename="../ui/main_window.py" line="575"/>
+        <location filename="../ui/main_window.py" line="572"/>
+        <location filename="../ui/main_window.py" line="577"/>
         <source>Cannot open project</source>
         <translation>Impossible d’ouvrir le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="570"/>
+        <location filename="../ui/main_window.py" line="572"/>
         <source>{0} is not a project folder.</source>
         <translation>{0} n’est pas un dossier de projet.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="575"/>
+        <location filename="../ui/main_window.py" line="577"/>
         <source>{0} could not be read:
 {1}</source>
         <translation>{0} n’a pas pu être lu :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="580"/>
+        <location filename="../ui/main_window.py" line="582"/>
         <source>Damaged episodes</source>
         <translation>Épisodes endommagés</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="581"/>
+        <location filename="../ui/main_window.py" line="583"/>
         <source>These episode files could not be read and were left out:
 {0}</source>
         <translation>Ces fichiers d’épisode n’ont pas pu être lus et ont été ignorés :
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="598"/>
+        <location filename="../ui/main_window.py" line="600"/>
         <source>Save project</source>
         <translation>Enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="598"/>
+        <location filename="../ui/main_window.py" line="600"/>
         <source>Easy Saga projects (*{0})</source>
         <translation>Projets Easy Saga (*{0})</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="606"/>
-        <location filename="../ui/main_window.py" line="614"/>
+        <location filename="../ui/main_window.py" line="608"/>
+        <location filename="../ui/main_window.py" line="616"/>
         <source>Cannot save project</source>
         <translation>Impossible d’enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="606"/>
+        <location filename="../ui/main_window.py" line="608"/>
         <source>{0} is a file, not a project folder.</source>
         <translation>{0} est un fichier, pas un dossier de projet.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="614"/>
+        <location filename="../ui/main_window.py" line="616"/>
         <source>The project could not be written:
 {0}</source>
         <translation>Le projet n’a pas pu être écrit :
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="616"/>
+        <location filename="../ui/main_window.py" line="618"/>
         <source>Project saved</source>
         <translation>Projet enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="627"/>
+        <location filename="../ui/main_window.py" line="629"/>
         <source>Unsaved project</source>
         <translation>Projet non enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="628"/>
+        <location filename="../ui/main_window.py" line="630"/>
         <source>Save the project “{0}”?</source>
         <translation>Enregistrer le projet « {0} » ?</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="647"/>
+        <location filename="../ui/main_window.py" line="649"/>
         <source>Automatic save failed: {0}</source>
         <translation>L’enregistrement automatique a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="701"/>
+        <location filename="../ui/main_window.py" line="703"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="708"/>
+        <location filename="../ui/main_window.py" line="710"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="709"/>
+        <location filename="../ui/main_window.py" line="711"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="719"/>
+        <location filename="../ui/main_window.py" line="721"/>
         <source>My layout {0}</source>
         <translation>Ma mise en page {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="755"/>
+        <location filename="../ui/main_window.py" line="757"/>
         <source>New &amp;project</source>
         <translation>Nouveau &amp;projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="756"/>
+        <location filename="../ui/main_window.py" line="758"/>
         <source>&amp;Open project…</source>
         <translation>&amp;Ouvrir un projet…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="757"/>
+        <location filename="../ui/main_window.py" line="759"/>
         <source>&amp;Save project</source>
         <translation>&amp;Enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="758"/>
+        <location filename="../ui/main_window.py" line="760"/>
         <source>Save project &amp;as…</source>
         <translation>Enregistrer le projet &amp;sous…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="759"/>
+        <location filename="../ui/main_window.py" line="761"/>
         <source>&amp;New episode</source>
         <translation>&amp;Nouvel épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="760"/>
+        <location filename="../ui/main_window.py" line="762"/>
         <source>&amp;Import script…</source>
         <translation>&amp;Importer un script…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="761"/>
+        <location filename="../ui/main_window.py" line="763"/>
         <source>&amp;Export script as Fountain…</source>
         <translation>E&amp;xporter le script en Fountain…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="762"/>
+        <location filename="../ui/main_window.py" line="764"/>
         <source>&amp;Close episode</source>
         <translation>&amp;Fermer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="763"/>
+        <location filename="../ui/main_window.py" line="765"/>
         <source>&amp;Quit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="764"/>
+        <location filename="../ui/main_window.py" line="766"/>
         <source>&amp;Go</source>
         <translation>&amp;Aller</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="783"/>
+        <location filename="../ui/main_window.py" line="785"/>
         <source>Navigator</source>
         <translation>Navigateur</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="792"/>
+        <location filename="../ui/main_window.py" line="794"/>
         <source>Rename character…</source>
         <translation>Renommer le personnage…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="551"/>
-        <location filename="../ui/main_window.py" line="766"/>
+        <location filename="../ui/main_window.py" line="553"/>
+        <location filename="../ui/main_window.py" line="768"/>
         <source>Actors</source>
         <translation>Comédiens</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="542"/>
+        <location filename="../ui/main_window.py" line="544"/>
         <source>{0}{1} — {2} — Easy Saga MP3 Creator</source>
         <translation>{0}{1} — {2} — Easy Saga MP3 Creator</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="767"/>
+        <location filename="../ui/main_window.py" line="769"/>
         <source>Script of the episode</source>
         <translation>Script de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="768"/>
+        <location filename="../ui/main_window.py" line="770"/>
         <source>Rushes of the episode</source>
         <translation>Rushs de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="769"/>
+        <location filename="../ui/main_window.py" line="771"/>
         <source>Montage of the episode</source>
         <translation>Montage de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="770"/>
+        <location filename="../ui/main_window.py" line="772"/>
         <source>Previous episode</source>
         <translation>Épisode précédent</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="771"/>
+        <location filename="../ui/main_window.py" line="773"/>
         <source>Next episode</source>
         <translation>Épisode suivant</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="772"/>
+        <location filename="../ui/main_window.py" line="774"/>
         <source>&amp;Application</source>
         <translation>A&amp;pplication</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="773"/>
+        <location filename="../ui/main_window.py" line="775"/>
         <source>Sound library…</source>
         <translation>Sonothèque…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="774"/>
+        <location filename="../ui/main_window.py" line="776"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="777"/>
+        <location filename="../ui/main_window.py" line="779"/>
         <source>Coming soon: the sound design and music library, shared by all your projects.</source>
         <translation>Bientôt : la sonothèque (bruitages et musiques), partagée par tous vos projets.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="779"/>
+        <location filename="../ui/main_window.py" line="781"/>
         <source>&amp;Language</source>
         <translation>&amp;Langue</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="780"/>
+        <location filename="../ui/main_window.py" line="782"/>
         <source>&amp;View</source>
         <translation>&amp;Affichage</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="781"/>
+        <location filename="../ui/main_window.py" line="783"/>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="782"/>
+        <location filename="../ui/main_window.py" line="784"/>
         <source>Project tree</source>
         <translation>Arborescence du projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="785"/>
+        <location filename="../ui/main_window.py" line="787"/>
         <source>Theme</source>
         <translation>Thème</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="786"/>
+        <location filename="../ui/main_window.py" line="788"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="787"/>
+        <location filename="../ui/main_window.py" line="789"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="788"/>
+        <location filename="../ui/main_window.py" line="790"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="789"/>
+        <location filename="../ui/main_window.py" line="791"/>
         <source>&amp;Tools</source>
         <translation>&amp;Outils</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="790"/>
+        <location filename="../ui/main_window.py" line="792"/>
         <source>AI analysis…</source>
         <translation>Analyse par IA…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="791"/>
+        <location filename="../ui/main_window.py" line="793"/>
         <source>Re-analyze script with AI</source>
         <translation>Réanalyser le script avec l’IA</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="549"/>
-        <location filename="../ui/main_window.py" line="765"/>
+        <location filename="../ui/main_window.py" line="551"/>
+        <location filename="../ui/main_window.py" line="767"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="775"/>
+        <location filename="../ui/main_window.py" line="777"/>
         <source>Sound library</source>
         <translation>Sonothèque</translation>
     </message>
@@ -1209,14 +1224,19 @@
 <context>
     <name>SceneNavigationPanel</name>
     <message>
-        <location filename="../ui/episode/script/scene_navigation_panel.py" line="75"/>
+        <location filename="../ui/episode/script/scene_navigation_panel.py" line="80"/>
         <source>No scenes detected</source>
         <translation>Aucune scène détectée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/scene_navigation_panel.py" line="76"/>
+        <location filename="../ui/episode/script/scene_navigation_panel.py" line="81"/>
         <source>Hide scenes</source>
         <translation>Masquer les scènes</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/scene_navigation_panel.py" line="82"/>
+        <source>Search a scene</source>
+        <translation>Rechercher une scène</translation>
     </message>
 </context>
 <context>
@@ -1258,24 +1278,62 @@
     </message>
 </context>
 <context>
+    <name>ScriptFindBar</name>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="122"/>
+        <source>Find in the script</source>
+        <translation>Rechercher dans le script</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="123"/>
+        <source>Previous match (Shift+Enter)</source>
+        <translation>Résultat précédent (Maj+Entrée)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="124"/>
+        <source>Next match (Enter)</source>
+        <translation>Résultat suivant (Entrée)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="125"/>
+        <source>Search in every line type, or only in one</source>
+        <translation>Rechercher dans tous les types de ligne, ou dans un seul</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="138"/>
+        <source>All types</source>
+        <translation>Tous les types</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="218"/>
+        <source>No results</source>
+        <translation>Aucun résultat</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="221"/>
+        <source>{0} of {1}</source>
+        <translation>{0} sur {1}</translation>
+    </message>
+</context>
+<context>
     <name>ScriptOccurrenceTableModel</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="70"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="98"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="70"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="98"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="70"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="98"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="70"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="98"/>
         <source>Setup</source>
         <translation>Setup</translation>
     </message>
@@ -1354,74 +1412,94 @@
 <context>
     <name>ScriptTab</name>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="281"/>
+        <location filename="../ui/episode/script/script_tab.py" line="291"/>
         <source>Scripts ({0})</source>
         <translation>Scripts ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="290"/>
+        <location filename="../ui/episode/script/script_tab.py" line="300"/>
         <source>Loading {0}…</source>
         <translation>Chargement de {0}…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="588"/>
+        <location filename="../ui/episode/script/script_tab.py" line="673"/>
         <source>“Name :” on its own line</source>
         <translation>« Nom : » sur sa propre ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="589"/>
+        <location filename="../ui/episode/script/script_tab.py" line="674"/>
         <source>centered names</source>
         <translation>noms centrés</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="590"/>
+        <location filename="../ui/episode/script/script_tab.py" line="675"/>
         <source>UPPERCASE names</source>
         <translation>noms en MAJUSCULES</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="591"/>
+        <location filename="../ui/episode/script/script_tab.py" line="676"/>
         <source>“Name{0} dialog” on one line</source>
         <translation>« Nom{0} réplique » sur une ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="594"/>
+        <location filename="../ui/episode/script/script_tab.py" line="679"/>
         <source>typed elements (editor, Fountain, Final Draft)</source>
         <translation>éléments typés (éditeur, Fountain, Final Draft)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="595"/>
+        <location filename="../ui/episode/script/script_tab.py" line="680"/>
         <source>no character convention found</source>
         <translation>aucune convention de personnage trouvée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="598"/>
+        <location filename="../ui/episode/script/script_tab.py" line="683"/>
         <source>Format: {0} · {1} characters</source>
         <translation>Format : {0} · {1} personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="162"/>
-        <location filename="../ui/episode/script/script_tab.py" line="1157"/>
-        <location filename="../ui/episode/script/script_tab.py" line="1164"/>
+        <location filename="../ui/episode/script/script_tab.py" line="172"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1293"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1300"/>
         <source>Untitled</source>
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="279"/>
+        <location filename="../ui/episode/script/script_tab.py" line="289"/>
         <source>Import scripts</source>
         <translation>Importer des scripts</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="569"/>
+        <location filename="../ui/episode/script/script_tab.py" line="516"/>
+        <source>Search a scene</source>
+        <translation>Rechercher une scène</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_tab.py" line="518"/>
+        <source>Search scene, character or text</source>
+        <translation>Rechercher une scène, un personnage ou un texte</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_tab.py" line="519"/>
+        <source>Search</source>
+        <translation>Rechercher</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_tab.py" line="651"/>
         <source>Show original</source>
         <translation>Afficher l’original</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="570"/>
+        <location filename="../ui/episode/script/script_tab.py" line="652"/>
         <source>Show or hide the navigator: scenes and characters</source>
         <translation>Afficher ou masquer le navigateur : scènes et personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="574"/>
+        <location filename="../ui/episode/script/script_tab.py" line="653"/>
+        <source>Find in the script ({0})</source>
+        <translation>Rechercher dans le script ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_tab.py" line="659"/>
         <source>Type your script here: Return goes from character to dialog and back, Tab changes the line type.
 
 Or drop script files here ({0}): each one becomes an episode.</source>
@@ -1430,119 +1508,119 @@ Or drop script files here ({0}): each one becomes an episode.</source>
 Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="641"/>
+        <location filename="../ui/episode/script/script_tab.py" line="726"/>
         <source>Script typed in the app</source>
         <translation>Script tapé dans l’application</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="644"/>
+        <location filename="../ui/episode/script/script_tab.py" line="729"/>
         <source> (edited)</source>
         <translation> (modifié)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="645"/>
+        <location filename="../ui/episode/script/script_tab.py" line="730"/>
         <source>Imported from {0}</source>
         <translation>Importé de {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="754"/>
+        <location filename="../ui/episode/script/script_tab.py" line="860"/>
         <source>New character</source>
         <translation>Nouveau personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="755"/>
+        <location filename="../ui/episode/script/script_tab.py" line="861"/>
         <source>Name of the new character for these {0} lines:</source>
         <translation>Nom du nouveau personnage pour ces {0} répliques :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="869"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1003"/>
         <source>Change structure</source>
         <translation>Modifier la structure</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="904"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1038"/>
         <source>Change type</source>
         <translation>Changer le type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="913"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1047"/>
         <source>Reset to automatic type</source>
         <translation>Revenir au type automatique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="918"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1052"/>
         <source>Change characters</source>
         <translation>Modifier les personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="976"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1110"/>
         <source>&lt;a href=&quot;ai&quot;&gt;AI analysis available: download the models…&lt;/a&gt;</source>
         <translation>&lt;a href=&quot;ai&quot;&gt;Analyse par IA disponible : télécharger les modèles…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="992"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1126"/>
         <source>AI: loading…</source>
         <translation>IA : chargement…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1007"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1141"/>
         <source>AI: {0}/{1} directions…</source>
         <translation>IA : {0}/{1} didascalies…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1021"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1155"/>
         <source>AI: {0} directions retyped</source>
         <translation>IA : {0} didascalies retypées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1024"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1158"/>
         <source>Dashed underline: type chosen by the AI. Right-click the text to change it.</source>
         <translation>Soulignement en tirets : type choisi par l’IA. Clic droit sur le texte pour le changer.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1029"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1163"/>
         <source>AI analysis failed</source>
         <translation>Échec de l’analyse par IA</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1038"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1172"/>
         <source>Export script</source>
         <translation>Exporter le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1038"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1172"/>
         <source>Fountain scripts (*.fountain)</source>
         <translation>Scripts Fountain (*.fountain)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1078"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1212"/>
         <source>Esc: read view</source>
         <translation>Échap : vue lecture</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1080"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1214"/>
         <source>Click the script to edit it</source>
         <translation>Cliquez sur le script pour l’éditer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1146"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1282"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1146"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1282"/>
         <source>Cannot export script</source>
         <translation>Impossible d’exporter le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1175"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1311"/>
         <source>Cannot open script</source>
         <translation>Impossible d&apos;ouvrir le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="1176"/>
+        <location filename="../ui/episode/script/script_tab.py" line="1312"/>
         <source>{0} could not be read:
 {1}</source>
         <translation>{0} n&apos;a pas pu être lu :
@@ -1552,7 +1630,7 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ScriptTextView</name>
     <message>
-        <location filename="../ui/episode/script/script_text_view.py" line="125"/>
+        <location filename="../ui/episode/script/script_text_view.py" line="148"/>
         <source>Reset to automatic type</source>
         <translation>Revenir au type automatique</translation>
     </message>

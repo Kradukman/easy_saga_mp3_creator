@@ -116,6 +116,9 @@ class ScriptEditor(QTextEdit):
         self._context_menu_extender: ContextMenuExtender | None = None
         self._read_only_menu_actions: list[QAction] = []
         self.has_picked_lines = False  # set by the owner, which keeps and draws the picked Character lines
+        # Extra selections: the character highlight (and picks), then the matches of the find bar on top.
+        self._highlight_selections: list[QTextEdit.ExtraSelection] = []
+        self._find_selections: list[QTextEdit.ExtraSelection] = []
         self.set_script_font(get_default_script_font())
 
     # ----- Content ------------------------------------------------------------
@@ -259,12 +262,26 @@ class ScriptEditor(QTextEdit):
     def set_highlight_ranges(self, element_ranges: list[HighlightRange]) -> None:
         """Color these parts of the elements (the highlighted characters' names); `line_index` is the element index."""
         element_blocks = self._list_element_blocks()
-        self.setExtraSelections(
-            build_highlight_selections(
-                element_ranges,
-                lambda element_index: element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock(),
-            )
+        self._highlight_selections = build_highlight_selections(
+            element_ranges,
+            lambda element_index: element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock(),
         )
+        self.setExtraSelections(self._highlight_selections + self._find_selections)
+
+    def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
+        """The matches of the find bar, drawn over the character highlight."""
+        self._find_selections = find_selections
+        self.setExtraSelections(self._highlight_selections + self._find_selections)
+
+    def get_type_at(self, block_number: int, position_in_block: int) -> ScriptElementType | None:
+        """The type of the text at this place: its inline type (a sound in a dialog line), else its line's type."""
+        block = self.document().findBlockByNumber(block_number)
+        if not block.isValid():
+            return None
+        for start, end, inline_type in list_inline_ranges(block):
+            if start <= position_in_block < end:
+                return inline_type
+        return read_line_state(block).element_type
 
     def get_current_element_index(self) -> int:
         """The element (non-empty line) of the cursor."""

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QAbstractItemView, QApplication, QColorDialog, QLa
 
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
+from easy_saga.ui.common.search_field import SearchField
 
 _SWATCH_SIZE = 12
 _SWATCH_MARGIN = 4  # space the list leaves around an item's icon
@@ -40,6 +41,9 @@ class CharacterHighlightPanel(QWidget):
         self._colors_by_name: dict[str, str] = {}
         self._menu_character_name = ""  # character under the mouse when the menu opened
         self.title_label = QLabel()
+        # Hides the names that do not match; the selected characters stay highlighted even when hidden.
+        self.character_search_field = SearchField()
+        self.character_search_field.textChanged.connect(self._filter_characters)
         self.character_list = QListWidget()
         self.character_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.character_list.setIconSize(QSize(_SWATCH_SIZE, _SWATCH_SIZE))
@@ -56,6 +60,7 @@ class CharacterHighlightPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.title_label)
+        layout.addWidget(self.character_search_field)
         layout.addWidget(self.character_list, stretch=1)
         self.retranslate()
 
@@ -75,6 +80,7 @@ class CharacterHighlightPanel(QWidget):
             self.character_list.addItem(character_item)
             character_item.setSelected(character_name in self._selection_order)
         self.character_list.blockSignals(False)
+        self._filter_characters(self.character_search_field.text())
         self._update_colors()
 
     def set_own_colors(self, own_colors: dict[str, str]) -> None:
@@ -133,6 +139,7 @@ class CharacterHighlightPanel(QWidget):
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
         self.title_label.setText(self.tr("Characters"))
+        self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.character_list.setToolTip(
             self.tr("Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range.")
         )
@@ -221,6 +228,12 @@ class CharacterHighlightPanel(QWidget):
         # The icon is drawn at the left of the item, after a small margin.
         swatch_right = item_rect.left() + self.character_list.iconSize().width() + 2 * _SWATCH_MARGIN
         return clicked_item if viewport_position.x() <= swatch_right else None
+
+    def _filter_characters(self, search_text: str) -> None:
+        """Show only the names containing the search (ignoring case)."""
+        folded_search = search_text.casefold()
+        for character_item in self._list_items():
+            character_item.setHidden(folded_search not in character_item.text().casefold())
 
     def _list_items(self) -> list[QListWidgetItem]:
         return [self.character_list.item(row) for row in range(self.character_list.count())]

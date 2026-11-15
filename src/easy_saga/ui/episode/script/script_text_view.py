@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QPoint, Qt, Signal, SignalInstance
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
-from PySide6.QtWidgets import QMenu, QPlainTextEdit
+from PySide6.QtWidgets import QMenu, QPlainTextEdit, QTextEdit
 
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
@@ -57,6 +57,9 @@ class ScriptTextView(QPlainTextEdit):
         self._extra_menu_actions: list[QAction] = []
         self._context_menu_extender: ContextMenuExtender | None = None
         self.has_picked_lines = False  # set by the owner, which keeps and draws the picked cue lines
+        # Extra selections: the character highlight (and picks), then the matches of the find bar on top.
+        self._highlight_selections: list[QTextEdit.ExtraSelection] = []
+        self._find_selections: list[QTextEdit.ExtraSelection] = []
 
     def set_classified_lines(self, classified_lines: tuple[ClassifiedLine, ...]) -> None:
         """Segments currently displayed (used to find the segment under the mouse)."""
@@ -64,7 +67,17 @@ class ScriptTextView(QPlainTextEdit):
 
     def set_highlight_ranges(self, highlight_ranges: list[HighlightRange]) -> None:
         """Color these parts of the lines (the highlighted characters' names); block n is line n."""
-        self.setExtraSelections(build_highlight_selections(highlight_ranges, self.document().findBlockByNumber))
+        self._highlight_selections = build_highlight_selections(highlight_ranges, self.document().findBlockByNumber)
+        self.setExtraSelections(self._highlight_selections + self._find_selections)
+
+    def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
+        """The matches of the find bar, drawn over the character highlight."""
+        self._find_selections = find_selections
+        self.setExtraSelections(self._highlight_selections + self._find_selections)
+
+    def get_type_at(self, line_index: int, position_in_line: int) -> ScriptElementType | None:
+        """The type of the text at this place (None outside any typed segment)."""
+        return self._get_type_at(line_index, position_in_line)
 
     def add_context_menu_actions(self, actions: list[QAction]) -> None:
         """Extra actions shown at the end of the context menu (e.g. Undo / Redo)."""

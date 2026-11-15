@@ -157,7 +157,7 @@ def test_view_buttons_show_counts_and_switch_views(qtbot, tmp_path: Path):
     assert not view_buttons["music"].isEnabled()
 
     view_buttons["sound_design"].click()
-    assert script_tab.view_pages.currentWidget() is script_tab.occurrence_table
+    assert script_tab.view_pages.currentWidget() is script_tab.occurrence_page
     assert script_tab.occurrence_table.model().rowCount() == 1
 
     view_buttons["character"].click()
@@ -997,15 +997,98 @@ def test_a_name_typed_in_a_dialog_row_re_assigns_only_that_line(qtbot, tmp_path:
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
     dialog_table = script_tab.occurrence_table
     table_model = dialog_table.model()
-    second_tyfus_row = [row for row in range(table_model.rowCount()) if table_model.index(row, 1).data() == "Tyfus"][1]
-    text_index = table_model.index(second_tyfus_row, 3)
-    character_index = table_model.index(second_tyfus_row, 1)
+
+    def find_second_tyfus_cell(column: int):
+        tyfus_rows = [row for row in range(table_model.rowCount()) if table_model.index(row, 1).data() == "Tyfus"]
+        return table_model.index(tyfus_rows[1], column)
 
     with qtbot.waitSignal(dialog_table.line_activated):
-        dialog_table.activated.emit(text_index)  # double-click on the dialog: jump to the script
-    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+        dialog_table.activated.emit(find_second_tyfus_cell(3))  # double-click on the dialog: jump to the script
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()  # the rows are built again
+    character_index = find_second_tyfus_cell(1)
     with qtbot.assertNotEmitted(dialog_table.line_activated):
         dialog_table.activated.emit(character_index)  # double-click on the name: edit it
     table_model.setData(character_index, "Lala")
 
     assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Lala"]
+
+
+# ----- Search: find bar in the script, search fields in the lists ---------------
+
+
+def test_the_find_bar_finds_counts_and_filters_by_line_type(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original
+    script_tab.show()
+    find_bar = script_tab.find_bar
+    assert find_bar.isVisible()  # always there on the Script tab
+
+    script_tab.find_action.trigger()  # Cmd+F: ready to type
+    find_bar.search_field.setText("thuna")
+    assert find_bar.match_count_label.text() == "1 of 61"  # Ah oui + 60 répliques
+    assert script_tab.script_text_view.textCursor().selectedText() == "Thuna"
+    find_bar.go_to_previous_match()  # wraps to the last one
+    assert find_bar.match_count_label.text() == "61 of 61"
+
+    find_bar.search_field.setText("dormi")
+    find_bar.type_combo.setCurrentIndex(find_bar.type_combo.findData(ScriptElementType.DIALOG))
+    assert find_bar.get_match_count() == 1
+    find_bar.type_combo.setCurrentIndex(find_bar.type_combo.findData(ScriptElementType.CHARACTER))
+    assert find_bar.match_count_label.text() == "No results"
+
+    script_tab.show_original_action.trigger()  # the editor (read view): the bar follows
+    find_bar.search_field.setText("réplique")
+    find_bar.type_combo.setCurrentIndex(find_bar.type_combo.findData(ScriptElementType.DIALOG))
+    assert find_bar.get_match_count() == 60
+    assert len(script_tab.script_editor.extraSelections()) == 60
+    qtbot.keyClick(find_bar.search_field, Qt.Key.Key_Escape)  # Esc clears the search
+    assert find_bar.search_field.text() == "" and script_tab.script_editor.extraSelections() == []
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+    assert not find_bar.isVisible()  # only on the Script tab
+
+
+def test_each_list_tab_keeps_its_own_search(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    dialog_button = script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value]
+    dialog_button.click()
+
+    script_tab.list_search_field.setText("Réplique 5")
+
+    table_model = script_tab.occurrence_table.model()
+    assert table_model.rowCount() == 11  # Réplique 5 and 50…59
+    script_tab.view_selector.view_buttons[ScriptElementType.SCENE.value].click()
+    assert script_tab.list_search_field.text() == "" and table_model.rowCount() == 2
+    dialog_button.click()
+    assert script_tab.list_search_field.text() == "Réplique 5" and table_model.rowCount() == 11
+
+
+def test_the_characters_tab_searches_characters_and_lines_apart(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    overview = script_tab.character_overview
+    overview.select_character_named("Thuna")
+
+    overview.lines_search_field.setText("réplique 1")
+    overview.character_search_field.setText("thu")
+
+    assert overview.characters_tree.model().rowCount() == 1
+    assert overview.character_lines_table.model().rowCount() == 11  # Réplique 1 and 10…19
+
+
+def test_the_navigator_searches_a_scene(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    scene_list = script_tab.scene_panel.scene_list
+
+    script_tab.scene_panel.scene_search_field.setText("02")
+
+    assert [scene_list.item(row).isHidden() for row in range(scene_list.count())] == [True, False]
+
+
+def test_the_navigator_searches_a_character_and_keeps_the_highlight(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    character_panel = script_tab.character_panel
+    character_list = character_panel.character_list
+    _select_characters(script_tab, ["Tyfus"])
+
+    character_panel.character_search_field.setText("thu")
+
+    assert [character_list.item(row).isHidden() for row in range(character_list.count())] == [False, True]  # Thuna, Tyfus
+    assert character_panel.get_highlight_colors() == {"Tyfus": DEFAULT_SLOT_COLORS[0]}

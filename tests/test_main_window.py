@@ -498,7 +498,7 @@ def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Pat
     assert first_page.section_pages.currentWidget() is first_page.rushes_placeholder
     window.show_page(build_episode_element_page_key(first_episode_id, build_list_key("dialog")))
     assert first_page.section_pages.currentWidget() is first_page.script_tab
-    assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.occurrence_table
+    assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.occurrence_page
     window.show_page(build_scene_page_key(first_episode_id, 2))
     assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.script_editor
     assert load_navigation_layout() == layout  # remembered for the next launch

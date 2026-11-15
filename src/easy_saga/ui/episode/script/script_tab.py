@@ -91,11 +91,13 @@ from easy_saga.ui.common.ai_models import (
     run_ai_type_refinement,
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
+from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_rename_menu import add_character_rename_actions
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
+from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.script_structure_menu import add_structure_actions
@@ -349,6 +351,7 @@ class ScriptTab(QWidget):
         self.navigator_button = QToolButton(checkable=True, checked=True, autoRaise=True)
         self.navigator_button.setText("☰")
         self.navigator_button.toggled.connect(self._on_navigator_toggled)
+        self._build_find_actions()
         self._build_editor()
         self.navigator = ScriptNavigator()
         self.scene_panel = self.navigator.scene_panel
@@ -374,16 +377,17 @@ class ScriptTab(QWidget):
         self.occurrence_table.set_lines_menu_extender(self._add_character_actions_for_rows)
         self.occurrence_table.speaker_edited.connect(self._on_speaker_edited)
         self.character_overview.character_lines_table.speaker_edited.connect(self._on_speaker_edited)
+        self.occurrence_page = self._build_occurrence_page()
 
-        # The full script, the characters view, or one shared table for the other lists.
+        # The full script, the characters view, or one shared table (with its search) for the other lists.
         self.view_pages = QStackedWidget()
-        for view_page in (self.script_text_view, self.character_overview, self.occurrence_table, self.script_editor):
+        for view_page in (self.script_text_view, self.character_overview, self.occurrence_page, self.script_editor):
             self.view_pages.addWidget(view_page)
         self.view_pages.currentChanged.connect(self._on_view_page_changed)
 
         self.navigator_splitter = QSplitter(Qt.Orientation.Horizontal)
         self.navigator_splitter.addWidget(self.navigator)
-        self.navigator_splitter.addWidget(self.view_pages)
+        self.navigator_splitter.addWidget(self._build_script_area())
         self.navigator_splitter.setCollapsible(0, False)  # hidden with the ☰ button, not by dragging
         self.navigator_splitter.setStretchFactor(1, 1)
         self.navigator_splitter.splitterMoved.connect(self._save_navigator_layout)
@@ -398,6 +402,56 @@ class ScriptTab(QWidget):
         script_page_layout.addWidget(self.navigator_splitter, stretch=1)
         self._update_navigator_visibility()
         return script_page
+
+    def _build_script_area(self) -> QWidget:
+        """Right of the navigator: the find bar (top right, like in a code editor) above the chosen tab."""
+        self.find_bar = ScriptFindBar()
+        self.find_bar_row = QWidget()
+        find_bar_layout = QHBoxLayout(self.find_bar_row)
+        find_bar_layout.setContentsMargins(0, 0, 0, 0)
+        find_bar_layout.addStretch()
+        find_bar_layout.addWidget(self.find_bar)
+        script_area = QWidget()
+        script_area_layout = QVBoxLayout(script_area)
+        script_area_layout.setContentsMargins(0, 0, 0, 0)
+        script_area_layout.setSpacing(0)
+        script_area_layout.addWidget(self.find_bar_row)
+        script_area_layout.addWidget(self.view_pages, stretch=1)
+        return script_area
+
+    def _build_occurrence_page(self) -> QWidget:
+        """The list tabs (Scenes, Dialog…): a search field (one search text per tab) above the shared table."""
+        self._list_search_texts: dict[str, str] = {}
+        self.list_search_field = SearchField()
+        self.list_search_field.textChanged.connect(self._on_list_search_changed)
+        occurrence_page = QWidget()
+        occurrence_layout = QVBoxLayout(occurrence_page)
+        occurrence_layout.setContentsMargins(0, 0, 0, 0)
+        occurrence_layout.addWidget(self.list_search_field)
+        occurrence_layout.addWidget(self.occurrence_table, stretch=1)
+        return occurrence_page
+
+    def _on_list_search_changed(self, search_text: str) -> None:
+        self._list_search_texts[self._current_view_key] = search_text
+        self.occurrence_table.set_filter_text(search_text)
+
+    def _build_find_actions(self) -> None:
+        """Cmd+F: the find bar on the Script tab, the search field of the shown list tab elsewhere."""
+        self.find_action = QAction(self)
+        self.find_action.setShortcut(QKeySequence.StandardKey.Find)
+        self.find_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self.find_action.triggered.connect(self._on_find_triggered)
+        self.addAction(self.find_action)
+
+    def _on_find_triggered(self) -> None:
+        shown_page = self.view_pages.currentWidget()
+        if shown_page is self.occurrence_page:
+            self.list_search_field.setFocus()
+            self.list_search_field.selectAll()
+        elif shown_page is self.character_overview:
+            self.character_overview.focus_character_search()
+        else:
+            self.find_bar.focus_search()
 
     def _build_script_tools_row(self) -> QWidget:
         """The row of the Script tab: ☰ (navigator), then the editor toolbar when the editor is shown."""
@@ -453,7 +507,16 @@ class ScriptTab(QWidget):
             self.view_pages.setCurrentWidget(self.character_overview)
         else:
             self.occurrence_table.set_occurrences(self._list_view_occurrences(view_key))
-            self.view_pages.setCurrentWidget(self.occurrence_table)
+            self.list_search_field.setText(self._list_search_texts.get(view_key, ""))  # each tab its own search
+            self.list_search_field.setPlaceholderText(self._get_list_search_placeholder(view_key))
+            self.view_pages.setCurrentWidget(self.occurrence_page)
+
+    def _get_list_search_placeholder(self, view_key: str) -> str:
+        if view_key == ScriptElementType.SCENE.value:
+            return self.tr("Search a scene")
+        if view_key == ScriptElementType.DIALOG.value:
+            return self.tr("Search scene, character or text")
+        return self.tr("Search")
 
     def _list_view_occurrences(self, view_key: str) -> list[ScriptOccurrence]:
         """Segments shown by a list view ("to_check" = doubtful segments of any type)."""
@@ -564,8 +627,11 @@ class ScriptTab(QWidget):
         shown_page = self.view_pages.currentWidget()
         is_script_tab_shown = shown_page in (self.script_editor, self.script_text_view)
         self.script_tools_row.setVisible(is_script_tab_shown)
+        self.find_bar_row.setVisible(is_script_tab_shown)
         self.editor_toolbar.setVisible(shown_page is self.script_editor)
         self.navigator.setVisible(is_script_tab_shown and self.navigator_button.isChecked())
+        if is_script_tab_shown:
+            self.find_bar.set_target(shown_page)  # the find bar searches the shown script
 
     def _save_navigator_layout(self) -> None:
         """Remember the navigator width chosen by dragging the splitter."""
@@ -584,6 +650,9 @@ class ScriptTab(QWidget):
         self._update_edit_hint()
         self.show_original_action.setText(self.tr("Show original"))
         self.navigator_button.setToolTip(self.tr("Show or hide the navigator: scenes and characters"))
+        self.find_bar.search_field.setToolTip(self.tr("Find in the script ({0})").format(
+            QKeySequence(QKeySequence.StandardKey.Find).toString(QKeySequence.SequenceFormat.NativeText)
+        ))
         extensions_list = ", ".join(SUPPORTED_SCRIPT_EXTENSIONS)
         self.script_editor.setPlaceholderText(
             self.tr(

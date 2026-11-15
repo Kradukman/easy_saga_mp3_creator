@@ -127,6 +127,12 @@ class ScriptOccurrenceTable(QTableView):
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._show_lines_menu)
 
+    def set_filter_text(self, filter_text: str) -> None:
+        """Show only the rows with this text in a column (scene, character, setup or text), ignoring case."""
+        self._sort_proxy_model.setFilterKeyColumn(-1)
+        self._sort_proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self._sort_proxy_model.setFilterFixedString(filter_text)
+
     def set_lines_menu_extender(self, lines_menu_extender: LinesMenuExtender) -> None:
         """Let the owner add actions about the selected rows' lines to the right-click menu."""
         self._lines_menu_extender = lines_menu_extender

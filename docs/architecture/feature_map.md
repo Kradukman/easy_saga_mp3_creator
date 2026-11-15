@@ -71,6 +71,10 @@ user corrections, decisions, structure) and the undo stack.
   list drag/drop to the tree.
 - **Tools row of the Script tab** — `ScriptTab._build_script_tools_row`: ☰ navigator toggle + editor toolbar
   (editor only). `_update_navigator_visibility`: the row and the navigator show on the Script tab only.
+- **Search** — Script tab: `script_find_bar.py` (`ScriptFindBar`, always shown top right of the text, Cmd+F; matches of one
+  line type or all, drawn with `set_find_selections` of the editor / original text, `get_type_at`). Lists: `SearchField`
+  (`ui/common/search_field.py`) above the shared list table (`ScriptTab._list_search_texts`: one search per tab,
+  `ScriptOccurrenceTable.set_filter_text`), above the Characters tab's characters and lines, above the navigator's scenes and characters.
 - **Navigator** — `script_navigator.py` (Script tab only): vertical splitter, scene panel on top, character
   panel below. Show/hide: ☰, right-click Hide, View ▸ Show ▸ Navigator (`MainWindow`, also selects the Script
   tab), QSettings.

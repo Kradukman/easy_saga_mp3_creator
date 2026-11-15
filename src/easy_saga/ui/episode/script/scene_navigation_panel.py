@@ -1,10 +1,11 @@
-"""Left side panel listing the scenes; clicking one jumps to it in the script, right-click hides the panel."""
+"""Left side panel listing the scenes (with a search); clicking one jumps to it in the script, right-click hides the panel."""
 
 from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
+from easy_saga.ui.common.search_field import SearchField
 
 _LINE_INDEX_ROLE = Qt.ItemDataRole.UserRole
 
@@ -18,6 +19,8 @@ class SceneNavigationPanel(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self._scenes: list[ScriptScene] = []
+        self.scene_search_field = SearchField()
+        self.scene_search_field.textChanged.connect(self._filter_scenes)
         self.scene_list = QListWidget()
         # Long titles end with "…" (full title in the tooltip) instead of a horizontal scrollbar.
         self.scene_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -41,6 +44,7 @@ class SceneNavigationPanel(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.scene_search_field)
         layout.addWidget(self._content_pages, stretch=1)
         self.retranslate()
 
@@ -54,6 +58,7 @@ class SceneNavigationPanel(QWidget):
             scene_item.setData(_LINE_INDEX_ROLE, scene.line_index)
             self.scene_list.addItem(scene_item)
         self._content_pages.setCurrentWidget(self.scene_list if scenes else self.no_scene_label)
+        self._filter_scenes(self.scene_search_field.text())
 
     def highlight_scene_at(self, line_index: int) -> None:
         """Select the scene containing `line_index` (while the user scrolls the script)."""
@@ -74,6 +79,14 @@ class SceneNavigationPanel(QWidget):
         """Set every user-visible text in the current language."""
         self.no_scene_label.setText(self.tr("No scenes detected"))
         self.hide_action.setText(self.tr("Hide scenes"))
+        self.scene_search_field.setPlaceholderText(self.tr("Search a scene"))
+
+    def _filter_scenes(self, search_text: str) -> None:
+        """Show only the scenes whose title contains the search (ignoring case)."""
+        folded_search = search_text.casefold()
+        for row in range(self.scene_list.count()):
+            scene_item = self.scene_list.item(row)
+            scene_item.setHidden(folded_search not in scene_item.text().casefold())
 
     def _on_scene_item_clicked(self, scene_item: QListWidgetItem) -> None:
         self.scene_activated.emit(scene_item.data(_LINE_INDEX_ROLE))
