@@ -19,6 +19,8 @@ Commit **as soon as one coherent unit of work is finished and verified**:
 Before each commit, all of these must be true:
 - `.venv/bin/pytest -q` passes (run it; never commit on a red suite);
 - if user-visible strings changed: `easy_saga_fr.ts` is updated, nothing unfinished, `.qm` recompiled;
+- the code index is regenerated (`tests/test_code_index.py` passes) and `docs/architecture/feature_map.md`
+  is updated when a feature, file or flow changed (see `expert-software-architect`);
 - the change matches what the user approved (a plan still under discussion is not committed).
 
 Commit **before** starting a risky change (big refactor, mass rename, file moves) when there is

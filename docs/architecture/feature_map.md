@@ -1,0 +1,104 @@
+# Feature map (hand-written)
+
+Where each feature lives, how its pieces talk, and where a typical change goes. Kept short and up to
+date by the `expert-software-architect` skill. For the details of a module (classes, signals, methods,
+who uses it), search `code_index.md` (generated). Paths are under `src/easy_saga/`.
+
+Levels (see `features_txt/00_architecture.txt`): **application** (the app's own settings), **project** (the
+saga: episodes, characters, actors), **episode** (one episode: Script, later Rushes and Montage).
+`ui/` and `core/` follow these levels; `core/` never imports Qt widgets.
+
+## Window and project
+
+**Main window** — `ui/main_window.py`
+Menus (File, Go, Application, Language, View, Tools), the page stack (episode pages, Characters, Actors),
+window title, routing of every page key (`show_page`), the navigation layout (`apply_navigation_layout`).
+It connects everything: when two features must talk, the wire is here.
+- Menu action with an editable shortcut: `_add_menu_action(menu, "id", slot, QKeySequence)` +
+  text in `retranslate()`; shortcuts registry: `ui/application/shortcuts.py`.
+
+**Project controller** — `ui/project_controller.py` (owned by the window)
+Holds the open `Project` (core), merges what the episode pages report, autosaves, syncs the global
+characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed` → `ProjectController._on_episode_changed`
+→ `project_changed` → `MainWindow._on_project_changed` (title, sidebar, Characters/Actors pages).
+- Model and storage: `core/project/project_model.py` (Project, Episode), `project_storage.py` (folder `.esaga`,
+  JSON; analysis via `analyzed_script_json.py`), `project_characters.py` (global characters across episodes),
+  `project_actors.py`, `recording_setups.py`.
+- A new field saved with the project: model (high) + storage (high) + controller (mid) + `tests/test_project_storage.py`.
+
+## Project tree (navigation) — `ui/navigation/`
+- `navigation_sidebar.py`: the tree (project pages, episodes and their nodes), episode rename/reorder/import,
+  right-click menus, element drops. Emits `page_requested(page_key)` → `MainWindow.show_page`.
+- `navigation_layout.py`: where each element goes (tree / tab / hidden), saved in QSettings; page keys
+  (`episode:<id>/section:rushes`, `.../chapter:<line>`, `.../list:dialog`); translated element names.
+- `navigation_layout_dialog.py`: View ▸ Customize tree…
+- `ui/common/navigation_element_drag.py`: drag data shared with the episode pages (tabs, list buttons).
+- New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
+  `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
+
+## Application level — `ui/application/`
+Settings window (`settings_dialog.py`: General, Shortcuts, word lists), shortcuts (`shortcuts.py`,
+`shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
+`ml/`). Theme: `ui/common/color_theme.py`. Language: `i18n/__init__.py` (LanguageManager) + Language menu.
+
+## Project pages — `ui/project/`
+- Characters (`characters/project_characters_tab.py`, model `project_characters_model.py`, detail
+  `character_detail_panel.py`): global characters tree, merge, actor cell, recording setups
+  (`ui/common/recording_setup_panel.py`), similar names (`ui/common/similar_names_panel.py`). Signals go to
+  MainWindow, which calls the project controller.
+- Actors (`actors/actors_page.py`): actors, contacts, casting.
+
+## Episode pages — `ui/episode/`
+- `episode_pages.py`: one `EpisodePage` per episode (stack), add/import/remove/rename/reorder, relays the
+  Script tab signals up, applies the tab choices of the navigation layout.
+- `episode_page.py`: sections Script | Rushes | Montage, tab bar of the sections shown as tabs, tab drag
+  out / section drop back.
+
+## Script tab — `ui/episode/script/` (the biggest feature)
+`script_tab.py` (`ScriptTab`) assembles everything below and owns the analysis state (rule-based, AI,
+user corrections, decisions, structure) and the undo stack.
+- **Display modes** (`EDIT_MODE` / `READ_MODE` / `ORIGINAL_MODE` in `script_tab.py`): editor; editor read-only
+  without line types (Esc); original text colored by type (right-click ▸ Show original). `_set_display_mode`.
+- **View buttons row** — `script_view_selector.py`: ☰ chapter panel toggle, Script + one button per list
+  (colors = legend, counts), list drag/drop to the tree.
+- **Chapter panel** — `chapter_navigation_panel.py`: list of chapters (`QListWidget`), "no chapters" hint,
+  right-click Hide chapters. Data: `ScriptTab._refresh_analysis_views` → `set_chapters(list_chapters(...))`
+  (`core/episode/script/script_overview.py`). Click: `chapter_activated(line)` → `ScriptTab._go_to_script_line`
+  → editor `go_to_element` or read view selection. Scroll sync: `ScriptTab._on_script_scrolled` →
+  `highlight_chapter_at`. Show/hide: ☰, right-click, View ▸ Show ▸ Chapters (`MainWindow`), QSettings.
+- **Editor** — `editor/script_editor.py` (typing, Return/Tab types, completion, clipboard with types,
+  read-only view), `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
+  (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
+  (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
+- **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
+  `script_highlighter.py` (type colors, also used by buttons/gutter), `change_type_menu.py`.
+- **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`).
+- **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels).
+- **Structure menu** — `script_structure_menu.py` (speech relations, indication targets: right-click actions).
+
+## Script core — `core/episode/script/`
+- Models: `script_line.py` (lines, text runs), `script_element_type.py`, `loaded_script.py`, `classified_script.py`.
+- `loading/`: `script_loader.py` + `readers/` (one per format). New format: a reader (high) + `SCRIPT_READERS_BY_EXTENSION` in the loader (high).
+- `analysis/`: `script_analyzer.py` (entry), `script_line_classifier.py`, `script_line_markers.py`,
+  `character_cue_parsing.py`, `direction_classification.py`, `script_format_profile.py`, `type_corrections.py`,
+  `ai_type_refinement.py` (+ `ml/`).
+- `editing/`: `script_elements.py` (editor model ↔ analysis), `element_type_navigation.py` (Return/Tab rules),
+  `script_element_clipboard.py`, `page_layouts.py`, `fountain_writer.py` (export).
+- `script_overview.py` (chapters, occurrences, stats), `script_structure.py` (speeches, targets),
+  `character_identity.py` (names, similar names, decisions).
+
+## Translations — `i18n/`
+Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QObject), then lupdate → French in
+`easy_saga_fr.ts` → lrelease (`.qm` committed). Contexts are class names.
+
+## Tests — `tests/`
+Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isolates QSettings and app data).
+Main integration tests: `test_main_window.py`, `test_script_tab.py`.
+
+## Hotspots (to watch)
+- `ui/episode/script/script_tab.py` (~940 lines): analysis state + display modes + AI + export in one class;
+  split candidates: AI refinement, display modes, corrections/undo.
+- `ui/main_window.py` (~710 lines): menus + routing + navigation layout; split candidates: menu building,
+  navigation layout handling.
+- `ui/episode/script/editor/script_editor.py` (~540 lines): typing rules + clipboard + read-only view.
+- Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).

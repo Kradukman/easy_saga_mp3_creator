@@ -46,6 +46,8 @@ features_txt/       # Feature specs (git-ignored, read-only reference)
 - `core/` must not import PySide6, so it stays testable without a GUI.
 - Every user-visible string goes through `self.tr(...)` and is added to `i18n/easy_saga_fr.ts`
   (run `pyside6-lupdate`, translate, then `pyside6-lrelease`).
+- Before a change whose files are not obvious, use the `expert-software-architect` skill to find them from
+  `docs/architecture/` (feature map + generated code index); after it, regenerate the code index.
 
 ## 2. Surgical changes only
 
