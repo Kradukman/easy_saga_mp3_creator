@@ -1,13 +1,20 @@
-"""Color the script text by element type (character, dialog, sound design…).
+"""Color the script text by element type (character, dialog, sound design…), and the character highlight.
 
 Each text block of the QPlainTextEdit is one script line, so the classified
 segments of line N are applied to block N. Qt only re-highlights the blocks that
 change, which keeps long scripts fast.
+
+The character highlight (names of the characters selected in the navigator) is drawn as extra
+selections on top: a background color, without touching the document or the type colors.
 """
 
-from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
+from collections.abc import Callable
+
+from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextBlock, QTextCharFormat, QTextCursor, QTextDocument
+from PySide6.QtWidgets import QTextEdit
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import AI_RULE_NAMES
+from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
@@ -38,6 +45,30 @@ def get_element_type_color(element_type: ScriptElementType, is_dark: bool) -> QC
     if color_pair is None:
         return None
     return QColor(color_pair[1] if is_dark else color_pair[0])
+
+
+def build_highlight_selections(
+    highlight_ranges: list[HighlightRange], find_block: Callable[[int], QTextBlock]
+) -> list[QTextEdit.ExtraSelection]:
+    """Extra selections coloring the ranges; `find_block` gives the text block of a range's `line_index`.
+
+    The text is black on the light highlight colors, also in dark mode, so it stays readable.
+    """
+    highlight_selections = []
+    for highlight_range in highlight_ranges:
+        block = find_block(highlight_range.line_index)
+        if not block.isValid():
+            continue
+        block_length = len(block.text())
+        range_cursor = QTextCursor(block)
+        range_cursor.setPosition(block.position() + min(highlight_range.start, block_length))
+        range_cursor.setPosition(block.position() + min(highlight_range.end, block_length), QTextCursor.MoveMode.KeepAnchor)
+        highlight_selection = QTextEdit.ExtraSelection()
+        highlight_selection.cursor = range_cursor
+        highlight_selection.format.setBackground(QColor(highlight_range.color))
+        highlight_selection.format.setForeground(QColor("black"))
+        highlight_selections.append(highlight_selection)
+    return highlight_selections
 
 
 class ScriptHighlighter(QSyntaxHighlighter):

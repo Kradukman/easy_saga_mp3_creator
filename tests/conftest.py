@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.ml.model_files import are_models_downloaded
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
+from easy_saga.ui.common.highlight_colors import SLOT_COLORS_SETTING
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).
@@ -33,10 +34,11 @@ def isolated_app_data_folder(monkeypatch, tmp_path):
 
 @pytest.fixture(autouse=True)
 def no_last_project():
-    """Each test starts like a first launch: no project saved by another test, default shortcuts and tree."""
+    """Each test starts like a first launch: no project saved by another test, default shortcuts, tree and colors."""
     QSettings().remove(LAST_PROJECT_FOLDER_SETTING)
     QSettings().remove("shortcuts")
     QSettings().remove("navigation")
+    QSettings().remove(SLOT_COLORS_SETTING)
 
 
 @pytest.fixture(autouse=True)

@@ -15,10 +15,12 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit
 
+from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.type_corrections import USER_CORRECTION_RULE_NAME, snap_range_to_text
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
+from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
 
 # A line range is (line_index, start, end) in the line text.
 LineRange = tuple[int, int, int]
@@ -46,6 +48,10 @@ class ScriptTextView(QPlainTextEdit):
     def set_classified_lines(self, classified_lines: tuple[ClassifiedLine, ...]) -> None:
         """Segments currently displayed (used to find the segment under the mouse)."""
         self._classified_lines = classified_lines
+
+    def set_highlight_ranges(self, highlight_ranges: list[HighlightRange]) -> None:
+        """Color these parts of the lines (the highlighted characters' names); block n is line n."""
+        self.setExtraSelections(build_highlight_selections(highlight_ranges, self.document().findBlockByNumber))
 
     def add_context_menu_actions(self, actions: list[QAction]) -> None:
         """Extra actions shown at the end of the context menu (e.g. Undo / Redo)."""

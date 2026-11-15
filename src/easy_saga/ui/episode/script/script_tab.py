@@ -10,7 +10,7 @@ import threading
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QSettings, Qt, Signal
+from PySide6.QtCore import QEvent, QSettings, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QKeySequence, QShowEvent, QTextCursor, QUndoCommand, QUndoStack
 from PySide6.QtWidgets import (
     QApplication,
@@ -19,8 +19,11 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenu,
     QMessageBox,
+    QPlainTextEdit,
     QSplitter,
     QStackedWidget,
+    QTextEdit,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -39,6 +42,11 @@ from easy_saga.core.project.project_model import (
 )
 from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.episode.script.character_highlight import (
+    find_next_cue_line,
+    list_cue_highlight_ranges,
+    move_ranges_to_elements,
+)
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, ProjectNameKnowledge
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
@@ -66,21 +74,22 @@ from easy_saga.ui.common.ai_models import (
     run_ai_type_refinement,
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
-from easy_saga.ui.episode.script.scene_navigation_panel import SceneNavigationPanel
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
+from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.script_structure_menu import add_structure_actions
 from easy_saga.ui.episode.script.script_text_view import LineRange, ScriptTextView
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS, ScriptViewSelector
 
 _LAST_SCRIPT_FOLDER_SETTING = "script/last_folder"
-_SCENE_PANEL_VISIBLE_SETTING = "script/scene_panel_visible"
+_NAVIGATOR_VISIBLE_SETTING = "script/navigator_visible"
 _SPLITTER_STATE_SETTING = "script/splitter_state"
 _DEFAULT_SPLITTER_SIZES = [220, 880]
 _FOUNTAIN_EXTENSION = ".fountain"
+_TOP_THIRD_SCROLL_PASSES = 3
 # How the full script is shown: the editor, the editor read-only without line types, or the
 # original text colored by type (where the types are corrected).
 EDIT_MODE = "edit"
@@ -97,6 +106,8 @@ class ScriptTab(QWidget):
     episode_changed = Signal()  # something saved in the project changed (text, analysis, decisions, layout)
     script_files_chosen = Signal(list)  # list[Path]: script files dropped or chosen with the button
     layout_editing_requested = Signal(object, bool)  # (layout, is_new), from the layout list
+    character_color_chosen = Signal(str, str)  # character name, own highlight color ("" for the selection colors)
+    highlight_settings_requested = Signal()  # the navigator's right-click ▸ Highlight colors…
 
     def __init__(self, episode: Episode | None = None) -> None:
         super().__init__()
@@ -198,6 +209,14 @@ class ScriptTab(QWidget):
         self.character_overview.set_analyzed_script(self._analyzed_script, self._character_decisions, project_knowledge)
         self.script_editor.set_character_names(self._list_proposed_character_names())
 
+    def set_highlight_own_colors(self, own_colors: dict[str, str]) -> None:
+        """The highlight colors the user gave to characters (from the project; names of any episode)."""
+        self.character_panel.set_own_colors(own_colors)
+
+    def set_highlight_slot_colors(self, slot_colors: list[str]) -> None:
+        """The selection colors of the settings changed."""
+        self.character_panel.set_slot_colors(slot_colors)
+
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
         """The recording setups of this episode's characters (shown in its Characters view)."""
         self.character_overview.set_recording_setups(recording_setups)
@@ -294,14 +313,23 @@ class ScriptTab(QWidget):
         main_layout.addLayout(info_layout)
 
     def _build_script_page(self) -> QWidget:
-        """View buttons and editor toolbar on top; below, the scene panel next to the chosen view."""
+        """The feature's tabs and the tools row (☰, editor toolbar) on top; below, the navigator next to the chosen tab."""
         self.view_selector = ScriptViewSelector()
         self.view_selector.view_selected.connect(self._on_view_selected)
-        self.view_selector.scene_panel_toggled.connect(self._on_scene_panel_toggled)
+        self.navigator_button = QToolButton(checkable=True, checked=True, autoRaise=True)
+        self.navigator_button.setText("☰")
+        self.navigator_button.toggled.connect(self._on_navigator_toggled)
         self._build_editor()
-        self.scene_panel = SceneNavigationPanel()
+        self.navigator = ScriptNavigator()
+        self.scene_panel = self.navigator.scene_panel
         self.scene_panel.scene_activated.connect(self._go_to_script_line)
-        self.scene_panel.hide_requested.connect(lambda: self.set_scene_panel_shown(False))
+        self.scene_panel.hide_requested.connect(lambda: self.set_navigator_shown(False))
+        self.character_panel = self.navigator.character_panel
+        self.character_panel.highlight_changed.connect(self._apply_character_highlight)
+        self.character_panel.character_color_chosen.connect(self.character_color_chosen)
+        self.character_panel.highlight_settings_requested.connect(self.highlight_settings_requested)
+        self.character_panel.hide_requested.connect(lambda: self.set_navigator_shown(False))
+        self.character_panel.character_clicked.connect(self._go_to_next_line_of_character)
         self.script_text_view.verticalScrollBar().valueChanged.connect(self._on_script_scrolled)
         self.character_overview = CharacterOverview()
         self.character_overview.line_activated.connect(self._go_to_script_line)
@@ -315,22 +343,33 @@ class ScriptTab(QWidget):
             self.view_pages.addWidget(view_page)
         self.view_pages.currentChanged.connect(self._on_view_page_changed)
 
-        self.scene_splitter = QSplitter(Qt.Orientation.Horizontal)
-        self.scene_splitter.addWidget(self.scene_panel)
-        self.scene_splitter.addWidget(self.view_pages)
-        self.scene_splitter.setCollapsible(0, False)  # hidden with the ☰ button, not by dragging
-        self.scene_splitter.setStretchFactor(1, 1)
-        self.scene_splitter.splitterMoved.connect(self._save_scene_panel_layout)
-        self._restore_scene_panel_layout()
+        self.navigator_splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.navigator_splitter.addWidget(self.navigator)
+        self.navigator_splitter.addWidget(self.view_pages)
+        self.navigator_splitter.setCollapsible(0, False)  # hidden with the ☰ button, not by dragging
+        self.navigator_splitter.setStretchFactor(1, 1)
+        self.navigator_splitter.splitterMoved.connect(self._save_navigator_layout)
+        self._restore_navigator_layout()
 
         script_page = QWidget()
         script_page_layout = QVBoxLayout(script_page)
         script_page_layout.setContentsMargins(0, 0, 0, 0)
         script_page_layout.addWidget(self.view_selector)
-        # Above the splitter, so the scene list starts at the same height as the script text.
-        script_page_layout.addWidget(self.editor_toolbar)
-        script_page_layout.addWidget(self.scene_splitter, stretch=1)
+        # Above the splitter, so the navigator starts at the same height as the script text.
+        script_page_layout.addWidget(self._build_script_tools_row())
+        script_page_layout.addWidget(self.navigator_splitter, stretch=1)
+        self._update_navigator_visibility()
         return script_page
+
+    def _build_script_tools_row(self) -> QWidget:
+        """The row of the Script tab: ☰ (navigator), then the editor toolbar when the editor is shown."""
+        self.script_tools_row = QWidget()
+        tools_layout = QHBoxLayout(self.script_tools_row)
+        tools_layout.setContentsMargins(0, 0, 0, 0)
+        tools_layout.addWidget(self.navigator_button)
+        tools_layout.addWidget(self.editor_toolbar, stretch=1)
+        tools_layout.addStretch()  # keeps the ☰ on the left when the editor toolbar is hidden
+        return self.script_tools_row
 
     def _build_editor(self) -> None:
         """The editor and its toolbar (type, layout, font)."""
@@ -392,14 +431,34 @@ class ScriptTab(QWidget):
         counts_by_view[ScriptElementType.CHARACTER.value] = len(analyzed_script.character_names)
         return counts_by_view
 
-    def _go_to_script_line(self, line_index: int) -> None:
-        """Show the full script, scrolled to this line, with the line selected."""
+    def _go_to_next_line_of_character(self, character_name: str) -> None:
+        """A name clicked in the navigator: the character's next cue after the cursor (the first one at the end)."""
+        if self._analyzed_script is None:
+            return
+        next_line_index = find_next_cue_line(self._analyzed_script, character_name, self._get_current_script_line())
+        if next_line_index is not None:
+            self._go_to_script_line(next_line_index, is_focus_moved=False)  # clicks can go on in the list
+            _scroll_cursor_to_top_third(self.view_pages.currentWidget())  # its dialog shows below it
+
+    def _get_current_script_line(self) -> int:
+        """The analysis line of the cursor, in the original text or in the editor."""
+        if self._display_mode == ORIGINAL_MODE:
+            return self.script_text_view.textCursor().blockNumber()
+        element_index = self.script_editor.get_current_element_index()
+        if self._is_text_edited:
+            return element_index  # the editor's elements are the analysis lines
+        element_positions = list_element_source_positions(self._analyzed_script)
+        return element_positions[element_index][0] if element_index < len(element_positions) else -1
+
+    def _go_to_script_line(self, line_index: int, is_focus_moved: bool = True) -> None:
+        """Show the full script, scrolled to this line, with the line selected (and focused unless asked)."""
         self._current_view_key = SCRIPT_VIEW
         self.view_selector.select_view(SCRIPT_VIEW)
         if self._display_mode != ORIGINAL_MODE:
             self.view_pages.setCurrentWidget(self.script_editor)
             self.script_editor.go_to_element(self._find_element_index(line_index))
-            self.script_editor.setFocus()
+            if is_focus_moved:
+                self.script_editor.setFocus()
             return
         self.view_pages.setCurrentWidget(self.script_text_view)
         line_block = self.script_text_view.document().findBlockByNumber(line_index)
@@ -407,7 +466,8 @@ class ScriptTab(QWidget):
         line_cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
         self.script_text_view.setTextCursor(line_cursor)
         self.script_text_view.centerCursor()
-        self.script_text_view.setFocus()
+        if is_focus_moved:
+            self.script_text_view.setFocus()
 
     def _list_proposed_character_names(self) -> tuple[str, ...]:
         """Names proposed while typing a character: this episode's, then the other episodes' ones."""
@@ -434,40 +494,54 @@ class ScriptTab(QWidget):
         """Highlight, in the scene panel, the scene at the top of the visible text."""
         self.scene_panel.highlight_scene_at(self.script_text_view.firstVisibleBlock().blockNumber())
 
-    def set_scene_panel_shown(self, is_shown: bool) -> None:
-        """Show or hide the scene panel (through the ☰ button, which remembers the choice)."""
-        self.view_selector.set_scene_panel_shown(is_shown)
+    def set_navigator_shown(self, is_shown: bool) -> None:
+        """Show or hide the navigator on the Script tab (through the ☰ button, which remembers the choice)."""
+        self.navigator_button.setChecked(is_shown)
 
-    def is_scene_panel_shown(self) -> bool:
-        return self.view_selector.scene_panel_button.isChecked()
+    def is_navigator_shown(self) -> bool:
+        """The user's choice; the navigator itself only shows on the Script tab."""
+        return self.navigator_button.isChecked()
+
+    def show_script_tab(self) -> None:
+        """Select the Script tab of the feature (the full script, where the navigator is)."""
+        self.view_selector.select_view(SCRIPT_VIEW)
+        self._on_view_selected(SCRIPT_VIEW)
 
     def showEvent(self, event: QShowEvent) -> None:
         """Follow the last show/hide choice, which may have been made in another episode."""
-        self.set_scene_panel_shown(QSettings().value(_SCENE_PANEL_VISIBLE_SETTING, True, type=bool))
+        self.set_navigator_shown(QSettings().value(_NAVIGATOR_VISIBLE_SETTING, True, type=bool))
         super().showEvent(event)
 
-    def _on_scene_panel_toggled(self, is_shown: bool) -> None:
-        """☰ button: show or hide the scene panel, and remember it."""
-        self.scene_panel.setVisible(is_shown)
-        QSettings().setValue(_SCENE_PANEL_VISIBLE_SETTING, is_shown)
+    def _on_navigator_toggled(self, is_shown: bool) -> None:
+        """☰ button: show or hide the navigator, and remember it."""
+        QSettings().setValue(_NAVIGATOR_VISIBLE_SETTING, is_shown)
+        self._update_navigator_visibility()
 
-    def _save_scene_panel_layout(self) -> None:
-        """Remember the scene panel width chosen by dragging the splitter."""
-        QSettings().setValue(_SPLITTER_STATE_SETTING, self.scene_splitter.saveState())
+    def _update_navigator_visibility(self) -> None:
+        """The navigator and the tools row belong to the Script tab; the editor toolbar to the editor."""
+        shown_page = self.view_pages.currentWidget()
+        is_script_tab_shown = shown_page in (self.script_editor, self.script_text_view)
+        self.script_tools_row.setVisible(is_script_tab_shown)
+        self.editor_toolbar.setVisible(shown_page is self.script_editor)
+        self.navigator.setVisible(is_script_tab_shown and self.navigator_button.isChecked())
 
-    def _restore_scene_panel_layout(self) -> None:
+    def _save_navigator_layout(self) -> None:
+        """Remember the navigator width chosen by dragging the splitter."""
+        QSettings().setValue(_SPLITTER_STATE_SETTING, self.navigator_splitter.saveState())
+
+    def _restore_navigator_layout(self) -> None:
         """Restore the panel width and visibility of the previous session."""
         saved_splitter_state = QSettings().value(_SPLITTER_STATE_SETTING)
-        if saved_splitter_state is None or not self.scene_splitter.restoreState(saved_splitter_state):
-            self.scene_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
-        is_panel_shown = QSettings().value(_SCENE_PANEL_VISIBLE_SETTING, True, type=bool)
-        self.scene_panel.setVisible(is_panel_shown)
-        self.view_selector.set_scene_panel_shown(is_panel_shown)
+        if saved_splitter_state is None or not self.navigator_splitter.restoreState(saved_splitter_state):
+            self.navigator_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
+        with QSignalBlocker(self.navigator_button):  # the page is still being built: shown at the end
+            self.navigator_button.setChecked(QSettings().value(_NAVIGATOR_VISIBLE_SETTING, True, type=bool))
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
         self._update_edit_hint()
         self.show_original_action.setText(self.tr("Show original"))
+        self.navigator_button.setToolTip(self.tr("Show or hide the navigator: scenes and characters"))
         extensions_list = ", ".join(SUPPORTED_SCRIPT_EXTENSIONS)
         self.script_editor.setPlaceholderText(
             self.tr(
@@ -548,6 +622,7 @@ class ScriptTab(QWidget):
         """Feed the current (corrected) analysis to the text view, panel, buttons and lists."""
         self.script_text_view.set_classified_lines(self._analyzed_script.classified_lines)
         self.scene_panel.set_scenes(list_scenes(self._analyzed_script))
+        self.character_panel.set_characters(self._analyzed_script.character_names)
         self.character_overview.set_analyzed_script(
             self._analyzed_script, self._character_decisions, self._project_knowledge
         )
@@ -555,6 +630,19 @@ class ScriptTab(QWidget):
         self.view_selector.set_counts(self._count_items_per_view(self._analyzed_script))
         if self._current_view_key not in (SCRIPT_VIEW, ScriptElementType.CHARACTER.value):
             self.occurrence_table.set_occurrences(self._list_view_occurrences(self._current_view_key))
+        self._apply_character_highlight()
+
+    def _apply_character_highlight(self) -> None:
+        """Color the names of the characters selected in the navigator, in the original text and the editor."""
+        if self._analyzed_script is None:
+            return
+        highlight_ranges = list_cue_highlight_ranges(self._analyzed_script, self.character_panel.get_highlight_colors())
+        self.script_text_view.set_highlight_ranges(highlight_ranges)
+        if self._is_text_edited:  # the editor's elements are the analysis lines
+            self.script_editor.set_highlight_ranges(highlight_ranges)
+        else:
+            element_positions = list_element_source_positions(self._analyzed_script)
+            self.script_editor.set_highlight_ranges(move_ranges_to_elements(highlight_ranges, element_positions))
 
     # ----- User corrections: types (right-click) and characters (Characters view) -----
 
@@ -721,6 +809,7 @@ class ScriptTab(QWidget):
         self.episode_changed.emit()
         if self._display_mode != ORIGINAL_MODE and not self._is_text_edited:
             self.script_editor.set_elements(build_script_elements(self._analyzed_script))  # nothing typed yet
+            self._apply_character_highlight()
         self.ai_status_label.setText(
             self.tr("AI: {0} directions retyped").format(count_ai_typed_segments(refined_script))
         )
@@ -790,9 +879,11 @@ class ScriptTab(QWidget):
         self._update_edit_hint()
         if not is_original_shown and reload_editor and self._analyzed_script is not None:
             self.script_editor.set_elements(build_script_elements(self._analyzed_script))
+            self._apply_character_highlight()
         self.script_editor.set_character_names(self._list_proposed_character_names())
         if is_original_shown and self._is_text_edited:
             self._show_read_view_text()
+            self._apply_character_highlight()  # the new text lost the extra selections
         self.script_editor.set_read_only_view(display_mode == READ_MODE)
         self.editor_toolbar.set_type_choice_shown(display_mode == EDIT_MODE)
         self.show_original_action.setChecked(is_original_shown)
@@ -803,8 +894,8 @@ class ScriptTab(QWidget):
         shown_view.setFocus()
 
     def _on_view_page_changed(self, _page_index: int) -> None:
-        """The editor toolbar is shown with the editor only."""
-        self.editor_toolbar.setVisible(self.view_pages.currentWidget() is self.script_editor)
+        """The navigator and the tools row show with the Script tab only, the editor toolbar with the editor."""
+        self._update_navigator_visibility()
 
     def _on_editor_elements_changed(self) -> None:
         """The user typed: rebuild the analysis from the editor (types known, nothing guessed)."""
@@ -936,3 +1027,22 @@ def _get_dropped_script_paths(event: QDragEnterEvent | QDropEvent) -> list[Path]
 def _import_script_file(script_path: Path) -> tuple[AnalyzedScript, EpisodeSource]:
     """Analyze a script file and describe where it comes from (run in the background)."""
     return analyze_script(script_path), build_episode_source(script_path)
+
+
+def _scroll_cursor_to_top_third(text_widget: QTextEdit | QPlainTextEdit) -> None:
+    """Scroll so the cursor line sits a third of the way down the view (as far as the scrollbar allows).
+
+    A QTextEdit scrolls in pixels, a QPlainTextEdit in lines: a few passes absorb wrapped lines.
+    """
+    scroll_bar = text_widget.verticalScrollBar()
+    target_top = text_widget.viewport().height() // 3
+    for _pass in range(_TOP_THIRD_SCROLL_PASSES):
+        pixel_offset = text_widget.cursorRect().top() - target_top
+        if isinstance(text_widget, QPlainTextEdit):
+            scroll_step = round(pixel_offset / text_widget.fontMetrics().lineSpacing())
+        else:
+            scroll_step = pixel_offset
+        previous_value = scroll_bar.value()
+        scroll_bar.setValue(previous_value + scroll_step)
+        if scroll_bar.value() == previous_value:
+            return

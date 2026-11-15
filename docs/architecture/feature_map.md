@@ -8,6 +8,12 @@ Levels (see `features_txt/00_architecture.txt`): **application** (the app's own 
 saga: episodes, characters, actors), **episode** (one episode: Script, later Rushes and Montage).
 `ui/` and `core/` follow these levels; `core/` never imports Qt widgets.
 
+**Vocabulary** (the user's words → the code's):
+- **feature tabs**: the top tabs of an episode, Script | Rushes | Montage → "sections" (`ui/episode/episode_page.py`).
+- **the feature's tabs**: inside a feature, e.g. the Script feature's Script, Scenes, Characters, Dialog,
+  Indications, Sound design, Music, Notes, To check → "views" / view buttons (`script_view_selector.py`,
+  `VIEW_KEYS`). "The Script tab" is the Script feature's full-script tab (editor or original text).
+
 ## Window and project
 
 **Main window** — `ui/main_window.py`
@@ -37,7 +43,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
 
 ## Application level — `ui/application/`
-Settings window (`settings_dialog.py`: General, Shortcuts, word lists), shortcuts (`shortcuts.py`,
+Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight_colors_page.py`: selection
+slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
+`EpisodePages.set_highlight_slot_colors`), word lists), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
 `ml/`). Theme: `ui/common/color_theme.py`. Language: `i18n/__init__.py` (LanguageManager) + Language menu.
 
@@ -59,13 +67,29 @@ Settings window (`settings_dialog.py`: General, Shortcuts, word lists), shortcut
 user corrections, decisions, structure) and the undo stack.
 - **Display modes** (`EDIT_MODE` / `READ_MODE` / `ORIGINAL_MODE` in `script_tab.py`): editor; editor read-only
   without line types (Esc); original text colored by type (right-click ▸ Show original). `_set_display_mode`.
-- **View buttons row** — `script_view_selector.py`: ☰ scene panel toggle, Script + one button per list
-  (colors = legend, counts), list drag/drop to the tree.
+- **The feature's tabs** — `script_view_selector.py`: Script + one button per list (colors = legend, counts),
+  list drag/drop to the tree.
+- **Tools row of the Script tab** — `ScriptTab._build_script_tools_row`: ☰ navigator toggle + editor toolbar
+  (editor only). `_update_navigator_visibility`: the row and the navigator show on the Script tab only.
+- **Navigator** — `script_navigator.py` (Script tab only): vertical splitter, scene panel on top, character
+  panel below. Show/hide: ☰, right-click Hide, View ▸ Show ▸ Navigator (`MainWindow`, also selects the Script
+  tab), QSettings.
 - **Scene panel** — `scene_navigation_panel.py`: list of scenes (`QListWidget`), "no scenes" hint,
   right-click Hide scenes. Data: `ScriptTab._refresh_analysis_views` → `set_scenes(list_scenes(...))`
   (`core/episode/script/script_overview.py`). Click: `scene_activated(line)` → `ScriptTab._go_to_script_line`
   → editor `go_to_element` or read view selection. Scroll sync: `ScriptTab._on_script_scrolled` →
-  `highlight_scene_at`. Show/hide: ☰, right-click, View ▸ Show ▸ Scenes (`MainWindow`), QSettings.
+  `highlight_scene_at`.
+- **Character highlight** — `character_highlight_panel.py`: episode characters (`set_characters` from
+  `_refresh_analysis_views`), multi-selection, color squares (click → own color), right-click menu. Colors:
+  `core/episode/script/character_highlight.py` (`assign_highlight_colors`, `list_cue_highlight_ranges`,
+  `move_ranges_to_elements`). `highlight_changed` → `ScriptTab._apply_character_highlight` → `set_highlight_ranges`
+  of `script_text_view.py` and `editor/script_editor.py` (extra selections, `build_highlight_selections` in
+  `script_highlighter.py`). Own color: `character_color_chosen` → `EpisodePages` → `ProjectController.
+  set_character_highlight_color` (`ProjectCharacter.highlight_color`) → `set_highlight_own_colors` back to every
+  tab. Right-click Highlight colors… → `highlight_settings_requested` → Settings, Highlight tab.
+  Click on a name (if right-click ▸ Jump to the next line on click, QSettings): `character_clicked` →
+  `ScriptTab._go_to_next_line_of_character` (`find_next_cue_line`) → `_go_to_script_line(..., is_focus_moved=False)`,
+  then `_scroll_cursor_to_top_third`. Own colors are never given as selection colors (`assign_highlight_colors`).
 - **Editor** — `editor/script_editor.py` (typing, Return/Tab types, completion, clipboard with types,
   read-only view), `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
@@ -96,9 +120,9 @@ Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isol
 Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
-- `ui/episode/script/script_tab.py` (~940 lines): analysis state + display modes + AI + export in one class;
+- `ui/episode/script/script_tab.py` (~970 lines): analysis state + display modes + AI + export in one class;
   split candidates: AI refinement, display modes, corrections/undo.
-- `ui/main_window.py` (~710 lines): menus + routing + navigation layout; split candidates: menu building,
+- `ui/main_window.py` (~720 lines): menus + routing + navigation layout; split candidates: menu building,
   navigation layout handling.
 - `ui/episode/script/editor/script_editor.py` (~540 lines): typing rules + clipboard + read-only view.
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).

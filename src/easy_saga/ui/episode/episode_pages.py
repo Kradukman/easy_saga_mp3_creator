@@ -31,10 +31,13 @@ class EpisodePages(QStackedWidget):
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
     marker_staged = Signal(str, str)  # character id, marker (not a setup)
     element_dropped_as_tab = Signal(str)  # element key of a tree node dropped on a page or the list buttons
+    character_color_chosen = Signal(str, str)  # character name, own highlight color ("" for the selection colors)
+    highlight_settings_requested = Signal()
 
     def __init__(self) -> None:
         super().__init__()
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
+        self._highlight_own_colors: dict[str, str] = {}  # given to the episodes added later too
         # What the user shows as tabs (the other sections and lists are in the project tree or hidden).
         self._tab_sections: list[str] = list(SECTIONS)
         self._shown_list_views: list[str] = list(VIEW_KEYS)
@@ -169,6 +172,17 @@ class EpisodePages(QStackedWidget):
             episode_id = script_tab.get_episode().episode_id
             script_tab.set_project_name_knowledge(knowledge_by_episode_id.get(episode_id, ProjectNameKnowledge()))
 
+    def set_highlight_own_colors(self, own_colors: dict[str, str]) -> None:
+        """The highlight colors the user gave to characters (character name -> color), for every episode."""
+        self._highlight_own_colors = dict(own_colors)
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).set_highlight_own_colors(own_colors)
+
+    def set_highlight_slot_colors(self, slot_colors: list[str]) -> None:
+        """The selection colors of the settings changed: every episode uses them."""
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).set_highlight_slot_colors(slot_colors)
+
     def set_recording_setups(self, setups_by_episode_id: dict[str, EpisodeRecordingSetups]) -> None:
         """Give each episode the recording setups of its characters."""
         for tab_index in range(self.count()):
@@ -228,6 +242,9 @@ class EpisodePages(QStackedWidget):
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         script_tab.layout_editing_requested.connect(self.layout_editing_requested)
+        script_tab.set_highlight_own_colors(self._highlight_own_colors)
+        script_tab.character_color_chosen.connect(self.character_color_chosen)
+        script_tab.highlight_settings_requested.connect(self.highlight_settings_requested)
         episode_page.section_dropped.connect(self.element_dropped_as_tab)
         script_tab.view_selector.list_dropped.connect(self.element_dropped_as_tab)
         character_overview = script_tab.character_overview

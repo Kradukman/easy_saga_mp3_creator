@@ -95,6 +95,8 @@ class ProjectCharacter:
         recording_setups: Setups other than the normal voice, for every episode (one actor, one list).
         staging_markers: Markers the user said are not a setup, only staging ("au téléphone").
         actor_id: The actor who plays the character, "" if not cast yet.
+        highlight_color: Color of the character's name when highlighted in a script ("#rrggbb"),
+            "" to take the next selection color.
     """
 
     character_id: str
@@ -104,6 +106,7 @@ class ProjectCharacter:
     recording_setups: tuple[RecordingSetup, ...] = ()
     staging_markers: tuple[str, ...] = ()
     actor_id: str = ""
+    highlight_color: str = ""
 
 
 @dataclass(frozen=True)

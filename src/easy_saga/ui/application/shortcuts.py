@@ -12,7 +12,7 @@ from PySide6.QtGui import QAction, QKeySequence
 
 _SETTING_PREFIX = "shortcuts/"
 # Action ids renamed since a shortcut may have been saved: current id -> old id, read when nothing is saved.
-_OLD_ACTION_IDS = {"view.toggle_scene_panel": "view.toggle_chapter_panel"}
+_OLD_ACTION_IDS = {"view.toggle_navigator": "view.toggle_chapter_panel"}
 
 
 @dataclass(frozen=True)

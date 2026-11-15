@@ -7,9 +7,12 @@ from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QPushButton
 
+from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
+from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX
+from easy_saga.ui.common.highlight_colors import load_slot_colors
 from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
 from easy_saga.ui.episode import episode_page as episode_page_module
@@ -452,25 +455,25 @@ def test_the_window_title_names_the_project_and_the_shown_page(qtbot, tmp_path: 
     assert window.windowTitle().endswith(" — Characters — Easy Saga MP3 Creator")
 
 
-def test_the_c_key_toggles_the_scene_panel_outside_text_editing(qtbot):
+def test_the_c_key_toggles_the_navigator_outside_text_editing(qtbot):
     window = _build_window(qtbot)
     window.show()
     with qtbot.waitActive(window):
         window.activateWindow()
     script_tab = window.episode_pages.get_current_script_tab()
-    script_tab.set_scene_panel_shown(True)
+    script_tab.set_navigator_shown(True)
 
-    script_tab.view_selector.scene_panel_button.setFocus()
-    qtbot.keyClick(script_tab.view_selector.scene_panel_button, Qt.Key.Key_C)
-    assert not script_tab.is_scene_panel_shown()
-    assert not window.toggle_scene_panel_action.isChecked()
+    script_tab.navigator_button.setFocus()
+    qtbot.keyClick(script_tab.navigator_button, Qt.Key.Key_C)
+    assert not script_tab.is_navigator_shown()
+    assert not window.toggle_navigator_action.isChecked()
 
     script_tab.script_editor.setFocus()
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_C)
-    assert not script_tab.is_scene_panel_shown()  # typed as a letter
+    assert not script_tab.is_navigator_shown()  # typed as a letter
 
-    window.toggle_scene_panel_action.trigger()
-    assert script_tab.is_scene_panel_shown()
+    window.toggle_navigator_action.trigger()
+    assert script_tab.is_navigator_shown()
 
 
 def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Path):
@@ -599,3 +602,54 @@ def test_dragging_a_tab_starts_an_element_drag(qtbot, monkeypatch):
         episode_page.eventFilter(tab_bar, mouse_event)
 
     assert started_drags == [build_section_key("montage")]
+
+
+def test_a_character_highlight_color_is_saved_with_the_project(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 2)
+
+    window.episode_pages.get_current_script_tab().character_panel.choose_character_color("Olrich", "#123456")
+
+    olrich = next(character for character in window.project_controller.get_characters() if character.name == "Olrich")
+    assert olrich.highlight_color == "#123456"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+    assert window.save_project_as()
+    window.close()
+    reopened_window = _build_window(qtbot)
+    reopened_panel = reopened_window.episode_pages.get_current_script_tab().character_panel
+    qtbot.waitUntil(lambda: reopened_panel._own_colors == {"Olrich": "#123456"})
+
+
+def test_highlight_colors_of_the_settings_reach_every_episode(qtbot):
+    window = _build_window(qtbot)
+    script_tab = window.episode_pages.get_current_script_tab()
+
+    script_tab.character_panel.highlight_settings_requested.emit()  # right-click ▸ Highlight colors…
+    assert window.settings_dialog.isVisible()
+    assert window.settings_dialog.settings_tabs.currentIndex() == HIGHLIGHT_TAB_INDEX
+    highlight_page = window.settings_dialog.highlight_colors_page
+    highlight_page.add_button.click()
+
+    assert len(load_slot_colors()) == 11
+    assert script_tab.character_panel._slot_colors == highlight_page.get_slot_colors()
+    highlight_page.remove_slot(0)
+    assert script_tab.character_panel._slot_colors[0] == DEFAULT_SLOT_COLORS[1]
+    highlight_page.reset_button.click()
+    assert load_slot_colors() == list(DEFAULT_SLOT_COLORS)
+
+
+def test_toggling_the_navigator_from_another_tab_goes_to_the_script_tab(qtbot):
+    window = _build_window(qtbot)
+    window.show()
+    script_tab = window.episode_pages.get_current_script_tab()
+    script_tab.set_navigator_shown(False)
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].setEnabled(True)
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+
+    window.toggle_navigator_action.trigger()
+
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
+    assert script_tab.navigator.isVisible()

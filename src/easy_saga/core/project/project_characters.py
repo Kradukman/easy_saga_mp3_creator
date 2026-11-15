@@ -156,6 +156,32 @@ def with_character_changed(project: Project, character_id: str, name: str, descr
     return replace(project, characters=tuple(changed_characters))
 
 
+def with_character_highlight_color(project: Project, script_name: str, color: str) -> Project:
+    """Give the character with this script name its own highlight color ("" goes back to the selection colors).
+
+    A name not known in the project yet becomes a new global character, so its color is kept.
+    """
+    character = find_project_character(project.characters, script_name)
+    if character is None:
+        new_character = ProjectCharacter(build_new_id(CHARACTER_ID_PREFIX), script_name, highlight_color=color)
+        return replace(project, characters=project.characters + (new_character,))
+    changed_characters = tuple(
+        replace(known_character, highlight_color=color) if known_character is character else known_character
+        for known_character in project.characters
+    )
+    return replace(project, characters=changed_characters)
+
+
+def list_highlight_colors(project: Project, script_names: tuple[str, ...]) -> dict[str, str]:
+    """Script name -> own highlight color, for the names whose global character has one."""
+    colors_by_name = {}
+    for script_name in script_names:
+        character = find_project_character(project.characters, script_name)
+        if character is not None and character.highlight_color:
+            colors_by_name[script_name] = character.highlight_color
+    return colors_by_name
+
+
 def with_characters_merged(project: Project, kept_character_id: str, merged_character_id: str) -> Project:
     """The merged character becomes the kept one: its names, description, setups and staging markers go to it."""
     characters_by_id = {character.character_id: character for character in project.characters}

@@ -96,6 +96,14 @@ User corrections of segment types ("this indication is really a sound design").
 - functions: `snap_range_to_text()`: Adjust a selected range: trim spaces, include brackets around a selected inside.; `apply_type_corrections()`: Return a copy of the analysis where the corrected ranges have the user's types.; `remove_corrections_overlapping()`: Return the corrections without those touching this range (back to the automatic type).; `type_corrections_to_json()`: Convert corrections to JSON-ready dictionaries.; `type_corrections_from_json()`: Rebuild saved corrections, dropping those whose line changed or which are malformed.
 - constants: USER_CORRECTION_RULE_NAME
 
+## src/easy_saga/core/episode/script/character_highlight.py
+Character highlight in the script: which color each selected character gets, and where it shows.
+- uses: core.episode.script.classified_script, core.episode.script.script_element_type
+- used by: ui.application.highlight_colors_page, ui.common.highlight_colors, ui.episode.script.character_highlight_panel, ui.episode.script.editor.script_editor, ui.episode.script.script_highlighter, ui.episode.script.script_tab, ui.episode.script.script_text_view
+- class `HighlightRange`: A part of a script line to show with a background color.
+- functions: `assign_highlight_colors()`: Return the color of each selected character.; `list_cue_highlight_ranges()`: Return the ranges to color: the selected characters' names on the cue lines, in reading order.; `find_next_cue_line()`: The first cue line of the character after `after_line_index`, else its first one (wrap); None without cues.; `move_ranges_to_elements()`: The same ranges for the editor: `line_index` becomes the element index, offsets are in the element text.
+- constants: DEFAULT_SLOT_COLORS
+
 ## src/easy_saga/core/episode/script/character_identity.py
 Who really speaks: the user's decisions about character names, applied on top of the analysis.
 - uses: core.episode.script.classified_script, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.script_overview
@@ -113,7 +121,7 @@ Who really speaks: the user's decisions about character names, applied on top of
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
 - uses: core.episode.script.analysis.script_format_profile, core.episode.script.loaded_script, core.episode.script.script_element_type
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.ai_models, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_tab, ui.episode.script.script_text_view
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.ai_models, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_tab, ui.episode.script.script_text_view
 - class `ClassifiedSegment`: A part of a line with one type, e.g. "(whispering)" inside a dialog line.
 - class `ClassifiedLine`: Typed segments of one script line, in reading order.
 - class `AnalyzedScript`: A script file read and classified, ready to display.
@@ -225,7 +233,7 @@ Entry point to read a script file of any supported format.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_highlighter, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_highlighter, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
@@ -285,7 +293,7 @@ The saga's characters across episodes: link the names found in each script to on
 - used by: core.project.recording_setups, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterAppearance`: A character in one episode: how much they speak there.
 - class `EpisodeCharacterSummary`: What an episode says about its characters, computed once from its corrected analysis.
-- functions: `summarize_episodes()`: One summary per episode, in episode order (the slow part: each episode's corrections are applied once).; `find_project_character()`: The global character with this name, or with it among its script names.; `sync_project_characters()`: Add a global character for each new speaking name; drop empty ones no episode uses any more.; `list_character_appearances()`: For each global character id, the episodes they speak in, in episode order.; `with_character_changed()`: Rename or describe a character; an old name stays a script name, so the scripts still match.; `with_characters_merged()`: The merged character becomes the kept one: its names, description, setups and staging markers go to it.; `list_project_name_knowledge()`: For each episode id, what the *other* episodes know about names (their names, merges, "different" answers).; `find_similar_project_characters()`: Global characters that may be the same one written differently (for the Characters tab).; `with_similar_characters_dismissed()`: The user said these two characters are different: no episode or tab proposes them again.
+- functions: `summarize_episodes()`: One summary per episode, in episode order (the slow part: each episode's corrections are applied once).; `find_project_character()`: The global character with this name, or with it among its script names.; `sync_project_characters()`: Add a global character for each new speaking name; drop empty ones no episode uses any more.; `list_character_appearances()`: For each global character id, the episodes they speak in, in episode order.; `with_character_changed()`: Rename or describe a character; an old name stays a script name, so the scripts still match.; `with_character_highlight_color()`: Give the character with this script name its own highlight color ("" goes back to the selection colors).; `list_highlight_colors()`: Script name -> own highlight color, for the names whose global character has one.; `with_characters_merged()`: The merged character becomes the kept one: its names, description, setups and staging markers go to it.; `list_project_name_knowledge()`: For each episode id, what the *other* episodes know about names (their names, merges, "different" answers).; `find_similar_project_characters()`: Global characters that may be the same one written differently (for the Characters tab).; `with_similar_characters_dismissed()`: The user said these two characters are different: no episode or tab proposes them again.
 
 ## src/easy_saga/core/project/project_model.py
 What a project holds: its episodes (script, analysis, user's decisions), global characters and layouts.
@@ -386,14 +394,26 @@ Tools > AI analysis…: explain the local AI, download its models, turn it on or
 - connects: self.close_button.clicked → self.close
 - connects: self.download_button.clicked → self._on_download_clicked
 
+## src/easy_saga/ui/application/highlight_colors_page.py
+Settings ▸ Highlight: the colors given to the characters selected in a Script tab.
+- uses: core.episode.script.character_highlight, ui.common.highlight_colors
+- used by: ui.application.settings_dialog
+- class `HighlightColorsPage`: One row per selection slot: its number, its color square, a remove button.
+  - signals: slot_colors_changed(list)
+  - methods: __init__, get_slot_colors, changeEvent, retranslate, set_slot_color, remove_slot (+6 private)
+- connects: remove_button.clicked → lambda: self.remove_slot(slot_index)
+- connects: self.add_button.clicked → self._on_add_clicked
+- connects: self.reset_button.clicked → self._on_reset_clicked
+- connects: swatch_button.clicked → lambda: self._choose_slot_color(slot_index)
+
 ## src/easy_saga/ui/application/settings_dialog.py
 Application ▸ Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_theme
+- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_theme
 - used by: ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), ai_analysis_requested()
   - methods: __init__, show_choices, show_tab, changeEvent, retranslate (+1 private)
-- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, WORD_LISTS_TAB_INDEX
+- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, WORD_LISTS_TAB_INDEX
 - connects: close_buttons.rejected → self.close
 - connects: self.ai_analysis_button.clicked → self.ai_analysis_requested
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…
@@ -452,6 +472,13 @@ Light / dark appearance: follow the OS or force one, using Qt's built-in color s
 - used by: app, ui.application.settings_dialog, ui.main_window
 - functions: `apply_color_theme()`: Switch the whole app to `theme_code` ("system", "light" or "dark"), live.; `use_cross_platform_style()`: Use the Fusion style on Windows and Linux, where it reliably follows light/dark.
 - constants: COLOR_THEMES, DEFAULT_COLOR_THEME, COLOR_THEME_SETTING
+
+## src/easy_saga/ui/common/highlight_colors.py
+The character highlight colors of the application settings, and their small color squares.
+- uses: core.episode.script.character_highlight
+- used by: ui.application.highlight_colors_page, ui.episode.script.character_highlight_panel, ui.main_window
+- functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `paint_color_swatch()`: A filled square with a thin border, readable on light and dark backgrounds.; `build_color_swatch_icon()`: An icon showing the color square, for buttons and list items.
+- constants: SLOT_COLORS_SETTING
 
 ## src/easy_saga/ui/common/keyboard_row.py
 A row of a review list that can be answered with the keyboard.
@@ -519,14 +546,16 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - uses: core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.project.project_model, core.project.recording_setups, ui.episode.episode_page, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - used by: ui.main_window, ui.project_controller
 - class `EpisodePages`: One EpisodePage per episode, in project order; the current one is shown.
-  - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str)
-  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_project_name_knowledge, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
+  - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested()
+  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
 - connects: character_overview.marker_added_to_setup → self.marker_added_to_setup
 - connects: character_overview.marker_staged → self.marker_staged
 - connects: character_overview.setup_created → self.setup_created
 - connects: episode_page.section_dropped → self.element_dropped_as_tab
 - connects: script_tab.ai_analysis_requested → self.ai_analysis_requested
+- connects: script_tab.character_color_chosen → self.character_color_chosen
 - connects: script_tab.episode_changed → lambda page=episode_page: self._on_episode_page_changed(page)
+- connects: script_tab.highlight_settings_requested → self.highlight_settings_requested
 - connects: script_tab.layout_editing_requested → self.layout_editing_requested
 - connects: script_tab.script_files_chosen → self.import_script_files
 - connects: script_tab.view_selector.list_dropped → self.element_dropped_as_tab
@@ -542,6 +571,22 @@ The "Change type ▸" menu shared by the script view and the script editor.
 - functions: `build_change_type_menu()`: The submenu; `on_type_chosen(element_type)` is called when the user picks a type.; `get_translated_type_names()`: Names of the element types in the current language.; `build_color_icon()`: Small square of the type color (empty for types drawn in the normal text color).
 - constants: CORRECTABLE_ELEMENT_TYPES
 - connects: type_action.triggered → lambda _checked, chosen_type=element_type: on_type_chosen(chosen_type)
+
+## src/easy_saga/ui/episode/script/character_highlight_panel.py
+Lower part of the Script navigator: the episode's characters, to highlight in the script.
+- uses: core.episode.script.character_highlight, ui.common.highlight_colors
+- used by: ui.episode.script.script_navigator
+- class `CharacterHighlightPanel`: Character list with multi-selection; emits the color of each selected character.
+  - signals: highlight_changed(dict), character_color_chosen(str, str), highlight_settings_requested(), hide_requested(), character_clicked(str)
+  - methods: __init__, set_characters, set_own_colors, set_slot_colors, get_highlight_colors, choose_character_color, clear_highlight, eventFilter, changeEvent, retranslate (+10 private)
+- connects: self.character_list.customContextMenuRequested → self._show_context_menu
+- connects: self.character_list.itemClicked → self._on_item_clicked
+- connects: self.character_list.itemSelectionChanged → self._on_selection_changed
+- connects: self.clear_highlight_action.triggered → self.clear_highlight
+- connects: self.hide_action.triggered → self.hide_requested
+- connects: self.highlight_settings_action.triggered → self.highlight_settings_requested
+- connects: self.jump_on_click_action.toggled → lambda is_on: QSettings().setValue(_JUMP_ON_CLICK_SETTING, is_on)
+- connects: self.reset_color_action.triggered → lambda: self.choose_character_color(self._menu_character_name, '')
 
 ## src/easy_saga/ui/episode/script/character_review/__init__.py
 Characters view of an episode: who speaks, similar names, shared lines and group lines.
@@ -636,11 +681,11 @@ Dialog to create or edit one of the user's own page layouts, with a live preview
 
 ## src/easy_saga/ui/episode/script/editor/script_editor.py
 WYSIWYG script editor: one typed element per line, Return / Tab to move between types.
-- uses: core.episode.script.editing.element_type_navigation, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts
+- uses: core.episode.script.character_highlight, core.episode.script.editing.element_type_navigation, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter
 - used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab
 - class `ScriptEditor`: Edits a list of ScriptElement; emits `elements_changed` 0.5 s after the user stops typing.
   - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested()
-  - methods: __init__, set_elements, get_elements, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, flush_pending_change, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, go_to_element, set_character_names, get_current_type, set_page_layout, set_script_font, changeEvent, resizeEvent, mouseReleaseEvent, keyPressEvent, set_current_type (+18 private)
+  - methods: __init__, set_elements, get_elements, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, flush_pending_change, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, go_to_element, set_highlight_ranges, get_current_element_index, set_character_names, get_current_type, set_page_layout, set_script_font, changeEvent, resizeEvent, mouseReleaseEvent, keyPressEvent, set_current_type (+19 private)
 - connects: completer.activated[str] → self._insert_completion
 - connects: self._change_timer.timeout → self.elements_changed
 - connects: self.cursorPositionChanged → self._on_cursor_moved
@@ -677,7 +722,7 @@ Qt side of the page layouts: their translated names and the script font.
 ## src/easy_saga/ui/episode/script/scene_navigation_panel.py
 Left side panel listing the scenes; clicking one jumps to it in the script, right-click hides the panel.
 - uses: core.episode.script.script_overview
-- used by: ui.episode.script.script_tab
+- used by: ui.episode.script.script_navigator
 - class `SceneNavigationPanel`: Scene list, or a hint when the script has no detected scene.
   - signals: scene_activated(int), hide_requested()
   - methods: __init__, set_scenes, highlight_scene_at, changeEvent, retranslate (+1 private)
@@ -686,12 +731,20 @@ Left side panel listing the scenes; clicking one jumps to it in the script, righ
 - connects: self.scene_list.itemClicked → self._on_scene_item_clicked
 
 ## src/easy_saga/ui/episode/script/script_highlighter.py
-Color the script text by element type (character, dialog, sound design…).
-- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, core.episode.script.script_element_type
-- used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector
+Color the script text by element type (character, dialog, sound design…), and the character highlight.
+- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.script_element_type
+- used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptHighlighter`: Applies one text format per element type to the classified segments of each line.
   - methods: __init__, set_classified_lines, update_colors, highlightBlock (+1 private)
-- functions: `is_dark_palette()`: True when the window background is dark (dark mode).; `get_element_type_color()`: Return the display color of a type for the current mode, or None to keep the text color.
+- functions: `is_dark_palette()`: True when the window background is dark (dark mode).; `get_element_type_color()`: Return the display color of a type for the current mode, or None to keep the text color.; `build_highlight_selections()`: Extra selections coloring the ranges; `find_block` gives the text block of a range's `line_index`.
+
+## src/easy_saga/ui/episode/script/script_navigator.py
+Left side of the Script tab: the scenes on top, the characters to highlight below.
+- uses: ui.episode.script.character_highlight_panel, ui.episode.script.scene_navigation_panel
+- used by: ui.episode.script.script_tab
+- class `ScriptNavigator`: The scene panel and the character highlight panel, one above the other.
+  - methods: __init__ (+2 private)
+- connects: self.parts_splitter.splitterMoved → self._save_part_sizes
 
 ## src/easy_saga/ui/episode/script/script_occurrence_table.py
 Sortable table of script segments (dialog, sound design, music…) with their context.
@@ -716,11 +769,11 @@ Right-click actions on the structure of the script, shared by the script view an
 
 ## src/easy_saga/ui/episode/script/script_tab.py
 One episode of the project: its script in the editor (the default) or colored by type, its lists and characters.
-- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.scene_navigation_panel, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - used by: ui.episode.episode_page, ui.episode.episode_pages
 - class `ScriptTab`: One episode: the script editor (default), its read view or the original text, the type lists and characters.
-  - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool)
-  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_recording_setups, show_page_layout, show_character, show_view, list_scenes, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_scene_panel_shown, is_scene_panel_shown, showEvent, retranslate, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+48 private)
+  - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool), character_color_chosen(str, str), highlight_settings_requested()
+  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_page_layout, show_character, show_view, list_scenes, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_navigator_shown, is_navigator_shown, show_script_tab, showEvent, retranslate, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+53 private)
 - class `_ScriptCorrectionsCommand`: Undoable change of the user's corrections (before -> after).
   - methods: __init__, redo, undo
 - constants: EDIT_MODE, READ_MODE, ORIGINAL_MODE
@@ -732,14 +785,20 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.ai_status_label.linkActivated → lambda _link: self.ai_analysis_requested.emit()
 - connects: self.character_overview.character_decisions_requested → self._on_character_decisions_requested
 - connects: self.character_overview.line_activated → self._go_to_script_line
+- connects: self.character_panel.character_clicked → self._go_to_next_line_of_character
+- connects: self.character_panel.character_color_chosen → self.character_color_chosen
+- connects: self.character_panel.hide_requested → lambda: self.set_navigator_shown(False)
+- connects: self.character_panel.highlight_changed → self._apply_character_highlight
+- connects: self.character_panel.highlight_settings_requested → self.highlight_settings_requested
 - connects: self.editor_toolbar.element_type_chosen → self.script_editor.set_current_type
 - connects: self.editor_toolbar.layout_editing_requested → self.layout_editing_requested
 - connects: self.editor_toolbar.page_layout_changed → self._on_page_layout_changed
 - connects: self.editor_toolbar.script_font_changed → self.script_editor.set_script_font
+- connects: self.navigator_button.toggled → self._on_navigator_toggled
+- connects: self.navigator_splitter.splitterMoved → self._save_navigator_layout
 - connects: self.occurrence_table.line_activated → self._go_to_script_line
-- connects: self.scene_panel.hide_requested → lambda: self.set_scene_panel_shown(False)
+- connects: self.scene_panel.hide_requested → lambda: self.set_navigator_shown(False)
 - connects: self.scene_panel.scene_activated → self._go_to_script_line
-- connects: self.scene_splitter.splitterMoved → self._save_scene_panel_layout
 - connects: self.script_editor.current_type_changed → self.editor_toolbar.show_current_type
 - connects: self.script_editor.edit_requested → self._on_editor_edit_requested
 - connects: self.script_editor.elements_changed → self._on_editor_elements_changed
@@ -751,37 +810,35 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.script_text_view.verticalScrollBar().valueChanged → self._on_script_scrolled
 - connects: self.show_original_action.triggered → self._on_show_original_triggered
 - connects: self.view_pages.currentChanged → self._on_view_page_changed
-- connects: self.view_selector.scene_panel_toggled → self._on_scene_panel_toggled
 - connects: self.view_selector.view_selected → self._on_view_selected
 
 ## src/easy_saga/ui/episode/script/script_text_view.py
 Read-only script text with a right-click menu to change the type of the selected text.
-- uses: core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.script_element_type, ui.episode.script.change_type_menu
+- uses: core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.script_highlighter
 - used by: ui.episode.script.script_tab
 - class `ScriptTextView`: The colored script; its context menu requests type changes for line ranges.
   - signals: type_change_requested(list, object), type_reset_requested(list), edit_requested(int), read_requested()
-  - methods: __init__, set_classified_lines, add_context_menu_actions, set_context_menu_extender, get_target_line_ranges, mousePressEvent, keyPressEvent, mouseReleaseEvent (+6 private)
+  - methods: __init__, set_classified_lines, set_highlight_ranges, add_context_menu_actions, set_context_menu_extender, get_target_line_ranges, mousePressEvent, keyPressEvent, mouseReleaseEvent (+6 private)
 - connects: reset_action.triggered → lambda: self.type_reset_requested.emit(target_line_ranges)
 - connects: self.customContextMenuRequested → self._show_context_menu
 
 ## src/easy_saga/ui/episode/script/script_view_selector.py
-Row of buttons above the script: choose the full script or a list per element type.
+The Script feature's tabs: Script (the full script), then Scenes, Characters, Dialog… (one list each).
 - uses: core.episode.script.script_element_type, ui.common.navigation_element_drag, ui.episode.script.script_highlighter
 - used by: ui.episode.episode_pages, ui.episode.script.script_tab, ui.navigation.navigation_layout
-- class `ScriptViewSelector`: Exclusive view buttons with counts, plus the scene panel toggle.
-  - signals: view_selected(str), scene_panel_toggled(bool), list_dropped(str)
-  - methods: __init__, set_counts, set_button_menu_extender, build_button_menu, set_shown_views, select_view, set_scene_panel_shown, changeEvent, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
+- class `ScriptViewSelector`: The feature's tabs: exclusive view buttons with counts.
+  - signals: view_selected(str), list_dropped(str)
+  - methods: __init__, set_counts, set_button_menu_extender, build_button_menu, set_shown_views, select_view, changeEvent, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
 - constants: SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS
-- connects: self.scene_panel_button.toggled → self.scene_panel_toggled
 - connects: view_button.clicked → lambda _checked, key=view_key: self.view_selected.emit(key)
 - connects: view_button.customContextMenuRequested → lambda menu_position, key=view_key: self._show_button_menu(key, menu_…
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: core.episode.script.editing.page_layouts, core.project.project_storage, i18n, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.common.color_theme, ui.common.navigation_element_drag, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.navigation.navigation_layout, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller
+- uses: core.episode.script.editing.page_layouts, core.project.project_storage, i18n, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.common.color_theme, ui.common.highlight_colors, ui.common.navigation_element_drag, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.navigation.navigation_layout, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller
 - used by: app
 - class `MainWindow`
-  - methods: __init__, show_page, apply_navigation_layout, show_episode_tab, open_project, save_project, save_project_as, confirm_unsaved_changes, closeEvent, changeEvent, retranslate (+52 private)
+  - methods: __init__, show_page, apply_navigation_layout, show_episode_tab, open_project, save_project, save_project_as, confirm_unsaved_changes, closeEvent, changeEvent, retranslate (+54 private)
 - connects: action.triggered → lambda _checked, c=code: self._change_language(c)
 - connects: action.triggered → lambda _checked, c=theme_code: self._change_color_theme(c)
 - connects: menu_action.triggered → on_triggered
@@ -809,12 +866,14 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: self.episode_pages.element_dropped_as_tab → lambda element_key: self._move_element(element_key, Placement.TAB)
 - connects: self.episode_pages.episodes_changed → self._refresh_sidebar
 - connects: self.episode_pages.episodes_changed → self._update_window_title
+- connects: self.episode_pages.highlight_settings_requested → self._show_highlight_settings
 - connects: self.episode_pages.layout_editing_requested → self._edit_page_layout
 - connects: self.navigation_layout_dialog.layout_chosen → self.apply_navigation_layout
 - connects: self.project_controller.autosave_failed → self._on_autosave_failed
 - connects: self.project_controller.project_changed → self._on_project_changed
 - connects: self.settings_dialog.ai_analysis_requested → self._show_ai_analysis_dialog
 - connects: self.settings_dialog.color_theme_chosen → self._change_color_theme
+- connects: self.settings_dialog.highlight_colors_page.slot_colors_changed → self._change_highlight_slot_colors
 - connects: self.settings_dialog.language_chosen → self._change_language
 - connects: self.sidebar.customize_requested → self._show_navigation_layout_dialog
 - connects: self.sidebar.episode_removal_requested → self.episode_pages.remove_episode
@@ -825,7 +884,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: self.sidebar.new_episode_requested → self._on_new_episode_triggered
 - connects: self.sidebar.page_requested → self.show_page
 - connects: self.sidebar.script_files_dropped → self._import_dropped_scripts
-- connects: self.view_menu.aboutToShow → self._sync_scene_panel_check
+- connects: self.view_menu.aboutToShow → self._sync_navigator_check
 
 ## src/easy_saga/ui/navigation/__init__.py
 The project tree on the left of the window: the tree, which elements it shows, and moving them to and from tabs.
@@ -947,8 +1006,9 @@ The open project: its folder, global characters and layouts, what changed, and s
 - used by: ui.main_window
 - class `ProjectController`: Owns the project data that is not in an episode page, and saves the whole project.
   - signals: project_changed(), autosave_failed(str)
-  - methods: __init__, get_project, get_project_name, get_characters, get_character_appearances, get_similar_characters, get_setup_line_counts, get_character_details, create_setup, add_marker_to_setup, stage_marker, rename_setup, remove_setup, get_actors, add_actor, change_actor, remove_actor, set_character_actor, get_page_layouts, has_unsaved_changes, new_project, open_project, save, change_character, merge_characters, dismiss_similar_characters, merge_characters_named, set_page_layouts (+8 private)
+  - methods: __init__, get_project, get_project_name, get_characters, get_character_appearances, get_similar_characters, get_setup_line_counts, get_character_details, create_setup, add_marker_to_setup, stage_marker, rename_setup, remove_setup, get_actors, add_actor, change_actor, remove_actor, set_character_actor, get_page_layouts, has_unsaved_changes, new_project, open_project, save, change_character, set_character_highlight_color, merge_characters, dismiss_similar_characters, merge_characters_named, set_page_layouts (+9 private)
 - constants: LAST_PROJECT_FOLDER_SETTING
+- connects: episode_pages.character_color_chosen → self.set_character_highlight_color
 - connects: episode_pages.episode_changed → self._on_episode_changed
 - connects: episode_pages.episodes_changed → self._on_episodes_changed
 - connects: episode_pages.marker_added_to_setup → self.add_marker_to_setup

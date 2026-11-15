@@ -7,9 +7,11 @@ from easy_saga.core.project.project_characters import (
     find_project_character,
     find_similar_project_characters,
     list_character_appearances,
+    list_highlight_colors,
     list_project_name_knowledge,
     sync_project_characters,
     with_character_changed,
+    with_character_highlight_color,
     with_characters_merged,
     with_similar_characters_dismissed,
 )
@@ -136,3 +138,18 @@ def test_a_global_merge_is_proposed_in_the_episode_that_has_both_names():
     knowledge = list_project_name_knowledge(project)[episode.episode_id]
 
     assert ("Neli", "Néli") in knowledge.same_character_names
+
+
+def test_a_character_highlight_color_is_found_by_any_of_its_script_names():
+    project = sync_project_characters(_build_project())
+
+    colored_project = with_character_highlight_color(project, "NELI", "#ff0000")
+
+    assert list_highlight_colors(colored_project, ("Neli", "NELI", "Joe")) == {"Neli": "#ff0000", "NELI": "#ff0000"}
+    assert list_highlight_colors(with_character_highlight_color(colored_project, "Neli", ""), ("Neli",)) == {}
+
+
+def test_coloring_an_unknown_name_adds_a_global_character():
+    colored_project = with_character_highlight_color(Project(name="Saga"), "Lala", "#00ff00")
+
+    assert list_highlight_colors(colored_project, ("Lala",)) == {"Lala": "#00ff00"}

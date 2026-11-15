@@ -43,9 +43,11 @@ from easy_saga.core.episode.script.editing.script_element_clipboard import (
     read_elements_json,
     write_elements_json,
 )
+from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
+from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     SOURCE_BOLD_PROPERTY,
     SOURCE_ITALIC_PROPERTY,
@@ -230,6 +232,30 @@ class ScriptEditor(QTextEdit):
                     return
                 non_empty_line_count += 1
             block = block.next()
+
+    def set_highlight_ranges(self, element_ranges: list[HighlightRange]) -> None:
+        """Color these parts of the elements (the highlighted characters' names); `line_index` is the element index."""
+        element_blocks = self._list_element_blocks()
+        self.setExtraSelections(
+            build_highlight_selections(
+                element_ranges,
+                lambda element_index: element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock(),
+            )
+        )
+
+    def get_current_element_index(self) -> int:
+        """The element (non-empty line) of the cursor."""
+        return _get_element_index(self.textCursor().block())
+
+    def _list_element_blocks(self) -> list[QTextBlock]:
+        """The non-empty blocks, in order: block n of this list is element n of `get_elements`."""
+        element_blocks = []
+        block = self.document().firstBlock()
+        while block.isValid():
+            if block.text().strip():
+                element_blocks.append(block)
+            block = block.next()
+        return element_blocks
 
     def set_character_names(self, character_names: tuple[str, ...]) -> None:
         """Names proposed while typing a Character line."""

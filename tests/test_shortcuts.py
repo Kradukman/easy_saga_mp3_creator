@@ -57,6 +57,6 @@ def test_a_shortcut_saved_under_an_old_action_id_is_still_applied(qapp):
     QSettings().setValue("shortcuts/view.toggle_chapter_panel", "Ctrl+Shift+J")
     toggle_action = QAction("Scenes", qapp)
 
-    ShortcutRegistry().register("view.toggle_scene_panel", toggle_action, QKeySequence("C"))
+    ShortcutRegistry().register("view.toggle_navigator", toggle_action, QKeySequence("C"))
 
     assert toggle_action.shortcut() == QKeySequence("Ctrl+Shift+J")

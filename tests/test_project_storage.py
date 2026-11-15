@@ -74,6 +74,7 @@ def _build_project(tmp_path: Path) -> Project:
                 recording_setups=(RecordingSetup("su_1", "VO", ("vo", "voix off")),),
                 staging_markers=("au telephone",),
                 actor_id="ac_1",
+                highlight_color="#ff8800",
             ),
         ),
         actors=(Actor("ac_1", "Alice", (ActorContact("Discord", "alice#1234"),), "Free on weekends"),),

@@ -17,10 +17,12 @@ from easy_saga.core.project.project_characters import (
     EpisodeCharacterSummary,
     find_similar_project_characters,
     list_character_appearances,
+    list_highlight_colors,
     list_project_name_knowledge,
     summarize_episodes,
     sync_project_characters,
     with_character_changed,
+    with_character_highlight_color,
     with_characters_merged,
     with_similar_characters_dismissed,
 )
@@ -86,6 +88,7 @@ class ProjectController(QObject):
         episode_pages.setup_created.connect(self.create_setup)
         episode_pages.marker_added_to_setup.connect(self.add_marker_to_setup)
         episode_pages.marker_staged.connect(self.stage_marker)
+        episode_pages.character_color_chosen.connect(self.set_character_highlight_color)
 
     # ----- State --------------------------------------------------------------
 
@@ -211,6 +214,12 @@ class ProjectController(QObject):
         self._mark_project_changed()
         self._sync_characters()
 
+    def set_character_highlight_color(self, script_name: str, color: str) -> None:
+        """A character's own highlight color, chosen in a Script navigator ("" for the selection colors)."""
+        self._project = with_character_highlight_color(self.get_project(), script_name, color)
+        self._mark_project_changed()
+        self._send_highlight_colors(script_name)
+
     def merge_characters(self, kept_character_id: str, merged_character_id: str) -> None:
         """Two global characters are the same one."""
         self._project = with_characters_merged(self.get_project(), kept_character_id, merged_character_id)
@@ -295,7 +304,20 @@ class ProjectController(QObject):
         }
         self._episode_pages.set_recording_setups(list_episode_recording_setups(synced_project, lines_by_character_id))
         self._episode_pages.set_project_name_knowledge(list_project_name_knowledge(synced_project, summaries))
+        self._send_highlight_colors()
         self.project_changed.emit()
+
+    def _send_highlight_colors(self, new_script_name: str = "") -> None:
+        """Every episode gets the own highlight color of each name its script uses.
+
+        `new_script_name` is a name just colored, maybe typed after the last sync of the characters.
+        """
+        script_names = {
+            character_name for summary in self._summaries for character_name in summary.corrected_script.character_names
+        }
+        if new_script_name:
+            script_names.add(new_script_name)
+        self._episode_pages.set_highlight_own_colors(list_highlight_colors(self._project, tuple(script_names)))
 
     def _autosave(self) -> None:
         if self.project_folder is None or not self._has_unsaved_changes:

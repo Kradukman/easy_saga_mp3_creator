@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
+from PySide6.QtCore import QItemSelectionModel, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
+from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
@@ -15,6 +16,7 @@ from easy_saga.ui.episode.script import script_tab as script_tab_module
 from easy_saga.ui.common.ai_models import SharedAiModels
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color
 from easy_saga.ui.episode.script.script_tab import ScriptTab
+from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW
 
 
 def test_open_script_file_displays_its_text(qtbot, tmp_path: Path):
@@ -179,7 +181,7 @@ def test_activating_a_row_jumps_to_the_script_line(qtbot, tmp_path: Path):
     occurrence_table.activated.emit(occurrence_table.model().index(0, 0))
 
     assert script_tab.view_pages.currentWidget() is script_tab.script_text_view
-    assert script_tab.view_selector.view_buttons["script"].isChecked()
+    assert script_tab.view_selector.view_buttons[SCRIPT_VIEW].isChecked()
     assert script_tab.script_text_view.textCursor().selectedText() == "[Bruitage de porte]"
 
 
@@ -193,10 +195,10 @@ def test_clicking_a_scene_scrolls_the_script(qtbot, tmp_path: Path):
     assert script_tab.script_text_view.textCursor().selectedText() == "SEQUENCE 02"
 
 
-def test_scene_panel_toggle_hides_and_shows_the_panel(qtbot, tmp_path: Path):
+def test_navigator_toggle_hides_and_shows_it(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
-    panel_button = script_tab.view_selector.scene_panel_button
+    panel_button = script_tab.navigator_button
 
     panel_button.click()
     assert not script_tab.scene_panel.isVisible()
@@ -638,16 +640,16 @@ def test_the_scene_panel_has_no_title(qtbot):
 def test_right_click_hide_scenes_hides_the_panel_and_unchecks_the_button(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
-    script_tab.set_scene_panel_shown(True)
+    script_tab.set_navigator_shown(True)
     assert script_tab.scene_panel.isVisible()
 
     assert script_tab.scene_panel.hide_action in script_tab.scene_panel.actions()
     script_tab.scene_panel.hide_action.trigger()
     assert not script_tab.scene_panel.isVisible()
-    assert not script_tab.view_selector.scene_panel_button.isChecked()
+    assert not script_tab.navigator_button.isChecked()
 
-    script_tab.set_scene_panel_shown(True)
-    assert script_tab.scene_panel.isVisible() and script_tab.is_scene_panel_shown()
+    script_tab.set_navigator_shown(True)
+    assert script_tab.scene_panel.isVisible() and script_tab.is_navigator_shown()
 
 
 def _select_lines(editor, first_line: int, last_line: int) -> None:
@@ -709,3 +711,110 @@ def test_copy_from_the_read_view_keeps_the_line_types(qtbot, tmp_path: Path):
     target_tab.script_editor.paste()
 
     assert [element.element_type for element in target_tab.script_editor.get_elements()] == source_types
+
+
+def _select_characters(script_tab: ScriptTab, character_names: list[str]) -> None:
+    """Cmd-click (Ctrl-click) on each name, in this order."""
+    character_list = script_tab.character_panel.character_list
+    for character_name in character_names:
+        character_item = character_list.findItems(character_name, Qt.MatchFlag.MatchExactly)[0]
+        character_list.selectionModel().select(
+            character_list.indexFromItem(character_item), QItemSelectionModel.SelectionFlag.Select
+        )
+
+
+def _list_highlighted_texts(text_widget) -> list[tuple[str, str]]:
+    return [
+        (selection.cursor.selectedText(), selection.format.background().color().name())
+        for selection in text_widget.extraSelections()
+    ]
+
+
+def test_the_navigator_lists_the_characters_below_the_scenes(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+
+    character_list = script_tab.character_panel.character_list
+    assert [character_list.item(row).text() for row in range(character_list.count())] == ["Thuna", "Tyfus"]
+    assert script_tab.navigator.parts_splitter.widget(0) is script_tab.scene_panel
+    assert script_tab.navigator.parts_splitter.widget(1) is script_tab.character_panel
+
+
+def test_selected_characters_are_highlighted_in_the_original_text_and_the_editor(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    yellow, green = DEFAULT_SLOT_COLORS[:2]
+
+    _select_characters(script_tab, ["Tyfus", "Thuna"])
+
+    original_highlights = _list_highlighted_texts(script_tab.script_text_view)
+    assert original_highlights[:3] == [("Tyfus", yellow), ("Thuna", green), ("Tyfus", yellow)]
+    assert len(original_highlights) == 63  # Tyfus speaks twice, Thuna 61 times
+    script_tab.show_original_action.trigger()  # back to the read view: the editor, read-only
+    assert script_tab.view_pages.currentWidget() is script_tab.script_editor
+    assert _list_highlighted_texts(script_tab.script_editor)[:3] == [("Tyfus", yellow), ("Thuna", green), ("Tyfus", yellow)]
+    script_tab.character_panel.clear_highlight()
+    assert script_tab.script_editor.extraSelections() == [] and script_tab.script_text_view.extraSelections() == []
+
+
+def test_the_navigator_toggle_hides_the_scenes_and_the_characters(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.set_navigator_shown(True)
+
+    script_tab.character_panel.hide_action.trigger()
+
+    assert not script_tab.navigator.isVisible()
+    assert not script_tab.navigator_button.isChecked()
+    script_tab.set_navigator_shown(True)  # the choice is an app setting: leave it as the other tests expect
+
+
+def test_clicking_a_character_name_walks_through_its_lines(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: block n is line n
+    tyfus_item = script_tab.character_panel.character_list.findItems("Tyfus", Qt.MatchFlag.MatchExactly)[0]
+    tyfus_item.setSelected(True)
+
+    visited_lines = []
+    for _click in range(3):
+        script_tab.character_panel.character_list.itemClicked.emit(tyfus_item)
+        visited_lines.append(script_tab.script_text_view.textCursor().blockNumber())
+
+    assert visited_lines == [1, 3, 1]
+    assert not script_tab.script_text_view.hasFocus()
+
+
+def _assert_cursor_line_in_the_top_third(text_widget) -> None:
+    cursor_top = text_widget.cursorRect().top()
+    third_height = text_widget.viewport().height() // 3
+    assert abs(cursor_top - third_height) <= text_widget.fontMetrics().lineSpacing() * 2
+
+
+def test_a_character_jump_puts_the_line_in_the_top_third(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: block n is line n
+    script_tab.show()
+    text_view = script_tab.script_text_view
+    text_view.setTextCursor(QTextCursor(text_view.document().findBlockByNumber(30)))
+    thuna_item = script_tab.character_panel.character_list.findItems("Thuna", Qt.MatchFlag.MatchExactly)[0]
+    thuna_item.setSelected(True)
+
+    script_tab.character_panel.character_list.itemClicked.emit(thuna_item)
+
+    assert text_view.textCursor().blockNumber() == 31
+    _assert_cursor_line_in_the_top_third(text_view)
+    script_tab.show_original_action.trigger()  # the read view: the editor
+    script_tab.script_editor.go_to_element(30)
+    script_tab.character_panel.character_list.itemClicked.emit(thuna_item)
+    _assert_cursor_line_in_the_top_third(script_tab.script_editor)
+
+
+def test_the_navigator_and_its_toggle_only_show_on_the_script_tab(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original: the Script tab
+    script_tab.show()
+    script_tab.set_navigator_shown(True)
+    assert script_tab.navigator.isVisible() and script_tab.navigator_button.isVisible()
+    assert not script_tab.editor_toolbar.isVisible()  # the original text has no editor toolbar
+
+    script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
+
+    assert not script_tab.navigator.isVisible()
+    assert not script_tab.script_tools_row.isVisible()
+    assert script_tab.is_navigator_shown()  # the choice is kept for the Script tab
+    script_tab.view_selector.view_buttons[SCRIPT_VIEW].click()
+    assert script_tab.navigator.isVisible() and script_tab.navigator_button.isVisible()

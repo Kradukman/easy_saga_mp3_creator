@@ -30,7 +30,7 @@ from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, Projec
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LANGUAGES, LanguageManager
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
-from easy_saga.ui.application.settings_dialog import SettingsDialog
+from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.color_theme import (
     COLOR_THEME_SETTING,
@@ -38,6 +38,7 @@ from easy_saga.ui.common.color_theme import (
     DEFAULT_COLOR_THEME,
     apply_color_theme,
 )
+from easy_saga.ui.common.highlight_colors import save_slot_colors
 from easy_saga.ui.common.navigation_element_drag import build_list_key, build_section_key
 from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
 from easy_saga.ui.episode.episode_pages import EpisodePages
@@ -226,11 +227,11 @@ class MainWindow(QMainWindow):
         )
         self.toggle_project_tree_action.setCheckable(True)
         self.toggle_project_tree_action.setChecked(True)
-        self.toggle_scene_panel_action = self._add_menu_action(
-            self.show_menu, "view.toggle_scene_panel", self._on_toggle_scene_panel_triggered, QKeySequence("C")
+        self.toggle_navigator_action = self._add_menu_action(
+            self.show_menu, "view.toggle_navigator", self._on_toggle_navigator_triggered, QKeySequence("C")
         )
-        self.toggle_scene_panel_action.setCheckable(True)
-        self.view_menu.aboutToShow.connect(self._sync_scene_panel_check)
+        self.toggle_navigator_action.setCheckable(True)
+        self.view_menu.aboutToShow.connect(self._sync_navigator_check)
         self.customize_tree_action = self._add_menu_action(self.view_menu, "view.customize_tree", self._show_navigation_layout_dialog)
         self.color_theme_menu = self.view_menu.addMenu("")
         self.color_theme_actions = self._build_color_theme_actions()
@@ -307,17 +308,18 @@ class MainWindow(QMainWindow):
         """View ▸ Show ▸ Project tree: the sidebar follows the action's check mark."""
         self.sidebar.setVisible(self.toggle_project_tree_action.isChecked())
 
-    def _on_toggle_scene_panel_triggered(self) -> None:
-        """View ▸ Show ▸ Scenes: show or hide the scene panel of the episode's script."""
+    def _on_toggle_navigator_triggered(self) -> None:
+        """View ▸ Show ▸ Navigator: show or hide the navigator (scenes, characters) of the episode's script."""
         if self.pages_stack.currentWidget() is not self.episode_pages:
             self.show_episode_tab(SCRIPT_TAB_INDEX)  # the panel is in the script: show it there
         script_tab = self.episode_pages.get_current_script_tab()
-        script_tab.set_scene_panel_shown(not script_tab.is_scene_panel_shown())
-        self._sync_scene_panel_check()
+        script_tab.show_script_tab()  # the navigator is on the Script tab of the feature
+        script_tab.set_navigator_shown(not script_tab.is_navigator_shown())
+        self._sync_navigator_check()
 
-    def _sync_scene_panel_check(self) -> None:
+    def _sync_navigator_check(self) -> None:
         """The panel can also be toggled with ☰ or its right-click menu: the check mark follows."""
-        self.toggle_scene_panel_action.setChecked(self.episode_pages.get_current_script_tab().is_scene_panel_shown())
+        self.toggle_navigator_action.setChecked(self.episode_pages.get_current_script_tab().is_navigator_shown())
 
     def _build_color_theme_actions(self) -> dict[str, QAction]:
         """Create the exclusive System / Light / Dark actions; return them by theme code."""
@@ -341,6 +343,16 @@ class MainWindow(QMainWindow):
         self.settings_dialog.show_choices(self._languages.current, theme_code)
 
     # ----- Application ----------------------------------------------------------
+
+    def _change_highlight_slot_colors(self, slot_colors: list[str]) -> None:
+        """Settings ▸ Highlight: remember the selection colors and use them in every episode now."""
+        save_slot_colors(slot_colors)
+        self.episode_pages.set_highlight_slot_colors(slot_colors)
+
+    def _show_highlight_settings(self) -> None:
+        """The navigator's right-click ▸ Highlight colors…: the settings, on the Highlight tab."""
+        self._show_settings()
+        self.settings_dialog.show_tab(HIGHLIGHT_TAB_INDEX)
 
     def _show_settings(self) -> None:
         """Application ▸ Settings…: non-modal, changes apply at once."""
@@ -393,6 +405,8 @@ class MainWindow(QMainWindow):
         self.settings_dialog.language_chosen.connect(self._change_language)
         self.settings_dialog.color_theme_chosen.connect(self._change_color_theme)
         self.settings_dialog.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
+        self.settings_dialog.highlight_colors_page.slot_colors_changed.connect(self._change_highlight_slot_colors)
+        self.episode_pages.highlight_settings_requested.connect(self._show_highlight_settings)
 
     def _connect_sidebar_signals(self) -> None:
         self.sidebar.page_requested.connect(self.show_page)
@@ -696,7 +710,7 @@ class MainWindow(QMainWindow):
         self.view_menu.setTitle(self.tr("&View"))
         self.show_menu.setTitle(self.tr("Show"))
         self.toggle_project_tree_action.setText(self.tr("Project tree"))
-        self.toggle_scene_panel_action.setText(self.tr("Scenes"))
+        self.toggle_navigator_action.setText(self.tr("Navigator"))
         self.customize_tree_action.setText(self.tr("Customize tree…"))
         self.color_theme_menu.setTitle(self.tr("Theme"))
         self.color_theme_actions["system"].setText(self.tr("System"))

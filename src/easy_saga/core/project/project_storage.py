@@ -264,6 +264,7 @@ def _character_to_json(character: ProjectCharacter) -> dict:
         ],
         "staging_markers": list(character.staging_markers),
         "actor_id": character.actor_id,
+        "highlight_color": character.highlight_color,
     }
 
 
@@ -279,6 +280,7 @@ def _character_from_json(json_character: dict) -> ProjectCharacter:
         ),
         staging_markers=tuple(str(marker) for marker in json_character.get("staging_markers", [])),
         actor_id=str(json_character.get("actor_id", "")),
+        highlight_color=str(json_character.get("highlight_color", "")),
     )
 
 
