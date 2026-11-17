@@ -669,7 +669,7 @@ class MainWindow(QMainWindow):
 
     def _on_export_fountain_triggered(self) -> None:
         self._show_current_episode()
-        self.episode_pages.get_current_script_tab().export_fountain()
+        self.episode_pages.get_current_script_tab().open_export_dialog()
 
     def _show_episode_character(self, episode_id: str, character_name: str) -> None:
         """From the Characters page: the episode's Script tab, on the character's lines."""
@@ -760,7 +760,7 @@ class MainWindow(QMainWindow):
         self.save_project_as_action.setText(self.tr("Save project &as…"))
         self.new_episode_action.setText(self.tr("&New episode"))
         self.import_script_action.setText(self.tr("&Import script…"))
-        self.export_fountain_action.setText(self.tr("&Export script as Fountain…"))
+        self.export_fountain_action.setText(self.tr("&Export…"))
         self.close_episode_action.setText(self.tr("&Close episode"))
         self.quit_action.setText(self.tr("&Quit"))
         self.go_menu.setTitle(self.tr("&Go"))

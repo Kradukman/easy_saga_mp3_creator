@@ -65,6 +65,7 @@ from easy_saga.core.episode.script.character_identity import (
 )
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
+from easy_saga.core.episode.script.editing.script_export import list_scene_titles, select_character_elements, select_scene_elements
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import (
@@ -100,7 +101,16 @@ from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEdito
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
+from easy_saga.ui.episode.script.editor.pdf_export import save_pdf_file
 from easy_saga.ui.episode.script.layout_saving import LayoutSavePlan, plan_layout_save
+from easy_saga.ui.episode.script.script_export_dialog import (
+    CHARACTER,
+    FOUNTAIN_FORMAT,
+    SCENES,
+    WHOLE_SCRIPT,
+    ExportChoice,
+    ScriptExportDialog,
+)
 from easy_saga.ui.episode.script.script_formatting import ScriptFormatting
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
@@ -113,6 +123,7 @@ _NAVIGATOR_VISIBLE_SETTING = "script/navigator_visible"
 _SPLITTER_STATE_SETTING = "script/splitter_state"
 _DEFAULT_SPLITTER_SIZES = [220, 880]
 _FOUNTAIN_EXTENSION = ".fountain"
+_PDF_EXTENSION = ".pdf"
 _TOP_THIRD_SCROLL_PASSES = 3
 # How the full script is shown: the editor, the editor read-only without line types, or the
 # original text colored by type (where the types are corrected).
@@ -369,6 +380,7 @@ class ScriptTab(QWidget):
         self.scene_panel = self.navigator.scene_panel
         self.scene_panel.scene_activated.connect(self._go_to_script_line)
         self.scene_panel.hide_requested.connect(lambda: self.set_navigator_shown(False))
+        self.scene_panel.scenes_export_requested.connect(self._export_scenes)
         self.character_panel = self.navigator.character_panel
         self.character_panel.highlight_changed.connect(self._apply_character_highlight)
         self.character_panel.character_color_chosen.connect(self.character_color_chosen)
@@ -376,17 +388,19 @@ class ScriptTab(QWidget):
         self.character_panel.hide_requested.connect(lambda: self.set_navigator_shown(False))
         self.character_panel.character_clicked.connect(self._go_to_next_line_of_character)
         self.character_panel.character_rename_requested.connect(self.character_rename_requested)
+        self.character_panel.character_export_requested.connect(self._export_character)
         self.script_text_view.verticalScrollBar().valueChanged.connect(self._on_script_scrolled)
         self.character_overview = CharacterOverview()
         self.character_overview.line_activated.connect(self._go_to_script_line)
         self.character_overview.character_decisions_requested.connect(self._on_character_decisions_requested)
         self.character_overview.character_rename_requested.connect(self.character_rename_requested)
+        self.character_overview.character_export_requested.connect(self._export_character)
         self.character_overview.character_rename_typed.connect(self.character_rename_typed)
         self.character_overview.characters_merge_requested.connect(self._merge_characters)
         self.character_overview.character_lines_table.set_lines_menu_extender(self._add_character_actions_for_rows)
         self.occurrence_table = ScriptOccurrenceTable()
         self.occurrence_table.line_activated.connect(self._go_to_script_line)
-        self.occurrence_table.set_lines_menu_extender(self._add_character_actions_for_rows)
+        self.occurrence_table.set_lines_menu_extender(self._add_list_row_actions)
         self.occurrence_table.speaker_edited.connect(self._on_speaker_edited)
         self.character_overview.character_lines_table.speaker_edited.connect(self._on_speaker_edited)
         self.occurrence_page = self._build_occurrence_page()
@@ -873,6 +887,21 @@ class ScriptTab(QWidget):
             }
         return sorted(line_index for line_index in selected_lines if self._is_cue_line(line_index))
 
+    def _add_list_row_actions(self, context_menu: QMenu, line_indexes: list[int]) -> None:
+        """Right-click on rows of a list tab: export the scenes (Scenes tab), the characters' actions."""
+        if self._current_view_key == ScriptElementType.SCENE.value and self._analyzed_script is not None:
+            scene_line_indexes = [scene.line_index for scene in list_scenes(self._analyzed_script)]
+            scene_numbers = [scene_line_indexes.index(line_index) for line_index in line_indexes if line_index in scene_line_indexes]
+            if scene_numbers:
+                context_menu.addAction(self.tr("Export these scenes…"), lambda: self._export_scenes(scene_numbers))
+        self._add_character_actions_for_rows(context_menu, line_indexes)
+
+    def _export_scenes(self, scene_numbers: list[int]) -> None:
+        self.open_export_dialog(scene_numbers=scene_numbers)
+
+    def _export_character(self, character_name: str) -> None:
+        self.open_export_dialog(character_name=character_name)
+
     def _add_character_actions_for_rows(self, context_menu: QMenu, line_indexes: list[int]) -> None:
         """Right-click on rows of a list (Dialog tab, a character's lines): the cue lines of their speeches."""
         cue_line_indexes = sorted(
@@ -889,6 +918,7 @@ class ScriptTab(QWidget):
             self.character_rename_requested.emit,
             lambda: self._ask_cue_lines_name(cue_line_indexes),
             lambda new_name: self.reassign_cue_lines(cue_line_indexes, new_name),
+            self._export_character,
         )
 
     def _ask_cue_lines_name(self, cue_line_indexes: list[int]) -> None:
@@ -1184,6 +1214,72 @@ class ScriptTab(QWidget):
         self.ai_status_label.setToolTip(error_message)
 
     # ----- Editor: edit mode, layout, export ---------------------------------
+
+    def open_export_dialog(self, scene_numbers: list[int] | None = None, character_name: str = "") -> bool:
+        """File ▸ Export…: the whole script, some scenes or a character's lines, as Fountain or PDF (True if written)."""
+        self.flush_pending_edits()
+        if self._analyzed_script is None:
+            return False
+        script_elements = self._list_current_elements()
+        export_dialog = ScriptExportDialog(list_scene_titles(script_elements), self._analyzed_script.character_names, self)
+        if scene_numbers:
+            export_dialog.preselect_scenes(scene_numbers)
+        if character_name:
+            export_dialog.preselect_character(character_name)
+        if not export_dialog.exec():
+            return False
+        return self._export(export_dialog.get_choice(), script_elements)
+
+    def _export(self, export_choice: ExportChoice, script_elements: list) -> bool:
+        if export_choice.kind == WHOLE_SCRIPT and export_choice.file_format == FOUNTAIN_FORMAT:
+            return self.export_fountain()  # remembered as the episode's export
+        if export_choice.kind == SCENES:
+            script_elements = select_scene_elements(script_elements, export_choice.scene_numbers)
+        elif export_choice.kind == CHARACTER:
+            speakers_by_element = [
+                tuple(self._list_speakers([self._element_to_line(element_index)])) for element_index in range(len(script_elements))
+            ]
+            script_elements = select_character_elements(
+                script_elements, speakers_by_element, export_choice.character_name, export_choice.character_mode
+            )
+        export_path = self._ask_export_path(export_choice)
+        if export_path is None:
+            return False
+        try:
+            self._write_export_file(export_path, script_elements, export_choice.file_format)
+        except OSError as error:
+            QMessageBox.warning(self, self.tr("Cannot export script"), self.tr("{0} could not be written:\n{1}").format(export_path.name, error))
+            return False
+        QSettings().setValue(_LAST_SCRIPT_FOLDER_SETTING, str(export_path.parent))
+        return True
+
+    def _write_export_file(self, export_path: Path, script_elements: list, file_format: str) -> None:
+        """Fountain, or a PDF laid out and formatted like the editor. Raises OSError when it cannot be written."""
+        if file_format == FOUNTAIN_FORMAT:
+            save_fountain_file(export_path, script_elements)
+            return
+        name_formats, cue_formats = self.script_formatting.get_drawn_name_formats()
+        save_pdf_file(
+            export_path, script_elements, self.script_editor.get_page_layout(), self.editor_toolbar.get_script_font(), name_formats, cue_formats
+        )
+
+    def _ask_export_path(self, export_choice: ExportChoice) -> Path | None:
+        """The file to write; the proposed name says what is in it ("Episode 1 - Joe.pdf")."""
+        extension = _FOUNTAIN_EXTENSION if export_choice.file_format == FOUNTAIN_FORMAT else _PDF_EXTENSION
+        name_parts = [self._title or self.tr("Untitled")]
+        if export_choice.kind == CHARACTER:
+            name_parts.append(export_choice.character_name)
+        elif export_choice.kind == SCENES:
+            name_parts.append(self.tr("scenes"))
+        last_folder = Path(QSettings().value(_LAST_SCRIPT_FOLDER_SETTING, str(Path.home())))
+        file_filter = self.tr("Fountain scripts (*.fountain)") if extension == _FOUNTAIN_EXTENSION else self.tr("PDF files (*.pdf)")
+        chosen_path, _selected_filter = QFileDialog.getSaveFileName(
+            self, self.tr("Export"), str(last_folder / (" - ".join(name_parts) + extension)), file_filter
+        )
+        if not chosen_path:
+            return None
+        export_path = Path(chosen_path)
+        return export_path if export_path.suffix.lower() == extension else export_path.with_suffix(extension)
 
     def export_fountain(self) -> bool:
         """File > Export script as Fountain…: choose a .fountain file (the imported file is never overwritten)."""

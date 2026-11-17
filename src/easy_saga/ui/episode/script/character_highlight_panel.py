@@ -32,6 +32,7 @@ class CharacterHighlightPanel(QWidget):
     hide_requested = Signal()  # right-click ▸ Hide the navigator
     character_clicked = Signal(str)  # a name clicked (and selected) while "Jump to the next line on click" is on
     character_rename_requested = Signal(str)  # right-click ▸ Rename…
+    character_export_requested = Signal(str)  # right-click ▸ Export the lines of…
 
     def __init__(self) -> None:
         super().__init__()
@@ -155,6 +156,8 @@ class CharacterHighlightPanel(QWidget):
     def _build_menu_actions(self) -> None:
         self.rename_action = QAction(self)
         self.rename_action.triggered.connect(lambda: self.character_rename_requested.emit(self._menu_character_name))
+        self.export_action = QAction(self)
+        self.export_action.triggered.connect(lambda: self.character_export_requested.emit(self._menu_character_name))
         self.highlight_settings_action = QAction(self)
         self.highlight_settings_action.triggered.connect(self.highlight_settings_requested)
         self.reset_color_action = QAction(self)
@@ -175,6 +178,8 @@ class CharacterHighlightPanel(QWidget):
         context_menu = QMenu(self)
         if self._menu_character_name:
             context_menu.addAction(self.rename_action)
+            self.export_action.setText(self.tr("Export the lines of {0}…").format(self._menu_character_name))
+            context_menu.addAction(self.export_action)
             context_menu.addSeparator()
         context_menu.addAction(self.highlight_settings_action)
         context_menu.addAction(self.reset_color_action)

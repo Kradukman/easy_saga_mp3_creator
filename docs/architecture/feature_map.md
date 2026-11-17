@@ -83,6 +83,11 @@ user corrections, decisions, structure) and the undo stack.
   `core/.../editing/layout_formats.py`) → `layout_editing_requested` → `MainWindow._edit_page_layout` (popup) →
   `ScriptTab.show_page_layout` finishes the save (episode rules cleared, redundant line formats removed).
   Layout popup (`page_layout_dialog.py`): the sample is formatted directly with a `TextFormatToolbar` (per line type).
+- **Export** — File ▸ Export… (Cmd+E) → `ScriptTab.open_export_dialog` (`script_export_dialog.py`: whole script, scenes,
+  a character's lines in 3 modes; Fountain or PDF) → `core/.../editing/script_export.py` (`select_scene_elements`,
+  `select_character_elements`) → `fountain_writer.save_fountain_file` or `editor/pdf_export.save_pdf_file` (hidden
+  editor, drawn styles copied, `QPdfWriter`). Right-clicks open it preselected: navigator scenes (multi-select) and the
+  Scenes tab rows "Export these scenes…"; a character "Export the lines of X…" (navigator, Characters tab, script, lists).
 - **Search** — Script tab: `script_find_bar.py` (`ScriptFindBar`, always shown top right of the text, Cmd+F; matches of one
   line type or all, drawn with `set_find_selections` of the editor / original text, `get_type_at`). Lists: `SearchField`
   (`ui/common/search_field.py`) above the shared list table (`ScriptTab._list_search_texts`: one search per tab,

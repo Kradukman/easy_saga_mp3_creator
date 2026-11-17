@@ -19,6 +19,7 @@ def add_character_rename_actions(
     on_rename_character: Callable[[str], None],
     on_new_character: Callable[[], None],
     on_reassign_lines: Callable[[str], None],
+    on_export_character: Callable[[str], None] | None = None,
 ) -> None:
     """Add the actions; nothing when there is no speaker and no cue line.
 
@@ -34,6 +35,9 @@ def add_character_rename_actions(
     for speaker_name in speaker_names:
         rename_text = QCoreApplication.translate("CharacterRenameMenu", "Rename {0}…").format(speaker_name)
         context_menu.addAction(rename_text, lambda name=speaker_name: on_rename_character(name))
+        if on_export_character is not None:
+            export_text = QCoreApplication.translate("CharacterRenameMenu", "Export the lines of {0}…").format(speaker_name)
+            context_menu.addAction(export_text, lambda name=speaker_name: on_export_character(name))
     if not cue_line_count:
         return
     reassign_text = QCoreApplication.translate("CharacterRenameMenu", "Re-assign to ({0})").format(cue_line_count)

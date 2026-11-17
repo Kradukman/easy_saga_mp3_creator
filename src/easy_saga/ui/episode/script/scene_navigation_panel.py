@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
 from easy_saga.ui.common.search_field import SearchField
@@ -15,6 +15,7 @@ class SceneNavigationPanel(QWidget):
 
     scene_activated = Signal(int)  # line index of the scene heading
     hide_requested = Signal()  # right-click ▸ Hide scenes
+    scenes_export_requested = Signal(list)  # right-click ▸ Export these scenes…: scene numbers (rows)
 
     def __init__(self) -> None:
         super().__init__()
@@ -22,6 +23,7 @@ class SceneNavigationPanel(QWidget):
         self.scene_search_field = SearchField()
         self.scene_search_field.textChanged.connect(self._filter_scenes)
         self.scene_list = QListWidget()
+        self.scene_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)  # several scenes to export
         # Long titles end with "…" (full title in the tooltip) instead of a horizontal scrollbar.
         self.scene_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scene_list.setTextElideMode(Qt.TextElideMode.ElideRight)
@@ -37,6 +39,9 @@ class SceneNavigationPanel(QWidget):
         self._content_pages.addWidget(self.no_scene_label)
 
         # Right-click anywhere on the panel (the list passes the event up): Hide scenes.
+        self.export_action = QAction(self)
+        self.export_action.triggered.connect(self._on_export_triggered)
+        self.addAction(self.export_action)
         self.hide_action = QAction(self)
         self.hide_action.triggered.connect(self.hide_requested)
         self.addAction(self.hide_action)
@@ -79,7 +84,15 @@ class SceneNavigationPanel(QWidget):
         """Set every user-visible text in the current language."""
         self.no_scene_label.setText(self.tr("No scenes detected"))
         self.hide_action.setText(self.tr("Hide scenes"))
+        self.export_action.setText(self.tr("Export these scenes…"))
         self.scene_search_field.setPlaceholderText(self.tr("Search a scene"))
+
+    def _on_export_triggered(self) -> None:
+        """The selected scenes (else the current one) go to the export dialog."""
+        selected_rows = sorted(index.row() for index in self.scene_list.selectedIndexes())
+        if not selected_rows and self.scene_list.currentRow() >= 0:
+            selected_rows = [self.scene_list.currentRow()]
+        self.scenes_export_requested.emit(selected_rows)
 
     def _filter_scenes(self, search_text: str) -> None:
         """Show only the scenes whose title contains the search (ignoring case)."""

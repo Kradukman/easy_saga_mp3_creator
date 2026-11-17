@@ -62,6 +62,7 @@ class CharacterOverview(QWidget):
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
     marker_staged = Signal(str, str)  # character id, marker (not a setup)
     character_rename_requested = Signal(str)  # right-click ▸ Rename… on a character
+    character_export_requested = Signal(str)  # right-click ▸ Export the lines of… on a character
     character_rename_typed = Signal(str, str)  # old name, new name typed in the characters table
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character")
 
@@ -350,6 +351,9 @@ class CharacterOverview(QWidget):
         character_name = self._get_character_name_at(clicked_index)
         character_menu = QMenu(self)
         character_menu.addAction(self.tr("Rename…"), lambda: self.character_rename_requested.emit(character_name))
+        character_menu.addAction(
+            self.tr("Export the lines of {0}…").format(character_name), lambda: self.character_export_requested.emit(character_name)
+        )
         character_menu.addSeparator()
         character_menu.addAction(self.tr("Split…"), lambda: self._add_shared_line_candidate(character_name))
         if not is_group_name(character_name, self._character_decisions):

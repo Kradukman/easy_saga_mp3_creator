@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
+from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
 from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
@@ -16,6 +17,7 @@ from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmb
 from easy_saga.ui.episode.script import script_tab as script_tab_module
 from easy_saga.ui.common.ai_models import SharedAiModels
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color
+from easy_saga.ui.episode.script.script_export_dialog import ScriptExportDialog
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW
 
@@ -1095,3 +1097,72 @@ def test_the_navigator_searches_a_character_and_keeps_the_highlight(qtbot, tmp_p
 
     assert [character_list.item(row).isHidden() for row in range(character_list.count())] == [False, True]  # Thuna, Tyfus
     assert character_panel.get_highlight_colors() == {"Tyfus": DEFAULT_SLOT_COLORS[0]}
+
+
+# ----- Export: whole script, scenes, a character's lines; Fountain or PDF --------
+
+
+def _export_with(monkeypatch, export_path: Path, configure_dialog) -> list:
+    """The export dialog is set by `configure_dialog` and accepted; the file goes to `export_path`."""
+    seen_choices = []
+
+    def fake_exec(dialog: ScriptExportDialog) -> bool:
+        configure_dialog(dialog)
+        seen_choices.append(dialog.get_choice())
+        return True
+
+    monkeypatch.setattr(ScriptExportDialog, "exec", fake_exec)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(export_path), ""))
+    return seen_choices
+
+
+def test_chosen_scenes_are_exported_as_fountain(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    export_path = tmp_path / "scene 2.fountain"
+    _export_with(monkeypatch, export_path, lambda dialog: dialog.preselect_scenes([1]))
+
+    assert script_tab.open_export_dialog()
+
+    exported_text = export_path.read_text(encoding="utf-8")
+    assert "SEQUENCE 02" in exported_text and "SEQUENCE 01" not in exported_text
+
+
+def test_a_character_s_dialog_only_is_exported(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    export_path = tmp_path / "tyfus.fountain"
+
+    def choose_tyfus_dialog_only(dialog: ScriptExportDialog) -> None:
+        dialog.preselect_character("Tyfus")
+        dialog._mode_radios[CharacterExportMode.DIALOG_ONLY].setChecked(True)
+
+    _export_with(monkeypatch, export_path, choose_tyfus_dialog_only)
+    assert script_tab.open_export_dialog()
+
+    exported_lines = [line for line in export_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert exported_lines == ["!Bien dormi.", "!On y va ?"]  # plain paragraphs: forced action in Fountain
+
+
+def test_the_whole_script_is_exported_as_pdf(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    export_path = tmp_path / "episode.pdf"
+    _export_with(monkeypatch, export_path, lambda dialog: dialog.pdf_radio.setChecked(True))
+
+    assert script_tab.open_export_dialog()
+
+    assert export_path.read_bytes().startswith(b"%PDF")
+
+
+def test_right_clicks_open_the_export_preselected(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    seen_choices = _export_with(monkeypatch, tmp_path / "export.fountain", lambda dialog: None)
+    scene_list = script_tab.scene_panel.scene_list
+    scene_list.item(0).setSelected(True)
+    scene_list.item(1).setSelected(True)
+
+    script_tab.scene_panel.export_action.trigger()  # navigator: Export these scenes…
+    script_tab.character_overview.character_export_requested.emit("Thuna")  # Characters tab: Export the lines of Thuna…
+
+    assert [(choice.kind, choice.scene_numbers, choice.character_name) for choice in seen_choices] == [
+        ("scenes", [0, 1], ""),
+        ("character", [], "Thuna"),
+    ]

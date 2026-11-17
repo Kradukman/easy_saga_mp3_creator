@@ -168,8 +168,8 @@ class ScriptFormatting(QObject):
             return episode_format
         return layout_format.merged_with(episode_format) if episode_format else layout_format
 
-    def _draw_rules(self) -> None:
-        """The editor draws the characters' names and the setups' cues with their formats (layout's, then episode's)."""
+    def get_drawn_name_formats(self) -> tuple[dict[str, TextFormat], dict[str, TextFormat]]:
+        """(characters' name formats by normalized name, cue formats by normalized cue text), as drawn."""
         character_formats = _layer_formats(self._layout_character_formats, self.formatting.character_formats)
         setup_formats = _layer_formats(self._layout_setup_formats, self.formatting.setup_formats)
         cue_formats = {
@@ -177,7 +177,11 @@ class ScriptFormatting(QObject):
             for cue_key, setup_id in self._setup_ids_by_cue_key.items()
             if setup_id in setup_formats
         }
-        self._script_editor.set_name_formats(character_formats, cue_formats)
+        return character_formats, cue_formats
+
+    def _draw_rules(self) -> None:
+        """The editor draws the characters' names and the setups' cues with their formats (layout's, then episode's)."""
+        self._script_editor.set_name_formats(*self.get_drawn_name_formats())
 
 
 def _layer_formats(layout_formats: dict[str, TextFormat], episode_formats: dict[str, TextFormat]) -> dict[str, TextFormat]:
