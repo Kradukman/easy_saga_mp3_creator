@@ -67,11 +67,6 @@ class CharacterCue:
     dialog_start: int | None
 
 
-def normalize_character_name(name: str) -> str:
-    """Return the identity key of a name: "Mike  Powel" and "mike powel" give the same key."""
-    return " ".join(name.split()).casefold()
-
-
 def parse_character_cue(
     lines: tuple[ScriptLine, ...],
     line_index: int,

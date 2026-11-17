@@ -15,7 +15,7 @@ from PySide6.QtGui import QBrush, QColor, QFont, QPalette, QSyntaxHighlighter, Q
 
 from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern, name_key
 from easy_saga.core.episode.script.script_line import TextRun
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
@@ -48,7 +48,7 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
     def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
         """Formats of characters' names (by normalized name) and of whole cues (by normalized cue text: a setup's cues)."""
         self._character_name_patterns = [
-            (_build_name_pattern(name_key), text_format) for name_key, text_format in character_formats.items()
+            (build_whole_word_pattern((character_key,)), text_format) for character_key, text_format in character_formats.items()
         ]
         self._cue_formats = dict(cue_formats)  # the editor draws the lines again
 
@@ -81,7 +81,7 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
 
     def _draw_cue_formats(self, text: str) -> None:
         """A setup's format on the whole cue, then each formatted character's name."""
-        cue_format = self._cue_formats.get(normalize_character_name(text))
+        cue_format = self._cue_formats.get(name_key(text))
         if cue_format is not None:
             self._add_format(0, len(text), cue_format)
         for name_pattern, name_format in self._character_name_patterns:
@@ -154,12 +154,6 @@ def read_shown_format(char_format: QTextCharFormat) -> TextFormat:
 
 def _read_brush_color(brush: QBrush) -> str:
     return brush.color().name() if brush.style() != Qt.BrushStyle.NoBrush else ""
-
-
-def _build_name_pattern(name_key: str) -> re.Pattern:
-    """A normalized name as a whole word, ignoring case and the number of spaces."""
-    name_parts = (re.escape(name_part) for name_part in name_key.split())
-    return re.compile(r"(?<!\w)" + r"\s+".join(name_parts) + r"(?!\w)", re.IGNORECASE)
 
 
 def _build_source_char_format(line_char_format: QTextCharFormat, text_run: TextRun) -> QTextCharFormat:

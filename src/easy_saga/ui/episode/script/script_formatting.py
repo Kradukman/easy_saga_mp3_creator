@@ -14,7 +14,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication, QObject, Signal
 from PySide6.QtWidgets import QMessageBox, QWidget
 
-from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -62,7 +62,7 @@ class ScriptFormatting(QObject):
             setup_names = {setup.setup_id: setup.name for setup in character.recording_setups} if character else {}
             for character_line in character_lines:
                 if character_line.setup_id:
-                    self._setup_ids_by_cue_key[normalize_character_name(character_line.cue_text)] = character_line.setup_id
+                    self._setup_ids_by_cue_key[name_key(character_line.cue_text)] = character_line.setup_id
                     setup_name = setup_names.get(character_line.setup_id, "")
                     self._setup_names_by_id[character_line.setup_id] = f"{character.name} {setup_name}".strip()
         self._draw_rules()
@@ -104,18 +104,18 @@ class ScriptFormatting(QObject):
         if not speaker_name:
             self._script_editor.apply_user_format(text_format)
             return
-        name_key = normalize_character_name(speaker_name)
-        current_name_format = self._get_character_format(name_key)
-        setup_id = self._setup_ids_by_cue_key.get(normalize_character_name(self._get_element_text(element_index)), "")
+        character_key = name_key(speaker_name)
+        current_name_format = self._get_character_format(character_key)
+        setup_id = self._setup_ids_by_cue_key.get(name_key(self._get_element_text(element_index)), "")
         if current_name_format is None and not setup_id:  # the first format of this character: every cue of theirs
-            self._change_formatting(self.formatting.with_character_format(name_key, text_format))
+            self._change_formatting(self.formatting.with_character_format(character_key, text_format))
             return
         current_name_format = current_name_format or TextFormat()
         target = ask_format_target(self._dialog_parent, self._list_cue_targets(speaker_name, setup_id))
         if target == THIS_LINE:
             self._script_editor.apply_user_format(text_format)
         elif target == ALL_CHARACTER_LINES:
-            self._change_formatting(self.formatting.with_character_format(name_key, current_name_format.merged_with(text_format)))
+            self._change_formatting(self.formatting.with_character_format(character_key, current_name_format.merged_with(text_format)))
         elif target == ALL_SETUP_LINES:
             setup_format = self.formatting.setup_formats.get(setup_id, TextFormat()).merged_with(text_format)
             self._change_formatting(self.formatting.with_setup_format(setup_id, setup_format))
@@ -161,10 +161,10 @@ class ScriptFormatting(QObject):
         self._draw_rules()
         self.formatting_changed.emit()
 
-    def _get_character_format(self, name_key: str) -> TextFormat | None:
+    def _get_character_format(self, character_key: str) -> TextFormat | None:
         """The character's format: the layout's with the episode's on top, None when neither has one."""
-        layout_format = self._layout_character_formats.get(name_key)
-        episode_format = self.formatting.character_formats.get(name_key)
+        layout_format = self._layout_character_formats.get(character_key)
+        episode_format = self.formatting.character_formats.get(character_key)
         if layout_format is None:
             return episode_format
         return layout_format.merged_with(episode_format) if episode_format else layout_format

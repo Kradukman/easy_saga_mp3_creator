@@ -12,11 +12,11 @@ and line counts, their merges, and the pairs the user said are different charact
 """
 
 import re
-import unicodedata
 from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from enum import Enum
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import get_line_type, is_dialog_type
 from easy_saga.core.episode.script.script_line import ScriptLine
@@ -206,25 +206,25 @@ def without_unused_merges(decisions: CharacterDecisions, written_names: tuple[st
     A merge is kept while its name is written, or reached through a kept merge (Joey -> Jo -> Joe keeps
     Jo -> Joe while "Joey" is written); the parts of a split and the chosen group speakers count as written.
     """
-    used_keys = {_comparison_key(name) for name in written_names}
-    used_keys |= {_comparison_key(part) for _shared_name, parts in decisions.split_names for part in parts}
-    used_keys |= {_comparison_key(speaker) for _index, _text, speakers in decisions.line_speakers for speaker in speakers}
+    used_keys = {name_key(name) for name in written_names}
+    used_keys |= {name_key(part) for _shared_name, parts in decisions.split_names for part in parts}
+    used_keys |= {name_key(speaker) for _index, _text, speakers in decisions.line_speakers for speaker in speakers}
     kept_merges: list[tuple[str, str]] = []
     has_new_merge = True
     while has_new_merge:  # a kept merge makes its kept name used: chains are followed
         new_merges = [
-            merge for merge in decisions.merged_names if merge not in kept_merges and _comparison_key(merge[0]) in used_keys
+            merge for merge in decisions.merged_names if merge not in kept_merges and name_key(merge[0]) in used_keys
         ]
         kept_merges += new_merges
-        used_keys |= {_comparison_key(kept_name) for _variant, kept_name in new_merges}
+        used_keys |= {name_key(kept_name) for _variant, kept_name in new_merges}
         has_new_merge = bool(new_merges)
     return replace(decisions, merged_names=tuple(merge for merge in decisions.merged_names if merge in kept_merges))
 
 
 def is_group_name(name: str, decisions: CharacterDecisions) -> bool:
     """True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups."""
-    name_key = _comparison_key(name)
-    return name_key in _BUILT_IN_GROUP_NAME_KEYS or name_key in {_comparison_key(group) for group in decisions.group_names}
+    character_key = name_key(name)
+    return character_key in _BUILT_IN_GROUP_NAME_KEYS or character_key in {name_key(group) for group in decisions.group_names}
 
 
 def resolve_speaker_names(cue_line_index: int, speaker_name: str, decisions: CharacterDecisions) -> tuple[str, ...]:
@@ -330,7 +330,7 @@ def is_shared_name(name: str) -> bool:
 
 def are_names_similar(first_name: str, second_name: str) -> bool:
     """Close spelling, or one name starting the other; numbered names ("Type 1"/"Type 2") differ."""
-    first_key, second_key = _comparison_key(first_name), _comparison_key(second_name)
+    first_key, second_key = name_key(first_name), name_key(second_name)
     is_only_number_different = _DIGITS_PATTERN.sub("#", first_key) == _DIGITS_PATTERN.sub("#", second_key)
     if is_only_number_different:
         return False
@@ -376,8 +376,8 @@ def find_shared_line_candidates(
     character_names: tuple[str, ...], decisions: CharacterDecisions, other_episode_names: tuple[str, ...] = ()
 ) -> list[SharedLineCandidate]:
     """Names made of several names ("Curling + Lala"), with their parts in known spellings (this episode's first)."""
-    known_names_by_key = {_comparison_key(name): name for name in other_episode_names}
-    known_names_by_key.update({_comparison_key(name): name for name in character_names})
+    known_names_by_key = {name_key(name): name for name in other_episode_names}
+    known_names_by_key.update({name_key(name): name for name in character_names})
     dismissed_names = set(decisions.dismissed_shared_names)
     candidates = []
     for name in character_names:
@@ -385,7 +385,7 @@ def find_shared_line_candidates(
             continue
         part_names = [part.strip() for part in _SHARED_NAME_SEPARATOR_PATTERN.split(name) if part.strip()]
         if len(part_names) >= 2:
-            suggested_parts = tuple(known_names_by_key.get(_comparison_key(part), part) for part in part_names)
+            suggested_parts = tuple(known_names_by_key.get(name_key(part), part) for part in part_names)
             candidates.append(SharedLineCandidate(name, suggested_parts))
     return candidates
 
@@ -456,16 +456,9 @@ def character_decisions_from_json(json_decisions: dict, lines: tuple[ScriptLine,
     return _without_stale_line_speakers(decisions, lines)
 
 
-def _comparison_key(name: str) -> str:
-    """Name without accents, case or extra spaces: "Élève  1" -> "eleve 1"."""
-    decomposed_name = unicodedata.normalize("NFKD", name)
-    name_without_accents = "".join(character for character in decomposed_name if not unicodedata.combining(character))
-    return " ".join(name_without_accents.casefold().split())
-
-
 def _measure_spelling_similarity(first_name: str, second_name: str) -> float:
     """From 0 (nothing in common) to 1 (same name, ignoring case and accents)."""
-    return SequenceMatcher(None, _comparison_key(first_name), _comparison_key(second_name)).ratio()
+    return SequenceMatcher(None, name_key(first_name), name_key(second_name)).ratio()
 
 
 def _count_direct_replies(speaking_turns: list[SpeakingTurn], first_name: str, second_name: str) -> int:
@@ -498,18 +491,18 @@ def _find_known_elsewhere_pairs(
     candidate_stats: list[CharacterStats], project_knowledge: ProjectNameKnowledge, dismissed_pairs: set[tuple[str, str]]
 ) -> list[SimilarNamePair]:
     """Names merged in another episode, or one global character with several names here: propose them again."""
-    stats_by_key = {_comparison_key(stats.name): stats for stats in candidate_stats}
+    stats_by_key = {name_key(stats.name): stats for stats in candidate_stats}
     known_pairs = []
     for variant_name, kept_name, episode_title in project_knowledge.merged_names:
-        variant_stats = stats_by_key.get(_comparison_key(variant_name))
-        kept_stats = stats_by_key.get(_comparison_key(kept_name))
+        variant_stats = stats_by_key.get(name_key(variant_name))
+        kept_stats = stats_by_key.get(name_key(kept_name))
         if variant_stats is None or variant_stats is kept_stats:
             continue
         kept_name_here = kept_stats.name if kept_stats is not None else kept_name
         kept_line_count = kept_stats.spoken_line_count if kept_stats is not None else 0
         known_pairs.append(_build_known_pair(kept_name_here, kept_line_count, variant_stats, episode_title))
     for character_names in project_knowledge.same_character_names:
-        names_here = [stats_by_key[_comparison_key(name)] for name in character_names if _comparison_key(name) in stats_by_key]
+        names_here = [stats_by_key[name_key(name)] for name in character_names if name_key(name) in stats_by_key]
         names_here = sorted({stats.name: stats for stats in names_here}.values(), key=lambda stats: -stats.spoken_line_count)
         for variant_stats in names_here[1:]:
             known_pairs.append(_build_known_pair(names_here[0].name, names_here[0].spoken_line_count, variant_stats, ""))
@@ -538,9 +531,9 @@ def _count_lines_in_project(
     """The same stats, with the lines of the same name in the other episodes added (a verdict for the saga)."""
     other_line_counts: dict[str, int] = {}
     for name, line_count, _episode_title in project_knowledge.line_counts:
-        other_line_counts[_comparison_key(name)] = other_line_counts.get(_comparison_key(name), 0) + line_count
+        other_line_counts[name_key(name)] = other_line_counts.get(name_key(name), 0) + line_count
     return [
-        replace(stats, spoken_line_count=stats.spoken_line_count + other_line_counts.get(_comparison_key(stats.name), 0))
+        replace(stats, spoken_line_count=stats.spoken_line_count + other_line_counts.get(name_key(stats.name), 0))
         for stats in candidate_stats
     ]
 
@@ -552,10 +545,10 @@ def _find_pairs_with_other_episodes(
     already_proposed_names: set[str],
 ) -> list[SimilarNamePair]:
     """A name of this episode close to a name that only speaks in other episodes (no replies across episodes)."""
-    episode_keys = {_comparison_key(stats.name) for stats in project_wide_stats}
+    episode_keys = {name_key(stats.name) for stats in project_wide_stats}
     similar_pairs = []
     for outside_name, outside_line_count, episode_title in project_knowledge.line_counts:
-        if _comparison_key(outside_name) in episode_keys or is_shared_name(outside_name):
+        if name_key(outside_name) in episode_keys or is_shared_name(outside_name):
             continue
         outside_stats = CharacterStats(outside_name, outside_line_count, 0, "")
         for episode_stats in project_wide_stats:

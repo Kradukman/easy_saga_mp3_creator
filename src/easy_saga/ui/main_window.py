@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, ProjectFileError, is_project_folder
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LANGUAGES, LanguageManager
@@ -402,7 +402,7 @@ class MainWindow(QMainWindow):
     def _on_project_character_changed(self, character_id: str, name: str, description: str) -> None:
         """The Characters page edited a name or a description: a new name renames the character everywhere."""
         old_name = self._get_project_character_name(character_id)
-        if old_name and name.strip() and normalize_character_name(name) != normalize_character_name(old_name):
+        if old_name and name.strip() and name_key(name) != name_key(old_name):
             self.rename_character(old_name, name)
         current_name = self._get_project_character_name(character_id)
         if current_name:  # gone when merged into another character

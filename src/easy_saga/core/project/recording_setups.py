@@ -9,10 +9,10 @@ character, so they apply to every episode.
 """
 
 import re
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+from easy_saga.core.episode.script.name_matching import remove_accents
 from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
 from easy_saga.core.episode.script.line_types import is_dialog_type, is_indication_type
 from easy_saga.core.project.project_model import SETUP_ID_PREFIX, Project, ProjectCharacter, RecordingSetup, build_new_id
@@ -89,9 +89,7 @@ class EpisodeRecordingSetups:
 
 def normalize_marker(marker_text: str) -> str:
     """The identity of a marker: "(V.O.)" -> "vo", "Au Téléphone," -> "au telephone"."""
-    decomposed_text = unicodedata.normalize("NFKD", marker_text)
-    text_without_accents = "".join(character for character in decomposed_text if not unicodedata.combining(character))
-    text_without_dots = text_without_accents.replace(".", "")  # "V.O." is one word: "vo"
+    text_without_dots = remove_accents(marker_text).replace(".", "")  # "V.O." is one word: "vo"
     return " ".join(_NOT_WORD_PATTERN.sub(" ", text_without_dots).casefold().split())
 
 

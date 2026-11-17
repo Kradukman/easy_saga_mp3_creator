@@ -67,6 +67,7 @@ from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_
 from easy_saga.core.episode.script.editing.script_export import list_scene_titles, select_character_elements, select_scene_elements
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.line_types import is_cue_type
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import (
     analyze_script_elements, build_script_elements, list_element_source_positions
@@ -80,10 +81,7 @@ from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrecti
 from easy_saga.core.episode.script.editing.page_layouts import CUSTOM_LAYOUT_KEY_PREFIX, ScriptPageLayout, with_type_formats
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.common.ai_models import (
-    are_ai_models_downloaded,
-    get_shared_ai_models,
-    is_ai_analysis_enabled,
-    run_ai_type_refinement,
+    are_ai_models_downloaded, get_shared_ai_models, is_ai_analysis_enabled, run_ai_type_refinement
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 from easy_saga.ui.common.search_field import SearchField
@@ -600,11 +598,11 @@ class ScriptTab(QWidget):
     def _list_proposed_character_names(self) -> tuple[str, ...]:
         """Names proposed while typing a character: this episode's, then the other episodes' ones."""
         episode_names = self._analyzed_script.character_names if self._analyzed_script else ()
-        episode_keys = {name.casefold() for name in episode_names}
+        episode_keys = {name_key(name) for name in episode_names}
         other_names = tuple(
             name
             for name, _line_count, _episode_title in self._project_knowledge.line_counts
-            if name.casefold() not in episode_keys
+            if name_key(name) not in episode_keys
         )
         return episode_names + other_names
 

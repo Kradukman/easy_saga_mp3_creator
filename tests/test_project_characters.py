@@ -132,14 +132,21 @@ def test_characters_said_different_are_not_proposed_again_anywhere():
 
 
 def test_a_global_merge_is_proposed_in_the_episode_that_has_both_names():
-    episode = _build_episode("Episode 1", [("Neli", "Bonjour."), ("Joe", "Oui."), ("Néli", "Salut.")])
+    episode = _build_episode("Episode 1", [("Neli", "Bonjour."), ("Joe", "Oui."), ("Nelly", "Salut.")])
     project = sync_project_characters(Project(name="Saga", episodes=(episode,)))
     neli = find_project_character(project.characters, "Neli")
-    project = with_characters_merged(project, neli.character_id, find_project_character(project.characters, "Néli").character_id)
+    project = with_characters_merged(project, neli.character_id, find_project_character(project.characters, "Nelly").character_id)
 
     knowledge = list_project_name_knowledge(project)[episode.episode_id]
 
-    assert ("Neli", "Néli") in knowledge.same_character_names
+    assert ("Neli", "Nelly") in knowledge.same_character_names
+
+
+def test_names_written_with_or_without_accents_are_one_character():
+    episode = _build_episode("Episode 1", [("Neli", "Bonjour."), ("Joe", "Oui."), ("Néli", "Salut.")])
+    project = sync_project_characters(Project(name="Saga", episodes=(episode,)))
+
+    assert find_project_character(project.characters, "Néli") == find_project_character(project.characters, "Neli")
 
 
 def test_a_character_highlight_color_is_found_by_any_of_its_script_names():

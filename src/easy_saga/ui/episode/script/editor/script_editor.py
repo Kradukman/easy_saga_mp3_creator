@@ -38,15 +38,13 @@ from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_type_after_return,
 )
 from easy_saga.core.episode.script.editing.script_element_clipboard import (
-    ELEMENTS_MIME_TYPE,
-    clip_element,
-    read_elements_json,
-    write_elements_json,
+    ELEMENTS_MIME_TYPE, clip_element, read_elements_json, write_elements_json
 )
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, get_line_type, is_cue_type, is_dialog_type, is_direction_type
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
@@ -698,9 +696,9 @@ class ScriptEditor(QTextEdit):
         """In a Character line, propose the names starting like what is typed."""
         block = self.textCursor().block()
         typed_name = block.text().strip()
-        known_names = {name.casefold() for name in self._character_names_model.stringList()}
+        known_keys = {name_key(name) for name in self._character_names_model.stringList()}
         is_character_line = is_cue_type(read_line_state(block).element_type)
-        if not is_character_line or not typed_name or typed_name.casefold() in known_names:
+        if not is_character_line or not typed_name or name_key(typed_name) in known_keys:
             self._completer.popup().hide()
             return
         self._completer.setCompletionPrefix(typed_name)

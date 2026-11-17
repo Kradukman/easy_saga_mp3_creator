@@ -9,7 +9,8 @@ file whose types are guessed. Two conversions:
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle, normalize_character_name
+from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -79,9 +80,9 @@ def analyze_script_elements(script_elements: list[ScriptElement], source_path: P
     for line_index, script_element in enumerate(script_elements):
         speaker_name = _update_speaker(script_element, speaker_name)
         if is_cue_type(script_element.element_type) and speaker_name:
-            display_names_by_key.setdefault(normalize_character_name(speaker_name), speaker_name)
+            display_names_by_key.setdefault(name_key(speaker_name), speaker_name)
         line_speaker_name = speaker_name if _is_spoken(script_element) else ""
-        line_speaker_name = display_names_by_key.get(normalize_character_name(line_speaker_name), line_speaker_name)
+        line_speaker_name = display_names_by_key.get(name_key(line_speaker_name), line_speaker_name)
         classified_lines.append(
             ClassifiedLine(
                 line_index=line_index,

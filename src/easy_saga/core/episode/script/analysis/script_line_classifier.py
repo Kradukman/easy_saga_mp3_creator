@@ -14,10 +14,10 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCue,
     CharacterCueStyle,
-    normalize_character_name,
     parse_character_cue,
 )
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
@@ -100,7 +100,7 @@ def _choose_display_names(cues) -> dict[str, str]:
     """For each character, keep the most frequent spelling ("Mike Powel" over "Mike powel")."""
     spellings_by_key: dict[str, Counter] = {}
     for cue in cues:
-        spellings_by_key.setdefault(normalize_character_name(cue.name), Counter())[cue.name] += 1
+        spellings_by_key.setdefault(name_key(cue.name), Counter())[cue.name] += 1
     return {key: spellings.most_common(1)[0][0] for key, spellings in spellings_by_key.items()}
 
 
@@ -110,7 +110,7 @@ def _choose_native_display_names(lines: tuple[ScriptLine, ...]) -> dict[str, str
     for script_line in lines:
         if script_line.source_element_type == "Character" and script_line.text.strip():
             character_name = script_line.text.strip()
-            spellings_by_key.setdefault(normalize_character_name(character_name), Counter())[character_name] += 1
+            spellings_by_key.setdefault(name_key(character_name), Counter())[character_name] += 1
     return {key: spellings.most_common(1)[0][0] for key, spellings in spellings_by_key.items()}
 
 
@@ -152,7 +152,7 @@ def _classify_cue_line(
     script_line: ScriptLine, cue: CharacterCue, profile: ScriptFormatProfile, dialog_block: _DialogBlockState
 ) -> tuple[list[ClassifiedSegment], str]:
     """Character name, its qualifiers as indications, then the inline dialog if any."""
-    speaker_key = normalize_character_name(cue.name)
+    speaker_key = name_key(cue.name)
     segments = [ClassifiedSegment(*cue.name_span, ScriptElementType.CHARACTER, f"cue_{profile.cue_style.value}")]
     segments += [
         ClassifiedSegment(*qualifier_span, ScriptElementType.INDICATION, "cue_qualifier")
@@ -184,7 +184,7 @@ def _classify_native_line(
     """Use the element type stored in the file (Final Draft)."""
     native_type = script_line.source_element_type
     if native_type == "Character":
-        dialog_block.speaker_key = normalize_character_name(script_line.text)
+        dialog_block.speaker_key = name_key(script_line.text)
         return [_whole_line(script_line, ScriptElementType.CHARACTER, "native")], dialog_block.speaker_key
     if native_type == "Dialogue":
         return _split_dialog_text(script_line.text, 0, len(script_line.text)), dialog_block.speaker_key

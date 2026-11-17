@@ -2,9 +2,9 @@
 
 import pytest
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCueStyle,
-    normalize_character_name,
     parse_character_cue,
 )
 from easy_saga.core.episode.script.script_line import ScriptLine
@@ -87,7 +87,7 @@ def test_inline_sentence_with_colon_is_not_a_cue():
 
 
 def test_normalized_names_ignore_case_and_spaces():
-    assert normalize_character_name("Mike  powel") == normalize_character_name("Mike Powel")
+    assert name_key("Mike  powel") == name_key("Mike Powel")
 
 
 def test_inline_dash_separators_are_equivalent():

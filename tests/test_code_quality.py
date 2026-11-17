@@ -24,10 +24,10 @@ OVERSIZED_CLASSES = {
     "ui/episode/script/editor/script_editor.py ScriptEditor": 625,
 }
 OVERSIZED_MODULES = {
-    "ui/episode/script/script_tab.py": 1599,
+    "ui/episode/script/script_tab.py": 1597,
     "ui/main_window.py": 794,
-    "ui/episode/script/editor/script_editor.py": 774,
-    "core/episode/script/character_identity.py": 631,
+    "ui/episode/script/editor/script_editor.py": 772,
+    "core/episode/script/character_identity.py": 624,
 }
 LONG_FUNCTIONS = {
     "ui/episode/script/script_tab.py _build_script_page": 61,

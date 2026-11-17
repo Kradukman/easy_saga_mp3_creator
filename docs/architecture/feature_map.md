@@ -151,6 +151,9 @@ user corrections, decisions, structure) and the undo stack.
   rules, editor type, default tag, Fountain prefix…). Logic that depends on the type asks it; `ClassifiedLine` gives
   `cue_segment`, `is_cue_line`, `is_scene_heading_line`, `dialog_segments`. `tests/test_code_quality.py` keeps type names
   in their homes (allow-list that only shrinks).
+- **Names** — `name_matching.py`: `name_key` (identity of a name: case, spaces and accents ignored, "Élise" = "elise"),
+  `build_whole_word_pattern` (names as whole words in a text, same tolerance; rename, highlight, editor highlighter),
+  `remove_accents`. Saved character formats are re-keyed with `name_key` on load.
 - Models: `script_line.py` (lines, text runs), `script_element_type.py`, `loaded_script.py`, `classified_script.py`.
 - `loading/`: `script_loader.py` + `readers/` (one per format). New format: a reader (high) + `SCRIPT_READERS_BY_EXTENSION` in the loader (high).
 - `analysis/`: `script_analyzer.py` (entry), `script_line_classifier.py`, `script_line_markers.py`,

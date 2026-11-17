@@ -9,11 +9,11 @@ while real characters, who speak again and again, make their style win.
 from collections import Counter
 from dataclasses import dataclass
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     INLINE_SEPARATORS,
     CharacterCue,
     CharacterCueStyle,
-    normalize_character_name,
     parse_character_cue,
 )
 from easy_saga.core.episode.script.script_line import ScriptLine
@@ -54,7 +54,7 @@ def detect_script_format_profile(lines: tuple[ScriptLine, ...]) -> ScriptFormatP
     best_profile = ScriptFormatProfile(cue_style=CharacterCueStyle.NONE)
     for cue_style, inline_separator in _CANDIDATE_CUE_CONVENTIONS:
         cues_by_line_index = _find_all_cues(lines, cue_style, inline_separator)
-        name_counts = Counter(normalize_character_name(cue.name) for cue in cues_by_line_index.values())
+        name_counts = Counter(name_key(cue.name) for cue in cues_by_line_index.values())
         repeated_names = {name for name, count in name_counts.items() if count >= _MIN_CUES_PER_REAL_CHARACTER}
         score = sum(name_counts[name] for name in repeated_names)
         if score > best_score:
@@ -93,7 +93,7 @@ def _find_body_start(
     first_cue_index = min(
         line_index
         for line_index, cue in cues_by_line_index.items()
-        if normalize_character_name(cue.name) in repeated_names
+        if name_key(cue.name) in repeated_names
     )
     body_start = first_cue_index
     for line_index in range(first_cue_index - 1, -1, -1):

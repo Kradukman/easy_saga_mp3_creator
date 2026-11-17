@@ -5,9 +5,9 @@ decisions about characters are keyed by names or cue texts. Renaming rewrites bo
 style of the script (a name written in capitals stays in capitals).
 """
 
-import re
 from dataclasses import replace
 
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
 
 
@@ -18,7 +18,7 @@ def rename_in_text(text: str, old_name: str, new_name: str) -> str:
     """
     if not old_name.strip():
         return text
-    return _build_whole_word_pattern(old_name).sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
+    return build_whole_word_pattern((old_name,)).sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
 
 
 def rename_names_in_text(text: str, old_names: tuple[str, ...], new_name: str) -> str:
@@ -26,18 +26,14 @@ def rename_names_in_text(text: str, old_names: tuple[str, ...], new_name: str) -
 
     The longest names are tried first, so "Joe Black" is renamed as a whole, not its "Joe".
     """
-    kept_names = sorted({name.strip() for name in old_names if name.strip()}, key=len, reverse=True)
-    if not kept_names:
+    if not any(name.strip() for name in old_names):
         return text
-    names_pattern = re.compile(
-        r"(?<!\w)(?:" + "|".join(re.escape(name) for name in kept_names) + r")(?!\w)", re.IGNORECASE
-    )
-    return names_pattern.sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
+    return build_whole_word_pattern(old_names).sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
 
 
 def contains_name(text: str, name: str) -> bool:
     """True when `name` is in `text` as a whole word, ignoring case."""
-    return bool(name.strip()) and _build_whole_word_pattern(name).search(text) is not None
+    return bool(name.strip()) and build_whole_word_pattern((name,)).search(text) is not None
 
 
 def match_case_style(new_name: str, replaced_text: str) -> str:
@@ -70,6 +66,3 @@ def rename_in_character_decisions(decisions: CharacterDecisions, old_name: str, 
         ),
     )
 
-
-def _build_whole_word_pattern(name: str) -> re.Pattern:
-    return re.compile(r"(?<!\w)" + re.escape(name.strip()) + r"(?!\w)", re.IGNORECASE)

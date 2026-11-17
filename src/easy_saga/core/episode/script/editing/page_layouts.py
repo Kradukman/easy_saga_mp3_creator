@@ -9,6 +9,7 @@ The "original formatting" layout shows each line as the source file had it
 
 from dataclasses import dataclass, field, fields, replace
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.line_types import get_line_type, is_direction_type, list_editable_types
 from easy_saga.core.episode.script.text_format import TextFormat, text_format_from_json, text_format_to_json
@@ -192,7 +193,7 @@ def page_layout_to_json(page_layout: ScriptPageLayout) -> dict:
             element_type.value: text_format_to_json(text_format) for element_type, text_format in page_layout.text_formats.items()
         },
         "character_formats": {
-            name_key: text_format_to_json(text_format) for name_key, text_format in page_layout.character_formats.items()
+            character_key: text_format_to_json(text_format) for character_key, text_format in page_layout.character_formats.items()
         },
         "setup_formats": {setup_id: text_format_to_json(text_format) for setup_id, text_format in page_layout.setup_formats.items()},
     }
@@ -224,8 +225,8 @@ def page_layout_from_json(json_layout: object) -> ScriptPageLayout | None:
                 if type_value in _ELEMENT_TYPE_VALUES
             },
             character_formats={
-                str(name_key): text_format_from_json(json_format)
-                for name_key, json_format in json_layout.get("character_formats", {}).items()
+                name_key(str(character_key)): text_format_from_json(json_format)
+                for character_key, json_format in json_layout.get("character_formats", {}).items()
             },
             setup_formats={
                 str(setup_id): text_format_from_json(json_format)

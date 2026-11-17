@@ -8,6 +8,7 @@ A character may have its own color (saved in the project); the others take the n
 import re
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 
 # Light colors, readable behind black text, distinct from each other. Selection 1 is yellow.
@@ -169,7 +170,7 @@ def _locate_names_in_cue(cue_text: str, names: list[str]) -> list[tuple[str, int
 
 def _find_whole_word(text: str, word: str) -> re.Match | None:
     """The first match of `word` in `text`, not inside a longer word ("AL" is not in "ALINE")."""
-    return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text, re.IGNORECASE)
+    return build_whole_word_pattern((word,)).search(text)
 
 
 def _split_cue_evenly(cue_text: str, names: list[str]) -> list[tuple[str, int, int]]:

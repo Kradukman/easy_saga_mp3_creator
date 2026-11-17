@@ -21,7 +21,7 @@ from easy_saga.core.project.project_model import (
     build_corrected_script,
     build_new_id,
 )
-from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
@@ -91,10 +91,10 @@ def summarize_episodes(project: Project) -> list[EpisodeCharacterSummary]:
 
 def find_project_character(characters: tuple[ProjectCharacter, ...], script_name: str) -> ProjectCharacter | None:
     """The global character with this name, or with it among its script names."""
-    name_key = normalize_character_name(script_name)
+    character_key = name_key(script_name)
     for character in characters:
-        character_keys = {normalize_character_name(known_name) for known_name in (character.name, *character.script_names)}
-        if name_key in character_keys:
+        character_keys = {name_key(known_name) for known_name in (character.name, *character.script_names)}
+        if character_key in character_keys:
             return character
     return None
 
@@ -110,7 +110,7 @@ def sync_project_characters(project: Project, summaries: list[EpisodeCharacterSu
     characters = [
         replace(
             character,
-            script_names=tuple(name for name in character.script_names if normalize_character_name(name) in used_name_keys),
+            script_names=tuple(name for name in character.script_names if name_key(name) in used_name_keys),
         )
         for character in project.characters
     ]
@@ -156,7 +156,7 @@ def with_character_changed(project: Project, character_id: str, name: str, descr
     for character in project.characters:
         if character.character_id == character_id:
             script_names = character.script_names
-            is_renamed = normalize_character_name(name) != normalize_character_name(character.name)
+            is_renamed = name_key(name) != name_key(character.name)
             if is_renamed and character.name not in script_names:
                 script_names = script_names + (character.name,)
             character = replace(character, name=name.strip() or character.name, description=description, script_names=script_names)
@@ -320,7 +320,7 @@ def _list_used_name_keys(summaries: list[EpisodeCharacterSummary]) -> set[str]:
     for summary in summaries:
         used_names.update(summary.episode.automatic_script.character_names)
         used_names.update(summary.corrected_script.character_names)
-    return {normalize_character_name(name) for name in used_names}
+    return {name_key(name) for name in used_names}
 
 
 def _with_character_name(project: Project, character_id: str, name: str) -> Project:
@@ -333,11 +333,11 @@ def _with_character_name(project: Project, character_id: str, name: str) -> Proj
 
 def _without_script_name(project: Project, character_id: str, script_name: str) -> Project:
     """Drop `script_name` (and its spellings) from the character's script names, unless it is its name."""
-    name_key = normalize_character_name(script_name)
+    character_key = name_key(script_name)
     changed_characters = []
     for character in project.characters:
-        if character.character_id == character_id and normalize_character_name(character.name) != name_key:
-            kept_names = tuple(name for name in character.script_names if normalize_character_name(name) != name_key)
+        if character.character_id == character_id and name_key(character.name) != character_key:
+            kept_names = tuple(name for name in character.script_names if name_key(name) != character_key)
             character = replace(character, script_names=kept_names)
         changed_characters.append(character)
     return replace(project, characters=tuple(changed_characters))
@@ -370,10 +370,10 @@ def _count_lines_by_name(summaries: list[EpisodeCharacterSummary]) -> tuple[tupl
     counts_by_key: dict[str, list] = {}
     for summary in summaries:
         for character_stats in summary.character_stats:
-            name_key = normalize_character_name(character_stats.name)
-            if name_key not in counts_by_key:
-                counts_by_key[name_key] = [character_stats.name, 0, summary.episode.title]
-            counts_by_key[name_key][1] += character_stats.spoken_line_count
+            character_key = name_key(character_stats.name)
+            if character_key not in counts_by_key:
+                counts_by_key[character_key] = [character_stats.name, 0, summary.episode.title]
+            counts_by_key[character_key][1] += character_stats.spoken_line_count
     return tuple((name, line_count, episode_title) for name, line_count, episode_title in counts_by_key.values())
 
 

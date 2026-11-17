@@ -8,6 +8,7 @@ A `TextFormat` only says what it changes: an unset attribute keeps what the laye
 
 from dataclasses import dataclass, field, fields, replace
 
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -77,9 +78,9 @@ class EpisodeFormatting:
         """Back to the layout as it is (after saving the changes as a custom layout, or to reset them)."""
         return replace(self, type_formats={})
 
-    def with_character_format(self, name_key: str, text_format: TextFormat) -> "EpisodeFormatting":
+    def with_character_format(self, character_key: str, text_format: TextFormat) -> "EpisodeFormatting":
         """The character's name is drawn with exactly `text_format` (it replaces the previous one)."""
-        return replace(self, character_formats=_with_entry(self.character_formats, name_key, text_format))
+        return replace(self, character_formats=_with_entry(self.character_formats, character_key, text_format))
 
     def with_setup_format(self, setup_id: str, text_format: TextFormat) -> "EpisodeFormatting":
         """The cues of the setup's lines are drawn with exactly `text_format` (it replaces the previous one)."""
@@ -125,7 +126,7 @@ def format_runs_from_json(json_runs: object) -> tuple[FormatRun, ...]:
 def episode_formatting_to_json(formatting: EpisodeFormatting) -> dict:
     return {
         "type_formats": {element_type.value: text_format_to_json(text_format) for element_type, text_format in formatting.type_formats.items()},
-        "character_formats": {name_key: text_format_to_json(text_format) for name_key, text_format in formatting.character_formats.items()},
+        "character_formats": {character_key: text_format_to_json(text_format) for character_key, text_format in formatting.character_formats.items()},
         "setup_formats": {setup_id: text_format_to_json(text_format) for setup_id, text_format in formatting.setup_formats.items()},
     }
 
@@ -142,8 +143,8 @@ def episode_formatting_from_json(json_formatting: object) -> EpisodeFormatting:
             if type_value in type_values
         },
         character_formats={
-            str(name_key): text_format_from_json(json_format)
-            for name_key, json_format in _read_dict(json_formatting, "character_formats").items()
+            name_key(str(character_key)): text_format_from_json(json_format)
+            for character_key, json_format in _read_dict(json_formatting, "character_formats").items()
         },
         setup_formats={
             str(setup_id): text_format_from_json(json_format)
