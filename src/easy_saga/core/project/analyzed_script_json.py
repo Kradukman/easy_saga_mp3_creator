@@ -14,8 +14,11 @@ from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine, TextRun
+from easy_saga.core.episode.script.text_format import format_runs_from_json, format_runs_to_json
 
-_LINE_CLUE_FIELD_NAMES = tuple(line_field.name for line_field in fields(ScriptLine) if line_field.name not in ("text", "runs"))
+_LINE_CLUE_FIELD_NAMES = tuple(
+    line_field.name for line_field in fields(ScriptLine) if line_field.name not in ("text", "runs", "format_runs")
+)
 _RUN_FORMAT_FIELD_NAMES = tuple(run_field.name for run_field in fields(TextRun) if run_field.name not in ("start", "end"))
 
 
@@ -99,13 +102,16 @@ def _script_line_to_json(script_line: ScriptLine) -> dict:
             json_line[field_name] = clue_value
     if script_line.runs:
         json_line["runs"] = [_text_run_to_json(text_run) for text_run in script_line.runs]
+    if script_line.format_runs:
+        json_line["format_runs"] = format_runs_to_json(script_line.format_runs)
     return json_line
 
 
 def _script_line_from_json(json_line: dict) -> ScriptLine:
     clue_values = {field_name: json_line[field_name] for field_name in _LINE_CLUE_FIELD_NAMES if field_name in json_line}
     runs = tuple(_text_run_from_json(json_run) for json_run in json_line.get("runs", []))
-    return ScriptLine(text=str(json_line["text"]), runs=runs, **clue_values)
+    format_runs = format_runs_from_json(json_line.get("format_runs", []))
+    return ScriptLine(text=str(json_line["text"]), runs=runs, format_runs=format_runs, **clue_values)
 
 
 def _text_run_to_json(text_run: TextRun) -> dict:

@@ -12,6 +12,7 @@ from easy_saga.core.episode.script.character_identity import CharacterDecisions,
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.script_elements import analyze_script_elements
 from easy_saga.core.episode.script.script_structure import StructureDecisions
+from easy_saga.core.episode.script.text_format import EpisodeFormatting
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, apply_type_corrections
 from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, ScriptPageLayout
 
@@ -53,6 +54,7 @@ class Episode:
         source: The imported file, None for a script typed in the app.
         page_layout_key: Layout of the editor (built-in, custom, or original formatting).
         export_path: Last Fountain file the script was exported to, "" if never.
+        formatting: The episode's formatting rules (layout changes, characters' and setups' formats).
     """
 
     episode_id: str
@@ -66,6 +68,7 @@ class Episode:
     source: EpisodeSource | None = None
     page_layout_key: str = DEFAULT_LAYOUT_KEY
     export_path: str = ""
+    formatting: EpisodeFormatting = field(default_factory=EpisodeFormatting)
 
 
 @dataclass(frozen=True)

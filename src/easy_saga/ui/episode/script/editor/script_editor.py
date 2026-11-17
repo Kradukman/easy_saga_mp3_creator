@@ -44,11 +44,12 @@ from easy_saga.core.episode.script.editing.script_element_clipboard import (
     write_elements_json,
 )
 from easy_saga.core.episode.script.character_highlight import HighlightRange
+from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
-from easy_saga.ui.episode.script.script_text_view import emit_cue_pick_request
+from easy_saga.ui.episode.script.script_text_view import is_cue_pick_click
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     SOURCE_BOLD_PROPERTY,
     SOURCE_ITALIC_PROPERTY,
@@ -57,14 +58,17 @@ from easy_saga.ui.episode.script.editor.editor_block_properties import (
     build_inline_type_format,
     build_source_run_format,
     keep_source_layout,
+    build_user_format,
+    list_format_runs,
     list_inline_ranges,
     list_source_runs,
     read_inline_type,
     read_line_state,
+    without_user_format,
     write_line_state,
 )
 from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH, ElementTypeGutter
-from easy_saga.ui.episode.script.editor.script_editor_highlighter import ScriptEditorHighlighter
+from easy_saga.ui.episode.script.editor.script_editor_highlighter import ScriptEditorHighlighter, read_shown_format
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, get_element_page_format
 from easy_saga.ui.episode.script.editor.script_page_layouts import get_default_script_font
 
@@ -81,6 +85,12 @@ _SOURCE_FORMAT_SHORTCUTS = (
     (QKeySequence.StandardKey.Italic, SOURCE_ITALIC_PROPERTY),
     (QKeySequence.StandardKey.Underline, SOURCE_UNDERLINED_PROPERTY),
 )
+# Shortcut -> attribute of the user's format it switches (the other layouts).
+_USER_FORMAT_SHORTCUTS = (
+    (QKeySequence.StandardKey.Bold, "is_bold"),
+    (QKeySequence.StandardKey.Italic, "is_italic"),
+    (QKeySequence.StandardKey.Underline, "is_underlined"),
+)
 # Called with the context menu, the element index under the cursor and the offset in its text.
 ContextMenuExtender = Callable[[QMenu, int, int], None]
 
@@ -93,9 +103,9 @@ class ScriptEditor(QTextEdit):
     read_requested = Signal()  # Esc: leave the editor for the read view
     edit_requested = Signal()  # read view clicked: edit there (the cursor is already at the click)
     cue_pick_requested = Signal(int)  # Shift+Cmd/Ctrl-click on a Character line: element index to pick or unpick
-    cue_range_pick_requested = Signal(int)  # Shift-click on a Character line: pick up to this element index
-    line_clicked = Signal(int)  # plain click: element index (-1 on an empty line), the start of a Shift-click range
+    line_clicked = Signal(int)  # click without Shift: element index (-1 on an empty line)
     picks_clear_requested = Signal()  # Esc while lines are picked
+    text_format_requested = Signal(object)  # TextFormat: Cmd+B / I / U on a selection (the owner applies it)
 
     def __init__(self) -> None:
         super().__init__()
@@ -133,7 +143,7 @@ class ScriptEditor(QTextEdit):
                 insert_cursor.insertBlock()
             insert_cursor.setBlockFormat(self._build_block_format(_build_line_state(script_element)))
             self._insert_text_with_inline_parts(insert_cursor, script_element)
-            self._apply_source_runs(insert_cursor.block(), script_element)
+            self._apply_runs(insert_cursor.block(), script_element)
         self._change_timer.stop()  # loading is not an edit
         self.document().clearUndoRedoStacks()
         self.document().setModified(False)
@@ -215,13 +225,13 @@ class ScriptEditor(QTextEdit):
         if not insert_cursor.block().text():
             insert_cursor.setBlockFormat(self._build_block_format(_build_line_state(first_element)))
             self._insert_text_with_inline_parts(insert_cursor, first_element)
-            self._apply_source_runs(insert_cursor.block(), first_element)
+            self._apply_runs(insert_cursor.block(), first_element)
         else:
-            self._insert_text_with_inline_parts(insert_cursor, replace(first_element, runs=()))
+            self._insert_text_with_inline_parts(insert_cursor, replace(first_element, runs=(), format_runs=()))
         for script_element in script_elements[1:]:
             insert_cursor.insertBlock(self._build_block_format(_build_line_state(script_element)), QTextCharFormat())
             self._insert_text_with_inline_parts(insert_cursor, script_element)
-            self._apply_source_runs(insert_cursor.block(), script_element)
+            self._apply_runs(insert_cursor.block(), script_element)
         insert_cursor.endEditBlock()
         self.setTextCursor(insert_cursor)
 
@@ -283,9 +293,32 @@ class ScriptEditor(QTextEdit):
                 return inline_type
         return read_line_state(block).element_type
 
+    def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
+        """Formats of characters' names in cue lines (by normalized name) and of whole cues (by normalized cue text)."""
+        self._highlighter.set_name_formats(character_formats, cue_formats)
+        self._rehighlight_without_change()
+
+    def _rehighlight_without_change(self) -> None:
+        """Draw every line again; re-highlighting signals a document change, which is not an edit."""
+        was_modified = self.document().isModified()
+        is_change_pending = self._change_timer.isActive()
+        self._highlighter.rehighlight()
+        self.document().setModified(was_modified)
+        if not is_change_pending:
+            self._change_timer.stop()
+
+    def get_element_text(self, element_index: int) -> str:
+        """The text of an element ("" when there is no such element)."""
+        element_blocks = self._list_element_blocks()
+        return element_blocks[element_index].text() if 0 <= element_index < len(element_blocks) else ""
+
     def get_current_element_index(self) -> int:
         """The element (non-empty line) of the cursor."""
         return _get_element_index(self.textCursor().block())
+
+    def get_element_index_of(self, block: QTextBlock) -> int:
+        """The element (non-empty line) of a block; an empty block gives the next element's index."""
+        return _get_element_index(block)
 
     def _list_element_blocks(self) -> list[QTextBlock]:
         """The non-empty blocks, in order: block n of this list is element n of `get_elements`."""
@@ -310,11 +343,23 @@ class ScriptEditor(QTextEdit):
     # ----- Layout and font ----------------------------------------------------
 
     def set_page_layout(self, page_layout: ScriptPageLayout) -> None:
-        """Lay out every line with this layout (the undo history is reset: indents are document formats)."""
+        """Lay out every line with this layout (the undo history is reset: indents are document formats).
+
+        A layout that only changes the text formats of line types (the user's formatting) is just drawn
+        again: no line is laid out again and the undo history stays.
+        """
+        is_only_text_format_change = _without_user_formats(page_layout) == _without_user_formats(self._page_layout)
         self._page_layout = page_layout
         self._highlighter.set_page_layout(page_layout)
+        if is_only_text_format_change:
+            self._rehighlight_without_change()
+            return
         self._gutter.set_page_layout(page_layout)
         self._apply_layout_to_all_lines()
+
+    def get_page_layout(self) -> ScriptPageLayout:
+        """The layout shown, with the episode's changes to it."""
+        return self._page_layout
 
     def set_script_font(self, script_font: QFont) -> None:
         """Font of the whole script (layout spacing follows its line height)."""
@@ -332,17 +377,18 @@ class ScriptEditor(QTextEdit):
         self._gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        """Shift-click picks Character lines (a range; one with Cmd or Ctrl too), and never selects text."""
+        """Shift+Cmd-click (Shift+Ctrl-click) picks a whole Character line; Shift-click extends the text selection."""
         if event.button() != Qt.MouseButton.LeftButton:
             super().mousePressEvent(event)
             return
         clicked_block = self.cursorForPosition(event.position().toPoint()).block()
         clicked_element_index = _get_element_index(clicked_block) if clicked_block.text().strip() else -1
-        if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+        if is_cue_pick_click(event):
             if read_line_state(clicked_block).element_type == ScriptElementType.CHARACTER and clicked_element_index >= 0:
-                emit_cue_pick_request(event, clicked_element_index, self.cue_pick_requested, self.cue_range_pick_requested)
+                self.cue_pick_requested.emit(clicked_element_index)
             return
-        self.line_clicked.emit(clicked_element_index)
+        if not event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            self.line_clicked.emit(clicked_element_index)
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
@@ -407,7 +453,7 @@ class ScriptEditor(QTextEdit):
             self._cycle_type(step=-1)
         elif event.key() == Qt.Key.Key_Escape and has_no_modifier:
             self.read_requested.emit()  # an open completion list was closed by the first Esc (above)
-        elif self._toggle_source_format_for_shortcut(event):
+        elif self._toggle_source_format_for_shortcut(event) or self._request_format_for_shortcut(event):
             return
         else:
             super().keyPressEvent(event)
@@ -496,13 +542,110 @@ class ScriptEditor(QTextEdit):
             written_until = inline_segment.end
         insert_cursor.insertText(script_element.text[written_until:], QTextCharFormat())
 
-    def _apply_source_runs(self, block: QTextBlock, script_element: ScriptElement) -> None:
-        """Store the source formatting of the element's words on the line just written."""
+    def _apply_runs(self, block: QTextBlock, script_element: ScriptElement) -> None:
+        """Store the source formatting and the user's formatting of the element's words on the line just written."""
+        run_cursor = QTextCursor(block)
         for text_run in script_element.runs:
-            run_cursor = QTextCursor(block)
             run_cursor.setPosition(block.position() + text_run.start)
             run_cursor.setPosition(block.position() + min(text_run.end, len(block.text())), QTextCursor.MoveMode.KeepAnchor)
             run_cursor.mergeCharFormat(build_source_run_format(text_run))
+        for format_run in script_element.format_runs:
+            run_cursor.setPosition(block.position() + format_run.start)
+            run_cursor.setPosition(block.position() + min(format_run.end, len(block.text())), QTextCursor.MoveMode.KeepAnchor)
+            run_cursor.mergeCharFormat(build_user_format(format_run.text_format))
+
+    # ----- The user's formatting -----------------------------------------------
+
+    def apply_user_format(self, text_format: TextFormat) -> None:
+        """Give this format to the selected letters (one step of the undo history); the next typed letters without a selection."""
+        text_cursor = self.textCursor()
+        if text_cursor.hasSelection():
+            text_cursor.mergeCharFormat(build_user_format(text_format))
+        else:
+            self.mergeCurrentCharFormat(build_user_format(text_format))
+
+    def apply_user_format_to_element(self, element_index: int, text_format: TextFormat) -> None:
+        """Give this format to a whole line (a cue formatted for this line only)."""
+        element_blocks = self._list_element_blocks()
+        if element_index < len(element_blocks):
+            block = element_blocks[element_index]
+            line_cursor = QTextCursor(block)
+            line_cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+            line_cursor.mergeCharFormat(build_user_format(text_format))
+
+    def set_element_format_runs(self, format_runs_by_element_index: dict[int, tuple[FormatRun, ...]]) -> None:
+        """Replace the user's formatting of these lines (one step of the undo history)."""
+        element_blocks = self._list_element_blocks()
+        edit_cursor = QTextCursor(self.document())
+        edit_cursor.beginEditBlock()
+        for element_index, format_runs in format_runs_by_element_index.items():
+            if element_index >= len(element_blocks):
+                continue
+            block = element_blocks[element_index]
+            self._clear_user_format_between(edit_cursor, block.position(), block.position() + len(block.text()))
+            for format_run in format_runs:
+                edit_cursor.setPosition(block.position() + format_run.start)
+                edit_cursor.setPosition(block.position() + min(format_run.end, len(block.text())), QTextCursor.MoveMode.KeepAnchor)
+                edit_cursor.mergeCharFormat(build_user_format(format_run.text_format))
+        edit_cursor.endEditBlock()
+
+    def clear_user_format(self) -> None:
+        """Remove the user's formatting from the selected letters (types and source formats stay)."""
+        text_cursor = self.textCursor()
+        if not text_cursor.hasSelection():
+            return
+        edit_cursor = QTextCursor(self.document())
+        edit_cursor.beginEditBlock()
+        self._clear_user_format_between(edit_cursor, text_cursor.selectionStart(), text_cursor.selectionEnd())
+        edit_cursor.endEditBlock()
+
+    def _clear_user_format_between(self, edit_cursor: QTextCursor, start_position: int, end_position: int) -> None:
+        """Remove the user's formatting of the letters between these document positions (types and source formats stay)."""
+        block = self.document().findBlock(start_position)
+        while block.isValid() and block.position() <= end_position:
+            fragment_iterator = block.begin()
+            while not fragment_iterator.atEnd():
+                fragment = fragment_iterator.fragment()
+                start = max(fragment.position(), start_position)
+                end = min(fragment.position() + fragment.length(), end_position)
+                if start < end:
+                    edit_cursor.setPosition(start)
+                    edit_cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                    edit_cursor.setCharFormat(without_user_format(fragment.charFormat()))
+                fragment_iterator += 1
+            block = block.next()
+
+    def get_selection_place(self) -> tuple[int, ScriptElementType, bool] | None:
+        """(element index, line type, is the whole line selected) of a selection inside one line, else None."""
+        text_cursor = self.textCursor()
+        start_block = self.document().findBlock(text_cursor.selectionStart())
+        if not text_cursor.hasSelection() or start_block != self.document().findBlock(text_cursor.selectionEnd()):
+            return None
+        selected_text = text_cursor.selectedText()
+        is_whole_line = selected_text.strip() == start_block.text().strip()
+        return _get_element_index(start_block), read_line_state(start_block).element_type, is_whole_line
+
+    def get_shown_format_at_cursor(self) -> TextFormat:
+        """How the letters at the cursor look (layout, rules and the user's formats together), for the toolbar."""
+        text_cursor = self.textCursor()
+        block = text_cursor.block()
+        position_in_block = max(text_cursor.selectionStart() - block.position(), 0)
+        shown_format = QTextCharFormat()
+        for format_range in block.layout().formats():
+            if format_range.start <= position_in_block < format_range.start + format_range.length:
+                shown_format = QTextCharFormat(format_range.format)  # a copy: the list is temporary
+        return read_shown_format(shown_format)
+
+    def _request_format_for_shortcut(self, event: QKeyEvent) -> bool:
+        """Cmd+B / I / U in a layout: ask the owner to switch the format (it decides where it goes). True if handled."""
+        if self._page_layout.uses_source_formatting or not self.textCursor().hasSelection():
+            return False
+        shown_format = self.get_shown_format_at_cursor()
+        for standard_key, attribute_name in _USER_FORMAT_SHORTCUTS:
+            if event.matches(standard_key):
+                self.text_format_requested.emit(TextFormat(**{attribute_name: not getattr(shown_format, attribute_name)}))
+                return True
+        return False
 
     def _toggle_source_format_for_shortcut(self, event: QKeyEvent) -> bool:
         """Ctrl+B / I / U in the original formatting: switch the format of the selection. True if handled."""
@@ -610,9 +753,15 @@ def _build_element_from_block(block: QTextBlock) -> ScriptElement:
         is_in_speech,
         inline_segments,
         runs=list_source_runs(block),
+        format_runs=list_format_runs(block),
         is_centered=line_state.is_centered,
         is_indented=line_state.is_indented,
     )
+
+
+def _without_user_formats(page_layout: ScriptPageLayout) -> ScriptPageLayout:
+    """The layout without the user's text, character and setup formats (what changes the lines' layout)."""
+    return replace(page_layout, text_formats={}, character_formats={}, setup_formats={})
 
 
 def _get_element_index(block: QTextBlock) -> int:

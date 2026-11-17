@@ -11,7 +11,7 @@ The view only emits requests; the Script tab applies them (with undo).
 import sys
 from collections.abc import Callable
 
-from PySide6.QtCore import QPoint, Qt, Signal, SignalInstance
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit, QTextEdit
 
@@ -28,12 +28,14 @@ LineRange = tuple[int, int, int]
 ContextMenuExtender = Callable[[QMenu, int, int], None]
 
 
-def emit_cue_pick_request(
-    event: QMouseEvent, clicked_index: int, one_pick_signal: SignalInstance, range_pick_signal: SignalInstance
-) -> None:
-    """Shift+Cmd (Shift+Ctrl) picks or unpicks one cue line, Shift alone picks a range (Qt calls Cmd "Control" on macOS)."""
-    is_one_line_pick = event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifier)
-    (one_pick_signal if is_one_line_pick else range_pick_signal).emit(clicked_index)
+def is_cue_pick_click(event: QMouseEvent) -> bool:
+    """Shift+Cmd-click (Shift+Ctrl-click) picks or unpicks a cue line; Qt calls Cmd "Control" on macOS.
+
+    Shift alone extends the text selection, as everywhere.
+    """
+    modifiers = event.modifiers()
+    is_command_down = modifiers & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifier)
+    return event.button() == Qt.MouseButton.LeftButton and bool(modifiers & Qt.KeyboardModifier.ShiftModifier) and bool(is_command_down)
 
 
 class ScriptTextView(QPlainTextEdit):
@@ -44,7 +46,6 @@ class ScriptTextView(QPlainTextEdit):
     edit_requested = Signal(int)  # line clicked: edit the script there
     read_requested = Signal()  # Esc: back to the read view
     cue_pick_requested = Signal(int)  # Shift+Cmd/Ctrl-click on a cue line: line index to pick or unpick
-    cue_range_pick_requested = Signal(int)  # Shift-click on a cue line: pick up to this line index
     line_clicked = Signal(int)  # plain click: line index, the start of a Shift-click range
     picks_clear_requested = Signal()  # Esc while lines are picked
 
@@ -96,10 +97,9 @@ class ScriptTextView(QPlainTextEdit):
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         clicked_line_index = self.cursorForPosition(event.position().toPoint()).blockNumber()
-        if event.button() == Qt.MouseButton.LeftButton and event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
-            # Shift-click picks cue lines (a range; one with Cmd or Ctrl too), and never selects text.
+        if is_cue_pick_click(event):
             if self._has_character_cue(clicked_line_index):
-                emit_cue_pick_request(event, clicked_line_index, self.cue_pick_requested, self.cue_range_pick_requested)
+                self.cue_pick_requested.emit(clicked_line_index)
             return
         if event.button() == Qt.MouseButton.LeftButton and not event.modifiers():
             self.line_clicked.emit(clicked_line_index)

@@ -50,7 +50,7 @@ Second opinion of local AI models on the directions the keyword rules could not 
 ## src/easy_saga/core/episode/script/analysis/character_cue_parsing.py
 Find the character cue (who speaks) in a script line, for each writing convention.
 - uses: core.episode.script.script_line
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, core.project.project_characters, ui.episode.script.script_tab, ui.main_window
+- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, core.project.project_characters, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.main_window
 - class `CharacterCueStyle`: How a writer marks the character who speaks.
 - class `CharacterCue`: Where the name, its qualifiers and the dialog are in a cue line.
 - functions: `normalize_character_name()`: Return the identity key of a name: "Mike  Powel" and "mike powel" give the same key.; `parse_character_cue()`: Return the character cue of `lines[line_index]` for this convention, or None.
@@ -148,26 +148,33 @@ Write script elements as Fountain (https://fountain.io), the open plain-text scr
 - functions: `write_fountain_text()`: The Fountain text of these elements, ending with a line break.; `save_fountain_file()`: Write the elements to a UTF-8 .fountain file.
 - constants: SOUND_DESIGN_PREFIX, MUSIC_PREFIX
 
+## src/easy_saga/core/episode/script/editing/layout_formats.py
+Turn the formatting the user made in an episode into a page layout ("Save layout").
+- uses: core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format
+- used by: ui.episode.script.layout_saving
+- class `LineTypeFormat`: One format found for a line type.
+- functions: `list_line_type_formats()`: The distinct formats of each line type: the type's format first, then the whole lines' own ones.; `get_whole_line_format()`: The format of a line formatted as a whole (one run over all its text, spaces around aside), else None.; `get_shown_line_format()`: How a line formatted as a whole looks (its own format over its type's), None for a line not formatted as a whole.; `build_layout_with_formatting()`: The layout with these formats: each chosen type format replaces the type's; characters' and setups' are added.; `without_whole_line_formats()`: Element index -> format runs left, for the lines of this type formatted as a whole that lose their format.
+
 ## src/easy_saga/core/episode/script/editing/page_layouts.py
 Page layouts of the script editor (US podcast, BBC radio, the user's own…), defined as plain data.
-- uses: core.episode.script.editing.script_elements, core.episode.script.script_element_type
-- used by: core.project.project_model, core.project.project_storage, ui.episode.episode_pages, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_tab, ui.main_window, ui.project_controller
+- uses: core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format
+- used by: core.episode.script.editing.layout_formats, core.project.project_model, core.project.project_storage, ui.episode.episode_pages, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.script_page_layouts, ui.episode.script.layout_saving, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.main_window, ui.project_controller
 - class `ElementPageFormat`: How one kind of line looks on the page (indents in inches, space in lines).
 - class `ScriptPageLayout`: A page layout: the text width, one format per kind of line, and the gutter tags.
-- functions: `get_element_page_format()`: Format of a line; a direction inside a speech takes the speech indents (and keeps its style).; `find_page_layout()`: The built-in, original or custom layout with this key (the default layout if unknown).; `build_custom_layout()`: A new custom layout starting as a copy of `base_layout`, with a key not used yet.; `page_layout_to_json()`: Convert a layout to a JSON-ready dictionary (formats keyed by element type value).; `page_layout_from_json()`: Rebuild a saved custom layout; None when it is malformed (unknown types are skipped).
+- functions: `get_element_page_format()`: Format of a line; a direction inside a speech takes the speech indents (and keeps its style).; `with_type_formats()`: The layout with these changes to the style of some line types (an episode's modified layout).; `find_page_layout()`: The built-in, original or custom layout with this key (the default layout if unknown).; `build_custom_layout()`: A new custom layout starting as a copy of `base_layout`, with a key not used yet.; `page_layout_to_json()`: Convert a layout to a JSON-ready dictionary (formats keyed by element type value).; `page_layout_from_json()`: Rebuild a saved custom layout; None when it is malformed (unknown types are skipped).
 - constants: ORIGINAL_FORMATTING_KEY, CUSTOM_LAYOUT_KEY_PREFIX, LAID_OUT_TYPES, US_PODCAST_LAYOUT, BBC_RADIO_LAYOUT, ORIGINAL_FORMATTING_LAYOUT, SCRIPT_PAGE_LAYOUTS, DEFAULT_LAYOUT_KEY
 
 ## src/easy_saga/core/episode/script/editing/script_element_clipboard.py
 Script elements on the clipboard, so a copy keeps each line's type from one script to another.
-- uses: core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
 - used by: ui.episode.script.editor.script_editor
 - functions: `write_elements_json()`: The elements as JSON (types written by their value, e.g. "dialog").; `read_elements_json()`: Elements written by `write_elements_json`; [] if the text is not that (pasted as plain text then).; `clip_element()`: The part text[start:end] of a line, with its typed words and formatting moved to the new positions.
 - constants: ELEMENTS_MIME_TYPE
 
 ## src/easy_saga/core/episode/script/editing/script_elements.py
 A script as a list of typed elements: the model of the script editor.
-- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.classified_script, core.episode.script.loaded_script, core.episode.script.script_element_type, core.episode.script.script_line
-- used by: core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.script_structure, core.project.project_model, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.script_tab
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.classified_script, core.episode.script.loaded_script, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
+- used by: core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.script_structure, core.project.project_model, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.layout_saving, ui.episode.script.script_tab
 - class `InlineSegment`: A part of a dialog with another type, e.g. "(whispering)" (offsets in the dialog text).
 - class `ScriptElement`: One line of an edited script.
 - functions: `build_script_elements()`: The elements of an analyzed script (blank lines are dropped: the layout spaces the elements).; `list_element_source_positions()`: For each element of `build_script_elements`, the line it comes from and where its text starts there.; `analyze_script_elements()`: An AnalyzedScript built from typed elements: the types are the user's, nothing is guessed.
@@ -239,12 +246,13 @@ Entry point to read a script file of any supported format.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fountain_writer, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
 ## src/easy_saga/core/episode/script/script_line.py
 One line (paragraph) of a script, with the layout clues needed to classify it.
+- uses: core.episode.script.text_format
 - used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
 - class `TextRun`: Formatting of a part of a line (only formatted parts get a run).
   - methods: has_formatting, has_same_format
@@ -276,12 +284,23 @@ How the parts of a script relate: who says each speech, and what each direction 
 - functions: `build_script_structure()`: Speeches and directions of a corrected analysis, with the user's structure decisions applied.; `find_speech_at_line()`: The speech containing this line, None between speeches.; `list_directions_during()`: Directions applying while this speech is said (written in it, or a cue lasting over it).; `remap_structure_decisions()`: Move the decisions made on an imported script to the editor lines, when its text is first edited.; `reanchor_structure_decisions()`: Follow the lines after an edit: a line inserted above moves the decisions below it.; `with_current_line_texts()`: The same decisions, their stored line texts taken from `lines` (after lines were renamed in place).; `structure_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `structure_decisions_from_json()`: Rebuild saved decisions; malformed ones give no decision, stale ones are dropped.
 - constants: SPANNING_DIRECTION_TYPES
 
+## src/easy_saga/core/episode/script/text_format.py
+The user's formatting of the script: letters, a character's name, a setup's cues, a whole line type.
+- uses: core.episode.script.script_element_type
+- used by: core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_line, core.project.analyzed_script_json, core.project.project_model, core.project.project_storage, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_formatting, ui.episode.script.script_tab
+- class `TextFormat`: Character formatting; None / "" / 0 means "not set" (the layers below show through).
+  - methods: is_empty, merged_with
+- class `FormatRun`: The user's formatting of a part of a line: [start, end) of its text.
+- class `EpisodeFormatting`: The formatting rules of one episode (the letters' own formats are in the lines).
+  - methods: is_layout_modified, with_type_format, without_type_formats, with_character_format, with_setup_format
+- functions: `clip_format_runs()`: The parts of the runs inside [start, end), with offsets from `start` (a line cut into elements).; `text_format_to_json()`: Only the attributes that are set.; `text_format_from_json()`: Unknown or malformed attributes are ignored.; `format_runs_to_json()`; `format_runs_from_json()`; `episode_formatting_to_json()`; `episode_formatting_from_json()`: The saved rules; a missing or malformed part is empty (unknown line types are skipped).
+
 ## src/easy_saga/core/project/__init__.py
 Project: several episodes (scripts and their analysis), the global characters and the layouts, saved in a folder.
 
 ## src/easy_saga/core/project/analyzed_script_json.py
 Convert an analyzed script to JSON and back, so a saved script is never analyzed again.
-- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.classified_script, core.episode.script.loaded_script, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.classified_script, core.episode.script.loaded_script, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
 - used by: core.project.project_storage
 - class `AnalyzedScriptJsonError`: The saved script or analysis is malformed.
 - functions: `loaded_script_to_json()`: The source of the script and all its lines with their formatting.; `loaded_script_from_json()`: Rebuild the lines of a saved script.; `analysis_to_json()`: The analysis of the lines (the lines themselves are saved once, by `loaded_script_to_json`).; `analysis_from_json()`: Rebuild a saved analysis of these lines.
@@ -303,7 +322,7 @@ The saga's characters across episodes: link the names found in each script to on
 
 ## src/easy_saga/core/project/project_model.py
 What a project holds: its episodes (script, analysis, user's decisions), global characters and layouts.
-- uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure
+- uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format
 - used by: core.project.project_actors, core.project.project_characters, core.project.project_storage, core.project.recording_setups, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_tab, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `EpisodeSource`: The file an episode was imported from (kept for reference: it is never read again).
 - class `Episode`: One script of the project, with its analysis and everything the user decided.
@@ -318,7 +337,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
-- uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.project_model
+- uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model
 - used by: ui.episode.script.script_tab, ui.main_window, ui.project_controller
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.
@@ -328,7 +347,7 @@ Save and load a project folder.
 ## src/easy_saga/core/project/recording_setups.py
 Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, recorded two ways.
 - uses: core.episode.script.classified_script, core.episode.script.script_element_type, core.episode.script.script_structure, core.project.project_characters, core.project.project_model
-- used by: ui.common.recording_setup_panel, ui.episode.episode_pages, ui.episode.script.character_review.character_overview, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: ui.common.recording_setup_panel, ui.episode.episode_pages, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterLine`: One speech of a character, in one episode.
 - class `SetupSuggestion`: A marker that may be a recording setup of the character.
 - class `EpisodeRecordingSetups`: The recording setups as one episode's Characters view shows them.
@@ -482,7 +501,7 @@ Light / dark appearance: follow the OS or force one, using Qt's built-in color s
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight
-- used by: ui.application.highlight_colors_page, ui.episode.script.character_highlight_panel, ui.main_window
+- used by: ui.application.highlight_colors_page, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `paint_color_swatch()`: A filled square with a thin border, readable on light and dark backgrounds.; `build_color_swatch_icon()`: An icon showing the color square, for buttons and list items.
 - constants: SLOT_COLORS_SETTING
 
@@ -582,7 +601,7 @@ Script of an episode: the editor, the colored read view, the type lists and the 
 ## src/easy_saga/ui/episode/script/change_type_menu.py
 The "Change type ▸" menu shared by the script view and the script editor.
 - uses: core.episode.script.script_element_type, ui.episode.script.script_highlighter
-- used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_text_view
+- used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_text_view
 - functions: `build_change_type_menu()`: The submenu; `on_type_chosen(element_type)` is called when the user picks a type.; `get_translated_type_names()`: Names of the element types in the current language.; `build_color_icon()`: Small square of the type color (empty for types drawn in the normal text color).
 - constants: CORRECTABLE_ELEMENT_TYPES
 - connects: type_action.triggered → lambda _checked, chosen_type=element_type: on_type_chosen(chosen_type)
@@ -674,10 +693,10 @@ Script editor of an episode: the editor, its toolbar, highlighting, page layouts
 
 ## src/easy_saga/ui/episode/script/editor/editor_block_properties.py
 How the script editor stores the element type of each line in the Qt document.
-- uses: core.episode.script.script_element_type, core.episode.script.script_line
-- used by: ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter
+- uses: core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
+- used by: ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter
 - class `EditorLineState`: Type of an editor line, the type it was created with (None if loaded), its place in a speech,
-- functions: `read_line_state()`: The state stored in a block (a new or pasted block without one is a Character line).; `write_line_state()`; `keep_source_layout()`: A retyped line keeps the paragraph layout it had in the source file.; `read_inline_type()`: Type given to some words of a line ("(whispering)" in a dialog), or None.; `build_inline_type_format()`: Character format setting (or, with None, removing) the type of some words.; `list_inline_ranges()`: (start, end, type) of the typed words of a line, adjacent parts of one type merged.; `build_source_run_format()`: Character format holding the source formatting of a run (drawn only in original formatting).; `read_source_run()`: The source formatting stored in a character format, as a run over [start, end).; `list_source_runs()`: The formatted parts of a line, touching parts with the same formatting joined.
+- functions: `read_line_state()`: The state stored in a block (a new or pasted block without one is a Character line).; `write_line_state()`; `keep_source_layout()`: A retyped line keeps the paragraph layout it had in the source file.; `read_inline_type()`: Type given to some words of a line ("(whispering)" in a dialog), or None.; `build_inline_type_format()`: Character format setting (or, with None, removing) the type of some words.; `list_inline_ranges()`: (start, end, type) of the typed words of a line, adjacent parts of one type merged.; `build_source_run_format()`: Character format holding the source formatting of a run (drawn only in original formatting).; `read_source_run()`: The source formatting stored in a character format, as a run over [start, end).; `list_source_runs()`: The formatted parts of a line, touching parts with the same formatting joined.; `build_user_format()`: A character format holding the set attributes of the user's format (to merge on a selection).; `without_user_format()`: The same character format without any of the user's formatting (types and source formats kept).; `read_user_format()`: The user's format stored in a character format (empty when there is none).; `list_format_runs()`: The user's formatted parts of a line, touching parts with the same format joined.
 - constants: ELEMENT_TYPE_PROPERTY, ORIGIN_TYPE_PROPERTY, IN_SPEECH_PROPERTY, INLINE_TYPE_PROPERTY, SOURCE_CENTERED_PROPERTY, SOURCE_INDENTED_PROPERTY, SOURCE_BOLD_PROPERTY, SOURCE_ITALIC_PROPERTY, SOURCE_UNDERLINED_PROPERTY, SOURCE_FONT_FAMILY_PROPERTY, SOURCE_FONT_SIZE_PROPERTY
 
 ## src/easy_saga/ui/episode/script/editor/element_type_gutter.py
@@ -693,25 +712,28 @@ Narrow column on the left of the script editor showing the type of each line (CH
 
 ## src/easy_saga/ui/episode/script/editor/page_layout_dialog.py
 Dialog to create or edit one of the user's own page layouts, with a live preview.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.editor.script_editor
+- uses: core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar
 - used by: ui.main_window
 - class `PageLayoutDialog`: Edit a layout; `get_page_layout()` gives the result, `is_deletion_requested` tells if Delete was chosen.
-  - methods: __init__, get_page_layout, retranslate (+5 private)
+  - methods: __init__, get_page_layout, retranslate (+9 private)
 - connects: row_widget.textChanged → on_changed
 - connects: row_widget.toggled → on_changed
 - connects: row_widget.valueChanged → on_changed
 - connects: self.button_box.accepted → self.accept
 - connects: self.button_box.rejected → self.reject
 - connects: self.delete_button.clicked → self._on_delete_clicked
+- connects: self.format_toolbar.clear_requested → self._on_sample_format_cleared
+- connects: self.format_toolbar.text_format_chosen → self._on_sample_format_chosen
+- connects: self.preview_editor.cursorPositionChanged → self._show_sample_format
 - connects: self.text_width_spin_box.valueChanged → self._update_preview
 
 ## src/easy_saga/ui/episode/script/editor/script_editor.py
 WYSIWYG script editor: one typed element per line, Return / Tab to move between types.
-- uses: core.episode.script.character_highlight, core.episode.script.editing.element_type_navigation, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
-- used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab
+- uses: core.episode.script.character_highlight, core.episode.script.editing.element_type_navigation, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
+- used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_formatting, ui.episode.script.script_tab
 - class `ScriptEditor`: Edits a list of ScriptElement; emits `elements_changed` 0.5 s after the user stops typing.
-  - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested(), cue_pick_requested(int), cue_range_pick_requested(int), line_clicked(int), picks_clear_requested()
-  - methods: __init__, set_elements, replace_element_texts, get_elements, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, flush_pending_change, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, go_to_element, set_highlight_ranges, set_find_selections, get_type_at, get_current_element_index, set_character_names, get_current_type, set_page_layout, set_script_font, changeEvent, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type (+19 private)
+  - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested(), cue_pick_requested(int), line_clicked(int), picks_clear_requested(), text_format_requested(object)
+  - methods: __init__, set_elements, replace_element_texts, get_elements, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, flush_pending_change, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, go_to_element, set_highlight_ranges, set_find_selections, get_type_at, set_name_formats, get_element_text, get_current_element_index, get_element_index_of, set_character_names, get_current_type, set_page_layout, get_page_layout, set_script_font, changeEvent, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type, apply_user_format, apply_user_format_to_element, set_element_format_runs, clear_user_format, get_selection_place, get_shown_format_at_cursor (+22 private)
 - connects: completer.activated[str] → self._insert_completion
 - connects: self._change_timer.timeout → self.elements_changed
 - connects: self.cursorPositionChanged → self._on_cursor_moved
@@ -719,19 +741,20 @@ WYSIWYG script editor: one typed element per line, Return / Tab to move between 
 - connects: self.document().contentsChanged → self._change_timer.start
 
 ## src/easy_saga/ui/episode/script/editor/script_editor_highlighter.py
-Draw the editor lines in the chosen page layout: capitals, bold, italic, underline.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.script_line, ui.episode.script.editor.editor_block_properties, ui.episode.script.script_highlighter
+Draw the editor lines in the chosen page layout, then the user's formatting on top.
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format, ui.episode.script.editor.editor_block_properties, ui.episode.script.script_highlighter
 - used by: ui.episode.script.editor.script_editor
 - class `ScriptEditorHighlighter`: Applies the layout's text style to each line, and colors the typed words of dialogs.
-  - methods: __init__, set_page_layout, set_palette, highlightBlock (+2 private)
+  - methods: __init__, set_name_formats, set_page_layout, set_palette, highlightBlock (+4 private)
+- functions: `apply_text_format()`: Change the character format where the text format says something.; `read_shown_format()`: How a drawn character format looks, as a TextFormat (every attribute said, for the toolbar).
 
 ## src/easy_saga/ui/episode/script/editor/script_editor_toolbar.py
 Toolbar of the script editor: type of the current line, page layout, font and size.
 - uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter
 - used by: ui.episode.script.script_tab
 - class `ScriptEditorToolbar`: Type combo (shows and changes the current line type), layout combo, font list and size.
-  - signals: element_type_chosen(object), page_layout_changed(object), layout_editing_requested(object, bool), script_font_changed(QFont)
-  - methods: __init__, get_page_layout, set_type_choice_shown, set_custom_layouts, select_page_layout, get_script_font, show_current_type, changeEvent, retranslate (+6 private)
+  - signals: element_type_chosen(object), page_layout_changed(object), layout_editing_requested(object, bool), layout_save_requested(bool), layout_changes_reset_requested(), script_font_changed(QFont)
+  - methods: __init__, get_page_layout, set_type_choice_shown, set_custom_layouts, select_page_layout, set_layout_modified, get_script_font, show_current_type, changeEvent, retranslate (+6 private)
 - constants: FONT_FAMILY_SETTING, FONT_SIZE_SETTING
 - connects: self.font_combo.currentFontChanged → self._on_font_chosen
 - connects: self.font_size_spin_box.valueChanged → self._on_font_chosen
@@ -744,6 +767,27 @@ Qt side of the page layouts: their translated names and the script font.
 - used by: ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar
 - functions: `get_layout_names()`: Display name of each built-in layout, in the current language.; `get_layout_display_name()`: Translated name of a built-in layout, or the name the user gave a custom one.; `get_default_script_font()`: The first installed typewriter font, else the system's fixed-width font, in 12 pt.
 - constants: DEFAULT_FONT_SIZE
+
+## src/easy_saga/ui/episode/script/editor/text_format_toolbar.py
+Formatting toolbar of the editor: bold, italic, underline, strikethrough, font, size, colors, clear.
+- uses: core.episode.script.text_format, ui.common.highlight_colors
+- used by: ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab
+- class `TextFormatToolbar`: B I U S, font, size, text color, background color, clear formatting.
+  - signals: text_format_chosen(object), clear_requested()
+  - methods: __init__, show_format, changeEvent, retranslate (+8 private)
+- connects: self.background_color_button.clicked → self._choose_background_color
+- connects: self.clear_button.clicked → self.clear_requested
+- connects: self.font_combo.activated → lambda _index: self._emit(font_family=self.font_combo.currentFont().f…
+- connects: self.size_combo.activated → lambda _index: self._on_size_chosen()
+- connects: self.text_color_button.clicked → self._choose_text_color
+- connects: style_button.clicked → lambda is_checked: self._emit(**{attribute_name: is_checked})
+
+## src/easy_saga/ui/episode/script/layout_saving.py
+Save the formatting of an episode as a layout: the questions asked, and what changes in the episode.
+- uses: core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.episode.script.change_type_menu
+- used by: ui.episode.script.script_tab
+- class `LayoutSavePlan`: The layout to save, and the lines whose own formatting goes once it is saved (element index -> runs left).
+- functions: `plan_layout_save()`: Ask the user what the layout keeps; None when a question is cancelled.; `ask_line_type_format()`: Which of the type's formats the layout keeps (None: cancelled).; `ask_other_lines_take_layout_format()`: True: the lines formatted otherwise take the layout's format; False: they keep theirs.; `describe_text_format()`: A short description of a format: "bold, italic, color #c62828, Arial 14".
 
 ## src/easy_saga/ui/episode/script/scene_navigation_panel.py
 Left side panel listing the scenes (with a search); clicking one jumps to it in the script, right-click hides the panel.
@@ -768,6 +812,16 @@ Find bar of the Script tab, like the one of a code editor: matches highlighted, 
 - connects: self.type_combo.currentIndexChanged → lambda _index: self._on_search_changed()
 - connects: target.document().contentsChanged → self._refresh_timer.start
 - connects: tool_button.clicked → on_clicked
+
+## src/easy_saga/ui/episode/script/script_formatting.py
+Where a format chosen in the Script tab goes: the selected letters, a character, a setup, or a line type.
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.text_format, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.editor.script_editor
+- used by: ui.episode.script.script_tab
+- class `ScriptFormatting`: The episode's formatting rules, and the decision of where each new format goes.
+  - signals: formatting_changed()
+  - methods: __init__, set_formatting, set_recording_setups, set_layout, clear_formatting, reset_type_formats, apply_text_format (+8 private)
+- functions: `ask_format_target()`: Ask where the format goes; the key of the chosen target, None when the user cancels.
+- constants: THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES
 
 ## src/easy_saga/ui/episode/script/script_highlighter.py
 Color the script text by element type (character, dialog, sound design…), and the character highlight.
@@ -811,11 +865,11 @@ Right-click actions on the structure of the script, shared by the script view an
 
 ## src/easy_saga/ui/episode/script/script_tab.py
 One episode of the project: its script in the editor (the default) or colored by type, its lists and characters.
-- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.common.search_field, ui.episode.script.character_rename_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.classified_script, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.script_element_type, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.common.background_task, ui.common.search_field, ui.episode.script.character_rename_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_structure_menu, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - used by: ui.episode.episode_page, ui.episode.episode_pages
 - class `ScriptTab`: One episode: the script editor (default), its read view or the original text, the type lists and characters.
   - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), characters_merge_requested(str, str)
-  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_page_layout, show_character, show_view, list_scenes, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_navigator_shown, is_navigator_shown, show_script_tab, showEvent, retranslate, rename_character, reassign_cue_lines, get_focused_character_name, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+82 private)
+  - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_page_layout, show_character, show_view, list_scenes, go_to_line, flush_pending_edits, choose_script_files, open_script_file, changeEvent, set_navigator_shown, is_navigator_shown, show_script_tab, showEvent, retranslate, rename_character, reassign_cue_lines, get_focused_character_name, set_script_corrections, start_ai_type_refinement, stop_ai_type_refinement, export_fountain, dragEnterEvent, dragLeaveEvent, dropEvent (+93 private)
 - class `_ScriptCorrectionsCommand`: Undoable change of the user's corrections (before -> after).
   - methods: __init__, redo, undo
 - constants: EDIT_MODE, READ_MODE, ORIGINAL_MODE
@@ -838,7 +892,9 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.character_panel.highlight_changed → self._apply_character_highlight
 - connects: self.character_panel.highlight_settings_requested → self.highlight_settings_requested
 - connects: self.editor_toolbar.element_type_chosen → self.script_editor.set_current_type
-- connects: self.editor_toolbar.layout_editing_requested → self.layout_editing_requested
+- connects: self.editor_toolbar.layout_changes_reset_requested → self._on_layout_changes_reset_requested
+- connects: self.editor_toolbar.layout_editing_requested → self._on_layout_editing_requested
+- connects: self.editor_toolbar.layout_save_requested → self._on_layout_save_requested
 - connects: self.editor_toolbar.page_layout_changed → self._on_page_layout_changed
 - connects: self.editor_toolbar.script_font_changed → self.script_editor.set_script_font
 - connects: self.find_action.triggered → self._on_find_triggered
@@ -850,15 +906,16 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.scene_panel.hide_requested → lambda: self.set_navigator_shown(False)
 - connects: self.scene_panel.scene_activated → self._go_to_script_line
 - connects: self.script_editor.cue_pick_requested → self._on_editor_cue_pick_requested
-- connects: self.script_editor.cue_range_pick_requested → self._on_editor_cue_range_pick_requested
 - connects: self.script_editor.current_type_changed → self.editor_toolbar.show_current_type
+- connects: self.script_editor.cursorPositionChanged → self._show_format_at_cursor
 - connects: self.script_editor.edit_requested → self._on_editor_edit_requested
 - connects: self.script_editor.elements_changed → self._on_editor_elements_changed
 - connects: self.script_editor.line_clicked → self._on_editor_line_clicked
 - connects: self.script_editor.picks_clear_requested → self._clear_picked_lines
 - connects: self.script_editor.read_requested → self._on_read_requested
+- connects: self.script_editor.text_format_requested → self._on_text_format_chosen
+- connects: self.script_formatting.formatting_changed → self._on_formatting_changed
 - connects: self.script_text_view.cue_pick_requested → self._toggle_picked_line
-- connects: self.script_text_view.cue_range_pick_requested → self._pick_cue_range_to
 - connects: self.script_text_view.edit_requested → self._on_edit_requested
 - connects: self.script_text_view.line_clicked → self._on_line_clicked
 - connects: self.script_text_view.picks_clear_requested → self._clear_picked_lines
@@ -867,6 +924,8 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.script_text_view.type_reset_requested → self._on_type_reset_requested
 - connects: self.script_text_view.verticalScrollBar().valueChanged → self._on_script_scrolled
 - connects: self.show_original_action.triggered → self._on_show_original_triggered
+- connects: self.text_format_toolbar.clear_requested → self._on_clear_format_requested
+- connects: self.text_format_toolbar.text_format_chosen → self._on_text_format_chosen
 - connects: self.view_pages.currentChanged → self._on_view_page_changed
 - connects: self.view_selector.view_selected → self._on_view_selected
 
@@ -875,9 +934,9 @@ Read-only script text with a right-click menu to change the type of the selected
 - uses: core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.script_element_type, ui.episode.script.change_type_menu, ui.episode.script.script_highlighter
 - used by: ui.episode.script.editor.script_editor, ui.episode.script.script_tab
 - class `ScriptTextView`: The colored script; its context menu requests type changes for line ranges.
-  - signals: type_change_requested(list, object), type_reset_requested(list), edit_requested(int), read_requested(), cue_pick_requested(int), cue_range_pick_requested(int), line_clicked(int), picks_clear_requested()
+  - signals: type_change_requested(list, object), type_reset_requested(list), edit_requested(int), read_requested(), cue_pick_requested(int), line_clicked(int), picks_clear_requested()
   - methods: __init__, set_classified_lines, set_highlight_ranges, set_find_selections, get_type_at, add_context_menu_actions, set_context_menu_extender, get_target_line_ranges, mousePressEvent, keyPressEvent, mouseReleaseEvent (+7 private)
-- functions: `emit_cue_pick_request()`: Shift+Cmd (Shift+Ctrl) picks or unpicks one cue line, Shift alone picks a range (Qt calls Cmd "Control" on macOS).
+- functions: `is_cue_pick_click()`: Shift+Cmd-click (Shift+Ctrl-click) picks or unpicks a cue line; Qt calls Cmd "Control" on macOS.
 - connects: reset_action.triggered → lambda: self.type_reset_requested.emit(target_line_ranges)
 - connects: self.customContextMenuRequested → self._show_context_menu
 

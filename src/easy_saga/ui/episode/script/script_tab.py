@@ -83,7 +83,8 @@ from easy_saga.core.episode.script.script_structure import (
     with_current_line_texts,
 )
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
-from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
+from easy_saga.core.episode.script.editing.page_layouts import CUSTOM_LAYOUT_KEY_PREFIX, ScriptPageLayout, with_type_formats
+from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.common.ai_models import (
     are_ai_models_downloaded,
     get_shared_ai_models,
@@ -97,7 +98,10 @@ from easy_saga.ui.episode.script.character_review.character_overview import Char
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
+from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
+from easy_saga.ui.episode.script.layout_saving import LayoutSavePlan, plan_layout_save
+from easy_saga.ui.episode.script.script_formatting import ScriptFormatting
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.script_structure_menu import add_structure_actions
@@ -151,9 +155,10 @@ class ScriptTab(QWidget):
         # What the other episodes of the project know about the names (for the name suggestions).
         self._project_knowledge = ProjectNameKnowledge()
         self._current_view_key = SCRIPT_VIEW
+        # A "Save layout" waiting for the popup to save the layout (None when there is none).
+        self._pending_layout_save: LayoutSavePlan | None = None
         # Cue lines picked with Shift-click in the script area (analysis line indexes).
         self._picked_line_indexes: set[int] = set()
-        self._pick_anchor_line: int | None = None  # the cue line a Shift-click range starts from
         # New texts of the lines just renamed, so an edited script's decisions follow them (see _rewrite_elements).
         self._renamed_line_texts: dict[int, str] = {}
         # What the project saves about the episode besides its analysis.
@@ -190,7 +195,8 @@ class ScriptTab(QWidget):
         self._analyzed_script = build_corrected_script(episode)
         self.undo_stack.clear()
         self.editor_toolbar.select_page_layout(episode.page_layout_key)
-        self.script_editor.set_page_layout(self.editor_toolbar.get_page_layout())
+        self.script_formatting.set_formatting(episode.formatting)
+        self._apply_page_layout()
         self._show_new_script()
 
     def get_episode(self) -> Episode:
@@ -207,6 +213,7 @@ class ScriptTab(QWidget):
             source=self._source,
             page_layout_key=self.editor_toolbar.get_page_layout().key,
             export_path=self._export_path,
+            formatting=self.script_formatting.formatting,
         )
 
     def get_title(self) -> str:
@@ -227,7 +234,7 @@ class ScriptTab(QWidget):
     def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
         """The user's own layouts of the project, offered in the layout list."""
         self.editor_toolbar.set_custom_layouts(custom_layouts)
-        self.script_editor.set_page_layout(self.editor_toolbar.get_page_layout())
+        self._apply_page_layout()
 
     def set_project_name_knowledge(self, project_knowledge: ProjectNameKnowledge) -> None:
         """What the other episodes know: their names and merges feed this episode's suggestions."""
@@ -246,13 +253,19 @@ class ScriptTab(QWidget):
         self.character_panel.set_slot_colors(slot_colors)
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
-        """The recording setups of this episode's characters (shown in its Characters view)."""
+        """The recording setups of this episode's characters (shown in its Characters view, and formatted cues)."""
         self.character_overview.set_recording_setups(recording_setups)
+        self.script_formatting.set_recording_setups(recording_setups)
 
     def show_page_layout(self, layout_key: str) -> None:
-        """Use this layout for the episode (e.g. a layout the user just created)."""
+        """Use this layout for the episode (e.g. a layout the user just created, maybe from the episode's formatting)."""
+        if self._pending_layout_save is not None:
+            self._finish_layout_save()  # the formatting is in the layout now
+        elif layout_key != self.editor_toolbar.get_page_layout().key:
+            self.script_formatting.reset_type_formats()  # given up by choosing another layout
         self.editor_toolbar.select_page_layout(layout_key)
-        self._on_page_layout_changed(self.editor_toolbar.get_page_layout())
+        self._apply_page_layout()
+        self.episode_changed.emit()
 
     def show_character(self, character_name: str) -> None:
         """Show the Characters view with this character selected (from the project's Characters tab)."""
@@ -332,7 +345,6 @@ class ScriptTab(QWidget):
         self.script_text_view.add_context_menu_actions([self.show_original_action, *self._build_undo_actions()])
         self.script_text_view.set_context_menu_extender(self._add_structure_actions_at_line)
         self.script_text_view.cue_pick_requested.connect(self._toggle_picked_line)
-        self.script_text_view.cue_range_pick_requested.connect(self._pick_cue_range_to)
         self.script_text_view.line_clicked.connect(self._on_line_clicked)
         self.script_text_view.picks_clear_requested.connect(self._clear_picked_lines)
         self.script_highlighter = ScriptHighlighter(self.script_text_view.document())
@@ -404,11 +416,12 @@ class ScriptTab(QWidget):
         return script_page
 
     def _build_script_area(self) -> QWidget:
-        """Right of the navigator: the find bar (top right, like in a code editor) above the chosen tab."""
+        """Right of the navigator: the formatting toolbar and the find bar (top right) above the chosen tab."""
         self.find_bar = ScriptFindBar()
         self.find_bar_row = QWidget()
         find_bar_layout = QHBoxLayout(self.find_bar_row)
         find_bar_layout.setContentsMargins(0, 0, 0, 0)
+        find_bar_layout.addWidget(self.text_format_toolbar)  # formatting on the left, search on the right
         find_bar_layout.addStretch()
         find_bar_layout.addWidget(self.find_bar)
         script_area = QWidget()
@@ -467,17 +480,18 @@ class ScriptTab(QWidget):
         """The editor and its toolbar (type, layout, font)."""
         self.script_editor = ScriptEditor()
         self.editor_toolbar = ScriptEditorToolbar()
-        self.script_editor.set_page_layout(self.editor_toolbar.get_page_layout())
         self.script_editor.set_script_font(self.editor_toolbar.get_script_font())
         self.script_editor.set_context_menu_extender(self._add_structure_actions_at_element)
         self.editor_toolbar.element_type_chosen.connect(self.script_editor.set_current_type)
         self.editor_toolbar.page_layout_changed.connect(self._on_page_layout_changed)
-        self.editor_toolbar.layout_editing_requested.connect(self.layout_editing_requested)
+        self.editor_toolbar.layout_editing_requested.connect(self._on_layout_editing_requested)
         self.editor_toolbar.script_font_changed.connect(self.script_editor.set_script_font)
+        self.editor_toolbar.layout_save_requested.connect(self._on_layout_save_requested)
+        self.editor_toolbar.layout_changes_reset_requested.connect(self._on_layout_changes_reset_requested)
+        self._build_formatting()
         self.script_editor.current_type_changed.connect(self.editor_toolbar.show_current_type)
         self.script_editor.elements_changed.connect(self._on_editor_elements_changed)
         self.script_editor.cue_pick_requested.connect(self._on_editor_cue_pick_requested)
-        self.script_editor.cue_range_pick_requested.connect(self._on_editor_cue_range_pick_requested)
         self.script_editor.line_clicked.connect(self._on_editor_line_clicked)
         self.script_editor.picks_clear_requested.connect(self._clear_picked_lines)
         self.script_editor.read_requested.connect(self._on_read_requested)
@@ -629,6 +643,7 @@ class ScriptTab(QWidget):
         self.script_tools_row.setVisible(is_script_tab_shown)
         self.find_bar_row.setVisible(is_script_tab_shown)
         self.editor_toolbar.setVisible(shown_page is self.script_editor)
+        self.text_format_toolbar.setVisible(shown_page is self.script_editor and not self.script_editor.isReadOnly())
         self.navigator.setVisible(is_script_tab_shown and self.navigator_button.isChecked())
         if is_script_tab_shown:
             self.find_bar.set_target(shown_page)  # the find bar searches the shown script
@@ -732,7 +747,6 @@ class ScriptTab(QWidget):
     def _refresh_analysis_views(self) -> None:
         """Feed the current (corrected) analysis to the text view, panel, buttons and lists."""
         self._set_picked_lines(set())  # the lines may have moved
-        self._pick_anchor_line = None
         self.script_text_view.set_classified_lines(self._analyzed_script.classified_lines)
         self.scene_panel.set_scenes(list_scenes(self._analyzed_script))
         self.character_panel.set_characters(self._analyzed_script.character_names)
@@ -828,12 +842,36 @@ class ScriptTab(QWidget):
         return ""
 
     def _add_character_actions_at_line(self, context_menu: QMenu, line_index: int) -> None:
-        """Right-click in the script: rename the line's characters; re-assign all the picked lines (or this cue)."""
+        """Right-click in the script: rename the line's characters; re-assign the picked lines, else the cue lines of
+        a selection over several lines, else this cue."""
+        selected_cue_lines = self._list_selected_cue_lines()
         if self._picked_line_indexes:
             cue_line_indexes = sorted(self._picked_line_indexes)
+        elif selected_cue_lines:
+            cue_line_indexes = selected_cue_lines
         else:
             cue_line_indexes = [line_index] if self._is_cue_line(line_index) else []
         self._add_character_actions(context_menu, self._list_speakers([line_index]), cue_line_indexes)
+
+    def _list_selected_cue_lines(self) -> list[int]:
+        """The cue lines inside a text selection over several lines of the shown script ([] otherwise)."""
+        shown_page = self.view_pages.currentWidget()
+        if shown_page not in (self.script_editor, self.script_text_view):
+            return []
+        text_cursor = shown_page.textCursor()
+        document = shown_page.document()
+        first_block = document.findBlock(text_cursor.selectionStart())
+        last_block = document.findBlock(text_cursor.selectionEnd())
+        if first_block == last_block:
+            return []
+        if shown_page is self.script_text_view:
+            selected_lines = range(first_block.blockNumber(), last_block.blockNumber() + 1)
+        else:  # editor blocks are elements (empty blocks are none): back to the analysis lines
+            selected_lines = {
+                self._element_to_line(element_index)
+                for element_index in range(self.script_editor.get_element_index_of(first_block), self.script_editor.get_element_index_of(last_block) + 1)
+            }
+        return sorted(line_index for line_index in selected_lines if self._is_cue_line(line_index))
 
     def _add_character_actions_for_rows(self, context_menu: QMenu, line_indexes: list[int]) -> None:
         """Right-click on rows of a list (Dialog tab, a character's lines): the cue lines of their speeches."""
@@ -931,37 +969,19 @@ class ScriptTab(QWidget):
     def _on_editor_cue_pick_requested(self, element_index: int) -> None:
         self._toggle_picked_line(self._element_to_line(element_index))
 
-    def _on_editor_cue_range_pick_requested(self, element_index: int) -> None:
-        self._pick_cue_range_to(self._element_to_line(element_index))
-
     def _on_editor_line_clicked(self, element_index: int) -> None:
         self._on_line_clicked(self._element_to_line(element_index))
 
     def _on_line_clicked(self, line_index: int) -> None:
-        """A plain click forgets the picks; on a cue line, it is where a Shift-click range starts."""
+        """A plain click forgets the picks."""
         if self._picked_line_indexes:
             self._clear_picked_lines()
-        self._pick_anchor_line = line_index if self._is_cue_line(line_index) else None
 
     def _toggle_picked_line(self, line_index: int) -> None:
         """Shift+Cmd-click (Shift+Ctrl-click): pick or unpick one cue line."""
         if self._is_cue_line(line_index):
             self._set_picked_lines(self._picked_line_indexes ^ {line_index})
-            self._pick_anchor_line = line_index
             self._apply_character_highlight()
-
-    def _pick_cue_range_to(self, line_index: int) -> None:
-        """Shift-click: pick every cue line from the anchor (the last clicked cue) to this one."""
-        if not self._is_cue_line(line_index):
-            return
-        if self._pick_anchor_line is None:
-            self._toggle_picked_line(line_index)
-            return
-        first_line, last_line = sorted((self._pick_anchor_line, line_index))
-        range_cue_lines = {cue_line for cue_line in range(first_line, last_line + 1) if self._is_cue_line(cue_line)}
-        self._set_picked_lines(self._picked_line_indexes | range_cue_lines)
-        self._pick_anchor_line = line_index
-        self._apply_character_highlight()
 
     def _clear_picked_lines(self) -> None:
         self._set_picked_lines(set())
@@ -1179,8 +1199,99 @@ class ScriptTab(QWidget):
         return self._write_fountain_file(script_path)
 
     def _on_page_layout_changed(self, page_layout: ScriptPageLayout) -> None:
-        self.script_editor.set_page_layout(page_layout)
+        """Another layout chosen in the list: the episode's changes to the previous one are given up (asked first)."""
+        if self.script_formatting.formatting.is_layout_modified and page_layout.key != self._shown_layout_key:
+            if not self._confirm_giving_up_layout_changes():
+                self.editor_toolbar.select_page_layout(self._shown_layout_key)
+                return
+            self.script_formatting.reset_type_formats()
+        self._apply_page_layout()
         self.episode_changed.emit()
+
+    def _confirm_giving_up_layout_changes(self) -> bool:
+        answer = QMessageBox.question(
+            self,
+            self.tr("Change the layout?"),
+            self.tr("The changes made to the layout in this episode will be lost. Save them first with "
+                    "“Save the changes as a custom layout…” in the layout list."),
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+        )
+        return answer == QMessageBox.StandardButton.Discard
+
+    def _apply_page_layout(self) -> None:
+        """The chosen layout, with the episode's changes to it, in the editor."""
+        chosen_layout = self.editor_toolbar.get_page_layout()
+        self._shown_layout_key = chosen_layout.key
+        self.script_editor.set_page_layout(with_type_formats(chosen_layout, self.script_formatting.formatting.type_formats))
+        self.script_formatting.set_layout(chosen_layout)
+        self.editor_toolbar.set_layout_modified(self.script_formatting.formatting.is_layout_modified)
+        self._show_format_at_cursor()
+
+    # ----- The user's formatting (letters, characters, setups, line types) ------
+
+    def _build_formatting(self) -> None:
+        """The formatting toolbar, and where its formats go (`ScriptFormatting`)."""
+        self.text_format_toolbar = TextFormatToolbar()
+        self.script_formatting = ScriptFormatting(self.script_editor, self._list_speakers_of_element, self)
+        self.script_formatting.formatting_changed.connect(self._on_formatting_changed)
+        self.text_format_toolbar.text_format_chosen.connect(self._on_text_format_chosen)
+        self.text_format_toolbar.clear_requested.connect(self._on_clear_format_requested)
+        self.script_editor.text_format_requested.connect(self._on_text_format_chosen)
+        self.script_editor.cursorPositionChanged.connect(self._show_format_at_cursor)
+
+    def _on_text_format_chosen(self, text_format: TextFormat) -> None:
+        self.script_formatting.apply_text_format(text_format)
+        self._show_format_at_cursor()
+
+    def _on_clear_format_requested(self) -> None:
+        self.script_editor.clear_user_format()
+        self._show_format_at_cursor()
+
+    def _show_format_at_cursor(self) -> None:
+        """The toolbar shows the letters' format; the display font where no font or size was chosen."""
+        self.text_format_toolbar.show_format(
+            self.script_editor.get_shown_format_at_cursor(), self.editor_toolbar.get_script_font()
+        )
+
+    def _on_formatting_changed(self) -> None:
+        """A rule changed (a character, a setup, a line type): draw it and save the episode."""
+        self._apply_page_layout()
+        self.episode_changed.emit()
+
+    def _list_speakers_of_element(self, element_index: int) -> list[str]:
+        return self._list_speakers([self._element_to_line(element_index)])
+
+    def _on_layout_save_requested(self, is_new: bool) -> None:
+        """Save layout / Save as a new layout…: the questions, then the popup (from the window) on the result.
+
+        A built-in layout cannot change: its save makes a new layout. The episode changes only once the popup
+        saves the layout (`show_page_layout`); a cancelled popup changes nothing.
+        """
+        self.flush_pending_edits()
+        base_layout = self.editor_toolbar.get_page_layout()
+        layout_save_plan = plan_layout_save(self, base_layout, self.script_editor.get_elements(), self.script_formatting.formatting)
+        if layout_save_plan is None:
+            return
+        self._pending_layout_save = layout_save_plan
+        is_new = is_new or not base_layout.key.startswith(CUSTOM_LAYOUT_KEY_PREFIX)
+        self.layout_editing_requested.emit(layout_save_plan.page_layout, is_new)
+
+    def _on_layout_editing_requested(self, page_layout: ScriptPageLayout, is_new: bool) -> None:
+        """New layout… / Edit this layout…: not a save of the episode's formatting."""
+        self._pending_layout_save = None
+        self.layout_editing_requested.emit(page_layout, is_new)
+
+    def _finish_layout_save(self) -> None:
+        """The layout has the episode's formatting now: the episode's own rules and redundant line formats go."""
+        format_runs_by_element_index = self._pending_layout_save.format_runs_by_element_index
+        self._pending_layout_save = None
+        self.script_formatting.clear_formatting()
+        if format_runs_by_element_index:
+            self.script_editor.set_element_format_runs(format_runs_by_element_index)
+            self.flush_pending_edits()
+
+    def _on_layout_changes_reset_requested(self) -> None:
+        self.script_formatting.reset_type_formats()
 
     def _on_edit_requested(self, line_index: int) -> None:
         """A click in the original text: edit the script, the cursor on the clicked line."""
@@ -1226,6 +1337,7 @@ class ScriptTab(QWidget):
             self._show_read_view_text()
             self._apply_character_highlight()  # the new text lost the extra selections
         self.script_editor.set_read_only_view(display_mode == READ_MODE)
+        self._update_navigator_visibility()  # the formatting toolbar is for editing only
         self.editor_toolbar.set_type_choice_shown(display_mode == EDIT_MODE)
         self.show_original_action.setChecked(is_original_shown)
         self._current_view_key = SCRIPT_VIEW

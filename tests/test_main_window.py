@@ -10,9 +10,12 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageB
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement
+from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatRun, TextFormat
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX
 from easy_saga.ui.common.highlight_colors import load_slot_colors
+from easy_saga.ui.episode.script import layout_saving
 from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
 from easy_saga.ui.episode import episode_page as episode_page_module
@@ -761,3 +764,103 @@ def test_a_name_typed_in_the_characters_tab_renames_the_character_everywhere(qtb
     window.episode_pages.get_script_tab(0).character_rename_typed.emit("NELI", "Nelia")
 
     assert _list_episode_cue_texts(window, 1)[:2] == ["NELIA", "KERGAN"]
+
+
+def test_a_layout_changed_in_one_episode_stays_there_until_saved_as_a_custom_layout(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    first_tab, second_tab = window.episode_pages.get_script_tab(0), window.episode_pages.get_script_tab(1)
+    window.episode_pages.show_episode(first_tab.get_episode().episode_id)  # the episode the user works in
+    red = TextFormat(text_color="#ff0000")
+
+    first_tab.script_formatting._change_formatting(first_tab.script_formatting.formatting.with_type_format(ScriptElementType.DIALOG, red))
+
+    assert first_tab.editor_toolbar.layout_combo.currentText().endswith("(modified)")
+    assert first_tab.script_editor.get_page_layout().text_formats == {ScriptElementType.DIALOG: red}
+    assert second_tab.script_editor.get_page_layout().text_formats == {}  # other episodes keep the layout
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    first_tab.editor_toolbar.layout_save_requested.emit(True)  # Save as a new layout…
+
+    custom_layout = window.project_controller.get_page_layouts()[-1]
+    assert custom_layout.text_formats == {ScriptElementType.DIALOG: red}
+    assert first_tab.get_episode().page_layout_key == custom_layout.key
+    assert not first_tab.get_episode().formatting.is_layout_modified
+    assert first_tab.script_editor.get_page_layout().text_formats == {ScriptElementType.DIALOG: red}
+    second_tab.show_page_layout(custom_layout.key)  # another episode can choose it now
+    assert second_tab.script_editor.get_page_layout().text_formats == {ScriptElementType.DIALOG: red}
+
+
+def test_the_formatting_is_saved_with_the_project(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    first_tab = window.episode_pages.get_script_tab(0)
+    first_tab.script_formatting._change_formatting(first_tab.script_formatting.formatting.with_character_format("neli", TextFormat(is_bold=True)))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+
+    assert window.save_project_as()
+    window.close()
+    reopened_tab = _build_window(qtbot).episode_pages.get_script_tab(0)
+
+    assert reopened_tab.get_episode().formatting.character_formats == {"neli": TextFormat(is_bold=True)}
+
+
+def _type_formatted_episode(window: MainWindow):
+    """The current episode typed with three indications formatted on their own (red, bold, red) and NELI in italic."""
+    script_tab = window.episode_pages.get_current_script_tab()
+    script_tab.script_editor.set_elements(
+        [
+            ScriptElement(ScriptElementType.SCENE, "SEQUENCE 01"),
+            ScriptElement(ScriptElementType.INDICATION, "Il entre", format_runs=(FormatRun(0, 8, RED),)),
+            ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+            ScriptElement(ScriptElementType.DIALOG, "Salut."),
+            ScriptElement(ScriptElementType.INDICATION, "Il sort", format_runs=(FormatRun(0, 7, BOLD),)),
+            ScriptElement(ScriptElementType.INDICATION, "Il revient", format_runs=(FormatRun(0, 10, RED),)),
+        ]
+    )
+    script_tab._on_editor_elements_changed()
+    script_formatting = script_tab.script_formatting
+    script_formatting._change_formatting(script_formatting.formatting.with_character_format("neli", ITALIC))
+    return script_tab
+
+
+RED, BOLD, ITALIC = TextFormat(text_color="#ff0000"), TextFormat(is_bold=True), TextFormat(is_italic=True)
+
+
+def test_saving_a_layout_keeps_the_chosen_formats_and_cleans_the_episode(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+    script_tab = _type_formatted_episode(window)
+    monkeypatch.setattr(QInputDialog, "getItem", lambda _parent, _title, _label, items, *args: (items[1], True))  # bold
+    monkeypatch.setattr(layout_saving, "ask_other_lines_take_layout_format", lambda *args: True)
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+
+    script_tab.editor_toolbar.layout_save_requested.emit(True)  # Save as a new layout…
+
+    custom_layout = window.project_controller.get_page_layouts()[-1]
+    assert custom_layout.text_formats == {ScriptElementType.INDICATION: BOLD}
+    assert custom_layout.character_formats == {"neli": ITALIC}
+    assert script_tab.get_episode().page_layout_key == custom_layout.key
+    assert script_tab.get_episode().formatting == EpisodeFormatting()
+    assert all(not element.format_runs for element in script_tab.script_editor.get_elements())
+
+
+def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custom_one(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+    script_tab = _type_formatted_episode(window)
+    monkeypatch.setattr(QInputDialog, "getItem", lambda _parent, _title, _label, items, *args: (items[0], True))  # red
+    monkeypatch.setattr(layout_saving, "ask_other_lines_take_layout_format", lambda *args: False)  # bold stays on its line
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: False)
+    script_tab.editor_toolbar.layout_save_requested.emit(False)
+    assert window.project_controller.get_page_layouts() == ()
+    assert script_tab.get_episode().formatting.character_formats == {"neli": ITALIC}
+
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    script_tab.editor_toolbar.layout_save_requested.emit(False)  # a built-in layout: saved as a new one
+    custom_layout = window.project_controller.get_page_layouts()[-1]
+    assert custom_layout.text_formats == {ScriptElementType.INDICATION: RED}
+    assert [element.format_runs for element in script_tab.script_editor.get_elements()][4] == (FormatRun(0, 7, BOLD),)
+
+    script_formatting = script_tab.script_formatting
+    script_formatting._change_formatting(script_formatting.formatting.with_type_format(ScriptElementType.SCENE, BOLD))
+    script_tab.editor_toolbar.layout_save_requested.emit(False)  # Save layout: the same custom layout
+    assert len(window.project_controller.get_page_layouts()) == 1
+    assert window.project_controller.get_page_layouts()[0].text_formats == {ScriptElementType.INDICATION: RED, ScriptElementType.SCENE: BOLD}

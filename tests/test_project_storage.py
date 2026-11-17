@@ -27,6 +27,7 @@ from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_structure import SpeechRelation, StructureDecisions
+from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, build_custom_layout
 
@@ -60,6 +61,7 @@ def _build_project(tmp_path: Path) -> Project:
         character_decisions=CharacterDecisions().with_merge("MERE", "NELI"),
         structure_decisions=StructureDecisions().with_speech_relation(2, script_lines[2].text, SpeechRelation.SIMULTANEOUS),
         page_layout_key="original",
+        formatting=EpisodeFormatting().with_type_format(ScriptElementType.SCENE, TextFormat(is_bold=True, text_color="#ff0000")),
     )
     custom_layout = build_custom_layout(US_PODCAST_LAYOUT, (), "Mon format")
     return Project(

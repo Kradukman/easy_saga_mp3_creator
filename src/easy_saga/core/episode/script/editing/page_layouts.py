@@ -7,10 +7,11 @@ The "original formatting" layout shows each line as the source file had it
 (bold, italic, font of each part, centered and indented lines) instead of a layout.
 """
 
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, field, fields, replace
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES
+from easy_saga.core.episode.script.text_format import TextFormat, text_format_from_json, text_format_to_json
 
 ORIGINAL_FORMATTING_KEY = "original"
 CUSTOM_LAYOUT_KEY_PREFIX = "custom_"
@@ -56,6 +57,10 @@ class ScriptPageLayout:
         tags: Short label of each type, shown in the gutter ("SFX", "F/X"…).
         name: Name chosen by the user for a custom layout ("" for built-in ones, named in the UI).
         uses_source_formatting: Lines are shown with the formatting of the source file.
+        text_formats: Character formatting of each line type on top of its format (font, colors…),
+            as the user chose it in the editor.
+        character_formats: Format of a character's name in cue lines, by normalized name.
+        setup_formats: Format of the cues said with a recording setup, by setup id.
     """
 
     key: str
@@ -65,6 +70,9 @@ class ScriptPageLayout:
     tags: dict[ScriptElementType, str]
     name: str = ""
     uses_source_formatting: bool = False
+    text_formats: dict[ScriptElementType, TextFormat] = field(default_factory=dict)
+    character_formats: dict[str, TextFormat] = field(default_factory=dict)
+    setup_formats: dict[str, TextFormat] = field(default_factory=dict)
 
 
 _COMMON_TAGS = {
@@ -145,6 +153,16 @@ def get_element_page_format(
     )
 
 
+def with_type_formats(layout: ScriptPageLayout, type_formats: dict[ScriptElementType, TextFormat]) -> ScriptPageLayout:
+    """The layout with these changes to the style of some line types (an episode's modified layout)."""
+    if not type_formats:
+        return layout
+    text_formats = dict(layout.text_formats)
+    for element_type, type_format in type_formats.items():
+        text_formats[element_type] = text_formats.get(element_type, TextFormat()).merged_with(type_format)
+    return replace(layout, text_formats=text_formats)
+
+
 def find_page_layout(layout_key: str, custom_layouts: tuple[ScriptPageLayout, ...]) -> ScriptPageLayout:
     """The built-in, original or custom layout with this key (the default layout if unknown)."""
     if layout_key == ORIGINAL_FORMATTING_KEY:
@@ -166,6 +184,9 @@ def build_custom_layout(base_layout: ScriptPageLayout, existing_layouts: tuple[S
         formats=dict(base_layout.formats),
         tags=dict(base_layout.tags),
         uses_source_formatting=False,
+        text_formats=dict(base_layout.text_formats),
+        character_formats=dict(base_layout.character_formats),
+        setup_formats=dict(base_layout.setup_formats),
     )
 
 
@@ -181,6 +202,13 @@ def page_layout_to_json(page_layout: ScriptPageLayout) -> dict:
         },
         "speech_direction_format": _element_format_to_json(page_layout.speech_direction_format),
         "tags": {element_type.value: tag for element_type, tag in page_layout.tags.items()},
+        "text_formats": {
+            element_type.value: text_format_to_json(text_format) for element_type, text_format in page_layout.text_formats.items()
+        },
+        "character_formats": {
+            name_key: text_format_to_json(text_format) for name_key, text_format in page_layout.character_formats.items()
+        },
+        "setup_formats": {setup_id: text_format_to_json(text_format) for setup_id, text_format in page_layout.setup_formats.items()},
     }
 
 
@@ -203,6 +231,19 @@ def page_layout_from_json(json_layout: object) -> ScriptPageLayout | None:
                 ScriptElementType(type_value): str(tag)
                 for type_value, tag in json_layout.get("tags", {}).items()
                 if type_value in _ELEMENT_TYPE_VALUES
+            },
+            text_formats={
+                ScriptElementType(type_value): text_format_from_json(json_format)
+                for type_value, json_format in json_layout.get("text_formats", {}).items()
+                if type_value in _ELEMENT_TYPE_VALUES
+            },
+            character_formats={
+                str(name_key): text_format_from_json(json_format)
+                for name_key, json_format in json_layout.get("character_formats", {}).items()
+            },
+            setup_formats={
+                str(setup_id): text_format_from_json(json_format)
+                for setup_id, json_format in json_layout.get("setup_formats", {}).items()
             },
         )
     except (KeyError, TypeError, ValueError, AttributeError):

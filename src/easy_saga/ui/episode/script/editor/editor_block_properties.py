@@ -14,6 +14,7 @@ from PySide6.QtGui import QTextBlock, QTextBlockFormat, QTextCharFormat, QTextFo
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import TextRun
+from easy_saga.core.episode.script.text_format import FormatRun, TextFormat, text_format_to_json
 
 _FIRST_USER_PROPERTY = QTextFormat.Property.UserProperty.value
 ELEMENT_TYPE_PROPERTY = _FIRST_USER_PROPERTY + 1
@@ -27,6 +28,17 @@ SOURCE_ITALIC_PROPERTY = _FIRST_USER_PROPERTY + 8
 SOURCE_UNDERLINED_PROPERTY = _FIRST_USER_PROPERTY + 9
 SOURCE_FONT_FAMILY_PROPERTY = _FIRST_USER_PROPERTY + 10
 SOURCE_FONT_SIZE_PROPERTY = _FIRST_USER_PROPERTY + 11
+# The user's formatting (made in the editor), one property per TextFormat attribute; absent = not set.
+_FORMAT_PROPERTIES = {
+    "font_family": _FIRST_USER_PROPERTY + 12,
+    "font_size": _FIRST_USER_PROPERTY + 13,
+    "is_bold": _FIRST_USER_PROPERTY + 14,
+    "is_italic": _FIRST_USER_PROPERTY + 15,
+    "is_underlined": _FIRST_USER_PROPERTY + 16,
+    "is_strikethrough": _FIRST_USER_PROPERTY + 17,
+    "text_color": _FIRST_USER_PROPERTY + 18,
+    "background_color": _FIRST_USER_PROPERTY + 19,
+}
 # TextRun attribute -> char format property holding it.
 _SOURCE_RUN_PROPERTIES = {
     "is_bold": SOURCE_BOLD_PROPERTY,
@@ -139,6 +151,49 @@ def list_source_runs(block: QTextBlock) -> tuple[TextRun, ...]:
             source_runs.append(source_run)
         fragment_iterator += 1
     return tuple(source_runs)
+
+
+def build_user_format(text_format: TextFormat) -> QTextCharFormat:
+    """A character format holding the set attributes of the user's format (to merge on a selection)."""
+    char_format = QTextCharFormat()
+    for attribute_name, attribute_value in text_format_to_json(text_format).items():
+        char_format.setProperty(_FORMAT_PROPERTIES[attribute_name], attribute_value)
+    return char_format
+
+
+def without_user_format(char_format: QTextCharFormat) -> QTextCharFormat:
+    """The same character format without any of the user's formatting (types and source formats kept)."""
+    cleared_format = QTextCharFormat(char_format)
+    for property_id in _FORMAT_PROPERTIES.values():
+        cleared_format.clearProperty(property_id)
+    return cleared_format
+
+
+def read_user_format(char_format: QTextCharFormat) -> TextFormat:
+    """The user's format stored in a character format (empty when there is none)."""
+    attribute_values = {
+        attribute_name: char_format.property(property_id)
+        for attribute_name, property_id in _FORMAT_PROPERTIES.items()
+        if char_format.hasProperty(property_id)
+    }
+    return TextFormat(**attribute_values)
+
+
+def list_format_runs(block: QTextBlock) -> tuple[FormatRun, ...]:
+    """The user's formatted parts of a line, touching parts with the same format joined."""
+    format_runs: list[FormatRun] = []
+    fragment_iterator = block.begin()
+    while not fragment_iterator.atEnd():
+        fragment = fragment_iterator.fragment()
+        start = fragment.position() - block.position()
+        text_format = read_user_format(fragment.charFormat())
+        if not text_format.is_empty:
+            end = start + fragment.length()
+            if format_runs and format_runs[-1].end == start and format_runs[-1].text_format == text_format:
+                start = format_runs.pop().start
+            format_runs.append(FormatRun(start, end, text_format))
+        fragment_iterator += 1
+    return tuple(format_runs)
 
 
 def _read_type(text_format: QTextFormat, property_id: int) -> ScriptElementType | None:

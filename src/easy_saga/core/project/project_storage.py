@@ -35,6 +35,7 @@ from easy_saga.core.project.project_model import (
 )
 from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
 from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
+from easy_saga.core.episode.script.text_format import episode_formatting_from_json, episode_formatting_to_json
 from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
 from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, page_layout_from_json, page_layout_to_json
 
@@ -145,6 +146,7 @@ def episode_to_json(episode: Episode) -> dict:
         "page_layout_key": episode.page_layout_key,
         "is_text_edited": episode.is_text_edited,
         "export_path": episode.export_path,
+        "formatting": episode_formatting_to_json(episode.formatting),
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -181,6 +183,7 @@ def episode_from_json(json_episode: dict) -> Episode:
             source=_source_from_json(json_episode.get("source")),
             page_layout_key=str(json_episode.get("page_layout_key", DEFAULT_LAYOUT_KEY)),
             export_path=str(json_episode.get("export_path", "")),
+            formatting=episode_formatting_from_json(json_episode.get("formatting")),
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error

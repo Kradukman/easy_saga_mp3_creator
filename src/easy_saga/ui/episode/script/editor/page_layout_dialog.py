@@ -1,8 +1,9 @@
 """Dialog to create or edit one of the user's own page layouts, with a live preview.
 
 One row per kind of line: indents, space above, capitals, bold, italic, underline and
-the tag shown in the margin. The preview is a read-only script editor showing a
-short sample script in the layout being edited.
+the tag shown in the margin. The preview is a script editor showing a short sample script
+in the layout being edited; it can be formatted directly (WYSIWYG): click a line of the sample,
+choose a format in the toolbar, and every line of that type takes it.
 """
 
 from collections.abc import Callable
@@ -25,8 +26,11 @@ from PySide6.QtWidgets import (
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.editing.page_layouts import LAID_OUT_TYPES, ElementPageFormat, ScriptPageLayout
+from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.episode.script.change_type_menu import get_translated_type_names
+from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
+from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 
 _MAX_INDENT_INCHES = 5.0
 _MAX_SPACE_LINES = 4.0
@@ -59,16 +63,22 @@ class PageLayoutDialog(QDialog):
         self.name_field = QLineEdit(page_layout.name)
         self.text_width_spin_box = _build_spin_box(page_layout.text_width, _MIN_TEXT_WIDTH_INCHES, _MAX_TEXT_WIDTH_INCHES)
         self._format_widgets: dict[object, dict[str, QWidget]] = {}
+        self._text_formats: dict[ScriptElementType, TextFormat] = dict(page_layout.text_formats)
         self.preview_editor = ScriptEditor()
-        self.preview_editor.setReadOnly(True)
+        self.preview_editor.setReadOnly(True)  # the sample's words stay; its lines can be clicked and formatted
         self.preview_editor.set_elements(_PREVIEW_ELEMENTS)
+        self.preview_editor.cursorPositionChanged.connect(self._show_sample_format)
+        self.format_toolbar = TextFormatToolbar()
+        self.format_toolbar.text_format_chosen.connect(self._on_sample_format_chosen)
+        self.format_toolbar.clear_requested.connect(self._on_sample_format_cleared)
+        self.format_hint_label = QLabel()
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
         self.delete_button = QPushButton()
-        self.delete_button.setVisible(can_delete)
         self.delete_button.clicked.connect(self._on_delete_clicked)
         self.button_box.addButton(self.delete_button, QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.delete_button.setVisible(can_delete)  # after addButton, which shows it
         self._build_layout()
         self.retranslate()
         self._update_preview()
@@ -85,6 +95,7 @@ class PageLayoutDialog(QDialog):
             formats=formats,
             speech_direction_format=self._read_element_format(_SPEECH_DIRECTION_ROW_KEY),
             tags={element_type: self._format_widgets[element_type]["tag"].text() for element_type in LAID_OUT_TYPES},
+            text_formats=dict(self._text_formats),
         )
 
     def retranslate(self) -> None:
@@ -92,6 +103,7 @@ class PageLayoutDialog(QDialog):
         self.delete_button.setText(self.tr("Delete layout"))
         self.name_label.setText(self.tr("Name:"))
         self.text_width_label.setText(self.tr("Text width (inches):"))
+        self.format_hint_label.setText(self.tr("Click a line of the sample and format it: every line of its type takes it."))
         column_titles = [
             self.tr("Line"),
             self.tr("Left indent"),
@@ -126,6 +138,8 @@ class PageLayoutDialog(QDialog):
         dialog_layout = QVBoxLayout(self)
         dialog_layout.addLayout(settings_layout)
         dialog_layout.addLayout(formats_grid)
+        dialog_layout.addWidget(self.format_hint_label)
+        dialog_layout.addWidget(self.format_toolbar)
         dialog_layout.addWidget(self.preview_editor, stretch=1)
         dialog_layout.addWidget(self.button_box)
         self.resize(900, 700)
@@ -174,6 +188,25 @@ class PageLayoutDialog(QDialog):
 
     def _update_preview(self, *_changed_value: object) -> None:
         self.preview_editor.set_page_layout(self.get_page_layout())
+        self._show_sample_format()
+
+    def _get_sample_line_type(self) -> ScriptElementType:
+        return read_line_state(self.preview_editor.textCursor().block()).element_type
+
+    def _on_sample_format_chosen(self, text_format: TextFormat) -> None:
+        """The type of the sample line at the cursor takes the format (added to what it had)."""
+        line_type = self._get_sample_line_type()
+        self._text_formats[line_type] = self._text_formats.get(line_type, TextFormat()).merged_with(text_format)
+        self._update_preview()
+
+    def _on_sample_format_cleared(self) -> None:
+        self._text_formats.pop(self._get_sample_line_type(), None)
+        self._update_preview()
+
+    def _show_sample_format(self) -> None:
+        self.format_toolbar.show_format(
+            self.preview_editor.get_shown_format_at_cursor(), self.preview_editor.document().defaultFont()
+        )
 
     def _on_delete_clicked(self) -> None:
         self.is_deletion_requested = True

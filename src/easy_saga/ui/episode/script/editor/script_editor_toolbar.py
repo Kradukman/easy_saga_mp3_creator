@@ -29,6 +29,9 @@ _MAX_FONT_SIZE = 36
 # Items of the layout list that are commands, not layouts.
 _NEW_LAYOUT_ITEM = "__new_layout__"
 _EDIT_LAYOUT_ITEM = "__edit_layout__"
+_SAVE_LAYOUT_ITEM = "__save_layout__"
+_SAVE_AS_NEW_LAYOUT_ITEM = "__save_as_new_layout__"
+_RESET_CHANGES_ITEM = "__reset_layout_changes__"
 _BUILT_IN_LAYOUTS = (US_PODCAST_LAYOUT, BBC_RADIO_LAYOUT)
 
 
@@ -39,6 +42,8 @@ class ScriptEditorToolbar(QWidget):
     page_layout_changed = Signal(object)  # ScriptPageLayout
     # (layout, is_new): edit this user's layout, or make a new one starting from this layout.
     layout_editing_requested = Signal(object, bool)
+    layout_save_requested = Signal(bool)  # save the episode's formatting in a layout; True: as a new layout
+    layout_changes_reset_requested = Signal()  # give up the episode's changes to the layout
     script_font_changed = Signal(QFont)
 
     def __init__(self) -> None:
@@ -47,10 +52,12 @@ class ScriptEditorToolbar(QWidget):
         self.type_combo = QComboBox()
         self.type_combo.activated.connect(self._on_type_activated)
         self.layout_combo = QComboBox()
+        self.layout_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)  # "(modified)" shows whole
         self.font_combo = QFontComboBox()
         self.font_size_spin_box = QSpinBox(minimum=_MIN_FONT_SIZE, maximum=_MAX_FONT_SIZE)
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
         self._page_layout_key = DEFAULT_LAYOUT_KEY
+        self._is_layout_modified = False  # the episode changed the layout's styles (not saved as a custom layout)
         self._restore_saved_choices()
         self.layout_combo.activated.connect(self._on_layout_activated)
         self.font_combo.currentFontChanged.connect(self._on_font_chosen)
@@ -82,6 +89,14 @@ class ScriptEditorToolbar(QWidget):
         self._page_layout_key = layout_key
         self._fill_layout_combo()
 
+    def set_layout_modified(self, is_modified: bool) -> None:
+        """Show "(modified)" on the layout, and the commands to save or give up the episode's changes."""
+        if is_modified != self._is_layout_modified:
+            self._is_layout_modified = is_modified
+            self._fill_layout_combo()
+            self.layout_combo.updateGeometry()  # the longer name gets its width in the row
+            self.updateGeometry()
+
     def get_script_font(self) -> QFont:
         script_font = QFont(self.font_combo.currentFont())
         script_font.setPointSize(self.font_size_spin_box.value())
@@ -99,7 +114,7 @@ class ScriptEditorToolbar(QWidget):
     def retranslate(self) -> None:
         self.type_label.setText(self.tr("Type:"))
         self.layout_label.setText(self.tr("Layout:"))
-        self.font_label.setText(self.tr("Font:"))
+        self.font_label.setText(self.tr("Display font:"))
         self.type_combo.setToolTip(self.tr("Tab / Shift+Tab also change the type"))
         self._fill_type_combo()
         self._fill_layout_combo()
@@ -119,8 +134,16 @@ class ScriptEditorToolbar(QWidget):
         """Built-in layouts, the user's layouts, the original formatting, then the New / Edit commands."""
         self.layout_combo.clear()
         for page_layout in (*_BUILT_IN_LAYOUTS, *self._custom_layouts, ORIGINAL_FORMATTING_LAYOUT):
-            self.layout_combo.addItem(get_layout_display_name(page_layout), page_layout.key)
+            layout_name = get_layout_display_name(page_layout)
+            if self._is_layout_modified and page_layout.key == self._page_layout_key:
+                layout_name = self.tr("{0} (modified)").format(layout_name)
+            self.layout_combo.addItem(layout_name, page_layout.key)
         self.layout_combo.insertSeparator(self.layout_combo.count())
+        if not self.get_page_layout().uses_source_formatting:
+            self.layout_combo.addItem(self.tr("Save layout"), _SAVE_LAYOUT_ITEM)
+            self.layout_combo.addItem(self.tr("Save as a new layout…"), _SAVE_AS_NEW_LAYOUT_ITEM)
+        if self._is_layout_modified:
+            self.layout_combo.addItem(self.tr("Give up the changes"), _RESET_CHANGES_ITEM)
         self.layout_combo.addItem(self.tr("New layout…"), _NEW_LAYOUT_ITEM)
         if self.get_page_layout() in self._custom_layouts:
             self.layout_combo.addItem(self.tr("Edit this layout…"), _EDIT_LAYOUT_ITEM)
@@ -139,6 +162,13 @@ class ScriptEditorToolbar(QWidget):
     def _on_layout_activated(self, layout_index: int) -> None:
         """A layout was chosen, or New / Edit layout (then the current layout stays shown as chosen)."""
         chosen_item = self.layout_combo.itemData(layout_index)
+        if chosen_item in (_SAVE_LAYOUT_ITEM, _SAVE_AS_NEW_LAYOUT_ITEM, _RESET_CHANGES_ITEM):
+            self.layout_combo.setCurrentIndex(self.layout_combo.findData(self._page_layout_key))
+            if chosen_item == _RESET_CHANGES_ITEM:
+                self.layout_changes_reset_requested.emit()
+            else:
+                self.layout_save_requested.emit(chosen_item == _SAVE_AS_NEW_LAYOUT_ITEM)
+            return
         if chosen_item in (_NEW_LAYOUT_ITEM, _EDIT_LAYOUT_ITEM):
             self.layout_combo.setCurrentIndex(self.layout_combo.findData(self._page_layout_key))
             self.layout_editing_requested.emit(self.get_page_layout(), chosen_item == _NEW_LAYOUT_ITEM)

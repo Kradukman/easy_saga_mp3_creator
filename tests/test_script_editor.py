@@ -5,8 +5,10 @@ from PySide6.QtGui import QKeySequence, QTextCursor
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
+from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 
 
@@ -140,3 +142,83 @@ def test_layout_change_moves_the_lines_but_keeps_the_elements(qtbot):
     assert script_editor.document().firstBlock().blockFormat().leftMargin() < us_character_indent
     assert script_editor.get_elements() == script_elements
     assert BBC_RADIO_LAYOUT.tags[Type.SOUND_DESIGN] == "F/X" and US_PODCAST_LAYOUT.tags[Type.SOUND_DESIGN] == "SFX"
+
+
+# ----- The user's formatting -----------------------------------------------------
+
+BOLD_RED = TextFormat(is_bold=True, text_color="#ff0000")
+
+
+def _select(script_editor: ScriptEditor, element_index: int, start: int, end: int) -> None:
+    block = script_editor._list_element_blocks()[element_index]
+    selection_cursor = QTextCursor(block)
+    selection_cursor.setPosition(block.position() + start)
+    selection_cursor.setPosition(block.position() + end, QTextCursor.MoveMode.KeepAnchor)
+    script_editor.setTextCursor(selection_cursor)
+
+
+def _shown_format_at(script_editor: ScriptEditor, element_index: int, position: int) -> TextFormat:
+    _select(script_editor, element_index, position, position + 1)
+    return script_editor.get_shown_format_at_cursor()
+
+
+def test_formatted_letters_become_a_format_run_and_are_drawn(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Anyone here?")])
+    _select(script_editor, 1, 0, 6)
+
+    script_editor.apply_user_format(BOLD_RED)
+
+    assert script_editor.get_elements()[1].format_runs == (FormatRun(0, 6, BOLD_RED),)
+    assert script_editor.get_selection_place() == (1, Type.DIALOG, False)
+    shown_format = _shown_format_at(script_editor, 1, 2)
+    assert shown_format.is_bold and shown_format.text_color == "#ff0000"
+    assert not _shown_format_at(script_editor, 1, 8).is_bold
+    script_editor.undo()
+    assert script_editor.get_elements()[1].format_runs == ()
+
+
+def test_format_runs_are_loaded_and_cleared(qtbot):
+    script_editor = _build_editor(
+        qtbot, [ScriptElement(Type.DIALOG, "Anyone here?", format_runs=(FormatRun(7, 11, BOLD_RED),))]
+    )
+    assert script_editor.get_elements()[0].format_runs == (FormatRun(7, 11, BOLD_RED),)
+
+    _select(script_editor, 0, 0, 12)
+    assert script_editor.get_selection_place() == (0, Type.DIALOG, True)
+    script_editor.clear_user_format()
+
+    assert script_editor.get_elements()[0].format_runs == ()
+
+
+def test_names_and_setup_cues_get_their_format(qtbot):
+    script_editor = _build_editor(
+        qtbot, [ScriptElement(Type.CHARACTER, "Joe + Lala"), ScriptElement(Type.DIALOG, "Hi."), ScriptElement(Type.CHARACTER, "Lala VO")]
+    )
+
+    script_editor.set_name_formats({"lala": TextFormat(is_italic=True)}, {"lala vo": TextFormat(text_color="#0000ff")})
+
+    assert _shown_format_at(script_editor, 0, 6).is_italic and not _shown_format_at(script_editor, 0, 0).is_italic
+    assert _shown_format_at(script_editor, 2, 5).text_color == "#0000ff"  # the whole setup cue
+    assert _shown_format_at(script_editor, 2, 0).is_italic  # and the name in it
+
+
+def test_cmd_b_asks_the_owner_to_switch_bold(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "Anyone here?")])
+    _select(script_editor, 0, 0, 6)
+
+    with qtbot.waitSignal(script_editor.text_format_requested) as format_signal:
+        qtbot.keyClick(script_editor, Qt.Key.Key_B, Qt.KeyboardModifier.ControlModifier)
+
+    assert format_signal.args == [TextFormat(is_bold=True)]
+
+
+def test_the_toolbar_emits_one_attribute_and_shows_the_format(qtbot):
+    toolbar = TextFormatToolbar()
+    qtbot.addWidget(toolbar)
+
+    with qtbot.waitSignal(toolbar.text_format_chosen) as format_signal:
+        toolbar.italic_button.click()
+    assert format_signal.args == [TextFormat(is_italic=True)]
+
+    toolbar.show_format(TextFormat(is_bold=True, is_italic=False))
+    assert toolbar.bold_button.isChecked() and not toolbar.italic_button.isChecked()

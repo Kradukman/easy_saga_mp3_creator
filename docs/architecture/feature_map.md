@@ -71,6 +71,18 @@ user corrections, decisions, structure) and the undo stack.
   list drag/drop to the tree.
 - **Tools row of the Script tab** — `ScriptTab._build_script_tools_row`: ☰ navigator toggle + editor toolbar
   (editor only). `_update_navigator_visibility`: the row and the navigator show on the Script tab only.
+- **Formatting (WYSIWYG)** — data: `core/episode/script/text_format.py` (`TextFormat`, `FormatRun` in `ScriptLine` /
+  `ScriptElement.format_runs`, `EpisodeFormatting` in `Episode.formatting`: line-type changes, characters' and setups'
+  formats); layouts carry `text_formats` (`with_type_formats` = the episode's modified layout). Editor: format runs as
+  `FORMAT_*` char properties (`editor_block_properties.py`), drawn in layers by `script_editor_highlighter.py`
+  (layout → type text format → setup cue → character name → runs); `editor/text_format_toolbar.py` (B I U S, font, size,
+  colors, clear) and Cmd+B/I/U → `ScriptFormatting` (`script_formatting.py`) decides: letters, the character's cues,
+  the setup's cues, or the line type (questions via `ask_format_target`). Layouts also keep characters' and setups'
+  formats (drawn under the episode's: `ScriptFormatting.set_layout`). Save layout / Save as a new layout… (layout list,
+  `layout_save_requested`) → `layout_saving.py` (`plan_layout_save`: one format per type, asked when several —
+  `core/.../editing/layout_formats.py`) → `layout_editing_requested` → `MainWindow._edit_page_layout` (popup) →
+  `ScriptTab.show_page_layout` finishes the save (episode rules cleared, redundant line formats removed).
+  Layout popup (`page_layout_dialog.py`): the sample is formatted directly with a `TextFormatToolbar` (per line type).
 - **Search** — Script tab: `script_find_bar.py` (`ScriptFindBar`, always shown top right of the text, Cmd+F; matches of one
   line type or all, drawn with `set_find_selections` of the editor / original text, `get_type_at`). Lists: `SearchField`
   (`ui/common/search_field.py`) above the shared list table (`ScriptTab._list_search_texts`: one search per tab,
@@ -119,9 +131,9 @@ user corrections, decisions, structure) and the undo stack.
   then `EpisodePages.characters_merge_requested` → `ProjectController.rename_character`) rewrite every script.
   A merged name no cue uses any more is forgotten (free again): `without_unused_merges` at each edit
   (`ScriptTab._on_editor_elements_changed`), unused `script_names` dropped by `sync_project_characters`.
-  Chosen cue lines only: in the editor / original text, a plain click on a cue is the anchor (`line_clicked`),
-  Shift-click picks the cue lines from it (`cue_range_pick_requested`), Shift+Cmd/Ctrl-click one (`cue_pick_requested`);
-  drawn with the highlight; the menu acts on all picks. Or rows selected in a list → "Re-assign to ▸" (names, then "New character…";
+  Chosen cue lines only: in the editor / original text, Shift+Cmd/Ctrl-click picks one cue (`cue_pick_requested`,
+  `is_cue_pick_click`; Shift-click alone extends the text selection), drawn with the highlight; the menu acts on all
+  picks, else on the cue lines of a selection over several lines (`ScriptTab._list_selected_cue_lines`). Or rows selected in a list → "Re-assign to ▸" (names, then "New character…";
   `character_rename_menu.py`) → `ScriptTab.reassign_cue_lines`. Both rewrite cues with `_rewrite_elements`
   (editor `replace_element_texts`, then the usual edit path; `core/episode/script/character_rename.py` for the
   text and decisions; edited scripts' structure decisions follow via `_renamed_line_texts` + `with_current_line_texts`).
@@ -146,9 +158,9 @@ Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isol
 Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
-- `ui/episode/script/script_tab.py` (~1260 lines): analysis state + display modes + AI + export + character rename and picks in one class;
+- `ui/episode/script/script_tab.py` (~1470 lines): analysis state + display modes + AI + export + character rename and picks in one class;
   split candidates: AI refinement, display modes, corrections/undo, character rename + picked cue lines.
 - `ui/main_window.py` (~790 lines): menus + routing + navigation layout; split candidates: menu building,
   navigation layout handling.
-- `ui/episode/script/editor/script_editor.py` (~540 lines): typing rules + clipboard + read-only view.
+- `ui/episode/script/editor/script_editor.py` (~750 lines): typing rules + clipboard + read-only view + picks + user formatting.
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).

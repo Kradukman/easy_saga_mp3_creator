@@ -889,7 +889,7 @@ def test_picked_cue_lines_are_drawn_and_renamed_alone(qtbot, tmp_path: Path, mon
     assert script_tab._picked_line_indexes == set()
 
 
-def test_click_then_shift_click_in_the_editor_picks_the_cues_between(qtbot, tmp_path: Path):
+def test_shift_click_selects_text_and_shift_cmd_click_picks_a_cue(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
     script_tab.show_original_action.trigger()  # the read view: the editor
@@ -901,32 +901,35 @@ def test_click_then_shift_click_in_the_editor_picks_the_cues_between(qtbot, tmp_
         block_rect = editor.cursorRect(QTextCursor(element_blocks[element_index]))
         qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, modifiers, block_rect.center())
 
-    click(5)  # the 2nd Tyfus cue (elements: SEQUENCE 01, Tyfus, dialog, Thuna, dialog, Tyfus…)
-    click(1, shift)  # the 1st Tyfus cue
-    assert script_tab._picked_line_indexes == {1, 2, 3}  # the Thuna cue between is picked, not the dialogs
-    assert not editor.textCursor().hasSelection()
-    click(3, shift | Qt.KeyboardModifier.ControlModifier)  # Shift+Cmd (Shift+Ctrl): one cue out
-    assert script_tab._picked_line_indexes == {1, 3}
-    click(2, shift)  # a dialog line: nothing
-    assert script_tab._picked_line_indexes == {1, 3}
-    click(2)  # a plain click forgets the picks
+    click(1)  # the 1st Tyfus cue (elements: SEQUENCE 01, Tyfus, dialog, Thuna, dialog…)
+    click(4, shift)  # Thuna's dialog: a text selection from Tyfus to there
+    assert editor.textCursor().hasSelection() and "Thuna" in editor.textCursor().selectedText()
+    assert script_tab._picked_line_indexes == set()
+    context_menu = QMenu()
+    script_tab._add_character_actions_at_line(context_menu, 1)
+    assert _find_menu_action(context_menu, "Re-assign to (2)") is not None  # the cues inside the selection
+
+    click(3, shift | Qt.KeyboardModifier.ControlModifier)  # Shift+Cmd (Shift+Ctrl): one cue
+    assert script_tab._picked_line_indexes == {2}
+    click(3, shift | Qt.KeyboardModifier.ControlModifier)
     assert script_tab._picked_line_indexes == set()
 
 
-def test_a_shift_click_range_in_the_original_text_and_the_menu_acts_on_all_picks(qtbot, tmp_path: Path):
-    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: line n is block n
+def test_picks_win_over_the_selection_in_the_menu(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original: line n is block n
     text_view = script_tab.script_text_view
+    selection_cursor = QTextCursor(text_view.document().findBlockByNumber(1))
+    selection_cursor.setPosition(text_view.document().findBlockByNumber(3).position() + 2, QTextCursor.MoveMode.KeepAnchor)
+    text_view.setTextCursor(selection_cursor)
 
-    text_view.line_clicked.emit(8)
-    text_view.cue_range_pick_requested.emit(1)
-    assert script_tab._picked_line_indexes == {1, 2, 3, 7, 8}
-    text_view.cue_pick_requested.emit(2)
-    assert script_tab._picked_line_indexes == {1, 3, 7, 8}
+    context_menu = QMenu()
+    script_tab._add_character_actions_at_line(context_menu, 9)
+    assert _find_menu_action(context_menu, "Re-assign to (3)") is not None  # Tyfus, Thuna, Tyfus
 
-    for right_clicked_line in (3, 9):  # a picked cue, a cue that is not picked
-        context_menu = QMenu()
-        script_tab._add_character_actions_at_line(context_menu, right_clicked_line)
-        assert _find_menu_action(context_menu, "Re-assign to (4)") is not None
+    text_view.cue_pick_requested.emit(8)
+    picked_menu = QMenu()
+    script_tab._add_character_actions_at_line(picked_menu, 9)
+    assert _find_menu_action(picked_menu, "Re-assign to (1)") is not None
 
 
 def test_rows_of_the_dialog_tab_are_re_assigned_to_another_character(qtbot, tmp_path: Path):

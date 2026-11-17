@@ -10,6 +10,7 @@ from dataclasses import asdict, replace
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.script_line import TextRun, clip_text_runs
+from easy_saga.core.episode.script.text_format import clip_format_runs, format_runs_from_json, format_runs_to_json
 
 ELEMENTS_MIME_TYPE = "application/x-easy-saga-script-elements"
 
@@ -39,6 +40,7 @@ def clip_element(script_element: ScriptElement, start: int, end: int) -> ScriptE
         text=script_element.text[start:end],
         inline_segments=tuple(clipped_segments),
         runs=clip_text_runs(script_element.runs, start, end),
+        format_runs=clip_format_runs(script_element.format_runs, start, end),
     )
 
 
@@ -52,6 +54,7 @@ def _element_to_dict(script_element: ScriptElement) -> dict:
             for segment in script_element.inline_segments
         ],
         "runs": [asdict(text_run) for text_run in script_element.runs],
+        "format_runs": format_runs_to_json(script_element.format_runs),
         "is_centered": script_element.is_centered,
         "is_indented": script_element.is_indented,
     }
@@ -67,6 +70,7 @@ def _element_from_dict(element_dict: dict) -> ScriptElement:
             for segment in element_dict.get("inline_segments", [])
         ),
         runs=tuple(TextRun(**run_dict) for run_dict in element_dict.get("runs", [])),
+        format_runs=format_runs_from_json(element_dict.get("format_runs", [])),
         is_centered=bool(element_dict.get("is_centered", False)),
         is_indented=bool(element_dict.get("is_indented", False)),
     )

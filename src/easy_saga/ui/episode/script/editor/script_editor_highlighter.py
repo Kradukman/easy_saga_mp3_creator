@@ -1,15 +1,28 @@
-"""Draw the editor lines in the chosen page layout: capitals, bold, italic, underline.
+"""Draw the editor lines in the chosen page layout, then the user's formatting on top.
 
 Done by a syntax highlighter, not by document formats, so a layout change is never an
 undo step and the typed text keeps its own case ("Coquelicot" shown as COQUELICOT).
-In the original formatting layout, the source file formatting of the words is drawn instead.
+In the original formatting layout, the source file formatting of the words is drawn too.
+Layers, each over the previous one: the layout's style of the line type (with its text format and
+the episode's changes), the format of a setup's cues, a character's name format in cue lines,
+then the user's own formatted letters.
 """
 
-from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
+import re
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QBrush, QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
 from easy_saga.core.episode.script.script_line import TextRun
-from easy_saga.ui.episode.script.editor.editor_block_properties import list_inline_ranges, list_source_runs, read_line_state
+from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.ui.episode.script.editor.editor_block_properties import (
+    list_format_runs,
+    list_inline_ranges,
+    list_source_runs,
+    read_line_state,
+)
 from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
 from easy_saga.core.episode.script.editing.page_layouts import (
     US_PODCAST_LAYOUT,
@@ -27,6 +40,15 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         self._page_layout = US_PODCAST_LAYOUT
         self._is_dark = False
         self._dimmed_color = QColor("#888888")
+        self._character_name_patterns: list[tuple[re.Pattern, TextFormat]] = []
+        self._cue_formats: dict[str, TextFormat] = {}
+
+    def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
+        """Formats of characters' names (by normalized name) and of whole cues (by normalized cue text: a setup's cues)."""
+        self._character_name_patterns = [
+            (_build_name_pattern(name_key), text_format) for name_key, text_format in character_formats.items()
+        ]
+        self._cue_formats = dict(cue_formats)  # the editor draws the lines again
 
     def set_page_layout(self, page_layout: ScriptPageLayout) -> None:
         """Use this layout; the editor re-highlights once its block formats are updated too."""
@@ -43,12 +65,33 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         line_state = read_line_state(block)
         element_format = get_element_page_format(self._page_layout, line_state.element_type, line_state.is_in_speech)
         line_char_format = self._build_char_format(element_format)
+        apply_text_format(line_char_format, self._page_layout.text_formats.get(line_state.element_type, TextFormat()))
         self.setFormat(0, len(text), line_char_format)
         if self._page_layout.uses_source_formatting:
             for text_run in list_source_runs(block):
                 self.setFormat(text_run.start, text_run.end - text_run.start, _build_source_char_format(line_char_format, text_run))
         for start, end, inline_type in list_inline_ranges(block):
             self.setFormat(start, end - start, self._build_inline_char_format(line_char_format, inline_type))
+        if line_state.element_type == ScriptElementType.CHARACTER:
+            self._draw_cue_formats(text)
+        for format_run in list_format_runs(block):
+            self._add_format(format_run.start, format_run.end, format_run.text_format)
+
+    def _draw_cue_formats(self, text: str) -> None:
+        """A setup's format on the whole cue, then each formatted character's name."""
+        cue_format = self._cue_formats.get(normalize_character_name(text))
+        if cue_format is not None:
+            self._add_format(0, len(text), cue_format)
+        for name_pattern, name_format in self._character_name_patterns:
+            for name_match in name_pattern.finditer(text):
+                self._add_format(name_match.start(), name_match.end(), name_format)
+
+    def _add_format(self, start: int, end: int, text_format: TextFormat) -> None:
+        """Put `text_format` over what is drawn there already (letter by letter: the layers differ inside)."""
+        for position in range(start, end):
+            layered_format = QTextCharFormat(self.format(position))
+            apply_text_format(layered_format, text_format)
+            self.setFormat(position, 1, layered_format)
 
     def _build_char_format(self, element_format: ElementPageFormat) -> QTextCharFormat:
         char_format = QTextCharFormat()
@@ -70,6 +113,51 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         if type_color is not None:
             inline_char_format.setForeground(type_color)
         return inline_char_format
+
+
+def apply_text_format(char_format: QTextCharFormat, text_format: TextFormat) -> None:
+    """Change the character format where the text format says something."""
+    if text_format.font_family:
+        char_format.setFontFamilies([text_format.font_family])
+    if text_format.font_size > 0:
+        char_format.setFontPointSize(text_format.font_size)
+    if text_format.is_bold is not None:
+        char_format.setFontWeight(QFont.Weight.Bold if text_format.is_bold else QFont.Weight.Normal)
+    if text_format.is_italic is not None:
+        char_format.setFontItalic(text_format.is_italic)
+    if text_format.is_underlined is not None:
+        char_format.setFontUnderline(text_format.is_underlined)
+    if text_format.is_strikethrough is not None:
+        char_format.setFontStrikeOut(text_format.is_strikethrough)
+    if text_format.text_color:
+        char_format.setForeground(QColor(text_format.text_color))
+    if text_format.background_color:
+        char_format.setBackground(QColor(text_format.background_color))
+
+
+def read_shown_format(char_format: QTextCharFormat) -> TextFormat:
+    """How a drawn character format looks, as a TextFormat (every attribute said, for the toolbar)."""
+    font_families = char_format.fontFamilies() or []
+    return TextFormat(
+        font_family=font_families[0] if font_families else "",
+        font_size=char_format.fontPointSize(),
+        is_bold=char_format.fontWeight() >= QFont.Weight.Bold,
+        is_italic=char_format.fontItalic(),
+        is_underlined=char_format.fontUnderline(),
+        is_strikethrough=char_format.fontStrikeOut(),
+        text_color=_read_brush_color(char_format.foreground()),
+        background_color=_read_brush_color(char_format.background()),
+    )
+
+
+def _read_brush_color(brush: QBrush) -> str:
+    return brush.color().name() if brush.style() != Qt.BrushStyle.NoBrush else ""
+
+
+def _build_name_pattern(name_key: str) -> re.Pattern:
+    """A normalized name as a whole word, ignoring case and the number of spaces."""
+    name_parts = (re.escape(name_part) for name_part in name_key.split())
+    return re.compile(r"(?<!\w)" + r"\s+".join(name_parts) + r"(?!\w)", re.IGNORECASE)
 
 
 def _build_source_char_format(line_char_format: QTextCharFormat, text_run: TextRun) -> QTextCharFormat:

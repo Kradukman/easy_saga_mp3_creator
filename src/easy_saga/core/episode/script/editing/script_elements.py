@@ -15,6 +15,7 @@ from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs
+from easy_saga.core.episode.script.text_format import FormatRun, clip_format_runs
 
 EDITOR_RULE_NAME = "editor"
 # The kinds of direction: they can be inside a speech or between speeches.
@@ -47,6 +48,7 @@ class ScriptElement:
             two dialog lines of one character), so it is laid out with the dialog.
         inline_segments: Typed parts of a dialog line, in order.
         runs: Formatting of parts of the text, as in the source file (offsets in `text`).
+        format_runs: The user's formatting of parts of the text (offsets in `text`).
         is_centered, is_indented: Paragraph layout of the source file line.
     """
 
@@ -55,6 +57,7 @@ class ScriptElement:
     is_in_speech: bool = False
     inline_segments: tuple[InlineSegment, ...] = ()
     runs: tuple[TextRun, ...] = ()
+    format_runs: tuple[FormatRun, ...] = ()
     is_centered: bool = False
     is_indented: bool = False
 
@@ -142,6 +145,9 @@ def _position_line_elements(
         element_end = element_start + len(script_element.text)
         if script_line.runs:
             formatted_element = replace(formatted_element, runs=clip_text_runs(script_line.runs, element_start, element_end))
+        if script_line.format_runs:
+            clipped_format_runs = clip_format_runs(script_line.format_runs, element_start, element_end)
+            formatted_element = replace(formatted_element, format_runs=clipped_format_runs)
         positioned_elements.append((formatted_element, line_index, element_start))
         search_start = element_end
     return positioned_elements
@@ -195,6 +201,7 @@ def _build_script_line(script_element: ScriptElement) -> ScriptLine:
         is_centered=script_element.is_centered,
         is_indented=script_element.is_indented,
         runs=script_element.runs,
+        format_runs=script_element.format_runs,
     )
 
 

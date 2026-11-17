@@ -6,6 +6,8 @@ the text), so the script can be shown again as the writer formatted it.
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.text_format import FormatRun
+
 
 @dataclass(frozen=True)
 class TextRun:
@@ -79,6 +81,7 @@ class ScriptLine:
         style_name: Paragraph style given by the writer, e.g. "Character" (docx, odt).
         source_element_type: Element type stored in the file itself, e.g. "Dialogue" (fdx).
         runs: Formatted parts of the text, in order, not overlapping (docx, odt, fdx, pdf, fountain).
+        format_runs: The user's own formatting of parts of the text (made in the editor).
     """
 
     text: str
@@ -89,6 +92,7 @@ class ScriptLine:
     style_name: str = ""
     source_element_type: str = ""
     runs: tuple[TextRun, ...] = ()
+    format_runs: tuple[FormatRun, ...] = ()
 
     @property
     def is_all_caps(self) -> bool:
