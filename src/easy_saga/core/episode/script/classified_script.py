@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type
 from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
@@ -42,6 +43,24 @@ class ClassifiedLine:
     segments: tuple[ClassifiedSegment, ...]
     speaker_name: str = ""
     speaker_names: tuple[str, ...] = ()
+
+    @property
+    def cue_segment(self) -> ClassifiedSegment | None:
+        """The character cue of the line (who speaks), None when the line has none."""
+        return next((segment for segment in self.segments if is_cue_type(segment.element_type)), None)
+
+    @property
+    def is_cue_line(self) -> bool:
+        return self.cue_segment is not None
+
+    @property
+    def is_scene_heading_line(self) -> bool:
+        return any(is_scene_heading_type(segment.element_type) for segment in self.segments)
+
+    @property
+    def dialog_segments(self) -> tuple[ClassifiedSegment, ...]:
+        """The parts of the line said by the character."""
+        return tuple(segment for segment in self.segments if is_dialog_type(segment.element_type))
 
 
 @dataclass(frozen=True)

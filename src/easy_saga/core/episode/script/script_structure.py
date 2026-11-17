@@ -19,12 +19,9 @@ from difflib import SequenceMatcher
 from enum import Enum
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.line_types import is_cue_type, is_direction_type, is_indication_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES
 from easy_saga.core.episode.script.script_line import ScriptLine
-
-# Cues that can last over several dialogs.
-SPANNING_DIRECTION_TYPES = (ScriptElementType.SOUND_DESIGN, ScriptElementType.MUSIC)
 
 
 class SpeechRelation(Enum):
@@ -166,7 +163,7 @@ def build_script_structure(analyzed_script: AnalyzedScript, decisions: Structure
     directions = []
     for classified_line in analyzed_script.classified_lines:
         for segment in classified_line.segments:
-            if segment.element_type in DIRECTION_TYPES:
+            if is_direction_type(segment.element_type):
                 speech_index = speech_index_by_line.get(classified_line.line_index)
                 direction = _build_direction(classified_line, segment, script_lines, speeches, speech_index)
                 directions.append(_apply_direction_decisions(direction, current_decisions, script_lines))
@@ -344,7 +341,7 @@ def _list_speeches(classified_lines: tuple[ClassifiedLine, ...]) -> list[Speech]
         if not classified_line.speaker_name:
             previous_speaker_name = ""
             continue
-        is_cue_line = any(segment.element_type == ScriptElementType.CHARACTER for segment in classified_line.segments)
+        is_cue_line = any(is_cue_type(segment.element_type) for segment in classified_line.segments)
         if is_cue_line or classified_line.speaker_name != previous_speaker_name:
             character_names = classified_line.speaker_names or (classified_line.speaker_name,)
             line_index = classified_line.line_index
@@ -380,7 +377,7 @@ def _build_direction(
 ) -> Direction:
     """A direction with its default target: the speaking character inside a speech, else the production."""
     line_index = classified_line.line_index
-    is_indication = segment.element_type == ScriptElementType.INDICATION
+    is_indication = is_indication_type(segment.element_type)
     is_in_speech = speech_index is not None
     target = None
     if is_indication:
@@ -405,7 +402,7 @@ def _apply_direction_decisions(
 ) -> Direction:
     """The user's target for an indication, the user's span for a sound design or music cue."""
     direction_key = (direction.line_index, direction.start)
-    if direction.element_type == ScriptElementType.INDICATION:
+    if is_indication_type(direction.element_type):
         for line_index, _line_text, start, target in decisions.indication_targets:
             if (line_index, start) == direction_key:
                 character_names = direction.character_names if target == IndicationTarget.CHARACTER else ()

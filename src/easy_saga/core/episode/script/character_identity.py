@@ -17,8 +17,8 @@ from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from enum import Enum
 
-from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.line_types import get_line_type, is_dialog_type
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.script_overview import CharacterStats, find_scene_at, list_scenes
 
@@ -36,13 +36,6 @@ _MIN_SIMILARITY_RATIO = 0.8
 _MIN_PREFIX_LENGTH = 4
 # A variant spoken once or twice is probably a typo; more often, maybe another character (Dupont / Dupond).
 _MAX_LINES_OF_PROBABLE_TYPO = 2
-# Lines that separate two speaking turns: after them, the same character may simply go on speaking.
-_TURN_SEPARATING_TYPES = {
-    ScriptElementType.INDICATION,
-    ScriptElementType.SOUND_DESIGN,
-    ScriptElementType.MUSIC,
-    ScriptElementType.SCENE,
-}
 # Without scenes, characters speaking within this many lines around a group line are suggested.
 _GROUP_LINE_NEIGHBORHOOD = 30
 _MAX_MERGE_CHAIN_LENGTH = 10
@@ -253,7 +246,7 @@ def apply_character_decisions(analyzed_script: AnalyzedScript, decisions: Charac
     resolved_lines = []
     cue_line_index = -1
     for classified_line in analyzed_script.classified_lines:
-        if _has_character_segment(classified_line):
+        if classified_line.is_cue_line:
             cue_line_index = classified_line.line_index
         if not classified_line.speaker_name:
             resolved_lines.append(classified_line)
@@ -264,7 +257,7 @@ def apply_character_decisions(analyzed_script: AnalyzedScript, decisions: Charac
     character_names = {
         speaker_name
         for classified_line in resolved_lines
-        if _has_character_segment(classified_line)
+        if classified_line.is_cue_line
         for speaker_name in classified_line.speaker_names
     }
     return replace(
@@ -352,10 +345,10 @@ def list_speaking_turns(analyzed_script: AnalyzedScript) -> list[SpeakingTurn]:
     speaking_turns = []
     has_direction_since_last_turn = False
     for classified_line in analyzed_script.classified_lines:
-        if _has_character_segment(classified_line) and classified_line.speaker_names:
+        if classified_line.is_cue_line and classified_line.speaker_names:
             speaking_turns.append(SpeakingTurn(classified_line.speaker_names, has_direction_since_last_turn))
             has_direction_since_last_turn = False
-        elif any(segment.element_type in _TURN_SEPARATING_TYPES for segment in classified_line.segments):
+        elif any(get_line_type(segment.element_type).separates_turns for segment in classified_line.segments):
             has_direction_since_last_turn = True
     return speaking_turns
 
@@ -404,7 +397,7 @@ def find_group_lines(analyzed_script: AnalyzedScript, decisions: CharacterDecisi
     group_lines = []
     for classified_line in analyzed_script.classified_lines:
         is_undecided_group_cue = (
-            _has_character_segment(classified_line)
+            classified_line.is_cue_line
             and is_group_name(classified_line.speaker_name, decisions)
             and classified_line.line_index not in decided_line_indexes
         )
@@ -594,10 +587,6 @@ def _sorted_pair(first_name: str, second_name: str) -> tuple[str, str]:
     return tuple(sorted((first_name, second_name)))
 
 
-def _has_character_segment(classified_line: ClassifiedLine) -> bool:
-    return any(segment.element_type == ScriptElementType.CHARACTER for segment in classified_line.segments)
-
-
 def _without_stale_line_speakers(decisions: CharacterDecisions, lines: tuple[ScriptLine, ...]) -> CharacterDecisions:
     """Drop group line choices whose line text changed since (the script file was edited)."""
     valid_choices = tuple(
@@ -612,14 +601,14 @@ def _collect_dialog_text(analyzed_script: AnalyzedScript, cue_line_index: int) -
     cue_speaker_name = analyzed_script.classified_lines[cue_line_index].speaker_name
     dialog_parts = []
     for classified_line in analyzed_script.classified_lines[cue_line_index:]:
-        is_next_cue = classified_line.line_index != cue_line_index and _has_character_segment(classified_line)
+        is_next_cue = classified_line.line_index != cue_line_index and classified_line.is_cue_line
         if is_next_cue or (classified_line.speaker_name != cue_speaker_name and dialog_parts):
             break
         line_text = script_lines[classified_line.line_index].text
         dialog_parts += [
             line_text[segment.start : segment.end]
             for segment in classified_line.segments
-            if segment.element_type == ScriptElementType.DIALOG
+            if is_dialog_type(segment.element_type)
         ]
     return " ".join(dialog_parts)
 

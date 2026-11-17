@@ -9,9 +9,10 @@ from PySide6.QtCore import QEvent, QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QSpinBox, QWidget
 
+from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.episode.script.change_type_menu import CORRECTABLE_ELEMENT_TYPES, build_color_icon, get_translated_type_names
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import build_type_icon, get_type_name
 from easy_saga.core.episode.script.editing.page_layouts import (
     BBC_RADIO_LAYOUT,
     DEFAULT_LAYOUT_KEY,
@@ -122,11 +123,9 @@ class ScriptEditorToolbar(QWidget):
     def _fill_type_combo(self) -> None:
         current_type_value = self.type_combo.currentData()
         is_dark = is_dark_palette(self.palette())
-        type_names = get_translated_type_names()
         self.type_combo.clear()
-        for element_type in CORRECTABLE_ELEMENT_TYPES:
-            type_icon = build_color_icon(get_element_type_color(element_type, is_dark))
-            self.type_combo.addItem(type_icon, type_names[element_type], element_type.value)
+        for element_type in list_editable_types():
+            self.type_combo.addItem(build_type_icon(element_type, is_dark), get_type_name(element_type), element_type.value)
         if current_type_value:
             self.type_combo.setCurrentIndex(self.type_combo.findData(current_type_value))
 

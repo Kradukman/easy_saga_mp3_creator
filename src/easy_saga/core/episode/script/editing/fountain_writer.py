@@ -17,24 +17,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.line_types import get_line_type
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.script_line import TextRun
 
-SOUND_DESIGN_PREFIX = "SFX:"
-MUSIC_PREFIX = "MUSIC:"
-# Prefix that makes a direction explicit, by type (indications need none).
-_DIRECTION_PREFIXES = {
-    ScriptElementType.INDICATION: "",
-    ScriptElementType.SOUND_DESIGN: SOUND_DESIGN_PREFIX + " ",
-    ScriptElementType.MUSIC: MUSIC_PREFIX + " ",
-}
-# Elements that start a new paragraph (a blank line before them).
-_PARAGRAPH_STARTING_TYPES = {
-    ScriptElementType.SCENE,
-    ScriptElementType.CHARACTER,
-    ScriptElementType.NOTE,
-}
 # Emphasis markers, outermost first (closed in reverse order), and the escape of a real marker character.
 _EMPHASIS_MARKERS = (("is_underlined", "_"), ("is_bold", "**"), ("is_italic", "*"))
 _ESCAPED_CHARACTERS = ("\\", "*", "_")
@@ -61,9 +47,8 @@ def save_fountain_file(path: Path, script_elements: list[ScriptElement]) -> None
 
 def _starts_paragraph(script_element: ScriptElement) -> bool:
     """Directions between speeches, headings, characters and notes are separate Fountain paragraphs."""
-    if script_element.element_type in _PARAGRAPH_STARTING_TYPES:
-        return True
-    return script_element.element_type in _DIRECTION_PREFIXES and not script_element.is_in_speech
+    line_type = get_line_type(script_element.element_type)
+    return line_type.starts_fountain_paragraph or (line_type.is_direction and not script_element.is_in_speech)
 
 
 def _with_emphasis_markers(script_element: ScriptElement) -> ScriptElement:
@@ -105,17 +90,17 @@ def _list_marker_insertions(element_text: str, emphasized_runs: list[TextRun]) -
 
 
 def _write_element(script_element: ScriptElement) -> str:
-    element_type, text = script_element.element_type, script_element.text.strip()
-    if element_type == ScriptElementType.SCENE:
-        return "." + text
-    if element_type == ScriptElementType.CHARACTER:
-        return "@" + text
-    if element_type == ScriptElementType.NOTE:
+    """A line in Fountain: its type's prefix ("." heading, "@" character), a note in [[ ]], a direction forced."""
+    line_type = get_line_type(script_element.element_type)
+    text = script_element.text.strip()
+    if line_type.is_note:
         return f"[[{text}]]"
-    if element_type in _DIRECTION_PREFIXES:
-        direction_text = _DIRECTION_PREFIXES[element_type] + text
+    if line_type.is_direction:
+        direction_text = line_type.fountain_prefix + text
         return f"({direction_text})" if script_element.is_in_speech else "!" + direction_text
-    return _write_dialog_text(script_element)
+    if line_type.holds_inline_directions:
+        return _write_dialog_text(script_element)
+    return line_type.fountain_prefix + text
 
 
 def _write_dialog_text(script_element: ScriptElement) -> str:
@@ -139,4 +124,4 @@ def _write_inline_segment(dialog_text: str, inline_segment: InlineSegment) -> st
     if is_enclosed and read_back_type == inline_segment.element_type:
         return segment_text
     inner_text = segment_text.strip("()[] ")
-    return f"({_DIRECTION_PREFIXES.get(inline_segment.element_type, '')}{inner_text})"
+    return f"({get_line_type(inline_segment.element_type).fountain_prefix}{inner_text})"

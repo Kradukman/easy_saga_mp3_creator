@@ -16,7 +16,7 @@ from easy_saga.i18n import LanguageManager
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
 from easy_saga.ui.episode.script import script_tab as script_tab_module
 from easy_saga.ui.common.ai_models import SharedAiModels
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.ui.episode.script.script_export_dialog import ScriptExportDialog
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW
@@ -282,7 +282,7 @@ def test_change_type_of_selected_text_to_sound_design(qtbot, tmp_path: Path):
     assert target_line_ranges == [(2, 0, len("(Explosions en fond, fuites partout)"))]  # brackets included
     assert view_buttons["sound_design"].text() == "Sound design (1)"
     sound_design_format = _block_format_at(script_tab, 2, 5)
-    assert sound_design_format.foreground().color() == get_element_type_color(ScriptElementType.SOUND_DESIGN, False)
+    assert sound_design_format.foreground().color() == get_type_color(ScriptElementType.SOUND_DESIGN, False)
 
     _select_text(script_tab, "(Explosions)")
     script_tab.script_text_view.type_change_requested.emit(

@@ -4,7 +4,7 @@ Click a shortcut cell (or select a row and press Return) and type the new keys. 
 already used by another action is shown, and taken only if the user agrees.
 """
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,

@@ -10,21 +10,13 @@ The "original formatting" layout shows each line as the source file had it
 from dataclasses import dataclass, field, fields, replace
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES
+from easy_saga.core.episode.script.line_types import get_line_type, is_direction_type, list_editable_types
 from easy_saga.core.episode.script.text_format import TextFormat, text_format_from_json, text_format_to_json
 
 ORIGINAL_FORMATTING_KEY = "original"
 CUSTOM_LAYOUT_KEY_PREFIX = "custom_"
 # Types that have a format in a layout, in the order the layout editor shows them.
-LAID_OUT_TYPES = (
-    ScriptElementType.SCENE,
-    ScriptElementType.CHARACTER,
-    ScriptElementType.DIALOG,
-    ScriptElementType.INDICATION,
-    ScriptElementType.SOUND_DESIGN,
-    ScriptElementType.MUSIC,
-    ScriptElementType.NOTE,
-)
+LAID_OUT_TYPES = list_editable_types()
 
 
 @dataclass(frozen=True)
@@ -75,13 +67,7 @@ class ScriptPageLayout:
     setup_formats: dict[str, TextFormat] = field(default_factory=dict)
 
 
-_COMMON_TAGS = {
-    ScriptElementType.SCENE: "SC",
-    ScriptElementType.CHARACTER: "CHAR",
-    ScriptElementType.DIALOG: "DIAL",
-    ScriptElementType.INDICATION: "IND",
-    ScriptElementType.NOTE: "NOTE",
-}
+_DEFAULT_TAGS = {element_type: get_line_type(element_type).default_tag for element_type in LAID_OUT_TYPES}
 
 US_PODCAST_LAYOUT = ScriptPageLayout(
     key="us_podcast",
@@ -96,7 +82,7 @@ US_PODCAST_LAYOUT = ScriptPageLayout(
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(left_indent=1.5, right_indent=2.0, is_italic=True),
-    tags={**_COMMON_TAGS, ScriptElementType.SOUND_DESIGN: "SFX", ScriptElementType.MUSIC: "MUS"},
+    tags=dict(_DEFAULT_TAGS),
 )
 
 # Close to the BBC Writersroom radio drama format; the real one puts the name and the
@@ -114,7 +100,7 @@ BBC_RADIO_LAYOUT = ScriptPageLayout(
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(left_indent=1.5, right_indent=0.5, is_italic=True),
-    tags={**_COMMON_TAGS, ScriptElementType.SOUND_DESIGN: "F/X", ScriptElementType.MUSIC: "GRAMS"},
+    tags={**_DEFAULT_TAGS, ScriptElementType.SOUND_DESIGN: "F/X", ScriptElementType.MUSIC: "GRAMS"},
 )
 
 # The lines as written in the source file: no indent or style from a layout, one blank line
@@ -128,7 +114,7 @@ ORIGINAL_FORMATTING_LAYOUT = ScriptPageLayout(
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(),
-    tags={**_COMMON_TAGS, ScriptElementType.SOUND_DESIGN: "SFX", ScriptElementType.MUSIC: "MUS"},
+    tags=dict(_DEFAULT_TAGS),
     uses_source_formatting=True,
 )
 
@@ -141,7 +127,7 @@ def get_element_page_format(
 ) -> ElementPageFormat:
     """Format of a line; a direction inside a speech takes the speech indents (and keeps its style)."""
     element_format = layout.formats.get(element_type, ElementPageFormat())
-    if not (is_in_speech and element_type in DIRECTION_TYPES):
+    if not (is_in_speech and is_direction_type(element_type)):
         return element_format
     speech_format = layout.speech_direction_format
     return replace(

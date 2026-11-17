@@ -26,7 +26,6 @@ from easy_saga.core.project.project_characters import (
     with_character_changed,
     with_character_highlight_color,
     with_character_renamed,
-    with_characters_merged,
     with_similar_characters_dismissed,
 )
 from easy_saga.core.project.project_actors import (

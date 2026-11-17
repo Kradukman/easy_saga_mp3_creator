@@ -11,10 +11,9 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QMenu
 
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
+from easy_saga.core.episode.script.line_types import get_line_type
 from easy_saga.core.episode.script.script_structure import (
-    SPANNING_DIRECTION_TYPES,
     Direction,
     IndicationTarget,
     ScriptStructure,
@@ -48,9 +47,9 @@ def add_structure_actions(
     menu.addSeparator()
     if speech is not None and speech.speech_index > 0:
         menu.addMenu(_build_speech_relation_menu(menu, speech, decisions, script_lines, on_decisions_chosen))
-    if direction is not None and direction.element_type == ScriptElementType.INDICATION:
+    if direction is not None and get_line_type(direction.element_type).is_indication:
         menu.addMenu(_build_indication_target_menu(menu, direction, decisions, script_lines, on_decisions_chosen))
-    if direction is not None and direction.element_type in SPANNING_DIRECTION_TYPES:
+    if direction is not None and get_line_type(direction.element_type).spans_lines:
         menu.addMenu(_build_span_menu(menu, direction, structure, decisions, script_lines, on_decisions_chosen))
 
 

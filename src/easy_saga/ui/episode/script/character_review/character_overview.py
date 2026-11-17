@@ -26,7 +26,7 @@ from easy_saga.core.episode.script.character_identity import (
     is_group_name,
 )
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.line_types import list_line_types
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
@@ -44,7 +44,8 @@ from easy_saga.ui.episode.script.character_review.shared_lines_panel import Shar
 from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
 
 # What is listed for the selected character: what they say and how.
-_CHARACTER_LINE_TYPES = {ScriptElementType.DIALOG, ScriptElementType.INDICATION}
+# A character's lines: what they say and the indications given to them.
+_CHARACTER_LINE_TYPES = set(list_line_types(lambda line_type: line_type.is_dialog or line_type.is_indication))
 _DEFAULT_SPLITTER_SIZES = [650, 450]
 
 

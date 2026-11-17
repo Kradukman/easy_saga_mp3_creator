@@ -10,10 +10,11 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import QColor, QKeyEvent, QShowEvent, QTextCursor, QTextDocument
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QTextEdit, QToolButton, QWidget
 
+from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.search_field import SearchField
-from easy_saga.ui.episode.script.change_type_menu import CORRECTABLE_ELEMENT_TYPES, build_color_icon, get_translated_type_names
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import build_type_icon, get_type_name
 
 _MATCH_COLOR = QColor("#f8d38a")
 _CURRENT_MATCH_COLOR = QColor("#f59e2c")
@@ -132,14 +133,11 @@ class ScriptFindBar(QWidget):
         """All types, then one item per type with its color (the choice is kept)."""
         chosen_type = self.type_combo.currentData()
         is_dark = is_dark_palette(self.palette())
-        type_names = get_translated_type_names()
         self.type_combo.blockSignals(True)
         self.type_combo.clear()
         self.type_combo.addItem(self.tr("All types"), None)
-        for element_type in CORRECTABLE_ELEMENT_TYPES:
-            self.type_combo.addItem(
-                build_color_icon(get_element_type_color(element_type, is_dark)), type_names[element_type], element_type
-            )
+        for element_type in list_editable_types():
+            self.type_combo.addItem(build_type_icon(element_type, is_dark), get_type_name(element_type), element_type)
         self.type_combo.setCurrentIndex(max(self.type_combo.findData(chosen_type), 0))
         self.type_combo.blockSignals(False)
 

@@ -21,13 +21,12 @@ from typing import Protocol
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
+from easy_saga.core.episode.script.line_types import is_direction_type
 
 AI_SIMILARITY_RULE_NAME = "ai_similarity"
 AI_RERANKING_RULE_NAME = "ai_reranking"
 AI_RULE_NAMES = (AI_SIMILARITY_RULE_NAME, AI_RERANKING_RULE_NAME)
 
-# The types the AI may choose between (the kinds of direction).
-DIRECTION_TYPES = (ScriptElementType.INDICATION, ScriptElementType.SOUND_DESIGN, ScriptElementType.MUSIC)
 # Similarity margins (e5 similarities are close to each other: 0.80-0.90). Tuned on
 # hand-labeled directions of real scripts: above 0.01 the similarity was nearly always right.
 # The rules' type is confirmed when it beats every other type by this margin…
@@ -187,7 +186,7 @@ def build_user_type_examples(type_corrections: Sequence[TypeCorrection]) -> tupl
     for type_correction in type_corrections:
         corrected_text = type_correction.line_text[type_correction.start : type_correction.end]
         corrected_text = corrected_text.strip(_ENCLOSING_CHARACTERS)
-        if type_correction.element_type in DIRECTION_TYPES and corrected_text:
+        if is_direction_type(type_correction.element_type) and corrected_text:
             user_examples.append(TypeExample(corrected_text, type_correction.element_type))
     return tuple(user_examples)
 
@@ -282,7 +281,7 @@ def _is_uncertain_direction(segment: ClassifiedSegment) -> bool:
     """Indications have no keyword by definition; sound or music only when the rule hesitated."""
     if segment.element_type == ScriptElementType.INDICATION:
         return True
-    return segment.element_type in DIRECTION_TYPES and segment.is_doubtful
+    return is_direction_type(segment.element_type) and segment.is_doubtful
 
 
 def _build_direction_to_refine(

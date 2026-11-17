@@ -11,7 +11,8 @@ from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistent
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QMenu, QTableView, QWidget
 
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 
 _SCENE_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)
 _COLUMN_COUNT = 4
@@ -89,7 +90,7 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return self._get_column_text(occurrence, index.column())
         if role == Qt.ItemDataRole.ForegroundRole and index.column() == _TEXT_COLUMN:
-            return get_element_type_color(occurrence.element_type, self._is_dark)
+            return get_type_color(occurrence.element_type, self._is_dark)
         return None
 
     def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):

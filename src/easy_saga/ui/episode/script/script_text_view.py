@@ -188,8 +188,7 @@ class ScriptTextView(QPlainTextEdit):
     def _has_character_cue(self, line_index: int) -> bool:
         if line_index >= len(self._classified_lines):
             return False
-        segments = self._classified_lines[line_index].segments
-        return any(segment.element_type == ScriptElementType.CHARACTER for segment in segments)
+        return self._classified_lines[line_index].is_cue_line
 
     def _find_segment(self, line_index: int, position_in_line: int) -> ClassifiedSegment | None:
         """Segment containing this position of the line (the end of a segment counts too)."""

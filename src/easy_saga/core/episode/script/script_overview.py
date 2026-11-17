@@ -8,10 +8,8 @@ from bisect import bisect_right
 from dataclasses import dataclass
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type, list_line_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-
-# Front matter is listed with the writer's notes (same color, same "Notes" view).
-_ELEMENT_TYPES_SHOWN_AS_NOTES = {ScriptElementType.NOTE, ScriptElementType.FRONT_MATTER}
 
 
 @dataclass(frozen=True)
@@ -72,7 +70,7 @@ def list_scenes(analyzed_script: AnalyzedScript) -> list[ScriptScene]:
     heading_line_indexes = [
         classified_line.line_index
         for classified_line in analyzed_script.classified_lines
-        if any(segment.element_type == ScriptElementType.SCENE for segment in classified_line.segments)
+        if classified_line.is_scene_heading_line
     ]
     line_count = len(analyzed_script.classified_lines)
     end_line_indexes = heading_line_indexes[1:] + [line_count]
@@ -99,12 +97,12 @@ def list_occurrences(
     """Return the segments matching the filters, in reading order.
 
     Args:
-        element_types: Keep only these types (None keeps all). NOTE also brings front matter.
+        element_types: Keep only these types (None keeps all), with the types shown as them (notes bring front matter).
         speaker_name: Keep only lines spoken by this character, alone or with others ("" keeps all).
         only_doubtful: Keep only segments the classifier was not sure about.
     """
-    if element_types is not None and ScriptElementType.NOTE in element_types:
-        element_types = element_types | _ELEMENT_TYPES_SHOWN_AS_NOTES
+    if element_types is not None:
+        element_types = set(list_line_types(lambda line_type: line_type.shown_as in element_types))
     scenes = list_scenes(analyzed_script)
     script_lines = analyzed_script.loaded_script.lines
     occurrences = []
@@ -142,12 +140,12 @@ def compute_character_stats(analyzed_script: AnalyzedScript) -> list[CharacterSt
     for classified_line in analyzed_script.classified_lines:
         line_text = script_lines[classified_line.line_index].text
         for segment in classified_line.segments:
-            if segment.element_type == ScriptElementType.CHARACTER:
+            if is_cue_type(segment.element_type):
                 scene_title = _get_scene_title(scenes, classified_line.line_index, segment.element_type)
                 for speaker_name in classified_line.speaker_names:
                     spoken_line_counts[speaker_name] = spoken_line_counts.get(speaker_name, 0) + 1
                     first_scene_titles.setdefault(speaker_name, scene_title)
-            elif segment.element_type == ScriptElementType.DIALOG:
+            elif is_dialog_type(segment.element_type):
                 segment_word_count = len(line_text[segment.start : segment.end].split())
                 for speaker_name in classified_line.speaker_names:
                     word_counts[speaker_name] = word_counts.get(speaker_name, 0) + segment_word_count
@@ -159,7 +157,7 @@ def compute_character_stats(analyzed_script: AnalyzedScript) -> list[CharacterSt
 
 def _get_scene_title(scenes: list[ScriptScene], line_index: int, element_type: ScriptElementType) -> str:
     """Title of the scene containing the line; "" for a heading itself (it is the scene)."""
-    if element_type == ScriptElementType.SCENE:
+    if is_scene_heading_type(element_type):
         return ""
     scene = find_scene_at(scenes, line_index)
     return scene.title if scene else ""

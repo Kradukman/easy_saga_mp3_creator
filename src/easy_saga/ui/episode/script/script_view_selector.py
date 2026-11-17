@@ -11,7 +11,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QMenu, QToolButton, QWidget
 
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type, list_editable_types
 from easy_saga.ui.common.navigation_element_drag import (
     DROP_HIGHLIGHT_STYLE,
     LIST_KEY_PREFIX,
@@ -20,21 +20,18 @@ from easy_saga.ui.common.navigation_element_drag import (
     read_dragged_element,
     start_element_drag,
 )
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_plural_name
 
 # View keys: the full script, one per element type, and the doubtful segments.
 SCRIPT_VIEW = "script"
 TO_CHECK_VIEW = "to_check"
-_ELEMENT_TYPE_VIEWS = (
-    ScriptElementType.SCENE,
-    ScriptElementType.CHARACTER,
-    ScriptElementType.DIALOG,
-    ScriptElementType.INDICATION,
-    ScriptElementType.SOUND_DESIGN,
-    ScriptElementType.MUSIC,
-    ScriptElementType.NOTE,
-)
+_ELEMENT_TYPE_VIEWS = list_editable_types()  # one list tab per type the user chooses from
 VIEW_KEYS = (SCRIPT_VIEW, *(element_type.value for element_type in _ELEMENT_TYPE_VIEWS), TO_CHECK_VIEW)
+# The list tabs the Script tab treats apart (the characters have their own view).
+SCENES_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_scene_heading_type(element_type))
+CHARACTERS_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_cue_type(element_type))
+DIALOG_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_dialog_type(element_type))
 # Same amber as the dotted underline of doubtful segments in the text.
 _TO_CHECK_COLOR = "#e0a000"
 # Called with the right-click menu of a list button and its view key, to add actions (e.g. Move to tree).
@@ -112,13 +109,7 @@ class ScriptViewSelector(QWidget):
         """Button texts in the current language, with their counts."""
         view_names = {
             SCRIPT_VIEW: self.tr("Script"),
-            ScriptElementType.SCENE.value: self.tr("Scenes"),
-            ScriptElementType.CHARACTER.value: self.tr("Characters"),
-            ScriptElementType.DIALOG.value: self.tr("Dialog"),
-            ScriptElementType.INDICATION.value: self.tr("Indications"),
-            ScriptElementType.SOUND_DESIGN.value: self.tr("Sound design"),
-            ScriptElementType.MUSIC.value: self.tr("Music"),
-            ScriptElementType.NOTE.value: self.tr("Notes"),
+            **{element_type.value: get_type_plural_name(element_type) for element_type in _ELEMENT_TYPE_VIEWS},
             TO_CHECK_VIEW: self.tr("To check"),
         }
         for view_key, view_button in self.view_buttons.items():
@@ -175,7 +166,7 @@ class ScriptViewSelector(QWidget):
         """Color each button like its element type in the text (legend role)."""
         is_dark = is_dark_palette(self.palette())
         for element_type in _ELEMENT_TYPE_VIEWS:
-            color = get_element_type_color(element_type, is_dark)
+            color = get_type_color(element_type, is_dark)
             style_sheet = f"QToolButton:enabled {{ color: {color.name()}; }}" if color is not None else ""
             self.view_buttons[element_type.value].setStyleSheet(style_sheet)
         self.view_buttons[TO_CHECK_VIEW].setStyleSheet(f"QToolButton:enabled {{ color: {_TO_CHECK_COLOR}; }}")

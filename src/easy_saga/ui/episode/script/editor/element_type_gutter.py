@@ -9,7 +9,8 @@ from PySide6.QtGui import QFont, QPainter, QPaintEvent, QPalette
 from PySide6.QtWidgets import QTextEdit, QWidget
 
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 
 GUTTER_WIDTH = 52
@@ -51,7 +52,7 @@ class ElementTypeGutter(QWidget):
             if line_top > self.height():
                 break
             line_state = read_line_state(block)
-            tag_color = get_element_type_color(line_state.element_type, is_dark) or self.palette().color(QPalette.ColorRole.Text)
+            tag_color = get_type_color(line_state.element_type, is_dark) or self.palette().color(QPalette.ColorRole.Text)
             if block.blockNumber() != current_block_number:
                 tag_color.setAlphaF(0.55)
             painter.setPen(tag_color)

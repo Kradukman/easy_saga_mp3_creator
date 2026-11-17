@@ -46,7 +46,6 @@ from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.core.episode.script.character_highlight import (
     HighlightRange,
-    find_cue_segment,
     find_next_cue_line,
     list_cue_highlight_ranges,
     move_ranges_to_elements,
@@ -67,21 +66,15 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
 from easy_saga.core.episode.script.editing.script_export import list_scene_titles, select_character_elements, select_scene_elements
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import (
-    analyze_script_elements,
-    build_script_elements,
-    list_element_source_positions,
+    analyze_script_elements, build_script_elements, list_element_source_positions
 )
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_scenes, list_occurrences
 from easy_saga.core.episode.script.script_structure import (
-    ScriptStructure,
-    StructureDecisions,
-    build_script_structure,
-    find_speech_at_line,
-    reanchor_structure_decisions,
-    remap_structure_decisions,
-    with_current_line_texts,
+    ScriptStructure, StructureDecisions, build_script_structure, find_speech_at_line,
+    reanchor_structure_decisions, remap_structure_decisions, with_current_line_texts,
 )
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
 from easy_saga.core.episode.script.editing.page_layouts import CUSTOM_LAYOUT_KEY_PREFIX, ScriptPageLayout, with_type_formats
@@ -116,7 +109,9 @@ from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.script_structure_menu import add_structure_actions
 from easy_saga.ui.episode.script.script_text_view import LineRange, ScriptTextView
-from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS, ScriptViewSelector
+from easy_saga.ui.episode.script.script_view_selector import (
+    CHARACTERS_VIEW, DIALOG_VIEW, SCENES_VIEW, SCRIPT_VIEW, TO_CHECK_VIEW, VIEW_KEYS, ScriptViewSelector
+)
 
 _LAST_SCRIPT_FOLDER_SETTING = "script/last_folder"
 _NAVIGATOR_VISIBLE_SETTING = "script/navigator_visible"
@@ -280,7 +275,7 @@ class ScriptTab(QWidget):
 
     def show_character(self, character_name: str) -> None:
         """Show the Characters view with this character selected (from the project's Characters tab)."""
-        self._current_view_key = ScriptElementType.CHARACTER.value
+        self._current_view_key = CHARACTERS_VIEW
         self.view_selector.select_view(self._current_view_key)
         self.view_pages.setCurrentWidget(self.character_overview)
         self.character_overview.select_character_named(character_name)
@@ -531,7 +526,7 @@ class ScriptTab(QWidget):
         self._current_view_key = view_key
         if view_key == SCRIPT_VIEW:
             self.view_pages.setCurrentWidget(self.script_text_view if self._display_mode == ORIGINAL_MODE else self.script_editor)
-        elif view_key == ScriptElementType.CHARACTER.value:
+        elif view_key == CHARACTERS_VIEW:
             self.view_pages.setCurrentWidget(self.character_overview)
         else:
             self.occurrence_table.set_occurrences(self._list_view_occurrences(view_key))
@@ -540,9 +535,9 @@ class ScriptTab(QWidget):
             self.view_pages.setCurrentWidget(self.occurrence_page)
 
     def _get_list_search_placeholder(self, view_key: str) -> str:
-        if view_key == ScriptElementType.SCENE.value:
+        if view_key == SCENES_VIEW:
             return self.tr("Search a scene")
-        if view_key == ScriptElementType.DIALOG.value:
+        if view_key == DIALOG_VIEW:
             return self.tr("Search scene, character or text")
         return self.tr("Search")
 
@@ -559,9 +554,9 @@ class ScriptTab(QWidget):
         counts_by_view = {
             view_key: len(self._list_view_occurrences(view_key))
             for view_key in VIEW_KEYS
-            if view_key not in (SCRIPT_VIEW, ScriptElementType.CHARACTER.value)
+            if view_key not in (SCRIPT_VIEW, CHARACTERS_VIEW)
         }
-        counts_by_view[ScriptElementType.CHARACTER.value] = len(analyzed_script.character_names)
+        counts_by_view[CHARACTERS_VIEW] = len(analyzed_script.character_names)
         return counts_by_view
 
     def _go_to_next_line_of_character(self, character_name: str) -> None:
@@ -769,7 +764,7 @@ class ScriptTab(QWidget):
         )
         self._structure = build_script_structure(self._analyzed_script, self._structure_decisions)
         self.view_selector.set_counts(self._count_items_per_view(self._analyzed_script))
-        if self._current_view_key not in (SCRIPT_VIEW, ScriptElementType.CHARACTER.value):
+        if self._current_view_key not in (SCRIPT_VIEW, CHARACTERS_VIEW):
             self.occurrence_table.set_occurrences(self._list_view_occurrences(self._current_view_key))
         self._apply_character_highlight()
 
@@ -801,7 +796,7 @@ class ScriptTab(QWidget):
         new_text_by_element_index = {
             element_index: rename_names_in_text(script_element.text, old_names, new_name)
             for element_index, script_element in enumerate(self._list_current_elements())
-            if script_element.element_type == ScriptElementType.CHARACTER
+            if is_cue_type(script_element.element_type)
             and any(contains_name(script_element.text, name) for name in old_names)
         }
         if not new_text_by_element_index and renamed_decisions == self._character_decisions:
@@ -889,7 +884,7 @@ class ScriptTab(QWidget):
 
     def _add_list_row_actions(self, context_menu: QMenu, line_indexes: list[int]) -> None:
         """Right-click on rows of a list tab: export the scenes (Scenes tab), the characters' actions."""
-        if self._current_view_key == ScriptElementType.SCENE.value and self._analyzed_script is not None:
+        if self._current_view_key == SCENES_VIEW and self._analyzed_script is not None:
             scene_line_indexes = [scene.line_index for scene in list_scenes(self._analyzed_script)]
             scene_numbers = [scene_line_indexes.index(line_index) for line_index in line_indexes if line_index in scene_line_indexes]
             if scene_numbers:
@@ -956,7 +951,7 @@ class ScriptTab(QWidget):
         cue_ranges = [
             HighlightRange(line_index, cue_segment.start, cue_segment.end, "")
             for line_index in cue_line_indexes
-            if (cue_segment := find_cue_segment(self._analyzed_script.classified_lines[line_index])) is not None
+            if (cue_segment := self._analyzed_script.classified_lines[line_index].cue_segment) is not None
         ]
         element_positions = list_element_source_positions(self._analyzed_script)
         return [element_range.line_index for element_range in move_ranges_to_elements(cue_ranges, element_positions)]
@@ -970,7 +965,7 @@ class ScriptTab(QWidget):
 
     def _is_cue_line(self, line_index: int) -> bool:
         classified_lines = self._analyzed_script.classified_lines if self._analyzed_script else ()
-        return 0 <= line_index < len(classified_lines) and find_cue_segment(classified_lines[line_index]) is not None
+        return 0 <= line_index < len(classified_lines) and classified_lines[line_index].cue_segment is not None
 
     def _list_speakers(self, line_indexes: list[int]) -> list[str]:
         """The characters speaking these lines, each once, in order."""
@@ -1027,7 +1022,7 @@ class ScriptTab(QWidget):
         selected_text_color = self.palette().highlightedText().color().name()
         picked_ranges = []
         for line_index in sorted(self._picked_line_indexes):
-            cue_segment = find_cue_segment(self._analyzed_script.classified_lines[line_index])
+            cue_segment = self._analyzed_script.classified_lines[line_index].cue_segment
             if cue_segment is not None:
                 picked_ranges.append(
                     HighlightRange(line_index, cue_segment.start, cue_segment.end, selection_color, selected_text_color)

@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 
 from PySide6.QtGui import QTextBlock, QTextBlockFormat, QTextCharFormat, QTextFormat
 
+from easy_saga.core.episode.script.line_types import DEFAULT_LINE_TYPE
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import TextRun
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat, text_format_to_json
@@ -47,7 +48,7 @@ _SOURCE_RUN_PROPERTIES = {
     "font_family": SOURCE_FONT_FAMILY_PROPERTY,
     "font_size": SOURCE_FONT_SIZE_PROPERTY,
 }
-_DEFAULT_ELEMENT_TYPE = ScriptElementType.CHARACTER
+_DEFAULT_ELEMENT_TYPE = DEFAULT_LINE_TYPE
 
 
 @dataclass(frozen=True)

@@ -21,7 +21,7 @@ from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout,
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatRun, TextFormat
-from easy_saga.ui.episode.script.change_type_menu import get_translated_type_names
+from easy_saga.ui.episode.script.line_type_presentation import get_type_name
 
 
 @dataclass(frozen=True)
@@ -57,7 +57,7 @@ def plan_layout_save(
 
 def ask_line_type_format(parent: QWidget, element_type: ScriptElementType, type_formats: list[LineTypeFormat]) -> TextFormat | None:
     """Which of the type's formats the layout keeps (None: cancelled)."""
-    type_name = get_translated_type_names().get(element_type, element_type.value)
+    type_name = get_type_name(element_type)
     choices = [_describe_line_type_format(type_format) for type_format in type_formats]
     chosen_choice, is_accepted = QInputDialog.getItem(
         parent,
@@ -72,7 +72,7 @@ def ask_line_type_format(parent: QWidget, element_type: ScriptElementType, type_
 
 def ask_other_lines_take_layout_format(parent: QWidget, element_type: ScriptElementType) -> bool:
     """True: the lines formatted otherwise take the layout's format; False: they keep theirs."""
-    type_name = get_translated_type_names().get(element_type, element_type.value)
+    type_name = get_type_name(element_type)
     question_box = QMessageBox(parent)
     question_box.setWindowTitle(QCoreApplication.translate("LayoutSaving", "Save layout"))
     question_box.setText(

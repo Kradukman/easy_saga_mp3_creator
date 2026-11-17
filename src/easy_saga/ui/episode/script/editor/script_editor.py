@@ -46,7 +46,8 @@ from easy_saga.core.episode.script.editing.script_element_clipboard import (
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.editing.script_elements import DIRECTION_TYPES, InlineSegment, ScriptElement
+from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, get_line_type, is_cue_type, is_dialog_type, is_direction_type
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
 from easy_saga.ui.episode.script.script_text_view import is_cue_pick_click
@@ -75,8 +76,6 @@ from easy_saga.ui.episode.script.editor.script_page_layouts import get_default_s
 _CHANGE_DEBOUNCE_MILLISECONDS = 500
 _RETURN_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
 _COMPLETER_KEYS = (*_RETURN_KEYS, Qt.Key.Key_Escape, Qt.Key.Key_Tab, Qt.Key.Key_Backtab)
-# Types whose own words cannot be typed differently (only dialogs have "(whispering)" parts).
-_TYPES_WITH_INLINE_PARTS = (ScriptElementType.DIALOG,)
 # Indent of a line indented in the source file, in the original formatting layout (inches).
 _SOURCE_INDENT_INCHES = 0.5
 # Shortcut -> source formatting property it switches on and off (original formatting only).
@@ -135,7 +134,7 @@ class ScriptEditor(QTextEdit):
 
     def set_elements(self, script_elements: list[ScriptElement]) -> None:
         """Show these elements (an empty script starts with a Scene line); clears undo history."""
-        lines_to_show = script_elements or [ScriptElement(ScriptElementType.SCENE, "")]
+        lines_to_show = script_elements or [ScriptElement(FIRST_LINE_TYPE, "")]
         self.document().clear()
         insert_cursor = QTextCursor(self.document())
         for line_number, script_element in enumerate(lines_to_show):
@@ -384,7 +383,7 @@ class ScriptEditor(QTextEdit):
         clicked_block = self.cursorForPosition(event.position().toPoint()).block()
         clicked_element_index = _get_element_index(clicked_block) if clicked_block.text().strip() else -1
         if is_cue_pick_click(event):
-            if read_line_state(clicked_block).element_type == ScriptElementType.CHARACTER and clicked_element_index >= 0:
+            if is_cue_type(read_line_state(clicked_block).element_type) and clicked_element_index >= 0:
                 self.cue_pick_requested.emit(clicked_element_index)
             return
         if not event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
@@ -496,7 +495,7 @@ class ScriptEditor(QTextEdit):
         """Give this type to the selected words, the selected lines, or the current line."""
         text_cursor = self.textCursor()
         if text_cursor.hasSelection() and self._is_selection_inside_a_dialog(text_cursor):
-            inline_type = element_type if element_type in DIRECTION_TYPES else None
+            inline_type = element_type if is_direction_type(element_type) else None
             text_cursor.mergeCharFormat(build_inline_type_format(inline_type))
         else:
             self._retype_selected_lines(text_cursor, element_type)
@@ -529,7 +528,7 @@ class ScriptEditor(QTextEdit):
         block = self.document().findBlock(text_cursor.selectionStart())
         is_one_line = block == self.document().findBlock(text_cursor.selectionEnd())
         is_part_of_line = text_cursor.selectedText().strip() != block.text().strip()
-        return is_one_line and is_part_of_line and read_line_state(block).element_type in _TYPES_WITH_INLINE_PARTS
+        return is_one_line and is_part_of_line and get_line_type(read_line_state(block).element_type).holds_inline_directions
 
     def _insert_text_with_inline_parts(self, insert_cursor: QTextCursor, script_element: ScriptElement) -> None:
         written_until = 0
@@ -700,7 +699,7 @@ class ScriptEditor(QTextEdit):
         block = self.textCursor().block()
         typed_name = block.text().strip()
         known_names = {name.casefold() for name in self._character_names_model.stringList()}
-        is_character_line = read_line_state(block).element_type == ScriptElementType.CHARACTER
+        is_character_line = is_cue_type(read_line_state(block).element_type)
         if not is_character_line or not typed_name or typed_name.casefold() in known_names:
             self._completer.popup().hide()
             return
@@ -724,17 +723,17 @@ class ScriptEditor(QTextEdit):
 
 def _retype_line_state(line_state: EditorLineState, element_type: ScriptElementType) -> EditorLineState:
     """New state of a line given another type: a direction stays in its speech, other types become the origin."""
-    if element_type not in DIRECTION_TYPES:
+    if not is_direction_type(element_type):
         return EditorLineState(element_type, element_type, False)
     origin_type = get_origin_type(line_state.element_type, line_state.origin_type, line_state.is_in_speech)
-    return EditorLineState(element_type, origin_type, origin_type == ScriptElementType.DIALOG)
+    return EditorLineState(element_type, origin_type, is_dialog_type(origin_type))
 
 
 def _build_line_state(script_element: ScriptElement) -> EditorLineState:
     """Line state of an element written in the editor (a direction has no origin type of its own)."""
     return EditorLineState(
         script_element.element_type,
-        None if script_element.element_type in DIRECTION_TYPES else script_element.element_type,
+        None if is_direction_type(script_element.element_type) else script_element.element_type,
         script_element.is_in_speech,
         script_element.is_centered,
         script_element.is_indented,
@@ -744,9 +743,9 @@ def _build_line_state(script_element: ScriptElement) -> EditorLineState:
 def _build_element_from_block(block: QTextBlock) -> ScriptElement:
     line_state = read_line_state(block)
     inline_segments = ()
-    if line_state.element_type in _TYPES_WITH_INLINE_PARTS:
+    if get_line_type(line_state.element_type).holds_inline_directions:
         inline_segments = tuple(InlineSegment(start, end, inline_type) for start, end, inline_type in list_inline_ranges(block))
-    is_in_speech = line_state.is_in_speech and line_state.element_type in DIRECTION_TYPES
+    is_in_speech = line_state.is_in_speech and is_direction_type(line_state.element_type)
     return ScriptElement(
         line_state.element_type,
         block.text(),

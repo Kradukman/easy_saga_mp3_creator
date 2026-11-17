@@ -24,10 +24,10 @@ OVERSIZED_CLASSES = {
     "ui/episode/script/editor/script_editor.py ScriptEditor": 625,
 }
 OVERSIZED_MODULES = {
-    "ui/episode/script/script_tab.py": 1604,
+    "ui/episode/script/script_tab.py": 1599,
     "ui/main_window.py": 794,
-    "ui/episode/script/editor/script_editor.py": 775,
-    "core/episode/script/character_identity.py": 642,
+    "ui/episode/script/editor/script_editor.py": 774,
+    "core/episode/script/character_identity.py": 631,
 }
 LONG_FUNCTIONS = {
     "ui/episode/script/script_tab.py _build_script_page": 61,
@@ -41,31 +41,13 @@ LINE_TYPE_HOMES = (
     "ui/episode/script/line_type_presentation.py",
     "core/episode/script/analysis/",
     "core/episode/script/loading/",
+    "core/episode/script/editing/page_layouts.py",  # the built-in layouts: a format per line type
 )
 # Today's modules naming line types elsewhere, with how many times (to move to the catalog; may only go down).
 SCATTERED_LINE_TYPE_LOGIC = {
-    "core/episode/script/character_highlight.py": 1,
-    "core/episode/script/character_identity.py": 6,
-    "core/episode/script/editing/element_type_navigation.py": 23,
-    "core/episode/script/editing/fountain_writer.py": 9,
-    "core/episode/script/editing/page_layouts.py": 34,
-    "core/episode/script/editing/script_elements.py": 21,
-    "core/episode/script/editing/script_export.py": 6,
-    "core/episode/script/script_overview.py": 7,
-    "core/episode/script/script_structure.py": 5,
-    "core/project/recording_setups.py": 4,
-    "ui/episode/script/change_type_menu.py": 14,
-    "ui/episode/script/character_review/character_overview.py": 2,
-    "ui/episode/script/editor/editor_block_properties.py": 1,
+    "core/episode/script/editing/script_elements.py": 2,
+    "core/episode/script/editing/script_export.py": 1,
     "ui/episode/script/editor/page_layout_dialog.py": 11,
-    "ui/episode/script/editor/script_editor.py": 5,
-    "ui/episode/script/editor/script_editor_highlighter.py": 1,
-    "ui/episode/script/script_formatting.py": 2,
-    "ui/episode/script/script_highlighter.py": 11,
-    "ui/episode/script/script_structure_menu.py": 1,
-    "ui/episode/script/script_tab.py": 9,
-    "ui/episode/script/script_text_view.py": 1,
-    "ui/episode/script/script_view_selector.py": 14,
 }
 
 

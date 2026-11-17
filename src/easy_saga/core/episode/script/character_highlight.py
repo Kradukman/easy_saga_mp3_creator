@@ -8,8 +8,7 @@ A character may have its own color (saved in the project); the others take the n
 import re
 from dataclasses import dataclass, replace
 
-from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
 
 # Light colors, readable behind black text, distinct from each other. Selection 1 is yellow.
 DEFAULT_SLOT_COLORS = (
@@ -93,7 +92,7 @@ def list_cue_highlight_ranges(analyzed_script: AnalyzedScript, colors_by_name: d
     highlight_ranges = []
     for classified_line in analyzed_script.classified_lines:
         selected_speakers = [name for name in classified_line.speaker_names if name in colors_by_name]
-        cue_segment = find_cue_segment(classified_line)
+        cue_segment = classified_line.cue_segment
         if not selected_speakers or cue_segment is None:
             continue
         cue_text = script_lines[classified_line.line_index].text[cue_segment.start : cue_segment.end]
@@ -109,7 +108,7 @@ def find_next_cue_line(analyzed_script: AnalyzedScript, character_name: str, aft
     cue_line_indexes = [
         classified_line.line_index
         for classified_line in analyzed_script.classified_lines
-        if character_name in classified_line.speaker_names and find_cue_segment(classified_line) is not None
+        if character_name in classified_line.speaker_names and classified_line.is_cue_line
     ]
     later_line_indexes = [line_index for line_index in cue_line_indexes if line_index > after_line_index]
     if later_line_indexes:
@@ -146,14 +145,6 @@ def move_ranges_to_elements(
             )
         )
     return element_ranges
-
-
-def find_cue_segment(classified_line: ClassifiedLine) -> ClassifiedSegment | None:
-    """The character cue segment of the line, None when the line has no cue."""
-    for segment in classified_line.segments:
-        if segment.element_type == ScriptElementType.CHARACTER:
-            return segment
-    return None
 
 
 def _find_free_slot_color(slot_colors: list[str], used_colors: set[str], reuse_index: int) -> str:

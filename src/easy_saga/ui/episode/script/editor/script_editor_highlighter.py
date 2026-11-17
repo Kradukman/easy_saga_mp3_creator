@@ -13,6 +13,7 @@ import re
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
+from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
 from easy_saga.core.episode.script.script_line import TextRun
@@ -23,7 +24,8 @@ from easy_saga.ui.episode.script.editor.editor_block_properties import (
     list_source_runs,
     read_line_state,
 )
-from easy_saga.ui.episode.script.script_highlighter import get_element_type_color, is_dark_palette
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import (
     US_PODCAST_LAYOUT,
     ElementPageFormat,
@@ -72,7 +74,7 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
                 self.setFormat(text_run.start, text_run.end - text_run.start, _build_source_char_format(line_char_format, text_run))
         for start, end, inline_type in list_inline_ranges(block):
             self.setFormat(start, end - start, self._build_inline_char_format(line_char_format, inline_type))
-        if line_state.element_type == ScriptElementType.CHARACTER:
+        if is_cue_type(line_state.element_type):
             self._draw_cue_formats(text)
         for format_run in list_format_runs(block):
             self._add_format(format_run.start, format_run.end, format_run.text_format)
@@ -109,7 +111,7 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         """Typed words of a dialog: italic, in the color of their type."""
         inline_char_format = QTextCharFormat(line_char_format)
         inline_char_format.setFontItalic(True)
-        type_color = get_element_type_color(inline_type, self._is_dark)
+        type_color = get_type_color(inline_type, self._is_dark)
         if type_color is not None:
             inline_char_format.setForeground(type_color)
         return inline_char_format

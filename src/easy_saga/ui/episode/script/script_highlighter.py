@@ -17,34 +17,11 @@ from easy_saga.core.episode.script.analysis.ai_type_refinement import AI_RULE_NA
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_style
 
-# Element type -> (color on a light background, color on a dark background). Dialog keeps the text color.
-_ELEMENT_TYPE_COLORS = {
-    ScriptElementType.SCENE: ("#0b7a3b", "#7ee2a8"),
-    ScriptElementType.CHARACTER: ("#1f5fbf", "#7fb2ff"),
-    ScriptElementType.INDICATION: ("#6b6b6b", "#a8a8a8"),
-    ScriptElementType.SOUND_DESIGN: ("#c25e00", "#ffa657"),
-    ScriptElementType.MUSIC: ("#8a3ab9", "#d2a8ff"),
-    ScriptElementType.NOTE: ("#9a9a9a", "#7a7a7a"),
-    ScriptElementType.FRONT_MATTER: ("#9a9a9a", "#7a7a7a"),
-}
-_BOLD_ELEMENT_TYPES = {ScriptElementType.SCENE, ScriptElementType.CHARACTER}
-_ITALIC_ELEMENT_TYPES = {ScriptElementType.INDICATION, ScriptElementType.NOTE}
 # Underline color of segments the classifier was not sure about.
 _DOUBTFUL_UNDERLINE_COLOR = "#e0a000"
-
-
-def is_dark_palette(palette: QPalette) -> bool:
-    """True when the window background is dark (dark mode)."""
-    return palette.color(QPalette.ColorRole.Window).lightness() < 128
-
-
-def get_element_type_color(element_type: ScriptElementType, is_dark: bool) -> QColor | None:
-    """Return the display color of a type for the current mode, or None to keep the text color."""
-    color_pair = _ELEMENT_TYPE_COLORS.get(element_type)
-    if color_pair is None:
-        return None
-    return QColor(color_pair[1] if is_dark else color_pair[0])
 
 
 def build_highlight_selections(
@@ -120,12 +97,13 @@ class ScriptHighlighter(QSyntaxHighlighter):
 def _build_format(element_type: ScriptElementType, is_dark: bool) -> QTextCharFormat:
     """Color, weight and slant of one element type."""
     text_format = QTextCharFormat()
-    color = get_element_type_color(element_type, is_dark)
+    color = get_type_color(element_type, is_dark)
     if color is not None:
         text_format.setForeground(color)
-    if element_type in _BOLD_ELEMENT_TYPES:
+    type_style = get_type_style(element_type)
+    if type_style.is_bold:
         text_format.setFontWeight(QFont.Weight.Bold)
-    if element_type in _ITALIC_ELEMENT_TYPES:
+    if type_style.is_italic:
         text_format.setFontItalic(True)
     return text_format
 

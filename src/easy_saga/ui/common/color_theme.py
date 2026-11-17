@@ -3,7 +3,7 @@
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 # Theme code saved in the settings -> Qt color scheme. "Unknown" tells Qt to follow the OS.
@@ -32,3 +32,8 @@ def use_cross_platform_style(app: QApplication) -> None:
     """
     if sys.platform != "darwin":
         app.setStyle("Fusion")
+
+
+def is_dark_palette(palette: QPalette) -> bool:
+    """True when the window background is dark (dark mode)."""
+    return palette.color(QPalette.ColorRole.Window).lightness() < 128

@@ -27,7 +27,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.editing.page_layouts import LAID_OUT_TYPES, ElementPageFormat, ScriptPageLayout
 from easy_saga.core.episode.script.text_format import TextFormat
-from easy_saga.ui.episode.script.change_type_menu import get_translated_type_names
+from easy_saga.ui.episode.script.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
@@ -117,9 +117,9 @@ class PageLayoutDialog(QDialog):
         ]
         for column_label, column_title in zip(self._column_labels, column_titles):
             column_label.setText(column_title)
-        type_names = get_translated_type_names()
-        for element_type, row_label in self._row_labels.items():
-            row_label.setText(type_names.get(element_type, self.tr("Direction inside a speech")))
+        for row_key, row_label in self._row_labels.items():
+            is_speech_direction_row = row_key == _SPEECH_DIRECTION_ROW_KEY
+            row_label.setText(self.tr("Direction inside a speech") if is_speech_direction_row else get_type_name(row_key))
 
     def _build_layout(self) -> None:
         self.name_label, self.text_width_label = QLabel(), QLabel()

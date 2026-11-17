@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -29,7 +30,7 @@ class _Speech:
 
 def list_scene_titles(script_elements: list[ScriptElement]) -> list[str]:
     """The title of each scene, in order (scene numbers are positions in this list)."""
-    return [element.text for element in script_elements if element.element_type == ScriptElementType.SCENE]
+    return [element.text for element in script_elements if is_scene_heading_type(element.element_type)]
 
 
 def select_scene_elements(script_elements: list[ScriptElement], scene_numbers: list[int]) -> list[ScriptElement]:
@@ -38,7 +39,7 @@ def select_scene_elements(script_elements: list[ScriptElement], scene_numbers: l
     selected_elements = []
     scene_number = -1
     for script_element in script_elements:
-        if script_element.element_type == ScriptElementType.SCENE:
+        if is_scene_heading_type(script_element.element_type):
             scene_number += 1
         if scene_number in chosen_numbers:
             selected_elements.append(script_element)
@@ -59,7 +60,7 @@ def select_character_elements(
             ScriptElement(ScriptElementType.INDICATION, script_elements[element_index].text)
             for position in chosen_speech_positions
             for element_index in range(speeches[position].first_index, speeches[position].last_index + 1)
-            if script_elements[element_index].element_type == ScriptElementType.DIALOG
+            if is_dialog_type(script_elements[element_index].element_type)
         ]
     selected_indexes: set[int] = set()
     for position in chosen_speech_positions:
@@ -79,7 +80,7 @@ def _list_speeches(script_elements: list[ScriptElement], speakers_by_element: li
     current_speech: _Speech | None = None
     for element_index, script_element in enumerate(script_elements):
         speakers = speakers_by_element[element_index] if element_index < len(speakers_by_element) else ()
-        if script_element.element_type == ScriptElementType.CHARACTER:
+        if is_cue_type(script_element.element_type):
             current_speech = _Speech(element_index, element_index, speakers)
             speeches.append(current_speech)
         elif current_speech is not None and speakers and speakers == current_speech.speakers:
@@ -94,7 +95,7 @@ def _list_scene_heading_indexes(script_elements: list[ScriptElement], selected_i
     heading_indexes = set()
     current_heading_index: int | None = None
     for element_index, script_element in enumerate(script_elements):
-        if script_element.element_type == ScriptElementType.SCENE:
+        if is_scene_heading_type(script_element.element_type):
             current_heading_index = element_index
         elif element_index in selected_indexes and current_heading_index is not None:
             heading_indexes.add(current_heading_index)

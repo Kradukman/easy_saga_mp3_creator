@@ -116,7 +116,10 @@ user corrections, decisions, structure) and the undo stack.
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
 - **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
-  `script_highlighter.py` (type colors, also used by buttons/gutter), `change_type_menu.py`.
+  `script_highlighter.py` (draws the type colors), `change_type_menu.py`.
+- **Line type presentation** — `ui/episode/script/line_type_presentation.py`: the one place for a type's translated
+  name (singular, plural of the list tabs), light/dark colors, style and color icon; used by the menus, view selector,
+  find bar, gutter, highlighters, layout popup. Dark mode test: `is_dark_palette` in `ui/common/color_theme.py`.
 - **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`; several
   rows selectable, right-click filled by `set_lines_menu_extender`). Also the Characters tab's line list.
 - **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels).
@@ -144,6 +147,10 @@ user corrections, decisions, structure) and the undo stack.
   text and decisions; edited scripts' structure decisions follow via `_renamed_line_texts` + `with_current_line_texts`).
 
 ## Script core — `core/episode/script/`
+- **Line types** — `line_types.py`: the catalog (`LineTypeSpec` per type: direction, cue, dialog, spoken, Return/Tab
+  rules, editor type, default tag, Fountain prefix…). Logic that depends on the type asks it; `ClassifiedLine` gives
+  `cue_segment`, `is_cue_line`, `is_scene_heading_line`, `dialog_segments`. `tests/test_code_quality.py` keeps type names
+  in their homes (allow-list that only shrinks).
 - Models: `script_line.py` (lines, text runs), `script_element_type.py`, `loaded_script.py`, `classified_script.py`.
 - `loading/`: `script_loader.py` + `readers/` (one per format). New format: a reader (high) + `SCRIPT_READERS_BY_EXTENSION` in the loader (high).
 - `analysis/`: `script_analyzer.py` (entry), `script_line_classifier.py`, `script_line_markers.py`,

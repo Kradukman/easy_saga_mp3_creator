@@ -16,10 +16,11 @@ from PySide6.QtWidgets import QMessageBox, QWidget
 
 from easy_saga.core.episode.script.analysis.character_cue_parsing import normalize_character_name
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
+from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.ui.episode.script.change_type_menu import get_translated_type_names
+from easy_saga.ui.episode.script.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 
 THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES = "this_line", "character", "setup", "type"
@@ -91,14 +92,14 @@ class ScriptFormatting(QObject):
             self._script_editor.apply_user_format(text_format)
             return
         element_index, element_type, is_whole_line = selection_place
-        if element_type == ScriptElementType.CHARACTER:
-            self._apply_to_cue(element_index, text_format)
+        if is_cue_type(element_type):
+            self._apply_to_cue(element_index, element_type, text_format)
         elif is_whole_line:
             self._apply_to_whole_line(element_type, text_format)
         else:
             self._script_editor.apply_user_format(text_format)
 
-    def _apply_to_cue(self, element_index: int, text_format: TextFormat) -> None:
+    def _apply_to_cue(self, element_index: int, cue_type: ScriptElementType, text_format: TextFormat) -> None:
         speaker_name = self._find_selected_speaker(element_index)
         if not speaker_name:
             self._script_editor.apply_user_format(text_format)
@@ -119,10 +120,10 @@ class ScriptFormatting(QObject):
             setup_format = self.formatting.setup_formats.get(setup_id, TextFormat()).merged_with(text_format)
             self._change_formatting(self.formatting.with_setup_format(setup_id, setup_format))
         elif target == ALL_TYPE_LINES:
-            self._change_formatting(self.formatting.with_type_format(ScriptElementType.CHARACTER, text_format))
+            self._change_formatting(self.formatting.with_type_format(cue_type, text_format))
 
     def _apply_to_whole_line(self, element_type: ScriptElementType, text_format: TextFormat) -> None:
-        type_name = get_translated_type_names().get(element_type, element_type.value)
+        type_name = get_type_name(element_type)
         targets = [
             (THIS_LINE, QCoreApplication.translate("ScriptFormatting", "This line only")),
             (ALL_TYPE_LINES, QCoreApplication.translate("ScriptFormatting", "All {0} lines of this episode (changes the layout)").format(type_name)),

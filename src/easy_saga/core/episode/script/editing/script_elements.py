@@ -15,17 +15,11 @@ from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs
+from easy_saga.core.episode.script.line_types import get_line_type, is_cue_type, is_dialog_type, is_direction_type
 from easy_saga.core.episode.script.text_format import FormatRun, clip_format_runs
 
 EDITOR_RULE_NAME = "editor"
-# The kinds of direction: they can be inside a speech or between speeches.
-DIRECTION_TYPES = (ScriptElementType.INDICATION, ScriptElementType.SOUND_DESIGN, ScriptElementType.MUSIC)
 _ENCLOSING_CHARACTERS = "()[]{} \t"
-# Types an imported line may have that the editor shows as another type.
-_EDITOR_TYPE_BY_IMPORTED_TYPE = {
-    ScriptElementType.FRONT_MATTER: ScriptElementType.NOTE,
-    ScriptElementType.OTHER: ScriptElementType.INDICATION,
-}
 
 
 @dataclass(frozen=True)
@@ -84,7 +78,7 @@ def analyze_script_elements(script_elements: list[ScriptElement], source_path: P
     speaker_name = ""
     for line_index, script_element in enumerate(script_elements):
         speaker_name = _update_speaker(script_element, speaker_name)
-        if script_element.element_type == ScriptElementType.CHARACTER and speaker_name:
+        if is_cue_type(script_element.element_type) and speaker_name:
             display_names_by_key.setdefault(normalize_character_name(speaker_name), speaker_name)
         line_speaker_name = speaker_name if _is_spoken(script_element) else ""
         line_speaker_name = display_names_by_key.get(normalize_character_name(line_speaker_name), line_speaker_name)
@@ -110,10 +104,9 @@ def analyze_script_elements(script_elements: list[ScriptElement], source_path: P
 def _build_line_elements(classified_line: ClassifiedLine, line_text: str) -> list[ScriptElement]:
     """One line -> its elements: a cue line "NELI, essoufflée -- Oh non" gives Character, (essoufflée), Dialog."""
     segments = classified_line.segments
-    character_segments = [segment for segment in segments if segment.element_type == ScriptElementType.CHARACTER]
-    if character_segments:
+    if any(is_cue_type(segment.element_type) for segment in segments):
         return _build_cue_line_elements(segments, line_text)
-    if any(segment.element_type == ScriptElementType.DIALOG for segment in segments):
+    if any(is_dialog_type(segment.element_type) for segment in segments):
         return [_build_dialog_element(segments, line_text)]
     return [_build_whole_line_element(segments[0], line_text, is_in_speech=bool(classified_line.speaker_name))]
 
@@ -157,12 +150,12 @@ def _build_cue_line_elements(segments: tuple[ClassifiedSegment, ...], line_text:
     """Character name, its qualifiers as speech directions, then the inline dialog if any."""
     script_elements = []
     first_dialog_index = next(
-        (index for index, segment in enumerate(segments) if segment.element_type == ScriptElementType.DIALOG),
+        (index for index, segment in enumerate(segments) if is_dialog_type(segment.element_type)),
         len(segments),
     )
     for segment in segments[:first_dialog_index]:
-        if segment.element_type == ScriptElementType.CHARACTER:
-            script_elements.append(ScriptElement(ScriptElementType.CHARACTER, line_text[segment.start : segment.end]))
+        if is_cue_type(segment.element_type):
+            script_elements.append(ScriptElement(segment.element_type, line_text[segment.start : segment.end]))
         else:
             script_elements.append(_build_whole_line_element(segment, line_text, is_in_speech=True))
     dialog_segments = segments[first_dialog_index:]
@@ -177,16 +170,16 @@ def _build_dialog_element(segments: tuple[ClassifiedSegment, ...], line_text: st
     inline_segments = tuple(
         InlineSegment(segment.start - dialog_start, segment.end - dialog_start, segment.element_type)
         for segment in segments
-        if segment.element_type != ScriptElementType.DIALOG
+        if not is_dialog_type(segment.element_type)
     )
     return ScriptElement(ScriptElementType.DIALOG, line_text[dialog_start:dialog_end], inline_segments=inline_segments)
 
 
 def _build_whole_line_element(segment: ClassifiedSegment, line_text: str, is_in_speech: bool) -> ScriptElement:
     """A heading, note or direction; directions lose their brackets (the layout shows the type)."""
-    element_type = _EDITOR_TYPE_BY_IMPORTED_TYPE.get(segment.element_type, segment.element_type)
+    element_type = get_line_type(segment.element_type).shown_as
     element_text = line_text[segment.start : segment.end].strip()
-    if element_type in DIRECTION_TYPES:
+    if is_direction_type(element_type):
         return ScriptElement(element_type, element_text.strip(_ENCLOSING_CHARACTERS), is_in_speech=is_in_speech)
     return ScriptElement(element_type, element_text)
 
@@ -207,24 +200,22 @@ def _build_script_line(script_element: ScriptElement) -> ScriptLine:
 
 def _update_speaker(script_element: ScriptElement, speaker_name: str) -> str:
     """A character line starts a speech; a heading or a direction between speeches ends it."""
-    if script_element.element_type == ScriptElementType.CHARACTER:
+    if is_cue_type(script_element.element_type):
         return script_element.text.strip()
-    if script_element.element_type == ScriptElementType.DIALOG or script_element.is_in_speech:
+    if is_dialog_type(script_element.element_type) or script_element.is_in_speech:
         return speaker_name
     return ""
 
 
 def _is_spoken(script_element: ScriptElement) -> bool:
-    return script_element.element_type in (ScriptElementType.CHARACTER, ScriptElementType.DIALOG) or (
-        script_element.is_in_speech
-    )
+    return get_line_type(script_element.element_type).is_spoken or script_element.is_in_speech
 
 
 def _build_element_segments(script_element: ScriptElement) -> tuple[ClassifiedSegment, ...]:
     """Whole-line segment, or for a dialog: its inline segments and the dialog parts between them."""
     if not script_element.text.strip():
         return ()
-    if script_element.element_type != ScriptElementType.DIALOG or not script_element.inline_segments:
+    if not is_dialog_type(script_element.element_type) or not script_element.inline_segments:
         return (ClassifiedSegment(0, len(script_element.text), script_element.element_type, EDITOR_RULE_NAME),)
     segments = []
     dialog_start = 0

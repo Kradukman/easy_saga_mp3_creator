@@ -14,9 +14,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
+from easy_saga.core.episode.script.line_types import is_dialog_type, is_indication_type
 from easy_saga.core.project.project_model import SETUP_ID_PREFIX, Project, ProjectCharacter, RecordingSetup, build_new_id
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
 
 # A marker seen this many times for a character is suggested even if it is not a usual setup word.
@@ -299,11 +299,11 @@ def _find_speech_markers(corrected_script: AnalyzedScript, speech: Speech) -> li
     has_marker_after_cue = False
     for line_index in range(speech.first_line_index, speech.last_line_index + 1):
         classified_line = corrected_script.classified_lines[line_index]
-        is_cue_line = any(segment.element_type == ScriptElementType.CHARACTER for segment in classified_line.segments)
+        is_cue_line = classified_line.is_cue_line
         for segment in classified_line.segments:
-            if segment.element_type == ScriptElementType.DIALOG:
+            if is_dialog_type(segment.element_type):
                 return [marker_text for marker_text in marker_texts if normalize_marker(marker_text)]
-            if segment.element_type != ScriptElementType.INDICATION:
+            if not is_indication_type(segment.element_type):
                 continue
             if is_cue_line or not has_marker_after_cue:
                 marker_texts.append(script_lines[line_index].text[segment.start : segment.end].strip())
@@ -315,9 +315,8 @@ def _collect_speech_dialog(corrected_script: AnalyzedScript, speech: Speech) -> 
     script_lines = corrected_script.loaded_script.lines
     dialog_parts = []
     for line_index in range(speech.first_line_index, speech.last_line_index + 1):
-        for segment in corrected_script.classified_lines[line_index].segments:
-            if segment.element_type == ScriptElementType.DIALOG:
-                dialog_parts.append(script_lines[line_index].text[segment.start : segment.end].strip())
+        for segment in corrected_script.classified_lines[line_index].dialog_segments:
+            dialog_parts.append(script_lines[line_index].text[segment.start : segment.end].strip())
     return " ".join(dialog_parts)
 
 

@@ -1,0 +1,156 @@
+"""The line types of a script and what each one is and does: the one place for logic that depends on the type.
+
+A script is made of lines of a few types (scene, character, dialog, indication, sound design, music, note…).
+Everything that depends on the type is a field of its `LineTypeSpec`: is it a direction, is it spoken, what
+comes after Return, how Fountain writes it… Other modules ask the catalog (`get_line_type(element_type)`,
+`list_line_types(...)`) instead of testing `element_type == ScriptElementType.X`. A new behavior that depends
+on the type is a new field here. How a type looks in the app (name, color) is in
+`ui/episode/script/line_type_presentation.py`.
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+
+
+@dataclass(frozen=True)
+class LineTypeSpec:
+    """What a line type is and how it behaves.
+
+    Attributes:
+        element_type: The type.
+        is_scene_heading: Starts a scene.
+        is_cue: The character line: says who speaks next.
+        is_dialog: Words said by the character.
+        is_note: A writer's note, not part of the play.
+        is_direction: Indication, sound design or music: inside a speech or between speeches.
+        is_indication: An acting or stage direction (it can target a speaker).
+        spans_lines: A cue (sound, music) that can last until a later line.
+        separates_turns: Between two speeches, it makes the second one not a direct reply.
+        holds_inline_directions: Its text can hold typed words of other types ("(whispering)" in a dialog).
+        editable_order: Position in the lists the user picks a type from (menus, layouts, list tabs);
+            None for types the user never chooses (front matter, other).
+        selection_cycle_order: Position when Tab cycles the type of selected whole lines.
+        type_after_return: Type of the line Return creates after this one (None: a direction goes back to its origin).
+        editor_type: The type the editor shows for it (an imported front matter is a note).
+        default_tag: Short label in the editor's margin, when the layout gives none.
+        starts_fountain_paragraph: Fountain writes a blank line before it.
+        fountain_prefix: What Fountain writes before its text ("." forces a heading, "@" a character, "SFX: " a sound).
+    """
+
+    element_type: ScriptElementType
+    is_scene_heading: bool = False
+    is_cue: bool = False
+    is_dialog: bool = False
+    is_note: bool = False
+    is_direction: bool = False
+    is_indication: bool = False
+    spans_lines: bool = False
+    separates_turns: bool = False
+    holds_inline_directions: bool = False
+    editable_order: int | None = None
+    selection_cycle_order: int | None = None
+    type_after_return: ScriptElementType | None = None
+    editor_type: ScriptElementType | None = None
+    default_tag: str = ""
+    starts_fountain_paragraph: bool = False
+    fountain_prefix: str = ""
+
+    @property
+    def is_spoken(self) -> bool:
+        """The cue and the dialog are said by the character (a direction inside a speech is part of it too)."""
+        return self.is_cue or self.is_dialog
+
+    @property
+    def shown_as(self) -> ScriptElementType:
+        """The type the editor and the lists show (itself, or the type it is shown with)."""
+        return self.editor_type or self.element_type
+
+
+_LINE_TYPES = (
+    LineTypeSpec(
+        ScriptElementType.SCENE, is_scene_heading=True, separates_turns=True, editable_order=0, selection_cycle_order=5,
+        type_after_return=ScriptElementType.INDICATION, default_tag="SC", starts_fountain_paragraph=True, fountain_prefix=".",
+    ),
+    LineTypeSpec(
+        ScriptElementType.CHARACTER, is_cue=True, editable_order=1, selection_cycle_order=3,
+        type_after_return=ScriptElementType.DIALOG, default_tag="CHAR", starts_fountain_paragraph=True, fountain_prefix="@",
+    ),
+    LineTypeSpec(
+        ScriptElementType.DIALOG, is_dialog=True, holds_inline_directions=True, editable_order=2, selection_cycle_order=4,
+        type_after_return=ScriptElementType.CHARACTER, default_tag="DIAL",
+    ),
+    LineTypeSpec(
+        ScriptElementType.INDICATION, is_direction=True, is_indication=True, separates_turns=True, editable_order=3,
+        selection_cycle_order=0, default_tag="IND",
+    ),
+    LineTypeSpec(
+        ScriptElementType.SOUND_DESIGN, is_direction=True, spans_lines=True, separates_turns=True, editable_order=4,
+        selection_cycle_order=1, default_tag="SFX", fountain_prefix="SFX: ",
+    ),
+    LineTypeSpec(
+        ScriptElementType.MUSIC, is_direction=True, spans_lines=True, separates_turns=True, editable_order=5,
+        selection_cycle_order=2, default_tag="MUS", fountain_prefix="MUSIC: ",
+    ),
+    LineTypeSpec(
+        ScriptElementType.NOTE, is_note=True, editable_order=6, selection_cycle_order=6,
+        type_after_return=ScriptElementType.CHARACTER, default_tag="NOTE", starts_fountain_paragraph=True,
+    ),
+    LineTypeSpec(ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE),
+    LineTypeSpec(ScriptElementType.OTHER, editor_type=ScriptElementType.INDICATION),
+)
+_LINE_TYPES_BY_ELEMENT_TYPE = {line_type.element_type: line_type for line_type in _LINE_TYPES}
+
+# The types a line goes back to after a direction, and what Return makes from a direction.
+SPEECH_TYPE = ScriptElementType.DIALOG
+BETWEEN_SPEECHES_TYPE = ScriptElementType.CHARACTER
+# Type of a line the editor creates without knowing better, and of the first line of an empty script.
+DEFAULT_LINE_TYPE = ScriptElementType.CHARACTER
+FIRST_LINE_TYPE = ScriptElementType.SCENE
+
+
+def get_line_type(element_type: ScriptElementType) -> LineTypeSpec:
+    """What this type is and does."""
+    return _LINE_TYPES_BY_ELEMENT_TYPE[element_type]
+
+
+def list_line_types(is_kept: Callable[[LineTypeSpec], bool], order_key: str = "editable_order") -> tuple[ScriptElementType, ...]:
+    """The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared)."""
+    kept_types = [line_type for line_type in _LINE_TYPES if is_kept(line_type)]
+    kept_types.sort(key=lambda line_type: (getattr(line_type, order_key) is None, getattr(line_type, order_key) or 0))
+    return tuple(line_type.element_type for line_type in kept_types)
+
+
+def list_editable_types() -> tuple[ScriptElementType, ...]:
+    """The types the user chooses from (Change type menu, layouts, list tabs), in their usual order."""
+    return list_line_types(lambda line_type: line_type.editable_order is not None)
+
+
+def list_direction_types() -> tuple[ScriptElementType, ...]:
+    """Indication, sound design, music: what can be inside a speech or between speeches."""
+    return list_line_types(lambda line_type: line_type.is_direction)
+
+
+def is_cue_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_cue
+
+
+def is_dialog_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_dialog
+
+
+def is_scene_heading_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_scene_heading
+
+
+def is_direction_type(element_type: ScriptElementType | None) -> bool:
+    return element_type is not None and get_line_type(element_type).is_direction
+
+
+def is_indication_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_indication
+
+
+def is_note_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_note
