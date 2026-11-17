@@ -1,9 +1,7 @@
 """Application ▸ Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, light/dark theme, AI analysis), Shortcuts, Highlight (the colors of the
-characters selected in a Script tab), and Analysis word lists
-(the words the analysis relies on: sound and music keywords, group names, setup words…;
-editable in a later version). The dialog only emits the choices: the main window applies them.
+Tabs: General (language, light/dark theme, AI analysis), Shortcuts, and Highlight (the colors of the
+characters selected in a Script tab). The dialog only emits the choices: the main window applies them.
 """
 
 from PySide6.QtCore import QEvent, Signal
@@ -25,7 +23,7 @@ from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.shortcuts_page import ShortcutsPage
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 
-GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, WORD_LISTS_TAB_INDEX = range(4)
+GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX = range(3)
 
 
 class SettingsDialog(QDialog):
@@ -51,13 +49,10 @@ class SettingsDialog(QDialog):
         self.ai_analysis_button.clicked.connect(self.ai_analysis_requested)
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
-        self.word_lists_label = QLabel()
-        self.word_lists_label.setWordWrap(True)
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(self._build_general_tab(), "")
         self.settings_tabs.addTab(self.shortcuts_page, "")
         self.settings_tabs.addTab(self.highlight_colors_page, "")
-        self.settings_tabs.addTab(self.word_lists_label, "")
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
@@ -89,16 +84,9 @@ class SettingsDialog(QDialog):
             self.color_theme_combo.setItemText(theme_index, theme_names.get(theme_code, theme_code))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
-        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"), self.tr("Analysis word lists"))
+        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
-        self.word_lists_label.setText(
-            self.tr(
-                "Coming soon: edit the words the analysis relies on, per language — sound design and music "
-                "keywords, group names (“Tous”, “Everyone”), recording setup words (VO, téléphone…) and "
-                "voice-over markers."
-            )
-        )
 
     def _build_general_tab(self) -> QWidget:
         self.language_label, self.color_theme_label, self.ai_analysis_label = QLabel(), QLabel(), QLabel()

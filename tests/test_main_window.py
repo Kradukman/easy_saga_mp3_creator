@@ -864,3 +864,11 @@ def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custo
     script_tab.editor_toolbar.layout_save_requested.emit(False)  # Save layout: the same custom layout
     assert len(window.project_controller.get_page_layouts()) == 1
     assert window.project_controller.get_page_layouts()[0].text_formats == {ScriptElementType.INDICATION: RED, ScriptElementType.SCENE: BOLD}
+
+
+def test_the_settings_have_no_analysis_word_lists_tab(qtbot):
+    window = _build_window(qtbot)
+
+    settings_tabs = window.settings_dialog.settings_tabs
+
+    assert [settings_tabs.tabText(index) for index in range(settings_tabs.count())] == ["General", "Shortcuts", "Highlight"]

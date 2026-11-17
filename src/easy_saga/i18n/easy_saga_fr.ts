@@ -1830,69 +1830,59 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="83"/>
+        <location filename="../ui/application/settings_dialog.py" line="78"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="84"/>
+        <location filename="../ui/application/settings_dialog.py" line="79"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="85"/>
+        <location filename="../ui/application/settings_dialog.py" line="80"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="86"/>
+        <location filename="../ui/application/settings_dialog.py" line="81"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="86"/>
+        <location filename="../ui/application/settings_dialog.py" line="81"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="86"/>
+        <location filename="../ui/application/settings_dialog.py" line="81"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="90"/>
+        <location filename="../ui/application/settings_dialog.py" line="85"/>
         <source>AI analysis:</source>
         <translation>Analyse IA :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="91"/>
+        <location filename="../ui/application/settings_dialog.py" line="86"/>
         <source>AI analysis settings…</source>
         <translation>Réglages de l’analyse IA…</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="92"/>
+        <location filename="../ui/application/settings_dialog.py" line="87"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="92"/>
+        <location filename="../ui/application/settings_dialog.py" line="87"/>
         <source>Shortcuts</source>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="92"/>
-        <source>Analysis word lists</source>
-        <translation>Listes de mots de l’analyse</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/settings_dialog.py" line="92"/>
+        <location filename="../ui/application/settings_dialog.py" line="87"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/settings_dialog.py" line="97"/>
-        <source>Coming soon: edit the words the analysis relies on, per language — sound design and music keywords, group names (“Tous”, “Everyone”), recording setup words (VO, téléphone…) and voice-over markers.</source>
-        <translation>Bientôt : modifier les mots sur lesquels l’analyse s’appuie, par langue — mots-clés de bruitage et de musique, noms de groupe (« Tous », « Everyone »), mots de setup d’enregistrement (VO, téléphone…) et marqueurs de voix off.</translation>
     </message>
 </context>
 <context>

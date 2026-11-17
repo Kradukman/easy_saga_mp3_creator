@@ -438,7 +438,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), ai_analysis_requested()
   - methods: __init__, show_choices, show_tab, changeEvent, retranslate (+1 private)
-- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, WORD_LISTS_TAB_INDEX
+- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX
 - connects: close_buttons.rejected → self.close
 - connects: self.ai_analysis_button.clicked → self.ai_analysis_requested
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…

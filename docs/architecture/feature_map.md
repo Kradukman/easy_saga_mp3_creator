@@ -45,7 +45,7 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 ## Application level — `ui/application/`
 Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight_colors_page.py`: selection
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
-`EpisodePages.set_highlight_slot_colors`), word lists), shortcuts (`shortcuts.py`,
+`EpisodePages.set_highlight_slot_colors`)), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
 `ml/`). Theme: `ui/common/color_theme.py`. Language: `i18n/__init__.py` (LanguageManager) + Language menu.
 
