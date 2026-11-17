@@ -65,7 +65,16 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
   them unasked.
 - When planning a feature, start the plan with the ranking table: it shows the scope before any code is read.
 
-## 4. The generator
+## 4. Quality checks
+
+- `tests/test_code_quality.py` enforces the limits of `expert-python-developer` (§ 5b, 5c): class ≤ 400 lines, module ≤ 600,
+  function ≤ 50, `ScriptElementType.<member>` only in the allowed modules. Its allow-lists hold today's exceptions and may
+  only shrink: when you split a class or move type logic to the catalog, remove the entry.
+- `python .claude/skills/expert-software-architect/measure_code_quality.py` prints the audit (sizes, complexity, repeated
+  blocks, identical functions, private members used from outside, type checks per module). Run it when planning a refactor
+  and to update the hotspots of the feature map.
+
+## 5. The generator
 
 `build_code_index.py` uses only the standard library (`ast`): it imports nothing from the app, so it runs in
 any Python ≥ 3.11 in a fraction of a second. `--check` exits 1 when the saved index differs from the code.

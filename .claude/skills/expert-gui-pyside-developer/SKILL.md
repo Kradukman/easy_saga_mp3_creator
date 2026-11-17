@@ -64,6 +64,13 @@ src/easy_saga/ui/
   `retranslate()` method called from `changeEvent(QEvent.LanguageChange)` (see `ui/main_window.py`).
 - When the same UI block appears twice, extract it once into a small widget class: in the feature folder,
   or in `ui/common/` when two features use it.
+- Qt boilerplate has one helper each, in `ui/common/`: retranslation on language change (`retranslation.py`),
+  choosing a color (`color_choice.py`), drawing highlight + search selections in a text view (`text_view_selections.py`).
+- How a line type looks (translated name, plural, colors, icon) comes only from
+  `ui/episode/script/line_type_presentation.py`; what a line type does comes from `core/episode/script/line_types.py`
+  (see `expert-python-developer` § 5b).
+- A tab or window **assembles collaborators**; it does not hold the feature logic. A new feature in a big widget
+  (`ScriptTab`, `MainWindow`, `ScriptEditor`) = a new collaborator module it owns (see `expert-python-developer` § 5c).
 
 ## 2. No over-engineering
 

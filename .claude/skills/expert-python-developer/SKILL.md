@@ -1,6 +1,6 @@
 ---
 name: expert-python-developer
-description: Coding rules for writing or changing any Python code in this project (Easy Saga MP3 Creator). Use before adding a feature, fixing a bug, refactoring, or creating a new module/file under src/ or tests/. Enforces the project folder architecture, surgical changes, explicit naming, comments, code reuse and short functions.
+description: Coding rules for writing or changing any Python code in this project (Easy Saga MP3 Creator). Use before adding a feature, fixing a bug, refactoring, or creating a new module/file under src/ or tests/. Enforces the project folder architecture, surgical changes, explicit naming, comments, code reuse, one place per piece of logic (line types carry their logic), no god classes, and short functions.
 ---
 
 # Expert Python developer
@@ -77,6 +77,33 @@ features_txt/       # Feature specs (git-ignored, read-only reference)
 - Reuse existing project pieces, e.g. `easy_saga.i18n.LanguageManager` for language switching.
 - Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves work, and add it to `pyproject.toml`.
 - Never duplicate logic: if two places need it, extract it once into the right package.
+
+## 5b. One place per piece of logic (the domain carries its logic)
+
+The script is made of **line types** (scene, character, dialog, indication, sound design, music, note…).
+What depends on the kind of line belongs to the line type, in **one** place:
+
+- **Core**: `core/episode/script/line_types.py` — one `LineTypeSpec` per `ScriptElementType`: is it a direction, is it
+  spoken, does it separate turns, is it laid out, does it have a list tab, what comes after Return / Tab, its Fountain
+  writing, its default tag… Ask the catalog (`get_line_type(element_type).is_direction`); never write
+  `if element_type == ScriptElementType.X`, a set of types or a dict keyed by type in another module. A new behavior
+  that depends on the type = a new field in `LineTypeSpec`.
+- **UI**: `ui/episode/script/line_type_presentation.py` — translated names (singular/plural), colors, icons.
+- Same rule for other concepts: names of characters (comparison key, whole-word matching) in
+  `core/episode/script/name_matching.py`; text formats in `text_format.py`; scenes in `script_overview.py`.
+- Before writing a helper, grep `docs/architecture/code_index.md` for the concept; if it exists, use it; if a second place
+  needs your helper, move it to the shared module instead of copying it.
+- `tests/test_code_quality.py` fails when `ScriptElementType.<member>` is used outside the allowed modules (the catalog,
+  the presentation, what produces types: readers, classifier, tests). Its allow-list only shrinks.
+
+## 5c. No god classes
+
+- A class has **one job**. A new responsibility goes to a **collaborator** the class owns (a small class in its own module:
+  e.g. `ScriptFormatting` decides where formats go, `ScriptTab` only wires it), not to a new `# -----` section of a big class.
+- Signs a class must be split: more than ~400 lines, several `# -----` sections, groups of methods that never use each
+  other's state, a feature whose code is spread across the class.
+- Limits checked by `tests/test_code_quality.py`: class ≤ 400 lines, module ≤ 600 lines, function ≤ 50 lines (aim for 30).
+  Classes over the limit today are listed there and may only shrink; never add to them — split first.
 
 ## 6. Avoid long functions
 
