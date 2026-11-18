@@ -661,7 +661,7 @@ class MainWindow(QMainWindow):
     def _on_import_script_triggered(self) -> None:
         """File > Import script…: each chosen script becomes an episode."""
         self._show_current_episode()
-        self.episode_pages.get_current_script_tab().choose_script_files()
+        self.episode_pages.get_current_script_tab().loading.choose_script_files()
 
     def _import_dropped_scripts(self, script_paths: list[Path]) -> None:
         self.episode_pages.import_script_files(script_paths)
@@ -669,7 +669,7 @@ class MainWindow(QMainWindow):
 
     def _on_export_fountain_triggered(self) -> None:
         self._show_current_episode()
-        self.episode_pages.get_current_script_tab().open_export_dialog()
+        self.episode_pages.get_current_script_tab().export_actions.open_export_dialog()
 
     def _show_episode_character(self, episode_id: str, character_name: str) -> None:
         """From the Characters page: the episode's Script tab, on the character's lines."""

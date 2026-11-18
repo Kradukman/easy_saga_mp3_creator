@@ -11,6 +11,9 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QMenu, QToolButton, QWidget
 
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
 from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type, list_editable_types
 from easy_saga.ui.common.navigation_element_drag import (
     DROP_HIGHLIGHT_STYLE,
@@ -32,6 +35,28 @@ VIEW_KEYS = (SCRIPT_VIEW, *(element_type.value for element_type in _ELEMENT_TYPE
 SCENES_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_scene_heading_type(element_type))
 CHARACTERS_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_cue_type(element_type))
 DIALOG_VIEW = next(element_type.value for element_type in _ELEMENT_TYPE_VIEWS if is_dialog_type(element_type))
+
+
+def list_view_occurrences(analyzed_script: AnalyzedScript | None, view_key: str) -> list[ScriptOccurrence]:
+    """Segments shown by a list view ("to_check" = doubtful segments of any type)."""
+    if analyzed_script is None:
+        return []
+    if view_key == TO_CHECK_VIEW:
+        return list_occurrences(analyzed_script, only_doubtful=True)
+    return list_occurrences(analyzed_script, {ScriptElementType(view_key)})
+
+
+def count_items_per_view(analyzed_script: AnalyzedScript) -> dict[str, int]:
+    """Number of items each view would list, shown on its button."""
+    counts_by_view = {
+        view_key: len(list_view_occurrences(analyzed_script, view_key))
+        for view_key in VIEW_KEYS
+        if view_key not in (SCRIPT_VIEW, CHARACTERS_VIEW)
+    }
+    counts_by_view[CHARACTERS_VIEW] = len(analyzed_script.character_names)
+    return counts_by_view
+
+
 # Same amber as the dotted underline of doubtful segments in the text.
 _TO_CHECK_COLOR = "#e0a000"
 # Called with the right-click menu of a list button and its view key, to add actions (e.g. Move to tree).

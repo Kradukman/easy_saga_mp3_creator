@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import QFileDialog, QInputDialog, QMenu, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMenu, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
@@ -14,7 +14,7 @@ from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.i18n import LanguageManager
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
-from easy_saga.ui.episode.script import script_tab as script_tab_module
+from easy_saga.ui.episode.script import ai_refinement_controller as ai_refinement_module
 from easy_saga.ui.common.ai_models import SharedAiModels
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.ui.episode.script.script_export_dialog import ScriptExportDialog
@@ -28,7 +28,7 @@ def test_open_script_file_displays_its_text(qtbot, tmp_path: Path):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
 
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
 
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == "DUPONT\nBonjour !")
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor  # the editor is the default
@@ -57,7 +57,7 @@ def test_character_cues_are_colored_and_summarized(qtbot, tmp_path: Path):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
 
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
 
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("NELI"))
     first_line_formats = script_tab.script_text_view.document().firstBlock().layout().formats()
@@ -75,7 +75,7 @@ def test_unreadable_script_shows_a_warning(qtbot, tmp_path: Path, monkeypatch):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
 
-    script_tab.open_script_file(broken_docx_path)
+    script_tab.loading.open_script_file(broken_docx_path)
 
     qtbot.waitUntil(lambda: len(shown_warnings) == 1)
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
@@ -96,7 +96,7 @@ def test_drag_accepts_supported_script_and_refuses_audio(qtbot, tmp_path: Path):
             Qt.MouseButton.LeftButton,
             Qt.KeyboardModifier.NoModifier,
         )
-        script_tab.dragEnterEvent(drag_event)
+        QApplication.sendEvent(script_tab, drag_event)
         return drag_event.isAccepted()
 
     assert is_drag_accepted("episode_01.fountain")
@@ -114,7 +114,7 @@ def test_dropped_scripts_are_passed_on_to_the_episode_pages(qtbot, tmp_path: Pat
     )
 
     with qtbot.waitSignal(script_tab.script_files_chosen) as chosen_signal:
-        script_tab.dropEvent(drop_event)
+        script_tab.loading.eventFilter(script_tab, drop_event)  # Qt only delivers drops of a real drag
 
     assert chosen_signal.args == [script_paths]
 
@@ -145,7 +145,7 @@ def _open_script_with_scenes(qtbot, tmp_path: Path) -> ScriptTab:
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
     script_tab.resize(1000, 600)
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.scene_panel.scene_list.count() == 2)
     _show_original(qtbot, script_tab)  # lines as in the file
     return script_tab
@@ -229,7 +229,7 @@ def _open_embarquement_script(qtbot, tmp_path: Path) -> ScriptTab:
     script_path.write_text(EMBARQUEMENT_SCRIPT_TEXT, encoding="utf-8")
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("NELI"))
     _show_original(qtbot, script_tab)  # where the type corrections are made
     return script_tab
@@ -292,8 +292,8 @@ def test_change_type_of_selected_text_to_sound_design(qtbot, tmp_path: Path):
     assert view_buttons["to_check"].text() == "To check (0)"
     assert not view_buttons["to_check"].isEnabled()  # nothing left to check
 
-    script_tab.undo_stack.undo()
-    script_tab.undo_stack.undo()
+    script_tab.corrections.undo_stack.undo()
+    script_tab.corrections.undo_stack.undo()
     assert view_buttons["sound_design"].text() == "Sound design (0)"
     assert view_buttons["to_check"].text() == "To check (1)"
 
@@ -359,7 +359,7 @@ def _open_characters_script(qtbot, tmp_path: Path) -> ScriptTab:
     script_path.write_text(CHARACTERS_SCRIPT_TEXT, encoding="utf-8")
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText().startswith("SEQUENCE"))
     script_tab.view_selector.view_buttons["character"].click()
     return script_tab
@@ -418,18 +418,18 @@ def test_character_decisions_are_kept_when_the_episode_is_reloaded(qtbot, tmp_pa
 
 def test_speech_relation_from_the_menu_is_undoable_and_saved(qtbot, tmp_path: Path):
     script_tab = _open_characters_script(qtbot, tmp_path)
-    lala_speech = script_tab._structure.speeches[1]
+    lala_speech = script_tab.state.structure.speeches[1]
     script_lines = script_tab.get_episode().rule_based_script.loaded_script.lines
     new_decisions = script_tab.get_episode().structure_decisions.with_speech_relation(
         lala_speech.first_line_index, script_lines[lala_speech.first_line_index].text, SpeechRelation.INTERJECTION
     )
 
-    script_tab._on_structure_decisions_requested(new_decisions)
+    script_tab.corrections.change_structure(new_decisions)
 
-    assert script_tab._structure.speeches[1].relation == SpeechRelation.INTERJECTION
+    assert script_tab.state.structure.speeches[1].relation == SpeechRelation.INTERJECTION
     assert script_tab.get_episode().structure_decisions == new_decisions
-    script_tab.undo_stack.undo()
-    assert script_tab._structure.speeches[1].relation == SpeechRelation.REPLY
+    script_tab.corrections.undo_stack.undo()
+    assert script_tab.state.structure.speeches[1].relation == SpeechRelation.REPLY
 
 
 # ----- AI second opinion (fake models: instant, no download) -----------------
@@ -466,8 +466,8 @@ def _use_fake_ai_models(monkeypatch, tmp_path: Path) -> None:
         CachingLabelReranker(_FakeReranker(), result_cache),
         result_cache,
     )
-    monkeypatch.setattr(script_tab_module, "are_ai_models_downloaded", lambda: True)
-    monkeypatch.setattr(script_tab_module, "get_shared_ai_models", lambda: fake_models)
+    monkeypatch.setattr(ai_refinement_module, "are_ai_models_downloaded", lambda: True)
+    monkeypatch.setattr(ai_refinement_module, "get_shared_ai_models", lambda: fake_models)
 
 
 def _open_ai_script(qtbot, tmp_path: Path) -> ScriptTab:
@@ -475,7 +475,7 @@ def _open_ai_script(qtbot, tmp_path: Path) -> ScriptTab:
     script_path.write_text(AI_SCRIPT_TEXT, encoding="utf-8")
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == AI_SCRIPT_TEXT)
     return script_tab
 
@@ -510,7 +510,7 @@ def _open_edit_script(qtbot, tmp_path: Path) -> ScriptTab:
     script_path.write_text(EDIT_SCRIPT_TEXT, encoding="utf-8")
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    script_tab.open_script_file(script_path)
+    script_tab.loading.open_script_file(script_path)
     qtbot.waitUntil(lambda: script_tab.script_text_view.toPlainText() == EDIT_SCRIPT_TEXT)
     return script_tab
 
@@ -549,12 +549,12 @@ def test_export_writes_fountain_and_importing_it_keeps_the_types(qtbot, tmp_path
     fountain_path = tmp_path / "hangar.fountain"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "hangar"), ""))
 
-    assert script_tab.export_fountain()  # also takes the last typed change into account
+    assert script_tab.export_actions.export_fountain()  # also takes the last typed change into account
 
     assert fountain_path.is_file() and script_tab.get_episode().export_path == str(fountain_path)
     imported_script_tab = ScriptTab()
     qtbot.addWidget(imported_script_tab)
-    imported_script_tab.open_script_file(fountain_path)
+    imported_script_tab.loading.open_script_file(fountain_path)
     qtbot.waitUntil(lambda: imported_script_tab.script_text_view.toPlainText().startswith("NELI\n"))
     assert imported_script_tab.script_editor.get_elements() == edited_elements
     assert edited_elements[2].element_type == ScriptElementType.SOUND_DESIGN
@@ -851,7 +851,7 @@ def test_renaming_a_character_rewrites_its_cues_and_keeps_the_speech_relations(q
     first_thuna_line = _list_cue_texts(script_tab).index("Thunia") * 2 + 1  # SEQUENCE 01, then cue/dialog pairs
     edited_lines = script_tab.get_episode().rule_based_script.loaded_script.lines
     assert edited_lines[first_thuna_line].text == "Thunia"
-    script_tab._on_structure_decisions_requested(
+    script_tab.corrections.change_structure(
         script_tab.get_episode().structure_decisions.with_speech_relation(
             first_thuna_line, edited_lines[first_thuna_line].text, SpeechRelation.INTERJECTION
         )
@@ -869,7 +869,7 @@ def test_picked_cue_lines_are_drawn_and_renamed_alone(qtbot, tmp_path: Path, mon
     script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: line n is block n
     for cue_line_index in (1, 8, 4):  # Tyfus, the 2nd Thuna cue of scene 2, and a sound line (not a cue)
         script_tab.script_text_view.cue_pick_requested.emit(cue_line_index)
-    assert script_tab._picked_line_indexes == {1, 8}
+    assert script_tab.picks.list_line_indexes() == [1, 8]
     selection_color = script_tab.palette().highlight().color().name()
     picked_texts = [
         selection.cursor.selectedText()
@@ -879,7 +879,7 @@ def test_picked_cue_lines_are_drawn_and_renamed_alone(qtbot, tmp_path: Path, mon
     assert picked_texts == ["Tyfus", "Thuna"]
     monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Lala", True))
     context_menu = QMenu()
-    script_tab._add_character_actions_at_line(context_menu, 8)
+    script_tab.character_actions.add_actions_at_line(context_menu, 8)
 
     assert _find_menu_action(context_menu, "Rename these lines (2)…") is None
     reassign_actions = _find_menu_action(context_menu, "Re-assign to (2)").menu().actions()
@@ -888,7 +888,7 @@ def test_picked_cue_lines_are_drawn_and_renamed_alone(qtbot, tmp_path: Path, mon
     reassign_actions[-1].trigger()  # New character…
 
     assert _list_cue_texts(script_tab)[:6] == ["Lala", "Thuna", "Tyfus", "Thuna", "Lala", "Thuna"]
-    assert script_tab._picked_line_indexes == set()
+    assert script_tab.picks.list_line_indexes() == []
 
 
 def test_shift_click_selects_text_and_shift_cmd_click_picks_a_cue(qtbot, tmp_path: Path):
@@ -906,15 +906,15 @@ def test_shift_click_selects_text_and_shift_cmd_click_picks_a_cue(qtbot, tmp_pat
     click(1)  # the 1st Tyfus cue (elements: SEQUENCE 01, Tyfus, dialog, Thuna, dialog…)
     click(4, shift)  # Thuna's dialog: a text selection from Tyfus to there
     assert editor.textCursor().hasSelection() and "Thuna" in editor.textCursor().selectedText()
-    assert script_tab._picked_line_indexes == set()
+    assert script_tab.picks.list_line_indexes() == []
     context_menu = QMenu()
-    script_tab._add_character_actions_at_line(context_menu, 1)
+    script_tab.character_actions.add_actions_at_line(context_menu, 1)
     assert _find_menu_action(context_menu, "Re-assign to (2)") is not None  # the cues inside the selection
 
     click(3, shift | Qt.KeyboardModifier.ControlModifier)  # Shift+Cmd (Shift+Ctrl): one cue
-    assert script_tab._picked_line_indexes == {2}
+    assert script_tab.picks.list_line_indexes() == [2]
     click(3, shift | Qt.KeyboardModifier.ControlModifier)
-    assert script_tab._picked_line_indexes == set()
+    assert script_tab.picks.list_line_indexes() == []
 
 
 def test_picks_win_over_the_selection_in_the_menu(qtbot, tmp_path: Path):
@@ -925,12 +925,12 @@ def test_picks_win_over_the_selection_in_the_menu(qtbot, tmp_path: Path):
     text_view.setTextCursor(selection_cursor)
 
     context_menu = QMenu()
-    script_tab._add_character_actions_at_line(context_menu, 9)
+    script_tab.character_actions.add_actions_at_line(context_menu, 9)
     assert _find_menu_action(context_menu, "Re-assign to (3)") is not None  # Tyfus, Thuna, Tyfus
 
     text_view.cue_pick_requested.emit(8)
     picked_menu = QMenu()
-    script_tab._add_character_actions_at_line(picked_menu, 9)
+    script_tab.character_actions.add_actions_at_line(picked_menu, 9)
     assert _find_menu_action(picked_menu, "Re-assign to (1)") is not None
 
 
@@ -938,7 +938,7 @@ def test_rows_of_the_dialog_tab_are_re_assigned_to_another_character(qtbot, tmp_
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     context_menu = QMenu()
 
-    script_tab._add_character_actions_for_rows(context_menu, [1, 3])  # Tyfus's two lines
+    script_tab.character_actions.add_actions_for_rows(context_menu, [1, 3])  # Tyfus's two lines
 
     assert _find_menu_action(context_menu, "Rename Tyfus…") is not None
     _find_menu_action(context_menu, "Thuna").trigger()  # Re-assign to ▸ Thuna
@@ -962,7 +962,7 @@ def test_the_characters_tab_keeps_the_renamed_character_selected(qtbot, tmp_path
 
 def test_renaming_a_character_also_rewrites_the_names_merged_into_it(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
-    script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("Thuna", "Tyfus"))
+    script_tab.corrections.change_character_decisions(CharacterDecisions().with_merge("Thuna", "Tyfus"))
 
     script_tab.rename_character("Tyfus", "Tyfius")
 
@@ -971,7 +971,7 @@ def test_renaming_a_character_also_rewrites_the_names_merged_into_it(qtbot, tmp_
 
 def test_a_merged_name_whose_cues_are_gone_is_a_new_character_when_typed_again(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
-    script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("Thuna", "Tyfus"))
+    script_tab.corrections.change_character_decisions(CharacterDecisions().with_merge("Thuna", "Tyfus"))
     script_tab.rename_character("Tyfus", "Tyfus")  # rewrites the merged Thuna cues: no Thuna written any more
     assert script_tab.get_episode().character_decisions.merged_names == ()
 
@@ -1121,7 +1121,7 @@ def test_chosen_scenes_are_exported_as_fountain(qtbot, tmp_path: Path, monkeypat
     export_path = tmp_path / "scene 2.fountain"
     _export_with(monkeypatch, export_path, lambda dialog: dialog.preselect_scenes([1]))
 
-    assert script_tab.open_export_dialog()
+    assert script_tab.export_actions.open_export_dialog()
 
     exported_text = export_path.read_text(encoding="utf-8")
     assert "SEQUENCE 02" in exported_text and "SEQUENCE 01" not in exported_text
@@ -1136,7 +1136,7 @@ def test_a_character_s_dialog_only_is_exported(qtbot, tmp_path: Path, monkeypatc
         dialog._mode_radios[CharacterExportMode.DIALOG_ONLY].setChecked(True)
 
     _export_with(monkeypatch, export_path, choose_tyfus_dialog_only)
-    assert script_tab.open_export_dialog()
+    assert script_tab.export_actions.open_export_dialog()
 
     exported_lines = [line for line in export_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     assert exported_lines == ["!Bien dormi.", "!On y va ?"]  # plain paragraphs: forced action in Fountain
@@ -1147,7 +1147,7 @@ def test_the_whole_script_is_exported_as_pdf(qtbot, tmp_path: Path, monkeypatch)
     export_path = tmp_path / "episode.pdf"
     _export_with(monkeypatch, export_path, lambda dialog: dialog.pdf_radio.setChecked(True))
 
-    assert script_tab.open_export_dialog()
+    assert script_tab.export_actions.open_export_dialog()
 
     assert export_path.read_bytes().startswith(b"%PDF")
 

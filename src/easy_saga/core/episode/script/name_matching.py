@@ -67,3 +67,14 @@ def _list_accented_letters() -> dict[str, str]:
             if accented_letter not in accented_letters_by_letter.get(base_letter, ""):
                 accented_letters_by_letter[base_letter] = accented_letters_by_letter.get(base_letter, "") + accented_letter
     return accented_letters_by_letter
+
+
+def add_missing_names(names: tuple[str, ...], other_names: Iterable[str]) -> tuple[str, ...]:
+    """`names`, then the other names that are not one of them (by `name_key`), in order."""
+    known_keys = {name_key(name) for name in names}
+    missing_names = []
+    for other_name in other_names:
+        if name_key(other_name) not in known_keys:
+            known_keys.add(name_key(other_name))
+            missing_names.append(other_name)
+    return names + tuple(missing_names)

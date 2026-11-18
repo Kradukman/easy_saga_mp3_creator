@@ -158,7 +158,7 @@ class EpisodePages(QStackedWidget):
             current_tab = self.get_current_script_tab()
             script_tab = current_tab if current_tab is not None and current_tab.is_empty() else self.add_new_episode()
             script_tab.set_title(script_path.stem)
-            script_tab.open_script_file(script_path)
+            script_tab.loading.open_script_file(script_path)
             self.show_episode(script_tab.get_episode().episode_id)
         self.episodes_changed.emit()
 

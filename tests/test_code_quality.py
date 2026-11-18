@@ -19,18 +19,15 @@ MAX_FUNCTION_LINES = 50
 
 # Today's god classes, modules and long functions (to split; lines may only go down).
 OVERSIZED_CLASSES = {
-    "ui/episode/script/script_tab.py ScriptTab": 1407,
     "ui/main_window.py MainWindow": 716,
     "ui/episode/script/editor/script_editor.py ScriptEditor": 625,
 }
 OVERSIZED_MODULES = {
-    "ui/episode/script/script_tab.py": 1597,
     "ui/main_window.py": 794,
     "ui/episode/script/editor/script_editor.py": 772,
     "core/episode/script/character_identity.py": 624,
 }
 LONG_FUNCTIONS = {
-    "ui/episode/script/script_tab.py _build_script_page": 61,
     "core/episode/script/script_structure.py remap_structure_decisions": 51,
 }
 

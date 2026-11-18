@@ -9,6 +9,8 @@ from dataclasses import replace
 
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement
+from easy_saga.core.episode.script.line_types import is_cue_type
 
 
 def rename_in_text(text: str, old_name: str, new_name: str) -> str:
@@ -66,3 +68,18 @@ def rename_in_character_decisions(decisions: CharacterDecisions, old_name: str, 
         ),
     )
 
+
+
+def rename_in_script(
+    script_elements: list[ScriptElement], decisions: CharacterDecisions, old_names: tuple[str, ...], new_name: str
+) -> tuple[dict[int, str], CharacterDecisions]:
+    """Rename a character in a script: the new text of each cue naming one of `old_names`, and the decisions after.
+
+    `old_names[0]` is the character's name (the decisions follow it); the others are the same character's other names.
+    """
+    new_text_by_element_index = {
+        element_index: rename_names_in_text(script_element.text, old_names, new_name)
+        for element_index, script_element in enumerate(script_elements)
+        if is_cue_type(script_element.element_type) and any(contains_name(script_element.text, name) for name in old_names)
+    }
+    return new_text_by_element_index, rename_in_character_decisions(decisions, old_names[0], new_name)

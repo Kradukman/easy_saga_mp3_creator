@@ -665,7 +665,7 @@ def _list_episode_cue_texts(window: MainWindow, episode_index: int) -> list[str]
     script_tab = window.episode_pages.get_script_tab(episode_index)
     return [
         element.text
-        for element in script_tab._list_current_elements()
+        for element in script_tab.list_current_elements()
         if element.element_type == ScriptElementType.CHARACTER
     ]
 
@@ -749,7 +749,7 @@ def test_renaming_a_character_to_its_own_name_rewrites_names_merged_before(qtbot
     _import_two_episodes(qtbot, window, tmp_path)
     first_script_tab = window.episode_pages.get_script_tab(0)
     # A merge recorded before merges rewrote the scripts: the JOE cues are still written.
-    first_script_tab._on_character_decisions_requested(CharacterDecisions().with_merge("JOE", "NELI"))
+    first_script_tab.corrections.change_character_decisions(CharacterDecisions().with_merge("JOE", "NELI"))
     assert "JOE" in _list_episode_cue_texts(window, 0)
 
     window.rename_character("NELI", "NELI")
