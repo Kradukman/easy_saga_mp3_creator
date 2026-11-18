@@ -15,12 +15,14 @@ helpers (elements ↔ blocks) are `editor_document.py`, the user's formatting `e
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
-from PySide6.QtCore import QEvent, QMimeData, QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QMimeData, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QAction, QFont, QKeyEvent, QMouseEvent, QTextBlock, QTextBlockFormat, QTextCharFormat, QTextCursor
 )
 from PySide6.QtWidgets import QMenu, QTextEdit
 
+from easy_saga.ui.common.text_view_selections import SelectionLayers
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
@@ -89,10 +91,9 @@ class ScriptEditor(QTextEdit):
         self._context_menu_extender: ContextMenuExtender | None = None
         self._read_only_menu_actions: list[QAction] = []
         self.has_picked_lines = False  # set by the owner, which keeps and draws the picked Character lines
-        # Extra selections: the character highlight (and picks), then the matches of the find bar on top.
-        self._highlight_selections: list[QTextEdit.ExtraSelection] = []
-        self._find_selections: list[QTextEdit.ExtraSelection] = []
+        self._selection_layers = SelectionLayers(self)  # the character highlight (and picks), the find matches on top
         self.set_script_font(get_default_script_font())
+        follow_changes(self, on_palette_change=lambda: self._highlighter.set_palette(self.palette()))
 
     # ----- Content ------------------------------------------------------------
 
@@ -228,16 +229,15 @@ class ScriptEditor(QTextEdit):
     def set_highlight_ranges(self, element_ranges: list[HighlightRange]) -> None:
         """Color these parts of the elements (the highlighted characters' names); `line_index` is the element index."""
         element_blocks = self.list_element_blocks()
-        self._highlight_selections = build_highlight_selections(
+        highlight_selections = build_highlight_selections(
             element_ranges,
             lambda element_index: element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock(),
         )
-        self.setExtraSelections(self._highlight_selections + self._find_selections)
+        self._selection_layers.set_highlight_selections(highlight_selections)
 
     def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
         """The matches of the find bar, drawn over the character highlight."""
-        self._find_selections = find_selections
-        self.setExtraSelections(self._highlight_selections + self._find_selections)
+        self._selection_layers.set_find_selections(find_selections)
 
     def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
         """Formats of characters' names in cue lines (by normalized name) and of whole cues (by normalized cue text)."""
@@ -302,11 +302,6 @@ class ScriptEditor(QTextEdit):
             self._change_timer.stop()
 
     # ----- Events ---------------------------------------------------------------
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.PaletteChange:
-            self._highlighter.set_palette(self.palette())
-        super().changeEvent(event)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)

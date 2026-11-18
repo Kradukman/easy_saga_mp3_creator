@@ -24,6 +24,7 @@ from PySide6.QtCore import QEvent, QModelIndex, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.loading.script_loader import is_supported_script_file
 from easy_saga.ui.common.navigation_element_drag import DROP_HIGHLIGHT_STYLE, read_dragged_element, start_element_drag
 from easy_saga.ui.navigation.navigation_layout import (
@@ -84,6 +85,7 @@ class NavigationSidebar(QTreeView):
         self.setModel(self._tree_model)
         self.selectionModel().currentChanged.connect(self._on_current_item_changed)
         self._rebuild_tree()
+        follow_changes(self, on_language_change=self._rebuild_tree)
 
     def set_project(self, project_name: str, episode_titles: list[tuple[str, str]]) -> None:
         """Show this project and its episodes ((id, title) in order); kept as is when nothing changed."""
@@ -116,11 +118,6 @@ class NavigationSidebar(QTreeView):
         self.setCurrentIndex(item.index())
         self.selectionModel().blockSignals(False)
         self.viewport().update()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._rebuild_tree()
-        super().changeEvent(event)
 
     # ----- Tree -------------------------------------------------------------
 

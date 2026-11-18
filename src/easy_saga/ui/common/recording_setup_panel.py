@@ -13,6 +13,7 @@ Up / Down move between suggestions, Return answers "Setup"; the mouse works as u
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import SetupSuggestion
 from easy_saga.ui.common.keyboard_row import KeyboardAnswerRow, focus_row
@@ -34,6 +35,7 @@ class RecordingSetupPanel(QWidget):
         self._row_index_to_focus: int | None = None
         self._rows_layout = QVBoxLayout(self)
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
+        follow_changes(self, on_language_change=self._rebuild_rows)
 
     def set_suggestions(
         self, suggestions: list[tuple[ProjectCharacter, SetupSuggestion]], shows_character_names: bool = False
@@ -50,11 +52,6 @@ class RecordingSetupPanel(QWidget):
 
     def focus_first_suggestion(self) -> None:
         focus_row(self._suggestion_rows, 0, self.isVisible())
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._rebuild_rows()
-        super().changeEvent(event)
 
     def _rebuild_rows(self) -> None:
         remove_all_widgets(self._rows_layout)

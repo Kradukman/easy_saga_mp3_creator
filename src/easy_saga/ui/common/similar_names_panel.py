@@ -9,6 +9,7 @@ After an answer, the focus goes to the next suggestion.
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict, SimilarNamePair
 from easy_saga.ui.common.keyboard_row import KeyboardAnswerRow, focus_row
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
@@ -28,6 +29,7 @@ class SimilarNamesPanel(QWidget):
         self._row_index_to_focus: int | None = None
         self._rows_layout = QVBoxLayout(self)
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
+        follow_changes(self, on_language_change=self._rebuild_rows)
 
     def set_similar_pairs(self, similar_pairs: list[SimilarNamePair]) -> None:
         """Show these pairs (replacing the previous ones)."""
@@ -44,11 +46,6 @@ class SimilarNamesPanel(QWidget):
     def focus_first_pair(self) -> None:
         """Put the keyboard on the first suggestion (nothing when there is none)."""
         self._focus_row(0)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._rebuild_rows()
-        super().changeEvent(event)
 
     def _rebuild_rows(self) -> None:
         remove_all_widgets(self._rows_layout)

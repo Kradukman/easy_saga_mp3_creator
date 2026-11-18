@@ -5,20 +5,13 @@ color (chosen from its square in the Script navigator) keeps it. The user change
 clicking its square, removes one, adds more, or goes back to the 10 defaults.
 """
 
-from PySide6.QtCore import QEvent, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QColorDialog,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QScrollArea,
-    QToolButton,
-    QVBoxLayout,
-    QWidget,
+    QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget
 )
 
+from easy_saga.ui.common.color_choice import ask_color
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
 
@@ -52,14 +45,10 @@ class HighlightColorsPage(QWidget):
         page_layout.addWidget(rows_scroll_area, stretch=1)
         page_layout.addLayout(buttons_layout)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def get_slot_colors(self) -> list[str]:
         return list(self._slot_colors)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.explanation_label.setText(
@@ -108,9 +97,9 @@ class HighlightColorsPage(QWidget):
         self._rows_layout.addWidget(remove_button, slot_index, 2)
 
     def _choose_slot_color(self, slot_index: int) -> None:
-        chosen_color = QColorDialog.getColor(QColor(self._slot_colors[slot_index]), self, self.tr("Highlight color"))
-        if chosen_color.isValid():
-            self.set_slot_color(slot_index, chosen_color.name())
+        chosen_color = ask_color(self, self._slot_colors[slot_index], self.tr("Highlight color"))
+        if chosen_color is not None:
+            self.set_slot_color(slot_index, chosen_color)
 
     def _on_add_clicked(self) -> None:
         """The new slot takes the first default color not used yet (a light color, readable)."""

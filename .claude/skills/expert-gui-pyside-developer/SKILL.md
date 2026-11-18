@@ -61,11 +61,14 @@ src/easy_saga/ui/
 - Prefer Qt built-ins over custom widgets: `QTableView`, `QListWidget`, `QFileDialog`, `QMessageBox`,
   `QProgressDialog`, `QSettings`, `QUndoStack`. Use `pyqtgraph` for the waveform and markers.
 - Reuse the language system as it is: `easy_saga.i18n.LanguageManager`, `self.tr(...)`, and a
-  `retranslate()` method called from `changeEvent(QEvent.LanguageChange)` (see `ui/main_window.py`).
+  `retranslate()` method, called on a language change through
+  `follow_changes(self, on_language_change=self.retranslate)` at the end of `__init__` (`ui/common/retranslation.py`;
+  `on_palette_change` for light/dark). Never write a `changeEvent` for it (`tests/test_code_quality.py` checks).
 - When the same UI block appears twice, extract it once into a small widget class: in the feature folder,
   or in `ui/common/` when two features use it.
 - Qt boilerplate has one helper each, in `ui/common/`: retranslation on language change (`retranslation.py`),
-  choosing a color (`color_choice.py`), drawing highlight + search selections in a text view (`text_view_selections.py`).
+  choosing a color (`color_choice.py`), drawing highlight + search selections in a text view (`text_view_selections.py`),
+  a two-level tree model (`two_level_tree_model.py`: characters and their setups). `tests/test_code_quality.py` checks it.
 - How a line type looks (translated name, plural, colors, icon) comes only from
   `ui/episode/script/line_type_presentation.py`; what a line type does comes from `core/episode/script/line_types.py`
   (see `expert-python-developer` § 5b).

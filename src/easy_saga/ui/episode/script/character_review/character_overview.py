@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
 
@@ -107,6 +108,7 @@ class CharacterOverview(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(main_splitter)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def set_analyzed_script(
         self,
@@ -174,14 +176,9 @@ class CharacterOverview(QWidget):
                 self.select_character(row)
                 return
 
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.character_stats_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, COLUMN_COUNT - 1)
-            self.retranslate()
-        super().changeEvent(event)
-
     def retranslate(self) -> None:
         """Section titles with the number of items to review."""
+        self.character_stats_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, COLUMN_COUNT - 1)
         self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.lines_search_field.setPlaceholderText(self.tr("Search scene or text"))
         self.similar_names_section.set_title(

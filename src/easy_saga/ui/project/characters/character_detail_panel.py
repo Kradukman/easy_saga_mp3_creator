@@ -7,6 +7,7 @@ in the tree shows only its lines. Double-click a line to open its episode on it.
 from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QLabel, QTableView, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
@@ -83,6 +84,7 @@ class CharacterDetailPanel(QWidget):
         panel_layout.addWidget(self.setup_section)
         panel_layout.addWidget(self.lines_table, stretch=1)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def show_character(
         self, character: ProjectCharacter | None, character_lines: list[CharacterLine], suggestions: list[SetupSuggestion]
@@ -99,11 +101,6 @@ class CharacterDetailPanel(QWidget):
         self._setup_filter = setup_id
         self._refresh_lines()
         self.retranslate()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.lines_model.header_titles = [self.tr("Episode"), self.tr("Setup"), self.tr("Markers"), self.tr("Line")]

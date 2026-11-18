@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
 from easy_saga.core.project.project_model import Actor, ActorContact, ProjectCharacter
 
@@ -59,6 +60,7 @@ class ActorsPage(QWidget):
         page_layout.addWidget(splitter)
         self.retranslate()
         self._show_selected_actor()
+        follow_changes(self, on_language_change=self.retranslate)
 
     # ----- Public API -------------------------------------------------------
 
@@ -81,11 +83,6 @@ class ActorsPage(QWidget):
 
     def get_selected_actor_id(self) -> str:
         return self._selected_actor_id
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search an actor…"))

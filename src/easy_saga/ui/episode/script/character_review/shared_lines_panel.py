@@ -3,6 +3,7 @@
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_identity import SharedLineCandidate
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
@@ -20,6 +21,7 @@ class SharedLinesPanel(QWidget):
         self._manual_candidates: list[SharedLineCandidate] = []
         self._rows_layout = QVBoxLayout(self)
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
+        follow_changes(self, on_language_change=self._rebuild_rows)
 
     def set_candidates(self, candidates: list[SharedLineCandidate]) -> None:
         """Show these automatic candidates, plus the ones added by the user."""
@@ -34,11 +36,6 @@ class SharedLinesPanel(QWidget):
 
     def candidate_count(self) -> int:
         return len(self._all_candidates())
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._rebuild_rows()
-        super().changeEvent(event)
 
     def _all_candidates(self) -> list[SharedLineCandidate]:
         automatic_names = {candidate.name for candidate in self._candidates}

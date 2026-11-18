@@ -19,6 +19,7 @@ from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter, QStackedWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
@@ -83,6 +84,7 @@ class MainWindow(QMainWindow):
         self._refresh_sidebar()
         self._show_current_episode()
         self.project_files.reopen_last_project()
+        follow_changes(self, on_language_change=self._update_window_title)
 
     @property
     def navigation_layout(self) -> NavigationLayout:
@@ -421,8 +423,3 @@ class MainWindow(QMainWindow):
             event.accept()
         else:
             event.ignore()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._update_window_title()
-        super().changeEvent(event)

@@ -4,6 +4,7 @@ from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QAbstractItemView, QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
 from easy_saga.ui.common.search_field import SearchField
 
@@ -52,6 +53,7 @@ class SceneNavigationPanel(QWidget):
         layout.addWidget(self.scene_search_field)
         layout.addWidget(self._content_pages, stretch=1)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def set_scenes(self, scenes: list[ScriptScene]) -> None:
         """Show these scenes (in reading order)."""
@@ -74,11 +76,6 @@ class SceneNavigationPanel(QWidget):
         # Selecting must not emit itemClicked, which would scroll the script again.
         with QSignalBlocker(self.scene_list):
             self.scene_list.setCurrentRow(scene_row)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""

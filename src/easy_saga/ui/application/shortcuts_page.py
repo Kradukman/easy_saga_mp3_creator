@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 
 _ACTION_COLUMN, _SHORTCUT_COLUMN, _DEFAULT_COLUMN, _RESET_COLUMN = range(4)
@@ -51,6 +52,7 @@ class ShortcutsPage(QWidget):
         page_layout.addLayout(buttons_layout)
         self.retranslate()
         self.refresh_rows()
+        follow_changes(self, on_language_change=self._on_language_changed)
 
     def refresh_rows(self) -> None:
         """One row per registered action, with its current shortcut in an editor."""
@@ -72,11 +74,9 @@ class ShortcutsPage(QWidget):
             self.shortcuts_table.setCellWidget(row, _RESET_COLUMN, reset_button)
         self._filter_rows(self.search_field.text())
 
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-            self.refresh_rows()
-        super().changeEvent(event)
+    def _on_language_changed(self) -> None:
+        self.retranslate()
+        self.refresh_rows()  # the action names are translated
 
     def retranslate(self) -> None:
         self.shortcuts_table.setHorizontalHeaderLabels([self.tr("Action"), self.tr("Shortcut"), self.tr("Default"), ""])

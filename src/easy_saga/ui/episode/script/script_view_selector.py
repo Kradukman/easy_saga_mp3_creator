@@ -11,6 +11,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QMenu, QToolButton, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
@@ -95,6 +96,7 @@ class ScriptViewSelector(QWidget):
         self.view_buttons[SCRIPT_VIEW].setChecked(True)
         self._update_colors()
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._update_colors)
 
     def set_counts(self, counts_by_view: dict[str, int]) -> None:
         """Show how many items each view has; views with nothing are disabled."""
@@ -122,13 +124,6 @@ class ScriptViewSelector(QWidget):
     def select_view(self, view_key: str) -> None:
         """Check the button of a view (without emitting view_selected)."""
         self.view_buttons[view_key].setChecked(True)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        elif event.type() == QEvent.Type.PaletteChange:
-            self._update_colors()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Button texts in the current language, with their counts."""

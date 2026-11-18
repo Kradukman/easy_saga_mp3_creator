@@ -9,6 +9,7 @@ from PySide6.QtCore import QEvent, QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QSpinBox, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_theme import is_dark_palette
@@ -71,6 +72,7 @@ class ScriptEditorToolbar(QWidget):
         toolbar_layout.addWidget(self.font_size_spin_box)
         toolbar_layout.addStretch()
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self.retranslate)
 
     def get_page_layout(self) -> ScriptPageLayout:
         return find_page_layout(self._page_layout_key, self._custom_layouts)
@@ -106,11 +108,6 @@ class ScriptEditorToolbar(QWidget):
     def show_current_type(self, element_type: ScriptElementType) -> None:
         """Reflect the type at the cursor (without emitting element_type_chosen)."""
         self.type_combo.setCurrentIndex(self.type_combo.findData(element_type.value))
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() in (QEvent.Type.LanguageChange, QEvent.Type.PaletteChange):
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.type_label.setText(self.tr("Type:"))

@@ -3,6 +3,7 @@
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_identity import GroupLine
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
@@ -20,6 +21,7 @@ class GroupLinesPanel(QWidget):
         self._character_names: tuple[str, ...] = ()
         self._rows_layout = QVBoxLayout(self)
         self._rows_layout.setContentsMargins(0, 0, 0, 0)
+        follow_changes(self, on_language_change=self._rebuild_rows)
 
     def set_group_lines(self, group_lines: list[GroupLine], character_names: tuple[str, ...]) -> None:
         """Show these group lines; `character_names` are the characters that can be chosen."""
@@ -29,11 +31,6 @@ class GroupLinesPanel(QWidget):
 
     def line_count(self) -> int:
         return len(self._group_lines)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self._rebuild_rows()
-        super().changeEvent(event)
 
     def _rebuild_rows(self) -> None:
         remove_all_widgets(self._rows_layout)

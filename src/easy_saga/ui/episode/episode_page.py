@@ -11,6 +11,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QLabel, QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import Episode
 from easy_saga.ui.common.navigation_element_drag import (
     DROP_HIGHLIGHT_STYLE,
@@ -65,6 +66,7 @@ class EpisodePage(QWidget):
         page_layout.addWidget(self.section_pages, stretch=1)
         self.set_tab_sections(list(SECTIONS))
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""
@@ -119,11 +121,6 @@ class EpisodePage(QWidget):
 
     def get_current_tab_index(self) -> int:
         return self.section_pages.currentIndex()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         section_titles = {SCRIPT_SECTION: self.tr("Script"), RUSHES_SECTION: self.tr("Rushes"), MONTAGE_SECTION: self.tr("Montage")}

@@ -6,8 +6,9 @@ Name and description of a character are edited in place, and dragging a characte
 another one asks to merge them. The actor of a character is chosen in place too.
 """
 
-from PySide6.QtCore import QAbstractItemModel, QMimeData, QModelIndex, QPersistentModelIndex, Qt, Signal
+from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 
+from easy_saga.ui.common.two_level_tree_model import ModelIndex, TwoLevelTreeModel
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter, RecordingSetup
 
@@ -16,12 +17,9 @@ EDITABLE_COLUMNS = (NAME_COLUMN, DESCRIPTION_COLUMN)
 # Id of the "normal voice" child row (lines of no setup).
 NORMAL_VOICE_SETUP_ID = ""
 _CHARACTER_ID_MIME_TYPE = "application/x-easy-saga-character-id"
-# internalId of a character row; a setup row stores its character's row + 1.
-_CHARACTER_ROW_INTERNAL_ID = 0
-_ModelIndex = QModelIndex | QPersistentModelIndex
 
 
-class ProjectCharactersModel(QAbstractItemModel):
+class ProjectCharactersModel(TwoLevelTreeModel):
     """Characters (top rows) and their setups (child rows)."""
 
     character_edited = Signal(str, str, str)  # character id, name, description
@@ -65,13 +63,13 @@ class ProjectCharactersModel(QAbstractItemModel):
     def get_appearances(self, row: int) -> list[CharacterAppearance]:
         return self._appearances_by_id.get(self._characters[row].character_id, [])
 
-    def get_character_at(self, index: _ModelIndex) -> ProjectCharacter:
+    def get_character_at(self, index: ModelIndex) -> ProjectCharacter:
         """The character of a character row or of one of its setup rows."""
-        return self._characters[self._get_character_row(index)]
+        return self._characters[self.get_top_row(index)]
 
-    def get_setup_id_at(self, index: _ModelIndex) -> str | None:
+    def get_setup_id_at(self, index: ModelIndex) -> str | None:
         """The setup id of a setup row ("" for the normal voice), None for a character row."""
-        if not index.isValid() or index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
+        if not index.isValid() or self.is_top_row(index):
             return None
         return self._list_setup_rows(self.get_character_at(index))[index.row()][0]
 
@@ -83,26 +81,13 @@ class ProjectCharactersModel(QAbstractItemModel):
 
     # ----- Tree structure -----------------------------------------------------
 
-    def index(self, row: int, column: int, parent: _ModelIndex = QModelIndex()) -> QModelIndex:
-        if not self.hasIndex(row, column, parent):
-            return QModelIndex()
-        if not parent.isValid():
-            return self.createIndex(row, column, _CHARACTER_ROW_INTERNAL_ID)
-        return self.createIndex(row, column, parent.row() + 1)
+    def count_top_rows(self) -> int:
+        return len(self._characters)
 
-    def parent(self, index: _ModelIndex = QModelIndex()) -> QModelIndex:
-        if not index.isValid() or index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
-            return QModelIndex()
-        return self.createIndex(index.internalId() - 1, 0, _CHARACTER_ROW_INTERNAL_ID)
+    def count_child_rows(self, top_row: int) -> int:
+        return len(self._list_setup_rows(self._characters[top_row]))
 
-    def rowCount(self, parent: _ModelIndex = QModelIndex()) -> int:
-        if not parent.isValid():
-            return len(self._characters)
-        if parent.internalId() != _CHARACTER_ROW_INTERNAL_ID:
-            return 0  # setup rows have no children
-        return len(self._list_setup_rows(self._characters[parent.row()]))
-
-    def columnCount(self, parent: _ModelIndex = QModelIndex()) -> int:
+    def columnCount(self, parent: ModelIndex = QModelIndex()) -> int:
         return len(self.header_titles)
 
     def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
@@ -112,10 +97,10 @@ class ProjectCharactersModel(QAbstractItemModel):
 
     # ----- Cells --------------------------------------------------------------
 
-    def data(self, index: _ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
         if role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole, Qt.ItemDataRole.ToolTipRole):
             return None
-        if index.internalId() != _CHARACTER_ROW_INTERNAL_ID:
+        if not self.is_top_row(index):
             return self._get_setup_cell(index, role)
         character = self._characters[index.row()]
         appearances = self.get_appearances(index.row())
@@ -134,7 +119,7 @@ class ProjectCharactersModel(QAbstractItemModel):
             return None
         return sum(appearance.spoken_line_count for appearance in appearances)
 
-    def setData(self, index: _ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
+    def setData(self, index: ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
         """A character's name, description or actor, or a setup's name, edited in place: the project applies it."""
         if role != Qt.ItemDataRole.EditRole:
             return False
@@ -157,11 +142,11 @@ class ProjectCharactersModel(QAbstractItemModel):
         self.character_edited.emit(character.character_id, new_name, new_description)
         return True
 
-    def flags(self, index: _ModelIndex) -> Qt.ItemFlag:
+    def flags(self, index: ModelIndex) -> Qt.ItemFlag:
         item_flags = super().flags(index)
         if not index.isValid():
             return item_flags
-        if index.internalId() != _CHARACTER_ROW_INTERNAL_ID:
+        if not self.is_top_row(index):
             is_named_setup = bool(self.get_setup_id_at(index)) and index.column() == NAME_COLUMN
             return item_flags | Qt.ItemFlag.ItemIsEditable if is_named_setup else item_flags
         item_flags |= Qt.ItemFlag.ItemIsDragEnabled | Qt.ItemFlag.ItemIsDropEnabled
@@ -183,15 +168,15 @@ class ProjectCharactersModel(QAbstractItemModel):
     def supportedDropActions(self) -> Qt.DropAction:
         return Qt.DropAction.MoveAction
 
-    def canDropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: _ModelIndex) -> bool:
+    def canDropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex) -> bool:
         """Only onto another character (not between rows, not onto a setup)."""
-        is_character_row = parent.isValid() and parent.internalId() == _CHARACTER_ROW_INTERNAL_ID
+        is_character_row = parent.isValid() and self.is_top_row(parent)
         if not is_character_row or not mime_data.hasFormat(_CHARACTER_ID_MIME_TYPE):
             return False
         dragged_id = bytes(mime_data.data(_CHARACTER_ID_MIME_TYPE)).decode("utf-8")
         return dragged_id != self._characters[parent.row()].character_id
 
-    def dropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: _ModelIndex) -> bool:
+    def dropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex) -> bool:
         if not self.canDropMimeData(mime_data, action, row, column, parent):
             return False
         dragged_id = bytes(mime_data.data(_CHARACTER_ID_MIME_TYPE)).decode("utf-8")
@@ -200,18 +185,13 @@ class ProjectCharactersModel(QAbstractItemModel):
 
     # ----- Helpers ------------------------------------------------------------
 
-    def _get_character_row(self, index: _ModelIndex) -> int:
-        if index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
-            return index.row()
-        return index.internalId() - 1
-
     def _list_setup_rows(self, character: ProjectCharacter) -> list[tuple[str, RecordingSetup | None]]:
         """(setup id, setup) of the child rows: the normal voice, then each setup; none without setups."""
         if not character.recording_setups:
             return []
         return [(NORMAL_VOICE_SETUP_ID, None)] + [(setup.setup_id, setup) for setup in character.recording_setups]
 
-    def _get_setup_cell(self, index: _ModelIndex, role: int):
+    def _get_setup_cell(self, index: ModelIndex, role: int):
         character = self.get_character_at(index)
         setup_id, setup = self._list_setup_rows(character)[index.row()]
         if index.column() == NAME_COLUMN:

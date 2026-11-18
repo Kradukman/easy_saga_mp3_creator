@@ -7,6 +7,7 @@ the main window applies and saves it.
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.navigation.navigation_layout import (
     EPISODE_LEVEL,
     NAVIGATION_ELEMENTS,
@@ -49,6 +50,7 @@ class NavigationLayoutDialog(QDialog):
         dialog_layout.addLayout(form_layout)
         dialog_layout.addWidget(close_buttons)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def set_layout(self, layout: NavigationLayout) -> None:
         """Show the current choices (without emitting)."""
@@ -57,11 +59,6 @@ class NavigationLayoutDialog(QDialog):
             placement_combo.blockSignals(True)
             placement_combo.setCurrentIndex(placement_combo.findData(layout.get_placement(element_key).value))
             placement_combo.blockSignals(False)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Customize tree"))

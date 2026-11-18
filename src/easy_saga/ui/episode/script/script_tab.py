@@ -11,6 +11,7 @@ from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QFont, QKeySequence, QShowEvent
 from PySide6.QtWidgets import QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import list_cue_highlight_ranges
 from easy_saga.core.episode.script.character_identity import ProjectNameKnowledge
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -70,6 +71,7 @@ class ScriptTab(QWidget):
         self._update_colors()
         self.load_episode(episode)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._update_colors)
 
     # ----- Public API -------------------------------------------------------
 
@@ -328,13 +330,6 @@ class ScriptTab(QWidget):
         """Follow the last show/hide choice of the navigator, which may have been made in another episode."""
         self.navigator_layout.follow_saved_choice()
         super().showEvent(event)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        elif event.type() == QEvent.Type.PaletteChange:
-            self._update_colors()  # light/dark switch: the colors readable on the new background
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""

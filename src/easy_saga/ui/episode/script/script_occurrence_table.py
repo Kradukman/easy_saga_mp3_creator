@@ -10,6 +10,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QMenu, QTableView, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
@@ -127,6 +128,7 @@ class ScriptOccurrenceTable(QTableView):
         self._lines_menu_extender: LinesMenuExtender | None = None
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._show_lines_menu)
+        follow_changes(self, on_language_change=self._redraw_headers, on_palette_change=self._follow_palette)
 
     def set_filter_text(self, filter_text: str) -> None:
         """Show only the rows with this text in a column (scene, character, setup or text), ignoring case."""
@@ -157,13 +159,6 @@ class ScriptOccurrenceTable(QTableView):
         self.horizontalHeader().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
         for column in range(_COLUMN_COUNT):
             self.setColumnHidden(column, self.occurrence_model.is_column_empty(column))
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.PaletteChange:
-            self.occurrence_model.set_is_dark(is_dark_palette(self.palette()))
-        elif event.type() == QEvent.Type.LanguageChange:
-            self.occurrence_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, _COLUMN_COUNT - 1)
-        super().changeEvent(event)
 
     def _configure_view(self) -> None:
         """Rows selected as a whole, sortable headers, text column taking the free width."""
@@ -198,3 +193,9 @@ class ScriptOccurrenceTable(QTableView):
             return
         source_row = self._sort_proxy_model.mapToSource(proxy_index).row()
         self.line_activated.emit(self.occurrence_model.get_occurrence(source_row).line_index)
+
+    def _redraw_headers(self) -> None:
+        self.occurrence_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, _COLUMN_COUNT - 1)
+
+    def _follow_palette(self) -> None:
+        self.occurrence_model.set_is_dark(is_dark_palette(self.palette()))

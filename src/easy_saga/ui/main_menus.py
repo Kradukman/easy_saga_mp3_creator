@@ -6,12 +6,13 @@ Application ▸ Settings ▸ Shortcuts) and translates them; it connects nothing
 
 import sys
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt
+from PySide6.QtCore import QObject, QSettings, Qt
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QMainWindow, QMenu
 
 from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, COLOR_THEMES, DEFAULT_COLOR_THEME
 
 # Rename character: F2 is the usual rename key on Windows and Linux; Mac keyboards hide F keys (⌘⇧R).
@@ -31,7 +32,7 @@ class MainMenus(QObject):
         self._build_language_menu(current_language)
         self._build_view_menu()
         self._build_tools_menu()
-        window.installEventFilter(self)  # the window's language changes: the texts follow
+        follow_changes(window, on_language_change=self.retranslate)
         self.retranslate()
 
     def check_language(self, language_code: str) -> None:
@@ -39,11 +40,6 @@ class MainMenus(QObject):
 
     def check_color_theme(self, theme_code: str) -> None:
         self.color_theme_actions[theme_code].setChecked(True)
-
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched is self._window and event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        return super().eventFilter(watched, event)
 
     def _build_file_menu(self) -> None:
         """Project actions, then episode actions."""

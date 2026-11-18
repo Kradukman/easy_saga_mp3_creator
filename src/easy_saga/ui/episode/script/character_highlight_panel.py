@@ -10,9 +10,13 @@ in the script (right-click ▸ Jump to the next line on click turns it off; an a
 """
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, QSize, Qt, Signal
-from PySide6.QtGui import QAction, QColor, QIcon, QMouseEvent, QPixmap
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QColorDialog, QLabel, QListWidget, QListWidgetItem, QMenu, QVBoxLayout, QWidget
+from PySide6.QtGui import QAction, QIcon, QMouseEvent, QPixmap
+from PySide6.QtWidgets import (
+    QAbstractItemView, QApplication, QLabel, QListWidget, QListWidgetItem, QMenu, QVBoxLayout, QWidget
+)
 
+from easy_saga.ui.common.color_choice import ask_color
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
 from easy_saga.ui.common.search_field import SearchField
@@ -64,6 +68,7 @@ class CharacterHighlightPanel(QWidget):
         layout.addWidget(self.character_search_field)
         layout.addWidget(self.character_list, stretch=1)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     # ----- Data ---------------------------------------------------------------
 
@@ -131,11 +136,6 @@ class CharacterHighlightPanel(QWidget):
                 self._ask_character_color(clicked_item.data(_CHARACTER_NAME_ROLE))
                 return True
         return super().eventFilter(watched, event)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
@@ -219,10 +219,9 @@ class CharacterHighlightPanel(QWidget):
         return self._colors_by_name.get(character_name) or self._own_colors.get(character_name, "")
 
     def _ask_character_color(self, character_name: str) -> None:
-        current_color = QColor(self._get_shown_color(character_name) or "#ffffff")
-        chosen_color = QColorDialog.getColor(current_color, self, self.tr("Color of {0}").format(character_name))
-        if chosen_color.isValid():
-            self.choose_character_color(character_name, chosen_color.name())
+        chosen_color = ask_color(self, self._get_shown_color(character_name), self.tr("Color of {0}").format(character_name))
+        if chosen_color is not None:
+            self.choose_character_color(character_name, chosen_color)
 
     def _find_item_with_swatch_at(self, viewport_position: QPoint) -> QListWidgetItem | None:
         """The item whose color square (selected, or with an own color) is under this point, else None."""

@@ -46,6 +46,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `navigation_layout_dialog.py`: View ▸ Customize tree…
 - `ui/common/navigation_element_drag.py`: drag data shared with the episode pages (tabs, list buttons).
 - `ui/common/text_scrolling.py`: `scroll_cursor_to_top_third` (text views).
+- `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
+- `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
+  matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
 

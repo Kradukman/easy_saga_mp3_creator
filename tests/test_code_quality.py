@@ -8,6 +8,7 @@ import importlib.util
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ROOT = REPOSITORY_ROOT / "src" / "easy_saga"
 _MEASURE_PATH = REPOSITORY_ROOT / ".claude" / "skills" / "expert-software-architect" / "measure_code_quality.py"
 _MEASURE_SPEC = importlib.util.spec_from_file_location("measure_code_quality", _MEASURE_PATH)
 measure_code_quality = importlib.util.module_from_spec(_MEASURE_SPEC)
@@ -93,3 +94,25 @@ def _check_limit(sizes: dict[str, int], limit: int, allowed_sizes: dict[str, int
         if sizes.get(name, 0) < allowed_size
     ]
     assert not problems, "\n".join(problems)
+
+
+# Qt boilerplate with one helper each in ui/common: what only the helper may write.
+QT_HELPER_HOMES = {
+    "Type.LanguageChange": "ui/common/retranslation.py",
+    "Type.PaletteChange": "ui/common/retranslation.py",
+    "QColorDialog": "ui/common/color_choice.py",
+    "setExtraSelections": "ui/common/text_view_selections.py",
+    "createIndex(": "ui/common/two_level_tree_model.py",
+}
+
+
+def test_qt_boilerplate_goes_through_the_shared_helpers():
+    """No widget writes its own changeEvent, color dialog, extra-selection layering or tree index plumbing."""
+    scattered_uses = [
+        f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {helper_home})"
+        for module_path in SOURCE_ROOT.rglob("*.py")
+        for written_text, helper_home in QT_HELPER_HOMES.items()
+        if str(module_path.relative_to(SOURCE_ROOT)) != helper_home and written_text in module_path.read_text(encoding="utf-8")
+    ]
+
+    assert not scattered_uses, "\n".join(scattered_uses)

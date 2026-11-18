@@ -1,7 +1,8 @@
 """Application ▸ Sound library…: placeholder of the sound library (application-wide, shared by every project)."""
 
-from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
+
+from easy_saga.ui.common.retranslation import follow_changes
 
 _WINDOW_SIZE = (500, 200)
 
@@ -14,15 +15,11 @@ class SoundLibraryWindow(QDialog):
         QVBoxLayout(self).addWidget(self.message_label)
         self.resize(*_WINDOW_SIZE)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def show_window(self) -> None:
         self.show()
         self.raise_()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Sound library"))

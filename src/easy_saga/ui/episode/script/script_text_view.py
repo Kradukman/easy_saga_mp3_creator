@@ -15,6 +15,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit, QTextEdit
 
+from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -58,9 +59,7 @@ class ScriptTextView(QPlainTextEdit):
         self._extra_menu_actions: list[QAction] = []
         self._context_menu_extender: ContextMenuExtender | None = None
         self.has_picked_lines = False  # set by the owner, which keeps and draws the picked cue lines
-        # Extra selections: the character highlight (and picks), then the matches of the find bar on top.
-        self._highlight_selections: list[QTextEdit.ExtraSelection] = []
-        self._find_selections: list[QTextEdit.ExtraSelection] = []
+        self._selection_layers = SelectionLayers(self)  # the character highlight (and picks), the find matches on top
 
     def set_classified_lines(self, classified_lines: tuple[ClassifiedLine, ...]) -> None:
         """Segments currently displayed (used to find the segment under the mouse)."""
@@ -68,13 +67,12 @@ class ScriptTextView(QPlainTextEdit):
 
     def set_highlight_ranges(self, highlight_ranges: list[HighlightRange]) -> None:
         """Color these parts of the lines (the highlighted characters' names); block n is line n."""
-        self._highlight_selections = build_highlight_selections(highlight_ranges, self.document().findBlockByNumber)
-        self.setExtraSelections(self._highlight_selections + self._find_selections)
+        highlight_selections = build_highlight_selections(highlight_ranges, self.document().findBlockByNumber)
+        self._selection_layers.set_highlight_selections(highlight_selections)
 
     def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
         """The matches of the find bar, drawn over the character highlight."""
-        self._find_selections = find_selections
-        self.setExtraSelections(self._highlight_selections + self._find_selections)
+        self._selection_layers.set_find_selections(find_selections)
 
     def get_type_at(self, line_index: int, position_in_line: int) -> ScriptElementType | None:
         """The type of the text at this place (None outside any typed segment)."""

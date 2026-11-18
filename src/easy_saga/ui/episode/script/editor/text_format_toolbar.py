@@ -7,10 +7,12 @@ the letters at the cursor look (`show_format`).
 
 from dataclasses import replace
 
-from PySide6.QtCore import QEvent, Signal
-from PySide6.QtGui import QColor, QFont
-from PySide6.QtWidgets import QColorDialog, QComboBox, QFontComboBox, QHBoxLayout, QToolButton, QWidget
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QToolButton, QWidget
 
+from easy_saga.ui.common.color_choice import ask_color
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 
@@ -55,6 +57,7 @@ class TextFormatToolbar(QWidget):
             layout.addWidget(toolbar_widget)
         self._update_color_buttons()
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def show_format(self, shown_format: TextFormat, display_font: QFont | None = None) -> None:
         """How the letters at the cursor look (nothing is emitted); `display_font` where no font or size was chosen."""
@@ -74,11 +77,6 @@ class TextFormatToolbar(QWidget):
             self.font_combo.blockSignals(False)
         if shown_format.font_size > 0:
             self.size_combo.setEditText(f"{shown_format.font_size:g}")
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
@@ -128,16 +126,16 @@ class TextFormatToolbar(QWidget):
 
     def _choose_text_color(self) -> None:
         """The color dialog opens on the last color chosen."""
-        chosen_color = QColorDialog.getColor(QColor(self._text_color), self, self.tr("Text color"))
-        if chosen_color.isValid():
-            self._text_color = chosen_color.name()
+        chosen_color = ask_color(self, self._text_color, self.tr("Text color"))
+        if chosen_color is not None:
+            self._text_color = chosen_color
             self._update_color_buttons()
             self._emit(text_color=self._text_color)
 
     def _choose_background_color(self) -> None:
-        chosen_color = QColorDialog.getColor(QColor(self._background_color), self, self.tr("Background color"))
-        if chosen_color.isValid():
-            self._background_color = chosen_color.name()
+        chosen_color = ask_color(self, self._background_color, self.tr("Background color"))
+        if chosen_color is not None:
+            self._background_color = chosen_color
             self._update_color_buttons()
             self._emit(background_color=self._background_color)
 

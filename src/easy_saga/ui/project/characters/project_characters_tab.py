@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
@@ -103,6 +104,7 @@ class ProjectCharactersTab(QWidget):
         tab_layout = QVBoxLayout(self)
         tab_layout.addWidget(splitter)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def set_characters(
         self,
@@ -132,11 +134,6 @@ class ProjectCharactersTab(QWidget):
         """Characters that may be the same one written differently, across all episodes."""
         self.similar_names_panel.set_similar_pairs(similar_pairs)
         self._update_similar_names_title()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.characters_model.header_titles = [

@@ -9,6 +9,7 @@ import threading
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ml.model_files import ALL_MODELS, DownloadCancelledError, download_all_models, is_model_downloaded
 from easy_saga.ui.common.ai_models import (
     are_ai_models_downloaded,
@@ -34,6 +35,7 @@ class AiAnalysisDialog(QDialog):
         self._download_progress_signals.progress_changed.connect(self._on_download_progress)
         self._build_widgets()
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def _build_widgets(self) -> None:
         self.explanation_label = QLabel()
@@ -65,11 +67,6 @@ class AiAnalysisDialog(QDialog):
         dialog_layout.addWidget(self.ai_analysis_checkbox)
         dialog_layout.addLayout(buttons_layout)
         self.setMinimumWidth(480)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("AI analysis"))

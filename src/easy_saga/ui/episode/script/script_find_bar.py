@@ -10,6 +10,7 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtGui import QColor, QKeyEvent, QShowEvent, QTextCursor, QTextDocument
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QTextEdit, QToolButton, QWidget
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.search_field import SearchField
@@ -52,6 +53,7 @@ class ScriptFindBar(QWidget):
             layout.addWidget(bar_widget)
         self._fill_type_combo()
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._fill_type_combo)
 
     # ----- Public API -------------------------------------------------------
 
@@ -110,13 +112,6 @@ class ScriptFindBar(QWidget):
         """Back on the Script tab: the text may have changed meanwhile."""
         super().showEvent(event)
         self._refresh_matches()
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        elif event.type() == QEvent.Type.PaletteChange:
-            self._fill_type_combo()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""

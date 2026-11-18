@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
 
 WHOLE_SCRIPT, SCENES, CHARACTER = "whole_script", "scenes", "character"
@@ -69,6 +70,7 @@ class ScriptExportDialog(QDialog):
         self.button_box.rejected.connect(self.reject)
         self._build_layout(has_scenes=bool(scene_titles), has_characters=bool(character_names))
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def preselect_scenes(self, scene_numbers: list[int]) -> None:
         """Open on these scenes (a right-click on scenes)."""
@@ -95,11 +97,6 @@ class ScriptExportDialog(QDialog):
             chosen_mode = next(mode for mode, mode_radio in self._mode_radios.items() if mode_radio.isChecked())
             return ExportChoice(CHARACTER, file_format, character_name=self.character_combo.currentText(), character_mode=chosen_mode)
         return ExportChoice(WHOLE_SCRIPT, file_format)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""

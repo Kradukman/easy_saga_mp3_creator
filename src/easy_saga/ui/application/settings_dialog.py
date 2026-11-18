@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
@@ -60,6 +61,7 @@ class SettingsDialog(QDialog):
         dialog_layout.addWidget(close_buttons)
         self.resize(700, 550)
         self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def show_choices(self, language_code: str, theme_code: str) -> None:
         """Show the current language and theme (without emitting)."""
@@ -68,11 +70,6 @@ class SettingsDialog(QDialog):
 
     def show_tab(self, tab_index: int) -> None:
         self.settings_tabs.setCurrentIndex(tab_index)
-
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.LanguageChange:
-            self.retranslate()
-        super().changeEvent(event)
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Settings"))

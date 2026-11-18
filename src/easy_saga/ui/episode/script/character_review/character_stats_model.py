@@ -7,15 +7,13 @@ lines and words of that setup in this episode.
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QAbstractItemModel, QModelIndex, QPersistentModelIndex, Qt, Signal
+from PySide6.QtCore import QModelIndex, Qt, Signal
 
+from easy_saga.ui.common.two_level_tree_model import ModelIndex, TwoLevelTreeModel
 from easy_saga.core.episode.script.script_overview import CharacterStats
 
 COLUMN_COUNT = 4
 NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN = range(COLUMN_COUNT)
-# internalId of a character row; a setup row stores its character's row + 1.
-_CHARACTER_ROW_INTERNAL_ID = 0
-_ModelIndex = QModelIndex | QPersistentModelIndex
 
 
 @dataclass(frozen=True)
@@ -28,7 +26,7 @@ class SetupRowStats:
     word_count: int
 
 
-class CharacterStatsTreeModel(QAbstractItemModel):
+class CharacterStatsTreeModel(TwoLevelTreeModel):
     """Rows of CharacterStats (name, lines, words, first scene), with setup child rows.
 
     A character's name can be edited in place: the new name is only emitted (the owner renames the
@@ -56,45 +54,32 @@ class CharacterStatsTreeModel(QAbstractItemModel):
         """Return the character shown on a top-level row of this model."""
         return self._character_stats[row].name
 
-    def get_character_name_at(self, index: _ModelIndex) -> str:
+    def get_character_name_at(self, index: ModelIndex) -> str:
         """The character of a character row or of one of its setup rows."""
-        return self._character_stats[self._get_character_row(index)].name
+        return self._character_stats[self.get_top_row(index)].name
 
-    def get_setup_id_at(self, index: _ModelIndex) -> str | None:
+    def get_setup_id_at(self, index: ModelIndex) -> str | None:
         """The setup id of a setup row ("" for the normal voice), None for a character row."""
-        if not index.isValid() or index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
+        if not index.isValid() or self.is_top_row(index):
             return None
-        return self._get_setup_rows(self._get_character_row(index))[index.row()].setup_id
+        return self._get_setup_rows(self.get_top_row(index))[index.row()].setup_id
 
-    def index(self, row: int, column: int, parent: _ModelIndex = QModelIndex()) -> QModelIndex:
-        if not self.hasIndex(row, column, parent):
-            return QModelIndex()
-        if not parent.isValid():
-            return self.createIndex(row, column, _CHARACTER_ROW_INTERNAL_ID)
-        return self.createIndex(row, column, parent.row() + 1)
+    def count_top_rows(self) -> int:
+        return len(self._character_stats)
 
-    def parent(self, index: _ModelIndex = QModelIndex()) -> QModelIndex:
-        if not index.isValid() or index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
-            return QModelIndex()
-        return self.createIndex(index.internalId() - 1, 0, _CHARACTER_ROW_INTERNAL_ID)
+    def count_child_rows(self, top_row: int) -> int:
+        return len(self._get_setup_rows(top_row))
 
-    def rowCount(self, parent: _ModelIndex = QModelIndex()) -> int:
-        if not parent.isValid():
-            return len(self._character_stats)
-        if parent.internalId() != _CHARACTER_ROW_INTERNAL_ID:
-            return 0  # setup rows have no children
-        return len(self._get_setup_rows(parent.row()))
-
-    def columnCount(self, parent: _ModelIndex = QModelIndex()) -> int:
+    def columnCount(self, parent: ModelIndex = QModelIndex()) -> int:
         return COLUMN_COUNT
 
-    def flags(self, index: _ModelIndex) -> Qt.ItemFlag:
+    def flags(self, index: ModelIndex) -> Qt.ItemFlag:
         item_flags = super().flags(index)
         if self._is_character_name_cell(index):
             item_flags |= Qt.ItemFlag.ItemIsEditable
         return item_flags
 
-    def setData(self, index: _ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
+    def setData(self, index: ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
         """A name typed in place: tell the new name (an unchanged or empty name does nothing)."""
         if role != Qt.ItemDataRole.EditRole or not self._is_character_name_cell(index):
             return False
@@ -104,13 +89,13 @@ class CharacterStatsTreeModel(QAbstractItemModel):
             self.character_name_edited.emit(old_name, new_name)
         return True
 
-    def data(self, index: _ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
         if role == Qt.ItemDataRole.EditRole and self._is_character_name_cell(index):
             return self._character_stats[index.row()].name
         if role != Qt.ItemDataRole.DisplayRole:
             return None
-        if index.internalId() != _CHARACTER_ROW_INTERNAL_ID:
-            setup_row = self._get_setup_rows(self._get_character_row(index))[index.row()]
+        if not self.is_top_row(index):
+            setup_row = self._get_setup_rows(self.get_top_row(index))[index.row()]
             setup_name = setup_row.setup_name or self.normal_voice_title
             return (setup_name, setup_row.line_count, setup_row.word_count, "")[index.column()]
         character_stats = self._character_stats[index.row()]
@@ -127,13 +112,8 @@ class CharacterStatsTreeModel(QAbstractItemModel):
             return None
         return (self.tr("Character"), self.tr("Lines"), self.tr("Words"), self.tr("First scene"))[section]
 
-    def _is_character_name_cell(self, index: _ModelIndex) -> bool:
-        return index.isValid() and index.internalId() == _CHARACTER_ROW_INTERNAL_ID and index.column() == NAME_COLUMN
-
-    def _get_character_row(self, index: _ModelIndex) -> int:
-        if index.internalId() == _CHARACTER_ROW_INTERNAL_ID:
-            return index.row()
-        return index.internalId() - 1
+    def _is_character_name_cell(self, index: ModelIndex) -> bool:
+        return index.isValid() and self.is_top_row(index) and index.column() == NAME_COLUMN
 
     def _get_setup_rows(self, character_row: int) -> list[SetupRowStats]:
         return self._setup_rows_by_name.get(self._character_stats[character_row].name, [])
