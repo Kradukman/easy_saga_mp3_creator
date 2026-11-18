@@ -205,3 +205,6 @@ Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).
+- Fragile: never change a QTextDocument while walking its fragments (list them first: `clear_user_format_between`).
+- Fragile: a QMimeData made in Python must outlive its use by the clipboard (`editor_clipboard._keep_alive`); else the
+  app crashed on quit after a copy (`tests/test_editor_clipboard_exit.py`).

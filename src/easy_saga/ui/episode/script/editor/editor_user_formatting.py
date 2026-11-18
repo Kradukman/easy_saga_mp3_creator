@@ -64,7 +64,12 @@ def clear_selection_user_format(text_cursor: QTextCursor) -> None:
 
 
 def clear_user_format_between(edit_cursor: QTextCursor, start_position: int, end_position: int) -> None:
-    """Remove the user's formatting of the letters between these document positions."""
+    """Remove the user's formatting of the letters between these document positions.
+
+    The fragments are listed first, then changed: changing a format splits and merges the fragments, so the
+    document must not be changed while its fragments are being walked (that crashed Qt).
+    """
+    cleared_ranges = []
     block = edit_cursor.document().findBlock(start_position)
     while block.isValid() and block.position() <= end_position:
         fragment_iterator = block.begin()
@@ -73,11 +78,13 @@ def clear_user_format_between(edit_cursor: QTextCursor, start_position: int, end
             start = max(fragment.position(), start_position)
             end = min(fragment.position() + fragment.length(), end_position)
             if start < end:
-                edit_cursor.setPosition(start)
-                edit_cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
-                edit_cursor.setCharFormat(without_user_format(fragment.charFormat()))
+                cleared_ranges.append((start, end, without_user_format(fragment.charFormat())))
             fragment_iterator += 1
         block = block.next()
+    for start, end, cleared_format in cleared_ranges:
+        edit_cursor.setPosition(start)
+        edit_cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        edit_cursor.setCharFormat(cleared_format)
 
 
 def get_selection_place(text_cursor: QTextCursor) -> tuple[int, ScriptElementType, bool] | None:

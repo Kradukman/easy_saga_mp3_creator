@@ -1,10 +1,16 @@
 """Copy / cut / paste in the script editor keep the type of each line, also from one episode to another.
 
 The clipboard holds the plain text (for other apps) and the selected lines as typed elements (JSON).
+
+A QMimeData made in Python is a PySide wrapper whose C++ side calls back into the Python object: the clipboard
+keeps the C++ side, so the Python object is kept too (`_keep_alive`), and the clipboard lets it go before Python
+stops (`_release_at_exit`). Without that, the app crashed on quit after a copy.
 """
 
+import atexit
+
 from PySide6.QtCore import QMimeData
-from PySide6.QtGui import QTextCursor, QTextDocument
+from PySide6.QtGui import QGuiApplication, QTextCursor, QTextDocument
 
 from easy_saga.core.episode.script.editing.script_element_clipboard import (
     ELEMENTS_MIME_TYPE,
@@ -21,6 +27,7 @@ def build_selection_mime_data(document: QTextDocument, text_cursor: QTextCursor)
     # A plain QMimeData: Qt's own one lists fixed formats, so the clipboard would drop the elements.
     mime_data = QMimeData()
     mime_data.setText(text_cursor.selection().toPlainText())
+    _keep_alive(mime_data)
     mime_data.setData(
         ELEMENTS_MIME_TYPE, write_elements_json(_list_selected_elements(document, text_cursor)).encode("utf-8")
     )
@@ -36,6 +43,23 @@ def read_pasted_elements(mime_data: QMimeData) -> list[ScriptElement]:
     if not has_elements(mime_data):
         return []
     return read_elements_json(bytes(mime_data.data(ELEMENTS_MIME_TYPE)).decode("utf-8"))
+
+
+_kept_mime_data: list[QMimeData] = []
+
+
+def _keep_alive(mime_data: QMimeData) -> None:
+    """Keep the new data (for the clipboard or a drag) and the clipboard's data; let the others go."""
+    clipboard_data = QGuiApplication.clipboard().mimeData()
+    _kept_mime_data[:] = [kept for kept in _kept_mime_data if kept is clipboard_data] + [mime_data]
+
+
+@atexit.register
+def _release_at_exit() -> None:
+    """Before Python stops: the clipboard must not hold data whose Python object is about to go."""
+    if QGuiApplication.instance() is not None and QGuiApplication.clipboard().mimeData() in _kept_mime_data:
+        QGuiApplication.clipboard().clear()
+    _kept_mime_data.clear()
 
 
 def _list_selected_elements(document: QTextDocument, text_cursor: QTextCursor) -> list[ScriptElement]:
