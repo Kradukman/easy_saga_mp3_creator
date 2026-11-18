@@ -11,6 +11,7 @@ from dataclasses import dataclass, field, fields, replace
 
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.line_types import get_line_type, is_direction_type, list_editable_types
 from easy_saga.core.episode.script.text_format import TextFormat, text_format_from_json, text_format_to_json
 
@@ -268,3 +269,22 @@ def _element_format_from_json(json_format: dict) -> ElementPageFormat:
             field_type = type(getattr(default_format, field_name))
             format_values[field_name] = field_type(json_format[field_name])
     return ElementPageFormat(**format_values)
+
+
+# A short script with every line type, to see a layout while it is edited (the layout popup).
+LAYOUT_SAMPLE_ELEMENTS = [
+    ScriptElement(ScriptElementType.SCENE, "Scène 1 - Le hangar"),
+    ScriptElement(ScriptElementType.SOUND_DESIGN, "Explosions en fond"),
+    ScriptElement(ScriptElementType.MUSIC, "Thème de l'évasion"),
+    ScriptElement(ScriptElementType.CHARACTER, "Neli"),
+    ScriptElement(ScriptElementType.INDICATION, "essoufflée", is_in_speech=True),
+    ScriptElement(
+        ScriptElementType.DIALOG,
+        "Par ici ! (hurlant) Vite !",
+        inline_segments=(InlineSegment(10, 19, ScriptElementType.INDICATION),),
+    ),
+    ScriptElement(ScriptElementType.CHARACTER, "Kergan"),
+    ScriptElement(ScriptElementType.DIALOG, "Tout est bouché !"),
+    ScriptElement(ScriptElementType.INDICATION, "Ils courent vers la navette"),
+    ScriptElement(ScriptElementType.NOTE, "Ajouter une alarme ?"),
+]

@@ -145,6 +145,8 @@ _LINE_TYPES_BY_ELEMENT_TYPE = {line_type.element_type: line_type for line_type i
 # The types a line goes back to after a direction, and what Return makes from a direction.
 SPEECH_TYPE = ScriptElementType.DIALOG
 BETWEEN_SPEECHES_TYPE = ScriptElementType.CHARACTER
+# Type of a line written as plain text, said by no character (e.g. the dialog of a character exported alone).
+PLAIN_TEXT_TYPE = ScriptElementType.INDICATION
 # Type of a line the editor creates without knowing better, and of the first line of an empty script.
 DEFAULT_LINE_TYPE = ScriptElementType.CHARACTER
 FIRST_LINE_TYPE = ScriptElementType.SCENE

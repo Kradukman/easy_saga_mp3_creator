@@ -35,11 +35,7 @@ LINE_TYPE_HOMES = (
     "core/episode/script/editing/page_layouts.py",  # the built-in layouts: a format per line type
 )
 # Today's modules naming line types elsewhere, with how many times (to move to the catalog; may only go down).
-SCATTERED_LINE_TYPE_LOGIC = {
-    "core/episode/script/editing/script_elements.py": 2,
-    "core/episode/script/editing/script_export.py": 1,
-    "ui/episode/script/editor/page_layout_dialog.py": 11,
-}
+SCATTERED_LINE_TYPE_LOGIC = {}
 
 
 def test_classes_stay_small():

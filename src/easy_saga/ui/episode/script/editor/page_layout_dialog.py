@@ -24,8 +24,12 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
-from easy_saga.core.episode.script.editing.page_layouts import LAID_OUT_TYPES, ElementPageFormat, ScriptPageLayout
+from easy_saga.core.episode.script.editing.page_layouts import (
+    LAYOUT_SAMPLE_ELEMENTS,
+    LAID_OUT_TYPES,
+    ElementPageFormat,
+    ScriptPageLayout,
+)
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.episode.script.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
@@ -39,22 +43,6 @@ _MIN_TEXT_WIDTH_INCHES = 3.0
 # ElementPageFormat check box fields, in column order.
 _FLAG_FIELD_NAMES = ("is_all_caps", "is_bold", "is_italic", "is_underlined")
 _SPEECH_DIRECTION_ROW_KEY = "speech_direction"
-_PREVIEW_ELEMENTS = [
-    ScriptElement(ScriptElementType.SCENE, "Scène 1 - Le hangar"),
-    ScriptElement(ScriptElementType.SOUND_DESIGN, "Explosions en fond"),
-    ScriptElement(ScriptElementType.MUSIC, "Thème de l'évasion"),
-    ScriptElement(ScriptElementType.CHARACTER, "Neli"),
-    ScriptElement(ScriptElementType.INDICATION, "essoufflée", is_in_speech=True),
-    ScriptElement(
-        ScriptElementType.DIALOG,
-        "Par ici ! (hurlant) Vite !",
-        inline_segments=(InlineSegment(10, 19, ScriptElementType.INDICATION),),
-    ),
-    ScriptElement(ScriptElementType.CHARACTER, "Kergan"),
-    ScriptElement(ScriptElementType.DIALOG, "Tout est bouché !"),
-    ScriptElement(ScriptElementType.INDICATION, "Ils courent vers la navette"),
-    ScriptElement(ScriptElementType.NOTE, "Ajouter une alarme ?"),
-]
 
 
 class PageLayoutDialog(QDialog):
@@ -72,7 +60,7 @@ class PageLayoutDialog(QDialog):
         self._text_formats: dict[ScriptElementType, TextFormat] = dict(page_layout.text_formats)
         self.preview_editor = ScriptEditor()
         self.preview_editor.setReadOnly(True)  # the sample's words stay; its lines can be clicked and formatted
-        self.preview_editor.set_elements(_PREVIEW_ELEMENTS)
+        self.preview_editor.set_elements(LAYOUT_SAMPLE_ELEMENTS)
         self.preview_editor.cursorPositionChanged.connect(self._show_sample_format)
         self.format_toolbar = TextFormatToolbar()
         self.format_toolbar.text_format_chosen.connect(self._on_sample_format_chosen)

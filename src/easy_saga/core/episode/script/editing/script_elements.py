@@ -16,7 +16,13 @@ from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs
-from easy_saga.core.episode.script.line_types import get_line_type, is_cue_type, is_dialog_type, is_direction_type
+from easy_saga.core.episode.script.line_types import (
+    SPEECH_TYPE,
+    get_line_type,
+    is_cue_type,
+    is_dialog_type,
+    is_direction_type,
+)
 from easy_saga.core.episode.script.text_format import FormatRun, clip_format_runs
 
 EDITOR_RULE_NAME = "editor"
@@ -177,7 +183,7 @@ def _build_dialog_element(segments: tuple[ClassifiedSegment, ...], line_text: st
         for segment in segments
         if not is_dialog_type(segment.element_type)
     )
-    return ScriptElement(ScriptElementType.DIALOG, line_text[dialog_start:dialog_end], inline_segments=inline_segments)
+    return ScriptElement(SPEECH_TYPE, line_text[dialog_start:dialog_end], inline_segments=inline_segments)
 
 
 def _build_whole_line_element(segment: ClassifiedSegment, line_text: str, is_in_speech: bool) -> ScriptElement:
@@ -237,4 +243,4 @@ def _build_element_segments(script_element: ScriptElement) -> tuple[ClassifiedSe
 def _dialog_segment_if_not_blank(text: str, start: int, end: int) -> list[ClassifiedSegment]:
     if not text[start:end].strip():
         return []
-    return [ClassifiedSegment(start, end, ScriptElementType.DIALOG, EDITOR_RULE_NAME)]
+    return [ClassifiedSegment(start, end, SPEECH_TYPE, EDITOR_RULE_NAME)]

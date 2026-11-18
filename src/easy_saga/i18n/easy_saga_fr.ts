@@ -1142,77 +1142,77 @@
 <context>
     <name>PageLayoutDialog</name>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="106"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="94"/>
         <source>Page layout</source>
         <translation>Mise en page</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="107"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="95"/>
         <source>Delete layout</source>
         <translation>Supprimer la mise en page</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="108"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="96"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="109"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="97"/>
         <source>Text width (inches):</source>
         <translation>Largeur du texte (pouces) :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="111"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="99"/>
         <source>Click a line of the sample and format it: every line of its type takes it.</source>
         <translation>Cliquez une ligne de l’exemple et mettez-la en forme : toutes les lignes de son type la prennent.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="114"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="102"/>
         <source>Line</source>
         <translation>Ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="115"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="103"/>
         <source>Left indent</source>
         <translation>Retrait gauche</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="116"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="104"/>
         <source>Right indent</source>
         <translation>Retrait droit</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="117"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="105"/>
         <source>Space above</source>
         <translation>Espace avant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="118"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="106"/>
         <source>CAPS</source>
         <translation>MAJ</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="119"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="107"/>
         <source>Bold</source>
         <translation>Gras</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="120"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="108"/>
         <source>Italic</source>
         <translation>Italique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="121"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="109"/>
         <source>Underline</source>
         <translation>Souligné</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="122"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="110"/>
         <source>Tag</source>
         <translation>Étiquette</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="129"/>
+        <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="117"/>
         <source>Direction inside a speech</source>
         <translation>Indication dans une réplique</translation>
     </message>

@@ -163,12 +163,12 @@ Turn the formatting the user made in an episode into a page layout ("Save layout
 
 ## src/easy_saga/core/episode/script/editing/page_layouts.py
 Page layouts of the script editor (US podcast, BBC radio, the user's own…), defined as plain data.
-- uses: core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.text_format
+- uses: core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.text_format
 - used by: core.episode.script.editing.layout_formats, core.project.project_model, core.project.project_storage, ui.episode.episode_pages, ui.episode.script.editor.editor_document, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.script_page_layouts, ui.episode.script.layout_saving, ui.episode.script.script_export_actions, ui.episode.script.script_formatting, ui.episode.script.script_layout_controller, ui.episode.script.script_tab, ui.main_window, ui.project_controller
 - class `ElementPageFormat`: How one kind of line looks on the page (indents in inches, space in lines).
 - class `ScriptPageLayout`: A page layout: the text width, one format per kind of line, and the gutter tags.
 - functions: `get_element_page_format()`: Format of a line; a direction inside a speech takes the speech indents (and keeps its style).; `with_type_formats()`: The layout with these changes to the style of some line types (an episode's modified layout).; `find_page_layout()`: The built-in, original or custom layout with this key (the default layout if unknown).; `build_custom_layout()`: A new custom layout starting as a copy of `base_layout`, with a key not used yet.; `page_layout_to_json()`: Convert a layout to a JSON-ready dictionary (formats keyed by element type value).; `page_layout_from_json()`: Rebuild a saved custom layout; None when it is malformed (unknown types are skipped).
-- constants: ORIGINAL_FORMATTING_KEY, CUSTOM_LAYOUT_KEY_PREFIX, LAID_OUT_TYPES, US_PODCAST_LAYOUT, BBC_RADIO_LAYOUT, ORIGINAL_FORMATTING_LAYOUT, SCRIPT_PAGE_LAYOUTS, DEFAULT_LAYOUT_KEY
+- constants: ORIGINAL_FORMATTING_KEY, CUSTOM_LAYOUT_KEY_PREFIX, LAID_OUT_TYPES, US_PODCAST_LAYOUT, BBC_RADIO_LAYOUT, ORIGINAL_FORMATTING_LAYOUT, SCRIPT_PAGE_LAYOUTS, DEFAULT_LAYOUT_KEY, LAYOUT_SAMPLE_ELEMENTS
 
 ## src/easy_saga/core/episode/script/editing/script_element_clipboard.py
 Script elements on the clipboard, so a copy keeps each line's type from one script to another.
@@ -180,7 +180,7 @@ Script elements on the clipboard, so a copy keeps each line's type from one scri
 ## src/easy_saga/core/episode/script/editing/script_elements.py
 A script as a list of typed elements: the model of the script editor.
 - uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.loaded_script, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
-- used by: core.episode.script.character_rename, core.episode.script.editing.fountain_writer, core.episode.script.editing.layout_formats, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_export, core.episode.script.script_line_lookup, core.project.episode_state, core.project.project_model, ui.episode.script.character_renaming, ui.episode.script.editor.editor_clipboard, ui.episode.script.editor.editor_document, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.editor.script_editor, ui.episode.script.layout_saving, ui.episode.script.script_export_actions, ui.episode.script.script_tab, ui.episode.script.script_views
+- used by: core.episode.script.character_rename, core.episode.script.editing.fountain_writer, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_export, core.episode.script.script_line_lookup, core.project.episode_state, core.project.project_model, ui.episode.script.character_renaming, ui.episode.script.editor.editor_clipboard, ui.episode.script.editor.editor_document, ui.episode.script.editor.pdf_export, ui.episode.script.editor.script_editor, ui.episode.script.layout_saving, ui.episode.script.script_export_actions, ui.episode.script.script_tab, ui.episode.script.script_views
 - class `InlineSegment`: A part of a dialog with another type, e.g. "(whispering)" (offsets in the dialog text).
 - class `ScriptElement`: One line of an edited script.
 - functions: `build_script_elements()`: The elements of an analyzed script (blank lines are dropped: the layout spaces the elements).; `list_element_source_positions()`: For each element of `build_script_elements`, the line it comes from and where its text starts there.; `analyze_script_elements()`: An AnalyzedScript built from typed elements: the types are the user's, nothing is guessed.
@@ -188,7 +188,7 @@ A script as a list of typed elements: the model of the script editor.
 
 ## src/easy_saga/core/episode/script/editing/script_export.py
 Parts of a script to export: some scenes, or the lines of one character.
-- uses: core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_element_type
+- uses: core.episode.script.editing.script_elements, core.episode.script.line_types
 - used by: ui.episode.script.script_export_actions, ui.episode.script.script_export_dialog
 - class `CharacterExportMode`: What a character's export holds.
 - class `_Speech`
@@ -201,7 +201,7 @@ The line types of a script and what each one is and does: the one place for logi
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
 - functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_direction_types()`: Indication, sound design, music: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
-- constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
+- constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
 ## src/easy_saga/core/episode/script/loaded_script.py
 Data object describing a script file once it has been read.
@@ -274,7 +274,7 @@ When two character names are the same name, and where a name is written in a tex
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
@@ -856,7 +856,7 @@ Narrow column on the left of the script editor showing the type of each line (CH
 
 ## src/easy_saga/ui/episode/script/editor/page_layout_dialog.py
 Dialog to create or edit one of the user's own page layouts, with a live preview.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.text_format, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar, ui.episode.script.line_type_presentation
 - used by: ui.main_window
 - class `PageLayoutDialog`: Edit a layout; `get_page_layout()` gives the result, `is_deletion_requested` tells if Delete was chosen.
   - methods: __init__, get_page_layout, retranslate (+9 private)

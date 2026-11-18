@@ -9,8 +9,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
-from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.line_types import PLAIN_TEXT_TYPE, is_cue_type, is_dialog_type, is_scene_heading_type
 
 
 class CharacterExportMode(Enum):
@@ -59,7 +58,7 @@ def select_character_elements(
     ]
     if mode == CharacterExportMode.DIALOG_ONLY:
         return [
-            ScriptElement(ScriptElementType.INDICATION, script_elements[element_index].text)
+            ScriptElement(PLAIN_TEXT_TYPE, script_elements[element_index].text)
             for position in chosen_speech_positions
             for element_index in range(speeches[position].first_index, speeches[position].last_index + 1)
             if is_dialog_type(script_elements[element_index].element_type)
