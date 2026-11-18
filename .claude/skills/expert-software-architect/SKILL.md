@@ -73,7 +73,7 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
   so (split before going over). It also keeps Qt boilerplate in its `ui/common` helper and runs `ruff check` and
   `ruff format --check` (`[tool.ruff]` in `pyproject.toml`, line length 120): run `.venv/bin/ruff format src tests` after
   editing.
-- Coverage: `.venv/bin/pytest --cov=easy_saga --cov-report=term` (91 % on 2026-11-18; lowest: the structure menu).
+- Coverage: `.venv/bin/pytest --cov=easy_saga --cov-report=term` (92 % on 2026-11-18).
 - `python .claude/skills/expert-software-architect/measure_code_quality.py` prints the audit (sizes, complexity, repeated
   blocks, identical functions, private members used from outside, type checks per module). Run it when planning a refactor
   and to update the hotspots of the feature map.
