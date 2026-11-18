@@ -16,9 +16,7 @@ from tokenizers import Tokenizer
 
 # Qwen2.5 chat format; the answer starts right after the assistant header.
 _CHAT_PROMPT_TEMPLATE = (
-    "<|im_start|>system\n{system_message}<|im_end|>\n"
-    "<|im_start|>user\n{question}<|im_end|>\n"
-    "<|im_start|>assistant\n"
+    "<|im_start|>system\n{system_message}<|im_end|>\n<|im_start|>user\n{question}<|im_end|>\n<|im_start|>assistant\n"
 )
 _SYSTEM_MESSAGE = "You classify short texts. Answer with exactly one of the allowed words."
 _MAX_PROMPT_TOKENS = 1024
@@ -92,5 +90,7 @@ class LabelReranker:
             if model_input.name.startswith("past_key_values"):
                 # Shape (batch, heads, past tokens, head size): batch 1, no past tokens.
                 _batch, head_count, _past_tokens, head_size = model_input.shape
-                empty_past_key_values[model_input.name] = numpy.zeros((1, head_count, 0, head_size), dtype=numpy.float32)
+                empty_past_key_values[model_input.name] = numpy.zeros(
+                    (1, head_count, 0, head_size), dtype=numpy.float32
+                )
         return empty_past_key_values

@@ -333,12 +333,18 @@ def _choose_direction_type(
     """Keep, confirm or change the rules' type (see the module docstring)."""
     rule_segment = direction.segment
     best_score = type_scores[0]
-    rule_type_score = next(type_score for type_score in type_scores if type_score.element_type == rule_segment.element_type)
+    rule_type_score = next(
+        type_score for type_score in type_scores if type_score.element_type == rule_segment.element_type
+    )
     if best_score is rule_type_score:
         is_confirmed = best_score.score - type_scores[1].score >= MIN_CONFIRMING_SIMILARITY_MARGIN
-        return replace(rule_segment, rule_name=AI_SIMILARITY_RULE_NAME, is_doubtful=rule_segment.is_doubtful and not is_confirmed)
+        return replace(
+            rule_segment, rule_name=AI_SIMILARITY_RULE_NAME, is_doubtful=rule_segment.is_doubtful and not is_confirmed
+        )
     if best_score.score - rule_type_score.score >= MIN_CHANGING_SIMILARITY_MARGIN:
-        return replace(rule_segment, element_type=best_score.element_type, rule_name=AI_SIMILARITY_RULE_NAME, is_doubtful=False)
+        return replace(
+            rule_segment, element_type=best_score.element_type, rule_name=AI_SIMILARITY_RULE_NAME, is_doubtful=False
+        )
     if label_reranker is None:
         return replace(rule_segment, rule_name=AI_SIMILARITY_RULE_NAME, is_doubtful=True)
     return _rerank_close_call(direction, rule_type_score, best_score, label_reranker)
@@ -348,18 +354,26 @@ def _rerank_close_call(
     direction: DirectionToRefine, rule_type_score: TypeScore, other_type_score: TypeScore, label_reranker: LabelReranker
 ) -> ClassifiedSegment:
     """The LLM chooses between the rules' type and the other type; unsure means "to check"."""
-    other_type_probability = _ask_probability_of_second_type(direction, rule_type_score, other_type_score, label_reranker)
+    other_type_probability = _ask_probability_of_second_type(
+        direction, rule_type_score, other_type_score, label_reranker
+    )
     rule_type_probability = 1.0 - other_type_probability
     if other_type_probability >= MIN_RERANKING_CONFIDENCE:
         return replace(
-            direction.segment, element_type=other_type_score.element_type, rule_name=AI_RERANKING_RULE_NAME, is_doubtful=False
+            direction.segment,
+            element_type=other_type_score.element_type,
+            rule_name=AI_RERANKING_RULE_NAME,
+            is_doubtful=False,
         )
     is_confirmed = rule_type_probability >= MIN_RERANKING_CONFIDENCE
     return replace(direction.segment, rule_name=AI_RERANKING_RULE_NAME, is_doubtful=not is_confirmed)
 
 
 def _ask_probability_of_second_type(
-    direction: DirectionToRefine, first_type_score: TypeScore, second_type_score: TypeScore, label_reranker: LabelReranker
+    direction: DirectionToRefine,
+    first_type_score: TypeScore,
+    second_type_score: TypeScore,
+    label_reranker: LabelReranker,
 ) -> float:
     """Probability that the second type is right, asked in both orders.
 

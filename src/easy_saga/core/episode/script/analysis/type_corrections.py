@@ -110,7 +110,9 @@ def type_corrections_from_json(json_corrections: list[dict], lines: tuple[Script
             )
         except (KeyError, TypeError, ValueError):
             continue
-        is_line_unchanged = 0 <= correction.line_index < len(lines) and lines[correction.line_index].text == correction.line_text
+        is_line_unchanged = (
+            0 <= correction.line_index < len(lines) and lines[correction.line_index].text == correction.line_text
+        )
         if is_line_unchanged:
             corrections.append(correction)
     return corrections

@@ -51,7 +51,9 @@ class DownloadCancelledError(Exception):
 
 
 _E5_URL = "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78"
-_QWEN_URL = "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e"
+_QWEN_URL = (
+    "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e"
+)
 
 # Multilingual sentence embeddings (MIT license), int8: fast on any CPU, good in French.
 EMBEDDING_MODEL = ModelSpec(
@@ -183,7 +185,10 @@ def _download_to_file(
     file_checksum = hashlib.sha256()
     written_bytes = 0
     request = urllib.request.Request(url, headers={"User-Agent": "EasySaga"})
-    with urllib.request.urlopen(request, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response, partial_path.open("wb") as output_file:
+    with (
+        urllib.request.urlopen(request, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response,
+        partial_path.open("wb") as output_file,
+    ):
         while chunk := response.read(_DOWNLOAD_CHUNK_SIZE):
             if is_cancelled():
                 raise DownloadCancelledError()

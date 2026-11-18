@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
-from easy_saga.core.episode.script.character_identity import (
-    CharacterDecisions,
+from easy_saga.core.episode.script.character_identity import CharacterDecisions
+from easy_saga.core.episode.script.character_suggestions import (
     NameSimilarityVerdict,
     find_group_lines,
     find_shared_line_candidates,
@@ -24,10 +24,22 @@ pytestmark = pytest.mark.skipif(not EXAMPLE_SCRIPTS_FOLDER.is_dir(), reason="exa
 
 # File name -> (expected cue style, characters that must be found, names that must not be characters).
 EXPECTED_ANALYSIS_BY_FILE_NAME = {
-    "013 - Episode 13.docx": (CharacterCueStyle.NAME_LINE_WITH_COLON, {"Tyfus", "Thuna", "Escro’aka"}, {"Siridius", "WolF"}),
+    "013 - Episode 13.docx": (
+        CharacterCueStyle.NAME_LINE_WITH_COLON,
+        {"Tyfus", "Thuna", "Escro’aka"},
+        {"Siridius", "WolF"},
+    ),
     "CLO_contagion.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Zarbi", "Jerefa", "Olrich"}, set()),
-    "Code Lyok Ouille _ Paris, Tu Dois Rêver.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Jerefa", "Olrich", "Xananas"}, {"GeeF"}),
-    "Faites entrer l'accusé.docx": (CharacterCueStyle.INLINE, {"Juge", "Lebrun", "Trubli", "Feuille"}, {"Maître LeBrun"}),
+    "Code Lyok Ouille _ Paris, Tu Dois Rêver.docx": (
+        CharacterCueStyle.CENTERED_NAME_LINE,
+        {"Jerefa", "Olrich", "Xananas"},
+        {"GeeF"},
+    ),
+    "Faites entrer l'accusé.docx": (
+        CharacterCueStyle.INLINE,
+        {"Juge", "Lebrun", "Trubli", "Feuille"},
+        {"Maître LeBrun"},
+    ),
     "La loge 4.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Bohort", "Kradukman", "Cladall"}, {"La loge 4"}),
     "RPG - Episode 1.docx": (CharacterCueStyle.INLINE, {"Guillaume", "Quentin", "Thomas"}, set()),
     "Tasheman s2e0.docx": (CharacterCueStyle.CENTERED_NAME_LINE, {"Mike Powel", "Chimère 1", "Obiwan"}, {"Mike powel"}),

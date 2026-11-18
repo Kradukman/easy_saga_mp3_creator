@@ -37,7 +37,11 @@ from easy_saga.core.episode.script.character_identity import character_decisions
 from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
 from easy_saga.core.episode.script.text_format import episode_formatting_from_json, episode_formatting_to_json
 from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
-from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, page_layout_from_json, page_layout_to_json
+from easy_saga.core.episode.script.editing.page_layouts import (
+    DEFAULT_LAYOUT_KEY,
+    page_layout_from_json,
+    page_layout_to_json,
+)
 
 FORMAT_VERSION = 1
 PROJECT_FOLDER_SUFFIX = ".esaga"
@@ -91,10 +95,14 @@ def load_project(project_folder: Path) -> LoadedProject:
     json_project = _read_json_file(project_folder / PROJECT_FILE_NAME)
     try:
         episode_entries = list(json_project["episodes"])
-        characters = tuple(_character_from_json(json_character) for json_character in json_project.get("characters", []))
+        characters = tuple(
+            _character_from_json(json_character) for json_character in json_project.get("characters", [])
+        )
         page_layouts = tuple(
             page_layout
-            for page_layout in (page_layout_from_json(json_layout) for json_layout in json_project.get("page_layouts", []))
+            for page_layout in (
+                page_layout_from_json(json_layout) for json_layout in json_project.get("page_layouts", [])
+            )
             if page_layout is not None
         )
         project_name = str(json_project.get("name", project_folder.stem))
@@ -168,7 +176,9 @@ def episode_from_json(json_episode: dict) -> Episode:
         rule_based_script = analysis_from_json(json_episode["rule_based_analysis"], loaded_script)
         json_automatic_analysis = json_episode.get("automatic_analysis")
         automatic_script = (
-            rule_based_script if json_automatic_analysis is None else analysis_from_json(json_automatic_analysis, loaded_script)
+            rule_based_script
+            if json_automatic_analysis is None
+            else analysis_from_json(json_automatic_analysis, loaded_script)
         )
         script_lines = loaded_script.lines
         return Episode(
@@ -177,8 +187,12 @@ def episode_from_json(json_episode: dict) -> Episode:
             rule_based_script=rule_based_script,
             automatic_script=automatic_script,
             type_corrections=tuple(type_corrections_from_json(json_episode.get("type_corrections", []), script_lines)),
-            character_decisions=character_decisions_from_json(json_episode.get("character_decisions", {}), script_lines),
-            structure_decisions=structure_decisions_from_json(json_episode.get("structure_decisions", {}), script_lines),
+            character_decisions=character_decisions_from_json(
+                json_episode.get("character_decisions", {}), script_lines
+            ),
+            structure_decisions=structure_decisions_from_json(
+                json_episode.get("structure_decisions", {}), script_lines
+            ),
             is_text_edited=bool(json_episode.get("is_text_edited", False)),
             source=_source_from_json(json_episode.get("source")),
             page_layout_key=str(json_episode.get("page_layout_key", DEFAULT_LAYOUT_KEY)),
@@ -194,9 +208,13 @@ def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[E
     episodes = []
     unreadable_episode_files = []
     for episode_entry in episode_entries:
-        episode_file_name = _get_episode_file_name(str(episode_entry.get("id", "")) if isinstance(episode_entry, dict) else "")
+        episode_file_name = _get_episode_file_name(
+            str(episode_entry.get("id", "")) if isinstance(episode_entry, dict) else ""
+        )
         try:
-            episodes.append(episode_from_json(_read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name)))
+            episodes.append(
+                episode_from_json(_read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name))
+            )
         except ProjectFileError:
             unreadable_episode_files.append(episode_file_name)
     return tuple(episodes), tuple(unreadable_episode_files)
@@ -278,7 +296,11 @@ def _character_from_json(json_character: dict) -> ProjectCharacter:
         description=str(json_character.get("description", "")),
         script_names=tuple(str(script_name) for script_name in json_character.get("script_names", [])),
         recording_setups=tuple(
-            RecordingSetup(str(json_setup["id"]), str(json_setup["name"]), tuple(str(marker) for marker in json_setup.get("markers", [])))
+            RecordingSetup(
+                str(json_setup["id"]),
+                str(json_setup["name"]),
+                tuple(str(marker) for marker in json_setup.get("markers", [])),
+            )
             for json_setup in json_character.get("recording_setups", [])
         ),
         staging_markers=tuple(str(marker) for marker in json_character.get("staging_markers", [])),

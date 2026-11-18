@@ -30,7 +30,9 @@ class ShortcutRegistry:
     def __init__(self) -> None:
         self._shortcuts: dict[str, RegisteredShortcut] = {}
 
-    def register(self, action_id: str, action: QAction, default_sequence: QKeySequence | QKeySequence.StandardKey) -> None:
+    def register(
+        self, action_id: str, action: QAction, default_sequence: QKeySequence | QKeySequence.StandardKey
+    ) -> None:
         """Make an action's shortcut editable; the user's saved shortcut (or the default) is applied now."""
         if isinstance(default_sequence, QKeySequence.StandardKey):
             default_sequence = QKeySequence(default_sequence)

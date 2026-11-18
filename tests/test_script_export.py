@@ -24,7 +24,21 @@ ELEMENTS = [
     ScriptElement(Type.CHARACTER, "JOE + LALA"),
     ScriptElement(Type.DIALOG, "Ensemble !"),
 ]
-SPEAKERS = [(), ("Joe",), ("Joe",), ("Lala",), ("Lala",), ("Lala",), (), (), ("Mike",), ("Mike",), (), ("Joe", "Lala"), ("Joe", "Lala")]
+SPEAKERS = [
+    (),
+    ("Joe",),
+    ("Joe",),
+    ("Lala",),
+    ("Lala",),
+    ("Lala",),
+    (),
+    (),
+    ("Mike",),
+    ("Mike",),
+    (),
+    ("Joe", "Lala"),
+    ("Joe", "Lala"),
+]
 
 
 def _texts(script_elements: list[ScriptElement]) -> list[str]:
@@ -33,7 +47,15 @@ def _texts(script_elements: list[ScriptElement]) -> list[str]:
 
 def test_chosen_scenes_are_exported_in_order():
     assert list_scene_titles(ELEMENTS) == ["SCENE 1", "SCENE 2", "SCENE 3"]
-    assert _texts(select_scene_elements(ELEMENTS, [2, 1])) == ["SCENE 2", "Porte", "MIKE", "Hé !", "SCENE 3", "JOE + LALA", "Ensemble !"]
+    assert _texts(select_scene_elements(ELEMENTS, [2, 1])) == [
+        "SCENE 2",
+        "Porte",
+        "MIKE",
+        "Hé !",
+        "SCENE 3",
+        "JOE + LALA",
+        "Ensemble !",
+    ]
 
 
 def test_a_character_s_speeches_come_with_their_scene_headings():

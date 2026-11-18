@@ -31,9 +31,7 @@ def read_odt_file(path: Path) -> list[ScriptLine]:
     ]
 
 
-def _convert_text_block_to_script_line(
-    text_block: Element, styles_by_name: dict[str, Style]
-) -> ScriptLine:
+def _convert_text_block_to_script_line(text_block: Element, styles_by_name: dict[str, Style]) -> ScriptLine:
     """Read the text and the layout clues of one <text:p> or <text:h>."""
     style_name = text_block.getAttribute("stylename") or ""
     text_alignment = _find_style_property(styles_by_name, style_name, ParagraphProperties, "textalign")
@@ -82,9 +80,7 @@ def _build_run_format(styles_by_name: dict[str, Style], span_style_name: str, pa
     )
 
 
-def _is_text_styled(
-    text_block: Element, styles_by_name: dict[str, Style], attribute: str, expected_value: str
-) -> bool:
+def _is_text_styled(text_block: Element, styles_by_name: dict[str, Style], attribute: str, expected_value: str) -> bool:
     """True if all visible text of the block has `attribute == expected_value` (e.g. bold).
 
     The value comes from the paragraph style, or else from the style of the
@@ -124,9 +120,7 @@ def _collect_styles_by_name(document: OpenDocument) -> dict[str, Style]:
     return styles_by_name
 
 
-def _find_style_property(
-    styles_by_name: dict[str, Style], style_name: str, property_type: type, attribute: str
-) -> str:
+def _find_style_property(styles_by_name: dict[str, Style], style_name: str, property_type: type, attribute: str) -> str:
     """Return a style property (e.g. text alignment), following parent styles; "" if unset."""
     visited_style_names = set()
     while style_name and style_name in styles_by_name and style_name not in visited_style_names:

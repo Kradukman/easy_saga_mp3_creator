@@ -10,7 +10,7 @@ One row per suggested marker, with its line count and an example line. Answers:
 Up / Down move between suggestions, Return answers "Setup"; the mouse works as usual.
 """
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -63,7 +63,9 @@ class RecordingSetupPanel(QWidget):
             self._suggestion_rows.append(suggestion_row)
             self._rows_layout.addWidget(suggestion_row)
         if self._row_index_to_focus is not None:
-            focus_row(self._suggestion_rows, min(self._row_index_to_focus, len(self._suggestion_rows) - 1), self.isVisible())
+            focus_row(
+                self._suggestion_rows, min(self._row_index_to_focus, len(self._suggestion_rows) - 1), self.isVisible()
+            )
             self._row_index_to_focus = None
 
     def _build_suggestion_row(
@@ -87,8 +89,12 @@ class RecordingSetupPanel(QWidget):
             lambda: self._answer(row_index, self.setup_created, character_id, suggestion.marker, setup_name)
         )
         staging_button = QPushButton(self.tr("Not a setup"))
-        staging_button.setToolTip(self.tr("Recorded like the normal voice: it stays staging information for the montage"))
-        staging_button.clicked.connect(lambda: self._answer(row_index, self.marker_staged, character_id, suggestion.marker))
+        staging_button.setToolTip(
+            self.tr("Recorded like the normal voice: it stays staging information for the montage")
+        )
+        staging_button.clicked.connect(
+            lambda: self._answer(row_index, self.marker_staged, character_id, suggestion.marker)
+        )
         answers_layout = QHBoxLayout()
         answers_layout.addWidget(setup_button)
         if character.recording_setups:
@@ -114,7 +120,11 @@ class RecordingSetupPanel(QWidget):
         add_button = QPushButton(self.tr("Add to"))
         add_button.clicked.connect(
             lambda: self._answer(
-                row_index, self.marker_added_to_setup, character.character_id, suggestion.marker, setups_combo.currentData()
+                row_index,
+                self.marker_added_to_setup,
+                character.character_id,
+                suggestion.marker,
+                setups_combo.currentData(),
             )
         )
         add_layout = QHBoxLayout()

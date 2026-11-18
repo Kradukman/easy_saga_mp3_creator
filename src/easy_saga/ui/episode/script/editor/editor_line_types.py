@@ -110,7 +110,11 @@ class EditorLineTypes(QObject):
         block = document.findBlock(text_cursor.selectionStart())
         is_one_line = block == document.findBlock(text_cursor.selectionEnd())
         is_part_of_line = text_cursor.selectedText().strip() != block.text().strip()
-        return is_one_line and is_part_of_line and get_line_type(read_line_state(block).element_type).holds_inline_directions
+        return (
+            is_one_line
+            and is_part_of_line
+            and get_line_type(read_line_state(block).element_type).holds_inline_directions
+        )
 
 
 def _retype_line_state(line_state: EditorLineState, element_type: ScriptElementType) -> EditorLineState:

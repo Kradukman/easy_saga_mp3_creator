@@ -1,5 +1,10 @@
 from easy_saga.core.episode.script.character_rename import contains_name, rename_names_in_text
-from easy_saga.core.episode.script.name_matching import add_missing_names, build_whole_word_pattern, name_key, remove_accents
+from easy_saga.core.episode.script.name_matching import (
+    add_missing_names,
+    build_whole_word_pattern,
+    name_key,
+    remove_accents,
+)
 from easy_saga.core.episode.script.text_format import episode_formatting_from_json
 
 

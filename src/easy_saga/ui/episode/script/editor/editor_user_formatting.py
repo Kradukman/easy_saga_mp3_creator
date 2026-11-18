@@ -9,7 +9,11 @@ from PySide6.QtGui import QKeyEvent, QKeySequence, QTextCharFormat, QTextCursor,
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
-    SOURCE_BOLD_PROPERTY, SOURCE_ITALIC_PROPERTY, SOURCE_UNDERLINED_PROPERTY, build_user_format, read_line_state,
+    SOURCE_BOLD_PROPERTY,
+    SOURCE_ITALIC_PROPERTY,
+    SOURCE_UNDERLINED_PROPERTY,
+    build_user_format,
+    read_line_state,
     without_user_format,
 )
 from easy_saga.ui.episode.script.editor.editor_document import get_element_index, list_element_blocks
@@ -29,7 +33,9 @@ _USER_FORMAT_SHORTCUTS = (
 )
 
 
-def set_element_format_runs(document: QTextDocument, format_runs_by_element_index: dict[int, tuple[FormatRun, ...]]) -> None:
+def set_element_format_runs(
+    document: QTextDocument, format_runs_by_element_index: dict[int, tuple[FormatRun, ...]]
+) -> None:
     """Replace the user's formatting of these lines (one step of the undo history)."""
     element_blocks = list_element_blocks(document)
     edit_cursor = QTextCursor(document)
@@ -41,7 +47,9 @@ def set_element_format_runs(document: QTextDocument, format_runs_by_element_inde
         clear_user_format_between(edit_cursor, block.position(), block.position() + len(block.text()))
         for format_run in format_runs:
             edit_cursor.setPosition(block.position() + format_run.start)
-            edit_cursor.setPosition(block.position() + min(format_run.end, len(block.text())), QTextCursor.MoveMode.KeepAnchor)
+            edit_cursor.setPosition(
+                block.position() + min(format_run.end, len(block.text())), QTextCursor.MoveMode.KeepAnchor
+            )
             edit_cursor.mergeCharFormat(build_user_format(format_run.text_format))
     edit_cursor.endEditBlock()
 

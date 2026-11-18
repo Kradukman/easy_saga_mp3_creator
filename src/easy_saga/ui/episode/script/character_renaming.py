@@ -51,7 +51,7 @@ class CharacterRenaming(QObject):
             self.renamed_without_text_change.emit()
 
     def merge_characters(self, merged_name: str, kept_name: str) -> None:
-        """"Same character" in this episode: the merged name's cues become the kept name here at once,
+        """ "Same character" in this episode: the merged name's cues become the kept name here at once,
         then in the other episodes and the project (through the window)."""
         self.rename_character(merged_name, kept_name)
         self.characters_merged.emit(merged_name, kept_name)
@@ -61,10 +61,12 @@ class CharacterRenaming(QObject):
         line_lookup = self._tab.state.get_line_lookup()
         cue_line_indexes = [line_index for line_index in cue_line_indexes if line_lookup.is_cue_line(line_index)]
         current_elements = self._tab.list_current_elements()
-        self._rewrite_elements({
-            element_index: match_case_style(new_name, current_elements[element_index].text)
-            for element_index in line_lookup.find_cue_element_indexes(cue_line_indexes)
-        })
+        self._rewrite_elements(
+            {
+                element_index: match_case_style(new_name, current_elements[element_index].text)
+                for element_index in line_lookup.find_cue_element_indexes(cue_line_indexes)
+            }
+        )
 
     def on_speaker_edited(self, line_index: int, new_name: str) -> None:
         """A name typed in the Character cell of a list row: only that line's cue gets it."""

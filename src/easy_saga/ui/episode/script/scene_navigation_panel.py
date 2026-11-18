@@ -1,8 +1,19 @@
-"""Left side panel listing the scenes (with a search); clicking one jumps to it in the script, right-click hides the panel."""
+"""Left side panel listing the scenes (with a search).
 
-from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
+Clicking a scene jumps to it in the script; right-click hides the panel.
+"""
+
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QAbstractItemView, QLabel, QListWidget, QListWidgetItem, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at

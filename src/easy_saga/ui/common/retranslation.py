@@ -12,12 +12,18 @@ from PySide6.QtWidgets import QWidget
 
 class _ChangeFollower(QObject):
     def __init__(
-        self, widget: QWidget, on_language_change: Callable[[], object] | None, on_palette_change: Callable[[], object] | None
+        self,
+        widget: QWidget,
+        on_language_change: Callable[[], object] | None,
+        on_palette_change: Callable[[], object] | None,
     ) -> None:
         super().__init__(widget)
         self._handlers_by_event_type = {
             event_type: handler
-            for event_type, handler in ((QEvent.Type.LanguageChange, on_language_change), (QEvent.Type.PaletteChange, on_palette_change))
+            for event_type, handler in (
+                (QEvent.Type.LanguageChange, on_language_change),
+                (QEvent.Type.PaletteChange, on_palette_change),
+            )
             if handler is not None
         }
         widget.installEventFilter(self)

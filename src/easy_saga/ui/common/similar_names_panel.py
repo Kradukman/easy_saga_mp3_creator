@@ -6,11 +6,11 @@ is a row that takes the keyboard focus: Up / Down move between suggestions, Retu
 After an answer, the focus goes to the next suggestion.
 """
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict, SimilarNamePair
+from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict, SimilarNamePair
 from easy_saga.ui.common.keyboard_row import KeyboardAnswerRow, focus_row
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
@@ -116,7 +116,9 @@ class SimilarNamesPanel(QWidget):
         if similar_pair.direct_reply_count:
             return self.tr("They reply to each other {0} times.").format(similar_pair.direct_reply_count)
         if similar_pair.known_from_episode:
-            return self.tr("They never reply to each other (the rarer name speaks in {0}).").format(similar_pair.known_from_episode)
+            return self.tr("They never reply to each other (the rarer name speaks in {0}).").format(
+                similar_pair.known_from_episode
+            )
         return self.tr("They never reply to each other.")
 
     def _request_merge(self, row_index: int, similar_pair: SimilarNamePair, kept_name: str) -> None:

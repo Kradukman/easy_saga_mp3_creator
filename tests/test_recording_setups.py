@@ -46,7 +46,10 @@ def _build_project(tmp_path: Path) -> Project:
     script_path.write_text(SCRIPT_TEXT, encoding="utf-8")
     analyzed_script = analyze_script(script_path)
     episode = replace(
-        build_empty_episode("Episode 1"), rule_based_script=analyzed_script, automatic_script=analyzed_script, is_text_edited=False
+        build_empty_episode("Episode 1"),
+        rule_based_script=analyzed_script,
+        automatic_script=analyzed_script,
+        is_text_edited=False,
     )
     return sync_project_characters(Project(name="Saga", episodes=(episode,)))
 
@@ -65,7 +68,12 @@ def test_the_lines_of_a_character_carry_their_markers(tmp_path: Path):
     _jerefa, jerefa_lines = _list_jerefa_lines(_build_project(tmp_path))
 
     assert [character_line.markers for character_line in jerefa_lines] == [
-        ("vo",), (), ("vo",), ("au telephone",), ("essoufflee",), ("vo",)
+        ("vo",),
+        (),
+        ("vo",),
+        ("au telephone",),
+        ("essoufflee",),
+        ("vo",),
     ]
     assert jerefa_lines[0].dialog_text == "Bienvenue."
 
@@ -75,7 +83,10 @@ def test_repeated_markers_and_setup_words_are_suggested(tmp_path: Path):
 
     suggestions = suggest_recording_setups(jerefa, jerefa_lines)
 
-    assert [(suggestion.marker, suggestion.line_count) for suggestion in suggestions] == [("vo", 3), ("au telephone", 1)]
+    assert [(suggestion.marker, suggestion.line_count) for suggestion in suggestions] == [
+        ("vo", 3),
+        ("au telephone", 1),
+    ]
     assert suggestions[0].shown_text == "VO"
 
 
@@ -87,7 +98,14 @@ def test_a_created_setup_is_given_to_its_lines_and_no_longer_suggested(tmp_path:
     jerefa, jerefa_lines = _list_jerefa_lines(project)
 
     vo_setup = jerefa.recording_setups[0]
-    assert [character_line.setup_id for character_line in jerefa_lines] == [vo_setup.setup_id, "", vo_setup.setup_id, "", "", vo_setup.setup_id]
+    assert [character_line.setup_id for character_line in jerefa_lines] == [
+        vo_setup.setup_id,
+        "",
+        vo_setup.setup_id,
+        "",
+        "",
+        vo_setup.setup_id,
+    ]
     assert [suggestion.marker for suggestion in suggest_recording_setups(jerefa, jerefa_lines)] == ["au telephone"]
 
 

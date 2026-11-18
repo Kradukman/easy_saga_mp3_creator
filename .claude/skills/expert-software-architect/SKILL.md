@@ -69,7 +69,11 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
 
 - `tests/test_code_quality.py` enforces the limits of `expert-python-developer` (§ 5b, 5c): class ≤ 400 lines, module ≤ 600,
   function ≤ 50, `ScriptElementType.<member>` only in the allowed modules. Its allow-lists hold today's exceptions and may
-  only shrink: when you split a class or move type logic to the catalog, remove the entry.
+  only shrink: when you split a class or move type logic to the catalog, remove the entry. They are empty today: keep them
+  so (split before going over). It also keeps Qt boilerplate in its `ui/common` helper and runs `ruff check` and
+  `ruff format --check` (`[tool.ruff]` in `pyproject.toml`, line length 120): run `.venv/bin/ruff format src tests` after
+  editing.
+- Coverage: `.venv/bin/pytest --cov=easy_saga --cov-report=term` (91 % on 2026-11-18; lowest: the structure menu).
 - `python .claude/skills/expert-software-architect/measure_code_quality.py` prints the audit (sizes, complexity, repeated
   blocks, identical functions, private members used from outside, type checks per module). Run it when planning a refactor
   and to update the hotspots of the feature map.

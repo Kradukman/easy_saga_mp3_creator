@@ -17,7 +17,14 @@ from contextlib import contextmanager
 
 from PySide6.QtCore import QMimeData, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QAction, QFont, QKeyEvent, QMouseEvent, QTextBlock, QTextBlockFormat, QTextCharFormat, QTextCursor
+    QAction,
+    QFont,
+    QKeyEvent,
+    QMouseEvent,
+    QTextBlock,
+    QTextBlockFormat,
+    QTextCharFormat,
+    QTextCursor,
 )
 from PySide6.QtWidgets import QMenu, QTextEdit
 
@@ -33,7 +40,11 @@ from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.editor import editor_clipboard, editor_user_formatting
 from easy_saga.ui.episode.script.editor.character_name_completer import CharacterNameCompleter
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
-    EditorLineState, build_user_format, list_inline_ranges, read_inline_type, read_line_state
+    EditorLineState,
+    build_user_format,
+    list_inline_ranges,
+    read_inline_type,
+    read_line_state,
 )
 from easy_saga.ui.episode.script.editor.editor_document import (
     build_block_format,
@@ -80,7 +91,7 @@ class ScriptEditor(QTextEdit):
         self.customContextMenuRequested.connect(self._show_context_menu)
         self._page_layout = US_PODCAST_LAYOUT
         self._highlighter = ScriptEditorHighlighter(self.document())
-        self._gutter = ElementTypeGutter(self)
+        self.gutter = ElementTypeGutter(self)
         self._change_timer = QTimer(self, singleShot=True, interval=_CHANGE_DEBOUNCE_MILLISECONDS)
         self._change_timer.timeout.connect(self.elements_changed)
         self.document().contentsChanged.connect(self._change_timer.start)
@@ -214,7 +225,7 @@ class ScriptEditor(QTextEdit):
     def set_read_only_view(self, is_read_only: bool) -> None:
         """Read view: same formatting, no typing and no type column (the margin stays: no text jump)."""
         self.setReadOnly(is_read_only)
-        self._gutter.setVisible(not is_read_only)
+        self.gutter.setVisible(not is_read_only)
         if is_read_only:
             self.name_completer.hide()
 
@@ -231,7 +242,9 @@ class ScriptEditor(QTextEdit):
         element_blocks = self.list_element_blocks()
         highlight_selections = build_highlight_selections(
             element_ranges,
-            lambda element_index: element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock(),
+            lambda element_index: (
+                element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock()
+            ),
         )
         self._selection_layers.set_highlight_selections(highlight_selections)
 
@@ -260,7 +273,7 @@ class ScriptEditor(QTextEdit):
         if is_only_text_format_change:
             self._rehighlight_without_change()
             return
-        self._gutter.set_page_layout(page_layout)
+        self.gutter.set_page_layout(page_layout)
         self._apply_layout_to_all_lines()
 
     def get_page_layout(self) -> ScriptPageLayout:
@@ -285,7 +298,7 @@ class ScriptEditor(QTextEdit):
             # Indents are block formats: drop these steps from the undo history rather than undo a layout.
             self.document().clearUndoRedoStacks()
             self._highlighter.rehighlight()
-        self._gutter.update()
+        self.gutter.update()
 
     def _rehighlight_without_change(self) -> None:
         with self._not_an_edit():
@@ -306,7 +319,7 @@ class ScriptEditor(QTextEdit):
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         contents_rect = self.contentsRect()
-        self._gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
+        self.gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         """Shift+Cmd-click (Shift+Ctrl-click) picks a whole Character line; Shift-click extends the text selection."""
@@ -369,7 +382,7 @@ class ScriptEditor(QTextEdit):
     # ----- The user's formatting -----------------------------------------------
 
     def apply_user_format(self, text_format: TextFormat) -> None:
-        """Give this format to the selected letters (one step of the undo history); the next typed letters without a selection."""
+        """Give this format to the selected letters (one undo step); without a selection, to the next typed letters."""
         text_cursor = self.textCursor()
         if text_cursor.hasSelection():
             text_cursor.mergeCharFormat(build_user_format(text_format))
@@ -424,10 +437,14 @@ class ScriptEditor(QTextEdit):
         context_menu = self.createStandardContextMenu(menu_position)
         context_menu.addSeparator()
         if not self.isReadOnly():  # the read view hides the line types
-            context_menu.addMenu(build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type))
+            context_menu.addMenu(
+                build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type)
+            )
         cursor_block = self.textCursor().block()
         if self._context_menu_extender is not None and cursor_block.text().strip():
-            self._context_menu_extender(context_menu, get_element_index(cursor_block), self.textCursor().positionInBlock())
+            self._context_menu_extender(
+                context_menu, get_element_index(cursor_block), self.textCursor().positionInBlock()
+            )
         if self.isReadOnly() and self._read_only_menu_actions:
             context_menu.addSeparator()
             context_menu.addActions(self._read_only_menu_actions)
@@ -450,4 +467,3 @@ class ScriptEditor(QTextEdit):
         text_cursor.insertText(character_name)
         self.setTextCursor(text_cursor)
         self._line_types.insert_next_line()
-

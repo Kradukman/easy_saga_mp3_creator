@@ -13,7 +13,11 @@ from easy_saga.core.project.project_model import Actor, ActorContact, Project, P
 
 
 def _build_project() -> Project:
-    characters = (ProjectCharacter("ch_1", "Jerefa"), ProjectCharacter("ch_2", "Olrich"), ProjectCharacter("ch_3", "Zarbi"))
+    characters = (
+        ProjectCharacter("ch_1", "Jerefa"),
+        ProjectCharacter("ch_2", "Olrich"),
+        ProjectCharacter("ch_3", "Zarbi"),
+    )
     return Project(name="Saga", characters=characters)
 
 
@@ -29,11 +33,14 @@ def test_an_actor_plays_several_characters():
 
 def test_contacts_and_notes_are_changed():
     project, alice_id = with_actor_added(_build_project(), "Alice")
-    alice = find_actor(project, alice_id)
-
     project = with_actor_changed(
         project,
-        Actor(alice_id, "Alice D.", (ActorContact("Discord", "alice#1234"), ActorContact("Mail", "alice@example.org")), "Free on weekends"),
+        Actor(
+            alice_id,
+            "Alice D.",
+            (ActorContact("Discord", "alice#1234"), ActorContact("Mail", "alice@example.org")),
+            "Free on weekends",
+        ),
     )
 
     changed_alice = find_actor(project, alice_id)

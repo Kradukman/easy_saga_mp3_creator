@@ -5,6 +5,8 @@ to the line type catalog, lower or remove the entry (the test says which). Never
 """
 
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -19,14 +21,9 @@ MAX_MODULE_LINES = 600
 MAX_FUNCTION_LINES = 50
 
 # Today's god classes, modules and long functions (to split; lines may only go down).
-OVERSIZED_CLASSES = {
-}
-OVERSIZED_MODULES = {
-    "core/episode/script/character_identity.py": 624,
-}
-LONG_FUNCTIONS = {
-    "core/episode/script/script_structure.py remap_structure_decisions": 51,
-}
+OVERSIZED_CLASSES = {}
+OVERSIZED_MODULES = {}
+LONG_FUNCTIONS = {}
 
 # Where the logic of each line type may live: the catalog, its presentation, and what produces types.
 LINE_TYPE_HOMES = (
@@ -50,16 +47,28 @@ def test_classes_stay_small():
         f"{class_unit.module} {class_unit.name.removeprefix('class ')}": class_unit.line_count
         for class_unit in measure_code_quality.list_classes()
     }
-    _check_limit(class_lines, MAX_CLASS_LINES, OVERSIZED_CLASSES, "OVERSIZED_CLASSES", "Split the class (a collaborator per job)")
+    _check_limit(
+        class_lines, MAX_CLASS_LINES, OVERSIZED_CLASSES, "OVERSIZED_CLASSES", "Split the class (a collaborator per job)"
+    )
 
 
 def test_modules_stay_small():
-    _check_limit(measure_code_quality.measure_module_lines(), MAX_MODULE_LINES, OVERSIZED_MODULES, "OVERSIZED_MODULES", "Split the module")
+    _check_limit(
+        measure_code_quality.measure_module_lines(),
+        MAX_MODULE_LINES,
+        OVERSIZED_MODULES,
+        "OVERSIZED_MODULES",
+        "Split the module",
+    )
 
 
 def test_functions_stay_short():
-    function_lines = {f"{function.module} {function.name}": function.line_count for function in measure_code_quality.list_functions()}
-    _check_limit(function_lines, MAX_FUNCTION_LINES, LONG_FUNCTIONS, "LONG_FUNCTIONS", "Split the function into named steps")
+    function_lines = {
+        f"{function.module} {function.name}": function.line_count for function in measure_code_quality.list_functions()
+    }
+    _check_limit(
+        function_lines, MAX_FUNCTION_LINES, LONG_FUNCTIONS, "LONG_FUNCTIONS", "Split the function into named steps"
+    )
 
 
 def test_line_type_logic_stays_with_the_line_types():
@@ -69,19 +78,23 @@ def test_line_type_logic_stays_with_the_line_types():
         if not module_name.startswith(LINE_TYPE_HOMES)
     }
     problems = [
-        f"{module_name} names line types {member_count} times: ask the line type catalog (core/episode/script/line_types.py)"
+        f"{module_name} names line types {member_count} times: "
+        "ask the line type catalog (core/episode/script/line_types.py)"
         for module_name, member_count in scattered_counts.items()
         if member_count > SCATTERED_LINE_TYPE_LOGIC.get(module_name, 0)
     ]
     problems += [
-        f"{module_name}: {scattered_counts.get(module_name, 0)} now, lower SCATTERED_LINE_TYPE_LOGIC (was {allowed_count})"
+        f"{module_name}: {scattered_counts.get(module_name, 0)} now, "
+        f"lower SCATTERED_LINE_TYPE_LOGIC (was {allowed_count})"
         for module_name, allowed_count in SCATTERED_LINE_TYPE_LOGIC.items()
         if scattered_counts.get(module_name, 0) < allowed_count
     ]
     assert not problems, "\n".join(problems)
 
 
-def _check_limit(sizes: dict[str, int], limit: int, allowed_sizes: dict[str, int], allow_list_name: str, advice: str) -> None:
+def _check_limit(
+    sizes: dict[str, int], limit: int, allowed_sizes: dict[str, int], allow_list_name: str, advice: str
+) -> None:
     """Over the limit only if allowed, never more than allowed; an allowed size that went down must be lowered."""
     problems = [
         f"{name}: {size} lines (limit {limit}). {advice}."
@@ -112,7 +125,18 @@ def test_qt_boilerplate_goes_through_the_shared_helpers():
         f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {helper_home})"
         for module_path in SOURCE_ROOT.rglob("*.py")
         for written_text, helper_home in QT_HELPER_HOMES.items()
-        if str(module_path.relative_to(SOURCE_ROOT)) != helper_home and written_text in module_path.read_text(encoding="utf-8")
+        if str(module_path.relative_to(SOURCE_ROOT)) != helper_home
+        and written_text in module_path.read_text(encoding="utf-8")
     ]
 
     assert not scattered_uses, "\n".join(scattered_uses)
+
+
+def test_ruff_finds_nothing():
+    """Lint and format rules of pyproject.toml ([tool.ruff]: line length 120)."""
+    ruff_path = Path(sys.executable).parent / "ruff"
+    for ruff_arguments in (["check"], ["format", "--check"]):
+        ruff_run = subprocess.run(
+            [str(ruff_path), *ruff_arguments, "src", "tests"], capture_output=True, text=True, cwd=REPOSITORY_ROOT
+        )
+        assert ruff_run.returncode == 0, ruff_run.stdout + ruff_run.stderr

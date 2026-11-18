@@ -35,7 +35,10 @@ def _list_rows(sidebar: NavigationSidebar) -> list[str]:
     for row in range(tree_model.rowCount(project_index)):
         child_index = tree_model.index(row, 0, project_index)
         rows.append(child_index.data())
-        rows += [tree_model.index(episode_row, 0, child_index).data() for episode_row in range(tree_model.rowCount(child_index))]
+        rows += [
+            tree_model.index(episode_row, 0, child_index).data()
+            for episode_row in range(tree_model.rowCount(child_index))
+        ]
     return rows
 
 
@@ -83,7 +86,7 @@ def test_moving_an_episode_sends_the_new_order(qtbot):
 
 
 def _list_children(sidebar: NavigationSidebar, page_key: str) -> list[str]:
-    parent_item = sidebar._find_item(page_key)
+    parent_item = sidebar.find_item(page_key)
     return [parent_item.child(row).text() for row in range(parent_item.rowCount())]
 
 
@@ -100,7 +103,7 @@ def test_the_tree_shows_what_the_layout_puts_in_it(qtbot):
 
     sidebar.set_layout(layout)
 
-    assert sidebar._find_item(ACTORS_PAGE_KEY) is None
+    assert sidebar.find_item(ACTORS_PAGE_KEY) is None
     assert _list_children(sidebar, build_episode_page_key("ep_1")) == ["Rushes", "SEQUENCE 01", "SEQUENCE 02", "Dialog"]
     assert _list_children(sidebar, build_episode_page_key("ep_2")) == ["Rushes", "Dialog"]
 
@@ -117,7 +120,7 @@ def test_clicking_a_scene_node_requests_its_page(qtbot):
     requested_pages = []
     sidebar.page_requested.connect(requested_pages.append)
 
-    sidebar.setCurrentIndex(sidebar._find_item(build_scene_page_key("ep_1", 7)).index())
+    sidebar.setCurrentIndex(sidebar.find_item(build_scene_page_key("ep_1", 7)).index())
 
     assert requested_pages == [build_scene_page_key("ep_1", 7)]
 
@@ -138,20 +141,22 @@ def test_right_click_removes_an_element_and_adds_it_back(qtbot):
     requested_layouts = []
     sidebar.layout_change_requested.connect(requested_layouts.append)
 
-    actors_menu = sidebar.build_context_menu(sidebar._find_item(ACTORS_PAGE_KEY).index())
+    actors_menu = sidebar.build_context_menu(sidebar.find_item(ACTORS_PAGE_KEY).index())
     _find_menu_action(actors_menu, "Remove from tree").trigger()
     assert requested_layouts[-1].is_in(ACTORS_PAGE_KEY, Placement.HIDDEN)
 
     sidebar.set_layout(requested_layouts[-1])
-    project_menu = sidebar.build_context_menu(sidebar._tree_model.index(0, 0))
+    project_menu = sidebar.build_context_menu(sidebar.tree_model.index(0, 0))
     _find_menu_action(project_menu, "Actors").trigger()  # Add to tree ▸ Actors
     assert requested_layouts[-1] == NavigationLayout()
 
-    episode_menu = sidebar.build_context_menu(sidebar._find_item(build_episode_page_key("ep_1")).index())
+    episode_menu = sidebar.build_context_menu(sidebar.find_item(build_episode_page_key("ep_1")).index())
     _find_menu_action(episode_menu, "Rushes").trigger()
     assert requested_layouts[-1].is_in(RUSHES_SECTION_KEY, Placement.TREE)
     sidebar.set_layout(requested_layouts[-1])
-    rushes_menu = sidebar.build_context_menu(sidebar._find_item(build_episode_element_page_key("ep_1", RUSHES_SECTION_KEY)).index())
+    rushes_menu = sidebar.build_context_menu(
+        sidebar.find_item(build_episode_element_page_key("ep_1", RUSHES_SECTION_KEY)).index()
+    )
     assert _find_menu_action(rushes_menu, "Rename") is None  # episode actions are for the episode itself
     _find_menu_action(rushes_menu, "Show as tab").trigger()
     assert requested_layouts[-1].is_in(RUSHES_SECTION_KEY, Placement.TAB)
@@ -165,7 +170,7 @@ def test_dragging_a_section_node_starts_an_element_drag(qtbot, monkeypatch):
     started_drags = []
     monkeypatch.setattr(navigation_sidebar_module, "start_element_drag", lambda _widget, key: started_drags.append(key))
 
-    sidebar.setCurrentIndex(sidebar._find_item(build_episode_element_page_key("ep_1", RUSHES_SECTION_KEY)).index())
+    sidebar.setCurrentIndex(sidebar.find_item(build_episode_element_page_key("ep_1", RUSHES_SECTION_KEY)).index())
     sidebar.startDrag(Qt.DropAction.MoveAction)
 
     assert started_drags == [RUSHES_SECTION_KEY]

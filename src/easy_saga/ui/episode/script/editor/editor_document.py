@@ -55,7 +55,9 @@ def build_element_from_block(block: QTextBlock) -> ScriptElement:
     line_state = read_line_state(block)
     inline_segments = ()
     if get_line_type(line_state.element_type).holds_inline_directions:
-        inline_segments = tuple(InlineSegment(start, end, inline_type) for start, end, inline_type in list_inline_ranges(block))
+        inline_segments = tuple(
+            InlineSegment(start, end, inline_type) for start, end, inline_type in list_inline_ranges(block)
+        )
     return ScriptElement(
         line_state.element_type,
         block.text(),
@@ -110,8 +112,9 @@ def write_element(insert_cursor: QTextCursor, script_element: ScriptElement, blo
     write_element_formats(insert_cursor.block(), script_element)
 
 
-def build_block_format(page_layout: ScriptPageLayout, line_state: EditorLineState, document: QTextDocument,
-                       dots_per_inch: float) -> QTextBlockFormat:
+def build_block_format(
+    page_layout: ScriptPageLayout, line_state: EditorLineState, document: QTextDocument, dots_per_inch: float
+) -> QTextBlockFormat:
     """Indents and spacing of the layout for this line, plus its stored type."""
     element_format = get_element_page_format(page_layout, line_state.element_type, line_state.is_in_speech)
     line_height = QFontMetricsF(document.defaultFont()).lineSpacing()

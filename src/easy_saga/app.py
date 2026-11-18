@@ -20,7 +20,7 @@ def main() -> int:
     app.setApplicationName("Easy Saga MP3 Creator")
     use_cross_platform_style(app)
     # Background tasks must never destroy Qt objects: garbage is collected on the GUI thread only.
-    garbage_collector = MainThreadGarbageCollector(app)
+    _garbage_collector = MainThreadGarbageCollector(app)  # kept alive until the app quits
     apply_color_theme(QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME))
 
     languages = LanguageManager()

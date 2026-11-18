@@ -109,7 +109,9 @@ class ProjectCharactersModel(TwoLevelTreeModel):
         if index.column() == DESCRIPTION_COLUMN:
             return character.description
         if index.column() == EPISODES_COLUMN:
-            return " · ".join(f"{appearance.episode_title} ({appearance.spoken_line_count})" for appearance in appearances)
+            return " · ".join(
+                f"{appearance.episode_title} ({appearance.spoken_line_count})" for appearance in appearances
+            )
         if index.column() == ACTOR_COLUMN:
             if role == Qt.ItemDataRole.EditRole:
                 return character.actor_id
@@ -168,7 +170,9 @@ class ProjectCharactersModel(TwoLevelTreeModel):
     def supportedDropActions(self) -> Qt.DropAction:
         return Qt.DropAction.MoveAction
 
-    def canDropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex) -> bool:
+    def canDropMimeData(
+        self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex
+    ) -> bool:
         """Only onto another character (not between rows, not onto a setup)."""
         is_character_row = parent.isValid() and self.is_top_row(parent)
         if not is_character_row or not mime_data.hasFormat(_CHARACTER_ID_MIME_TYPE):
@@ -176,7 +180,9 @@ class ProjectCharactersModel(TwoLevelTreeModel):
         dragged_id = bytes(mime_data.data(_CHARACTER_ID_MIME_TYPE)).decode("utf-8")
         return dragged_id != self._characters[parent.row()].character_id
 
-    def dropMimeData(self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex) -> bool:
+    def dropMimeData(
+        self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex
+    ) -> bool:
         if not self.canDropMimeData(mime_data, action, row, column, parent):
             return False
         dragged_id = bytes(mime_data.data(_CHARACTER_ID_MIME_TYPE)).decode("utf-8")

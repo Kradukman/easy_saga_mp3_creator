@@ -10,7 +10,16 @@ selections on top: a background color, without touching the document or the type
 
 from collections.abc import Callable
 
-from PySide6.QtGui import QColor, QFont, QPalette, QSyntaxHighlighter, QTextBlock, QTextCharFormat, QTextCursor, QTextDocument
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QPalette,
+    QSyntaxHighlighter,
+    QTextBlock,
+    QTextCharFormat,
+    QTextCursor,
+    QTextDocument,
+)
 from PySide6.QtWidgets import QTextEdit
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import AI_RULE_NAMES
@@ -39,7 +48,9 @@ def build_highlight_selections(
         block_length = len(block.text())
         range_cursor = QTextCursor(block)
         range_cursor.setPosition(block.position() + min(highlight_range.start, block_length))
-        range_cursor.setPosition(block.position() + min(highlight_range.end, block_length), QTextCursor.MoveMode.KeepAnchor)
+        range_cursor.setPosition(
+            block.position() + min(highlight_range.end, block_length), QTextCursor.MoveMode.KeepAnchor
+        )
         highlight_selection = QTextEdit.ExtraSelection()
         highlight_selection.cursor = range_cursor
         highlight_selection.format.setBackground(QColor(highlight_range.color))
@@ -66,7 +77,9 @@ class ScriptHighlighter(QSyntaxHighlighter):
     def update_colors(self, palette: QPalette) -> None:
         """Rebuild the formats for light or dark mode and redraw."""
         is_dark = is_dark_palette(palette)
-        self._formats_by_type = {element_type: _build_format(element_type, is_dark) for element_type in ScriptElementType}
+        self._formats_by_type = {
+            element_type: _build_format(element_type, is_dark) for element_type in ScriptElementType
+        }
         self._doubtful_formats_by_type = {
             element_type: _with_doubtful_underline(text_format)
             for element_type, text_format in self._formats_by_type.items()

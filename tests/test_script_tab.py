@@ -118,6 +118,7 @@ def test_dropped_scripts_are_passed_on_to_the_episode_pages(qtbot, tmp_path: Pat
 
     assert chosen_signal.args == [script_paths]
 
+
 def test_script_tab_is_translated_to_french(qtbot):
     languages = LanguageManager()
     script_tab = ScriptTab()
@@ -502,7 +503,9 @@ def test_ai_retypes_a_direction_in_the_background(qtbot, tmp_path: Path, monkeyp
 
 # ----- Editor: edit mode, live analysis, save -----------------------------------
 
-EDIT_SCRIPT_TEXT = "\n".join(["NELI -- Par ici !", "(Explosions)", "KERGAN -- Vite !"] + ["NELI -- Go.", "KERGAN -- Ok."] * 2)
+EDIT_SCRIPT_TEXT = "\n".join(
+    ["NELI -- Par ici !", "(Explosions)", "KERGAN -- Vite !"] + ["NELI -- Go.", "KERGAN -- Ok."] * 2
+)
 
 
 def _open_edit_script(qtbot, tmp_path: Path) -> ScriptTab:
@@ -520,7 +523,10 @@ def test_edit_mode_shows_the_script_as_elements(qtbot, tmp_path: Path):
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     edited_types = [element.element_type for element in script_tab.script_editor.get_elements()[:4]]
     assert edited_types == [
-        ScriptElementType.CHARACTER, ScriptElementType.DIALOG, ScriptElementType.INDICATION, ScriptElementType.CHARACTER
+        ScriptElementType.CHARACTER,
+        ScriptElementType.DIALOG,
+        ScriptElementType.INDICATION,
+        ScriptElementType.CHARACTER,
     ]
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor and script_tab.script_editor.isReadOnly()
@@ -581,7 +587,7 @@ def test_esc_shows_the_formatted_read_view_without_line_types(qtbot, tmp_path: P
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
     editor = script_tab.script_editor
     assert script_tab.view_pages.currentWidget() is editor and editor.isReadOnly()
-    assert not editor._gutter.isVisible() and not script_tab.editor_toolbar.type_combo.isVisible()
+    assert not editor.gutter.isVisible() and not script_tab.editor_toolbar.type_combo.isVisible()
     assert script_tab.editor_toolbar.layout_combo.isVisible()  # the formatting stays
     assert script_tab.edit_hint_label.text() == "Click the script to edit it"
     qtbot.keyClicks(editor, "xyz")
@@ -595,8 +601,10 @@ def test_clicking_the_read_view_edits_where_clicked(qtbot, tmp_path: Path):
     editor = script_tab.script_editor
     qtbot.keyClick(editor, Qt.Key.Key_Escape)
     third_line = editor.document().findBlockByNumber(2)
-    qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, pos=editor.cursorRect(QTextCursor(third_line)).center())
-    assert not editor.isReadOnly() and editor._gutter.isVisible()
+    qtbot.mouseClick(
+        editor.viewport(), Qt.MouseButton.LeftButton, pos=editor.cursorRect(QTextCursor(third_line)).center()
+    )
+    assert not editor.isReadOnly() and editor.gutter.isVisible()
     assert editor.textCursor().blockNumber() == 2
     assert script_tab.edit_hint_label.text() == "Esc: read view"
 
@@ -698,7 +706,7 @@ def test_pasting_in_the_middle_of_a_line_keeps_its_type_for_the_first_part(qtbot
 
     editor.paste()
 
-    pasted_lines = editor.get_elements()[-len(first_types):]
+    pasted_lines = editor.get_elements()[-len(first_types) :]
     assert (pasted_lines[0].text, pasted_lines[0].element_type) == ("ONELI", last_type)  # keeps its type
     assert (pasted_lines[1].text, pasted_lines[1].element_type) == ("Par ici !k.", first_types[1])
 
@@ -755,7 +763,11 @@ def test_selected_characters_are_highlighted_in_the_original_text_and_the_editor
     assert len(original_highlights) == 63  # Tyfus speaks twice, Thuna 61 times
     script_tab.show_original_action.trigger()  # back to the read view: the editor, read-only
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
-    assert _list_highlighted_texts(script_tab.script_editor)[:3] == [("Tyfus", yellow), ("Thuna", green), ("Tyfus", yellow)]
+    assert _list_highlighted_texts(script_tab.script_editor)[:3] == [
+        ("Tyfus", yellow),
+        ("Thuna", green),
+        ("Tyfus", yellow),
+    ]
     script_tab.character_panel.clear_highlight()
     assert script_tab.script_editor.extraSelections() == [] and script_tab.script_text_view.extraSelections() == []
 
@@ -860,7 +872,10 @@ def test_renaming_a_character_rewrites_its_cues_and_keeps_the_speech_relations(q
     script_tab.rename_character("Thunia", "Thuna")
 
     assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Tyfus"]
-    assert script_tab.get_episode().structure_decisions.speech_relations[0][1:] == ("Thuna", SpeechRelation.INTERJECTION)
+    assert script_tab.get_episode().structure_decisions.speech_relations[0][1:] == (
+        "Thuna",
+        SpeechRelation.INTERJECTION,
+    )
     character_list = script_tab.character_panel.character_list
     assert [character_list.item(row).text() for row in range(character_list.count())] == ["Thuna", "Tyfus"]
 
@@ -921,7 +936,9 @@ def test_picks_win_over_the_selection_in_the_menu(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original: line n is block n
     text_view = script_tab.script_text_view
     selection_cursor = QTextCursor(text_view.document().findBlockByNumber(1))
-    selection_cursor.setPosition(text_view.document().findBlockByNumber(3).position() + 2, QTextCursor.MoveMode.KeepAnchor)
+    selection_cursor.setPosition(
+        text_view.document().findBlockByNumber(3).position() + 2, QTextCursor.MoveMode.KeepAnchor
+    )
     text_view.setTextCursor(selection_cursor)
 
     context_menu = QMenu()
@@ -1095,7 +1112,10 @@ def test_the_navigator_searches_a_character_and_keeps_the_highlight(qtbot, tmp_p
 
     character_panel.character_search_field.setText("thu")
 
-    assert [character_list.item(row).isHidden() for row in range(character_list.count())] == [False, True]  # Thuna, Tyfus
+    assert [character_list.item(row).isHidden() for row in range(character_list.count())] == [
+        False,
+        True,
+    ]  # Thuna, Tyfus
     assert character_panel.get_highlight_colors() == {"Tyfus": DEFAULT_SLOT_COLORS[0]}
 
 
@@ -1133,7 +1153,7 @@ def test_a_character_s_dialog_only_is_exported(qtbot, tmp_path: Path, monkeypatc
 
     def choose_tyfus_dialog_only(dialog: ScriptExportDialog) -> None:
         dialog.preselect_character("Tyfus")
-        dialog._mode_radios[CharacterExportMode.DIALOG_ONLY].setChecked(True)
+        dialog.mode_radios[CharacterExportMode.DIALOG_ONLY].setChecked(True)
 
     _export_with(monkeypatch, export_path, choose_tyfus_dialog_only)
     assert script_tab.export_actions.open_export_dialog()

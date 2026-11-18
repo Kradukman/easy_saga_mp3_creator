@@ -4,7 +4,6 @@ Click a shortcut cell (or select a row and press Return) and type the new keys. 
 already used by another action is shown, and taken only if the user agrees.
 """
 
-from PySide6.QtCore import QEvent
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -61,11 +60,15 @@ class ShortcutsPage(QWidget):
         self.shortcuts_table.setRowCount(len(registered_shortcuts))
         for row, registered_shortcut in enumerate(registered_shortcuts):
             action_id = registered_shortcut.action_id
-            self.shortcuts_table.setItem(row, _ACTION_COLUMN, QTableWidgetItem(self._shortcut_registry.get_action_name(action_id)))
+            self.shortcuts_table.setItem(
+                row, _ACTION_COLUMN, QTableWidgetItem(self._shortcut_registry.get_action_name(action_id))
+            )
             sequence_edit = QKeySequenceEdit(self._shortcut_registry.get_sequence(action_id))
             sequence_edit.setMaximumSequenceLength(1)
             sequence_edit.setClearButtonEnabled(True)
-            sequence_edit.editingFinished.connect(lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edited(shown_id, edit))
+            sequence_edit.editingFinished.connect(
+                lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edited(shown_id, edit)
+            )
             self.shortcuts_table.setCellWidget(row, _SHORTCUT_COLUMN, sequence_edit)
             default_text = registered_shortcut.default_sequence.toString(QKeySequence.SequenceFormat.NativeText)
             self.shortcuts_table.setItem(row, _DEFAULT_COLUMN, QTableWidgetItem(default_text))
@@ -99,7 +102,9 @@ class ShortcutsPage(QWidget):
             self.refresh_rows()
 
     def _confirm_takeover(self, sequence: QKeySequence, conflicting_ids: list[str]) -> bool:
-        conflicting_names = ", ".join(self._shortcut_registry.get_action_name(action_id) for action_id in conflicting_ids)
+        conflicting_names = ", ".join(
+            self._shortcut_registry.get_action_name(action_id) for action_id in conflicting_ids
+        )
         answer = QMessageBox.question(
             self,
             self.tr("Shortcut already used"),

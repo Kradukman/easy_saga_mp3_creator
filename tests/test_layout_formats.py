@@ -54,7 +54,9 @@ def test_a_line_format_is_compared_as_shown_over_its_type_format():
 
 def test_a_layout_keeps_type_character_and_setup_formats():
     layout = build_layout_with_formatting(US_PODCAST_LAYOUT, {Type.INDICATION: RED}, {"joe": BOLD}, {"su_1": ITALIC})
-    assert build_layout_with_formatting(layout, {Type.INDICATION: BOLD}, {}, {}).text_formats == {Type.INDICATION: BOLD}  # replaced
+    assert build_layout_with_formatting(layout, {Type.INDICATION: BOLD}, {}, {}).text_formats == {
+        Type.INDICATION: BOLD
+    }  # replaced
 
     custom_layout = build_custom_layout(layout, (), "Mon format")
 

@@ -36,7 +36,11 @@ def is_cue_pick_click(event: QMouseEvent) -> bool:
     """
     modifiers = event.modifiers()
     is_command_down = modifiers & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifier)
-    return event.button() == Qt.MouseButton.LeftButton and bool(modifiers & Qt.KeyboardModifier.ShiftModifier) and bool(is_command_down)
+    return (
+        event.button() == Qt.MouseButton.LeftButton
+        and bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
+        and bool(is_command_down)
+    )
 
 
 class ScriptTextView(QPlainTextEdit):
@@ -206,4 +210,3 @@ class ScriptTextView(QPlainTextEdit):
                 if segment.rule_name == USER_CORRECTION_RULE_NAME and segment.start < end and start < segment.end:
                     return True
         return False
-

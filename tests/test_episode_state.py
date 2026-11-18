@@ -10,8 +10,11 @@ from easy_saga.core.project.project_model import Episode
 
 def _build_state() -> EpisodeScriptState:
     script_elements = [
-        ScriptElement(Type.CHARACTER, "JOE"), ScriptElement(Type.DIALOG, "Bonjour."),
-        ScriptElement(Type.INDICATION, "Il sort."), ScriptElement(Type.CHARACTER, "JOEY"), ScriptElement(Type.DIALOG, "Oui."),
+        ScriptElement(Type.CHARACTER, "JOE"),
+        ScriptElement(Type.DIALOG, "Bonjour."),
+        ScriptElement(Type.INDICATION, "Il sort."),
+        ScriptElement(Type.CHARACTER, "JOEY"),
+        ScriptElement(Type.DIALOG, "Oui."),
     ]
     analyzed_script = analyze_script_elements(script_elements, Path("Episode 1.fountain"))
     return EpisodeScriptState(Episode("episode-1", "Episode 1", analyzed_script, analyzed_script, is_text_edited=True))
@@ -52,6 +55,8 @@ def test_the_saved_episode_has_the_state_and_what_the_tab_holds():
     saved_episode = state.to_episode("bbc_radio", "/tmp/export.fountain", EpisodeFormatting())
 
     assert (saved_episode.episode_id, saved_episode.page_layout_key, saved_episode.export_path) == (
-        "episode-1", "bbc_radio", "/tmp/export.fountain"
+        "episode-1",
+        "bbc_radio",
+        "/tmp/export.fountain",
     )
     assert saved_episode.automatic_script is state.automatic_script

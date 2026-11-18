@@ -40,7 +40,11 @@ def plan_layout_save(
     chosen_type_formats: dict[ScriptElementType, TextFormat] = {}
     format_runs_by_element_index: dict[int, tuple[FormatRun, ...]] = {}
     for element_type, type_formats in list_line_type_formats(script_elements, shown_type_formats).items():
-        chosen_format = type_formats[0].text_format if len(type_formats) == 1 else ask_line_type_format(parent, element_type, type_formats)
+        chosen_format = (
+            type_formats[0].text_format
+            if len(type_formats) == 1
+            else ask_line_type_format(parent, element_type, type_formats)
+        )
         if chosen_format is None:
             return None
         chosen_type_formats[element_type] = chosen_format
@@ -55,14 +59,18 @@ def plan_layout_save(
     return LayoutSavePlan(page_layout, format_runs_by_element_index)
 
 
-def ask_line_type_format(parent: QWidget, element_type: ScriptElementType, type_formats: list[LineTypeFormat]) -> TextFormat | None:
+def ask_line_type_format(
+    parent: QWidget, element_type: ScriptElementType, type_formats: list[LineTypeFormat]
+) -> TextFormat | None:
     """Which of the type's formats the layout keeps (None: cancelled)."""
     type_name = get_type_name(element_type)
     choices = [_describe_line_type_format(type_format) for type_format in type_formats]
     chosen_choice, is_accepted = QInputDialog.getItem(
         parent,
         QCoreApplication.translate("LayoutSaving", "Save layout"),
-        QCoreApplication.translate("LayoutSaving", "{0} lines are formatted in several ways. Which format does the layout keep?").format(type_name),
+        QCoreApplication.translate(
+            "LayoutSaving", "{0} lines are formatted in several ways. Which format does the layout keep?"
+        ).format(type_name),
         choices,
         0,
         False,
@@ -104,7 +112,11 @@ def describe_text_format(text_format: TextFormat) -> str:
         parts.append(QCoreApplication.translate("LayoutSaving", "color {0}").format(text_format.text_color))
     if text_format.background_color:
         parts.append(QCoreApplication.translate("LayoutSaving", "background {0}").format(text_format.background_color))
-    font_parts = [part for part in (text_format.font_family, f"{text_format.font_size:g}" if text_format.font_size else "") if part]
+    font_parts = [
+        part
+        for part in (text_format.font_family, f"{text_format.font_size:g}" if text_format.font_size else "")
+        if part
+    ]
     if font_parts:
         parts.append(" ".join(font_parts))
     return ", ".join(parts) or QCoreApplication.translate("LayoutSaving", "no formatting")
@@ -114,7 +126,9 @@ def _describe_line_type_format(type_format: LineTypeFormat) -> str:
     """The format, and where it is: "bold — e.g. “Il sort” (2 lines)", or the format of all the lines of the type."""
     format_text = describe_text_format(type_format.text_format)
     if not type_format.line_count:
-        return QCoreApplication.translate("LayoutSaving", "{0} — all the lines (the layout's format)").format(format_text)
+        return QCoreApplication.translate("LayoutSaving", "{0} — all the lines (the layout's format)").format(
+            format_text
+        )
     return QCoreApplication.translate("LayoutSaving", "{0} — e.g. “{1}” ({2} lines)").format(
         format_text, type_format.example_text, type_format.line_count
     )

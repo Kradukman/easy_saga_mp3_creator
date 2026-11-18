@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QMessageBox, QStackedWidget
 
 from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.core.episode.script.character_identity import ProjectNameKnowledge
+from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_page import SECTIONS, EpisodePage, TabMenuExtender
 from easy_saga.ui.episode.script.script_tab import ScriptTab
@@ -219,9 +219,9 @@ class EpisodePages(QStackedWidget):
             answer = QMessageBox.question(
                 self,
                 self.tr("Remove episode"),
-                self.tr("Remove “{0}” from the project? Its script and analysis will be deleted at the next save.").format(
-                    script_tab.get_title()
-                ),
+                self.tr(
+                    "Remove “{0}” from the project? Its script and analysis will be deleted at the next save."
+                ).format(script_tab.get_title()),
             )
             if answer != QMessageBox.StandardButton.Yes:
                 return

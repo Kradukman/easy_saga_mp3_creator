@@ -42,13 +42,19 @@ class ScriptCorrections(QObject):
 
     def change_types(self, line_ranges: list[LineRange], element_type: ScriptElementType) -> None:
         """Give the user's type to the chosen ranges."""
-        self._push(self._state.with_types_changed(line_ranges, element_type), self._state.character_decisions,
-                   self.tr("Change type"))
+        self._push(
+            self._state.with_types_changed(line_ranges, element_type),
+            self._state.character_decisions,
+            self.tr("Change type"),
+        )
 
     def reset_types(self, line_ranges: list[LineRange]) -> None:
         """Give back the automatic type to the chosen ranges."""
-        self._push(self._state.with_types_reset(line_ranges), self._state.character_decisions,
-                   self.tr("Reset to automatic type"))
+        self._push(
+            self._state.with_types_reset(line_ranges),
+            self._state.character_decisions,
+            self.tr("Reset to automatic type"),
+        )
 
     def change_character_decisions(self, character_decisions: CharacterDecisions) -> None:
         """A merge, split or group choice from the Characters view."""
@@ -56,8 +62,12 @@ class ScriptCorrections(QObject):
 
     def change_structure(self, structure_decisions: StructureDecisions) -> None:
         """A speech relation, indication target or cue span from the right-click menu."""
-        self._push(self._state.type_corrections, self._state.character_decisions, self.tr("Change structure"),
-                   structure_decisions)
+        self._push(
+            self._state.type_corrections,
+            self._state.character_decisions,
+            self.tr("Change structure"),
+            structure_decisions,
+        )
 
     def _push(
         self,

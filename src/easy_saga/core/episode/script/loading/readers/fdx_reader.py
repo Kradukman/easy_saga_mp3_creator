@@ -19,10 +19,7 @@ def read_fdx_file(path: Path) -> list[ScriptLine]:
     script_body = root_element.find("Content")
     if script_body is None:
         return []
-    return [
-        _convert_paragraph_to_script_line(paragraph)
-        for paragraph in script_body.iter("Paragraph")
-    ]
+    return [_convert_paragraph_to_script_line(paragraph) for paragraph in script_body.iter("Paragraph")]
 
 
 def _convert_paragraph_to_script_line(paragraph_element: ElementTree.Element) -> ScriptLine:
@@ -33,9 +30,7 @@ def _convert_paragraph_to_script_line(paragraph_element: ElementTree.Element) ->
     if paragraph_type in _UPPERCASE_PARAGRAPH_TYPES:
         paragraph_text = paragraph_text.upper()
     # Run styles look like "Bold+Italic"; only runs with visible text count.
-    visible_run_styles = [
-        text_run.get("Style", "") for text_run in text_runs if (text_run.text or "").strip()
-    ]
+    visible_run_styles = [text_run.get("Style", "") for text_run in text_runs if (text_run.text or "").strip()]
     return ScriptLine(
         text=paragraph_text,
         is_centered=paragraph_element.get("Alignment") == "Center",

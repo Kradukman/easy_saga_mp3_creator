@@ -1,7 +1,8 @@
 """The AI second opinion on the directions of a script: run in the background, cancel, show its progress.
 
 `AiRefinementController` runs the AI on the rules' analysis of the episode state and gives the state the result
-(`script_refined` then asks the tab to show it). Edited text is typed by the user: no AI. The status label says what the AI does ("AI: 3/12 directions…").
+(`script_refined` then asks the tab to show it). Edited text is typed by the user: no AI.
+The status label says what the AI does ("AI: 3/12 directions…").
 """
 
 import threading
@@ -14,7 +15,10 @@ from easy_saga.core.episode.script.analysis.ai_type_refinement import build_user
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.project.episode_state import EpisodeScriptState
 from easy_saga.ui.common.ai_models import (
-    are_ai_models_downloaded, get_shared_ai_models, is_ai_analysis_enabled, run_ai_type_refinement
+    are_ai_models_downloaded,
+    get_shared_ai_models,
+    is_ai_analysis_enabled,
+    run_ai_type_refinement,
 )
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 
@@ -84,8 +88,12 @@ class AiRefinementController(QObject):
             return  # cancelled, replaced by a newer run, or another script was opened meanwhile
         self._cancel_event = None
         self._state.set_automatic_script(refined_script)
-        self._status_label.setText(self.tr("AI: {0} directions retyped").format(count_ai_typed_segments(refined_script)))
-        self._status_label.setToolTip(self.tr("Dashed underline: type chosen by the AI. Right-click the text to change it."))
+        self._status_label.setText(
+            self.tr("AI: {0} directions retyped").format(count_ai_typed_segments(refined_script))
+        )
+        self._status_label.setToolTip(
+            self.tr("Dashed underline: type chosen by the AI. Right-click the text to change it.")
+        )
         self.script_refined.emit()
 
     def _on_failed(self, cancel_event: threading.Event, error_message: str) -> None:

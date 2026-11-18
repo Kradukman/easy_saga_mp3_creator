@@ -78,4 +78,3 @@ def test_real_models_type_directions_well(tmp_path, real_models):
     assert right_count / len(LABELED_DIRECTIONS) >= MIN_RIGHT_RATE
     assert right_or_to_check_count / len(LABELED_DIRECTIONS) >= MIN_RIGHT_OR_TO_CHECK_RATE
     assert elapsed_seconds / len(LABELED_DIRECTIONS) <= MAX_SECONDS_PER_DIRECTION
-

@@ -15,7 +15,12 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
-from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type, list_editable_types
+from easy_saga.core.episode.script.line_types import (
+    is_cue_type,
+    is_dialog_type,
+    is_scene_heading_type,
+    list_editable_types,
+)
 from easy_saga.ui.common.navigation_element_drag import (
     DROP_HIGHLIGHT_STYLE,
     LIST_KEY_PREFIX,
@@ -134,7 +139,9 @@ class ScriptViewSelector(QWidget):
         }
         for view_key, view_button in self.view_buttons.items():
             view_count = self._counts_by_view.get(view_key)
-            view_button.setText(view_names[view_key] if view_count is None else f"{view_names[view_key]} ({view_count})")
+            view_button.setText(
+                view_names[view_key] if view_count is None else f"{view_names[view_key]} ({view_count})"
+            )
 
     # ----- Drag and drop between the list buttons and the project tree ----------
 

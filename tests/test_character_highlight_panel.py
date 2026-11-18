@@ -30,7 +30,9 @@ def test_a_click_highlights_one_character_with_the_first_color(qtbot):
 
     with qtbot.waitSignal(panel.highlight_changed) as highlight_signal:
         qtbot.mouseClick(
-            panel.character_list.viewport(), Qt.MouseButton.LeftButton, pos=panel.character_list.visualItemRect(panel.character_list.item(1)).center()
+            panel.character_list.viewport(),
+            Qt.MouseButton.LeftButton,
+            pos=panel.character_list.visualItemRect(panel.character_list.item(1)).center(),
         )
 
     assert highlight_signal.args == [{"Lala": YELLOW}]
@@ -68,7 +70,11 @@ def test_clicking_a_color_square_chooses_the_character_color(qtbot, monkeypatch)
     joe_rect = panel.character_list.visualItemRect(panel.character_list.item(0))
 
     with qtbot.waitSignal(panel.character_color_chosen) as color_signal:
-        qtbot.mouseClick(panel.character_list.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(joe_rect.left() + 6, joe_rect.center().y()))
+        qtbot.mouseClick(
+            panel.character_list.viewport(),
+            Qt.MouseButton.LeftButton,
+            pos=QPoint(joe_rect.left() + 6, joe_rect.center().y()),
+        )
 
     assert color_signal.args == ["Joe", "#123456"]
     assert panel.get_highlight_colors() == {"Joe": "#123456"}
@@ -117,7 +123,11 @@ def test_clicking_the_own_color_square_of_an_unselected_character_changes_it_wit
     mike_rect = panel.character_list.visualItemRect(panel.character_list.item(2))
 
     with qtbot.waitSignal(panel.character_color_chosen) as color_signal:
-        qtbot.mouseClick(panel.character_list.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(mike_rect.left() + 6, mike_rect.center().y()))
+        qtbot.mouseClick(
+            panel.character_list.viewport(),
+            Qt.MouseButton.LeftButton,
+            pos=QPoint(mike_rect.left() + 6, mike_rect.center().y()),
+        )
 
     assert color_signal.args == ["Mike", "#00ff00"]
     assert panel.character_list.selectedItems() == []

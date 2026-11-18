@@ -32,8 +32,12 @@ from easy_saga.ui.navigation.navigation_layout import (
     load_navigation_layout,
 )
 
-EPISODE_1_TEXT = "\n".join(["NELI -- Par ici !", "JOE -- Oui.", "NELI -- Vite.", "JOE -- Go.", "NELI -- Allez.", "JOE -- Ok."])
-EPISODE_2_TEXT = "\n".join(["NELI -- Encore moi.", "KERGAN -- Salut.", "NELI -- Bon.", "KERGAN -- Bien.", "NELI -- Ok.", "KERGAN -- Go."])
+EPISODE_1_TEXT = "\n".join(
+    ["NELI -- Par ici !", "JOE -- Oui.", "NELI -- Vite.", "JOE -- Go.", "NELI -- Allez.", "JOE -- Ok."]
+)
+EPISODE_2_TEXT = "\n".join(
+    ["NELI -- Encore moi.", "KERGAN -- Salut.", "NELI -- Bon.", "KERGAN -- Bien.", "NELI -- Ok.", "KERGAN -- Go."]
+)
 
 
 @pytest.fixture(scope="module")
@@ -108,7 +112,9 @@ def test_a_saved_project_reopens_without_analyzing_again(qtbot, tmp_path: Path, 
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
     characters_model = window.characters_tab.characters_model
-    neli_row = next(row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "NELI")
+    neli_row = next(
+        row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "NELI"
+    )
     characters_model.setData(characters_model.index(neli_row, 1), "Jeune sorcière")
     window.episode_pages.get_script_tab(1).show_page_layout("original")
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "Ma saga"), ""))
@@ -121,7 +127,10 @@ def test_a_saved_project_reopens_without_analyzing_again(qtbot, tmp_path: Path, 
 
     assert reopened_window.project_controller.project_folder == project_folder
     episode_pages = reopened_window.episode_pages
-    assert [episode_pages.get_episode_title(index) for index in range(episode_pages.count())] == ["Episode 1", "Episode 2"]
+    assert [episode_pages.get_episode_title(index) for index in range(episode_pages.count())] == [
+        "Episode 1",
+        "Episode 2",
+    ]
     second_script_tab = episode_pages.get_script_tab(1)
     assert second_script_tab.file_name_label.text() == "Imported from Episode 2.txt"  # no "Loading…": not analyzed
     assert second_script_tab.editor_toolbar.get_page_layout().uses_source_formatting
@@ -175,7 +184,9 @@ def test_a_custom_layout_is_offered_in_every_episode(qtbot, monkeypatch):
     first_script_tab = window.episode_pages.get_script_tab(0)
     monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
 
-    first_script_tab.editor_toolbar.layout_editing_requested.emit(first_script_tab.editor_toolbar.get_page_layout(), True)
+    first_script_tab.editor_toolbar.layout_editing_requested.emit(
+        first_script_tab.editor_toolbar.get_page_layout(), True
+    )
 
     custom_layouts = window.project_controller.get_page_layouts()
     assert [page_layout.name for page_layout in custom_layouts] == ["My layout 1"]
@@ -186,7 +197,15 @@ def test_a_custom_layout_is_offered_in_every_episode(qtbot, monkeypatch):
 
 
 TYPO_EPISODE_1_TEXT = "\n".join(
-    ["Coquelicod -- Bonjour.", "Joe -- Salut.", "Coquelicod -- Ca va ?", "Joe -- Oui.", "Coquelicod -- Bien.", "Joe -- Ok.", "Coquelicot -- Hop."]
+    [
+        "Coquelicod -- Bonjour.",
+        "Joe -- Salut.",
+        "Coquelicod -- Ca va ?",
+        "Joe -- Oui.",
+        "Coquelicod -- Bien.",
+        "Joe -- Ok.",
+        "Coquelicot -- Hop.",
+    ]
 )
 TYPO_EPISODE_2_TEXT = "\n".join(["Joe -- Encore.", "Coquelicot -- Me revoila.", "Joe -- Super.", "Momo -- Coucou."] * 2)
 
@@ -274,7 +293,7 @@ def _select_character_in_tab(window: MainWindow, character_name: str) -> None:
     character_row = next(
         row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == character_name
     )
-    proxy_index = characters_tab._filter_model.mapFromSource(characters_model.index(character_row, 0))
+    proxy_index = characters_tab.filter_model.mapFromSource(characters_model.index(character_row, 0))
     characters_tab.characters_tree.setCurrentIndex(proxy_index)
 
 
@@ -312,7 +331,7 @@ def test_recording_setups_are_proposed_confirmed_and_nested_in_the_character(qtb
     staging_button.click()
 
     assert setup_panel.suggestion_count() == 0
-    vo_setup_index = window.characters_tab._filter_model.mapFromSource(characters_model.index(1, 0, jerefa_index))
+    vo_setup_index = window.characters_tab.filter_model.mapFromSource(characters_model.index(1, 0, jerefa_index))
     window.characters_tab.characters_tree.setCurrentIndex(vo_setup_index)
     assert detail_panel.lines_model.rowCount() == 2  # only the VO lines
 
@@ -361,9 +380,13 @@ def test_recording_setups_in_the_characters_view_of_an_episode(qtbot, tmp_path: 
     vo_proxy_index = overview.characters_tree.model().mapFromSource(stats_model.index(1, 0, jerefa_index))
     overview.characters_tree.setCurrentIndex(vo_proxy_index)
     lines_model = overview.character_lines_table.model()
-    shown_lines = [(lines_model.index(row, 2).data(), lines_model.index(row, 3).data()) for row in range(lines_model.rowCount())]
+    shown_lines = [
+        (lines_model.index(row, 2).data(), lines_model.index(row, 3).data()) for row in range(lines_model.rowCount())
+    ]
     assert shown_lines == [("VO", "VO"), ("VO", "Bienvenue."), ("VO", "VO"), ("VO", "Encore moi.")]
-    global_jerefa = next(character for character in window.project_controller.get_characters() if character.name == "Jerefa")
+    global_jerefa = next(
+        character for character in window.project_controller.get_characters() if character.name == "Jerefa"
+    )
     assert [setup.name for setup in global_jerefa.recording_setups] == ["VO"]
 
 
@@ -405,7 +428,9 @@ def test_actors_are_cast_and_saved_with_the_project(qtbot, tmp_path: Path, monke
     jerefa_item.setCheckState(Qt.CheckState.Checked)
 
     characters_model = window.characters_tab.characters_model
-    jerefa_row = next(row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "Jerefa")
+    jerefa_row = next(
+        row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "Jerefa"
+    )
     assert characters_model.index(jerefa_row, 4).data() == "Alice"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
     assert window.save_project_as()
@@ -510,7 +535,9 @@ def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Pat
 def test_scenes_appear_in_the_tree_when_asked(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     script_path = tmp_path / "Chapitres.txt"
-    script_path.write_text("\n".join(["SEQUENCE 01", "NELI -- Ici.", "JOE -- Oui.", "SEQUENCE 02", "NELI -- Vite."]), encoding="utf-8")
+    script_path.write_text(
+        "\n".join(["SEQUENCE 01", "NELI -- Ici.", "JOE -- Oui.", "SEQUENCE 02", "NELI -- Vite."]), encoding="utf-8"
+    )
     window.episode_pages.import_script_files([script_path])
     script_tab = window.episode_pages.get_current_script_tab()
     qtbot.waitUntil(lambda: len(script_tab.list_scenes()) == 2)
@@ -518,8 +545,8 @@ def test_scenes_appear_in_the_tree_when_asked(qtbot, tmp_path: Path):
 
     window.apply_navigation_layout(NavigationLayout().with_placement(SCENES_ELEMENT_KEY, Placement.TREE))
 
-    assert window.sidebar._find_item(build_scene_page_key(episode_id, 0)).text() == "SEQUENCE 01"
-    assert window.sidebar._find_item(build_scene_page_key(episode_id, 3)).text() == "SEQUENCE 02"
+    assert window.sidebar.find_item(build_scene_page_key(episode_id, 0)).text() == "SEQUENCE 01"
+    assert window.sidebar.find_item(build_scene_page_key(episode_id, 3)).text() == "SEQUENCE 02"
 
 
 def _find_menu_action(menu, text: str):
@@ -552,7 +579,7 @@ def test_customize_tree_dialog_applies_saves_and_resets(qtbot):
     actors_combo.setCurrentIndex(actors_combo.findData(Placement.HIDDEN.value))
     actors_combo.activated.emit(actors_combo.currentIndex())
 
-    assert window.sidebar._find_item(ACTORS_PAGE_KEY) is None
+    assert window.sidebar.find_item(ACTORS_PAGE_KEY) is None
     assert load_navigation_layout().is_in(ACTORS_PAGE_KEY, Placement.HIDDEN)
     dialog.reset_button.click()
     assert window.navigation_layout == NavigationLayout()
@@ -565,10 +592,22 @@ def _drop_element(target_widget, element_key: str) -> None:
     mime_data = build_element_mime_data(element_key)
     drop_position = QPointF(5, 5)
     target_widget.dragEnterEvent(
-        QDragEnterEvent(drop_position, Qt.DropAction.MoveAction, mime_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        QDragEnterEvent(
+            drop_position,
+            Qt.DropAction.MoveAction,
+            mime_data,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
     )
     target_widget.dropEvent(
-        QDropEvent(drop_position, Qt.DropAction.MoveAction, mime_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        QDropEvent(
+            drop_position,
+            Qt.DropAction.MoveAction,
+            mime_data,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
     )
 
 
@@ -604,7 +643,9 @@ def test_dragging_a_tab_starts_an_element_drag(qtbot, monkeypatch):
         (QEvent.Type.MouseButtonPress, press_position, Qt.MouseButton.LeftButton),
         (QEvent.Type.MouseMove, move_position, Qt.MouseButton.LeftButton),
     ):
-        mouse_event = QMouseEvent(event_type, position, position, Qt.MouseButton.LeftButton, buttons, Qt.KeyboardModifier.NoModifier)
+        mouse_event = QMouseEvent(
+            event_type, position, position, Qt.MouseButton.LeftButton, buttons, Qt.KeyboardModifier.NoModifier
+        )
         episode_page.eventFilter(tab_bar, mouse_event)
 
     assert started_drags == [build_section_key("montage")]
@@ -626,7 +667,7 @@ def test_a_character_highlight_color_is_saved_with_the_project(qtbot, tmp_path: 
     window.close()
     reopened_window = _build_window(qtbot)
     reopened_panel = reopened_window.episode_pages.get_current_script_tab().character_panel
-    qtbot.waitUntil(lambda: reopened_panel._own_colors == {"Olrich": "#123456"})
+    qtbot.waitUntil(lambda: reopened_panel.get_own_colors() == {"Olrich": "#123456"})
 
 
 def test_highlight_colors_of_the_settings_reach_every_episode(qtbot):
@@ -640,9 +681,9 @@ def test_highlight_colors_of_the_settings_reach_every_episode(qtbot):
     highlight_page.add_button.click()
 
     assert len(load_slot_colors()) == 11
-    assert script_tab.character_panel._slot_colors == highlight_page.get_slot_colors()
+    assert script_tab.character_panel.get_slot_colors() == highlight_page.get_slot_colors()
     highlight_page.remove_slot(0)
-    assert script_tab.character_panel._slot_colors[0] == DEFAULT_SLOT_COLORS[1]
+    assert script_tab.character_panel.get_slot_colors()[0] == DEFAULT_SLOT_COLORS[1]
     highlight_page.reset_button.click()
     assert load_slot_colors() == list(DEFAULT_SLOT_COLORS)
 
@@ -673,7 +714,9 @@ def _list_episode_cue_texts(window: MainWindow, episode_index: int) -> list[str]
 def test_renaming_a_character_rewrites_every_episode_and_keeps_the_character(qtbot, tmp_path: Path, monkeypatch):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
-    neli_id = next(character.character_id for character in window.project_controller.get_characters() if character.name == "NELI")
+    neli_id = next(
+        character.character_id for character in window.project_controller.get_characters() if character.name == "NELI"
+    )
     monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Nelia", True))
 
     window.episode_pages.get_current_script_tab().character_panel.character_rename_requested.emit("NELI")
@@ -689,7 +732,9 @@ def test_renaming_onto_another_character_asks_before_merging(qtbot, tmp_path: Pa
     _import_two_episodes(qtbot, window, tmp_path)
     answers = []
     # The window asks again when it closes at the end of the test: no answer queued means Discard.
-    monkeypatch.setattr(QMessageBox, "question", lambda *args: answers.pop(0) if answers else QMessageBox.StandardButton.Discard)
+    monkeypatch.setattr(
+        QMessageBox, "question", lambda *args: answers.pop(0) if answers else QMessageBox.StandardButton.Discard
+    )
 
     answers.append(QMessageBox.StandardButton.No)
     window.rename_character("Joe", "Kergan")
@@ -709,7 +754,9 @@ def test_the_rename_shortcut_renames_the_character_under_the_focus(qtbot, tmp_pa
     character_list.setFocus()
     character_list.setCurrentRow(0)
     asked_names = []
-    monkeypatch.setattr(QInputDialog, "getText", lambda _parent, _title, label, **kwargs: (asked_names.append(label), ("", False))[1])
+    monkeypatch.setattr(
+        QInputDialog, "getText", lambda _parent, _title, label, **kwargs: (asked_names.append(label), ("", False))[1]
+    )
 
     window.menus.rename_character_action.trigger()
 
@@ -720,7 +767,9 @@ def test_renaming_a_character_rewrites_the_cues_of_a_character_merged_into_it(qt
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
     ids_by_name = {character.name: character.character_id for character in window.project_controller.get_characters()}
-    window.project_controller.merge_characters(ids_by_name["NELI"], ids_by_name["JOE"])  # Characters page: same character
+    window.project_controller.merge_characters(
+        ids_by_name["NELI"], ids_by_name["JOE"]
+    )  # Characters page: same character
 
     window.rename_character("NELI", "Nelia")
 
@@ -773,7 +822,9 @@ def test_a_layout_changed_in_one_episode_stays_there_until_saved_as_a_custom_lay
     window.episode_pages.show_episode(first_tab.get_episode().episode_id)  # the episode the user works in
     red = TextFormat(text_color="#ff0000")
 
-    first_tab.script_formatting._change_formatting(first_tab.script_formatting.formatting.with_type_format(ScriptElementType.DIALOG, red))
+    first_tab.script_formatting.change_formatting(
+        first_tab.script_formatting.formatting.with_type_format(ScriptElementType.DIALOG, red)
+    )
 
     assert first_tab.editor_toolbar.layout_combo.currentText().endswith("(modified)")
     assert first_tab.script_editor.get_page_layout().text_formats == {ScriptElementType.DIALOG: red}
@@ -794,7 +845,9 @@ def test_the_formatting_is_saved_with_the_project(qtbot, tmp_path: Path, monkeyp
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
     first_tab = window.episode_pages.get_script_tab(0)
-    first_tab.script_formatting._change_formatting(first_tab.script_formatting.formatting.with_character_format("neli", TextFormat(is_bold=True)))
+    first_tab.script_formatting.change_formatting(
+        first_tab.script_formatting.formatting.with_character_format("neli", TextFormat(is_bold=True))
+    )
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
 
     assert window.save_project_as()
@@ -819,7 +872,7 @@ def _type_formatted_episode(window: MainWindow):
     )
     script_tab._on_editor_elements_changed()
     script_formatting = script_tab.script_formatting
-    script_formatting._change_formatting(script_formatting.formatting.with_character_format("neli", ITALIC))
+    script_formatting.change_formatting(script_formatting.formatting.with_character_format("neli", ITALIC))
     return script_tab
 
 
@@ -847,7 +900,9 @@ def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custo
     window = _build_window(qtbot)
     script_tab = _type_formatted_episode(window)
     monkeypatch.setattr(QInputDialog, "getItem", lambda _parent, _title, _label, items, *args: (items[0], True))  # red
-    monkeypatch.setattr(layout_saving, "ask_other_lines_take_layout_format", lambda *args: False)  # bold stays on its line
+    monkeypatch.setattr(
+        layout_saving, "ask_other_lines_take_layout_format", lambda *args: False
+    )  # bold stays on its line
     monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: False)
     script_tab.editor_toolbar.layout_save_requested.emit(False)
     assert window.project_controller.get_page_layouts() == ()
@@ -860,10 +915,13 @@ def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custo
     assert [element.format_runs for element in script_tab.script_editor.get_elements()][4] == (FormatRun(0, 7, BOLD),)
 
     script_formatting = script_tab.script_formatting
-    script_formatting._change_formatting(script_formatting.formatting.with_type_format(ScriptElementType.SCENE, BOLD))
+    script_formatting.change_formatting(script_formatting.formatting.with_type_format(ScriptElementType.SCENE, BOLD))
     script_tab.editor_toolbar.layout_save_requested.emit(False)  # Save layout: the same custom layout
     assert len(window.project_controller.get_page_layouts()) == 1
-    assert window.project_controller.get_page_layouts()[0].text_formats == {ScriptElementType.INDICATION: RED, ScriptElementType.SCENE: BOLD}
+    assert window.project_controller.get_page_layouts()[0].text_formats == {
+        ScriptElementType.INDICATION: RED,
+        ScriptElementType.SCENE: BOLD,
+    }
 
 
 def test_the_settings_have_no_analysis_word_lists_tab(qtbot):
@@ -871,4 +929,8 @@ def test_the_settings_have_no_analysis_word_lists_tab(qtbot):
 
     settings_tabs = window.settings_dialog.settings_tabs
 
-    assert [settings_tabs.tabText(index) for index in range(settings_tabs.count())] == ["General", "Shortcuts", "Highlight"]
+    assert [settings_tabs.tabText(index) for index in range(settings_tabs.count())] == [
+        "General",
+        "Shortcuts",
+        "Highlight",
+    ]

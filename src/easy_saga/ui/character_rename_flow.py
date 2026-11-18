@@ -33,8 +33,10 @@ class CharacterRenameFlow(QObject):
         """Ask the new name (unless given), ask before merging with another character, then rename everywhere."""
         if new_name is None:
             new_name, is_accepted = QInputDialog.getText(
-                self._window, self.tr("Rename character"),
-                self.tr("New name of {0}, in every episode:").format(old_name), text=old_name,
+                self._window,
+                self.tr("Rename character"),
+                self.tr("New name of {0}, in every episode:").format(old_name),
+                text=old_name,
             )
             if not is_accepted:
                 return
@@ -55,7 +57,9 @@ class CharacterRenameFlow(QObject):
         if character_name:
             self.rename_character(character_name)
         else:
-            self._window.statusBar().showMessage(self.tr("Select a character to rename it."), STATUS_MESSAGE_MILLISECONDS)
+            self._window.statusBar().showMessage(
+                self.tr("Select a character to rename it."), STATUS_MESSAGE_MILLISECONDS
+            )
 
     def on_project_character_changed(self, character_id: str, name: str, description: str) -> None:
         """The Characters page edited a name or a description: a new name renames the character everywhere."""
@@ -70,9 +74,9 @@ class CharacterRenameFlow(QObject):
         answer = QMessageBox.question(
             self._window,
             self.tr("Merge characters?"),
-            self.tr("{1} already exists. Renaming {0} to {1} merges the two characters: every line of {0} goes to {1}.").format(
-                old_name, other_name
-            ),
+            self.tr(
+                "{1} already exists. Renaming {0} to {1} merges the two characters: every line of {0} goes to {1}."
+            ).format(old_name, other_name),
         )
         return answer == QMessageBox.StandardButton.Yes
 
@@ -83,6 +87,7 @@ class CharacterRenameFlow(QObject):
         return script_tab.get_focused_character_name() if script_tab is not None else ""
 
     def _get_project_character_name(self, character_id: str) -> str:
-        names_by_id = {character.character_id: character.name for character in self._project_controller.get_characters()}
+        names_by_id = {
+            character.character_id: character.name for character in self._project_controller.get_characters()
+        }
         return names_by_id.get(character_id, "")
-

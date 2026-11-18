@@ -78,7 +78,9 @@ US_PODCAST_LAYOUT = ScriptPageLayout(
         ScriptElementType.CHARACTER: ElementPageFormat(left_indent=2.0, space_above=1, is_all_caps=True),
         ScriptElementType.DIALOG: ElementPageFormat(left_indent=1.0, right_indent=1.5),
         ScriptElementType.INDICATION: ElementPageFormat(space_above=1),
-        ScriptElementType.SOUND_DESIGN: ElementPageFormat(space_above=1, is_all_caps=True, is_bold=True, is_underlined=True),
+        ScriptElementType.SOUND_DESIGN: ElementPageFormat(
+            space_above=1, is_all_caps=True, is_bold=True, is_underlined=True
+        ),
         ScriptElementType.MUSIC: ElementPageFormat(space_above=1, is_all_caps=True, is_bold=True, is_underlined=True),
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
@@ -96,8 +98,12 @@ BBC_RADIO_LAYOUT = ScriptPageLayout(
         ScriptElementType.CHARACTER: ElementPageFormat(space_above=1, is_all_caps=True),
         ScriptElementType.DIALOG: ElementPageFormat(left_indent=1.5, right_indent=0.5),
         ScriptElementType.INDICATION: ElementPageFormat(left_indent=1.5, space_above=1, is_italic=True),
-        ScriptElementType.SOUND_DESIGN: ElementPageFormat(left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True),
-        ScriptElementType.MUSIC: ElementPageFormat(left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True),
+        ScriptElementType.SOUND_DESIGN: ElementPageFormat(
+            left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True
+        ),
+        ScriptElementType.MUSIC: ElementPageFormat(
+            left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True
+        ),
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(left_indent=1.5, right_indent=0.5, is_italic=True),
@@ -158,7 +164,9 @@ def find_page_layout(layout_key: str, custom_layouts: tuple[ScriptPageLayout, ..
     return SCRIPT_PAGE_LAYOUTS.get(layout_key) or custom_layouts_by_key.get(layout_key) or US_PODCAST_LAYOUT
 
 
-def build_custom_layout(base_layout: ScriptPageLayout, existing_layouts: tuple[ScriptPageLayout, ...], name: str) -> ScriptPageLayout:
+def build_custom_layout(
+    base_layout: ScriptPageLayout, existing_layouts: tuple[ScriptPageLayout, ...], name: str
+) -> ScriptPageLayout:
     """A new custom layout starting as a copy of `base_layout`, with a key not used yet."""
     used_keys = {existing_layout.key for existing_layout in existing_layouts}
     layout_number = 1
@@ -190,12 +198,16 @@ def page_layout_to_json(page_layout: ScriptPageLayout) -> dict:
         "speech_direction_format": _element_format_to_json(page_layout.speech_direction_format),
         "tags": {element_type.value: tag for element_type, tag in page_layout.tags.items()},
         "text_formats": {
-            element_type.value: text_format_to_json(text_format) for element_type, text_format in page_layout.text_formats.items()
+            element_type.value: text_format_to_json(text_format)
+            for element_type, text_format in page_layout.text_formats.items()
         },
         "character_formats": {
-            character_key: text_format_to_json(text_format) for character_key, text_format in page_layout.character_formats.items()
+            character_key: text_format_to_json(text_format)
+            for character_key, text_format in page_layout.character_formats.items()
         },
-        "setup_formats": {setup_id: text_format_to_json(text_format) for setup_id, text_format in page_layout.setup_formats.items()},
+        "setup_formats": {
+            setup_id: text_format_to_json(text_format) for setup_id, text_format in page_layout.setup_formats.items()
+        },
     }
 
 
@@ -235,7 +247,6 @@ def page_layout_from_json(json_layout: object) -> ScriptPageLayout | None:
         )
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
-
 
 
 def _element_format_to_json(element_format: ElementPageFormat) -> dict:

@@ -15,7 +15,13 @@ from dataclasses import dataclass, field, replace
 from easy_saga.core.episode.script.name_matching import remove_accents
 from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
 from easy_saga.core.episode.script.line_types import is_dialog_type, is_indication_type
-from easy_saga.core.project.project_model import SETUP_ID_PREFIX, Project, ProjectCharacter, RecordingSetup, build_new_id
+from easy_saga.core.project.project_model import (
+    SETUP_ID_PREFIX,
+    Project,
+    ProjectCharacter,
+    RecordingSetup,
+    build_new_id,
+)
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
 
@@ -23,8 +29,20 @@ from easy_saga.core.episode.script.script_structure import Speech, build_script_
 _MIN_REPEATED_MARKER_LINES = 2
 # Usual words of a recording setup (normalized: no accents, no punctuation).
 _SETUP_WORDS = (
-    "vo", "voix off", "off", "hors champ", "telephone", "phone", "radio", "talkie",
-    "megaphone", "haut parleur", "interphone", "en fond", "au loin", "micro",
+    "vo",
+    "voix off",
+    "off",
+    "hors champ",
+    "telephone",
+    "phone",
+    "radio",
+    "talkie",
+    "megaphone",
+    "haut parleur",
+    "interphone",
+    "en fond",
+    "au loin",
+    "micro",
 )
 _NOT_WORD_PATTERN = re.compile(r"[^\w\s]")
 _DIALOG_EXCERPT_LENGTH = 60
@@ -112,7 +130,9 @@ def list_lines_of_characters(
         for speech in structure.speeches:
             for character_id in _find_speaking_character_ids(project, speech):
                 if character_id in characters_by_id:
-                    character_line = _build_character_line(summary, corrected_script, speech, characters_by_id[character_id])
+                    character_line = _build_character_line(
+                        summary, corrected_script, speech, characters_by_id[character_id]
+                    )
                     lines_by_character_id[character_id].append(character_line)
     return lines_by_character_id
 
@@ -154,7 +174,9 @@ def find_line_setup(markers: tuple[str, ...], character: ProjectCharacter) -> Re
     return None
 
 
-def suggest_recording_setups(character: ProjectCharacter, character_lines: list[CharacterLine]) -> list[SetupSuggestion]:
+def suggest_recording_setups(
+    character: ProjectCharacter, character_lines: list[CharacterLine]
+) -> list[SetupSuggestion]:
     """Markers that may be setups: repeated, or usual setup words; not already decided. Most frequent first."""
     decided_markers = {marker for setup in character.recording_setups for marker in setup.markers}
     decided_markers.update(character.staging_markers)
@@ -181,7 +203,9 @@ def with_setup_created(project: Project, character_id: str, marker: str, setup_n
     """A new setup of the character, meaning this marker."""
     new_setup = RecordingSetup(build_new_id(SETUP_ID_PREFIX), setup_name, (marker,))
     return _with_character_changed(
-        project, character_id, lambda character: replace(character, recording_setups=character.recording_setups + (new_setup,))
+        project,
+        character_id,
+        lambda character: replace(character, recording_setups=character.recording_setups + (new_setup,)),
     )
 
 
@@ -190,7 +214,9 @@ def with_marker_added_to_setup(project: Project, character_id: str, setup_id: st
 
     def add_marker(character: ProjectCharacter) -> ProjectCharacter:
         setups = tuple(
-            replace(setup, markers=setup.markers + (marker,)) if setup.setup_id == setup_id and marker not in setup.markers else setup
+            replace(setup, markers=setup.markers + (marker,))
+            if setup.setup_id == setup_id and marker not in setup.markers
+            else setup
             for setup in character.recording_setups
         )
         return replace(character, recording_setups=setups)
@@ -203,14 +229,17 @@ def with_marker_as_staging(project: Project, character_id: str, marker: str) -> 
     return _with_character_changed(
         project,
         character_id,
-        lambda character: replace(character, staging_markers=tuple(dict.fromkeys((*character.staging_markers, marker)))),
+        lambda character: replace(
+            character, staging_markers=tuple(dict.fromkeys((*character.staging_markers, marker)))
+        ),
     )
 
 
 def with_setup_renamed(project: Project, character_id: str, setup_id: str, setup_name: str) -> Project:
     def rename_setup(character: ProjectCharacter) -> ProjectCharacter:
         setups = tuple(
-            replace(setup, name=setup_name) if setup.setup_id == setup_id else setup for setup in character.recording_setups
+            replace(setup, name=setup_name) if setup.setup_id == setup_id else setup
+            for setup in character.recording_setups
         )
         return replace(character, recording_setups=setups)
 
@@ -225,7 +254,8 @@ def with_setup_removed(project: Project, character_id: str, setup_id: str) -> Pr
         project,
         character_id,
         lambda character: replace(
-            character, recording_setups=tuple(setup for setup in character.recording_setups if setup.setup_id != setup_id)
+            character,
+            recording_setups=tuple(setup for setup in character.recording_setups if setup.setup_id != setup_id),
         ),
     )
 

@@ -52,7 +52,9 @@ class ElementTypeGutter(QWidget):
             if line_top > self.height():
                 break
             line_state = read_line_state(block)
-            tag_color = get_type_color(line_state.element_type, is_dark) or self.palette().color(QPalette.ColorRole.Text)
+            tag_color = get_type_color(line_state.element_type, is_dark) or self.palette().color(
+                QPalette.ColorRole.Text
+            )
             if block.blockNumber() != current_block_number:
                 tag_color.setAlphaF(0.55)
             painter.setPen(tag_color)

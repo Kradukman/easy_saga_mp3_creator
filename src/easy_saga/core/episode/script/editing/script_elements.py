@@ -131,14 +131,18 @@ def _position_line_elements(
     positioned_elements = []
     search_start = 0
     for script_element in line_elements:
-        formatted_element = replace(script_element, is_centered=script_line.is_centered, is_indented=script_line.is_indented)
+        formatted_element = replace(
+            script_element, is_centered=script_line.is_centered, is_indented=script_line.is_indented
+        )
         element_start = script_line.text.find(script_element.text, search_start)
         if element_start < 0:
             positioned_elements.append((formatted_element, line_index, search_start))
             continue
         element_end = element_start + len(script_element.text)
         if script_line.runs:
-            formatted_element = replace(formatted_element, runs=clip_text_runs(script_line.runs, element_start, element_end))
+            formatted_element = replace(
+                formatted_element, runs=clip_text_runs(script_line.runs, element_start, element_end)
+            )
         if script_line.format_runs:
             clipped_format_runs = clip_format_runs(script_line.format_runs, element_start, element_end)
             formatted_element = replace(formatted_element, format_runs=clipped_format_runs)

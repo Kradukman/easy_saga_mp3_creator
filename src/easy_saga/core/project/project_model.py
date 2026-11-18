@@ -165,7 +165,8 @@ class Project:
         if self.find_episode(changed_episode.episode_id) is None:
             return replace(self, episodes=self.episodes + (changed_episode,))
         episodes = tuple(
-            changed_episode if episode.episode_id == changed_episode.episode_id else episode for episode in self.episodes
+            changed_episode if episode.episode_id == changed_episode.episode_id else episode
+            for episode in self.episodes
         )
         return replace(self, episodes=episodes)
 

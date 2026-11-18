@@ -20,8 +20,15 @@ The sidebar only emits requests: the main window and the episode pages apply the
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QModelIndex, QPoint, Qt, QTimer, Signal
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QStandardItem, QStandardItemModel
+from PySide6.QtCore import QModelIndex, QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QDragEnterEvent,
+    QDragLeaveEvent,
+    QDragMoveEvent,
+    QDropEvent,
+    QStandardItem,
+    QStandardItemModel,
+)
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -80,9 +87,9 @@ class NavigationSidebar(QTreeView):
         self._scenes_by_episode_id: dict[str, list[tuple[str, int]]] = {}
         self._layout = NavigationLayout()
         self._is_rebuilding = False
-        self._tree_model = QStandardItemModel(self)
-        self._tree_model.itemChanged.connect(self._on_item_changed)
-        self.setModel(self._tree_model)
+        self.tree_model = QStandardItemModel(self)
+        self.tree_model.itemChanged.connect(self._on_item_changed)
+        self.setModel(self.tree_model)
         self.selectionModel().currentChanged.connect(self._on_current_item_changed)
         self._rebuild_tree()
         follow_changes(self, on_language_change=self._rebuild_tree)
@@ -111,7 +118,7 @@ class NavigationSidebar(QTreeView):
 
     def select_page(self, page_key: str) -> None:
         """Show this page as the current one (without emitting page_requested)."""
-        item = self._find_item(page_key)
+        item = self.find_item(page_key)
         if item is None:
             return
         self.selectionModel().blockSignals(True)
@@ -129,8 +136,8 @@ class NavigationSidebar(QTreeView):
 
     def _rebuild_tree(self) -> None:
         self._is_rebuilding = True
-        self._tree_model.clear()
-        self._tree_model.invisibleRootItem().setDropEnabled(False)  # episodes stay under "Episodes"
+        self.tree_model.clear()
+        self.tree_model.invisibleRootItem().setDropEnabled(False)  # episodes stay under "Episodes"
         project_item = _build_item(self._project_name or self.tr("Project"), PROJECT_NODE_KEY, is_selectable=False)
         for page_key in self._layout.list_keys_in(Placement.TREE, PROJECT_LEVEL):
             project_item.appendRow(_build_item(get_element_title(page_key), page_key))
@@ -139,7 +146,7 @@ class NavigationSidebar(QTreeView):
         for episode_id, episode_title in self._episode_titles:
             episodes_item.appendRow(self._build_episode_item(episode_id, episode_title))
         project_item.appendRow(episodes_item)
-        self._tree_model.appendRow(project_item)
+        self.tree_model.appendRow(project_item)
         self.expandAll()
         self._is_rebuilding = False
 
@@ -150,7 +157,9 @@ class NavigationSidebar(QTreeView):
         episode_item.setDragEnabled(True)
         script_parent_item = episode_item
         for section_key in self._layout.list_keys_in(Placement.TREE, EPISODE_LEVEL):
-            section_item = _build_item(get_element_title(section_key), build_episode_element_page_key(episode_id, section_key))
+            section_item = _build_item(
+                get_element_title(section_key), build_episode_element_page_key(episode_id, section_key)
+            )
             section_item.setDragEnabled(True)  # back to the tabs by dragging it onto the episode page
             episode_item.appendRow(section_item)
             if section_key == SCRIPT_SECTION_KEY:
@@ -166,11 +175,15 @@ class NavigationSidebar(QTreeView):
                 script_parent_item.appendRow(list_item)
         return episode_item
 
-    def _find_item(self, page_key: str) -> QStandardItem | None:
-        matches = self._tree_model.match(
-            self._tree_model.index(0, 0), _PAGE_KEY_ROLE, page_key, 1, Qt.MatchFlag.MatchExactly | Qt.MatchFlag.MatchRecursive
+    def find_item(self, page_key: str) -> QStandardItem | None:
+        matches = self.tree_model.match(
+            self.tree_model.index(0, 0),
+            _PAGE_KEY_ROLE,
+            page_key,
+            1,
+            Qt.MatchFlag.MatchExactly | Qt.MatchFlag.MatchRecursive,
         )
-        return self._tree_model.itemFromIndex(matches[0]) if matches else None
+        return self.tree_model.itemFromIndex(matches[0]) if matches else None
 
     def _get_current_page_key(self) -> str:
         current_index = self.currentIndex()
@@ -179,7 +192,7 @@ class NavigationSidebar(QTreeView):
         return current_index.data(_PAGE_KEY_ROLE) or ""
 
     def _list_episode_ids_in_tree(self) -> list[str]:
-        episodes_item = self._find_item(EPISODES_NODE_KEY)
+        episodes_item = self.find_item(EPISODES_NODE_KEY)
         if episodes_item is None:
             return []
         page_keys = [episodes_item.child(row).data(_PAGE_KEY_ROLE) for row in range(episodes_item.rowCount())]
@@ -234,14 +247,22 @@ class NavigationSidebar(QTreeView):
         clicked_element_key = _get_element_key(page_key)
         if clicked_element_key is not None:
             self._add_removal_actions(context_menu, clicked_element_key)
-        levels = (PROJECT_LEVEL,) if page_key == PROJECT_NODE_KEY or page_key in PROJECT_PAGE_KEYS else (EPISODE_LEVEL, SCRIPT_LEVEL)
+        levels = (
+            (PROJECT_LEVEL,)
+            if page_key == PROJECT_NODE_KEY or page_key in PROJECT_PAGE_KEYS
+            else (EPISODE_LEVEL, SCRIPT_LEVEL)
+        )
         addable_keys = [
-            element.key for element in NAVIGATION_ELEMENTS if element.level in levels and not self._layout.is_in(element.key, Placement.TREE)
+            element.key
+            for element in NAVIGATION_ELEMENTS
+            if element.level in levels and not self._layout.is_in(element.key, Placement.TREE)
         ]
         if addable_keys:
             add_menu = context_menu.addMenu(self.tr("Add to tree"))
             for element_key in addable_keys:
-                add_menu.addAction(get_element_title(element_key), partial(self._request_placement, element_key, Placement.TREE))
+                add_menu.addAction(
+                    get_element_title(element_key), partial(self._request_placement, element_key, Placement.TREE)
+                )
         context_menu.addSeparator()
         context_menu.addAction(self.tr("Customize tree…"), self.customize_requested.emit)
         context_menu.addAction(self.tr("Reset tree"), lambda: self.layout_change_requested.emit(NavigationLayout()))
@@ -251,7 +272,9 @@ class NavigationSidebar(QTreeView):
         if Placement.TAB in allowed:
             context_menu.addAction(self.tr("Show as tab"), partial(self._request_placement, element_key, Placement.TAB))
         if Placement.HIDDEN in allowed:
-            context_menu.addAction(self.tr("Remove from tree"), partial(self._request_placement, element_key, Placement.HIDDEN))
+            context_menu.addAction(
+                self.tr("Remove from tree"), partial(self._request_placement, element_key, Placement.HIDDEN)
+            )
         context_menu.addSeparator()
 
     def _request_placement_in_tree(self, element_key: str) -> None:

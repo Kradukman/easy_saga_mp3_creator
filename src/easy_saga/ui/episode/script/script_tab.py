@@ -6,14 +6,13 @@ project saves. Scripts dropped or chosen are passed on (`script_files_chosen`): 
 episode receives them.
 """
 
-
-from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QKeySequence, QShowEvent
 from PySide6.QtWidgets import QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import list_cue_highlight_ranges
-from easy_saga.core.episode.script.character_identity import ProjectNameKnowledge
+from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, build_script_elements
@@ -87,7 +86,9 @@ class ScriptTab(QWidget):
     def get_episode(self) -> Episode:
         """Everything the project saves about this episode, as it is now."""
         return self.state.to_episode(
-            self.editor_toolbar.get_page_layout().key, self.export_actions.export_path, self.script_formatting.formatting
+            self.editor_toolbar.get_page_layout().key,
+            self.export_actions.export_path,
+            self.script_formatting.formatting,
         )
 
     def get_title(self) -> str:
@@ -112,7 +113,7 @@ class ScriptTab(QWidget):
         self.layout_controller.set_custom_layouts(custom_layouts)
 
     def show_page_layout(self, layout_key: str) -> None:
-        """Use this layout for the episode (e.g. a layout the user just created, maybe from the episode's formatting)."""
+        """Use this layout for the episode (e.g. one the user just created, maybe from the episode's formatting)."""
         self.layout_controller.show_page_layout(layout_key)
 
     def set_project_name_knowledge(self, project_knowledge: ProjectNameKnowledge) -> None:
@@ -120,7 +121,9 @@ class ScriptTab(QWidget):
         if project_knowledge == self._project_knowledge:
             return  # nothing new: the review is not rebuilt
         self._project_knowledge = project_knowledge
-        self.character_overview.set_analyzed_script(self.state.corrected_script, self.state.character_decisions, project_knowledge)
+        self.character_overview.set_analyzed_script(
+            self.state.corrected_script, self.state.character_decisions, project_knowledge
+        )
         self.script_editor.set_character_names(self.list_proposed_character_names())
 
     def set_highlight_own_colors(self, own_colors: dict[str, str]) -> None:
@@ -179,7 +182,8 @@ class ScriptTab(QWidget):
     def start_ai_type_refinement(self) -> None:
         """Let the AI retype the uncertain directions in the background (also Tools > Re-analyze).
 
-        The script stays usable meanwhile; the new types appear when the AI is done. Edited text is typed by the user: no AI.
+        The script stays usable meanwhile; the new types appear when the AI is done.
+        Edited text is typed by the user: no AI.
         """
         self.ai_refinement.start()
 
@@ -200,9 +204,6 @@ class ScriptTab(QWidget):
     def list_speakers_of_element(self, element_index: int) -> list[str]:
         return self.state.get_line_lookup().list_speakers_of_element(element_index)
 
-    def has_analysis(self) -> bool:
-        return self.state.corrected_script is not None
-
     def get_character_names(self) -> tuple[str, ...]:
         return self.state.corrected_script.character_names
 
@@ -216,7 +217,9 @@ class ScriptTab(QWidget):
 
     def apply_character_highlight(self) -> None:
         """Color the names of the characters selected in the navigator, and the picked cues, in both texts."""
-        highlight_ranges = list_cue_highlight_ranges(self.state.corrected_script, self.character_panel.get_highlight_colors())
+        highlight_ranges = list_cue_highlight_ranges(
+            self.state.corrected_script, self.character_panel.get_highlight_colors()
+        )
         highlight_ranges += self.picks.list_highlight_ranges(self.palette())  # after: drawn on top
         self.script_text_view.set_highlight_ranges(highlight_ranges)
         self.script_editor.set_highlight_ranges(self.state.get_line_lookup().move_ranges_to_elements(highlight_ranges))
@@ -239,7 +242,11 @@ class ScriptTab(QWidget):
         self.ai_refinement = AiRefinementController(self.ai_status_label, self.state)
         self.picks = ScriptPicks(self, get_line_lookup, script_views)
         self.character_actions = CharacterActions(
-            self, get_line_lookup, self.picks, script_views, self.view_pages.currentWidget,
+            self,
+            get_line_lookup,
+            self.picks,
+            script_views,
+            self.view_pages.currentWidget,
             self.list_proposed_character_names,
         )
         self.renaming = CharacterRenaming(self)
@@ -256,7 +263,9 @@ class ScriptTab(QWidget):
         self.script_text_view.type_reset_requested.connect(self.corrections.reset_types)
         self.script_text_view.edit_requested.connect(views.on_edit_requested)
         self.script_text_view.read_requested.connect(views.on_read_requested)
-        self.script_text_view.add_context_menu_actions([self.show_original_action, *self.corrections.build_undo_actions()])
+        self.script_text_view.add_context_menu_actions(
+            [self.show_original_action, *self.corrections.build_undo_actions()]
+        )
         self.script_text_view.set_context_menu_extender(self.context_menus.add_actions_at_line)
         self.script_text_view.cue_pick_requested.connect(picks.toggle)
         self.script_text_view.line_clicked.connect(lambda _line_index: picks.clear())
@@ -317,7 +326,9 @@ class ScriptTab(QWidget):
         self.character_overview.character_decisions_requested.connect(self.corrections.change_character_decisions)
         self.character_overview.character_rename_typed.connect(self.character_rename_typed)
         self.character_overview.characters_merge_requested.connect(self.renaming.merge_characters)
-        self.character_overview.character_lines_table.set_lines_menu_extender(self.character_actions.add_actions_for_rows)
+        self.character_overview.character_lines_table.set_lines_menu_extender(
+            self.character_actions.add_actions_for_rows
+        )
         self.character_overview.character_lines_table.speaker_edited.connect(self.renaming.on_speaker_edited)
         self.occurrence_table.line_activated.connect(self.views.go_to_script_line)
         self.occurrence_table.set_lines_menu_extender(self.context_menus.add_list_row_actions)
@@ -336,9 +347,11 @@ class ScriptTab(QWidget):
         self.views.update_edit_hint()
         self.show_original_action.setText(self.tr("Show original"))
         self.navigator_button.setToolTip(self.tr("Show or hide the navigator: scenes and characters"))
-        self.find_bar.search_field.setToolTip(self.tr("Find in the script ({0})").format(
-            QKeySequence(QKeySequence.StandardKey.Find).toString(QKeySequence.SequenceFormat.NativeText)
-        ))
+        self.find_bar.search_field.setToolTip(
+            self.tr("Find in the script ({0})").format(
+                QKeySequence(QKeySequence.StandardKey.Find).toString(QKeySequence.SequenceFormat.NativeText)
+            )
+        )
         self.script_editor.setPlaceholderText(
             self.tr(
                 "Type your script here: Return goes from character to dialog and back, Tab changes the line type.\n\n"
@@ -383,7 +396,9 @@ class ScriptTab(QWidget):
         self.script_text_view.set_classified_lines(corrected_script.classified_lines)
         self.scene_panel.set_scenes(list_scenes(corrected_script))
         self.character_panel.set_characters(corrected_script.character_names)
-        self.character_overview.set_analyzed_script(corrected_script, self.state.character_decisions, self._project_knowledge)
+        self.character_overview.set_analyzed_script(
+            corrected_script, self.state.character_decisions, self._project_knowledge
+        )
         self.view_selector.set_counts(count_items_per_view(corrected_script))
         self.views.refresh_list()
         self.apply_character_highlight()

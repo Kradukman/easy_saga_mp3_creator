@@ -65,7 +65,9 @@ def _list_accented_letters() -> dict[str, str]:
         base_letter = remove_accents(accented_letter)
         if len(base_letter) == 1 and base_letter != accented_letter and base_letter.isalpha():
             if accented_letter not in accented_letters_by_letter.get(base_letter, ""):
-                accented_letters_by_letter[base_letter] = accented_letters_by_letter.get(base_letter, "") + accented_letter
+                accented_letters_by_letter[base_letter] = (
+                    accented_letters_by_letter.get(base_letter, "") + accented_letter
+                )
     return accented_letters_by_letter
 
 

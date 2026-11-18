@@ -70,32 +70,72 @@ class LineTypeSpec:
 
 _LINE_TYPES = (
     LineTypeSpec(
-        ScriptElementType.SCENE, is_scene_heading=True, separates_turns=True, editable_order=0, selection_cycle_order=5,
-        type_after_return=ScriptElementType.INDICATION, default_tag="SC", starts_fountain_paragraph=True, fountain_prefix=".",
+        ScriptElementType.SCENE,
+        is_scene_heading=True,
+        separates_turns=True,
+        editable_order=0,
+        selection_cycle_order=5,
+        type_after_return=ScriptElementType.INDICATION,
+        default_tag="SC",
+        starts_fountain_paragraph=True,
+        fountain_prefix=".",
     ),
     LineTypeSpec(
-        ScriptElementType.CHARACTER, is_cue=True, editable_order=1, selection_cycle_order=3,
-        type_after_return=ScriptElementType.DIALOG, default_tag="CHAR", starts_fountain_paragraph=True, fountain_prefix="@",
+        ScriptElementType.CHARACTER,
+        is_cue=True,
+        editable_order=1,
+        selection_cycle_order=3,
+        type_after_return=ScriptElementType.DIALOG,
+        default_tag="CHAR",
+        starts_fountain_paragraph=True,
+        fountain_prefix="@",
     ),
     LineTypeSpec(
-        ScriptElementType.DIALOG, is_dialog=True, holds_inline_directions=True, editable_order=2, selection_cycle_order=4,
-        type_after_return=ScriptElementType.CHARACTER, default_tag="DIAL",
+        ScriptElementType.DIALOG,
+        is_dialog=True,
+        holds_inline_directions=True,
+        editable_order=2,
+        selection_cycle_order=4,
+        type_after_return=ScriptElementType.CHARACTER,
+        default_tag="DIAL",
     ),
     LineTypeSpec(
-        ScriptElementType.INDICATION, is_direction=True, is_indication=True, separates_turns=True, editable_order=3,
-        selection_cycle_order=0, default_tag="IND",
+        ScriptElementType.INDICATION,
+        is_direction=True,
+        is_indication=True,
+        separates_turns=True,
+        editable_order=3,
+        selection_cycle_order=0,
+        default_tag="IND",
     ),
     LineTypeSpec(
-        ScriptElementType.SOUND_DESIGN, is_direction=True, spans_lines=True, separates_turns=True, editable_order=4,
-        selection_cycle_order=1, default_tag="SFX", fountain_prefix="SFX: ",
+        ScriptElementType.SOUND_DESIGN,
+        is_direction=True,
+        spans_lines=True,
+        separates_turns=True,
+        editable_order=4,
+        selection_cycle_order=1,
+        default_tag="SFX",
+        fountain_prefix="SFX: ",
     ),
     LineTypeSpec(
-        ScriptElementType.MUSIC, is_direction=True, spans_lines=True, separates_turns=True, editable_order=5,
-        selection_cycle_order=2, default_tag="MUS", fountain_prefix="MUSIC: ",
+        ScriptElementType.MUSIC,
+        is_direction=True,
+        spans_lines=True,
+        separates_turns=True,
+        editable_order=5,
+        selection_cycle_order=2,
+        default_tag="MUS",
+        fountain_prefix="MUSIC: ",
     ),
     LineTypeSpec(
-        ScriptElementType.NOTE, is_note=True, editable_order=6, selection_cycle_order=6,
-        type_after_return=ScriptElementType.CHARACTER, default_tag="NOTE", starts_fountain_paragraph=True,
+        ScriptElementType.NOTE,
+        is_note=True,
+        editable_order=6,
+        selection_cycle_order=6,
+        type_after_return=ScriptElementType.CHARACTER,
+        default_tag="NOTE",
+        starts_fountain_paragraph=True,
     ),
     LineTypeSpec(ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE),
     LineTypeSpec(ScriptElementType.OTHER, editor_type=ScriptElementType.INDICATION),
@@ -115,7 +155,9 @@ def get_line_type(element_type: ScriptElementType) -> LineTypeSpec:
     return _LINE_TYPES_BY_ELEMENT_TYPE[element_type]
 
 
-def list_line_types(is_kept: Callable[[LineTypeSpec], bool], order_key: str = "editable_order") -> tuple[ScriptElementType, ...]:
+def list_line_types(
+    is_kept: Callable[[LineTypeSpec], bool], order_key: str = "editable_order"
+) -> tuple[ScriptElementType, ...]:
     """The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared)."""
     kept_types = [line_type for line_type in _LINE_TYPES if is_kept(line_type)]
     kept_types.sort(key=lambda line_type: (getattr(line_type, order_key) is None, getattr(line_type, order_key) or 0))

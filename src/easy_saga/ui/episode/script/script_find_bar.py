@@ -48,7 +48,11 @@ class ScriptFindBar(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(4, 2, 4, 2)
         for bar_widget in (
-            self.search_field, self.type_combo, self.match_count_label, self.previous_button, self.next_button
+            self.search_field,
+            self.type_combo,
+            self.match_count_label,
+            self.previous_button,
+            self.next_button,
         ):
             layout.addWidget(bar_widget)
         self._fill_type_combo()

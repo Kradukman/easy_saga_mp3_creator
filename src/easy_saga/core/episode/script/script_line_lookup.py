@@ -80,7 +80,9 @@ class ScriptLineLookup:
 
     def move_ranges_to_elements(self, line_ranges: list[HighlightRange]) -> list[HighlightRange]:
         """Ranges of analysis lines as ranges of editor elements (the same once the text is edited)."""
-        return list(line_ranges) if self.is_text_edited else move_ranges_to_elements(line_ranges, self._element_positions)
+        return (
+            list(line_ranges) if self.is_text_edited else move_ranges_to_elements(line_ranges, self._element_positions)
+        )
 
     def find_cue_element_indexes(self, cue_line_indexes: list[int]) -> list[int]:
         """The editor element holding the cue of each line (one per line once the text is edited)."""
@@ -92,7 +94,9 @@ class ScriptLineLookup:
             if (classified_line := self.get_line(line_index)) is not None
             and (cue_segment := classified_line.cue_segment) is not None
         ]
-        return [element_range.line_index for element_range in move_ranges_to_elements(cue_ranges, self._element_positions)]
+        return [
+            element_range.line_index for element_range in move_ranges_to_elements(cue_ranges, self._element_positions)
+        ]
 
     @cached_property
     def _element_positions(self) -> list:

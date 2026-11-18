@@ -23,14 +23,13 @@ from easy_saga.core.project.project_model import (
 )
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.character_identity import (
-    CharacterDecisions,
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name
+from easy_saga.core.episode.script.character_suggestions import (
     ProjectNameKnowledge,
     SimilarNamePair,
     SpeakingTurn,
     are_names_similar,
     build_similar_name_pair,
-    is_group_name,
     is_shared_name,
     keep_best_typo_targets,
     list_speaking_turns,
@@ -159,7 +158,9 @@ def with_character_changed(project: Project, character_id: str, name: str, descr
             is_renamed = name_key(name) != name_key(character.name)
             if is_renamed and character.name not in script_names:
                 script_names = script_names + (character.name,)
-            character = replace(character, name=name.strip() or character.name, description=description, script_names=script_names)
+            character = replace(
+                character, name=name.strip() or character.name, description=description, script_names=script_names
+            )
         changed_characters.append(character)
     return replace(project, characters=tuple(changed_characters))
 
@@ -197,7 +198,9 @@ def with_characters_merged(project: Project, kept_character_id: str, merged_char
     merged_character = characters_by_id.get(merged_character_id)
     if kept_character is None or merged_character is None or kept_character_id == merged_character_id:
         return project
-    script_names = tuple(dict.fromkeys((*kept_character.script_names, merged_character.name, *merged_character.script_names)))
+    script_names = tuple(
+        dict.fromkeys((*kept_character.script_names, merged_character.name, *merged_character.script_names))
+    )
     descriptions = [text for text in (kept_character.description.strip(), merged_character.description.strip()) if text]
     kept_markers = {marker for setup in kept_character.recording_setups for marker in setup.markers}
     added_setups = tuple(
@@ -350,7 +353,9 @@ def _build_project_character_stats(
     character_stats = []
     for character in project.characters:
         appearances = appearances_by_id.get(character.character_id, [])
-        is_one_character = not is_group_name(character.name, CharacterDecisions()) and not is_shared_name(character.name)
+        is_one_character = not is_group_name(character.name, CharacterDecisions()) and not is_shared_name(
+            character.name
+        )
         if appearances and is_one_character:
             line_count = sum(appearance.spoken_line_count for appearance in appearances)
             character_stats.append(CharacterStats(character.name, line_count, 0, appearances[0].episode_title))
@@ -386,9 +391,13 @@ def _list_project_speaking_turns(project: Project, summaries: list[EpisodeCharac
     project_turns = []
     for summary in summaries:
         for turn_index, speaking_turn in enumerate(summary.speaking_turns):
-            global_names = tuple(_get_global_name(project, speaker_name) for speaker_name in speaking_turn.speaker_names)
+            global_names = tuple(
+                _get_global_name(project, speaker_name) for speaker_name in speaking_turn.speaker_names
+            )
             follows_direction = speaking_turn.follows_direction or turn_index == 0
-            project_turns.append(replace(speaking_turn, speaker_names=global_names, follows_direction=follows_direction))
+            project_turns.append(
+                replace(speaking_turn, speaker_names=global_names, follows_direction=follows_direction)
+            )
     return project_turns
 
 

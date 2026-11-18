@@ -51,8 +51,15 @@ class TextFormatToolbar(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         for toolbar_widget in (
-            self.bold_button, self.italic_button, self.underline_button, self.strikethrough_button, self.font_combo,
-            self.size_combo, self.text_color_button, self.background_color_button, self.clear_button,
+            self.bold_button,
+            self.italic_button,
+            self.underline_button,
+            self.strikethrough_button,
+            self.font_combo,
+            self.size_combo,
+            self.text_color_button,
+            self.background_color_button,
+            self.clear_button,
         ):
             layout.addWidget(toolbar_widget)
         self._update_color_buttons()

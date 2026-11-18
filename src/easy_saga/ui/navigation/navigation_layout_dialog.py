@@ -4,8 +4,17 @@ Non-modal like the settings: a choice applies at once. The dialog only emits the
 the main window applies and saves it.
 """
 
-from PySide6.QtCore import QEvent, Signal
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.navigation.navigation_layout import (
@@ -63,7 +72,9 @@ class NavigationLayoutDialog(QDialog):
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Customize tree"))
         self.hint_label.setText(
-            self.tr("Choose where each element goes. You can also right-click the tree or a tab, or drag a tab to the tree.")
+            self.tr(
+                "Choose where each element goes. You can also right-click the tree or a tab, or drag a tab to the tree."
+            )
         )
         level_titles = {
             PROJECT_LEVEL: self.tr("Project"),
@@ -72,7 +83,11 @@ class NavigationLayoutDialog(QDialog):
         }
         for level, level_label in self.level_labels.items():
             level_label.setText(f"<b>{level_titles[level]}</b>")
-        placement_names = {Placement.TREE.value: self.tr("Tree"), Placement.TAB.value: self.tr("Tab"), Placement.HIDDEN.value: self.tr("Hidden")}
+        placement_names = {
+            Placement.TREE.value: self.tr("Tree"),
+            Placement.TAB.value: self.tr("Tab"),
+            Placement.HIDDEN.value: self.tr("Hidden"),
+        }
         for element_key, placement_combo in self.placement_combos.items():
             self.element_labels[element_key].setText(get_element_title(element_key))
             for item_index in range(placement_combo.count()):

@@ -58,7 +58,9 @@ def test_imported_cue_lines_become_character_direction_and_dialog(tmp_path):
         ScriptElement(Type.SCENE, "SEQUENCE 01"),
         ScriptElement(Type.INDICATION, "Explosions en fond"),  # no keyword: the rules say indication
         ScriptElement(Type.CHARACTER, "NELI"),
-        ScriptElement(Type.DIALOG, "Par ici ! (hurlant) Vite !", inline_segments=(InlineSegment(10, 19, Type.INDICATION),)),
+        ScriptElement(
+            Type.DIALOG, "Par ici ! (hurlant) Vite !", inline_segments=(InlineSegment(10, 19, Type.INDICATION),)
+        ),
         ScriptElement(Type.CHARACTER, "MERE"),
         ScriptElement(Type.INDICATION, "essoufflee", is_in_speech=True),
     ]
@@ -142,7 +144,11 @@ def test_formatted_words_survive_a_fountain_round_trip(tmp_path: Path):
             Type.DIALOG,
             "Il est très fort (hurlant) et seul, 5 * 3_000.",
             inline_segments=(InlineSegment(17, 26, Type.INDICATION),),
-            runs=(TextRun(7, 11, is_bold=True), TextRun(12, 16, is_italic=True, is_bold=True), TextRun(30, 34, is_underlined=True)),
+            runs=(
+                TextRun(7, 11, is_bold=True),
+                TextRun(12, 16, is_italic=True, is_bold=True),
+                TextRun(30, 34, is_underlined=True),
+            ),
         ),
     ]
     fountain_path = tmp_path / "formatted.fountain"

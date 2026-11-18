@@ -12,7 +12,14 @@ in the script (right-click ▸ Jump to the next line on click turns it off; an a
 from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QLabel, QListWidget, QListWidgetItem, QMenu, QVBoxLayout, QWidget
+    QAbstractItemView,
+    QApplication,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+    QVBoxLayout,
+    QWidget,
 )
 
 from easy_saga.ui.common.color_choice import ask_color
@@ -116,7 +123,9 @@ class CharacterHighlightPanel(QWidget):
     def rename_character(self, old_name: str, new_name: str) -> None:
         """A character was renamed: it stays selected with the same color (the new list comes after)."""
         self._selection_order = [new_name if name == old_name else name for name in self._selection_order]
-        self._colors_by_name = {new_name if name == old_name else name: color for name, color in self._colors_by_name.items()}
+        self._colors_by_name = {
+            new_name if name == old_name else name: color for name, color in self._colors_by_name.items()
+        }
 
     def get_current_character_name(self) -> str:
         """The character of the current item ("" without one)."""
@@ -142,7 +151,10 @@ class CharacterHighlightPanel(QWidget):
         self.title_label.setText(self.tr("Characters"))
         self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.character_list.setToolTip(
-            self.tr("Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range.")
+            self.tr(
+                "Click to highlight a character in the script; "
+                "Cmd-click or Ctrl-click to add one, Shift-click for a range."
+            )
         )
         self.rename_action.setText(self.tr("Rename…"))
         self.highlight_settings_action.setText(self.tr("Highlight colors…"))
@@ -214,12 +226,22 @@ class CharacterHighlightPanel(QWidget):
             character_item.setIcon(build_color_swatch_icon(color, _SWATCH_SIZE) if color else empty_icon)
         self.highlight_changed.emit(dict(self._colors_by_name))
 
+    def get_slot_colors(self) -> list[str]:
+        """The selection colors, in order."""
+        return list(self._slot_colors)
+
+    def get_own_colors(self) -> dict[str, str]:
+        """The colors the user gave to characters (name -> color)."""
+        return dict(self._own_colors)
+
     def _get_shown_color(self, character_name: str) -> str:
         """The color of the square: the highlight color when selected, else the own color, else "" (no square)."""
         return self._colors_by_name.get(character_name) or self._own_colors.get(character_name, "")
 
     def _ask_character_color(self, character_name: str) -> None:
-        chosen_color = ask_color(self, self._get_shown_color(character_name), self.tr("Color of {0}").format(character_name))
+        chosen_color = ask_color(
+            self, self._get_shown_color(character_name), self.tr("Color of {0}").format(character_name)
+        )
         if chosen_color is not None:
             self.choose_character_color(character_name, chosen_color)
 

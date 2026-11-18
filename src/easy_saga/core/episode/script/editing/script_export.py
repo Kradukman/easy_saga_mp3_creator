@@ -54,7 +54,9 @@ def select_character_elements(
 ) -> list[ScriptElement]:
     """The character's lines, as the mode says (a speech shared with others counts)."""
     speeches = _list_speeches(script_elements, speakers_by_element)
-    chosen_speech_positions = [position for position, speech in enumerate(speeches) if character_name in speech.speakers]
+    chosen_speech_positions = [
+        position for position, speech in enumerate(speeches) if character_name in speech.speakers
+    ]
     if mode == CharacterExportMode.DIALOG_ONLY:
         return [
             ScriptElement(ScriptElementType.INDICATION, script_elements[element_index].text)

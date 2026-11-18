@@ -28,7 +28,9 @@ def describe_script_format(analyzed_script: AnalyzedScript) -> str:
         CharacterCueStyle.INLINE: QCoreApplication.translate("ScriptInfo", "“Name{0} dialog” on one line").format(
             format_profile.inline_separator.rstrip()
         ),
-        CharacterCueStyle.NATIVE: QCoreApplication.translate("ScriptInfo", "typed elements (editor, Fountain, Final Draft)"),
+        CharacterCueStyle.NATIVE: QCoreApplication.translate(
+            "ScriptInfo", "typed elements (editor, Fountain, Final Draft)"
+        ),
         CharacterCueStyle.NONE: QCoreApplication.translate("ScriptInfo", "no character convention found"),
     }
     return QCoreApplication.translate("ScriptInfo", "Format: {0} · {1} characters").format(

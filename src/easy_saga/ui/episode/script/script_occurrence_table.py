@@ -7,7 +7,15 @@ right-click menu is filled by the owner for the selected rows' lines. Model/view
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import (
+    QAbstractTableModel,
+    QModelIndex,
+    QPersistentModelIndex,
+    QPoint,
+    QSortFilterProxyModel,
+    Qt,
+    Signal,
+)
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QMenu, QTableView, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -37,7 +45,9 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
         self._setup_names_by_line: dict[int, str] = {}
         self._is_dark = False
 
-    def set_occurrences(self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None) -> None:
+    def set_occurrences(
+        self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None
+    ) -> None:
         """Replace all rows; `setup_names_by_line` gives the recording setup of each line (optional)."""
         self.beginResetModel()
         self._occurrences = occurrences
@@ -70,7 +80,9 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
             item_flags |= Qt.ItemFlag.ItemIsEditable
         return item_flags
 
-    def setData(self, index: QModelIndex | QPersistentModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
+    def setData(
+        self, index: QModelIndex | QPersistentModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole
+    ) -> bool:
         """A character name typed for this line (an unchanged or empty name does nothing)."""
         if role != Qt.ItemDataRole.EditRole or not self.is_speaker_cell(index):
             return False
@@ -82,7 +94,11 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
 
     def is_speaker_cell(self, index: QModelIndex | QPersistentModelIndex) -> bool:
         """The Character cell of a line somebody speaks."""
-        return index.isValid() and index.column() == _CHARACTER_COLUMN and bool(self._occurrences[index.row()].speaker_name)
+        return (
+            index.isValid()
+            and index.column() == _CHARACTER_COLUMN
+            and bool(self._occurrences[index.row()].speaker_name)
+        )
 
     def data(self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
         occurrence = self._occurrences[index.row()]
@@ -142,7 +158,9 @@ class ScriptOccurrenceTable(QTableView):
 
     def get_selected_line_indexes(self) -> list[int]:
         """The script lines of the selected rows, in reading order."""
-        selected_rows = {self._sort_proxy_model.mapToSource(index).row() for index in self.selectionModel().selectedRows()}
+        selected_rows = {
+            self._sort_proxy_model.mapToSource(index).row() for index in self.selectionModel().selectedRows()
+        }
         return sorted({self.occurrence_model.get_occurrence(row).line_index for row in selected_rows})
 
     def get_current_line_index(self) -> int | None:
@@ -152,7 +170,9 @@ class ScriptOccurrenceTable(QTableView):
             return None
         return self.occurrence_model.get_occurrence(self._sort_proxy_model.mapToSource(current_index).row()).line_index
 
-    def set_occurrences(self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None) -> None:
+    def set_occurrences(
+        self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None
+    ) -> None:
         """Show these occurrences in reading order and hide the columns with no content."""
         self.occurrence_model.set_occurrences(occurrences, setup_names_by_line)
         self._sort_proxy_model.sort(-1)  # back to reading order
@@ -187,7 +207,7 @@ class ScriptOccurrenceTable(QTableView):
         lines_menu.deleteLater()
 
     def _on_row_activated(self, proxy_index: QModelIndex) -> None:
-        """Double-click / Enter: edit the Character cell, or (any other cell) tell which script line this row comes from."""
+        """Double-click / Enter: edit the Character cell, or (any other cell) tell which script line the row is."""
         if self.occurrence_model.is_speaker_cell(self._sort_proxy_model.mapToSource(proxy_index)):
             self.edit(proxy_index)
             return

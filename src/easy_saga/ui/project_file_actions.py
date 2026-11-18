@@ -45,12 +45,17 @@ class ProjectFileActions(QObject):
     def open_project(self, project_folder: Path) -> bool:
         """Show a saved project; tell the user what could not be read."""
         if not is_project_folder(project_folder):
-            self._warn(self.tr("Cannot open project"), self.tr("{0} is not a project folder.").format(project_folder.name))
+            self._warn(
+                self.tr("Cannot open project"), self.tr("{0} is not a project folder.").format(project_folder.name)
+            )
             return False
         try:
             loaded_project = self._project_controller.open_project(project_folder)
         except ProjectFileError as error:
-            self._warn(self.tr("Cannot open project"), self.tr("{0} could not be read:\n{1}").format(project_folder.name, error))
+            self._warn(
+                self.tr("Cannot open project"),
+                self.tr("{0} could not be read:\n{1}").format(project_folder.name, error),
+            )
             return False
         if loaded_project.unreadable_episode_files:
             self._warn(
@@ -76,9 +81,13 @@ class ProjectFileActions(QObject):
 
     def save_project_as(self) -> bool:
         """File ▸ Save project as…: a new project folder (name.esaga)."""
-        default_path = Path(self._get_projects_folder()) / (self._project_controller.get_project_name() + PROJECT_FOLDER_SUFFIX)
+        default_path = Path(self._get_projects_folder()) / (
+            self._project_controller.get_project_name() + PROJECT_FOLDER_SUFFIX
+        )
         chosen_path, _selected_filter = QFileDialog.getSaveFileName(
-            self._window, self.tr("Save project"), str(default_path),
+            self._window,
+            self.tr("Save project"),
+            str(default_path),
             self.tr("Easy Saga projects (*{0})").format(PROJECT_FOLDER_SUFFIX),
         )
         if not chosen_path:
@@ -87,7 +96,10 @@ class ProjectFileActions(QObject):
         if project_folder.suffix != PROJECT_FOLDER_SUFFIX:
             project_folder = project_folder.with_name(project_folder.name + PROJECT_FOLDER_SUFFIX)
         if project_folder.is_file():
-            self._warn(self.tr("Cannot save project"), self.tr("{0} is a file, not a project folder.").format(project_folder.name))
+            self._warn(
+                self.tr("Cannot save project"),
+                self.tr("{0} is a file, not a project folder.").format(project_folder.name),
+            )
             return False
         return self._save_project_in(project_folder)
 

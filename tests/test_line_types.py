@@ -14,7 +14,15 @@ def test_every_line_type_is_in_the_catalog():
 
 
 def test_the_lists_follow_the_catalog_order():
-    assert list_editable_types() == (Type.SCENE, Type.CHARACTER, Type.DIALOG, Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.NOTE)
+    assert list_editable_types() == (
+        Type.SCENE,
+        Type.CHARACTER,
+        Type.DIALOG,
+        Type.INDICATION,
+        Type.SOUND_DESIGN,
+        Type.MUSIC,
+        Type.NOTE,
+    )
     assert list_direction_types() == (Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC)
     assert not is_direction_type(None)
 

@@ -1,10 +1,10 @@
 """Group lines ("Tous", "Tout le monde"…): choose, line by line, which characters say them."""
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.character_identity import GroupLine
+from easy_saga.core.episode.script.character_suggestions import GroupLine
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
 _CHECKBOX_COLUMN_COUNT = 3
@@ -51,9 +51,7 @@ class GroupLinesPanel(QWidget):
                 speaker_checkbox, checkbox_index // _CHECKBOX_COLUMN_COUNT, checkbox_index % _CHECKBOX_COLUMN_COUNT
             )
         apply_button = QPushButton(self.tr("Apply"))
-        apply_button.clicked.connect(
-            lambda: self._choose_speakers([group_line.line_index], speaker_checkboxes)
-        )
+        apply_button.clicked.connect(lambda: self._choose_speakers([group_line.line_index], speaker_checkboxes))
         answers_layout = QHBoxLayout()
         answers_layout.addWidget(apply_button)
         if group_line.scene_title:

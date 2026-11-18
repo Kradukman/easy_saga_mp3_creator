@@ -1,6 +1,10 @@
 """Tests for script elements on the clipboard: JSON round trip and partial lines."""
 
-from easy_saga.core.episode.script.editing.script_element_clipboard import clip_element, read_elements_json, write_elements_json
+from easy_saga.core.episode.script.editing.script_element_clipboard import (
+    clip_element,
+    read_elements_json,
+    write_elements_json,
+)
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.script_line import TextRun

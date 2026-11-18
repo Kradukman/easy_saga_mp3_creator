@@ -17,7 +17,9 @@ from easy_saga.core.episode.script.line_types import (
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 # Tab on selected whole lines: directions first, then the other types (the catalog's cycle order).
-_SELECTION_TYPE_CYCLE = list_line_types(lambda line_type: line_type.selection_cycle_order is not None, "selection_cycle_order")
+_SELECTION_TYPE_CYCLE = list_line_types(
+    lambda line_type: line_type.selection_cycle_order is not None, "selection_cycle_order"
+)
 # Tab on selected words in a line: they become a direction, then back to the line's own type (None).
 _INLINE_TYPE_CYCLE = (None, *list_direction_types())
 

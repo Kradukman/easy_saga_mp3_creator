@@ -18,7 +18,9 @@ def test_a_pdf_is_written(qtbot, tmp_path: Path):
         ScriptElement(Type.DIALOG, "Bien dormi.", format_runs=(FormatRun(5, 10, TextFormat(is_italic=True)),)),
     ]
 
-    save_pdf_file(pdf_path, elements, US_PODCAST_LAYOUT, get_default_script_font(), {"tyfus": TextFormat(is_bold=True)}, {})
+    save_pdf_file(
+        pdf_path, elements, US_PODCAST_LAYOUT, get_default_script_font(), {"tyfus": TextFormat(is_bold=True)}, {}
+    )
 
     assert pdf_path.read_bytes().startswith(b"%PDF")
 

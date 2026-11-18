@@ -37,7 +37,11 @@ class TextFormat:
 
     def merged_with(self, other: "TextFormat") -> "TextFormat":
         """This format with what `other` sets on top (the other one wins where it says something)."""
-        changes = {format_field.name: getattr(other, format_field.name) for format_field in fields(other) if _is_set(other, format_field.name)}
+        changes = {
+            format_field.name: getattr(other, format_field.name)
+            for format_field in fields(other)
+            if _is_set(other, format_field.name)
+        }
         return replace(self, **changes)
 
 
@@ -99,7 +103,11 @@ def clip_format_runs(format_runs: tuple[FormatRun, ...], start: int, end: int) -
 
 def text_format_to_json(text_format: TextFormat) -> dict:
     """Only the attributes that are set."""
-    return {format_field.name: getattr(text_format, format_field.name) for format_field in fields(text_format) if _is_set(text_format, format_field.name)}
+    return {
+        format_field.name: getattr(text_format, format_field.name)
+        for format_field in fields(text_format)
+        if _is_set(text_format, format_field.name)
+    }
 
 
 def text_format_from_json(json_format: object) -> TextFormat:
@@ -114,20 +122,32 @@ def text_format_from_json(json_format: object) -> TextFormat:
 
 
 def format_runs_to_json(format_runs: tuple[FormatRun, ...]) -> list:
-    return [[format_run.start, format_run.end, text_format_to_json(format_run.text_format)] for format_run in format_runs]
+    return [
+        [format_run.start, format_run.end, text_format_to_json(format_run.text_format)] for format_run in format_runs
+    ]
 
 
 def format_runs_from_json(json_runs: object) -> tuple[FormatRun, ...]:
     if not isinstance(json_runs, list):
         return ()
-    return tuple(FormatRun(int(start), int(end), text_format_from_json(json_format)) for start, end, json_format in json_runs)
+    return tuple(
+        FormatRun(int(start), int(end), text_format_from_json(json_format)) for start, end, json_format in json_runs
+    )
 
 
 def episode_formatting_to_json(formatting: EpisodeFormatting) -> dict:
     return {
-        "type_formats": {element_type.value: text_format_to_json(text_format) for element_type, text_format in formatting.type_formats.items()},
-        "character_formats": {character_key: text_format_to_json(text_format) for character_key, text_format in formatting.character_formats.items()},
-        "setup_formats": {setup_id: text_format_to_json(text_format) for setup_id, text_format in formatting.setup_formats.items()},
+        "type_formats": {
+            element_type.value: text_format_to_json(text_format)
+            for element_type, text_format in formatting.type_formats.items()
+        },
+        "character_formats": {
+            character_key: text_format_to_json(text_format)
+            for character_key, text_format in formatting.character_formats.items()
+        },
+        "setup_formats": {
+            setup_id: text_format_to_json(text_format) for setup_id, text_format in formatting.setup_formats.items()
+        },
     }
 
 

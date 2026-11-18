@@ -11,7 +11,11 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QMessageBox, QWidget
 
-from easy_saga.core.episode.script.editing.page_layouts import CUSTOM_LAYOUT_KEY_PREFIX, ScriptPageLayout, with_type_formats
+from easy_saga.core.episode.script.editing.page_layouts import (
+    CUSTOM_LAYOUT_KEY_PREFIX,
+    ScriptPageLayout,
+    with_type_formats,
+)
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
@@ -21,7 +25,7 @@ from easy_saga.ui.episode.script.script_formatting import ScriptFormatting
 
 
 class ScriptLayoutController(QObject):
-    """Drives the formatting toolbar and owns `ScriptFormatting`; `changed` when the episode's layout or formatting changed."""
+    """Drives the formatting toolbar and owns `ScriptFormatting`; `changed` when the layout or formatting changed."""
 
     changed = Signal()  # the episode's layout or formatting changed: save the episode
     layout_editing_requested = Signal(object, bool)  # (layout, is_new): the window opens the layout popup
@@ -77,7 +81,9 @@ class ScriptLayoutController(QObject):
         """The chosen layout, with the episode's changes to it, in the editor."""
         chosen_layout = self._editor_toolbar.get_page_layout()
         self._shown_layout_key = chosen_layout.key
-        self._script_editor.set_page_layout(with_type_formats(chosen_layout, self.script_formatting.formatting.type_formats))
+        self._script_editor.set_page_layout(
+            with_type_formats(chosen_layout, self.script_formatting.formatting.type_formats)
+        )
         self.script_formatting.set_layout(chosen_layout)
         self._editor_toolbar.set_layout_modified(self.script_formatting.formatting.is_layout_modified)
         self.show_format_at_cursor()
@@ -107,8 +113,10 @@ class ScriptLayoutController(QObject):
         answer = QMessageBox.question(
             self._parent_widget,
             self.tr("Change the layout?"),
-            self.tr("The changes made to the layout in this episode will be lost. Save them first with "
-                    "“Save the changes as a custom layout…” in the layout list."),
+            self.tr(
+                "The changes made to the layout in this episode will be lost. Save them first with "
+                "“Save the changes as a custom layout…” in the layout list."
+            ),
             QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
         )
         return answer == QMessageBox.StandardButton.Discard

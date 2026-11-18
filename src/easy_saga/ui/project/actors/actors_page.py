@@ -5,7 +5,7 @@ the characters they play (tick a character to cast this actor). Every change is 
 project at once (and saved with it); the page is refreshed from the project.
 """
 
-from PySide6.QtCore import QEvent, Qt, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -81,9 +81,6 @@ class ActorsPage(QWidget):
         self.name_field.setFocus()
         self.name_field.selectAll()
 
-    def get_selected_actor_id(self) -> str:
-        return self._selected_actor_id
-
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search an actor…"))
         self.add_actor_button.setText(self.tr("+ Actor"))
@@ -121,7 +118,12 @@ class ActorsPage(QWidget):
         return list_column
 
     def _build_actor_card(self) -> QWidget:
-        self.name_label, self.contacts_label, self.notes_label, self.characters_label = QLabel(), QLabel(), QLabel(), QLabel()
+        self.name_label, self.contacts_label, self.notes_label, self.characters_label = (
+            QLabel(),
+            QLabel(),
+            QLabel(),
+            QLabel(),
+        )
         self.name_field = QLineEdit()
         self.name_field.editingFinished.connect(self._send_actor_card)
         self.contacts_table = QTableWidget(0, 2)
@@ -210,7 +212,9 @@ class ActorsPage(QWidget):
         for character in sorted(self._characters, key=lambda shown_character: shown_character.name.casefold()):
             item_text = character.name
             if character.actor_id and character.actor_id != actor_id:
-                item_text = self.tr("{0} (played by {1})").format(character.name, actor_names_by_id.get(character.actor_id, "?"))
+                item_text = self.tr("{0} (played by {1})").format(
+                    character.name, actor_names_by_id.get(character.actor_id, "?")
+                )
             character_item = QListWidgetItem(item_text)
             character_item.setData(_ACTOR_ID_ROLE, character.character_id)
             character_item.setFlags(character_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)

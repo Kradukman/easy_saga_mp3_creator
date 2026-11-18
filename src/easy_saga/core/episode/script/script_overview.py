@@ -150,7 +150,9 @@ def compute_character_stats(analyzed_script: AnalyzedScript) -> list[CharacterSt
                 for speaker_name in classified_line.speaker_names:
                     word_counts[speaker_name] = word_counts.get(speaker_name, 0) + segment_word_count
     return [
-        CharacterStats(name, spoken_line_counts.get(name, 0), word_counts.get(name, 0), first_scene_titles.get(name, ""))
+        CharacterStats(
+            name, spoken_line_counts.get(name, 0), word_counts.get(name, 0), first_scene_titles.get(name, "")
+        )
         for name in analyzed_script.character_names
     ]
 

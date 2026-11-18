@@ -91,9 +91,7 @@ def _find_body_start(
     Cues of minor characters (who speak less than 3 times) may come first: they are part of the body too.
     """
     first_cue_index = min(
-        line_index
-        for line_index, cue in cues_by_line_index.items()
-        if name_key(cue.name) in repeated_names
+        line_index for line_index, cue in cues_by_line_index.items() if name_key(cue.name) in repeated_names
     )
     body_start = first_cue_index
     for line_index in range(first_cue_index - 1, -1, -1):

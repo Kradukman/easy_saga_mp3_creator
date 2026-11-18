@@ -45,7 +45,11 @@ _PREVIEW_ELEMENTS = [
     ScriptElement(ScriptElementType.MUSIC, "Thème de l'évasion"),
     ScriptElement(ScriptElementType.CHARACTER, "Neli"),
     ScriptElement(ScriptElementType.INDICATION, "essoufflée", is_in_speech=True),
-    ScriptElement(ScriptElementType.DIALOG, "Par ici ! (hurlant) Vite !", inline_segments=(InlineSegment(10, 19, ScriptElementType.INDICATION),)),
+    ScriptElement(
+        ScriptElementType.DIALOG,
+        "Par ici ! (hurlant) Vite !",
+        inline_segments=(InlineSegment(10, 19, ScriptElementType.INDICATION),),
+    ),
     ScriptElement(ScriptElementType.CHARACTER, "Kergan"),
     ScriptElement(ScriptElementType.DIALOG, "Tout est bouché !"),
     ScriptElement(ScriptElementType.INDICATION, "Ils courent vers la navette"),
@@ -61,7 +65,9 @@ class PageLayoutDialog(QDialog):
         self._page_layout = page_layout
         self.is_deletion_requested = False
         self.name_field = QLineEdit(page_layout.name)
-        self.text_width_spin_box = _build_spin_box(page_layout.text_width, _MIN_TEXT_WIDTH_INCHES, _MAX_TEXT_WIDTH_INCHES)
+        self.text_width_spin_box = _build_spin_box(
+            page_layout.text_width, _MIN_TEXT_WIDTH_INCHES, _MAX_TEXT_WIDTH_INCHES
+        )
         self._format_widgets: dict[object, dict[str, QWidget]] = {}
         self._text_formats: dict[ScriptElementType, TextFormat] = dict(page_layout.text_formats)
         self.preview_editor = ScriptEditor()
@@ -85,9 +91,7 @@ class PageLayoutDialog(QDialog):
 
     def get_page_layout(self) -> ScriptPageLayout:
         """The layout as set in the dialog."""
-        formats = {
-            element_type: self._read_element_format(element_type) for element_type in LAID_OUT_TYPES
-        }
+        formats = {element_type: self._read_element_format(element_type) for element_type in LAID_OUT_TYPES}
         return replace(
             self._page_layout,
             name=self.name_field.text().strip() or self._page_layout.name,
@@ -103,7 +107,9 @@ class PageLayoutDialog(QDialog):
         self.delete_button.setText(self.tr("Delete layout"))
         self.name_label.setText(self.tr("Name:"))
         self.text_width_label.setText(self.tr("Text width (inches):"))
-        self.format_hint_label.setText(self.tr("Click a line of the sample and format it: every line of its type takes it."))
+        self.format_hint_label.setText(
+            self.tr("Click a line of the sample and format it: every line of its type takes it.")
+        )
         column_titles = [
             self.tr("Line"),
             self.tr("Left indent"),
@@ -119,7 +125,9 @@ class PageLayoutDialog(QDialog):
             column_label.setText(column_title)
         for row_key, row_label in self._row_labels.items():
             is_speech_direction_row = row_key == _SPEECH_DIRECTION_ROW_KEY
-            row_label.setText(self.tr("Direction inside a speech") if is_speech_direction_row else get_type_name(row_key))
+            row_label.setText(
+                self.tr("Direction inside a speech") if is_speech_direction_row else get_type_name(row_key)
+            )
 
     def _build_layout(self) -> None:
         self.name_label, self.text_width_label = QLabel(), QLabel()

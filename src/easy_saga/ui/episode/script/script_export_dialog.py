@@ -7,7 +7,7 @@ laid out and formatted like the editor (to read or send).
 
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -44,9 +44,15 @@ class ExportChoice:
 class ScriptExportDialog(QDialog):
     """The choices of an export; `get_choice()` after `exec()`."""
 
-    def __init__(self, scene_titles: list[str], character_names: tuple[str, ...], parent: QWidget | None = None) -> None:
+    def __init__(
+        self, scene_titles: list[str], character_names: tuple[str, ...], parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
-        self.whole_script_radio, self.scenes_radio, self.character_radio = QRadioButton(), QRadioButton(), QRadioButton()
+        self.whole_script_radio, self.scenes_radio, self.character_radio = (
+            QRadioButton(),
+            QRadioButton(),
+            QRadioButton(),
+        )
         self.whole_script_radio.setChecked(True)
         self.scene_list = QListWidget()
         for scene_title in scene_titles:
@@ -61,8 +67,8 @@ class ScriptExportDialog(QDialog):
         self.character_combo = QComboBox()
         self.character_combo.addItems(list(character_names))
         self.character_combo.activated.connect(lambda _index: self.character_radio.setChecked(True))
-        self._mode_radios = {mode: QRadioButton() for mode in CharacterExportMode}
-        self._mode_radios[CharacterExportMode.SPEECHES_WITH_SCENES].setChecked(True)
+        self.mode_radios = {mode: QRadioButton() for mode in CharacterExportMode}
+        self.mode_radios[CharacterExportMode.SPEECHES_WITH_SCENES].setChecked(True)
         self.fountain_radio, self.pdf_radio = QRadioButton(), QRadioButton()
         self.fountain_radio.setChecked(True)
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -90,12 +96,16 @@ class ScriptExportDialog(QDialog):
         file_format = PDF_FORMAT if self.pdf_radio.isChecked() else FOUNTAIN_FORMAT
         if self.scenes_radio.isChecked():
             checked_numbers = [
-                row for row in range(self.scene_list.count()) if self.scene_list.item(row).checkState() == Qt.CheckState.Checked
+                row
+                for row in range(self.scene_list.count())
+                if self.scene_list.item(row).checkState() == Qt.CheckState.Checked
             ]
             return ExportChoice(SCENES, file_format, scene_numbers=checked_numbers)
         if self.character_radio.isChecked():
-            chosen_mode = next(mode for mode, mode_radio in self._mode_radios.items() if mode_radio.isChecked())
-            return ExportChoice(CHARACTER, file_format, character_name=self.character_combo.currentText(), character_mode=chosen_mode)
+            chosen_mode = next(mode for mode, mode_radio in self.mode_radios.items() if mode_radio.isChecked())
+            return ExportChoice(
+                CHARACTER, file_format, character_name=self.character_combo.currentText(), character_mode=chosen_mode
+            )
         return ExportChoice(WHOLE_SCRIPT, file_format)
 
     def retranslate(self) -> None:
@@ -108,11 +118,13 @@ class ScriptExportDialog(QDialog):
         self.character_radio.setText(self.tr("The lines of a character"))
         self.all_scenes_button.setText(self.tr("All"))
         self.no_scene_button.setText(self.tr("None"))
-        self._mode_radios[CharacterExportMode.SPEECHES_WITH_SCENES].setText(self.tr("Their speeches, with the scene headings"))
-        self._mode_radios[CharacterExportMode.WITH_LINE_BEFORE].setText(
+        self.mode_radios[CharacterExportMode.SPEECHES_WITH_SCENES].setText(
+            self.tr("Their speeches, with the scene headings")
+        )
+        self.mode_radios[CharacterExportMode.WITH_LINE_BEFORE].setText(
             self.tr("Their speeches, with the line said just before each one")
         )
-        self._mode_radios[CharacterExportMode.DIALOG_ONLY].setText(self.tr("Only their dialog"))
+        self.mode_radios[CharacterExportMode.DIALOG_ONLY].setText(self.tr("Only their dialog"))
         self.fountain_radio.setText(self.tr("Fountain (to edit in another script app)"))
         self.pdf_radio.setText(self.tr("PDF, laid out and formatted like the editor"))
 
@@ -129,13 +141,13 @@ class ScriptExportDialog(QDialog):
         what_layout.addLayout(scene_buttons_layout)
         what_layout.addWidget(self.character_radio)
         what_layout.addWidget(self.character_combo)
-        for mode_radio in self._mode_radios.values():
+        for mode_radio in self.mode_radios.values():
             what_layout.addWidget(mode_radio)
         self._group_radios([self.whole_script_radio, self.scenes_radio, self.character_radio])
-        self._group_radios(list(self._mode_radios.values()))
+        self._group_radios(list(self.mode_radios.values()))
         for scene_widget in (self.scenes_radio, self.scene_list, self.all_scenes_button, self.no_scene_button):
             scene_widget.setEnabled(has_scenes)
-        for character_widget in (self.character_radio, self.character_combo, *self._mode_radios.values()):
+        for character_widget in (self.character_radio, self.character_combo, *self.mode_radios.values()):
             character_widget.setEnabled(has_characters)
         format_layout = QVBoxLayout(self.format_group)
         format_layout.addWidget(self.fountain_radio)

@@ -32,7 +32,11 @@ def _block_style_script() -> list[ScriptLine]:
         ("JEREFA", "Même avec la nouvelle orthographe ?"),
         ("Olrich", "Oui."),
     ]:
-        lines += [ScriptLine(text=speaker, is_centered=True, is_bold=True), ScriptLine(text=dialog), ScriptLine(text="")]
+        lines += [
+            ScriptLine(text=speaker, is_centered=True, is_bold=True),
+            ScriptLine(text=dialog),
+            ScriptLine(text=""),
+        ]
     lines += [ScriptLine(text="Bruitage de train", is_italic=True), ScriptLine(text="[Générique]")]
     return lines
 
@@ -87,7 +91,12 @@ def test_name_line_with_colon_and_headings():
     lines = [ScriptLine(text="CASTING"), ScriptLine(text="Tyfus : Siridius"), ScriptLine(text="")]
     lines += [ScriptLine(text="SEQUENCE 01"), ScriptLine(text="(Tyfus se réveille)", is_italic=True)]
     for _ in range(3):
-        lines += [ScriptLine(text="Tyfus : "), ScriptLine(text="(baille)", is_italic=True), ScriptLine(text="Piouf."), ScriptLine(text="")]
+        lines += [
+            ScriptLine(text="Tyfus : "),
+            ScriptLine(text="(baille)", is_italic=True),
+            ScriptLine(text="Piouf."),
+            ScriptLine(text=""),
+        ]
     profile, classified_lines, character_names = _classify(lines)
 
     assert profile.cue_style == CharacterCueStyle.NAME_LINE_WITH_COLON

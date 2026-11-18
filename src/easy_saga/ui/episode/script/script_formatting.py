@@ -34,7 +34,9 @@ class ScriptFormatting(QObject):
 
     formatting_changed = Signal()  # the rules changed (draw again, save the episode)
 
-    def __init__(self, script_editor: ScriptEditor, list_speakers_of_element: SpeakersOfElement, dialog_parent: QWidget) -> None:
+    def __init__(
+        self, script_editor: ScriptEditor, list_speakers_of_element: SpeakersOfElement, dialog_parent: QWidget
+    ) -> None:
         super().__init__(dialog_parent)
         self._script_editor = script_editor
         self._list_speakers_of_element = list_speakers_of_element
@@ -76,12 +78,12 @@ class ScriptFormatting(QObject):
     def clear_formatting(self) -> None:
         """Forget all the episode's rules (saved in its layout)."""
         if self.formatting != EpisodeFormatting():
-            self._change_formatting(EpisodeFormatting())
+            self.change_formatting(EpisodeFormatting())
 
     def reset_type_formats(self) -> None:
         """Forget the episode's changes to the layout (saved as a custom layout, or given up)."""
         if self.formatting.is_layout_modified:
-            self._change_formatting(self.formatting.without_type_formats())
+            self.change_formatting(self.formatting.without_type_formats())
 
     # ----- A new format -------------------------------------------------------
 
@@ -108,40 +110,64 @@ class ScriptFormatting(QObject):
         current_name_format = self._get_character_format(character_key)
         setup_id = self._setup_ids_by_cue_key.get(name_key(self._get_element_text(element_index)), "")
         if current_name_format is None and not setup_id:  # the first format of this character: every cue of theirs
-            self._change_formatting(self.formatting.with_character_format(character_key, text_format))
+            self.change_formatting(self.formatting.with_character_format(character_key, text_format))
             return
         current_name_format = current_name_format or TextFormat()
         target = ask_format_target(self._dialog_parent, self._list_cue_targets(speaker_name, setup_id))
         if target == THIS_LINE:
             self._script_editor.apply_user_format(text_format)
         elif target == ALL_CHARACTER_LINES:
-            self._change_formatting(self.formatting.with_character_format(character_key, current_name_format.merged_with(text_format)))
+            self.change_formatting(
+                self.formatting.with_character_format(character_key, current_name_format.merged_with(text_format))
+            )
         elif target == ALL_SETUP_LINES:
             setup_format = self.formatting.setup_formats.get(setup_id, TextFormat()).merged_with(text_format)
-            self._change_formatting(self.formatting.with_setup_format(setup_id, setup_format))
+            self.change_formatting(self.formatting.with_setup_format(setup_id, setup_format))
         elif target == ALL_TYPE_LINES:
-            self._change_formatting(self.formatting.with_type_format(cue_type, text_format))
+            self.change_formatting(self.formatting.with_type_format(cue_type, text_format))
 
     def _apply_to_whole_line(self, element_type: ScriptElementType, text_format: TextFormat) -> None:
         type_name = get_type_name(element_type)
         targets = [
             (THIS_LINE, QCoreApplication.translate("ScriptFormatting", "This line only")),
-            (ALL_TYPE_LINES, QCoreApplication.translate("ScriptFormatting", "All {0} lines of this episode (changes the layout)").format(type_name)),
+            (
+                ALL_TYPE_LINES,
+                QCoreApplication.translate(
+                    "ScriptFormatting", "All {0} lines of this episode (changes the layout)"
+                ).format(type_name),
+            ),
         ]
         target = ask_format_target(self._dialog_parent, targets)
         if target == THIS_LINE:
             self._script_editor.apply_user_format(text_format)
         elif target == ALL_TYPE_LINES:
-            self._change_formatting(self.formatting.with_type_format(element_type, text_format))
+            self.change_formatting(self.formatting.with_type_format(element_type, text_format))
 
     def _list_cue_targets(self, speaker_name: str, setup_id: str) -> list[tuple[str, str]]:
         targets = [
             (THIS_LINE, QCoreApplication.translate("ScriptFormatting", "This line only")),
-            (ALL_CHARACTER_LINES, QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(speaker_name)),
+            (
+                ALL_CHARACTER_LINES,
+                QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(speaker_name),
+            ),
         ]
         if setup_id:
-            targets.append((ALL_SETUP_LINES, QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(self._setup_names_by_id.get(setup_id, ""))))
-        targets.append((ALL_TYPE_LINES, QCoreApplication.translate("ScriptFormatting", "All Character lines of this episode (changes the layout)")))
+            targets.append(
+                (
+                    ALL_SETUP_LINES,
+                    QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(
+                        self._setup_names_by_id.get(setup_id, "")
+                    ),
+                )
+            )
+        targets.append(
+            (
+                ALL_TYPE_LINES,
+                QCoreApplication.translate(
+                    "ScriptFormatting", "All Character lines of this episode (changes the layout)"
+                ),
+            )
+        )
         return targets
 
     def _find_selected_speaker(self, element_index: int) -> str:
@@ -156,7 +182,7 @@ class ScriptFormatting(QObject):
     def _get_element_text(self, element_index: int) -> str:
         return self._script_editor.get_element_text(element_index)
 
-    def _change_formatting(self, formatting: EpisodeFormatting) -> None:
+    def change_formatting(self, formatting: EpisodeFormatting) -> None:
         self.formatting = formatting
         self._draw_rules()
         self.formatting_changed.emit()
@@ -185,7 +211,9 @@ class ScriptFormatting(QObject):
         self._script_editor.set_name_formats(*self.get_drawn_name_formats())
 
 
-def _layer_formats(layout_formats: dict[str, TextFormat], episode_formats: dict[str, TextFormat]) -> dict[str, TextFormat]:
+def _layer_formats(
+    layout_formats: dict[str, TextFormat], episode_formats: dict[str, TextFormat]
+) -> dict[str, TextFormat]:
     layered_formats = dict(layout_formats)
     for key, episode_format in episode_formats.items():
         layered_formats[key] = layered_formats.get(key, TextFormat()).merged_with(episode_format)

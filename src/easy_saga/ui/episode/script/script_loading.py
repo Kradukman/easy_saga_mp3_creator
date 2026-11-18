@@ -22,7 +22,6 @@ from easy_saga.ui.common.navigation_element_drag import DROP_HIGHLIGHT_STYLE
 from easy_saga.ui.episode.script.script_export_actions import LAST_SCRIPT_FOLDER_SETTING
 
 
-
 class ScriptLoading(QObject):
     """Loads one script at a time (the latest asked wins); watches the drops on the tab."""
 

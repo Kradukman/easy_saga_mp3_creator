@@ -50,7 +50,7 @@ from easy_saga.core.project.recording_setups import (
     with_setup_removed,
     with_setup_renamed,
 )
-from easy_saga.core.episode.script.character_identity import SimilarNamePair
+from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_pages import EpisodePages
 
@@ -116,9 +116,13 @@ class ProjectController(QObject):
         """For each character with setups: lines per setup id ("" for the normal voice)."""
         return self._setup_line_counts_by_id
 
-    def get_character_details(self, character_id: str) -> tuple[ProjectCharacter | None, list[CharacterLine], list[SetupSuggestion]]:
+    def get_character_details(
+        self, character_id: str
+    ) -> tuple[ProjectCharacter | None, list[CharacterLine], list[SetupSuggestion]]:
         """A character, all their lines across episodes, and the setups to review (computed on demand)."""
-        character = next((character for character in self._project.characters if character.character_id == character_id), None)
+        character = next(
+            (character for character in self._project.characters if character.character_id == character_id), None
+        )
         if character is None:
             return None, [], []
         character_lines = list_character_lines(self._project, character, self._summaries)
@@ -258,7 +262,9 @@ class ProjectController(QObject):
         """A "Same character" answer of the Characters tab, which speaks in names."""
         characters_by_name = {character.name: character for character in self._project.characters}
         if merged_name in characters_by_name and kept_name in characters_by_name:
-            self.merge_characters(characters_by_name[kept_name].character_id, characters_by_name[merged_name].character_id)
+            self.merge_characters(
+                characters_by_name[kept_name].character_id, characters_by_name[merged_name].character_id
+            )
 
     def set_page_layouts(self, page_layouts: tuple[ScriptPageLayout, ...]) -> None:
         """The user's own layouts, saved in the project and offered in every episode."""

@@ -73,7 +73,9 @@ def test_correction_inside_dialog_splits_it(tmp_path: Path):
     start = line_text.index("Il y a")
     end = start + len("Il y a")
 
-    corrected_script = apply_type_corrections(analyzed_script, [_correction(analyzed_script, 0, start, end, Type.MUSIC)])
+    corrected_script = apply_type_corrections(
+        analyzed_script, [_correction(analyzed_script, 0, start, end, Type.MUSIC)]
+    )
 
     assert _typed_texts(corrected_script, 0) == [
         (Type.CHARACTER, "NELI"),

@@ -4,7 +4,7 @@ Tabs: General (language, light/dark theme, AI analysis), Shortcuts, and Highligh
 characters selected in a Script tab). The dialog only emits the choices: the main window applies them.
 """
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -39,7 +39,9 @@ class SettingsDialog(QDialog):
         self.language_combo = QComboBox()
         for language_code, language_name in LANGUAGES.items():
             self.language_combo.addItem(language_name, language_code)
-        self.language_combo.activated.connect(lambda _index: self.language_chosen.emit(self.language_combo.currentData()))
+        self.language_combo.activated.connect(
+            lambda _index: self.language_chosen.emit(self.language_combo.currentData())
+        )
         self.color_theme_combo = QComboBox()
         for theme_code in COLOR_THEMES:
             self.color_theme_combo.addItem("", theme_code)

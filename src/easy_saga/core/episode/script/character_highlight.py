@@ -99,7 +99,9 @@ def list_cue_highlight_ranges(analyzed_script: AnalyzedScript, colors_by_name: d
         cue_text = script_lines[classified_line.line_index].text[cue_segment.start : cue_segment.end]
         for name, start, end in _locate_names_in_cue(cue_text, selected_speakers):
             highlight_ranges.append(
-                HighlightRange(classified_line.line_index, cue_segment.start + start, cue_segment.start + end, colors_by_name[name])
+                HighlightRange(
+                    classified_line.line_index, cue_segment.start + start, cue_segment.start + end, colors_by_name[name]
+                )
             )
     return highlight_ranges
 

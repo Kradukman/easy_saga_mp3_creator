@@ -71,10 +71,17 @@ def _build_speech_relation_menu(
 ) -> QMenu:
     relation_names = {
         SpeechRelation.REPLY: QCoreApplication.translate("ScriptStructureMenu", "Replies to the previous speech"),
-        SpeechRelation.SIMULTANEOUS: QCoreApplication.translate("ScriptStructureMenu", "Said at the same time as the previous speech"),
-        SpeechRelation.INTERJECTION: QCoreApplication.translate("ScriptStructureMenu", "Reaction during the previous speech"),
+        SpeechRelation.SIMULTANEOUS: QCoreApplication.translate(
+            "ScriptStructureMenu", "Said at the same time as the previous speech"
+        ),
+        SpeechRelation.INTERJECTION: QCoreApplication.translate(
+            "ScriptStructureMenu", "Reaction during the previous speech"
+        ),
     }
-    relation_menu = QMenu(QCoreApplication.translate("ScriptStructureMenu", "Speech of {0}").format(" + ".join(speech.character_names)), parent_menu)
+    relation_menu = QMenu(
+        QCoreApplication.translate("ScriptStructureMenu", "Speech of {0}").format(" + ".join(speech.character_names)),
+        parent_menu,
+    )
     first_line_text = script_lines[speech.first_line_index].text
     for relation, relation_name in relation_names.items():
         relation_action = relation_menu.addAction(relation_name)
@@ -96,7 +103,9 @@ def _build_indication_target_menu(
     line_text = script_lines[direction.line_index].text
     target_names = {
         IndicationTarget.CHARACTER: QCoreApplication.translate("ScriptStructureMenu", "The character speaking"),
-        IndicationTarget.PRODUCTION: QCoreApplication.translate("ScriptStructureMenu", "The production (director, actors)"),
+        IndicationTarget.PRODUCTION: QCoreApplication.translate(
+            "ScriptStructureMenu", "The production (director, actors)"
+        ),
     }
     for target, target_name in target_names.items():
         target_action = target_menu.addAction(target_name)
@@ -117,7 +126,7 @@ def _build_span_menu(
     script_lines: tuple[ScriptLine, ...],
     on_decisions_chosen: StructureDecisionsCallback,
 ) -> QMenu:
-    """"Only here", then the next speeches: the cue lasts until the end of the chosen one."""
+    """ "Only here", then the next speeches: the cue lasts until the end of the chosen one."""
     span_menu = QMenu(QCoreApplication.translate("ScriptStructureMenu", "Lasts until"), parent_menu)
     line_text = script_lines[direction.line_index].text
     only_here_action = span_menu.addAction(QCoreApplication.translate("ScriptStructureMenu", "Only here"))
@@ -129,7 +138,9 @@ def _build_span_menu(
     for speech in next_speeches[:_MAX_PROPOSED_SPAN_ENDS]:
         end_line_text = script_lines[speech.last_line_index].text
         speech_label = f"{' + '.join(speech.character_names)}: {end_line_text[:_SPEECH_LABEL_LENGTH]}"
-        end_action = span_menu.addAction(QCoreApplication.translate("ScriptStructureMenu", "End of {0}").format(speech_label))
+        end_action = span_menu.addAction(
+            QCoreApplication.translate("ScriptStructureMenu", "End of {0}").format(speech_label)
+        )
         end_action.setCheckable(True)
         end_action.setChecked(direction.span_end.line_index == speech.last_line_index)
         new_decisions = decisions.with_direction_span(

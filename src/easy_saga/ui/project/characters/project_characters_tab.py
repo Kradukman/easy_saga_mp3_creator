@@ -9,7 +9,7 @@ Below the tree, "Similar names" proposes the characters that may be one written
 differently across episodes (arrows + Return, or a click, to answer).
 """
 
-from PySide6.QtCore import QAbstractItemModel, QEvent, QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QAbstractItemModel, QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -31,7 +31,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
-from easy_saga.core.episode.script.character_identity import SimilarNamePair
+from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.ui.project.characters.character_detail_panel import CharacterDetailPanel
 from easy_saga.ui.project.characters.project_characters_model import (
     ACTOR_COLUMN,
@@ -74,14 +74,14 @@ class ProjectCharactersTab(QWidget):
         self.characters_model.setup_renamed.connect(self.setup_renamed)
         self.characters_model.actor_assigned.connect(self.actor_assigned)
         self.characters_model.merge_dropped.connect(self._confirm_merge)
-        self._filter_model = QSortFilterProxyModel(self)
-        self._filter_model.setSourceModel(self.characters_model)
-        self._filter_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self._filter_model.setFilterKeyColumn(-1)  # search in every column
-        self._filter_model.setRecursiveFilteringEnabled(True)  # a matching setup keeps its character
+        self.filter_model = QSortFilterProxyModel(self)
+        self.filter_model.setSourceModel(self.characters_model)
+        self.filter_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self.filter_model.setFilterKeyColumn(-1)  # search in every column
+        self.filter_model.setRecursiveFilteringEnabled(True)  # a matching setup keeps its character
         self.search_field = QLineEdit()
         self.search_field.setClearButtonEnabled(True)
-        self.search_field.textChanged.connect(self._filter_model.setFilterFixedString)
+        self.search_field.textChanged.connect(self.filter_model.setFilterFixedString)
         self.hint_label = QLabel()
         self.hint_label.setWordWrap(True)
         self.characters_tree = self._build_characters_tree()
@@ -121,7 +121,10 @@ class ProjectCharactersTab(QWidget):
         self._reselect_character(self._selected_character_id)
 
     def show_character_details(
-        self, character: ProjectCharacter | None, character_lines: list[CharacterLine], suggestions: list[SetupSuggestion]
+        self,
+        character: ProjectCharacter | None,
+        character_lines: list[CharacterLine],
+        suggestions: list[SetupSuggestion],
     ) -> None:
         """The selected character's setups to review and lines (given by the project)."""
         self.detail_panel.show_character(character, character_lines, suggestions)
@@ -145,7 +148,9 @@ class ProjectCharactersTab(QWidget):
         ]
         self.actor_delegate.no_actor_text = self.tr("(no actor)")
         self.characters_model.normal_voice_title = self.tr("(normal voice)")
-        self.characters_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(self.characters_model.header_titles) - 1)
+        self.characters_model.headerDataChanged.emit(
+            Qt.Orientation.Horizontal, 0, len(self.characters_model.header_titles) - 1
+        )
         self.search_field.setPlaceholderText(self.tr("Search a character, a description or an episode…"))
         self._update_similar_names_title()
         self.hint_label.setText(
@@ -163,7 +168,7 @@ class ProjectCharactersTab(QWidget):
 
     def _build_characters_tree(self) -> QTreeView:
         characters_tree = QTreeView()
-        characters_tree.setModel(self._filter_model)
+        characters_tree.setModel(self.filter_model)
         characters_tree.setSortingEnabled(True)
         characters_tree.sortByColumn(LINES_COLUMN, Qt.SortOrder.DescendingOrder)
         characters_tree.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -202,7 +207,7 @@ class ProjectCharactersTab(QWidget):
         selected_rows = self.characters_tree.selectionModel().selectedRows()
         if not selected_rows:
             return
-        source_index = self._filter_model.mapToSource(selected_rows[0])
+        source_index = self.filter_model.mapToSource(selected_rows[0])
         character_id = self.characters_model.get_character_at(source_index).character_id
         if character_id != self._selected_character_id:
             self._selected_character_id = character_id
@@ -214,14 +219,14 @@ class ProjectCharactersTab(QWidget):
         character_row = self.characters_model.find_character_row(character_id) if character_id else None
         if character_row is None:
             return
-        proxy_index = self._filter_model.mapFromSource(self.characters_model.index(character_row, 0))
+        proxy_index = self.filter_model.mapFromSource(self.characters_model.index(character_row, 0))
         self.characters_tree.selectionModel().blockSignals(True)
         self.characters_tree.setCurrentIndex(proxy_index)
         self.characters_tree.selectionModel().blockSignals(False)
 
     def _on_cell_double_clicked(self, proxy_index: QModelIndex) -> None:
         """Episodes or Lines column: open the episode (a menu when the character is in several)."""
-        source_index = self._filter_model.mapToSource(proxy_index)
+        source_index = self.filter_model.mapToSource(proxy_index)
         is_edited_column = proxy_index.column() in (*EDITABLE_COLUMNS, ACTOR_COLUMN)
         if is_edited_column or self.characters_model.get_setup_id_at(source_index) is not None:
             return
@@ -230,14 +235,16 @@ class ProjectCharactersTab(QWidget):
             self.episode_character_requested.emit(appearances[0].episode_id, appearances[0].script_name)
         elif appearances:
             episodes_menu = self._build_episodes_menu(appearances)
-            episodes_menu.exec(self.characters_tree.viewport().mapToGlobal(self.characters_tree.visualRect(proxy_index).center()))
+            episodes_menu.exec(
+                self.characters_tree.viewport().mapToGlobal(self.characters_tree.visualRect(proxy_index).center())
+            )
 
     def _show_character_menu(self, menu_position: QPoint) -> None:
         """Open one of the character's episodes, merge the character into another one, or remove a setup."""
         proxy_index = self.characters_tree.indexAt(menu_position)
         if not proxy_index.isValid():
             return
-        source_index = self._filter_model.mapToSource(proxy_index)
+        source_index = self.filter_model.mapToSource(proxy_index)
         character = self.characters_model.get_character_at(source_index)
         setup_id = self.characters_model.get_setup_id_at(source_index)
         if setup_id:
@@ -255,7 +262,9 @@ class ProjectCharactersTab(QWidget):
             if other_character.character_id != character.character_id:
                 merge_action = merge_menu.addAction(other_character.name)
                 merge_action.triggered.connect(
-                    lambda _checked, kept_id=other_character.character_id: self._confirm_merge(kept_id, character.character_id)
+                    lambda _checked, kept_id=other_character.character_id: self._confirm_merge(
+                        kept_id, character.character_id
+                    )
                 )
         character_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
         character_menu.deleteLater()
@@ -272,7 +281,9 @@ class ProjectCharactersTab(QWidget):
         for appearance in appearances:
             open_action = episodes_menu.addAction(self.tr("Open {0}").format(appearance.episode_title))
             open_action.triggered.connect(
-                lambda _checked, shown=appearance: self.episode_character_requested.emit(shown.episode_id, shown.script_name)
+                lambda _checked, shown=appearance: self.episode_character_requested.emit(
+                    shown.episode_id, shown.script_name
+                )
             )
         return episodes_menu
 

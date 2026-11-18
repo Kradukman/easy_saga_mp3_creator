@@ -16,7 +16,11 @@ from easy_saga.core.episode.script.character_highlight import find_next_cue_line
 from easy_saga.core.episode.script.editing.script_elements import build_script_elements
 from easy_saga.ui.common.text_scrolling import scroll_cursor_to_top_third
 from easy_saga.ui.episode.script.script_view_selector import (
-    CHARACTERS_VIEW, DIALOG_VIEW, SCENES_VIEW, SCRIPT_VIEW, list_view_occurrences
+    CHARACTERS_VIEW,
+    DIALOG_VIEW,
+    SCENES_VIEW,
+    SCRIPT_VIEW,
+    list_view_occurrences,
 )
 
 if TYPE_CHECKING:
@@ -45,7 +49,9 @@ class ScriptViews(QObject):
         self.current_view_key = view_key
         tab.view_selector.select_view(view_key)
         if view_key == SCRIPT_VIEW:
-            tab.view_pages.setCurrentWidget(tab.script_text_view if self.display_mode == ORIGINAL_MODE else tab.script_editor)
+            tab.view_pages.setCurrentWidget(
+                tab.script_text_view if self.display_mode == ORIGINAL_MODE else tab.script_editor
+            )
         elif view_key == CHARACTERS_VIEW:
             tab.view_pages.setCurrentWidget(tab.character_overview)
         else:
@@ -142,7 +148,9 @@ class ScriptViews(QObject):
 
     def on_read_requested(self) -> None:
         """Esc in the editor or the original text: the read view."""
-        self.set_display_mode(READ_MODE, reload_editor=self.display_mode == ORIGINAL_MODE and self._is_editor_reload_needed())
+        self.set_display_mode(
+            READ_MODE, reload_editor=self.display_mode == ORIGINAL_MODE and self._is_editor_reload_needed()
+        )
 
     def on_show_original_triggered(self, is_checked: bool) -> None:
         """Right-click ▸ Show original: the original text, or back to the read view."""

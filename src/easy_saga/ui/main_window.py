@@ -15,7 +15,7 @@ layout) and wires them; it routes the pages (`show_page`).
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QSettings, Qt
+from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter, QStackedWidget
 
@@ -198,7 +198,9 @@ class MainWindow(QMainWindow):
         else:
             page_name = self.episode_pages.get_current_script_tab().get_title()
         self.setWindowTitle(
-            self.tr("{0}{1} — {2} — Easy Saga MP3 Creator").format(self.project_controller.get_project_name(), unsaved_mark, page_name)
+            self.tr("{0}{1} — {2} — Easy Saga MP3 Creator").format(
+                self.project_controller.get_project_name(), unsaved_mark, page_name
+            )
         )
 
     # ----- Wiring ------------------------------------------------------------------
@@ -211,8 +213,12 @@ class MainWindow(QMainWindow):
             menus.save_project_action: project_files.save_project,
             menus.save_project_as_action: project_files.save_project_as,
             menus.new_episode_action: self._on_new_episode_triggered,
-            menus.import_script_action: lambda: self._on_current_script_tab(lambda tab: tab.loading.choose_script_files()),
-            menus.export_fountain_action: lambda: self._on_current_script_tab(lambda tab: tab.export_actions.open_export_dialog()),
+            menus.import_script_action: lambda: self._on_current_script_tab(
+                lambda tab: tab.loading.choose_script_files()
+            ),
+            menus.export_fountain_action: lambda: self._on_current_script_tab(
+                lambda tab: tab.export_actions.open_export_dialog()
+            ),
             menus.close_episode_action: episode_pages.close_current_episode,
             menus.quit_action: self.close,
             menus.go_characters_action: lambda: self.show_page(CHARACTERS_PAGE_KEY),
@@ -224,7 +230,9 @@ class MainWindow(QMainWindow):
             menus.go_next_episode_action: lambda: self._show_neighbor_episode(1),
             menus.sound_library_action: self.sound_library_window.show_window,
             menus.settings_action: self._show_settings,
-            menus.toggle_project_tree_action: lambda: self.sidebar.setVisible(menus.toggle_project_tree_action.isChecked()),
+            menus.toggle_project_tree_action: lambda: self.sidebar.setVisible(
+                menus.toggle_project_tree_action.isChecked()
+            ),
             menus.toggle_navigator_action: self._on_toggle_navigator_triggered,
             menus.customize_tree_action: self.navigation.show_layout_dialog,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
@@ -282,7 +290,9 @@ class MainWindow(QMainWindow):
             lambda episode_id, name: self._show_in_episode_script(episode_id, lambda tab: tab.show_character(name))
         )
         characters_tab.episode_line_requested.connect(
-            lambda episode_id, line_index: self._show_in_episode_script(episode_id, lambda tab: tab.go_to_line(line_index))
+            lambda episode_id, line_index: self._show_in_episode_script(
+                episode_id, lambda tab: tab.go_to_line(line_index)
+            )
         )
         characters_tab.similar_characters_merge_requested.connect(controller.merge_characters_named)
         characters_tab.similar_characters_dismissed.connect(controller.dismiss_similar_characters)
@@ -302,7 +312,9 @@ class MainWindow(QMainWindow):
         self._refresh_sidebar()
         controller = self.project_controller
         shown_characters = (
-            controller.get_characters(), controller.get_character_appearances(), controller.get_setup_line_counts(),
+            controller.get_characters(),
+            controller.get_character_appearances(),
+            controller.get_setup_line_counts(),
             controller.get_actors(),
         )
         if shown_characters != self._shown_characters:
@@ -391,7 +403,8 @@ class MainWindow(QMainWindow):
     def _remove_actor(self, actor_id: str) -> None:
         actor_names = {actor.actor_id: actor.name for actor in self.project_controller.get_actors()}
         answer = QMessageBox.question(
-            self, self.tr("Remove actor"),
+            self,
+            self.tr("Remove actor"),
             self.tr("Remove “{0}”? Their characters will have no actor.").format(actor_names.get(actor_id, "")),
         )
         if answer == QMessageBox.StandardButton.Yes:
@@ -402,7 +415,9 @@ class MainWindow(QMainWindow):
         page_layouts = self.project_controller.get_page_layouts()
         if is_new:
             base_layout = US_PODCAST_LAYOUT if page_layout.uses_source_formatting else page_layout
-            page_layout = build_custom_layout(base_layout, page_layouts, self.tr("My layout {0}").format(len(page_layouts) + 1))
+            page_layout = build_custom_layout(
+                base_layout, page_layouts, self.tr("My layout {0}").format(len(page_layouts) + 1)
+            )
         layout_dialog = PageLayoutDialog(page_layout, can_delete=not is_new, parent=self)
         if not layout_dialog.exec():
             return
@@ -411,7 +426,9 @@ class MainWindow(QMainWindow):
             self.project_controller.set_page_layouts(other_layouts)
             return
         edited_layout = layout_dialog.get_page_layout()
-        kept_order_layouts = tuple(edited_layout if existing.key == page_layout.key else existing for existing in page_layouts)
+        kept_order_layouts = tuple(
+            edited_layout if existing.key == page_layout.key else existing for existing in page_layouts
+        )
         self.project_controller.set_page_layouts(kept_order_layouts if not is_new else (*other_layouts, edited_layout))
         self.episode_pages.get_current_script_tab().show_page_layout(edited_layout.key)
 

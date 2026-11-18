@@ -155,7 +155,9 @@ def _build_cue(line_text: str, cue_start: int, cue_end: int, dialog_start: int |
         qualifier_spans.append(voice_over_prefix_match.span(1))
         cue_start = voice_over_prefix_match.end()
     qualifier_spans += _find_qualifier_spans(line_text, cue_start, cue_end)
-    name_end = min([cue_end] + [qualifier_start for qualifier_start, _ in qualifier_spans if qualifier_start >= cue_start])
+    name_end = min(
+        [cue_end] + [qualifier_start for qualifier_start, _ in qualifier_spans if qualifier_start >= cue_start]
+    )
     # The comma before a qualifier ("MERE, essoufflee") is not part of the name.
     name = line_text[cue_start:name_end].strip().rstrip(",").rstrip()
     if not _is_plausible_name(name):
@@ -173,8 +175,7 @@ def _find_qualifier_spans(line_text: str, cue_start: int, cue_end: int) -> list[
     """Find "(…)", ", …" and a trailing "VO"/"off" inside the cue text."""
     cue_text = line_text[cue_start:cue_end]
     qualifier_spans = [
-        (cue_start + match.start(), cue_start + match.end())
-        for match in _PARENTHESIZED_PATTERN.finditer(cue_text)
+        (cue_start + match.start(), cue_start + match.end()) for match in _PARENTHESIZED_PATTERN.finditer(cue_text)
     ]
     text_before_parentheses = cue_text.split("(")[0]
     comma_index = text_before_parentheses.find(",")
@@ -193,4 +194,4 @@ def _is_plausible_name(name: str) -> bool:
         return False
     if not name[0].isalpha() or not name[0].isupper():
         return False
-    return not any(character in name for character in ".!?;:[]()\"«»/")
+    return not any(character in name for character in '.!?;:[]()"«»/')

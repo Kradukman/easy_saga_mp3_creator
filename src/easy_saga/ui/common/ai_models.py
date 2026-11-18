@@ -64,8 +64,12 @@ def get_shared_ai_models() -> SharedAiModels:
     if models_folder not in _shared_models_by_folder:
         result_cache = ModelResultCache(_get_app_data_folder() / _AI_CACHE_FILE_NAME)
         _shared_models_by_folder[models_folder] = SharedAiModels(
-            text_embedder=CachingTextEmbedder(TextEmbedder(get_model_folder(EMBEDDING_MODEL, models_folder)), result_cache),
-            label_reranker=CachingLabelReranker(LabelReranker(get_model_folder(LABEL_MODEL, models_folder)), result_cache),
+            text_embedder=CachingTextEmbedder(
+                TextEmbedder(get_model_folder(EMBEDDING_MODEL, models_folder)), result_cache
+            ),
+            label_reranker=CachingLabelReranker(
+                LabelReranker(get_model_folder(LABEL_MODEL, models_folder)), result_cache
+            ),
             result_cache=result_cache,
         )
     return _shared_models_by_folder[models_folder]

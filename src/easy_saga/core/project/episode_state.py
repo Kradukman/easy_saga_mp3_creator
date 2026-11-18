@@ -12,13 +12,19 @@ from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrecti
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, without_unused_merges
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.script_elements import (
-    ScriptElement, analyze_script_elements, list_element_source_positions
+    ScriptElement,
+    analyze_script_elements,
+    list_element_source_positions,
 )
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line_lookup import ScriptLineLookup
 from easy_saga.core.episode.script.script_structure import (
-    ScriptStructure, StructureDecisions, build_script_structure, reanchor_structure_decisions,
-    remap_structure_decisions, with_current_line_texts,
+    ScriptStructure,
+    StructureDecisions,
+    build_script_structure,
+    reanchor_structure_decisions,
+    remap_structure_decisions,
+    with_current_line_texts,
 )
 from easy_saga.core.episode.script.text_format import EpisodeFormatting
 from easy_saga.core.project.project_model import Episode, EpisodeSource, build_corrected_script

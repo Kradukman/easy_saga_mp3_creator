@@ -4,15 +4,17 @@ from pathlib import Path
 
 from easy_saga.core.episode.script.character_identity import (
     CharacterDecisions,
-    NameSimilarityVerdict,
-    ProjectNameKnowledge,
     apply_character_decisions,
     character_decisions_from_json,
     character_decisions_to_json,
+    is_group_name,
+)
+from easy_saga.core.episode.script.character_suggestions import (
+    NameSimilarityVerdict,
+    ProjectNameKnowledge,
     find_group_lines,
     find_shared_line_candidates,
     find_similar_name_pairs,
-    is_group_name,
 )
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -53,7 +55,9 @@ def _stats(name: str, line_count: int) -> CharacterStats:
     return CharacterStats(name, line_count, 0, "")
 
 
-def _find_similar_pairs_in(tmp_path: Path, script_lines: list[str], decisions: CharacterDecisions = CharacterDecisions()):
+def _find_similar_pairs_in(
+    tmp_path: Path, script_lines: list[str], decisions: CharacterDecisions = CharacterDecisions()
+):
     """{(frequent name, rare name): (verdict, direct replies)} of a small "Name - dialog" script."""
     script_path = tmp_path / "similar.txt"
     script_path.write_text("\n".join(script_lines), encoding="utf-8")
@@ -96,13 +100,17 @@ def test_a_direction_between_two_turns_is_not_a_reply(tmp_path: Path):
 
 def test_frequent_names_that_never_reply_are_unsure(tmp_path: Path):
     script_lines = ["Dupont - Bonjour.", "Momo - Salut.", "Dupond - Coucou.", "Momo - Ah."] * 3
-    assert _find_similar_pairs_in(tmp_path, script_lines) == {
-        ("Dupond", "Dupont"): (NameSimilarityVerdict.UNSURE, 0)
-    }
+    assert _find_similar_pairs_in(tmp_path, script_lines) == {("Dupond", "Dupont"): (NameSimilarityVerdict.UNSURE, 0)}
 
 
 def test_numbered_names_and_dismissed_pairs_are_not_proposed(tmp_path: Path):
-    script_lines = ["Chimère 1 - Grr.", "Chimère 2 - Grr.", "Dupont - Bonjour.", "Momo - Salut.", "Dupond - Coucou."] * 3
+    script_lines = [
+        "Chimère 1 - Grr.",
+        "Chimère 2 - Grr.",
+        "Dupont - Bonjour.",
+        "Momo - Salut.",
+        "Dupond - Coucou.",
+    ] * 3
     decisions = CharacterDecisions().with_dismissed_pair("Dupont", "Dupond")
     assert _find_similar_pairs_in(tmp_path, script_lines, decisions) == {}
 
@@ -119,9 +127,10 @@ def test_merge_sums_the_lines_under_the_kept_name(tmp_path: Path):
 
 def test_split_gives_the_shared_line_to_each_character(tmp_path: Path):
     unsplit_script = _analyze_sample(tmp_path)
-    assert [(candidate.name, candidate.suggested_parts) for candidate in find_shared_line_candidates(unsplit_script.character_names, CharacterDecisions())] == [
-        ("Joe + Lala", ("Joe", "Lala"))
-    ]
+    assert [
+        (candidate.name, candidate.suggested_parts)
+        for candidate in find_shared_line_candidates(unsplit_script.character_names, CharacterDecisions())
+    ] == [("Joe + Lala", ("Joe", "Lala"))]
 
     analyzed_script = _analyze_sample(tmp_path, CharacterDecisions().with_split("Joe + Lala", ("Joe", "Lala")))
 
@@ -129,7 +138,10 @@ def test_split_gives_the_shared_line_to_each_character(tmp_path: Path):
     assert "Joe + Lala" not in analyzed_script.character_names
     assert stats_by_name["Joe"].spoken_line_count == 3 and stats_by_name["Lala"].spoken_line_count == 3
     for speaker_name in ("Joe", "Lala"):
-        spoken_texts = [occurrence.text for occurrence in list_occurrences(analyzed_script, {ScriptElementType.DIALOG}, speaker_name)]
+        spoken_texts = [
+            occurrence.text
+            for occurrence in list_occurrences(analyzed_script, {ScriptElementType.DIALOG}, speaker_name)
+        ]
         assert "Oh no, not that !" in spoken_texts
 
 
@@ -166,7 +178,9 @@ def test_chosen_group_speakers_get_the_line(tmp_path: Path):
 
     assert len(find_group_lines(decided_script, decisions)) == 1  # only the first "Tous" left
     assert _stats_by_name(decided_script)["Momo"].spoken_line_count == 2
-    assert "Au revoir !" in [occurrence.text for occurrence in list_occurrences(decided_script, {ScriptElementType.DIALOG}, "Dupont")]
+    assert "Au revoir !" in [
+        occurrence.text for occurrence in list_occurrences(decided_script, {ScriptElementType.DIALOG}, "Dupont")
+    ]
 
 
 def test_json_round_trip_and_stale_group_choice_dropped(tmp_path: Path):
@@ -191,7 +205,13 @@ def test_json_round_trip_and_stale_group_choice_dropped(tmp_path: Path):
 
 # ----- Suggestions that use the other episodes of the project ----------------------
 
-PROJECT_EPISODE_LINES = ["Neli - Par ici.", "Joe - Oui.", "Neli - Vite.", "Coquelicot - Moi aussi.", "Dupond - Je suis là."]
+PROJECT_EPISODE_LINES = [
+    "Neli - Par ici.",
+    "Joe - Oui.",
+    "Neli - Vite.",
+    "Coquelicot - Moi aussi.",
+    "Dupond - Je suis là.",
+]
 
 
 def _find_project_aware_pairs(tmp_path: Path, project_knowledge: ProjectNameKnowledge):
@@ -214,13 +234,21 @@ def test_a_typo_of_a_character_from_another_episode_is_proposed(tmp_path: Path):
 
 def test_a_name_frequent_in_other_episodes_is_not_called_a_typo(tmp_path: Path):
     script_path = tmp_path / "episode_2.txt"
-    script_path.write_text("\n".join(["Dupont - Bonjour.", "Momo - Salut.", "Dupont - Encore.", "Dupont - Moi.", "Momo - Ok.", "Dupond - Là."]), encoding="utf-8")
+    script_path.write_text(
+        "\n".join(
+            ["Dupont - Bonjour.", "Momo - Salut.", "Dupont - Encore.", "Dupont - Moi.", "Momo - Ok.", "Dupond - Là."]
+        ),
+        encoding="utf-8",
+    )
     analyzed_script = analyze_script(script_path)
     character_stats = compute_character_stats(analyzed_script)
 
     alone_pairs = find_similar_name_pairs(analyzed_script, character_stats, CharacterDecisions())
     project_pairs = find_similar_name_pairs(
-        analyzed_script, character_stats, CharacterDecisions(), ProjectNameKnowledge(line_counts=(("Dupond", 30, "Episode 1"),))
+        analyzed_script,
+        character_stats,
+        CharacterDecisions(),
+        ProjectNameKnowledge(line_counts=(("Dupond", 30, "Episode 1"),)),
     )
 
     assert alone_pairs[0].verdict == NameSimilarityVerdict.TYPO
@@ -239,7 +267,9 @@ def test_a_merge_made_in_another_episode_is_proposed_first(tmp_path: Path):
     first_pair = similar_pairs[0]
     assert first_pair.verdict == NameSimilarityVerdict.KNOWN_ELSEWHERE
     assert (first_pair.first_name, first_pair.second_name, first_pair.known_from_episode) == (
-        "Coquelicod", "Coquelicot", "Episode 1"
+        "Coquelicod",
+        "Coquelicot",
+        "Episode 1",
     )
     assert [pair.second_name for pair in similar_pairs].count("Coquelicot") == 1
 

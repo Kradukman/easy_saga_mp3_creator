@@ -39,7 +39,9 @@ def _build(qtbot) -> tuple[ScriptEditor, ScriptFormatting]:
             ScriptElement(Type.DIALOG, "Salut."),
         ]
     )
-    script_formatting = ScriptFormatting(script_editor, lambda element_index: SPEAKERS_BY_ELEMENT.get(element_index, []), script_editor)
+    script_formatting = ScriptFormatting(
+        script_editor, lambda element_index: SPEAKERS_BY_ELEMENT.get(element_index, []), script_editor
+    )
     jerefa = ProjectCharacter("ch_1", "Jerefa", recording_setups=(RecordingSetup("su_1", "VO", ("vo",)),))
     vo_line = CharacterLine("ep_1", "Episode 1", 1, 2, "Jerefa VO", "Bienvenue.", ("vo",), ("VO",), "su_1")
     script_formatting.set_recording_setups(EpisodeRecordingSetups((jerefa,), {"ch_1": (vo_line,)}))
@@ -50,7 +52,9 @@ def _select(script_editor: ScriptEditor, element_index: int, start: int, end: in
     block = script_editor.list_element_blocks()[element_index]
     selection_cursor = QTextCursor(block)
     selection_cursor.setPosition(block.position() + start)
-    selection_cursor.setPosition(block.position() + (len(block.text()) if end is None else end), QTextCursor.MoveMode.KeepAnchor)
+    selection_cursor.setPosition(
+        block.position() + (len(block.text()) if end is None else end), QTextCursor.MoveMode.KeepAnchor
+    )
     script_editor.setTextCursor(selection_cursor)
 
 
@@ -121,7 +125,10 @@ def test_a_whole_line_asks_and_can_change_the_layout(qtbot, monkeypatch):
     _select(script_editor, 0, 0)  # the whole scene line, this line only
     script_formatting.apply_text_format(BOLD)
     assert script_editor.get_elements()[0].format_runs == (FormatRun(0, 11, BOLD),)
-    assert not script_formatting.formatting.is_layout_modified or Type.SCENE not in script_formatting.formatting.type_formats
+    assert (
+        not script_formatting.formatting.is_layout_modified
+        or Type.SCENE not in script_formatting.formatting.type_formats
+    )
 
 
 def test_letters_inside_a_line_are_formatted_without_a_question(qtbot, monkeypatch):

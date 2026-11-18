@@ -46,9 +46,10 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         self._cue_formats: dict[str, TextFormat] = {}
 
     def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
-        """Formats of characters' names (by normalized name) and of whole cues (by normalized cue text: a setup's cues)."""
+        """Formats of characters' names (by normalized name) and of whole cues (by normalized cue text: setup cues)."""
         self._character_name_patterns = [
-            (build_whole_word_pattern((character_key,)), text_format) for character_key, text_format in character_formats.items()
+            (build_whole_word_pattern((character_key,)), text_format)
+            for character_key, text_format in character_formats.items()
         ]
         self._cue_formats = dict(cue_formats)  # the editor draws the lines again
 
@@ -71,7 +72,9 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         self.setFormat(0, len(text), line_char_format)
         if self._page_layout.uses_source_formatting:
             for text_run in list_source_runs(block):
-                self.setFormat(text_run.start, text_run.end - text_run.start, _build_source_char_format(line_char_format, text_run))
+                self.setFormat(
+                    text_run.start, text_run.end - text_run.start, _build_source_char_format(line_char_format, text_run)
+                )
         for start, end, inline_type in list_inline_ranges(block):
             self.setFormat(start, end - start, self._build_inline_char_format(line_char_format, inline_type))
         if is_cue_type(line_state.element_type):
@@ -107,7 +110,9 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
             char_format.setForeground(self._dimmed_color)
         return char_format
 
-    def _build_inline_char_format(self, line_char_format: QTextCharFormat, inline_type: ScriptElementType) -> QTextCharFormat:
+    def _build_inline_char_format(
+        self, line_char_format: QTextCharFormat, inline_type: ScriptElementType
+    ) -> QTextCharFormat:
         """Typed words of a dialog: italic, in the color of their type."""
         inline_char_format = QTextCharFormat(line_char_format)
         inline_char_format.setFontItalic(True)

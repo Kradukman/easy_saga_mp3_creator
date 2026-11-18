@@ -1,10 +1,10 @@
 """Shared lines ("Joe + Lala"): choose the characters who all say the lines of a name."""
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.character_identity import SharedLineCandidate
+from easy_saga.core.episode.script.character_suggestions import SharedLineCandidate
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
 
 
@@ -39,7 +39,9 @@ class SharedLinesPanel(QWidget):
 
     def _all_candidates(self) -> list[SharedLineCandidate]:
         automatic_names = {candidate.name for candidate in self._candidates}
-        return self._candidates + [candidate for candidate in self._manual_candidates if candidate.name not in automatic_names]
+        return self._candidates + [
+            candidate for candidate in self._manual_candidates if candidate.name not in automatic_names
+        ]
 
     def _rebuild_rows(self) -> None:
         remove_all_widgets(self._rows_layout)
@@ -49,7 +51,7 @@ class SharedLinesPanel(QWidget):
         for candidate in all_candidates:
             self._rows_layout.addWidget(_SharedNameBlock(self, candidate))
 
-    def _forget_manual_candidate(self, name: str) -> None:
+    def forget_manual_candidate(self, name: str) -> None:
         self._manual_candidates = [candidate for candidate in self._manual_candidates if candidate.name != name]
 
 
@@ -110,9 +112,9 @@ class _SharedNameBlock(QFrame):
         self._show_parts()
 
     def _request_split(self) -> None:
-        self._panel._forget_manual_candidate(self._name)
+        self._panel.forget_manual_candidate(self._name)
         self._panel.split_requested.emit(self._name, tuple(self._part_names))
 
     def _dismiss(self) -> None:
-        self._panel._forget_manual_candidate(self._name)
+        self._panel.forget_manual_candidate(self._name)
         self._panel.shared_name_dismissed.emit(self._name)

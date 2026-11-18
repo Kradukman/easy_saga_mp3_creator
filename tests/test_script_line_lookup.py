@@ -13,7 +13,9 @@ def _build_lookup(tmp_path: Path, is_text_edited: bool = False) -> ScriptLineLoo
     script_path = tmp_path / "episode.fountain"
     script_path.write_text(_SCRIPT_TEXT, encoding="utf-8")
     analyzed_script = analyze_script(script_path)
-    return ScriptLineLookup(analyzed_script, build_script_structure(analyzed_script, StructureDecisions()), is_text_edited)
+    return ScriptLineLookup(
+        analyzed_script, build_script_structure(analyzed_script, StructureDecisions()), is_text_edited
+    )
 
 
 def test_cue_lines_speakers_and_speeches(tmp_path: Path):

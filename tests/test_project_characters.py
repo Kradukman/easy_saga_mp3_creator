@@ -18,7 +18,7 @@ from easy_saga.core.project.project_characters import (
     with_similar_characters_dismissed,
 )
 from easy_saga.core.project.project_model import Project, build_empty_episode
-from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict
+from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 
@@ -86,7 +86,9 @@ def test_characters_without_episode_or_description_are_dropped():
 
 
 def _build_typo_project() -> Project:
-    first_episode = _build_episode("Episode 1", [("Coquelicod", "Bonjour."), ("Joe", "Salut."), ("Coquelicod", "Ça va ?"), ("Joe", "Oui.")])
+    first_episode = _build_episode(
+        "Episode 1", [("Coquelicod", "Bonjour."), ("Joe", "Salut."), ("Coquelicod", "Ça va ?"), ("Joe", "Oui.")]
+    )
     second_episode = _build_episode("Episode 2", [("Coquelicot", "Me revoilà."), ("Joe", "Super.")])
     return sync_project_characters(Project(name="Saga", episodes=(first_episode, second_episode)))
 
@@ -135,7 +137,9 @@ def test_a_global_merge_is_proposed_in_the_episode_that_has_both_names():
     episode = _build_episode("Episode 1", [("Neli", "Bonjour."), ("Joe", "Oui."), ("Nelly", "Salut.")])
     project = sync_project_characters(Project(name="Saga", episodes=(episode,)))
     neli = find_project_character(project.characters, "Neli")
-    project = with_characters_merged(project, neli.character_id, find_project_character(project.characters, "Nelly").character_id)
+    project = with_characters_merged(
+        project, neli.character_id, find_project_character(project.characters, "Nelly").character_id
+    )
 
     knowledge = list_project_name_knowledge(project)[episode.episode_id]
 

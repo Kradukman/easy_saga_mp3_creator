@@ -20,7 +20,9 @@ def _build_model_spec(tmp_path, checksum: str | None = None) -> ModelSpec:
     source_path.parent.mkdir()
     source_path.write_bytes(MODEL_CONTENT)
     expected_checksum = checksum or hashlib.sha256(MODEL_CONTENT).hexdigest()
-    return ModelSpec("fake-model", (ModelFile("model.onnx", source_path.as_uri(), expected_checksum, len(MODEL_CONTENT)),))
+    return ModelSpec(
+        "fake-model", (ModelFile("model.onnx", source_path.as_uri(), expected_checksum, len(MODEL_CONTENT)),)
+    )
 
 
 def test_download_checks_and_renames_the_file(tmp_path):

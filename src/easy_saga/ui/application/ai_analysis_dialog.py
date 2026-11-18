@@ -6,7 +6,7 @@ and even when the dialog is closed.
 
 import threading
 
-from PySide6.QtCore import QEvent, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -62,7 +62,12 @@ class AiAnalysisDialog(QDialog):
         buttons_layout.addStretch()
         buttons_layout.addWidget(self.close_button)
         dialog_layout = QVBoxLayout(self)
-        for widget in (self.explanation_label, self.models_label, self.download_progress_bar, self.download_status_label):
+        for widget in (
+            self.explanation_label,
+            self.models_label,
+            self.download_progress_bar,
+            self.download_status_label,
+        ):
             dialog_layout.addWidget(widget)
         dialog_layout.addWidget(self.ai_analysis_checkbox)
         dialog_layout.addLayout(buttons_layout)
@@ -88,7 +93,9 @@ class AiAnalysisDialog(QDialog):
         models_folder = get_models_folder()
         model_lines = []
         for model_spec in ALL_MODELS:
-            state_text = self.tr("downloaded") if is_model_downloaded(model_spec, models_folder) else self.tr("not downloaded")
+            state_text = (
+                self.tr("downloaded") if is_model_downloaded(model_spec, models_folder) else self.tr("not downloaded")
+            )
             size_in_megabytes = round(model_spec.size_bytes / _BYTES_PER_MEGABYTE)
             model_lines.append(self.tr("• {0} ({1} MB): {2}").format(model_spec.name, size_in_megabytes, state_text))
         self.models_label.setText("\n".join(model_lines))

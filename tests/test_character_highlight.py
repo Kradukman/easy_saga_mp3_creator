@@ -116,7 +116,11 @@ def test_a_name_not_written_in_the_cue_gets_an_equal_part_of_it(tmp_path: Path):
 def test_ranges_move_to_the_editor_element_they_start_in():
     # Line 0 is a scene (element 0); line 2 holds a cue at 0 (element 1) and a dialog at 8 (element 2).
     element_positions = [(0, 0), (2, 0), (2, 8)]
-    highlight_ranges = [HighlightRange(2, 0, 5, "#yellow"), HighlightRange(2, 9, 12, "#green"), HighlightRange(7, 0, 3, "#blue")]
+    highlight_ranges = [
+        HighlightRange(2, 0, 5, "#yellow"),
+        HighlightRange(2, 9, 12, "#green"),
+        HighlightRange(7, 0, 3, "#blue"),
+    ]
 
     assert move_ranges_to_elements(highlight_ranges, element_positions) == [
         HighlightRange(1, 0, 5, "#yellow"),

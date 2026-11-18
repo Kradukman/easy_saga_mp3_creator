@@ -34,7 +34,9 @@ def clip_element(script_element: ScriptElement, start: int, end: int) -> ScriptE
     for inline_segment in script_element.inline_segments:
         clipped_start, clipped_end = max(inline_segment.start, start), min(inline_segment.end, end)
         if clipped_start < clipped_end:
-            clipped_segments.append(InlineSegment(clipped_start - start, clipped_end - start, inline_segment.element_type))
+            clipped_segments.append(
+                InlineSegment(clipped_start - start, clipped_end - start, inline_segment.element_type)
+            )
     return replace(
         script_element,
         text=script_element.text[start:end],

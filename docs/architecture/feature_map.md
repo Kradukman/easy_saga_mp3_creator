@@ -192,7 +192,8 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
 - `editing/`: `script_elements.py` (editor model ↔ analysis), `element_type_navigation.py` (Return/Tab rules),
   `script_element_clipboard.py`, `page_layouts.py`, `fountain_writer.py` (export).
 - `script_overview.py` (scenes, occurrences, stats), `script_structure.py` (speeches, targets),
-  `character_identity.py` (names, similar names, decisions).
+  `character_identity.py` (the user's decisions: merges, splits, group lines; applied to the analysis),
+  `character_suggestions.py` (similar names with a verdict, shared names, group lines; `ProjectNameKnowledge`).
 
 ## Translations — `i18n/`
 Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QObject), then lupdate → French in

@@ -57,7 +57,9 @@ def read_fountain_file(path: Path) -> list[ScriptLine]:
         elif is_in_speech:
             script_lines.append(_read_speech_line(raw_line.strip()))
         elif _is_character_line(raw_lines, line_index):
-            script_lines.append(ScriptLine(text=raw_line.strip().lstrip("@").rstrip("^ "), source_element_type=CHARACTER_TYPE))
+            script_lines.append(
+                ScriptLine(text=raw_line.strip().lstrip("@").rstrip("^ "), source_element_type=CHARACTER_TYPE)
+            )
             is_in_speech = True
         else:
             script_lines.append(_read_paragraph_line(raw_line.strip()))
@@ -142,7 +144,7 @@ def _read_title_page(raw_lines: list[str], script_lines: list[ScriptLine]) -> in
 
 
 def _is_character_line(raw_lines: list[str], line_index: int) -> bool:
-    """"@Name", or a line in capitals after a blank line and followed by text."""
+    """ "@Name", or a line in capitals after a blank line and followed by text."""
     line_text = raw_lines[line_index].strip()
     if line_text.startswith("@"):
         return True
@@ -160,7 +162,7 @@ def _read_speech_line(line_text: str) -> ScriptLine:
         prefix_match = _DIRECTION_PREFIX_PATTERN.match(inner_text)
         if prefix_match:
             direction_type = SOUND_DESIGN_TYPE if prefix_match.group(1).lower() == "sfx" else MUSIC_TYPE
-            return ScriptLine(text=f"({inner_text[prefix_match.end():]})", source_element_type=direction_type)
+            return ScriptLine(text=f"({inner_text[prefix_match.end() :]})", source_element_type=direction_type)
         return ScriptLine(text=line_text, source_element_type=PARENTHETICAL_TYPE)
     return ScriptLine(text=line_text, source_element_type=DIALOGUE_TYPE)
 
@@ -183,5 +185,5 @@ def _read_paragraph_line(line_text: str) -> ScriptLine:
     prefix_match = _DIRECTION_PREFIX_PATTERN.match(action_text)
     if prefix_match:
         direction_type = SOUND_DESIGN_TYPE if prefix_match.group(1).lower() == "sfx" else MUSIC_TYPE
-        return ScriptLine(text=action_text[prefix_match.end():], source_element_type=direction_type)
+        return ScriptLine(text=action_text[prefix_match.end() :], source_element_type=direction_type)
     return ScriptLine(text=action_text, source_element_type=INDICATION_TYPE if is_forced_action else ACTION_TYPE)

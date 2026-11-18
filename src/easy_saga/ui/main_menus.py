@@ -91,7 +91,9 @@ class MainMenus(QObject):
         self.view_menu = self._window.menuBar().addMenu("")
         self.show_menu = self.view_menu.addMenu("")
         # A single key: text fields keep it while the user types, so it acts only outside text editing.
-        self.toggle_project_tree_action = self._add_action(self.show_menu, "view.toggle_project_tree", QKeySequence("T"))
+        self.toggle_project_tree_action = self._add_action(
+            self.show_menu, "view.toggle_project_tree", QKeySequence("T")
+        )
         self.toggle_project_tree_action.setCheckable(True)
         self.toggle_project_tree_action.setChecked(True)
         self.toggle_navigator_action = self._add_action(self.show_menu, "view.toggle_navigator", QKeySequence("C"))
@@ -126,23 +128,40 @@ class MainMenus(QObject):
 
     def retranslate(self) -> None:
         texts_by_item = {
-            self.file_menu: self.tr("&File"), self.new_project_action: self.tr("New &project"),
-            self.open_project_action: self.tr("&Open project…"), self.save_project_action: self.tr("&Save project"),
-            self.save_project_as_action: self.tr("Save project &as…"), self.new_episode_action: self.tr("&New episode"),
-            self.import_script_action: self.tr("&Import script…"), self.export_fountain_action: self.tr("&Export…"),
-            self.close_episode_action: self.tr("&Close episode"), self.quit_action: self.tr("&Quit"),
-            self.go_menu: self.tr("&Go"), self.go_characters_action: self.tr("Characters"),
-            self.go_actors_action: self.tr("Actors"), self.go_script_action: self.tr("Script of the episode"),
-            self.go_rushes_action: self.tr("Rushes of the episode"), self.go_montage_action: self.tr("Montage of the episode"),
-            self.go_previous_episode_action: self.tr("Previous episode"), self.go_next_episode_action: self.tr("Next episode"),
-            self.application_menu: self.tr("&Application"), self.sound_library_action: self.tr("Sound library…"),
-            self.settings_action: self.tr("Settings…"), self.language_menu: self.tr("&Language"),
-            self.view_menu: self.tr("&View"), self.show_menu: self.tr("Show"),
-            self.toggle_project_tree_action: self.tr("Project tree"), self.toggle_navigator_action: self.tr("Navigator"),
-            self.customize_tree_action: self.tr("Customize tree…"), self.color_theme_menu: self.tr("Theme"),
-            self.color_theme_actions["system"]: self.tr("System"), self.color_theme_actions["light"]: self.tr("Light"),
-            self.color_theme_actions["dark"]: self.tr("Dark"), self.tools_menu: self.tr("&Tools"),
-            self.ai_analysis_action: self.tr("AI analysis…"), self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
+            self.file_menu: self.tr("&File"),
+            self.new_project_action: self.tr("New &project"),
+            self.open_project_action: self.tr("&Open project…"),
+            self.save_project_action: self.tr("&Save project"),
+            self.save_project_as_action: self.tr("Save project &as…"),
+            self.new_episode_action: self.tr("&New episode"),
+            self.import_script_action: self.tr("&Import script…"),
+            self.export_fountain_action: self.tr("&Export…"),
+            self.close_episode_action: self.tr("&Close episode"),
+            self.quit_action: self.tr("&Quit"),
+            self.go_menu: self.tr("&Go"),
+            self.go_characters_action: self.tr("Characters"),
+            self.go_actors_action: self.tr("Actors"),
+            self.go_script_action: self.tr("Script of the episode"),
+            self.go_rushes_action: self.tr("Rushes of the episode"),
+            self.go_montage_action: self.tr("Montage of the episode"),
+            self.go_previous_episode_action: self.tr("Previous episode"),
+            self.go_next_episode_action: self.tr("Next episode"),
+            self.application_menu: self.tr("&Application"),
+            self.sound_library_action: self.tr("Sound library…"),
+            self.settings_action: self.tr("Settings…"),
+            self.language_menu: self.tr("&Language"),
+            self.view_menu: self.tr("&View"),
+            self.show_menu: self.tr("Show"),
+            self.toggle_project_tree_action: self.tr("Project tree"),
+            self.toggle_navigator_action: self.tr("Navigator"),
+            self.customize_tree_action: self.tr("Customize tree…"),
+            self.color_theme_menu: self.tr("Theme"),
+            self.color_theme_actions["system"]: self.tr("System"),
+            self.color_theme_actions["light"]: self.tr("Light"),
+            self.color_theme_actions["dark"]: self.tr("Dark"),
+            self.tools_menu: self.tr("&Tools"),
+            self.ai_analysis_action: self.tr("AI analysis…"),
+            self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
             self.rename_character_action: self.tr("Rename character…"),
         }
         for menu_item, item_text in texts_by_item.items():

@@ -166,7 +166,10 @@ def test_progress_and_cancel(tmp_path):
     analyzed_script = _analyze_sample(tmp_path)
     progress_reports = []
     refine_direction_types(
-        analyzed_script, FakeTextEmbedder({}), None, on_progress=lambda done, total: progress_reports.append((done, total))
+        analyzed_script,
+        FakeTextEmbedder({}),
+        None,
+        on_progress=lambda done, total: progress_reports.append((done, total)),
     )
     assert progress_reports == [(1, 2), (2, 2)]
     fake_embedder = FakeTextEmbedder({"Des voix crient au loin": _TYPE_DIRECTIONS[Type.SOUND_DESIGN]})

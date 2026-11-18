@@ -72,7 +72,10 @@ def get_whole_line_format(script_element: ScriptElement) -> TextFormat | None:
 def get_shown_line_format(
     script_element: ScriptElement, shown_type_formats: dict[ScriptElementType, TextFormat]
 ) -> TextFormat | None:
-    """How a line formatted as a whole looks (its own format over its type's), None for a line not formatted as a whole."""
+    """How a line formatted as a whole looks (its own format over its type's).
+
+    None for a line not formatted as a whole.
+    """
     whole_line_format = get_whole_line_format(script_element)
     if whole_line_format is None:
         return None

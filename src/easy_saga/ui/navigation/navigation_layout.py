@@ -16,7 +16,12 @@ from enum import Enum
 
 from PySide6.QtCore import QCoreApplication, QSettings
 
-from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX, SECTION_KEY_PREFIX, build_list_key, build_section_key
+from easy_saga.ui.common.navigation_element_drag import (
+    LIST_KEY_PREFIX,
+    SECTION_KEY_PREFIX,
+    build_list_key,
+    build_section_key,
+)
 from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, RUSHES_SECTION, SCRIPT_SECTION
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, VIEW_KEYS
 

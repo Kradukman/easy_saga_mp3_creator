@@ -20,7 +20,9 @@ def rename_in_text(text: str, old_name: str, new_name: str) -> str:
     """
     if not old_name.strip():
         return text
-    return build_whole_word_pattern((old_name,)).sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
+    return build_whole_word_pattern((old_name,)).sub(
+        lambda name_match: match_case_style(new_name, name_match.group(0)), text
+    )
 
 
 def rename_names_in_text(text: str, old_names: tuple[str, ...], new_name: str) -> str:
@@ -30,7 +32,9 @@ def rename_names_in_text(text: str, old_names: tuple[str, ...], new_name: str) -
     """
     if not any(name.strip() for name in old_names):
         return text
-    return build_whole_word_pattern(old_names).sub(lambda name_match: match_case_style(new_name, name_match.group(0)), text)
+    return build_whole_word_pattern(old_names).sub(
+        lambda name_match: match_case_style(new_name, name_match.group(0)), text
+    )
 
 
 def contains_name(text: str, name: str) -> bool:
@@ -69,7 +73,6 @@ def rename_in_character_decisions(decisions: CharacterDecisions, old_name: str, 
     )
 
 
-
 def rename_in_script(
     script_elements: list[ScriptElement], decisions: CharacterDecisions, old_names: tuple[str, ...], new_name: str
 ) -> tuple[dict[int, str], CharacterDecisions]:
@@ -80,6 +83,7 @@ def rename_in_script(
     new_text_by_element_index = {
         element_index: rename_names_in_text(script_element.text, old_names, new_name)
         for element_index, script_element in enumerate(script_elements)
-        if is_cue_type(script_element.element_type) and any(contains_name(script_element.text, name) for name in old_names)
+        if is_cue_type(script_element.element_type)
+        and any(contains_name(script_element.text, name) for name in old_names)
     }
     return new_text_by_element_index, rename_in_character_decisions(decisions, old_names[0], new_name)

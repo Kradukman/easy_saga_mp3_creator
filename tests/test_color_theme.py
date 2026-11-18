@@ -40,9 +40,7 @@ def recording_style_hints(monkeypatch, qapp):
         ("not-a-theme", Qt.ColorScheme.Unknown),
     ],
 )
-def test_apply_color_theme_requests_qt_color_scheme(
-    recording_style_hints, theme_code, expected_color_scheme
-):
+def test_apply_color_theme_requests_qt_color_scheme(recording_style_hints, theme_code, expected_color_scheme):
     apply_color_theme(theme_code)
 
     assert recording_style_hints.requested_color_scheme == expected_color_scheme

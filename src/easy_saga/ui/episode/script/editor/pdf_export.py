@@ -8,7 +8,16 @@ line is copied into a print document with those styles made real, then printed w
 from pathlib import Path
 
 from PySide6.QtCore import QMarginsF
-from PySide6.QtGui import QFont, QPageLayout, QPageSize, QPdfWriter, QTextBlock, QTextCharFormat, QTextCursor, QTextDocument
+from PySide6.QtGui import (
+    QFont,
+    QPageLayout,
+    QPageSize,
+    QPdfWriter,
+    QTextBlock,
+    QTextCharFormat,
+    QTextCursor,
+    QTextDocument,
+)
 
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
@@ -69,7 +78,10 @@ def _build_print_document(layout_editor: ScriptEditor) -> QTextDocument:
 def _copy_block_text(print_cursor: QTextCursor, block: QTextBlock) -> None:
     """The line's text, each letter with its own format and the style drawn on it."""
     text = block.text()
-    drawn_formats = [(format_range.start, format_range.length, QTextCharFormat(format_range.format)) for format_range in block.layout().formats()]
+    drawn_formats = [
+        (format_range.start, format_range.length, QTextCharFormat(format_range.format))
+        for format_range in block.layout().formats()
+    ]
     position = 0
     while position < len(text):
         letter_format = _get_letter_format(block, position, drawn_formats)
@@ -80,7 +92,9 @@ def _copy_block_text(print_cursor: QTextCursor, block: QTextBlock) -> None:
         position = end
 
 
-def _get_letter_format(block: QTextBlock, position: int, drawn_formats: list[tuple[int, int, QTextCharFormat]]) -> QTextCharFormat:
+def _get_letter_format(
+    block: QTextBlock, position: int, drawn_formats: list[tuple[int, int, QTextCharFormat]]
+) -> QTextCharFormat:
     letter_format = QTextCharFormat()
     fragment_iterator = block.begin()
     while not fragment_iterator.atEnd():
@@ -97,7 +111,9 @@ def _get_letter_format(block: QTextBlock, position: int, drawn_formats: list[tup
 
 def _build_page_layout(text_width_inches: float) -> QPageLayout:
     """A Letter or A4 page whose side margins leave the layout's text width."""
-    page_size = QPageSize(QPageSize.PageSizeId.Letter if text_width_inches >= _LETTER_TEXT_WIDTH_INCHES else QPageSize.PageSizeId.A4)
+    page_size = QPageSize(
+        QPageSize.PageSizeId.Letter if text_width_inches >= _LETTER_TEXT_WIDTH_INCHES else QPageSize.PageSizeId.A4
+    )
     page_width_millimeters = page_size.size(QPageSize.Unit.Millimeter).width()
     side_margin = max((page_width_millimeters - text_width_inches * _MILLIMETERS_PER_INCH) / 2, 10.0)
     margins = QMarginsF(side_margin, _VERTICAL_MARGIN_MILLIMETERS, side_margin, _VERTICAL_MARGIN_MILLIMETERS)

@@ -59,7 +59,11 @@ class CharacterActions(QObject):
         """Right-click on rows of a list (Dialog tab, a character's lines): the cue lines of their speeches."""
         line_lookup = self._get_line_lookup()
         cue_line_indexes = sorted(
-            {cue_line for line_index in line_indexes if (cue_line := line_lookup.find_cue_line_of(line_index)) is not None}
+            {
+                cue_line
+                for line_index in line_indexes
+                if (cue_line := line_lookup.find_cue_line_of(line_index)) is not None
+            }
         )
         self._add_actions(context_menu, line_lookup.list_speakers(line_indexes), cue_line_indexes)
 

@@ -7,7 +7,10 @@ from PySide6.QtCore import QMimeData
 from PySide6.QtGui import QTextCursor, QTextDocument
 
 from easy_saga.core.episode.script.editing.script_element_clipboard import (
-    ELEMENTS_MIME_TYPE, clip_element, read_elements_json, write_elements_json
+    ELEMENTS_MIME_TYPE,
+    clip_element,
+    read_elements_json,
+    write_elements_json,
 )
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.ui.episode.script.editor.editor_document import build_element_from_block
@@ -18,7 +21,9 @@ def build_selection_mime_data(document: QTextDocument, text_cursor: QTextCursor)
     # A plain QMimeData: Qt's own one lists fixed formats, so the clipboard would drop the elements.
     mime_data = QMimeData()
     mime_data.setText(text_cursor.selection().toPlainText())
-    mime_data.setData(ELEMENTS_MIME_TYPE, write_elements_json(_list_selected_elements(document, text_cursor)).encode("utf-8"))
+    mime_data.setData(
+        ELEMENTS_MIME_TYPE, write_elements_json(_list_selected_elements(document, text_cursor)).encode("utf-8")
+    )
     return mime_data
 
 

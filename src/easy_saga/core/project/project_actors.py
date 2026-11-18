@@ -27,7 +27,8 @@ def with_actor_changed(project: Project, changed_actor: Actor) -> Project:
 def with_actor_removed(project: Project, actor_id: str) -> Project:
     """Remove an actor; the characters they played are not cast any more."""
     characters = tuple(
-        replace(character, actor_id="") if character.actor_id == actor_id else character for character in project.characters
+        replace(character, actor_id="") if character.actor_id == actor_id else character
+        for character in project.characters
     )
     actors = tuple(actor for actor in project.actors if actor.actor_id != actor_id)
     return replace(project, actors=actors, characters=characters)

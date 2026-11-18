@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Qt
 
-from easy_saga.core.episode.script.character_identity import NameSimilarityVerdict, SimilarNamePair
+from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict, SimilarNamePair
 from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
 
 SIMILAR_PAIRS = [

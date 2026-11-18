@@ -38,8 +38,12 @@ def build_script_tab_widgets(script_tab: "ScriptTab") -> None:
     _build_tools(script_tab)
     _build_lists(script_tab)
     script_tab.view_pages = QStackedWidget()  # the full script, the characters view, or the list page
-    for view_page in (script_tab.script_text_view, script_tab.character_overview, script_tab.occurrence_page,
-                      script_tab.script_editor):
+    for view_page in (
+        script_tab.script_text_view,
+        script_tab.character_overview,
+        script_tab.occurrence_page,
+        script_tab.script_editor,
+    ):
         script_tab.view_pages.addWidget(view_page)
     script_tab.navigator = ScriptNavigator()
     script_tab.scene_panel = script_tab.navigator.scene_panel

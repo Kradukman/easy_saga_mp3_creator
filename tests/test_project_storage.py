@@ -59,9 +59,13 @@ def _build_project(tmp_path: Path) -> Project:
         source=build_episode_source(script_path),
         type_corrections=(TypeCorrection(7, 0, 18, ScriptElementType.MUSIC, script_lines[7].text),),
         character_decisions=CharacterDecisions().with_merge("MERE", "NELI"),
-        structure_decisions=StructureDecisions().with_speech_relation(2, script_lines[2].text, SpeechRelation.SIMULTANEOUS),
+        structure_decisions=StructureDecisions().with_speech_relation(
+            2, script_lines[2].text, SpeechRelation.SIMULTANEOUS
+        ),
         page_layout_key="original",
-        formatting=EpisodeFormatting().with_type_format(ScriptElementType.SCENE, TextFormat(is_bold=True, text_color="#ff0000")),
+        formatting=EpisodeFormatting().with_type_format(
+            ScriptElementType.SCENE, TextFormat(is_bold=True, text_color="#ff0000")
+        ),
     )
     custom_layout = build_custom_layout(US_PODCAST_LAYOUT, (), "Mon format")
     return Project(
@@ -109,7 +113,9 @@ def test_saving_only_changed_episodes_and_removing_deleted_ones(tmp_path: Path):
 
     save_project(project_folder, renamed_project, changed_episode_ids={second_episode.episode_id})
 
-    assert sorted(path.stem for path in (project_folder / EPISODES_FOLDER_NAME).iterdir()) == [second_episode.episode_id]
+    assert sorted(path.stem for path in (project_folder / EPISODES_FOLDER_NAME).iterdir()) == [
+        second_episode.episode_id
+    ]
     assert load_project(project_folder).project == renamed_project
 
 
@@ -126,7 +132,9 @@ def test_a_damaged_episode_is_reported_and_the_others_still_open(tmp_path: Path)
     assert [episode.title for episode in loaded_project.project.episodes] == ["Episode 2"]
 
 
-@pytest.mark.parametrize("project_file_content", ["[1, 2]", "{broken", json.dumps({"format_version": 99, "episodes": []})])
+@pytest.mark.parametrize(
+    "project_file_content", ["[1, 2]", "{broken", json.dumps({"format_version": 99, "episodes": []})]
+)
 def test_a_damaged_or_newer_project_file_is_refused(tmp_path: Path, project_file_content: str):
     project_folder = tmp_path / "saga.esaga"
     project_folder.mkdir()

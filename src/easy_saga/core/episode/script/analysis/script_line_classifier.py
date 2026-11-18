@@ -174,7 +174,9 @@ def _classify_dialog_block_line(
     """A line under a cue: dialog, or a whole-line direction such as "(sighs)"."""
     dialog_block.has_dialog_started = True
     if is_enclosed_direction(script_line):
-        return [_direction_segment(script_line.text, 0, len(script_line.text), "direction_in_dialog")], dialog_block.speaker_key
+        return [
+            _direction_segment(script_line.text, 0, len(script_line.text), "direction_in_dialog")
+        ], dialog_block.speaker_key
     return _split_dialog_text(script_line.text, 0, len(script_line.text)), dialog_block.speaker_key
 
 

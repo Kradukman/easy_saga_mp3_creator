@@ -23,4 +23,6 @@ class SoundLibraryWindow(QDialog):
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Sound library"))
-        self.message_label.setText(self.tr("Coming soon: the sound design and music library, shared by all your projects."))
+        self.message_label.setText(
+            self.tr("Coming soon: the sound design and music library, shared by all your projects.")
+        )

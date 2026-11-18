@@ -116,7 +116,9 @@ class StructureDecisions:
     indication_targets: tuple[tuple[int, str, int, IndicationTarget], ...] = ()
     direction_spans: tuple[tuple[int, str, int, int, str], ...] = ()
 
-    def with_speech_relation(self, first_line_index: int, line_text: str, relation: SpeechRelation) -> "StructureDecisions":
+    def with_speech_relation(
+        self, first_line_index: int, line_text: str, relation: SpeechRelation
+    ) -> "StructureDecisions":
         """Say how the speech starting at this line relates to the previous one (REPLY removes the decision)."""
         kept_relations = tuple(decision for decision in self.speech_relations if decision[0] != first_line_index)
         if relation == SpeechRelation.REPLY:
@@ -141,7 +143,9 @@ class StructureDecisions:
         )
         if end_line_index is None or end_line_index <= line_index:
             return replace(self, direction_spans=kept_spans)
-        return replace(self, direction_spans=kept_spans + ((line_index, line_text, start, end_line_index, end_line_text),))
+        return replace(
+            self, direction_spans=kept_spans + ((line_index, line_text, start, end_line_index, end_line_text),)
+        )
 
 
 def build_script_structure(analyzed_script: AnalyzedScript, decisions: StructureDecisions) -> ScriptStructure:
@@ -206,40 +210,46 @@ def remap_structure_decisions(
     if len(element_positions) != len(element_lines):
         return StructureDecisions()
 
-    def find_element_index(line_index: int, offset: int) -> int | None:
-        line_element_indexes = [index for index, position in enumerate(element_positions) if position[0] == line_index]
-        started_indexes = [index for index in line_element_indexes if element_positions[index][1] <= offset]
-        if started_indexes:
-            return started_indexes[-1]
-        return line_element_indexes[0] if line_element_indexes else None
-
-    def find_last_element_index(line_index: int) -> int | None:
-        line_element_indexes = [index for index, position in enumerate(element_positions) if position[0] == line_index]
-        return line_element_indexes[-1] if line_element_indexes else None
-
-    def get_element_start(element_index: int, offset: int) -> int:
-        return max(offset - element_positions[element_index][1], 0)
-
     speech_relations = []
     for line_index, _line_text, relation in decisions.speech_relations:
-        element_index = find_element_index(line_index, 0)
+        element_index = _find_element_index(element_positions, line_index, 0)
         if element_index is not None:
             speech_relations.append((element_index, element_lines[element_index].text, relation))
     indication_targets = []
     for line_index, _line_text, start, target in decisions.indication_targets:
-        element_index = find_element_index(line_index, start)
+        element_index = _find_element_index(element_positions, line_index, start)
         if element_index is not None:
-            new_start = get_element_start(element_index, start)
+            new_start = _get_element_start(element_positions, element_index, start)
             indication_targets.append((element_index, element_lines[element_index].text, new_start, target))
     direction_spans = []
     for line_index, _line_text, start, end_line_index, _end_line_text in decisions.direction_spans:
-        element_index = find_element_index(line_index, start)
-        end_element_index = find_last_element_index(end_line_index)
+        element_index = _find_element_index(element_positions, line_index, start)
+        end_element_index = _find_last_element_index(element_positions, end_line_index)
         if element_index is not None and end_element_index is not None and end_element_index > element_index:
-            new_start = get_element_start(element_index, start)
+            new_start = _get_element_start(element_positions, element_index, start)
             end_text = element_lines[end_element_index].text
-            direction_spans.append((element_index, element_lines[element_index].text, new_start, end_element_index, end_text))
+            direction_spans.append(
+                (element_index, element_lines[element_index].text, new_start, end_element_index, end_text)
+            )
     return StructureDecisions(tuple(speech_relations), tuple(indication_targets), tuple(direction_spans))
+
+
+def _find_element_index(element_positions: list[tuple[int, int]], line_index: int, offset: int) -> int | None:
+    """The element of a source line holding this offset (the line's first element before any start)."""
+    line_element_indexes = [index for index, position in enumerate(element_positions) if position[0] == line_index]
+    started_indexes = [index for index in line_element_indexes if element_positions[index][1] <= offset]
+    if started_indexes:
+        return started_indexes[-1]
+    return line_element_indexes[0] if line_element_indexes else None
+
+
+def _find_last_element_index(element_positions: list[tuple[int, int]], line_index: int) -> int | None:
+    line_element_indexes = [index for index, position in enumerate(element_positions) if position[0] == line_index]
+    return line_element_indexes[-1] if line_element_indexes else None
+
+
+def _get_element_start(element_positions: list[tuple[int, int]], element_index: int, offset: int) -> int:
+    return max(offset - element_positions[element_index][1], 0)
 
 
 def reanchor_structure_decisions(
@@ -284,7 +294,13 @@ def with_current_line_texts(decisions: StructureDecisions, lines: tuple[ScriptLi
             for line_index, line_text, start, target in decisions.indication_targets
         ),
         tuple(
-            (line_index, get_text(line_index, line_text), start, end_line_index, get_text(end_line_index, end_line_text))
+            (
+                line_index,
+                get_text(line_index, line_text),
+                start,
+                end_line_index,
+                get_text(end_line_index, end_line_text),
+            )
             for line_index, line_text, start, end_line_index, end_line_text in decisions.direction_spans
         ),
     )
@@ -418,7 +434,10 @@ def _apply_direction_decisions(
 def _match_unchanged_lines(old_lines: tuple[ScriptLine, ...], new_lines: tuple[ScriptLine, ...]) -> dict[int, int]:
     """Old line index -> new line index, for the lines whose text did not change."""
     line_matcher = SequenceMatcher(
-        None, [script_line.text for script_line in old_lines], [script_line.text for script_line in new_lines], autojunk=False
+        None,
+        [script_line.text for script_line in old_lines],
+        [script_line.text for script_line in new_lines],
+        autojunk=False,
     )
     new_index_by_old_index = {}
     for old_start, new_start, block_size in line_matcher.get_matching_blocks():

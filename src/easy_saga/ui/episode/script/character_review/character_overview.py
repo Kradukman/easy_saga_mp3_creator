@@ -2,7 +2,7 @@
 selected character's lines, and the review areas (similar names, recording setups, shared
 lines, group lines) where the user decides who speaks and how it is recorded."""
 
-from PySide6.QtCore import QEvent, QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -18,13 +18,12 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
 
-from easy_saga.core.episode.script.character_identity import (
-    CharacterDecisions,
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name
+from easy_saga.core.episode.script.character_suggestions import (
     find_group_lines,
     ProjectNameKnowledge,
     find_shared_line_candidates,
     find_similar_name_pairs,
-    is_group_name,
 )
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
@@ -139,7 +138,9 @@ class CharacterOverview(QWidget):
         selectable_speakers = tuple(
             name for name in analyzed_script.character_names if not is_group_name(name, character_decisions)
         )
-        self.group_lines_panel.set_group_lines(find_group_lines(analyzed_script, character_decisions), selectable_speakers)
+        self.group_lines_panel.set_group_lines(
+            find_group_lines(analyzed_script, character_decisions), selectable_speakers
+        )
         self.retranslate()
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
@@ -191,9 +192,7 @@ class CharacterOverview(QWidget):
         self.shared_lines_section.set_title(
             self.tr("Shared lines ({0})").format(self.shared_lines_panel.candidate_count())
         )
-        self.group_lines_section.set_title(
-            self.tr("Group lines ({0})").format(self.group_lines_panel.line_count())
-        )
+        self.group_lines_section.set_title(self.tr("Group lines ({0})").format(self.group_lines_panel.line_count()))
 
     # ----- Review areas -----------------------------------------------------
 
@@ -214,7 +213,9 @@ class CharacterOverview(QWidget):
             )
         )
         self.shared_lines_panel.shared_name_dismissed.connect(
-            lambda shared_name: self._request_decisions(self._character_decisions.with_dismissed_shared_name(shared_name))
+            lambda shared_name: self._request_decisions(
+                self._character_decisions.with_dismissed_shared_name(shared_name)
+            )
         )
         self.group_lines_panel = GroupLinesPanel()
         self.group_lines_panel.line_speakers_chosen.connect(self._on_group_line_speakers_chosen)
@@ -350,7 +351,8 @@ class CharacterOverview(QWidget):
         character_menu = QMenu(self)
         character_menu.addAction(self.tr("Rename…"), lambda: self.character_rename_requested.emit(character_name))
         character_menu.addAction(
-            self.tr("Export the lines of {0}…").format(character_name), lambda: self.character_export_requested.emit(character_name)
+            self.tr("Export the lines of {0}…").format(character_name),
+            lambda: self.character_export_requested.emit(character_name),
         )
         character_menu.addSeparator()
         character_menu.addAction(self.tr("Split…"), lambda: self._add_shared_line_candidate(character_name))
@@ -375,7 +377,9 @@ class CharacterOverview(QWidget):
                     self.tr("Undo split of “{0}”").format(shared_name),
                     lambda name=shared_name: self._request_decisions(decisions.without_split(name)),
                 )
-        group_line_indexes = {line_index for line_index, _text, speakers in decisions.line_speakers if character_name in speakers}
+        group_line_indexes = {
+            line_index for line_index, _text, speakers in decisions.line_speakers if character_name in speakers
+        }
         if group_line_indexes:
             character_menu.addAction(
                 self.tr("Undo group line choices"),

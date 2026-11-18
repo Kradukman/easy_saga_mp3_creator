@@ -4,7 +4,7 @@ The lines of every episode are listed (episode, setup, markers, line); selecting
 in the tree shows only its lines. Double-click a line to open its episode on it.
 """
 
-from PySide6.QtCore import QAbstractTableModel, QEvent, QModelIndex, QPersistentModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QLabel, QTableView, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -87,7 +87,10 @@ class CharacterDetailPanel(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_character(
-        self, character: ProjectCharacter | None, character_lines: list[CharacterLine], suggestions: list[SetupSuggestion]
+        self,
+        character: ProjectCharacter | None,
+        character_lines: list[CharacterLine],
+        suggestions: list[SetupSuggestion],
     ) -> None:
         """Show this character's setups to review and lines (None: nothing selected)."""
         self._character = character
@@ -106,13 +109,17 @@ class CharacterDetailPanel(QWidget):
         self.lines_model.header_titles = [self.tr("Episode"), self.tr("Setup"), self.tr("Markers"), self.tr("Line")]
         self.lines_model.normal_voice_title = self.tr("normal voice")
         self.lines_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(self.lines_model.header_titles) - 1)
-        self.setup_section.set_title(self.tr("Recording setups to review ({0})").format(self.setup_panel.suggestion_count()))
+        self.setup_section.set_title(
+            self.tr("Recording setups to review ({0})").format(self.setup_panel.suggestion_count())
+        )
         if self._character is None:
             self.title_label.setText(self.tr("Select a character to see all their lines and recording setups."))
             return
         episode_count = len({character_line.episode_id for character_line in self._character_lines})
         self.title_label.setText(
-            self.tr("<b>{0}</b> — {1} lines in {2} episodes").format(self._character.name, len(self._character_lines), episode_count)
+            self.tr("<b>{0}</b> — {1} lines in {2} episodes").format(
+                self._character.name, len(self._character_lines), episode_count
+            )
         )
 
     def _refresh_lines(self) -> None:

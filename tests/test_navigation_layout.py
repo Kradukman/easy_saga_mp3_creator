@@ -24,7 +24,10 @@ from easy_saga.ui.navigation.navigation_layout import (
 
 
 def test_default_layout_is_the_current_window():
-    assert DEFAULT_NAVIGATION_LAYOUT.list_keys_in(Placement.TREE, PROJECT_LEVEL) == [CHARACTERS_PAGE_KEY, ACTORS_PAGE_KEY]
+    assert DEFAULT_NAVIGATION_LAYOUT.list_keys_in(Placement.TREE, PROJECT_LEVEL) == [
+        CHARACTERS_PAGE_KEY,
+        ACTORS_PAGE_KEY,
+    ]
     assert DEFAULT_NAVIGATION_LAYOUT.is_in(SCRIPT_SECTION_KEY, Placement.TAB)
     assert DEFAULT_NAVIGATION_LAYOUT.is_in(SCENES_ELEMENT_KEY, Placement.HIDDEN)
     assert DEFAULT_NAVIGATION_LAYOUT.is_in(build_list_key("dialog"), Placement.TAB)
@@ -51,14 +54,22 @@ def test_layout_survives_json_and_bad_json_gives_the_default():
 
     assert NavigationLayout.from_json(layout.to_json()) == layout
     assert NavigationLayout.from_json("not json") == DEFAULT_NAVIGATION_LAYOUT
-    assert NavigationLayout.from_json('{"project_actors": "tab", "unknown": "tree", "scenes": 3}') == DEFAULT_NAVIGATION_LAYOUT
+    assert (
+        NavigationLayout.from_json('{"project_actors": "tab", "unknown": "tree", "scenes": 3}')
+        == DEFAULT_NAVIGATION_LAYOUT
+    )
 
 
 def test_page_keys_of_episode_nodes():
     rushes_key = build_episode_element_page_key("ep_1", RUSHES_SECTION_KEY)
     scene_key = build_scene_page_key("ep_1", 12)
 
-    assert get_episode_id(rushes_key) == get_episode_id(scene_key) == get_episode_id(build_episode_page_key("ep_1")) == "ep_1"
+    assert (
+        get_episode_id(rushes_key)
+        == get_episode_id(scene_key)
+        == get_episode_id(build_episode_page_key("ep_1"))
+        == "ep_1"
+    )
     assert parse_episode_page_key(build_episode_page_key("ep_1")) == ("ep_1", "", None)
     assert parse_episode_page_key(rushes_key) == ("ep_1", RUSHES_SECTION_KEY, None)
     assert parse_episode_page_key(scene_key) == ("ep_1", SCENES_ELEMENT_KEY, 12)

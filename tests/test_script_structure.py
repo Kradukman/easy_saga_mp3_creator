@@ -44,13 +44,17 @@ SCRIPT_ELEMENTS = [
 
 
 def _build_analyzed_script() -> AnalyzedScript:
-    return apply_character_decisions(analyze_script_elements(SCRIPT_ELEMENTS, Path("ep1.fountain")), CharacterDecisions())
+    return apply_character_decisions(
+        analyze_script_elements(SCRIPT_ELEMENTS, Path("ep1.fountain")), CharacterDecisions()
+    )
 
 
 def test_speeches_are_owned_by_their_characters_and_reply_by_default():
     structure = build_script_structure(_build_analyzed_script(), StructureDecisions())
 
-    assert [(speech.first_line_index, speech.last_line_index, speech.character_names) for speech in structure.speeches] == [
+    assert [
+        (speech.first_line_index, speech.last_line_index, speech.character_names) for speech in structure.speeches
+    ] == [
         (1, 3, ("Neli",)),
         (4, 5, ("Joe",)),
         (6, 7, ("Lala",)),
@@ -98,7 +102,9 @@ def test_a_music_cue_can_last_over_several_dialogs():
     music_cue = structure.directions[0]
     assert music_cue.span_start == ScriptPosition(0, 0)
     assert music_cue.span_end == ScriptPosition(7, len(script_lines[7].text))
-    speeches_with_music = [speech for speech in structure.speeches if music_cue in list_directions_during(structure, speech)]
+    speeches_with_music = [
+        speech for speech in structure.speeches if music_cue in list_directions_during(structure, speech)
+    ]
     assert [speech.character_names for speech in speeches_with_music] == [("Neli",), ("Joe",), ("Lala",)]
 
 
@@ -155,19 +161,27 @@ def test_decisions_follow_the_text_when_an_imported_script_is_first_edited(tmp_p
     )
     imported_structure = build_script_structure(imported_script, decisions)
     script_elements = build_script_elements(imported_script)
-    edited_script = apply_character_decisions(analyze_script_elements(script_elements, script_path), CharacterDecisions())
+    edited_script = apply_character_decisions(
+        analyze_script_elements(script_elements, script_path), CharacterDecisions()
+    )
 
     remapped_decisions = remap_structure_decisions(
         decisions, list_element_source_positions(imported_script), edited_script.loaded_script.lines
     )
     edited_structure = build_script_structure(edited_script, remapped_decisions)
 
-    assert [speech.relation for speech in edited_structure.speeches] == [speech.relation for speech in imported_structure.speeches]
+    assert [speech.relation for speech in edited_structure.speeches] == [
+        speech.relation for speech in imported_structure.speeches
+    ]
     assert [direction.target for direction in edited_structure.directions] == [
         direction.target for direction in imported_structure.directions
     ]
     music_cue = edited_structure.directions[0]
-    assert [speech.character_names for speech in edited_structure.speeches if music_cue in list_directions_during(edited_structure, speech)] == [
+    assert [
+        speech.character_names
+        for speech in edited_structure.speeches
+        if music_cue in list_directions_during(edited_structure, speech)
+    ] == [
         ("NELI",),
         ("JOE",),
     ]

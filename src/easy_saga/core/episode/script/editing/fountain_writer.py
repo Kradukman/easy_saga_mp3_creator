@@ -55,7 +55,9 @@ def _with_emphasis_markers(script_element: ScriptElement) -> ScriptElement:
     """The element text with its runs written as emphasis markers (inline segments moved to match)."""
     element_text = script_element.text
     has_marker_character = any(character in element_text for character in _ESCAPED_CHARACTERS)
-    emphasized_runs = [text_run for text_run in script_element.runs if any(getattr(text_run, flag) for flag, _ in _EMPHASIS_MARKERS)]
+    emphasized_runs = [
+        text_run for text_run in script_element.runs if any(getattr(text_run, flag) for flag, _ in _EMPHASIS_MARKERS)
+    ]
     if not emphasized_runs and not has_marker_character:
         return script_element
     insertions = _list_marker_insertions(element_text, emphasized_runs)

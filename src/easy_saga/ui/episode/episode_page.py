@@ -123,7 +123,11 @@ class EpisodePage(QWidget):
         return self.section_pages.currentIndex()
 
     def retranslate(self) -> None:
-        section_titles = {SCRIPT_SECTION: self.tr("Script"), RUSHES_SECTION: self.tr("Rushes"), MONTAGE_SECTION: self.tr("Montage")}
+        section_titles = {
+            SCRIPT_SECTION: self.tr("Script"),
+            RUSHES_SECTION: self.tr("Rushes"),
+            MONTAGE_SECTION: self.tr("Montage"),
+        }
         for tab_index, section in enumerate(self._tab_sections):
             self.section_tab_bar.setTabText(tab_index, section_titles[section])
         self.rushes_placeholder.setText(self.tr("Coming soon: the rushes of this episode"))

@@ -15,7 +15,9 @@ from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.editing.script_export import (
-    list_scene_titles, select_character_elements, select_scene_elements
+    list_scene_titles,
+    select_character_elements,
+    select_scene_elements,
 )
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.episode.script.editor.pdf_export import save_pdf_file
@@ -37,7 +39,6 @@ class ExportedScript(Protocol):
     """What the export reads from the Script tab."""
 
     def flush_pending_edits(self) -> None: ...
-    def has_analysis(self) -> bool: ...
     def get_title(self) -> str: ...
     def get_character_names(self) -> tuple[str, ...]: ...
     def list_current_elements(self) -> list[ScriptElement]: ...
@@ -59,8 +60,6 @@ class ScriptExportActions(QObject):
     def open_export_dialog(self, scene_numbers: list[int] | None = None, character_name: str = "") -> bool:
         """The whole script, some scenes or a character's lines, as Fountain or PDF (True if written)."""
         self._exported_script.flush_pending_edits()
-        if not self._exported_script.has_analysis():
-            return False
         script_elements = self._exported_script.list_current_elements()
         export_dialog = ScriptExportDialog(
             list_scene_titles(script_elements), self._exported_script.get_character_names(), self._parent_widget
@@ -83,7 +82,9 @@ class ScriptExportActions(QObject):
         """The whole script as a .fountain file (the imported file is never overwritten)."""
         self._exported_script.flush_pending_edits()
         chosen_path, _selected_filter = QFileDialog.getSaveFileName(
-            self._parent_widget, self.tr("Export script"), str(self._get_default_export_path()),
+            self._parent_widget,
+            self.tr("Export script"),
+            str(self._get_default_export_path()),
             self.tr("Fountain scripts (*.fountain)"),
         )
         if not chosen_path:
@@ -122,7 +123,8 @@ class ScriptExportActions(QObject):
                 save_pdf_file(export_path, script_elements, *self._exported_script.get_pdf_look())
         except OSError as error:
             QMessageBox.warning(
-                self._parent_widget, self.tr("Cannot export script"),
+                self._parent_widget,
+                self.tr("Cannot export script"),
                 self.tr("{0} could not be written:\n{1}").format(export_path.name, error),
             )
             return False
@@ -138,7 +140,11 @@ class ScriptExportActions(QObject):
         elif export_choice.kind == SCENES:
             name_parts.append(self.tr("scenes"))
         last_folder = Path(QSettings().value(LAST_SCRIPT_FOLDER_SETTING, str(Path.home())))
-        file_filter = self.tr("Fountain scripts (*.fountain)") if extension == FOUNTAIN_EXTENSION else self.tr("PDF files (*.pdf)")
+        file_filter = (
+            self.tr("Fountain scripts (*.fountain)")
+            if extension == FOUNTAIN_EXTENSION
+            else self.tr("PDF files (*.pdf)")
+        )
         chosen_path, _selected_filter = QFileDialog.getSaveFileName(
             self._parent_widget, self.tr("Export"), str(last_folder / (" - ".join(name_parts) + extension)), file_filter
         )

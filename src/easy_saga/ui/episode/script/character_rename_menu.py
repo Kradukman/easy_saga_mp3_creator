@@ -36,7 +36,9 @@ def add_character_rename_actions(
         rename_text = QCoreApplication.translate("CharacterRenameMenu", "Rename {0}…").format(speaker_name)
         context_menu.addAction(rename_text, lambda name=speaker_name: on_rename_character(name))
         if on_export_character is not None:
-            export_text = QCoreApplication.translate("CharacterRenameMenu", "Export the lines of {0}…").format(speaker_name)
+            export_text = QCoreApplication.translate("CharacterRenameMenu", "Export the lines of {0}…").format(
+                speaker_name
+            )
             context_menu.addAction(export_text, lambda name=speaker_name: on_export_character(name))
     if not cue_line_count:
         return

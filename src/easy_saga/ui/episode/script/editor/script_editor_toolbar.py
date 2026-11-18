@@ -5,7 +5,7 @@ user's own layouts, or the original formatting of the imported file. The layout 
 also creates and edits the user's layouts. The font is remembered between sessions (QSettings).
 """
 
-from PySide6.QtCore import QEvent, QSettings, Signal
+from PySide6.QtCore import QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QSpinBox, QWidget
 
@@ -122,7 +122,9 @@ class ScriptEditorToolbar(QWidget):
         is_dark = is_dark_palette(self.palette())
         self.type_combo.clear()
         for element_type in list_editable_types():
-            self.type_combo.addItem(build_type_icon(element_type, is_dark), get_type_name(element_type), element_type.value)
+            self.type_combo.addItem(
+                build_type_icon(element_type, is_dark), get_type_name(element_type), element_type.value
+            )
         if current_type_value:
             self.type_combo.setCurrentIndex(self.type_combo.findData(current_type_value))
 
@@ -144,7 +146,9 @@ class ScriptEditorToolbar(QWidget):
         if self.get_page_layout() in self._custom_layouts:
             self.layout_combo.addItem(self.tr("Edit this layout…"), _EDIT_LAYOUT_ITEM)
         self.layout_combo.setCurrentIndex(max(self.layout_combo.findData(self.get_page_layout().key), 0))
-        self.layout_combo.setToolTip(self.tr("Original formatting: the script as in the imported file (Ctrl+B / I / U to format)"))
+        self.layout_combo.setToolTip(
+            self.tr("Original formatting: the script as in the imported file (Ctrl+B / I / U to format)")
+        )
 
     def _restore_saved_choices(self) -> None:
         self._fill_layout_combo()

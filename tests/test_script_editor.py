@@ -84,7 +84,9 @@ def test_tab_cycles_the_line_type_and_shift_tab_goes_back(qtbot):
 
 
 def test_tab_on_selected_words_types_them_and_undo_reverts(qtbot):
-    script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Hi (sighs) you.")])
+    script_editor = _build_editor(
+        qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Hi (sighs) you.")]
+    )
     text_cursor = script_editor.textCursor()
     dialog_position = script_editor.document().findBlockByNumber(1).position()
     text_cursor.setPosition(dialog_position + 3)
@@ -163,7 +165,9 @@ def _shown_format_at(script_editor: ScriptEditor, element_index: int, position: 
 
 
 def test_formatted_letters_become_a_format_run_and_are_drawn(qtbot):
-    script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Anyone here?")])
+    script_editor = _build_editor(
+        qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Anyone here?")]
+    )
     _select(script_editor, 1, 0, 6)
 
     script_editor.apply_user_format(BOLD_RED)
@@ -192,7 +196,12 @@ def test_format_runs_are_loaded_and_cleared(qtbot):
 
 def test_names_and_setup_cues_get_their_format(qtbot):
     script_editor = _build_editor(
-        qtbot, [ScriptElement(Type.CHARACTER, "Joe + Lala"), ScriptElement(Type.DIALOG, "Hi."), ScriptElement(Type.CHARACTER, "Lala VO")]
+        qtbot,
+        [
+            ScriptElement(Type.CHARACTER, "Joe + Lala"),
+            ScriptElement(Type.DIALOG, "Hi."),
+            ScriptElement(Type.CHARACTER, "Lala VO"),
+        ],
     )
 
     script_editor.set_name_formats({"lala": TextFormat(is_italic=True)}, {"lala vo": TextFormat(text_color="#0000ff")})
