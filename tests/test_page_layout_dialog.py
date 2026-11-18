@@ -11,7 +11,7 @@ from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDial
 
 
 def _put_cursor_on_sample_line(dialog: PageLayoutDialog, element_index: int) -> None:
-    sample_block = dialog.preview_editor._list_element_blocks()[element_index]
+    sample_block = dialog.preview_editor.list_element_blocks()[element_index]
     dialog.preview_editor.setTextCursor(QTextCursor(sample_block))
 
 

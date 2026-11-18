@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QInputDialog, QMenu, QWidget
 
 from easy_saga.core.episode.script.script_line_lookup import ScriptLineLookup
 from easy_saga.ui.episode.script.character_rename_menu import add_character_rename_actions
+from easy_saga.ui.episode.script.editor.editor_document import get_element_index
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.script_picks import ScriptPicks
 from easy_saga.ui.episode.script.script_text_view import ScriptTextView
@@ -89,8 +90,8 @@ class CharacterActions(QObject):
         if shown_page is self._script_text_view:
             selected_lines = range(first_block.blockNumber(), last_block.blockNumber() + 1)
         else:  # editor blocks are elements (empty blocks are none): back to the analysis lines
-            first_element = self._script_editor.get_element_index_of(first_block)
-            last_element = self._script_editor.get_element_index_of(last_block)
+            first_element = get_element_index(first_block)
+            last_element = get_element_index(last_block)
             selected_lines = {line_lookup.element_to_line(index) for index in range(first_element, last_element + 1)}
         return sorted(line_index for line_index in selected_lines if line_lookup.is_cue_line(line_index))
 

@@ -896,7 +896,7 @@ def test_shift_click_selects_text_and_shift_cmd_click_picks_a_cue(qtbot, tmp_pat
     script_tab.show()
     script_tab.show_original_action.trigger()  # the read view: the editor
     editor = script_tab.script_editor
-    element_blocks = editor._list_element_blocks()
+    element_blocks = editor.list_element_blocks()
     shift = Qt.KeyboardModifier.ShiftModifier
 
     def click(element_index: int, modifiers=Qt.KeyboardModifier.NoModifier) -> None:

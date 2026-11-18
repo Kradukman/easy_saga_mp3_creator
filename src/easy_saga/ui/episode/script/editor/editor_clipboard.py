@@ -1,0 +1,46 @@
+"""Copy / cut / paste in the script editor keep the type of each line, also from one episode to another.
+
+The clipboard holds the plain text (for other apps) and the selected lines as typed elements (JSON).
+"""
+
+from PySide6.QtCore import QMimeData
+from PySide6.QtGui import QTextCursor, QTextDocument
+
+from easy_saga.core.episode.script.editing.script_element_clipboard import (
+    ELEMENTS_MIME_TYPE, clip_element, read_elements_json, write_elements_json
+)
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement
+from easy_saga.ui.episode.script.editor.editor_document import build_element_from_block
+
+
+def build_selection_mime_data(document: QTextDocument, text_cursor: QTextCursor) -> QMimeData:
+    """Plain text, plus the selected lines as typed elements for the script editors."""
+    # A plain QMimeData: Qt's own one lists fixed formats, so the clipboard would drop the elements.
+    mime_data = QMimeData()
+    mime_data.setText(text_cursor.selection().toPlainText())
+    mime_data.setData(ELEMENTS_MIME_TYPE, write_elements_json(_list_selected_elements(document, text_cursor)).encode("utf-8"))
+    return mime_data
+
+
+def has_elements(mime_data: QMimeData) -> bool:
+    return mime_data.hasFormat(ELEMENTS_MIME_TYPE)
+
+
+def read_pasted_elements(mime_data: QMimeData) -> list[ScriptElement]:
+    """The typed lines of copied script lines ([] for anything else)."""
+    if not has_elements(mime_data):
+        return []
+    return read_elements_json(bytes(mime_data.data(ELEMENTS_MIME_TYPE)).decode("utf-8"))
+
+
+def _list_selected_elements(document: QTextDocument, text_cursor: QTextCursor) -> list[ScriptElement]:
+    """Each line touched by the selection, cut to the selected part (first and last lines)."""
+    selection_start, selection_end = text_cursor.selectionStart(), text_cursor.selectionEnd()
+    selected_elements = []
+    block = document.findBlock(selection_start)
+    while block.isValid() and block.position() <= selection_end:
+        start_in_line = max(selection_start - block.position(), 0)
+        end_in_line = min(selection_end - block.position(), len(block.text()))
+        selected_elements.append(clip_element(build_element_from_block(block), start_in_line, end_in_line))
+        block = block.next()
+    return selected_elements

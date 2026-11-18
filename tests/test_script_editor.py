@@ -128,8 +128,8 @@ def test_character_lines_propose_known_names(qtbot):
     script_editor.show()
     _press(qtbot, script_editor, Qt.Key.Key_Return)  # Dialog -> Character
     _type_line(qtbot, script_editor, "coq")
-    assert script_editor._completer.popup().isVisible()
-    script_editor._completer.activated[str].emit("Coquelicot")
+    assert script_editor.name_completer.completer.popup().isVisible()
+    script_editor.name_completer.completer.activated[str].emit("Coquelicot")
     assert script_editor.get_elements()[-1:] == [ScriptElement(Type.CHARACTER, "Coquelicot")]
     assert read_line_state(script_editor.textCursor().block()).element_type == Type.DIALOG
 
@@ -150,7 +150,7 @@ BOLD_RED = TextFormat(is_bold=True, text_color="#ff0000")
 
 
 def _select(script_editor: ScriptEditor, element_index: int, start: int, end: int) -> None:
-    block = script_editor._list_element_blocks()[element_index]
+    block = script_editor.list_element_blocks()[element_index]
     selection_cursor = QTextCursor(block)
     selection_cursor.setPosition(block.position() + start)
     selection_cursor.setPosition(block.position() + end, QTextCursor.MoveMode.KeepAnchor)

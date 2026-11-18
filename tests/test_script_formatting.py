@@ -47,7 +47,7 @@ def _build(qtbot) -> tuple[ScriptEditor, ScriptFormatting]:
 
 
 def _select(script_editor: ScriptEditor, element_index: int, start: int, end: int | None = None) -> None:
-    block = script_editor._list_element_blocks()[element_index]
+    block = script_editor.list_element_blocks()[element_index]
     selection_cursor = QTextCursor(block)
     selection_cursor.setPosition(block.position() + start)
     selection_cursor.setPosition(block.position() + (len(block.text()) if end is None else end), QTextCursor.MoveMode.KeepAnchor)

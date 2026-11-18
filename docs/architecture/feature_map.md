@@ -135,8 +135,11 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   Click on a name (if right-click ▸ Jump to the next line on click, QSettings): `character_clicked` →
   `ScriptViews.go_to_next_line_of_character` (`find_next_cue_line`) → `go_to_script_line(..., is_focus_moved=False)`,
   then `scroll_cursor_to_top_third`. Own colors are never given as selection colors (`assign_highlight_colors`).
-- **Editor** — `editor/script_editor.py` (typing, Return/Tab types, completion, clipboard with types,
-  read-only view), `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
+- **Editor** — `editor/script_editor.py` (the QTextEdit: content, events, read-only view; delegates to):
+  `editor_document.py` (elements ↔ blocks, writing an element, a line's block format), `editor_line_types.py`
+  (`EditorLineTypes`: Return, Tab / Shift+Tab, retyping), `editor_clipboard.py` (copy / paste with types),
+  `editor_user_formatting.py` (the user's formats in the document, Cmd+B/I/U), `character_name_completer.py`
+  (names proposed in a Character line); `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
 - **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
@@ -197,5 +200,4 @@ Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isol
 Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
-- `ui/episode/script/editor/script_editor.py` (~750 lines): typing rules + clipboard + read-only view + picks + user formatting.
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).
