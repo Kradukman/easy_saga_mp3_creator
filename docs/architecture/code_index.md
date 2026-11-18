@@ -263,7 +263,7 @@ Entry point to read a script file of any supported format.
 
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, core.project.recording_setups, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.main_window
+- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, core.project.recording_setups, ui.character_rename_flow, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
 - functions: `remove_accents()`: The text with its accents removed: "Élève" -> "Eleve".; `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
@@ -373,7 +373,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
 - uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model
-- used by: ui.episode.script.script_loading, ui.main_window, ui.project_controller
+- used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.
 - functions: `save_project()`: Write the project file and the episodes (all, or only the changed ones).; `load_project()`: Read a project folder.; `build_episode_source()`: Remember where a script was imported from, and a hash of its content.; `is_project_folder()`: True if the folder holds a project file.; `episode_to_json()`: An episode as a JSON-ready dictionary (the lines are written once for both analyses).; `episode_from_json()`: Rebuild an episode, without analyzing anything again.
@@ -390,7 +390,7 @@ Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, rec
 
 ## src/easy_saga/i18n/__init__.py
 UI translations (Qt Linguist .ts sources compiled to .qm).
-- used by: app, ui.application.settings_dialog, ui.main_window
+- used by: app, ui.application.settings_dialog, ui.main_menus, ui.main_window
 - class `LanguageManager`: Installs the translators for the chosen language on the running app.
   - methods: __init__, set_language (+2 private)
 - constants: I18N_DIR, LANGUAGES, DEFAULT_LANGUAGE
@@ -481,7 +481,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 
 ## src/easy_saga/ui/application/shortcuts.py
 Keyboard shortcuts of the app's actions, editable by the user (Application ▸ Settings ▸ Shortcuts).
-- used by: ui.application.settings_dialog, ui.application.shortcuts_page, ui.main_window
+- used by: ui.application.settings_dialog, ui.application.shortcuts_page, ui.main_menus, ui.main_window
 - class `RegisteredShortcut`: An action with its default shortcut (the action's text is its translated name).
 - class `ShortcutRegistry`: The editable actions, their default and current shortcuts.
   - methods: __init__, register, list_shortcuts, get_sequence, set_shortcut, reset, reset_all, find_conflicts, get_action_name
@@ -496,6 +496,19 @@ Shortcuts page of the settings: change, reset or search the shortcut of every ac
 - connects: self.reset_all_button.clicked → self._reset_all
 - connects: self.search_field.textChanged → self._filter_rows
 - connects: sequence_edit.editingFinished → lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edit…
+
+## src/easy_saga/ui/application/sound_library_window.py
+Application ▸ Sound library…: placeholder of the sound library (application-wide, shared by every project).
+- used by: ui.main_window
+- class `SoundLibraryWindow`
+  - methods: __init__, show_window, changeEvent, retranslate
+
+## src/easy_saga/ui/character_rename_flow.py
+Rename a character of the project everywhere: ask the new name, ask before merging, then rename.
+- uses: core.episode.script.name_matching, ui.episode.episode_pages, ui.navigation.navigation_sidebar, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- used by: ui.main_window
+- class `CharacterRenameFlow`: Rename from a menu, a shortcut, a name typed in place, or the Characters page.
+  - methods: __init__, rename_character, rename_focused_character, on_project_character_changed (+3 private)
 
 ## src/easy_saga/ui/common/__init__.py
 Pieces of the UI used by several feature folders: background tasks, theme, small generic widgets.
@@ -529,7 +542,7 @@ A titled section whose content can be folded by clicking its header.
 
 ## src/easy_saga/ui/common/color_theme.py
 Light / dark appearance: follow the OS or force one, using Qt's built-in color schemes.
-- used by: app, ui.application.settings_dialog, ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector, ui.main_window
+- used by: app, ui.application.settings_dialog, ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window
 - functions: `apply_color_theme()`: Switch the whole app to `theme_code` ("system", "light" or "dark"), live.; `use_cross_platform_style()`: Use the Fusion style on Windows and Linux, where it reliably follows light/dark.; `is_dark_palette()`: True when the window background is dark (dark mode).
 - constants: COLOR_THEMES, DEFAULT_COLOR_THEME, COLOR_THEME_SETTING
 
@@ -562,7 +575,7 @@ Run Python's garbage collector on the GUI thread only.
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list).
-- used by: ui.episode.episode_page, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.main_window, ui.navigation.navigation_layout, ui.navigation.navigation_sidebar
+- used by: ui.episode.episode_page, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar
 - functions: `build_section_key()`: Element key of an episode section ("section:rushes").; `build_list_key()`: Element key of a Script list ("list:dialog").; `build_element_mime_data()`; `read_dragged_element()`: The element key being dragged, None for anything else (files, episodes…).; `start_element_drag()`: Drag this element (blocks until it is dropped or cancelled, as every Qt drag).; `is_drag_distance()`: True once the mouse moved far enough from the press to start a drag (not a click).
 - constants: ELEMENT_MIME_TYPE, SECTION_KEY_PREFIX, LIST_KEY_PREFIX, DROP_HIGHLIGHT_STYLE
 
@@ -615,7 +628,7 @@ One episode's page: its sections Script | Rushes | Montage (rushes and montage c
 ## src/easy_saga/ui/episode/episode_pages.py
 The episodes of the project, one page each (Script | Rushes | Montage), one shown at a time.
 - uses: core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.project.project_model, core.project.recording_setups, ui.episode.episode_page, ui.episode.script.script_tab, ui.episode.script.script_view_selector
-- used by: ui.main_window, ui.project_controller
+- used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller, ui.project_controller
 - class `EpisodePages`: One EpisodePage per episode, in project order; the current one is shown.
   - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), characters_merge_requested(str, str)
   - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_project_name_knowledge, rename_character, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
@@ -1040,7 +1053,7 @@ Right-click actions on the structure of the script, shared by the script view an
 ## src/easy_saga/ui/episode/script/script_tab.py
 One episode of the project: its script in the editor (the default) or colored by type, its lists and characters.
 - uses: core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.episode.script.name_matching, core.episode.script.script_overview, core.episode.script.text_format, core.project.episode_state, core.project.project_model, core.project.recording_setups, ui.episode.script.ai_refinement_controller, ui.episode.script.character_actions, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_corrections, ui.episode.script.script_export_actions, ui.episode.script.script_info, ui.episode.script.script_layout_controller, ui.episode.script.script_loading, ui.episode.script.script_navigator_layout, ui.episode.script.script_picks, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views
-- used by: ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_tab_widgets, ui.episode.script.script_views
+- used by: ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_tab_widgets, ui.episode.script.script_views, ui.main_window
 - class `ScriptTab`: One episode: the script editor (default), its read view or the original text, the type lists and characters.
   - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), characters_merge_requested(str, str)
   - methods: __init__, load_episode, get_episode, get_title, set_title, is_empty, set_custom_layouts, show_page_layout, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_character, show_view, show_script_tab, go_to_line, set_navigator_shown, is_navigator_shown, list_scenes, flush_pending_edits, rename_character, reassign_cue_lines, get_focused_character_name, start_ai_type_refinement, stop_ai_type_refinement, list_current_elements, list_speakers_of_element, has_analysis, get_character_names, get_pdf_look, list_proposed_character_names, apply_character_highlight, show_read_view_text, showEvent, changeEvent, retranslate (+14 private)
@@ -1136,62 +1149,66 @@ What the Script tab shows: the full script in one of its display modes, the Char
   - methods: __init__, select_view, show_character, refresh_list, on_list_search_changed, focus_search, update_tools_visibility, go_to_script_line, go_to_next_line_of_character, get_current_script_line, on_edit_requested, on_editor_edit_requested, on_read_requested, on_show_original_triggered, set_display_mode, update_edit_hint (+2 private)
 - constants: EDIT_MODE, READ_MODE, ORIGINAL_MODE
 
+## src/easy_saga/ui/main_menus.py
+The menu bar of the main window: its menus and actions, their shortcuts and their texts.
+- uses: i18n, ui.application.shortcuts, ui.common.color_theme
+- used by: ui.main_window
+- class `MainMenus`: File, Go, Application, Language, View, Tools: the actions are attributes (`new_project_action`…).
+  - methods: __init__, check_language, check_color_theme, eventFilter, retranslate (+7 private)
+
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.name_matching, core.project.project_storage, i18n, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.common.color_theme, ui.common.highlight_colors, ui.common.navigation_element_drag, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.navigation.navigation_layout, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller
+- uses: core.episode.script.editing.page_layouts, i18n, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`
-  - methods: __init__, show_page, apply_navigation_layout, show_episode_tab, rename_character, open_project, save_project, save_project_as, confirm_unsaved_changes, closeEvent, changeEvent, retranslate (+59 private)
-- connects: action.triggered → lambda _checked, c=code: self._change_language(c)
-- connects: action.triggered → lambda _checked, c=theme_code: self._change_color_theme(c)
-- connects: menu_action.triggered → on_triggered
+  - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, closeEvent, changeEvent (+30 private)
+- connects: characters_tab.actor_assigned → controller.set_character_actor
+- connects: characters_tab.character_changed → self.rename_flow.on_project_character_changed
+- connects: characters_tab.character_rename_requested → self.rename_character
+- connects: characters_tab.character_selected → self._show_character_details
+- connects: characters_tab.characters_merge_requested → controller.merge_characters
+- connects: characters_tab.episode_character_requested → lambda episode_id, name: self._show_in_episode_script(episode_id, lam…
+- connects: characters_tab.episode_line_requested → lambda episode_id, line_index: self._show_in_episode_script(episode_i…
+- connects: characters_tab.marker_added_to_setup → controller.add_marker_to_setup
+- connects: characters_tab.marker_staged → controller.stage_marker
+- connects: characters_tab.setup_created → controller.create_setup
+- connects: characters_tab.setup_removed → controller.remove_setup
+- connects: characters_tab.setup_renamed → controller.rename_setup
+- connects: characters_tab.similar_characters_dismissed → controller.dismiss_similar_characters
+- connects: characters_tab.similar_characters_merge_requested → controller.merge_characters_named
+- connects: controller.project_changed → self._on_project_changed
+- connects: episode_pages.ai_analysis_requested → self._show_ai_analysis_dialog
+- connects: episode_pages.character_rename_requested → self.rename_character
+- connects: episode_pages.character_rename_typed → self.rename_character
+- connects: episode_pages.characters_merge_requested → self.project_controller.rename_character
+- connects: episode_pages.current_episode_changed → self._on_current_episode_changed
+- connects: episode_pages.episodes_changed → self._refresh_sidebar
+- connects: episode_pages.episodes_changed → self._update_window_title
+- connects: episode_pages.highlight_settings_requested → self._show_highlight_settings
+- connects: episode_pages.layout_editing_requested → self._edit_page_layout
+- connects: language_action.triggered → lambda _checked, code=language_code: self._change_language(code)
+- connects: menu_action.triggered → lambda _checked=False, handler=on_triggered: handler()
+- connects: menus.view_menu.aboutToShow → self._sync_navigator_check
 - connects: self.actors_page.actor_add_requested → self._add_actor
 - connects: self.actors_page.actor_changed → self.project_controller.change_actor
 - connects: self.actors_page.actor_removal_requested → self._remove_actor
 - connects: self.actors_page.character_cast → self.project_controller.set_character_actor
 - connects: self.ai_analysis_dialog.ai_analysis_toggled → self._on_ai_analysis_toggled
 - connects: self.ai_analysis_dialog.models_downloaded → self.episode_pages.start_ai_type_refinement
-- connects: self.characters_tab.actor_assigned → self.project_controller.set_character_actor
-- connects: self.characters_tab.character_changed → self._on_project_character_changed
-- connects: self.characters_tab.character_rename_requested → self.rename_character
-- connects: self.characters_tab.character_selected → self._show_character_details
-- connects: self.characters_tab.characters_merge_requested → self.project_controller.merge_characters
-- connects: self.characters_tab.episode_character_requested → self._show_episode_character
-- connects: self.characters_tab.episode_line_requested → self._show_episode_line
-- connects: self.characters_tab.marker_added_to_setup → self.project_controller.add_marker_to_setup
-- connects: self.characters_tab.marker_staged → self.project_controller.stage_marker
-- connects: self.characters_tab.setup_created → self.project_controller.create_setup
-- connects: self.characters_tab.setup_removed → self.project_controller.remove_setup
-- connects: self.characters_tab.setup_renamed → self.project_controller.rename_setup
-- connects: self.characters_tab.similar_characters_dismissed → self.project_controller.dismiss_similar_characters
-- connects: self.characters_tab.similar_characters_merge_requested → self.project_controller.merge_characters_named
-- connects: self.episode_pages.ai_analysis_requested → self._show_ai_analysis_dialog
-- connects: self.episode_pages.character_rename_requested → self.rename_character
-- connects: self.episode_pages.character_rename_typed → self.rename_character
-- connects: self.episode_pages.characters_merge_requested → self.project_controller.rename_character
-- connects: self.episode_pages.current_episode_changed → self._on_current_episode_changed
-- connects: self.episode_pages.element_dropped_as_tab → lambda element_key: self._move_element(element_key, Placement.TAB)
-- connects: self.episode_pages.episodes_changed → self._refresh_sidebar
-- connects: self.episode_pages.episodes_changed → self._update_window_title
-- connects: self.episode_pages.highlight_settings_requested → self._show_highlight_settings
-- connects: self.episode_pages.layout_editing_requested → self._edit_page_layout
-- connects: self.navigation_layout_dialog.layout_chosen → self.apply_navigation_layout
-- connects: self.project_controller.autosave_failed → self._on_autosave_failed
-- connects: self.project_controller.project_changed → self._on_project_changed
+- connects: self.navigation.layout_changed → self._refresh_sidebar
+- connects: self.project_files.project_shown → self._show_current_episode
 - connects: self.settings_dialog.ai_analysis_requested → self._show_ai_analysis_dialog
 - connects: self.settings_dialog.color_theme_chosen → self._change_color_theme
 - connects: self.settings_dialog.highlight_colors_page.slot_colors_changed → self._change_highlight_slot_colors
 - connects: self.settings_dialog.language_chosen → self._change_language
-- connects: self.sidebar.customize_requested → self._show_navigation_layout_dialog
-- connects: self.sidebar.episode_removal_requested → self.episode_pages.remove_episode
-- connects: self.sidebar.episode_renamed → self.episode_pages.rename_episode
-- connects: self.sidebar.episodes_reordered → self.episode_pages.reorder_episodes
-- connects: self.sidebar.import_requested → self._on_import_script_triggered
-- connects: self.sidebar.layout_change_requested → self.apply_navigation_layout
+- connects: self.sidebar.episode_removal_requested → episode_pages.remove_episode
+- connects: self.sidebar.episode_renamed → episode_pages.rename_episode
+- connects: self.sidebar.episodes_reordered → episode_pages.reorder_episodes
+- connects: self.sidebar.import_requested → self.menus.import_script_action.trigger
 - connects: self.sidebar.new_episode_requested → self._on_new_episode_triggered
 - connects: self.sidebar.page_requested → self.show_page
 - connects: self.sidebar.script_files_dropped → self._import_dropped_scripts
-- connects: self.view_menu.aboutToShow → self._sync_navigator_check
+- connects: theme_action.triggered → lambda _checked, code=theme_code: self._change_color_theme(code)
 
 ## src/easy_saga/ui/navigation/__init__.py
 The project tree on the left of the window: the tree, which elements it shows, and moving them to and from tabs.
@@ -1199,7 +1216,7 @@ The project tree on the left of the window: the tree, which elements it shows, a
 ## src/easy_saga/ui/navigation/navigation_layout.py
 Which elements the project tree shows, and where the others are: as tabs, or hidden.
 - uses: ui.common.navigation_element_drag, ui.episode.episode_page, ui.episode.script.script_view_selector
-- used by: ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar
+- used by: ui.main_window, ui.navigation.navigation_layout_controller, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar
 - class `Placement`
 - class `NavigationElement`: An element the user can place: its key, its level, where it may go and where it goes by default.
 - class `NavigationLayout`: The placement of every element (immutable: changes give a new layout).
@@ -1207,10 +1224,22 @@ Which elements the project tree shows, and where the others are: as tabs, or hid
 - functions: `get_list_view_key()`: The view key of a Script list element, None for another element.; `get_section()`: The episode section ("rushes") of a section element ("section:rushes"), None for another element.; `get_navigation_element()`; `get_element_title()`: The element's name in the current language (tree nodes, menus, Customize tree dialog).; `load_navigation_layout()`; `save_navigation_layout()`; `build_episode_page_key()`: Page key of an episode ("episode:ep_7f3a").; `build_episode_element_page_key()`: Page key of a section or list node of an episode ("episode:ep_7f3a/section:rushes").; `build_scene_page_key()`: Page key of a scene node ("episode:ep_7f3a/scene:12").; `get_episode_id()`: The episode of an episode page key (or of one of its nodes), None for another page.; `parse_episode_page_key()`: (episode id, element key, scene line) of an episode page key; None for another page.
 - constants: PROJECT_LEVEL, EPISODE_LEVEL, SCRIPT_LEVEL, CHARACTERS_PAGE_KEY, ACTORS_PAGE_KEY, SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, MONTAGE_SECTION_KEY, SECTION_KEYS, SCENES_ELEMENT_KEY, EPISODE_KEY_PREFIX, NAVIGATION_ELEMENTS, DEFAULT_NAVIGATION_LAYOUT
 
+## src/easy_saga/ui/navigation/navigation_layout_controller.py
+What the project tree shows and where (tree, tab, hidden): the one place where the navigation layout changes.
+- uses: ui.common.navigation_element_drag, ui.episode.episode_pages, ui.navigation.navigation_layout, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar
+- used by: ui.main_window
+- class `NavigationLayoutController`: The current `layout`; `layout_changed` once the tree and the pages follow a new one.
+  - signals: layout_changed()
+  - methods: __init__, apply_layout, move_element, show_layout_dialog (+4 private)
+- connects: episode_pages.element_dropped_as_tab → lambda element_key: self.move_element(element_key, Placement.TAB)
+- connects: self.layout_dialog.layout_chosen → self.apply_layout
+- connects: sidebar.customize_requested → self.show_layout_dialog
+- connects: sidebar.layout_change_requested → self.apply_layout
+
 ## src/easy_saga/ui/navigation/navigation_layout_dialog.py
 View ▸ Customize tree…: where each element goes (tree, tab or hidden), all in one window.
 - uses: ui.navigation.navigation_layout
-- used by: ui.main_window
+- used by: ui.navigation.navigation_layout_controller
 - class `NavigationLayoutDialog`: One combo per element, grouped by level (project, episode, script), and a Reset button.
   - signals: layout_chosen(object)
   - methods: __init__, set_layout, changeEvent, retranslate (+2 private)
@@ -1221,7 +1250,7 @@ View ▸ Customize tree…: where each element goes (tree, tab or hidden), all i
 ## src/easy_saga/ui/navigation/navigation_sidebar.py
 Navigation sidebar: the project's pages and its episodes, in a tree.
 - uses: core.episode.script.loading.script_loader, ui.common.navigation_element_drag, ui.navigation.navigation_layout
-- used by: ui.main_window
+- used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller
 - class `NavigationSidebar`: The project tree: project pages, then the episodes.
   - signals: page_requested(str), episode_renamed(str, str), episodes_reordered(list), new_episode_requested(), import_requested(), episode_removal_requested(str), script_files_dropped(list), layout_change_requested(object), customize_requested()
   - methods: __init__, set_project, set_layout, set_episode_scenes, select_page, changeEvent, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+15 private)
@@ -1282,7 +1311,7 @@ The saga's characters as a two-level tree: each character, then its recording se
 ## src/easy_saga/ui/project/characters/project_characters_tab.py
 Characters tab: the saga's characters across all episodes, with their recording setups.
 - uses: core.episode.script.character_identity, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.collapsible_section, ui.common.similar_names_panel, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
-- used by: ui.main_window
+- used by: ui.character_rename_flow, ui.main_window
 - class `ProjectCharactersTab`: The global characters tree with a search field, and the detail of the selected character.
   - signals: character_changed(str, str, str), characters_merge_requested(str, str), episode_character_requested(str, str), similar_characters_merge_requested(str, str), similar_characters_dismissed(str, str), character_selected(str), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), setup_renamed(str, str, str), setup_removed(str, str), episode_line_requested(str, int), actor_assigned(str, str), character_rename_requested(str)
   - methods: __init__, set_characters, show_character_details, get_selected_character_id, set_similar_characters, changeEvent, retranslate (+10 private)
@@ -1311,7 +1340,7 @@ Characters tab: the saga's characters across all episodes, with their recording 
 ## src/easy_saga/ui/project_controller.py
 The open project: its folder, global characters and layouts, what changed, and saving.
 - uses: core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.project.project_actors, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.episode_pages
-- used by: ui.main_window
+- used by: ui.character_rename_flow, ui.main_window, ui.project_file_actions
 - class `ProjectController`: Owns the project data that is not in an episode page, and saves the whole project.
   - signals: project_changed(), autosave_failed(str)
   - methods: __init__, get_project, get_project_name, get_characters, get_character_appearances, get_similar_characters, get_setup_line_counts, get_character_details, create_setup, add_marker_to_setup, stage_marker, rename_setup, remove_setup, get_actors, add_actor, change_actor, remove_actor, set_character_actor, get_page_layouts, has_unsaved_changes, new_project, open_project, save, change_character, set_character_highlight_color, rename_character, find_other_character_name, merge_characters, dismiss_similar_characters, merge_characters_named, set_page_layouts (+9 private)
@@ -1324,3 +1353,13 @@ The open project: its folder, global characters and layouts, what changed, and s
 - connects: episode_pages.setup_created → self.create_setup
 - connects: self._autosave_timer.timeout → self._autosave
 - connects: self._character_sync_timer.timeout → self._sync_characters
+
+## src/easy_saga/ui/project_file_actions.py
+File ▸ New / Open / Save project: the dialogs and messages around the project folder (a .esaga folder).
+- uses: core.project.project_storage, ui.project_controller
+- used by: ui.character_rename_flow, ui.main_window
+- class `ProjectFileActions`: New, open, save, save as, the question about unsaved changes, reopening the last project.
+  - signals: project_shown()
+  - methods: __init__, new_project, choose_project_to_open, open_project, reopen_last_project, save_project, save_project_as, confirm_unsaved_changes (+4 private)
+- constants: STATUS_MESSAGE_MILLISECONDS
+- connects: project_controller.autosave_failed → self._on_autosave_failed

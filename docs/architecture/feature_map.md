@@ -17,11 +17,17 @@ saga: episodes, characters, actors), **episode** (one episode: Script, later Rus
 ## Window and project
 
 **Main window** — `ui/main_window.py`
-Menus (File, Go, Application, Language, View, Tools), the page stack (episode pages, Characters, Actors),
-window title, routing of every page key (`show_page`), the navigation layout (`apply_navigation_layout`).
-It connects everything: when two features must talk, the wire is here.
-- Menu action with an editable shortcut: `_add_menu_action(menu, "id", slot, QKeySequence)` +
-  text in `retranslate()`; shortcuts registry: `ui/application/shortcuts.py`.
+The page stack (episode pages, Characters, Actors), window title, routing of every page key (`show_page`).
+It connects everything (`_connect_menus` / `_connect_dialogs` / `_connect_pages` / `_connect_project`): when two
+features must talk, the wire is here. Its collaborators:
+- `ui/main_menus.py` (`MainWindow.menus`): menus and actions, registered shortcuts, texts. New menu action:
+  `_add_action(menu, "id", QKeySequence)` + text in `MainMenus.retranslate` + handler in `MainWindow._connect_menus`;
+  shortcuts registry: `ui/application/shortcuts.py`.
+- `ui/project_file_actions.py` (`MainWindow.project_files`): new / open / save / save as, unsaved changes, reopen.
+- `ui/character_rename_flow.py` (`MainWindow.rename_flow`): rename dialog, merge question, Rename shortcut.
+- `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
+  changes), "Move to tree / Hide" menus, Customize tree dialog.
+- `ui/application/sound_library_window.py`: the sound library placeholder.
 
 **Project controller** — `ui/project_controller.py` (owned by the window)
 Holds the open `Project` (core), merges what the episode pages report, autosaves, syncs the global
@@ -143,8 +149,8 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
 - **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels).
 - **Structure menu** — `script_structure_menu.py` (speech relations, indication targets: right-click actions).
 - **Rename characters** — everywhere: "Rename…" (navigator, script area, Characters tab, list tabs, project
-  Characters page and its inline name edit) or Tools ▸ Rename character… (F2 / ⌘⇧R, `MainWindow._find_focused_character_name`)
-  → `character_rename_requested` → `MainWindow.rename_character` (dialog; merge question via
+  Characters page and its inline name edit) or Tools ▸ Rename character… (F2 / ⌘⇧R, `CharacterRenameFlow.rename_focused_character`)
+  → `character_rename_requested` → `CharacterRenameFlow.rename_character` (dialog; merge question via
   `ProjectController.find_other_character_name`) → `ProjectController.rename_character` (`with_character_renamed` in
   `core/project/project_characters.py`, then `EpisodePages.rename_character` → each `ScriptTab.rename_character`;
   the cues of names merged into the character are rewritten too: episode merges `list_merged_variants`, project
@@ -191,7 +197,5 @@ Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isol
 Main integration tests: `test_main_window.py`, `test_script_tab.py`.
 
 ## Hotspots (to watch)
-- `ui/main_window.py` (~790 lines): menus + routing + navigation layout; split candidates: menu building,
-  navigation layout handling.
 - `ui/episode/script/editor/script_editor.py` (~750 lines): typing rules + clipboard + read-only view + picks + user formatting.
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).

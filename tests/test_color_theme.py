@@ -52,9 +52,9 @@ def test_dark_menu_action_applies_and_saves_the_theme(qtbot, recording_style_hin
     main_window = MainWindow(LanguageManager())
     qtbot.addWidget(main_window)
 
-    main_window.color_theme_actions["dark"].trigger()
+    main_window.menus.color_theme_actions["dark"].trigger()
 
-    assert main_window.color_theme_actions["dark"].isChecked()
-    assert not main_window.color_theme_actions["system"].isChecked()
+    assert main_window.menus.color_theme_actions["dark"].isChecked()
+    assert not main_window.menus.color_theme_actions["system"].isChecked()
     assert QSettings().value(COLOR_THEME_SETTING) == "dark"
     assert recording_style_hints.requested_color_scheme == Qt.ColorScheme.Dark

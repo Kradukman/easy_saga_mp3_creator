@@ -1,0 +1,156 @@
+"""The menu bar of the main window: its menus and actions, their shortcuts and their texts.
+
+`MainMenus` creates the actions (registered in the shortcut registry, so the user can change their shortcuts in
+Application ▸ Settings ▸ Shortcuts) and translates them; it connects nothing: the window wires `triggered`.
+"""
+
+import sys
+
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtWidgets import QMainWindow, QMenu
+
+from easy_saga.i18n import LANGUAGES
+from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, COLOR_THEMES, DEFAULT_COLOR_THEME
+
+# Rename character: F2 is the usual rename key on Windows and Linux; Mac keyboards hide F keys (⌘⇧R).
+_RENAME_CHARACTER_SHORTCUT = QKeySequence("Ctrl+Shift+R") if sys.platform == "darwin" else QKeySequence(Qt.Key.Key_F2)
+
+
+class MainMenus(QObject):
+    """File, Go, Application, Language, View, Tools: the actions are attributes (`new_project_action`…)."""
+
+    def __init__(self, window: QMainWindow, shortcut_registry: ShortcutRegistry, current_language: str) -> None:
+        super().__init__(window)
+        self._window = window
+        self._shortcut_registry = shortcut_registry
+        self._build_file_menu()
+        self._build_go_menu()
+        self._build_application_menu()
+        self._build_language_menu(current_language)
+        self._build_view_menu()
+        self._build_tools_menu()
+        window.installEventFilter(self)  # the window's language changes: the texts follow
+        self.retranslate()
+
+    def check_language(self, language_code: str) -> None:
+        self.language_actions[language_code].setChecked(True)
+
+    def check_color_theme(self, theme_code: str) -> None:
+        self.color_theme_actions[theme_code].setChecked(True)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self._window and event.type() == QEvent.Type.LanguageChange:
+            self.retranslate()
+        return super().eventFilter(watched, event)
+
+    def _build_file_menu(self) -> None:
+        """Project actions, then episode actions."""
+        self.file_menu = menu = self._window.menuBar().addMenu("")
+        self.new_project_action = self._add_action(menu, "file.new_project")
+        self.open_project_action = self._add_action(menu, "file.open_project", QKeySequence.StandardKey.Open)
+        self.save_project_action = self._add_action(menu, "file.save_project", QKeySequence.StandardKey.Save)
+        self.save_project_as_action = self._add_action(menu, "file.save_project_as", QKeySequence.StandardKey.SaveAs)
+        menu.addSeparator()
+        self.new_episode_action = self._add_action(menu, "file.new_episode", QKeySequence.StandardKey.New)
+        self.import_script_action = self._add_action(menu, "file.import_script", QKeySequence("Ctrl+I"))
+        self.export_fountain_action = self._add_action(menu, "file.export_fountain", QKeySequence("Ctrl+E"))
+        self.close_episode_action = self._add_action(menu, "file.close_episode", QKeySequence.StandardKey.Close)
+        menu.addSeparator()
+        self.quit_action = self._add_action(menu, "file.quit", QKeySequence.StandardKey.Quit)
+
+    def _build_go_menu(self) -> None:
+        """Pages of the project and tabs of the current episode, also reachable with shortcuts."""
+        self.go_menu = menu = self._window.menuBar().addMenu("")
+        self.go_characters_action = self._add_action(menu, "go.characters", QKeySequence("Ctrl+1"))
+        self.go_actors_action = self._add_action(menu, "go.actors", QKeySequence("Ctrl+2"))
+        menu.addSeparator()
+        self.go_script_action = self._add_action(menu, "go.script", QKeySequence("Ctrl+3"))
+        self.go_rushes_action = self._add_action(menu, "go.rushes", QKeySequence("Ctrl+4"))
+        self.go_montage_action = self._add_action(menu, "go.montage", QKeySequence("Ctrl+5"))
+        menu.addSeparator()
+        self.go_previous_episode_action = self._add_action(menu, "go.previous_episode", QKeySequence("Ctrl+PgUp"))
+        self.go_next_episode_action = self._add_action(menu, "go.next_episode", QKeySequence("Ctrl+PgDown"))
+
+    def _build_application_menu(self) -> None:
+        """What belongs to the app, not to a project: sound library, settings."""
+        self.application_menu = menu = self._window.menuBar().addMenu("")
+        self.sound_library_action = self._add_action(menu, "application.sound_library")
+        self.settings_action = self._add_action(menu, "application.settings", QKeySequence.StandardKey.Preferences)
+        self.settings_action.setMenuRole(QAction.MenuRole.PreferencesRole)
+
+    def _build_language_menu(self, current_language: str) -> None:
+        self.language_menu = self._window.menuBar().addMenu("")
+        language_group = QActionGroup(self)
+        self.language_actions: dict[str, QAction] = {}
+        for language_code, language_name in LANGUAGES.items():
+            language_action = QAction(language_name, self, checkable=True)
+            language_action.setChecked(language_code == current_language)
+            language_group.addAction(language_action)
+            self.language_menu.addAction(language_action)
+            self.language_actions[language_code] = language_action
+
+    def _build_view_menu(self) -> None:
+        self.view_menu = self._window.menuBar().addMenu("")
+        self.show_menu = self.view_menu.addMenu("")
+        # A single key: text fields keep it while the user types, so it acts only outside text editing.
+        self.toggle_project_tree_action = self._add_action(self.show_menu, "view.toggle_project_tree", QKeySequence("T"))
+        self.toggle_project_tree_action.setCheckable(True)
+        self.toggle_project_tree_action.setChecked(True)
+        self.toggle_navigator_action = self._add_action(self.show_menu, "view.toggle_navigator", QKeySequence("C"))
+        self.toggle_navigator_action.setCheckable(True)
+        self.customize_tree_action = self._add_action(self.view_menu, "view.customize_tree")
+        self.color_theme_menu = self.view_menu.addMenu("")
+        saved_theme_code = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
+        theme_group = QActionGroup(self)
+        self.color_theme_actions: dict[str, QAction] = {}
+        for theme_code in COLOR_THEMES:
+            theme_action = QAction(self, checkable=True)
+            theme_action.setChecked(theme_code == saved_theme_code)
+            theme_group.addAction(theme_action)
+            self.color_theme_menu.addAction(theme_action)
+            self.color_theme_actions[theme_code] = theme_action
+
+    def _build_tools_menu(self) -> None:
+        self.tools_menu = self._window.menuBar().addMenu("")
+        self.ai_analysis_action = self._add_action(self.tools_menu, "tools.ai_analysis")
+        self.reanalyze_with_ai_action = self._add_action(self.tools_menu, "tools.reanalyze_with_ai")
+        self.tools_menu.addSeparator()
+        self.rename_character_action = self._add_action(self.tools_menu, "character.rename", _RENAME_CHARACTER_SHORTCUT)
+
+    def _add_action(
+        self, menu: QMenu, action_id: str, default_shortcut: QKeySequence | QKeySequence.StandardKey | None = None
+    ) -> QAction:
+        """A menu action whose shortcut the user can change."""
+        menu_action = QAction(self._window)
+        menu.addAction(menu_action)
+        self._shortcut_registry.register(action_id, menu_action, default_shortcut or QKeySequence())
+        return menu_action
+
+    def retranslate(self) -> None:
+        texts_by_item = {
+            self.file_menu: self.tr("&File"), self.new_project_action: self.tr("New &project"),
+            self.open_project_action: self.tr("&Open project…"), self.save_project_action: self.tr("&Save project"),
+            self.save_project_as_action: self.tr("Save project &as…"), self.new_episode_action: self.tr("&New episode"),
+            self.import_script_action: self.tr("&Import script…"), self.export_fountain_action: self.tr("&Export…"),
+            self.close_episode_action: self.tr("&Close episode"), self.quit_action: self.tr("&Quit"),
+            self.go_menu: self.tr("&Go"), self.go_characters_action: self.tr("Characters"),
+            self.go_actors_action: self.tr("Actors"), self.go_script_action: self.tr("Script of the episode"),
+            self.go_rushes_action: self.tr("Rushes of the episode"), self.go_montage_action: self.tr("Montage of the episode"),
+            self.go_previous_episode_action: self.tr("Previous episode"), self.go_next_episode_action: self.tr("Next episode"),
+            self.application_menu: self.tr("&Application"), self.sound_library_action: self.tr("Sound library…"),
+            self.settings_action: self.tr("Settings…"), self.language_menu: self.tr("&Language"),
+            self.view_menu: self.tr("&View"), self.show_menu: self.tr("Show"),
+            self.toggle_project_tree_action: self.tr("Project tree"), self.toggle_navigator_action: self.tr("Navigator"),
+            self.customize_tree_action: self.tr("Customize tree…"), self.color_theme_menu: self.tr("Theme"),
+            self.color_theme_actions["system"]: self.tr("System"), self.color_theme_actions["light"]: self.tr("Light"),
+            self.color_theme_actions["dark"]: self.tr("Dark"), self.tools_menu: self.tr("&Tools"),
+            self.ai_analysis_action: self.tr("AI analysis…"), self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
+            self.rename_character_action: self.tr("Rename character…"),
+        }
+        for menu_item, item_text in texts_by_item.items():
+            if isinstance(menu_item, QMenu):
+                menu_item.setTitle(item_text)
+            else:
+                menu_item.setText(item_text)

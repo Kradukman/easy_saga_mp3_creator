@@ -59,16 +59,16 @@ def _import_two_episodes(qtbot, window: MainWindow, tmp_path: Path) -> None:
 def test_language_switch_updates_labels(app):
     languages = LanguageManager()
     window = MainWindow(languages)
-    assert window.go_actors_action.text() == "Actors"
+    assert window.menus.go_actors_action.text() == "Actors"
 
     assert languages.set_language("fr")
     app.processEvents()
-    assert window.go_actors_action.text() == "Comédiens"
-    assert window.language_menu.title() == "&Langue"
+    assert window.menus.go_actors_action.text() == "Comédiens"
+    assert window.menus.language_menu.title() == "&Langue"
 
     assert languages.set_language("en")
     app.processEvents()
-    assert window.go_actors_action.text() == "Actors"
+    assert window.menus.go_actors_action.text() == "Actors"
 
 
 def test_the_app_starts_in_the_editor_of_an_empty_episode(qtbot):
@@ -159,19 +159,19 @@ def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):
 def test_new_episodes_and_removing_one(qtbot, monkeypatch):
     window = _build_window(qtbot)
 
-    window.new_episode_action.trigger()
+    window.menus.new_episode_action.trigger()
     assert [window.episode_pages.get_episode_title(index) for index in range(2)] == ["Episode 1", "Episode 2"]
     qtbot.keyClicks(window.episode_pages.get_current_script_tab().script_editor, "Texte")
     qtbot.waitUntil(lambda: not window.episode_pages.get_current_script_tab().is_empty())
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
-    window.close_episode_action.trigger()
+    window.menus.close_episode_action.trigger()
 
     assert window.episode_pages.count() == 1
 
 
 def test_a_custom_layout_is_offered_in_every_episode(qtbot, monkeypatch):
     window = _build_window(qtbot)
-    window.new_episode_action.trigger()
+    window.menus.new_episode_action.trigger()
     first_script_tab = window.episode_pages.get_script_tab(0)
     monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
 
@@ -423,7 +423,7 @@ def test_the_project_tree_toggles_from_the_view_menu_and_its_key_outside_text_ed
     qtbot.waitExposed(window)
     assert window.sidebar.isVisible()
 
-    window.toggle_project_tree_action.trigger()
+    window.menus.toggle_project_tree_action.trigger()
     assert not window.sidebar.isVisible()
 
     with qtbot.waitActive(window):
@@ -433,7 +433,7 @@ def test_the_project_tree_toggles_from_the_view_menu_and_its_key_outside_text_ed
     actors_button.setFocus()
     qtbot.keyClick(actors_button, Qt.Key.Key_T)
     assert window.sidebar.isVisible()
-    assert window.toggle_project_tree_action.isChecked()
+    assert window.menus.toggle_project_tree_action.isChecked()
 
     window.show_page(build_episode_page_key(window.episode_pages.get_current_script_tab().get_episode().episode_id))
     script_editor = window.episode_pages.get_current_script_tab().script_editor
@@ -472,13 +472,13 @@ def test_the_c_key_toggles_the_navigator_outside_text_editing(qtbot):
     script_tab.navigator_button.setFocus()
     qtbot.keyClick(script_tab.navigator_button, Qt.Key.Key_C)
     assert not script_tab.is_navigator_shown()
-    assert not window.toggle_navigator_action.isChecked()
+    assert not window.menus.toggle_navigator_action.isChecked()
 
     script_tab.script_editor.setFocus()
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_C)
     assert not script_tab.is_navigator_shown()  # typed as a letter
 
-    window.toggle_navigator_action.trigger()
+    window.menus.toggle_navigator_action.trigger()
     assert script_tab.is_navigator_shown()
 
 
@@ -544,8 +544,8 @@ def test_right_click_a_tab_or_list_button_moves_it_to_the_tree(qtbot):
 
 def test_customize_tree_dialog_applies_saves_and_resets(qtbot):
     window = _build_window(qtbot)
-    dialog = window.navigation_layout_dialog
-    window.customize_tree_action.trigger()
+    dialog = window.navigation.layout_dialog
+    window.menus.customize_tree_action.trigger()
     assert dialog.isVisible()
 
     actors_combo = dialog.placement_combos[ACTORS_PAGE_KEY]
@@ -655,7 +655,7 @@ def test_toggling_the_navigator_from_another_tab_goes_to_the_script_tab(qtbot):
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].setEnabled(True)
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
 
-    window.toggle_navigator_action.trigger()
+    window.menus.toggle_navigator_action.trigger()
 
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert script_tab.navigator.isVisible()
@@ -711,7 +711,7 @@ def test_the_rename_shortcut_renames_the_character_under_the_focus(qtbot, tmp_pa
     asked_names = []
     monkeypatch.setattr(QInputDialog, "getText", lambda _parent, _title, label, **kwargs: (asked_names.append(label), ("", False))[1])
 
-    window.rename_character_action.trigger()
+    window.menus.rename_character_action.trigger()
 
     assert asked_names == [f"New name of {character_list.item(0).text()}, in every episode:"]
 

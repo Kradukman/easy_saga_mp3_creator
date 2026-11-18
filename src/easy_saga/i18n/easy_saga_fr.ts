@@ -381,6 +381,34 @@
     </message>
 </context>
 <context>
+    <name>CharacterRenameFlow</name>
+    <message>
+        <location filename="../ui/character_rename_flow.py" line="36"/>
+        <source>Rename character</source>
+        <translation>Renommer le personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/character_rename_flow.py" line="37"/>
+        <source>New name of {0}, in every episode:</source>
+        <translation>Nouveau nom de {0}, dans tous les épisodes :</translation>
+    </message>
+    <message>
+        <location filename="../ui/character_rename_flow.py" line="58"/>
+        <source>Select a character to rename it.</source>
+        <translation>Sélectionnez un personnage pour le renommer.</translation>
+    </message>
+    <message>
+        <location filename="../ui/character_rename_flow.py" line="72"/>
+        <source>Merge characters?</source>
+        <translation>Fusionner les personnages ?</translation>
+    </message>
+    <message>
+        <location filename="../ui/character_rename_flow.py" line="73"/>
+        <source>{1} already exists. Renaming {0} to {1} merges the two characters: every line of {0} goes to {1}.</source>
+        <translation>{1} existe déjà. Renommer {0} en {1} fusionne les deux personnages : toutes les répliques de {0} vont à {1}.</translation>
+    </message>
+</context>
+<context>
     <name>CharacterRenameMenu</name>
     <message>
         <location filename="../ui/episode/script/character_rename_menu.py" line="36"/>
@@ -694,343 +722,224 @@
     </message>
 </context>
 <context>
-    <name>MainWindow</name>
+    <name>MainMenus</name>
     <message>
-        <location filename="../ui/main_window.py" line="756"/>
+        <location filename="../ui/main_menus.py" line="133"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="102"/>
-        <location filename="../ui/main_window.py" line="558"/>
-        <source>Untitled project</source>
-        <translation>Projet sans titre</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="190"/>
-        <source>Move to tree</source>
-        <translation>Déplacer dans l’arborescence</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="192"/>
-        <source>Hide</source>
-        <translation>Masquer</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="194"/>
-        <location filename="../ui/main_window.py" line="786"/>
-        <source>Customize tree…</source>
-        <translation>Personnaliser l’arborescence…</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="363"/>
-        <source>Rename character</source>
-        <translation>Renommer le personnage</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="363"/>
-        <source>New name of {0}, in every episode:</source>
-        <translation>Nouveau nom de {0}, dans tous les épisodes :</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="378"/>
-        <source>Merge characters?</source>
-        <translation>Fusionner les personnages ?</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="379"/>
-        <source>{1} already exists. Renaming {0} to {1} merges the two characters: every line of {0} goes to {1}.</source>
-        <translation>{1} existe déjà. Renommer {0} en {1} fusionne les deux personnages : toutes les répliques de {0} vont à {1}.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="394"/>
-        <source>Select a character to rename it.</source>
-        <translation>Sélectionnez un personnage pour le renommer.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="565"/>
-        <source>Open project (a .esaga folder)</source>
-        <translation>Ouvrir un projet (dossier .esaga)</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="572"/>
-        <location filename="../ui/main_window.py" line="577"/>
-        <source>Cannot open project</source>
-        <translation>Impossible d’ouvrir le projet</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="572"/>
-        <source>{0} is not a project folder.</source>
-        <translation>{0} n’est pas un dossier de projet.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="577"/>
-        <source>{0} could not be read:
-{1}</source>
-        <translation>{0} n’a pas pu être lu :
-{1}</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="582"/>
-        <source>Damaged episodes</source>
-        <translation>Épisodes endommagés</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="583"/>
-        <source>These episode files could not be read and were left out:
-{0}</source>
-        <translation>Ces fichiers d’épisode n’ont pas pu être lus et ont été ignorés :
-{0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="600"/>
-        <source>Save project</source>
-        <translation>Enregistrer le projet</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="600"/>
-        <source>Easy Saga projects (*{0})</source>
-        <translation>Projets Easy Saga (*{0})</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="608"/>
-        <location filename="../ui/main_window.py" line="616"/>
-        <source>Cannot save project</source>
-        <translation>Impossible d’enregistrer le projet</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="608"/>
-        <source>{0} is a file, not a project folder.</source>
-        <translation>{0} est un fichier, pas un dossier de projet.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="616"/>
-        <source>The project could not be written:
-{0}</source>
-        <translation>Le projet n’a pas pu être écrit :
-{0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="618"/>
-        <source>Project saved</source>
-        <translation>Projet enregistré</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="629"/>
-        <source>Unsaved project</source>
-        <translation>Projet non enregistré</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="630"/>
-        <source>Save the project “{0}”?</source>
-        <translation>Enregistrer le projet « {0} » ?</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="649"/>
-        <source>Automatic save failed: {0}</source>
-        <translation>L’enregistrement automatique a échoué : {0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="703"/>
-        <source>New actor</source>
-        <translation>Nouveau comédien</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="710"/>
-        <source>Remove actor</source>
-        <translation>Supprimer le comédien</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="711"/>
-        <source>Remove “{0}”? Their characters will have no actor.</source>
-        <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="721"/>
-        <source>My layout {0}</source>
-        <translation>Ma mise en page {0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="757"/>
+        <location filename="../ui/main_menus.py" line="133"/>
         <source>New &amp;project</source>
         <translation>Nouveau &amp;projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="758"/>
+        <location filename="../ui/main_menus.py" line="134"/>
         <source>&amp;Open project…</source>
         <translation>&amp;Ouvrir un projet…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="759"/>
+        <location filename="../ui/main_menus.py" line="134"/>
         <source>&amp;Save project</source>
         <translation>&amp;Enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="760"/>
+        <location filename="../ui/main_menus.py" line="135"/>
         <source>Save project &amp;as…</source>
         <translation>Enregistrer le projet &amp;sous…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="761"/>
+        <location filename="../ui/main_menus.py" line="135"/>
         <source>&amp;New episode</source>
         <translation>&amp;Nouvel épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="762"/>
+        <location filename="../ui/main_menus.py" line="136"/>
         <source>&amp;Import script…</source>
         <translation>&amp;Importer un script…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="764"/>
-        <source>&amp;Close episode</source>
-        <translation>&amp;Fermer l’épisode</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="765"/>
-        <source>&amp;Quit</source>
-        <translation>&amp;Quitter</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="766"/>
-        <source>&amp;Go</source>
-        <translation>&amp;Aller</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="785"/>
-        <source>Navigator</source>
-        <translation>Navigateur</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="794"/>
-        <source>Rename character…</source>
-        <translation>Renommer le personnage…</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="553"/>
-        <location filename="../ui/main_window.py" line="768"/>
-        <source>Actors</source>
-        <translation>Comédiens</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="544"/>
-        <source>{0}{1} — {2} — Easy Saga MP3 Creator</source>
-        <translation>{0}{1} — {2} — Easy Saga MP3 Creator</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="763"/>
+        <location filename="../ui/main_menus.py" line="136"/>
         <source>&amp;Export…</source>
         <translation>&amp;Exporter…</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="769"/>
-        <source>Script of the episode</source>
-        <translation>Script de l’épisode</translation>
+        <location filename="../ui/main_menus.py" line="137"/>
+        <source>&amp;Close episode</source>
+        <translation>&amp;Fermer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="770"/>
-        <source>Rushes of the episode</source>
-        <translation>Rushs de l’épisode</translation>
+        <location filename="../ui/main_menus.py" line="137"/>
+        <source>&amp;Quit</source>
+        <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="771"/>
-        <source>Montage of the episode</source>
-        <translation>Montage de l’épisode</translation>
+        <location filename="../ui/main_menus.py" line="138"/>
+        <source>&amp;Go</source>
+        <translation>&amp;Aller</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="772"/>
-        <source>Previous episode</source>
-        <translation>Épisode précédent</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="773"/>
-        <source>Next episode</source>
-        <translation>Épisode suivant</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="774"/>
-        <source>&amp;Application</source>
-        <translation>A&amp;pplication</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="775"/>
-        <source>Sound library…</source>
-        <translation>Sonothèque…</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="776"/>
-        <source>Settings…</source>
-        <translation>Réglages…</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="779"/>
-        <source>Coming soon: the sound design and music library, shared by all your projects.</source>
-        <translation>Bientôt : la sonothèque (bruitages et musiques), partagée par tous vos projets.</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="781"/>
-        <source>&amp;Language</source>
-        <translation>&amp;Langue</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="782"/>
-        <source>&amp;View</source>
-        <translation>&amp;Affichage</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="783"/>
-        <source>Show</source>
-        <translation>Afficher</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="784"/>
-        <source>Project tree</source>
-        <translation>Arborescence du projet</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="787"/>
-        <source>Theme</source>
-        <translation>Thème</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="788"/>
-        <source>System</source>
-        <translation>Système</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="789"/>
-        <source>Light</source>
-        <translation>Clair</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="790"/>
-        <source>Dark</source>
-        <translation>Sombre</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="791"/>
-        <source>&amp;Tools</source>
-        <translation>&amp;Outils</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="792"/>
-        <source>AI analysis…</source>
-        <translation>Analyse par IA…</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="793"/>
-        <source>Re-analyze script with AI</source>
-        <translation>Réanalyser le script avec l’IA</translation>
-    </message>
-    <message>
-        <location filename="../ui/main_window.py" line="551"/>
-        <location filename="../ui/main_window.py" line="767"/>
+        <location filename="../ui/main_menus.py" line="138"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="777"/>
-        <source>Sound library</source>
-        <translation>Sonothèque</translation>
+        <location filename="../ui/main_menus.py" line="139"/>
+        <source>Actors</source>
+        <translation>Comédiens</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="139"/>
+        <source>Script of the episode</source>
+        <translation>Script de l’épisode</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="140"/>
+        <source>Rushes of the episode</source>
+        <translation>Rushs de l’épisode</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="140"/>
+        <source>Montage of the episode</source>
+        <translation>Montage de l’épisode</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="141"/>
+        <source>Previous episode</source>
+        <translation>Épisode précédent</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="141"/>
+        <source>Next episode</source>
+        <translation>Épisode suivant</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="142"/>
+        <source>&amp;Application</source>
+        <translation>A&amp;pplication</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="142"/>
+        <source>Sound library…</source>
+        <translation>Sonothèque…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="143"/>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="143"/>
+        <source>&amp;Language</source>
+        <translation>&amp;Langue</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="144"/>
+        <source>&amp;View</source>
+        <translation>&amp;Affichage</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="144"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="145"/>
+        <source>Project tree</source>
+        <translation>Arborescence du projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="145"/>
+        <source>Navigator</source>
+        <translation>Navigateur</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="146"/>
+        <source>Customize tree…</source>
+        <translation>Personnaliser l’arborescence…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="146"/>
+        <source>Theme</source>
+        <translation>Thème</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="147"/>
+        <source>System</source>
+        <translation>Système</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="147"/>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="148"/>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="148"/>
+        <source>&amp;Tools</source>
+        <translation>&amp;Outils</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="149"/>
+        <source>AI analysis…</source>
+        <translation>Analyse par IA…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="149"/>
+        <source>Re-analyze script with AI</source>
+        <translation>Réanalyser le script avec l’IA</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="150"/>
+        <source>Rename character…</source>
+        <translation>Renommer le personnage…</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="../ui/main_window.py" line="65"/>
+        <source>Untitled project</source>
+        <translation>Projet sans titre</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="385"/>
+        <source>New actor</source>
+        <translation>Nouveau comédien</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="390"/>
+        <source>Remove actor</source>
+        <translation>Supprimer le comédien</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="391"/>
+        <source>Remove “{0}”? Their characters will have no actor.</source>
+        <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="401"/>
+        <source>My layout {0}</source>
+        <translation>Ma mise en page {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="193"/>
+        <source>Actors</source>
+        <translation>Comédiens</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="197"/>
+        <source>{0}{1} — {2} — Easy Saga MP3 Creator</source>
+        <translation>{0}{1} — {2} — Easy Saga MP3 Creator</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="191"/>
+        <source>Characters</source>
+        <translation>Personnages</translation>
     </message>
 </context>
 <context>
@@ -1104,6 +1013,24 @@
         <location filename="../ui/navigation/navigation_layout.py" line="104"/>
         <source>To check</source>
         <translation>À vérifier</translation>
+    </message>
+</context>
+<context>
+    <name>NavigationLayoutController</name>
+    <message>
+        <location filename="../ui/navigation/navigation_layout_controller.py" line="80"/>
+        <source>Move to tree</source>
+        <translation>Déplacer dans l’arborescence</translation>
+    </message>
+    <message>
+        <location filename="../ui/navigation/navigation_layout_controller.py" line="82"/>
+        <source>Hide</source>
+        <translation>Masquer</translation>
+    </message>
+    <message>
+        <location filename="../ui/navigation/navigation_layout_controller.py" line="84"/>
+        <source>Customize tree…</source>
+        <translation>Personnaliser l’arborescence…</translation>
     </message>
 </context>
 <context>
@@ -1371,6 +1298,97 @@
         <location filename="../ui/project/characters/project_characters_tab.py" line="291"/>
         <source>“{0}” and “{1}” are the same character? “{0}” is kept, with both names and descriptions.</source>
         <translation>« {0} » et « {1} » sont le même personnage ? « {0} » est gardé, avec les deux noms et descriptions.</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFileActions</name>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="32"/>
+        <source>Untitled project</source>
+        <translation>Projet sans titre</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="40"/>
+        <source>Open project (a .esaga folder)</source>
+        <translation>Ouvrir un projet (dossier .esaga)</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="48"/>
+        <location filename="../ui/project_file_actions.py" line="53"/>
+        <source>Cannot open project</source>
+        <translation>Impossible d’ouvrir le projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="48"/>
+        <source>{0} is not a project folder.</source>
+        <translation>{0} n’est pas un dossier de projet.</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="53"/>
+        <source>{0} could not be read:
+{1}</source>
+        <translation>{0} n’a pas pu être lu :
+{1}</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="57"/>
+        <source>Damaged episodes</source>
+        <translation>Épisodes endommagés</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="58"/>
+        <source>These episode files could not be read and were left out:
+{0}</source>
+        <translation>Ces fichiers d’épisode n’ont pas pu être lus et ont été ignorés :
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="81"/>
+        <source>Save project</source>
+        <translation>Enregistrer le projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="82"/>
+        <source>Easy Saga projects (*{0})</source>
+        <translation>Projets Easy Saga (*{0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="90"/>
+        <location filename="../ui/project_file_actions.py" line="114"/>
+        <source>Cannot save project</source>
+        <translation>Impossible d’enregistrer le projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="90"/>
+        <source>{0} is a file, not a project folder.</source>
+        <translation>{0} est un fichier, pas un dossier de projet.</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="102"/>
+        <source>Unsaved project</source>
+        <translation>Projet non enregistré</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="103"/>
+        <source>Save the project “{0}”?</source>
+        <translation>Enregistrer le projet « {0} » ?</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="114"/>
+        <source>The project could not be written:
+{0}</source>
+        <translation>Le projet n’a pas pu être écrit :
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="116"/>
+        <source>Project saved</source>
+        <translation>Projet enregistré</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="125"/>
+        <source>Automatic save failed: {0}</source>
+        <translation>L’enregistrement automatique a échoué : {0}</translation>
     </message>
 </context>
 <context>
@@ -2167,6 +2185,19 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/common/similar_names_panel.py" line="86"/>
         <source>Keep name:</source>
         <translation>Nom à garder :</translation>
+    </message>
+</context>
+<context>
+    <name>SoundLibraryWindow</name>
+    <message>
+        <location filename="../ui/application/sound_library_window.py" line="28"/>
+        <source>Sound library</source>
+        <translation>Sonothèque</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library_window.py" line="29"/>
+        <source>Coming soon: the sound design and music library, shared by all your projects.</source>
+        <translation>Bientôt : la sonothèque (bruitages et musiques), partagée par tous vos projets.</translation>
     </message>
 </context>
 <context>
