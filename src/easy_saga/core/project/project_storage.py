@@ -157,6 +157,7 @@ def episode_to_json(episode: Episode) -> dict:
         "is_text_edited": episode.is_text_edited,
         "export_path": episode.export_path,
         "formatting": episode_formatting_to_json(episode.formatting),
+        "rush_paths": list(episode.rush_paths),
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -200,9 +201,18 @@ def episode_from_json(json_episode: dict) -> Episode:
             page_layout_key=str(json_episode.get("page_layout_key", DEFAULT_LAYOUT_KEY)),
             export_path=str(json_episode.get("export_path", "")),
             formatting=episode_formatting_from_json(json_episode.get("formatting")),
+            rush_paths=_rush_paths_from_json(json_episode),
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error
+
+
+def _rush_paths_from_json(json_episode: dict) -> tuple[str, ...]:
+    """The episode's rushes; an episode saved with a single "rush_path" (before several rushes) gives one."""
+    if "rush_paths" in json_episode:
+        return tuple(str(rush_path) for rush_path in json_episode["rush_paths"])
+    single_rush_path = str(json_episode.get("rush_path", ""))
+    return (single_rush_path,) if single_rush_path else ()
 
 
 def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[Episode, ...], tuple[str, ...]]:

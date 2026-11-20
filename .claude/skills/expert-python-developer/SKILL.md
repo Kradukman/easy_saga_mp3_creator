@@ -27,13 +27,20 @@ src/easy_saga/
 │           ├── analysis/       # line types: classifier, markers, cues, format profile, corrections, AI
 │           └── editing/        # the editor's model: typed elements, navigation, clipboard,
 │                               #   page layouts, Fountain export
-│                               # later: episode/rushes/, episode/montage/, application/ (sound library)
-├── audio/          # Audio loading, playback, waveform data, SRT
-├── ml/             # Speech-to-text, sound tagging, embeddings (torch-based, CPU/CUDA), shared by levels
+│                               # later: episode/montage/, application/ (sound library)
+├── audio/          # Audio files, no Qt: formats, header (rate, length), waveform peaks, time codes;
+│                   #   read with soundfile, block by block (playback is Qt: ui/episode/rushes/)
+├── ml/             # Local AI models on the CPU (onnxruntime + tokenizers): embeddings, label re-ranking;
+│                   #   downloaded on demand, checked by SHA-256, results cached; shared by levels
 └── i18n/           # FR/EN translations (.ts sources, compiled .qm)
 tests/              # pytest, one test file per module: tests/test_<module>.py
-features_txt/       # Feature specs (git-ignored, read-only reference)
+features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only reference)
+└── features_claude/ # Claude's status of each spec (same NN and order): DONE / PARTIAL / NOT DONE
 ```
+
+- **Feature files:** before starting a feature of `features_txt/NN_*.txt`, write (or update) its
+  `features_txt/features_claude/NN_*.txt` with what will be built, each wish marked NOT DONE; when it lands,
+  mark it DONE / PARTIAL and update `features_claude/00_architecture.txt`. Never edit the user's own files.
 
 - `core/` mirrors `ui/`: a module goes in the level of the data it works on (project or episode), then
   in its feature folder (`core/episode/script/`). A feature gets sub-feature folders once it has 3 or more
@@ -43,7 +50,7 @@ features_txt/       # Feature specs (git-ignored, read-only reference)
   their real module (no re-exports in `__init__.py`).
 - One module = one responsibility (e.g. `core/episode/script/loading/readers/fountain_reader.py`, not `core/utils.py`).
 - `ui/` may import from `core/`, `audio/`, `ml/`; never the reverse.
-- `core/` must not import PySide6, so it stays testable without a GUI.
+- `core/` and `audio/` must not import PySide6, so they stay testable without a GUI.
 - Every user-visible string goes through `self.tr(...)` and is added to `i18n/easy_saga_fr.ts`
   (run `pyside6-lupdate`, translate, then `pyside6-lrelease`).
 - Before a change whose files are not obvious, use the `expert-software-architect` skill to find them from
@@ -75,7 +82,8 @@ features_txt/       # Feature specs (git-ignored, read-only reference)
 
 - Before writing a new function, search `src/` (grep for related names) for an existing one that does the job or can be extended.
 - Reuse existing project pieces, e.g. `easy_saga.i18n.LanguageManager` for language switching.
-- Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves work, and add it to `pyproject.toml`.
+- Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves work:
+  add it to `pyproject.toml` with a comment saying what it is for, then install it (`.venv/bin/pip install "name>=x.y"`).
 - Never duplicate logic: if two places need it, extract it once into the right package.
 
 ## 5b. One place per piece of logic (the domain carries its logic)

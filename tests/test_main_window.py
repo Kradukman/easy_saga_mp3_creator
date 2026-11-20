@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
+import numpy
 import pytest
+import soundfile
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QInputDialog, QMessageBox, QPushButton
@@ -148,6 +150,25 @@ def test_a_saved_project_is_saved_again_automatically(qtbot, tmp_path: Path, mon
     qtbot.waitUntil(window.project_controller.has_unsaved_changes)
     qtbot.waitUntil(lambda: not window.project_controller.has_unsaved_changes(), timeout=6000)
     assert "Scene 1" in next((tmp_path / "saga.esaga" / "episodes").iterdir()).read_text(encoding="utf-8")
+
+
+def test_the_rushes_of_an_episode_are_saved_with_the_project(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+    assert window.save_project_as()
+    rush_paths = [tmp_path / "take_2.wav", tmp_path / "take_1.wav"]
+    for rush_path in rush_paths:
+        soundfile.write(str(rush_path), numpy.zeros(4800, dtype="float32"), 48000)
+    rushes_tab = window.episode_pages.get_current_episode_page().rushes_tab
+
+    rushes_tab.add_rush_files(rush_paths)
+
+    assert window.project_controller.has_unsaved_changes()
+    window.project_controller.save()
+    window.close()
+    reopened_window = _build_window(qtbot)
+    reopened_rushes_tab = reopened_window.episode_pages.get_current_episode_page().rushes_tab
+    assert reopened_rushes_tab.get_rush_paths() == tuple(str(rush_path) for rush_path in rush_paths)
 
 
 def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):
@@ -539,7 +560,7 @@ def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Pat
     assert first_page.section_tab_bar.count() == 2  # Script, Montage
     assert first_page.script_tab.view_selector.view_buttons["dialog"].isHidden()
     window.show_page(build_episode_element_page_key(first_episode_id, RUSHES_SECTION_KEY))
-    assert first_page.section_pages.currentWidget() is first_page.rushes_placeholder
+    assert first_page.section_pages.currentWidget() is first_page.rushes_tab
     window.show_page(build_episode_element_page_key(first_episode_id, build_list_key("dialog")))
     assert first_page.section_pages.currentWidget() is first_page.script_tab
     assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.occurrence_page

@@ -22,6 +22,9 @@ dependencies = [
     "onnxruntime>=1.20",
     "tokenizers>=0.20",
     "numpy>=2.0",
+    # Rushes: read every audio format (WAV, AIFF, FLAC, OGG, MP3) and draw the waveform
+    "soundfile>=0.12",
+    "pyqtgraph>=0.13",
 ]
 
 [project.optional-dependencies]

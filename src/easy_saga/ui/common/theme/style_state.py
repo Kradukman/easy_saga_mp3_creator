@@ -22,7 +22,7 @@ def set_style_state(widget: QWidget, state_name: str, is_on: bool) -> None:
 
 
 def set_style_role(widget: QWidget, role: str) -> None:
-    """A kind of widget the stylesheet knows: "primary" button, "toolbar" or "bar" frame, "separator"."""
+    """A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator"."""
     widget.setProperty("role", role)
 
 

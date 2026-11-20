@@ -19,7 +19,33 @@ Easy Saga MP3 Creator.
 - functions: `main()`
 
 ## src/easy_saga/audio/__init__.py
-audio package.
+Audio files without Qt: supported formats, file information, waveform peaks, time codes.
+
+## src/easy_saga/audio/audio_file_info.py
+What is known about an audio file before reading its samples: rate, length, channels.
+- used by: ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab
+- class `AudioFileInfo`: The header of an audio file.
+  - methods: duration_seconds
+- functions: `read_audio_file_info()`: Read the header of `file_path`.
+
+## src/easy_saga/audio/audio_formats.py
+The audio formats a rush can be in, told by the file extension.
+- used by: ui.episode.rushes.rush_loading
+- functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.
+- constants: SUPPORTED_AUDIO_EXTENSIONS
+
+## src/easy_saga/audio/time_code.py
+Times shown to the user as hh:mm:ss.mmm.
+- used by: ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
+- functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).
+
+## src/easy_saga/audio/waveform_peaks.py
+The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
+- used by: ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab
+- class `WaveformPeaks`: Lowest and highest sample of each block of `samples_per_peak` samples (channels mixed to mono).
+  - methods: peak_count, get_peak_times
+- functions: `compute_waveform_peaks()`: Read `file_path` block by block and keep the min/max of every SAMPLES_PER_PEAK samples.
+- constants: SAMPLES_PER_PEAK
 
 ## src/easy_saga/core/__init__.py
 core package.
@@ -602,7 +628,7 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
+- used by: ui.application.ai_analysis_dialog, ui.episode.rushes.rush_loading, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -690,7 +716,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -729,7 +755,7 @@ The app's look: themes (JSON color tokens), the one stylesheet built from them, 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
-- used by: app, ui.appearance_controller, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
+- used by: app, ui.appearance_controller, ui.episode.rushes.rush_waveform_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
 - functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `current_theme_id()`
 - constants: THEME_SETTING, ACCENT_COLOR_SETTING
@@ -737,14 +763,14 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog
+- used by: ui.application.settings_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.settings_dialog, ui.episode.episode_page, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
-- functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar" or "bar" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary).; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
+- used by: ui.application.settings_dialog, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
+- functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary).; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
 ## src/easy_saga/ui/common/theme/theme_icons.py
@@ -778,12 +804,12 @@ A Qt tree model of two levels: top rows (e.g. characters), each with child rows 
 Episode level: everything about one episode (its script, later its rushes and montage).
 
 ## src/easy_saga/ui/episode/episode_page.py
-One episode's page: its sections Script | Rushes | Montage (rushes and montage come later).
-- uses: core.project.project_model, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.episode.script.script_tab
+One episode's page: its sections Script | Rushes | Montage (montage comes later).
+- uses: core.project.project_model, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.episode.rushes.rushes_tab, ui.episode.script.script_tab
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
-- class `EpisodePage`: The Script section of the episode, and the placeholders of its Rushes and Montage sections.
+- class `EpisodePage`: The Script and Rushes sections of the episode, and the placeholder of its Montage section.
   - signals: section_dropped(str)
-  - methods: __init__, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
+  - methods: __init__, get_episode, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+3 private)
 - constants: SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION, SECTIONS, SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, MONTAGE_TAB_INDEX
 - connects: self.section_tab_bar.currentChanged → self._on_section_tab_changed
 - connects: self.section_tab_bar.customContextMenuRequested → self._show_tab_menu
@@ -798,6 +824,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - connects: character_overview.marker_added_to_setup → self.marker_added_to_setup
 - connects: character_overview.marker_staged → self.marker_staged
 - connects: character_overview.setup_created → self.setup_created
+- connects: episode_page.rushes_tab.rushes_changed → lambda page=episode_page: self._on_episode_page_changed(page)
 - connects: episode_page.section_dropped → self.element_dropped_as_tab
 - connects: script_tab.ai_analysis_requested → self.ai_analysis_requested
 - connects: script_tab.character_color_chosen → self.character_color_chosen
@@ -811,6 +838,92 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - connects: script_tab.spelling.dictionary_word_added → self.dictionary_word_added
 - connects: script_tab.view_selector.list_dropped → self.element_dropped_as_tab
 - connects: self.currentChanged → self._on_current_page_changed
+
+## src/easy_saga/ui/episode/rushes/__init__.py
+The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.
+
+## src/easy_saga/ui/episode/rushes/rush_block.py
+One rush in the Rushes tab: a card with its name, its waveform and its controller, and a button to remove it.
+- uses: audio.audio_file_info, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_playback, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
+- used by: ui.episode.rushes.rushes_tab
+- class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
+  - signals: remove_requested(), playback_started(), activated()
+  - methods: __init__, is_loaded, get_audio_info, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate (+7 private)
+- constants: WAVEFORM_HEIGHT
+- connects: button_signal → self.activated
+- connects: self.playback.playing_changed → self._on_playing_changed
+- connects: self.playback.position_changed → self._on_position_changed
+- connects: self.remove_button.clicked → self.remove_requested
+- connects: self.waveform_view.seek_requested → self.activated
+- connects: self.waveform_view.seek_requested → self.playback.seek
+- connects: transport_bar.fit_clicked → self.waveform_view.fit_whole_file
+- connects: transport_bar.play_pause_clicked → self.toggle_play_pause
+- connects: transport_bar.stop_clicked → self.playback.stop
+- connects: transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
+- connects: transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
+
+## src/easy_saga/ui/episode/rushes/rush_loading.py
+Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
+- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, ui.common.background_task, ui.common.theme.style_state
+- used by: ui.episode.rushes.rushes_tab
+- class `RushLoading`: Reads rushes in the background; watches the drops on the tab (audio files, all in a supported format).
+  - signals: rush_files_chosen(list), loading_progressed(object, int), rush_loaded(object, object), load_failed(object)
+  - methods: __init__, watch_drops_on, stop_watching, is_loading, forget, choose_rush_files, open_rush_file, eventFilter (+6 private)
+- constants: LAST_RUSH_FOLDER_SETTING
+- connects: load_task.signals.failed → partial(self._on_load_failed, rush_path)
+- connects: load_task.signals.succeeded → partial(self._on_loaded, rush_path)
+- connects: progress_signals.progress_changed → partial(self._on_progress, rush_path)
+
+## src/easy_saga/ui/episode/rushes/rush_playback.py
+Play the rush: Qt's media player, seen as play / pause / stop / seek in seconds.
+- used by: ui.episode.rushes.rush_block
+- class `RushPlayback`: One audio file at a time; tells where the playback is and whether it plays.
+  - signals: position_changed(float), playing_changed(bool)
+  - methods: __init__, load, unload, is_playing, get_position_seconds, toggle_play_pause, pause, stop, seek (+2 private)
+- connects: self._media_player.playbackStateChanged → self._on_playback_state_changed
+- connects: self._media_player.positionChanged → self._on_position_changed
+
+## src/easy_saga/ui/episode/rushes/rush_transport_bar.py
+The controller under a rush's waveform: Play / Pause, Stop, zoom buttons, the time code and the duration.
+- uses: audio.time_code, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- used by: ui.episode.rushes.rush_block
+- class `RushTransportBar`: Buttons and times only: the rush block connects them to its playback and its waveform.
+  - signals: play_pause_clicked(), stop_clicked(), zoom_in_clicked(), zoom_out_clicked(), fit_clicked()
+  - methods: __init__, set_playing, set_position, set_duration, retranslate (+2 private)
+- connects: self.fit_button.clicked → self.fit_clicked
+- connects: self.play_pause_button.clicked → self.play_pause_clicked
+- connects: self.stop_button.clicked → self.stop_clicked
+- connects: self.zoom_in_button.clicked → self.zoom_in_clicked
+- connects: self.zoom_out_button.clicked → self.zoom_out_clicked
+
+## src/easy_saga/ui/episode/rushes/rush_waveform_view.py
+The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
+- uses: audio.time_code, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.active_theme
+- used by: ui.episode.rushes.rush_block
+- class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
+  - methods: tickStrings
+- class `RushWaveformView`: Shows the peaks of one file; a click or a drag of the playhead asks to seek there.
+  - signals: seek_requested(float)
+  - methods: __init__, show_peaks, clear_peaks, get_visible_time_range, set_playhead, zoom_in, zoom_out, fit_whole_file, apply_theme_colors (+5 private)
+- connects: self.playhead.sigPositionChangeFinished → self._on_playhead_dropped
+- connects: self.scene().sigMouseClicked → self._on_scene_clicked
+
+## src/easy_saga/ui/episode/rushes/rushes_tab.py
+The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
+- uses: audio.audio_file_info, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading
+- used by: ui.episode.episode_page
+- class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
+  - signals: rushes_changed()
+  - methods: __init__, get_rush_paths, find_block, add_rush_files, remove_block, toggle_active_rush, showEvent, hideEvent, retranslate (+12 private)
+- connects: block.activated → lambda: self._set_active_block(block)
+- connects: block.playback_started → lambda: self._pause_other_blocks(block)
+- connects: block.remove_requested → lambda: self.remove_block(block)
+- connects: play_pause_shortcut.activated → self.toggle_active_rush
+- connects: self.loading.load_failed → self._on_load_failed
+- connects: self.loading.loading_progressed → self._on_loading_progressed
+- connects: self.loading.rush_files_chosen → self.add_rush_files
+- connects: self.loading.rush_loaded → self._on_rush_loaded
+- connects: self.open_button.clicked → self.loading.choose_rush_files
 
 ## src/easy_saga/ui/episode/script/__init__.py
 Script of an episode: the editor, the colored read view, the type lists and the characters view.

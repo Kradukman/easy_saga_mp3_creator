@@ -55,6 +55,7 @@ class Episode:
         page_layout_key: Layout of the editor (built-in, custom, or original formatting).
         export_path: Last Fountain file the script was exported to, "" if never.
         formatting: The episode's formatting rules (layout changes, characters' and setups' formats).
+        rush_paths: The audio files of the Rushes tab, in order (the files are not copied).
     """
 
     episode_id: str
@@ -69,6 +70,7 @@ class Episode:
     page_layout_key: str = DEFAULT_LAYOUT_KEY
     export_path: str = ""
     formatting: EpisodeFormatting = field(default_factory=EpisodeFormatting)
+    rush_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

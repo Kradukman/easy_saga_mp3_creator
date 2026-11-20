@@ -1,0 +1,197 @@
+"""The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
+
+`RushesTab` only assembles: `RushLoading` (drops, dialog, background reading) and one `RushBlock` per rush.
+It keeps the order, refuses a file already open, removes a block on request, lets one rush sound at a time,
+and sends Space to the active block (the last one used).
+"""
+
+from pathlib import Path
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+
+from easy_saga.audio.audio_file_info import AudioFileInfo
+from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
+from easy_saga.ui.common.theme.style_state import set_text_role
+from easy_saga.ui.episode.rushes.rush_block import RushBlock
+from easy_saga.ui.episode.rushes.rush_loading import RushLoading
+
+
+class RushesTab(QWidget):
+    """The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one."""
+
+    rushes_changed = Signal()  # a rush was added or removed (the project saves the list)
+
+    def __init__(self, rush_paths: tuple[str, ...] = ()) -> None:
+        super().__init__()
+        self.setObjectName("RushesTab")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
+        self.blocks: list[RushBlock] = []
+        self._active_block: RushBlock | None = None
+        # The saved rushes get their blocks when the tab is first shown, not when the project opens.
+        self._waiting_saved_paths: tuple[str, ...] | None = rush_paths or None
+        self._build_widgets()
+        self._build_layout()
+        self.loading = RushLoading(self)
+        self.loading.watch_drops_on(self.scroll_area.viewport())
+        self._connect_loading()
+        play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
+        play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        play_pause_shortcut.activated.connect(self.toggle_active_rush)
+        self._update_hint()
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
+
+    def get_rush_paths(self) -> tuple[str, ...]:
+        """The episode's rush files, in order: what the project saves."""
+        if self._waiting_saved_paths is not None:
+            return self._waiting_saved_paths
+        return tuple(str(block.rush_path) for block in self.blocks)
+
+    def find_block(self, rush_path: Path) -> RushBlock | None:
+        return next((block for block in self.blocks if block.rush_path == rush_path), None)
+
+    def add_rush_files(self, rush_paths: list[Path]) -> None:
+        """Add a block per new file and read it; a file already open is only scrolled into view."""
+        self._create_saved_blocks()
+        added_count = 0
+        for rush_path in rush_paths:
+            existing_block = self.find_block(rush_path)
+            if existing_block is not None:
+                self.scroll_area.ensureWidgetVisible(existing_block)
+                continue
+            self._add_block(rush_path).show_loading()
+            self.loading.open_rush_file(rush_path)
+            added_count += 1
+        if added_count:
+            self.scroll_area.ensureWidgetVisible(self.blocks[-1])
+            self.rushes_changed.emit()
+
+    def remove_block(self, block: RushBlock) -> None:
+        """Remove a rush from the episode (the file itself is kept)."""
+        self.loading.forget(block.rush_path)
+        self._discard_block(block)
+        self.rushes_changed.emit()
+
+    def toggle_active_rush(self) -> None:
+        """Space: play / pause the last rush used (the first one if none was used yet)."""
+        target_block = self._active_block or next((block for block in self.blocks if block.is_loaded()), None)
+        if target_block is not None:
+            target_block.toggle_play_pause()
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        self._create_saved_blocks()
+
+    def hideEvent(self, event: QHideEvent) -> None:
+        """Another tab or episode is shown: the rushes stop sounding."""
+        for block in self.blocks:
+            block.pause()
+        super().hideEvent(event)
+
+    def retranslate(self) -> None:
+        self.open_button.setText(self.tr("Open rushes…"))
+        self.open_button.setToolTip(self.tr("Choose audio files (or drop them on this tab)"))
+        self.hint_label.setText(self.tr("Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)"))
+
+    def _build_widgets(self) -> None:
+        self.open_button = QPushButton()
+        self.hint_label = QLabel()
+        self.hint_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.hint_label.setWordWrap(True)
+        set_text_role(self.hint_label, "muted")
+        self.blocks_container = QWidget()
+        self.blocks_layout = QVBoxLayout(self.blocks_container)
+        self.blocks_layout.setContentsMargins(0, 0, 0, 0)
+        self.blocks_layout.setSpacing(SPACING_M)
+        self.blocks_layout.addStretch(1)  # the blocks stay at the top
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll_area.setWidget(self.blocks_container)
+
+    def _build_layout(self) -> None:
+        header_layout = QHBoxLayout()
+        header_layout.addStretch(1)
+        header_layout.addWidget(self.open_button)
+        tab_layout = QVBoxLayout(self)
+        apply_page_margins(tab_layout)
+        tab_layout.addLayout(header_layout)
+        tab_layout.addWidget(self.hint_label, stretch=1)
+        tab_layout.addWidget(self.scroll_area, stretch=1)
+
+    def _connect_loading(self) -> None:
+        self.open_button.clicked.connect(self.loading.choose_rush_files)
+        self.loading.rush_files_chosen.connect(self.add_rush_files)
+        self.loading.loading_progressed.connect(self._on_loading_progressed)
+        self.loading.rush_loaded.connect(self._on_rush_loaded)
+        self.loading.load_failed.connect(self._on_load_failed)
+
+    def _create_saved_blocks(self) -> None:
+        """The saved rushes, once: read the files still there, show the missing ones as missing."""
+        if self._waiting_saved_paths is None:
+            return
+        saved_paths = self._waiting_saved_paths
+        self._waiting_saved_paths = None
+        for saved_path in map(Path, saved_paths):
+            block = self._add_block(saved_path)
+            if saved_path.is_file():
+                block.show_loading()
+                self.loading.open_rush_file(saved_path)
+            else:
+                block.show_missing()
+
+    def _add_block(self, rush_path: Path) -> RushBlock:
+        block = RushBlock(rush_path)
+        block.remove_requested.connect(lambda: self.remove_block(block))
+        block.playback_started.connect(lambda: self._pause_other_blocks(block))
+        block.activated.connect(lambda: self._set_active_block(block))
+        self.loading.watch_drops_on(block.waveform_view.viewport())
+        self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch
+        self.blocks.append(block)
+        self._update_hint()
+        return block
+
+    def _discard_block(self, block: RushBlock) -> None:
+        block.release()
+        self.loading.stop_watching(block.waveform_view.viewport())
+        self.blocks.remove(block)
+        if self._active_block is block:
+            self._active_block = None
+        self.blocks_layout.removeWidget(block)
+        block.deleteLater()
+        self._update_hint()
+
+    def _update_hint(self) -> None:
+        has_blocks = bool(self.blocks)
+        self.hint_label.setVisible(not has_blocks)
+        self.scroll_area.setVisible(has_blocks)
+
+    def _set_active_block(self, block: RushBlock) -> None:
+        self._active_block = block
+
+    def _pause_other_blocks(self, playing_block: RushBlock) -> None:
+        for block in self.blocks:
+            if block is not playing_block:
+                block.pause()
+
+    def _on_loading_progressed(self, rush_path: Path, percent_read: int) -> None:
+        block = self.find_block(rush_path)
+        if block is not None:
+            block.show_loading(percent_read)
+
+    def _on_rush_loaded(self, audio_info: AudioFileInfo, waveform_peaks: WaveformPeaks) -> None:
+        block = self.find_block(audio_info.file_path)
+        if block is not None:
+            block.show_rush(audio_info, waveform_peaks)
+
+    def _on_load_failed(self, rush_path: Path) -> None:
+        """The file could not be read (the user was told): its block goes away."""
+        block = self.find_block(rush_path)
+        if block is not None:
+            self._discard_block(block)
+            self.rushes_changed.emit()

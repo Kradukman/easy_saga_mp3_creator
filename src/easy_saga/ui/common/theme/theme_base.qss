@@ -6,6 +6,13 @@
     border-radius: ${radius_small}px;
 }
 
+/* A block of content on a page (e.g. one rush: its waveform and controller). */
+QFrame[role="card"] {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: ${radius}px;
+}
+
 /* A review row answered with the keyboard: its focus is always visible. */
 #keyboardAnswerRow:focus {
     border: 2px solid $accent;

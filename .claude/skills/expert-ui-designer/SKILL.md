@@ -23,7 +23,9 @@ code architecture, translations, performance. This skill adds the visual design 
 
 ## 2. Design tokens (the only source of colors, spacing and type)
 
-Colors come from the active theme: `current_tokens()` in `ui/common/theme/theme_tokens.py`.
+Colors come from the active theme: `current_tokens()` in `ui/common/theme/active_theme.py` (the `ThemeTokens`
+fields are defined in `theme_tokens.py`). A widget drawn in code (not by the QSS) reads them again on a palette
+change: `follow_changes(self, on_palette_change=self.apply_theme_colors)`.
 
 | Role | Used for |
 |---|---|
@@ -39,6 +41,9 @@ Colors come from the active theme: `current_tokens()` in `ui/common/theme/theme_
 Spacing: `ui/common/theme/spacing.py` — `SPACING_XS=4`, `SPACING_S=8`, `SPACING_M=12`, `SPACING_L=16`,
 `SPACING_XL=24`. Pages and dialogs use `apply_page_margins(layout)` / `apply_dialog_margins(layout)`.
 
+Waveform (`rush_waveform_view.py`): `surface` background, `accent` line and fill (alpha 170), `danger` playhead,
+`border` / `text_muted` for the time axis.
+
 Radius: from the theme (`radius`, default 6 px; small elements use `radius - 2`).
 
 Type scale (relative to the app font): base; small (0.9×, muted); section header (bold);
@@ -49,7 +54,8 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
 - **Never write a hex color or a pixel margin in a feature file.** Use the tokens and the spacing constants.
   Exceptions, because they are content and not chrome: line-type colors (`line_type_presentation.py`),
   the user's highlight and text colors. `tests/test_code_quality.py` checks it.
-- **All QSS lives in `ui/common/theme/theme_stylesheet.qss`**, applied once to the whole app. A widget never
+- **All QSS lives in `ui/common/theme/`** (`theme_base.qss` for every theme, `theme_custom.qss` for the custom-styled
+  ones, filled with the tokens by `theme_stylesheet.py`), applied once to the whole app. A widget never
   calls `setStyleSheet`; for a variant or a state it sets a dynamic property and the QSS styles it:
   `widget.setProperty("role", "primary")`, `"title"`, `"section"`, `"muted"`, `"toolbar"`;
   for a state that changes, `set_style_state(widget, "dropTarget", True)` (it repolishes).

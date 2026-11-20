@@ -1,4 +1,4 @@
-"""One episode's page: its sections Script | Rushes | Montage (rushes and montage come later).
+"""One episode's page: its sections Script | Rushes | Montage (montage comes later).
 
 A section is a tab, or a node of the project tree (the user's choice): the tab bar lists only the
 sections shown as tabs, and every section can be shown whatever its place. A tab dragged out goes
@@ -6,6 +6,7 @@ to the tree; a section node dropped on the page becomes a tab again.
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
@@ -21,6 +22,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     read_dragged_element,
     start_element_drag,
 )
+from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 
 SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION = "script", "rushes", "montage"
@@ -32,7 +34,7 @@ TabMenuExtender = Callable[[QMenu, str], None]
 
 
 class EpisodePage(QWidget):
-    """The Script section of the episode, and the placeholders of its Rushes and Montage sections."""
+    """The Script and Rushes sections of the episode, and the placeholder of its Montage section."""
 
     section_dropped = Signal(str)  # element key of a section node dropped here: show it as a tab
 
@@ -45,10 +47,10 @@ class EpisodePage(QWidget):
         self.script_tab = ScriptTab(episode)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
-        self.rushes_placeholder = QLabel()
+        self.rushes_tab = RushesTab(episode.rush_paths)
         self.montage_placeholder = QLabel()
         self.section_pages = QStackedWidget()
-        for section_widget in (self.script_tab, self.rushes_placeholder, self.montage_placeholder):
+        for section_widget in (self.script_tab, self.rushes_tab, self.montage_placeholder):
             self.section_pages.addWidget(section_widget)
         self.section_tab_bar = QTabBar()
         self.section_tab_bar.setDocumentMode(True)
@@ -67,6 +69,10 @@ class EpisodePage(QWidget):
         self.set_tab_sections(list(SECTIONS))
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
+
+    def get_episode(self) -> Episode:
+        """Everything the project saves about this episode: the script tab's part and the rushes."""
+        return replace(self.script_tab.get_episode(), rush_paths=self.rushes_tab.get_rush_paths())
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""
@@ -130,7 +136,6 @@ class EpisodePage(QWidget):
         }
         for tab_index, section in enumerate(self._tab_sections):
             self.section_tab_bar.setTabText(tab_index, section_titles[section])
-        self.rushes_placeholder.setText(self.tr("Coming soon: the rushes of this episode"))
         self.montage_placeholder.setText(self.tr("Coming soon: the montage of this episode"))
 
     def _show_tab_menu(self, menu_position: QPoint) -> None:

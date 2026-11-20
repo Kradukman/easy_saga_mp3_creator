@@ -1,0 +1,156 @@
+"""One rush in the Rushes tab: a card with its name, its waveform and its controller, and a button to remove it.
+
+The block owns its playback: each rush plays, seeks and zooms on its own. It is first shown loading (or missing,
+for a saved file that is gone), then with its waveform once the tab gives it the read file.
+"""
+
+from pathlib import Path
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStyle, QToolButton, QVBoxLayout
+
+from easy_saga.audio.audio_file_info import AudioFileInfo
+from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
+from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
+from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
+from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
+from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
+
+WAVEFORM_HEIGHT = 160
+
+
+class RushBlock(QFrame):
+    """A card for one audio file: loading, missing, or loaded (waveform + controller)."""
+
+    remove_requested = Signal()
+    playback_started = Signal()  # the rush starts playing (the tab pauses the others)
+    activated = Signal()  # the user acted on this rush: Space now plays / pauses it
+
+    def __init__(self, rush_path: Path) -> None:
+        super().__init__()
+        set_style_role(self, "card")
+        self.rush_path = rush_path
+        self._audio_info: AudioFileInfo | None = None
+        self._loading_percent: int | None = None
+        self._is_missing = False
+        self._build_widgets()
+        self._build_layout()
+        self.playback = RushPlayback(self)
+        self._connect_parts()
+        self._show_waveform(False)
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
+
+    def is_loaded(self) -> bool:
+        return self._audio_info is not None
+
+    def get_audio_info(self) -> AudioFileInfo | None:
+        return self._audio_info
+
+    def show_loading(self, percent_read: int = 0) -> None:
+        self._loading_percent = percent_read
+        self.retranslate()
+
+    def show_missing(self) -> None:
+        """The saved file is gone: say where it was; the user can remove the rush."""
+        self._is_missing = True
+        self.retranslate()
+
+    def show_rush(self, audio_info: AudioFileInfo, waveform_peaks: WaveformPeaks) -> None:
+        """The file was read: draw its waveform and get ready to play it."""
+        self._audio_info = audio_info
+        self._loading_percent = None
+        self.waveform_view.show_peaks(waveform_peaks, audio_info.duration_seconds)
+        self.transport_bar.set_duration(audio_info.duration_seconds)
+        self.playback.load(audio_info.file_path)
+        self._show_waveform(True)
+        self.retranslate()
+
+    def toggle_play_pause(self) -> None:
+        if self.is_loaded():
+            self.playback.toggle_play_pause()
+
+    def pause(self) -> None:
+        self.playback.pause()
+
+    def release(self) -> None:
+        """The block is removed: stop the sound and free the file."""
+        self.playback.unload()
+
+    def retranslate(self) -> None:
+        self.remove_button.setToolTip(self.tr("Remove this rush (the file itself is kept)"))
+        self.status_label.setText(self._get_status_text())
+        self.status_label.setVisible(bool(self.status_label.text()))
+
+    def _get_status_text(self) -> str:
+        if self._is_missing:
+            return self.tr("Missing: {0}").format(str(self.rush_path))
+        if self._loading_percent is not None:
+            return self.tr("Loading… {0} %").format(self._loading_percent)
+        if self._audio_info is not None:
+            return self.tr("{0} kHz").format(f"{self._audio_info.sample_rate / 1000:g}")
+        return ""
+
+    def _build_widgets(self) -> None:
+        self.file_name_label = QLabel(self.rush_path.name)
+        self.file_name_label.setToolTip(str(self.rush_path))
+        set_text_role(self.file_name_label, "section")
+        self.status_label = QLabel()
+        set_text_role(self.status_label, "muted")
+        self.remove_button = QToolButton()
+        self.remove_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
+        self.remove_button.setAutoRaise(True)
+        self.waveform_view = RushWaveformView()
+        self.waveform_view.setFixedHeight(WAVEFORM_HEIGHT)
+        self.transport_bar = RushTransportBar()
+
+    def _build_layout(self) -> None:
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(SPACING_S)
+        header_layout.addWidget(self.file_name_label)
+        header_layout.addWidget(self.status_label)
+        header_layout.addStretch(1)
+        header_layout.addWidget(self.remove_button)
+        block_layout = QVBoxLayout(self)
+        block_layout.setContentsMargins(SPACING_M, SPACING_S, SPACING_M, SPACING_M)
+        block_layout.setSpacing(SPACING_S)
+        block_layout.addLayout(header_layout)
+        block_layout.addWidget(self.waveform_view)
+        block_layout.addWidget(self.transport_bar)
+
+    def _connect_parts(self) -> None:
+        self.remove_button.clicked.connect(self.remove_requested)
+        self.playback.position_changed.connect(self._on_position_changed)
+        self.playback.playing_changed.connect(self._on_playing_changed)
+        self.waveform_view.seek_requested.connect(self.playback.seek)
+        self.waveform_view.seek_requested.connect(self.activated)
+        transport_bar = self.transport_bar
+        transport_bar.play_pause_clicked.connect(self.toggle_play_pause)
+        transport_bar.stop_clicked.connect(self.playback.stop)
+        transport_bar.zoom_in_clicked.connect(self.waveform_view.zoom_in)
+        transport_bar.zoom_out_clicked.connect(self.waveform_view.zoom_out)
+        transport_bar.fit_clicked.connect(self.waveform_view.fit_whole_file)
+        for button_signal in (
+            transport_bar.play_pause_clicked,
+            transport_bar.stop_clicked,
+            transport_bar.zoom_in_clicked,
+            transport_bar.zoom_out_clicked,
+            transport_bar.fit_clicked,
+        ):
+            button_signal.connect(self.activated)
+
+    def _show_waveform(self, is_shown: bool) -> None:
+        self.waveform_view.setVisible(is_shown)
+        self.transport_bar.setVisible(is_shown)
+
+    def _on_position_changed(self, seconds: float) -> None:
+        self.transport_bar.set_position(seconds)
+        self.waveform_view.set_playhead(seconds, self.playback.is_playing())
+
+    def _on_playing_changed(self, is_playing: bool) -> None:
+        self.transport_bar.set_playing(is_playing)
+        if is_playing:
+            self.playback_started.emit()
+            self.activated.emit()

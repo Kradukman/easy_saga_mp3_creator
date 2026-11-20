@@ -63,6 +63,7 @@ def _build_project(tmp_path: Path) -> Project:
             2, script_lines[2].text, SpeechRelation.SIMULTANEOUS
         ),
         page_layout_key="original",
+        rush_paths=("/rushes/ep1_take2.wav", "/rushes/ep1_take3.flac"),
         formatting=EpisodeFormatting().with_type_format(
             ScriptElementType.SCENE, TextFormat(is_bold=True, text_color="#ff0000")
         ),
@@ -148,3 +149,19 @@ def test_a_damaged_or_newer_project_file_is_refused(tmp_path: Path, project_file
 def test_a_missing_project_is_refused(tmp_path: Path):
     with pytest.raises(ProjectFileError):
         load_project(tmp_path / "nothing.esaga")
+
+
+def test_an_episode_saved_with_a_single_rush_or_none_opens(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    first_episode_id = project.episodes[0].episode_id
+    episode_file = project_folder / EPISODES_FOLDER_NAME / f"{first_episode_id}.json"
+    json_episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    del json_episode["rush_paths"]
+    episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
+    assert load_project(project_folder).project.episodes[0].rush_paths == ()
+
+    json_episode["rush_path"] = "/rushes/old.wav"  # saved before several rushes
+    episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
+    assert load_project(project_folder).project.episodes[0].rush_paths == ("/rushes/old.wav",)

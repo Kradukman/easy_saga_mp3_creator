@@ -500,27 +500,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="127"/>
+        <location filename="../ui/episode/episode_page.py" line="133"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="128"/>
+        <location filename="../ui/episode/episode_page.py" line="134"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="129"/>
+        <location filename="../ui/episode/episode_page.py" line="135"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="133"/>
-        <source>Coming soon: the rushes of this episode</source>
-        <translation>Bientôt : les rushs de cet épisode</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/episode_page.py" line="134"/>
+        <location filename="../ui/episode/episode_page.py" line="139"/>
         <source>Coming soon: the montage of this episode</source>
         <translation>Bientôt : le montage de cet épisode</translation>
     </message>
@@ -538,8 +533,8 @@
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="310"/>
-        <location filename="../ui/episode/episode_pages.py" line="312"/>
+        <location filename="../ui/episode/episode_pages.py" line="311"/>
+        <location filename="../ui/episode/episode_pages.py" line="313"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -1510,6 +1505,125 @@
         <location filename="../ui/common/recording_setup_panel.py" line="120"/>
         <source>Add to</source>
         <translation>Ajouter à</translation>
+    </message>
+</context>
+<context>
+    <name>RushBlock</name>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="83"/>
+        <source>Remove this rush (the file itself is kept)</source>
+        <translation>Retirer ce rush (le fichier lui-même est conservé)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="89"/>
+        <source>Missing: {0}</source>
+        <translation>Introuvable : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="91"/>
+        <source>Loading… {0} %</source>
+        <translation>Chargement… {0} %</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="93"/>
+        <source>{0} kHz</source>
+        <translation>{0} kHz</translation>
+    </message>
+</context>
+<context>
+    <name>RushLoading</name>
+    <message>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="65"/>
+        <source>Open rushes</source>
+        <translation>Ouvrir des rushs</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="67"/>
+        <source>Audio files ({0})</source>
+        <translation>Fichiers audio ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="133"/>
+        <source>Cannot open rush</source>
+        <translation>Impossible d’ouvrir le rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="134"/>
+        <source>{0} could not be read:
+{1}</source>
+        <translation>{0} n’a pas pu être lu :
+{1}</translation>
+    </message>
+</context>
+<context>
+    <name>RushTransportBar</name>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="52"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="52"/>
+        <source>Play</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="53"/>
+        <source>Play or pause (Space)</source>
+        <translation>Lecture ou pause (Espace)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="54"/>
+        <source>Stop</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="55"/>
+        <source>Stop and go back to the start</source>
+        <translation>Arrêter et revenir au début</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="56"/>
+        <source>Zoom in</source>
+        <translation>Zoom avant</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="57"/>
+        <source>Zoom out</source>
+        <translation>Zoom arrière</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="58"/>
+        <source>Whole file</source>
+        <translation>Fichier entier</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="59"/>
+        <source>Show the whole file (the mouse wheel zooms too)</source>
+        <translation>Afficher tout le fichier (la molette de la souris zoome aussi)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="60"/>
+        <source>/ {0}</source>
+        <translation>/ {0}</translation>
+    </message>
+</context>
+<context>
+    <name>RushesTab</name>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="96"/>
+        <source>Open rushes…</source>
+        <translation>Ouvrir des rushs…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="97"/>
+        <source>Choose audio files (or drop them on this tab)</source>
+        <translation>Choisir des fichiers audio (ou les déposer sur cet onglet)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="98"/>
+        <source>Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)</source>
+        <translation>Déposez des fichiers audio ici (WAV, AIFF, MP3, FLAC, OGG)</translation>
     </message>
 </context>
 <context>

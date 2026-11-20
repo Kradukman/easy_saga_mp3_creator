@@ -1,0 +1,148 @@
+"""The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
+
+The peaks (min/max per 256 samples) are drawn as two filled curves; pyqtgraph draws only what is in view
+and reduces it to the screen's width (`clipToView`, peak downsampling), so zooming a long rush stays smooth.
+Only the time axis zooms (mouse wheel, around the pointer) and pans (drag); the view never leaves the file.
+"""
+
+import pyqtgraph
+from PySide6.QtCore import QPointF, Qt, Signal
+from PySide6.QtGui import QColor
+
+from easy_saga.audio.time_code import format_time_code
+from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.active_theme import current_tokens
+
+_ZOOM_STEP = 2.0
+_SHORTEST_VIEW_SECONDS = 0.05
+# Where the playhead lands when the zoomed view follows it: near the left, to see what comes.
+_FOLLOW_LEFT_MARGIN = 0.1
+
+
+class _TimeAxisItem(pyqtgraph.AxisItem):
+    """Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks."""
+
+    def tickStrings(self, values: list[float], scale: float, spacing: float) -> list[str]:
+        is_under_a_second = spacing * scale < 1
+        return [_format_tick(value * scale, is_under_a_second) for value in values]
+
+
+class RushWaveformView(pyqtgraph.PlotWidget):
+    """Shows the peaks of one file; a click or a drag of the playhead asks to seek there."""
+
+    seek_requested = Signal(float)  # seconds
+
+    def __init__(self) -> None:
+        super().__init__(axisItems={"bottom": _TimeAxisItem("bottom")})
+        self._duration_seconds = 0.0
+        self.plot_item = self.getPlotItem()
+        self.view_box = self.plot_item.getViewBox()
+        self._set_up_plot()
+        self._maximum_curve = self.plot_item.plot(fillLevel=0)
+        self._minimum_curve = self.plot_item.plot(fillLevel=0)
+        self.playhead = pyqtgraph.InfiniteLine(pos=0, angle=90, movable=True)
+        self.playhead.setZValue(10)  # over the waveform
+        self.plot_item.addItem(self.playhead)
+        self.playhead.sigPositionChangeFinished.connect(self._on_playhead_dropped)
+        self.scene().sigMouseClicked.connect(self._on_scene_clicked)
+        self.apply_theme_colors()
+        follow_changes(self, on_palette_change=self.apply_theme_colors)
+
+    def show_peaks(self, peaks: WaveformPeaks, duration_seconds: float) -> None:
+        """Draw `peaks` and show the whole file."""
+        self._duration_seconds = duration_seconds
+        peak_times = peaks.get_peak_times()
+        self._maximum_curve.setData(peak_times, peaks.maximums)
+        self._minimum_curve.setData(peak_times, peaks.minimums)
+        self.view_box.setLimits(
+            xMin=0,
+            xMax=max(duration_seconds, _SHORTEST_VIEW_SECONDS),
+            minXRange=min(_SHORTEST_VIEW_SECONDS, max(duration_seconds, _SHORTEST_VIEW_SECONDS)),
+        )
+        self.playhead.setBounds((0, duration_seconds))
+        self.playhead.setValue(0)
+        self.fit_whole_file()
+
+    def clear_peaks(self) -> None:
+        self._duration_seconds = 0.0
+        self._maximum_curve.setData([], [])
+        self._minimum_curve.setData([], [])
+        self.playhead.setValue(0)
+
+    def get_visible_time_range(self) -> tuple[float, float]:
+        visible_start, visible_end = self.view_box.viewRange()[0]
+        return visible_start, visible_end
+
+    def set_playhead(self, seconds: float, is_playing: bool) -> None:
+        """Move the playhead (not while the user drags it); while playing, a zoomed view follows it."""
+        if self.playhead.moving:
+            return
+        self.playhead.setValue(seconds)
+        if is_playing:
+            self._follow_playhead(seconds)
+
+    def zoom_in(self) -> None:
+        self._zoom_around_playhead(1 / _ZOOM_STEP)
+
+    def zoom_out(self) -> None:
+        self._zoom_around_playhead(_ZOOM_STEP)
+
+    def fit_whole_file(self) -> None:
+        self.view_box.setXRange(0, max(self._duration_seconds, _SHORTEST_VIEW_SECONDS), padding=0)
+
+    def apply_theme_colors(self) -> None:
+        """Colors of the theme in use: called again when the palette changes (light / dark, another theme)."""
+        theme_tokens = current_tokens()
+        self.setBackground(theme_tokens.surface)
+        waveform_fill = QColor(theme_tokens.accent)
+        waveform_fill.setAlpha(170)
+        for curve in (self._maximum_curve, self._minimum_curve):
+            curve.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=1))
+            curve.setBrush(pyqtgraph.mkBrush(waveform_fill))
+        self.playhead.setPen(pyqtgraph.mkPen(theme_tokens.danger, width=2))
+        self.playhead.setHoverPen(pyqtgraph.mkPen(theme_tokens.danger, width=4))
+        bottom_axis = self.plot_item.getAxis("bottom")
+        bottom_axis.setPen(pyqtgraph.mkPen(theme_tokens.border))
+        bottom_axis.setTextPen(pyqtgraph.mkPen(theme_tokens.text_muted))
+
+    def _set_up_plot(self) -> None:
+        self.plot_item.hideAxis("left")
+        self.plot_item.hideButtons()  # pyqtgraph's own "auto range" button
+        self.plot_item.setMenuEnabled(False)
+        self.plot_item.setClipToView(True)
+        self.plot_item.setDownsampling(auto=True, mode="peak")
+        self.view_box.setMouseEnabled(x=True, y=False)
+        self.view_box.setLimits(yMin=-1.05, yMax=1.05)
+        self.view_box.setYRange(-1, 1, padding=0.02)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def _zoom_around_playhead(self, scale_factor: float) -> None:
+        self.view_box.scaleBy(x=scale_factor, y=1, center=QPointF(self.playhead.value(), 0))
+
+    def _follow_playhead(self, seconds: float) -> None:
+        visible_start, visible_end = self.get_visible_time_range()
+        if visible_start <= seconds <= visible_end:
+            return
+        visible_width = visible_end - visible_start
+        new_start = seconds - visible_width * _FOLLOW_LEFT_MARGIN
+        self.view_box.setXRange(new_start, new_start + visible_width, padding=0)
+
+    def _on_playhead_dropped(self) -> None:
+        self.seek_requested.emit(float(self.playhead.value()))
+
+    def _on_scene_clicked(self, mouse_event: object) -> None:
+        """A left click on the waveform (not a drag, which pans) seeks there."""
+        if mouse_event.button() != Qt.MouseButton.LeftButton or self._duration_seconds <= 0:
+            return
+        clicked_point = self.view_box.mapSceneToView(mouse_event.scenePos())
+        clicked_seconds = min(max(clicked_point.x(), 0.0), self._duration_seconds)
+        self.seek_requested.emit(clicked_seconds)
+
+
+def _format_tick(seconds: float, is_under_a_second: bool) -> str:
+    time_code = format_time_code(seconds)
+    if is_under_a_second:
+        return time_code
+    whole_seconds_code, _milliseconds = time_code.split(".")
+    return whole_seconds_code

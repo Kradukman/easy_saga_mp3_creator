@@ -65,7 +65,7 @@ class EpisodePages(QStackedWidget):
 
     def list_episodes(self) -> tuple[Episode, ...]:
         """The episodes in tab order, as they are now."""
-        return tuple(self.get_script_tab(tab_index).get_episode() for tab_index in range(self.count()))
+        return tuple(self.get_episode_page(tab_index).get_episode() for tab_index in range(self.count()))
 
     def get_episode_page(self, page_index: int) -> EpisodePage:
         return self.widget(page_index)
@@ -262,6 +262,7 @@ class EpisodePages(QStackedWidget):
         script_tab.spelling.set_dictionary_words(self._dictionary_words)
         script_tab.spelling.dictionary_word_added.connect(self.dictionary_word_added)
         script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
+        episode_page.rushes_tab.rushes_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         script_tab.layout_editing_requested.connect(self.layout_editing_requested)

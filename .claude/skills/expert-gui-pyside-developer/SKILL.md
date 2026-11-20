@@ -22,6 +22,8 @@ src/easy_saga/ui/
 ├── navigation/              # the project tree: navigation_sidebar.py, which elements it shows
 │                            #   (navigation_layout.py, its dialog) and tab ↔ tree drag and drop
 ├── project_controller.py    # the open project (shared by every page)
+├── main_menus.py, project_file_actions.py, appearance_controller.py, character_rename_flow.py
+│                            #   window-level: menus, File actions, theme switch, rename across episodes
 ├── application/             # APPLICATION level (top menu "Application"): settings, shortcuts, AI analysis
 │                            #   later: sound_library/ (its algorithms will move to a shared core package)
 ├── project/                 # PROJECT level (sidebar, under the project)
@@ -29,18 +31,19 @@ src/easy_saga/ui/
 │   └── actors/              # actors and their contacts, who plays whom
 ├── episode/                 # EPISODE level: episode_pages.py, episode_page.py (the feature tabs:
 │                            #   Script | Rushes | Montage; inside a feature, "the feature's tabs")
-│   └── script/              # the Script tab: ScriptTab, read view, lists, menus
-│       ├── editor/          # script editor, its toolbar, highlighting, page layouts and layout dialog
-│       └── character_review/  # the episode's characters: similar names, setups, shared and group lines
-│                            #   later: rushes/, montage/ next to script/
+│   ├── script/              # the Script tab: ScriptTab, read view, lists, menus
+│   │   ├── editor/          # script editor, its toolbar, highlighting, page layouts and layout dialog
+│   │   └── character_review/  # the episode's characters: similar names, setups, shared and group lines
+│   └── rushes/              # the Rushes tab: drop / open, waveform, playback, zoom
+│                            #   later: montage/ next to script/
 └── common/                  # pieces used by several features: helpers, small generic widgets
 ```
 
 - **One folder per level, then one per feature** (`project/actors/`, `episode/script/`); a feature
   gets sub-feature folders once it has 3 or more files of one kind (`episode/script/editor/`).
   Never deeper than `ui/<level>/<feature>/<sub-feature>/`. Reuse the `core/` names when they exist.
-- **The `ui/` root** holds only the window-level pieces: `main_window.py`, the project controller
-  and `navigation/` (the project tree). Never put a new widget there "for now".
+- **The `ui/` root** holds only the window-level pieces: `main_window.py`, its menus and actions (listed above),
+  the project controller and `navigation/` (the project tree). Never put a new widget there "for now".
 - **A level's own files** (e.g. `episode/episode_pages.py`) assemble that level's features: they may
   import their features' folders (`episode/script/`).
 - **`common/`** holds what 2 or more features use (`background_task.py`, `collapsible_section.py`,
@@ -60,6 +63,9 @@ src/easy_saga/ui/
 - Before creating a widget, look in `src/easy_saga/ui/common/` and in the feature's folder for one that already does the job or can take a parameter.
 - Prefer Qt built-ins over custom widgets: `QTableView`, `QListWidget`, `QFileDialog`, `QMessageBox`,
   `QProgressDialog`, `QSettings`, `QUndoStack`. Use `pyqtgraph` for the waveform and markers.
+- Audio: read and analyze it in `audio/` (no Qt; soundfile, block by block, with a progress callback), play it with
+  `QMediaPlayer` + `QAudioOutput` (see `ui/episode/rushes/rush_playback.py`), draw it from min/max peaks with
+  pyqtgraph (`setClipToView(True)`, `setDownsampling(auto=True, mode="peak")`, zoom and pan on time only).
 - Reuse the language system as it is: `easy_saga.i18n.LanguageManager`, `self.tr(...)`, and a
   `retranslate()` method, called on a language change through
   `follow_changes(self, on_language_change=self.retranslate)` at the end of `__init__` (`ui/common/retranslation.py`;
@@ -104,6 +110,8 @@ src/easy_saga/ui/
   Use `QThreadPool` + `QRunnable`, or a `QObject` worker moved to a `QThread`, and send results
   and progress back with signals.
 - Show progress (`QProgressBar` / `QProgressDialog`) and allow cancelling long tasks.
+- Read what a tab shows when it is first shown, not when the project opens (e.g. a saved rush:
+  `RushesTab.showEvent`); stop what plays when its tab is hidden.
 - Never touch widgets from a worker thread; only emit signals.
 
 ## 5. Interactivity is key
@@ -141,8 +149,12 @@ src/easy_saga/ui/
 
 ## 8. Translations and platforms
 
-- Every user-visible string uses `self.tr("...")`, including dialogs and tooltips. After adding strings, update `i18n/easy_saga_fr.ts`
-  (`pyside6-lupdate`), fill in the French, then compile it (`pyside6-lrelease`).
+- Every user-visible string uses `self.tr("...")`, including dialogs and tooltips. After adding or changing strings:
+  1. `.venv/bin/pyside6-lupdate $(find src/easy_saga -name '*.py' | sort) -ts src/easy_saga/i18n/easy_saga_fr.ts`
+  2. fill in every `type="unfinished"` entry in French (keep `{0}` and line breaks); delete the `type="vanished"`
+     entries of texts you removed;
+  3. `.venv/bin/pyside6-lrelease src/easy_saga/i18n/easy_saga_fr.ts -qm src/easy_saga/i18n/easy_saga_fr.qm`, which
+     must say "0 unfinished". Commit both files.
 - Use `self.tr("Found {0} characters").format(count)` for dynamic text; never concatenate translated pieces.
 - Cross-platform: use `pathlib.Path`, `QStandardPaths` and `QFileDialog`; no hard-coded paths,
   fonts or OS-specific shortcuts (use `QKeySequence.StandardKey`).
@@ -151,3 +163,7 @@ src/easy_saga/ui/
 
 - Test widgets with pytest using `QT_QPA_PLATFORM=offscreen` (see `tests/test_main_window.py`).
 - Test behavior (labels after a language switch, a signal emitted after a click), not pixel layout.
+- A drop is tested by calling the watcher's `eventFilter` with a built `QDragEnterEvent` / `QDropEvent` (Qt only
+  delivers drops of a real drag). Keep its `QMimeData` in a variable until the event is used: the event only points
+  to it, and a freed one crashes Python.
+- Audio in tests: write small files with `soundfile.write` in `tmp_path` (WAV, AIFF, FLAC, OGG and MP3 all work).

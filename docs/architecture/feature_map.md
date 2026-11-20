@@ -5,7 +5,7 @@ date by the `expert-software-architect` skill. For the details of a module (clas
 who uses it), search `code_index.md` (generated). Paths are under `src/easy_saga/`.
 
 Levels (see `features_txt/00_architecture.txt`): **application** (the app's own settings), **project** (the
-saga: episodes, characters, actors), **episode** (one episode: Script, later Rushes and Montage).
+saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, later Montage).
 `ui/` and `core/` follow these levels; `core/` never imports Qt widgets.
 
 **Vocabulary** (the user's words → the code's):
@@ -89,7 +89,22 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
 - `episode_pages.py`: one `EpisodePage` per episode (stack), add/import/remove/rename/reorder, relays the
   Script tab signals up, applies the tab choices of the navigation layout.
 - `episode_page.py`: sections Script | Rushes | Montage, tab bar of the sections shown as tabs, tab drag
-  out / section drop back.
+  out / section drop back. `EpisodePage.get_episode()` = the script tab's episode + the rush paths (what is saved).
+
+## Rushes tab — `ui/episode/rushes/`
+`rushes_tab.py` (`RushesTab`) is the list: a scroll area of `RushBlock`s (`rush_block.py`, a `role="card"` frame: name,
+sample rate, × to remove, waveform, controller), in the episode's order. It refuses a file already open, lets one rush
+sound at a time (`playback_started` pauses the others) and sends Space to the active block (last used).
+Each block owns its `rush_playback.py` (`QMediaPlayer` in seconds), `rush_waveform_view.py` (pyqtgraph peaks, movable
+playhead, click to seek, time-only zoom/pan, follows the playhead while playing; theme colors) and `rush_transport_bar.py`
+(Play/Pause, Stop, zoom buttons, time code / duration).
+`rush_loading.py`: drops (one or more audio files, all supported) and the multi-file dialog → `rush_files_chosen`;
+`open_rush_file` reads header + peaks in the background, several at once, each signal carrying its path.
+Flow: drop → `add_rush_files` (block shown loading) → `rush_loaded(info, peaks)` → `RushBlock.show_rush` →
+`rushes_changed` → `EpisodePages` marks the episode changed (autosave of `Episode.rush_paths`). The saved rushes get
+their blocks on the tab's first show (a missing file: a "Missing" block to remove); everything pauses when hidden.
+- Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
+  what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
 ## Script tab — `ui/episode/script/` (the biggest feature)
 `script_tab.py` (`ScriptTab`, ~390 lines) only assembles and wires: widgets built by `script_tab_widgets.py`
@@ -242,16 +257,22 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   `character_identity.py` (the user's decisions: merges, splits, group lines; applied to the analysis),
   `character_suggestions.py` (similar names with a verdict, shared names, group lines; `ProjectNameKnowledge`).
 
+## Audio core — `audio/` (no Qt)
+- `audio_formats.py` (accepted extensions), `audio_file_info.py` (sample rate, frames, channels, duration),
+  `waveform_peaks.py` (min/max per 256 samples, read block by block with progress; soundfile/libsndfile),
+  `time_code.py` (hh:mm:ss.mmm).
+
 ## Translations — `i18n/`
 Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QObject), then lupdate → French in
 `easy_saga_fr.ts` → lrelease (`.qm` committed). Contexts are class names.
 
 ## Tests — `tests/`
 Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isolates QSettings and app data).
-Main integration tests: `test_main_window.py`, `test_script_tab.py`.
+Main integration tests: `test_main_window.py`, `test_script_tab.py`, `test_rushes_tab.py`.
 
 ## Hotspots (to watch)
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).
 - Fragile: never change a QTextDocument while walking its fragments (list them first: `clear_user_format_between`).
 - Fragile: a QMimeData made in Python must outlive its use by the clipboard (`editor_clipboard._keep_alive`); else the
-  app crashed on quit after a copy (`tests/test_editor_clipboard_exit.py`).
+  app crashed on quit after a copy (`tests/test_editor_clipboard_exit.py`). Same in tests: keep the QMimeData of a
+  built QDragEnterEvent / QDropEvent in a variable, or reading the event crashes.
