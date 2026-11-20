@@ -34,17 +34,27 @@ The audio formats a rush can be in, told by the file extension.
 - functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.
 - constants: SUPPORTED_AUDIO_EXTENSIONS
 
+## src/easy_saga/audio/saturation_detection.py
+Find where a recording saturates (clipping), block by block, while the file is read for its waveform.
+- used by: audio.waveform_peaks, ui.episode.rushes.rush_block
+- class `Saturation`: A saturated passage of the file, in seconds (end excluded).
+- class `SaturationDetector`: Fed the blocks of a file in order (frames × channels); follows the saturated runs across block boundaries.
+  - methods: __init__, add_block, finish, get_saturated_runs, get_saturations (+2 private)
+- functions: `find_next_saturation()`: The first saturation starting after `position_seconds`, else the first one (wrap); None if there are none.
+- constants: SATURATION_LEVEL, MINIMUM_RUN_SAMPLES, MERGE_GAP_SECONDS
+
 ## src/easy_saga/audio/time_code.py
 Times shown to the user as hh:mm:ss.mmm.
-- used by: ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
+- used by: ui.episode.rushes.rush_block, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
 - functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).
 
 ## src/easy_saga/audio/waveform_peaks.py
 The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
+- uses: audio.saturation_detection
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab
 - class `WaveformPeaks`: Lowest and highest sample of each block of `samples_per_peak` samples (channels mixed to mono).
   - methods: peak_count, get_peak_times
-- functions: `compute_waveform_peaks()`: Read `file_path` block by block and keep the min/max of every SAMPLES_PER_PEAK samples.
+- functions: `compute_waveform_peaks()`: Read `file_path` block by block: keep the min/max of every SAMPLES_PER_PEAK samples and find the saturations.
 - constants: SAMPLES_PER_PEAK
 
 ## src/easy_saga/core/__init__.py
@@ -770,7 +780,7 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
 - used by: ui.application.settings_dialog, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
-- functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary).; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
+- functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
 ## src/easy_saga/ui/common/theme/theme_icons.py
@@ -844,16 +854,17 @@ The Rushes tab of an episode: drop an audio file, see its waveform, play it, see
 
 ## src/easy_saga/ui/episode/rushes/rush_block.py
 One rush in the Rushes tab: a card with its name, its waveform and its controller, and a button to remove it.
-- uses: audio.audio_file_info, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_playback, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
+- uses: audio.audio_file_info, audio.saturation_detection, audio.time_code, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_playback, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view
 - used by: ui.episode.rushes.rushes_tab
 - class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
   - signals: remove_requested(), playback_started(), activated()
-  - methods: __init__, is_loaded, get_audio_info, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate (+7 private)
+  - methods: __init__, is_loaded, get_audio_info, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate (+10 private)
 - constants: WAVEFORM_HEIGHT
 - connects: button_signal → self.activated
 - connects: self.playback.playing_changed → self._on_playing_changed
 - connects: self.playback.position_changed → self._on_position_changed
 - connects: self.remove_button.clicked → self.remove_requested
+- connects: self.saturation_button.clicked → self._go_to_next_saturation
 - connects: self.waveform_view.seek_requested → self.activated
 - connects: self.waveform_view.seek_requested → self.playback.seek
 - connects: transport_bar.fit_clicked → self.waveform_view.fit_whole_file
@@ -904,7 +915,7 @@ The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
   - methods: tickStrings
 - class `RushWaveformView`: Shows the peaks of one file; a click or a drag of the playhead asks to seek there.
   - signals: seek_requested(float)
-  - methods: __init__, show_peaks, clear_peaks, get_visible_time_range, set_playhead, zoom_in, zoom_out, fit_whole_file, apply_theme_colors (+5 private)
+  - methods: __init__, show_peaks, clear_peaks, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+6 private)
 - connects: self.playhead.sigPositionChangeFinished → self._on_playhead_dropped
 - connects: self.scene().sigMouseClicked → self._on_scene_clicked
 

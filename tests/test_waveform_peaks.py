@@ -56,3 +56,24 @@ def test_empty_file_has_no_peaks(tmp_path):
     audio_path = tmp_path / "empty.wav"
     _write_wav(audio_path, numpy.zeros(0, dtype="float32"))
     assert compute_waveform_peaks(audio_path).peak_count == 0
+
+
+def test_saturated_peaks_and_saturations_of_a_clipped_16_bit_file(tmp_path):
+    audio_path = tmp_path / "clipped.flac"
+    samples = (0.5 * numpy.sin(numpy.linspace(0, 300, SAMPLES_PER_PEAK * 10))).astype("float32")
+    samples[SAMPLES_PER_PEAK * 3 + 10 : SAMPLES_PER_PEAK * 3 + 20] = 1.0
+    samples[SAMPLES_PER_PEAK * 7 - 2 : SAMPLES_PER_PEAK * 7 + 2] = -1.0  # across two peaks
+    soundfile.write(str(audio_path), samples, 8000, subtype="PCM_16")
+
+    peaks = compute_waveform_peaks(audio_path)
+
+    assert len(peaks.saturations) == 2
+    assert list(numpy.flatnonzero(peaks.saturated_peaks)) == [3, 6, 7]
+
+
+def test_a_clean_file_has_no_saturated_peak(tmp_path):
+    audio_path = tmp_path / "clean.wav"
+    _write_wav(audio_path, numpy.full(SAMPLES_PER_PEAK * 4, 0.5, dtype="float32"))
+    peaks = compute_waveform_peaks(audio_path)
+    assert peaks.saturations == ()
+    assert not peaks.saturated_peaks.any()

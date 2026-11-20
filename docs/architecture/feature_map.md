@@ -103,6 +103,10 @@ playhead, click to seek, time-only zoom/pan, follows the playhead while playing;
 Flow: drop → `add_rush_files` (block shown loading) → `rush_loaded(info, peaks)` → `RushBlock.show_rush` →
 `rushes_changed` → `EpisodePages` marks the episode changed (autosave of `Episode.rush_paths`). The saved rushes get
 their blocks on the tab's first show (a missing file: a "Missing" block to remove); everything pauses when hidden.
+Saturation (clipping) is found on load, in the same read as the peaks: `audio/saturation_detection.py`
+(`SaturationDetector`, per channel, before the mono mix) → `WaveformPeaks.saturations` / `saturated_peaks` →
+red curve in `rush_waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to
+the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 - Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
@@ -260,7 +264,8 @@ their blocks on the tab's first show (a missing file: a "Missing" block to remov
 ## Audio core — `audio/` (no Qt)
 - `audio_formats.py` (accepted extensions), `audio_file_info.py` (sample rate, frames, channels, duration),
   `waveform_peaks.py` (min/max per 256 samples, read block by block with progress; soundfile/libsndfile),
-  `time_code.py` (hh:mm:ss.mmm).
+  `time_code.py` (hh:mm:ss.mmm), `saturation_detection.py` (clipping: 3+ samples at >= 0.999 on a channel, runs
+  closer than 50 ms merged; its rule and constants are at its top).
 
 ## Translations — `i18n/`
 Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QObject), then lupdate → French in

@@ -10,6 +10,8 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStyle, QToolButton, QVBoxLayout
 
 from easy_saga.audio.audio_file_info import AudioFileInfo
+from easy_saga.audio.saturation_detection import Saturation, find_next_saturation
+from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
@@ -19,6 +21,7 @@ from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
 
 WAVEFORM_HEIGHT = 160
+_LISTED_SATURATIONS = 20  # time codes in the tooltip of the saturation button
 
 
 class RushBlock(QFrame):
@@ -33,6 +36,7 @@ class RushBlock(QFrame):
         set_style_role(self, "card")
         self.rush_path = rush_path
         self._audio_info: AudioFileInfo | None = None
+        self._saturations: tuple[Saturation, ...] = ()
         self._loading_percent: int | None = None
         self._is_missing = False
         self._build_widgets()
@@ -61,6 +65,7 @@ class RushBlock(QFrame):
     def show_rush(self, audio_info: AudioFileInfo, waveform_peaks: WaveformPeaks) -> None:
         """The file was read: draw its waveform and get ready to play it."""
         self._audio_info = audio_info
+        self._saturations = waveform_peaks.saturations
         self._loading_percent = None
         self.waveform_view.show_peaks(waveform_peaks, audio_info.duration_seconds)
         self.transport_bar.set_duration(audio_info.duration_seconds)
@@ -83,6 +88,10 @@ class RushBlock(QFrame):
         self.remove_button.setToolTip(self.tr("Remove this rush (the file itself is kept)"))
         self.status_label.setText(self._get_status_text())
         self.status_label.setVisible(bool(self.status_label.text()))
+        self.saturation_button.setVisible(bool(self._saturations))
+        if self._saturations:
+            self.saturation_button.setText(self._get_saturation_count_text())
+            self.saturation_button.setToolTip(self._get_saturation_list_text())
 
     def _get_status_text(self) -> str:
         if self._is_missing:
@@ -93,12 +102,31 @@ class RushBlock(QFrame):
             return self.tr("{0} kHz").format(f"{self._audio_info.sample_rate / 1000:g}")
         return ""
 
+    def _get_saturation_count_text(self) -> str:
+        saturation_count = len(self._saturations)
+        if saturation_count == 1:
+            return self.tr("1 saturation")
+        return self.tr("{0} saturations").format(saturation_count)
+
+    def _get_saturation_list_text(self) -> str:
+        """The start time of each saturation (the first ones only when there are many)."""
+        listed_times = [format_time_code(saturation.start_seconds) for saturation in self._saturations]
+        tooltip_lines = [self.tr("Go to the next saturation (clipping). Saturated at:")]
+        tooltip_lines += listed_times[:_LISTED_SATURATIONS]
+        hidden_count = len(listed_times) - _LISTED_SATURATIONS
+        if hidden_count > 0:
+            tooltip_lines.append(self.tr("and {0} more").format(hidden_count))
+        return "\n".join(tooltip_lines)
+
     def _build_widgets(self) -> None:
         self.file_name_label = QLabel(self.rush_path.name)
         self.file_name_label.setToolTip(str(self.rush_path))
         set_text_role(self.file_name_label, "section")
         self.status_label = QLabel()
         set_text_role(self.status_label, "muted")
+        self.saturation_button = QToolButton()
+        self.saturation_button.setAutoRaise(True)
+        set_text_role(self.saturation_button, "danger")
         self.remove_button = QToolButton()
         self.remove_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
         self.remove_button.setAutoRaise(True)
@@ -111,6 +139,7 @@ class RushBlock(QFrame):
         header_layout.setSpacing(SPACING_S)
         header_layout.addWidget(self.file_name_label)
         header_layout.addWidget(self.status_label)
+        header_layout.addWidget(self.saturation_button)
         header_layout.addStretch(1)
         header_layout.addWidget(self.remove_button)
         block_layout = QVBoxLayout(self)
@@ -122,6 +151,7 @@ class RushBlock(QFrame):
 
     def _connect_parts(self) -> None:
         self.remove_button.clicked.connect(self.remove_requested)
+        self.saturation_button.clicked.connect(self._go_to_next_saturation)
         self.playback.position_changed.connect(self._on_position_changed)
         self.playback.playing_changed.connect(self._on_playing_changed)
         self.waveform_view.seek_requested.connect(self.playback.seek)
@@ -140,6 +170,15 @@ class RushBlock(QFrame):
             transport_bar.fit_clicked,
         ):
             button_signal.connect(self.activated)
+
+    def _go_to_next_saturation(self) -> None:
+        """Move the playhead (and the playback) to the next saturation; the zoom level stays."""
+        next_saturation = find_next_saturation(self._saturations, self.playback.get_position_seconds())
+        if next_saturation is None:
+            return
+        self.playback.seek(next_saturation.start_seconds)
+        self.waveform_view.center_on(next_saturation.start_seconds)
+        self.activated.emit()
 
     def _show_waveform(self, is_shown: bool) -> None:
         self.waveform_view.setVisible(is_shown)

@@ -41,8 +41,10 @@ change: `follow_changes(self, on_palette_change=self.apply_theme_colors)`.
 Spacing: `ui/common/theme/spacing.py` — `SPACING_XS=4`, `SPACING_S=8`, `SPACING_M=12`, `SPACING_L=16`,
 `SPACING_XL=24`. Pages and dialogs use `apply_page_margins(layout)` / `apply_dialog_margins(layout)`.
 
-Waveform (`rush_waveform_view.py`): `surface` background, `accent` line and fill (alpha 170), `danger` playhead,
-`border` / `text_muted` for the time axis.
+Waveform (`rush_waveform_view.py`): `surface` background, `accent` line and fill (alpha 170), `text` playhead
+(never red: it must stand out from the saturations), `border` / `text_muted` for the time axis, `danger` for the
+saturated (clipped) parts. A problem found in content is told with the `"danger"` text role (a label or a flat
+button, e.g. "3 saturations", which goes to the next one).
 
 Radius: from the theme (`radius`, default 6 px; small elements use `radius - 2`).
 

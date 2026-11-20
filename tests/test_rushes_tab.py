@@ -1,6 +1,7 @@
 """The Rushes tab: several rushes, one block each (waveform, information, controller), added by drop or dialog."""
 
 import numpy
+import pytest
 import soundfile
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
@@ -228,3 +229,57 @@ def test_saved_rushes_are_read_when_the_tab_is_shown_and_a_missing_one_can_be_re
     assert str(missing_path) in missing_block.status_label.text()
     missing_block.remove_button.click()
     assert rushes_tab.get_rush_paths() == (str(saved_path),)
+
+
+def _write_clipped_rush(audio_path, clipped_starts_seconds):
+    samples = (0.5 * numpy.sin(numpy.linspace(0, 2000, SAMPLE_RATE * 2))).astype("float32")
+    for clipped_start in clipped_starts_seconds:
+        first_frame = int(clipped_start * SAMPLE_RATE)
+        samples[first_frame : first_frame + 50] = 1.0
+    soundfile.write(str(audio_path), samples, SAMPLE_RATE)
+    return audio_path
+
+
+def test_a_clipped_rush_shows_its_saturations_in_red(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+
+    _drop_rushes(qtbot, rushes_tab, _write_clipped_rush(tmp_path / "loud.wav", [0.5, 1.25]))
+
+    block = rushes_tab.blocks[0]
+    assert block.saturation_button.text() == "2 saturations"
+    assert not block.saturation_button.isHidden()
+    assert "00:00:00.500" in block.saturation_button.toolTip()
+    assert "00:00:01.250" in block.saturation_button.toolTip()
+    saturated_values = block.waveform_view.get_saturated_curve_values()
+    assert 0 < numpy.count_nonzero(saturated_values) <= 4  # only the peaks around the two clipped passages
+
+
+def test_a_clean_rush_shows_no_saturation(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "clean.wav"))
+
+    block = rushes_tab.blocks[0]
+    assert block.saturation_button.isHidden()
+    assert not block.waveform_view.get_saturated_curve_values().any()
+
+
+def test_the_saturation_button_goes_to_the_next_saturation_and_keeps_the_zoom(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_clipped_rush(tmp_path / "loud.wav", [0.5, 1.25]))
+    block = rushes_tab.blocks[0]
+    waveform_view = block.waveform_view
+    waveform_view.view_box.setXRange(0, 0.2, padding=0)  # zoomed in, away from both saturations
+
+    block.saturation_button.click()
+
+    assert block.transport_bar.time_code_label.text() == "00:00:00.500"
+    assert waveform_view.playhead.value() == 0.5
+    visible_start, visible_end = waveform_view.get_visible_time_range()
+    assert visible_end - visible_start == pytest.approx(0.2)
+    assert visible_start < 0.5 < visible_end
+
+    block.saturation_button.click()
+    assert block.transport_bar.time_code_label.text() == "00:00:01.250"
+    block.saturation_button.click()
+    assert block.transport_bar.time_code_label.text() == "00:00:00.500"  # after the last: the first again

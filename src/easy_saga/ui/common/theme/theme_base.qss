@@ -34,3 +34,8 @@ QLabel[role="title"], QLabel[role="section"] {
 QLabel[role="muted"] {
     color: $text_muted;
 }
+
+QLabel[role="danger"], QToolButton[role="danger"] {
+    color: $danger;
+    font-weight: 600;
+}

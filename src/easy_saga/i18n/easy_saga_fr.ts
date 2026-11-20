@@ -1510,24 +1510,44 @@
 <context>
     <name>RushBlock</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="83"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="88"/>
         <source>Remove this rush (the file itself is kept)</source>
         <translation>Retirer ce rush (le fichier lui-même est conservé)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="89"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="98"/>
         <source>Missing: {0}</source>
         <translation>Introuvable : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="91"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="100"/>
         <source>Loading… {0} %</source>
         <translation>Chargement… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="93"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="102"/>
         <source>{0} kHz</source>
         <translation>{0} kHz</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="108"/>
+        <source>1 saturation</source>
+        <translation>1 saturation</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="109"/>
+        <source>{0} saturations</source>
+        <translation>{0} saturations</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="114"/>
+        <source>Go to the next saturation (clipping). Saturated at:</source>
+        <translation>Aller à la saturation suivante (écrêtage). Saturé à :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="118"/>
+        <source>and {0} more</source>
+        <translation>et {0} de plus</translation>
     </message>
 </context>
 <context>

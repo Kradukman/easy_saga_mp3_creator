@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QDialogButtonBox, QFrame, QWidget
 
 _TITLE_FONT_SCALE = 1.25
-TEXT_ROLES = ("title", "section", "muted")
+TEXT_ROLES = ("title", "section", "muted", "danger")
 
 
 def set_style_state(widget: QWidget, state_name: str, is_on: bool) -> None:
@@ -34,7 +34,8 @@ def set_primary_buttons(button_box: QDialogButtonBox) -> None:
 
 
 def set_text_role(widget: QWidget, role: str) -> None:
-    """A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary)."""
+    """A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),
+    "danger" (a problem found, in red; also for a flat button)."""
     widget.setProperty("role", role)
     if role == "title":
         title_font = widget.font()

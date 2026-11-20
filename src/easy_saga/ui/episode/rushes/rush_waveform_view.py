@@ -3,8 +3,11 @@
 The peaks (min/max per 256 samples) are drawn as two filled curves; pyqtgraph draws only what is in view
 and reduces it to the screen's width (`clipToView`, peak downsampling), so zooming a long rush stays smooth.
 Only the time axis zooms (mouse wheel, around the pointer) and pans (drag); the view never leaves the file.
+The saturated peaks are drawn again on top in the danger (red) color: 0 elsewhere and no outline, so only they show; the
+peak downsampling keeps them visible at any zoom.
 """
 
+import numpy
 import pyqtgraph
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QColor
@@ -41,6 +44,8 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self._set_up_plot()
         self._maximum_curve = self.plot_item.plot(fillLevel=0)
         self._minimum_curve = self.plot_item.plot(fillLevel=0)
+        self._saturated_maximum_curve = self.plot_item.plot(fillLevel=0)
+        self._saturated_minimum_curve = self.plot_item.plot(fillLevel=0)
         self.playhead = pyqtgraph.InfiniteLine(pos=0, angle=90, movable=True)
         self.playhead.setZValue(10)  # over the waveform
         self.plot_item.addItem(self.playhead)
@@ -55,6 +60,8 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         peak_times = peaks.get_peak_times()
         self._maximum_curve.setData(peak_times, peaks.maximums)
         self._minimum_curve.setData(peak_times, peaks.minimums)
+        self._saturated_maximum_curve.setData(peak_times, numpy.where(peaks.saturated_peaks, peaks.maximums, 0))
+        self._saturated_minimum_curve.setData(peak_times, numpy.where(peaks.saturated_peaks, peaks.minimums, 0))
         self.view_box.setLimits(
             xMin=0,
             xMax=max(duration_seconds, _SHORTEST_VIEW_SECONDS),
@@ -66,8 +73,8 @@ class RushWaveformView(pyqtgraph.PlotWidget):
 
     def clear_peaks(self) -> None:
         self._duration_seconds = 0.0
-        self._maximum_curve.setData([], [])
-        self._minimum_curve.setData([], [])
+        for curve in self._list_curves():
+            curve.setData([], [])
         self.playhead.setValue(0)
 
     def get_visible_time_range(self) -> tuple[float, float]:
@@ -88,6 +95,12 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     def zoom_out(self) -> None:
         self._zoom_around_playhead(_ZOOM_STEP)
 
+    def center_on(self, seconds: float) -> None:
+        """Show `seconds` in the middle of the view, keeping the zoom level (the limits keep the view in the file)."""
+        visible_start, visible_end = self.get_visible_time_range()
+        half_width = (visible_end - visible_start) / 2
+        self.view_box.setXRange(seconds - half_width, seconds + half_width, padding=0)
+
     def fit_whole_file(self) -> None:
         self.view_box.setXRange(0, max(self._duration_seconds, _SHORTEST_VIEW_SECONDS), padding=0)
 
@@ -100,11 +113,28 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         for curve in (self._maximum_curve, self._minimum_curve):
             curve.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=1))
             curve.setBrush(pyqtgraph.mkBrush(waveform_fill))
-        self.playhead.setPen(pyqtgraph.mkPen(theme_tokens.danger, width=2))
-        self.playhead.setHoverPen(pyqtgraph.mkPen(theme_tokens.danger, width=4))
+        for saturated_curve in (self._saturated_maximum_curve, self._saturated_minimum_curve):
+            saturated_curve.setPen(None)
+            saturated_curve.setBrush(pyqtgraph.mkBrush(theme_tokens.danger))
+        # The text color, not red: the playhead must stand out from the red saturations.
+        self.playhead.setPen(pyqtgraph.mkPen(theme_tokens.text, width=2))
+        self.playhead.setHoverPen(pyqtgraph.mkPen(theme_tokens.text, width=4))
         bottom_axis = self.plot_item.getAxis("bottom")
         bottom_axis.setPen(pyqtgraph.mkPen(theme_tokens.border))
         bottom_axis.setTextPen(pyqtgraph.mkPen(theme_tokens.text_muted))
+
+    def get_saturated_curve_values(self) -> numpy.ndarray:
+        """The highest values of the saturated curve (0 where the rush is not saturated)."""
+        _times, saturated_maximums = self._saturated_maximum_curve.getOriginalDataset()
+        return saturated_maximums if saturated_maximums is not None else numpy.zeros(0)
+
+    def _list_curves(self) -> tuple[pyqtgraph.PlotDataItem, ...]:
+        return (
+            self._maximum_curve,
+            self._minimum_curve,
+            self._saturated_maximum_curve,
+            self._saturated_minimum_curve,
+        )
 
     def _set_up_plot(self) -> None:
         self.plot_item.hideAxis("left")
