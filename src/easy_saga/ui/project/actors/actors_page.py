@@ -25,6 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
 from easy_saga.core.project.project_model import Actor, ActorContact, ProjectCharacter
@@ -57,6 +59,7 @@ class ActorsPage(QWidget):
         splitter.addWidget(self._build_actor_card())
         splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
         page_layout = QVBoxLayout(self)
+        spacing.apply_page_margins(page_layout)
         page_layout.addWidget(splitter)
         self.retranslate()
         self._show_selected_actor()
@@ -111,7 +114,9 @@ class ActorsPage(QWidget):
         buttons_layout.addWidget(self.remove_actor_button)
         list_column = QWidget()
         list_layout = QVBoxLayout(list_column)
-        list_layout.setContentsMargins(0, 0, 0, 0)
+        list_layout.setContentsMargins(0, 0, spacing.SPACING_M, 0)
+        list_layout.setSpacing(spacing.SPACING_S)
+        style_state.set_style_role(self.add_actor_button, "primary")
         list_layout.addWidget(self.search_field)
         list_layout.addWidget(self.actor_list, stretch=1)
         list_layout.addLayout(buttons_layout)
@@ -146,7 +151,10 @@ class ActorsPage(QWidget):
         self.empty_card_label = QLabel()
         self.empty_card_label.setWordWrap(True)
         self.actor_card = QWidget()
+        style_state.set_text_role(self.empty_card_label, "muted")
         card_layout = QFormLayout(self.actor_card)
+        card_layout.setContentsMargins(0, 0, 0, 0)
+        spacing.apply_form_spacing(card_layout)
         card_layout.addRow(self.name_label, self.name_field)
         card_layout.addRow(self.contacts_label, self.contacts_table)
         card_layout.addRow("", contact_buttons_layout)
@@ -154,6 +162,7 @@ class ActorsPage(QWidget):
         card_layout.addRow(self.characters_label, self.characters_list)
         card_column = QWidget()
         card_column_layout = QVBoxLayout(card_column)
+        card_column_layout.setContentsMargins(spacing.SPACING_M, 0, 0, 0)
         card_column_layout.addWidget(self.empty_card_label)
         card_column_layout.addWidget(self.actor_card)
         return card_column

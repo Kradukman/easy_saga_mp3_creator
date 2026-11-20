@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
@@ -38,6 +39,7 @@ from easy_saga.ui.episode.script.character_review.character_stats_model import (
     CharacterStatsTreeModel,
     SetupRowStats,
 )
+from easy_saga.ui.episode.script.character_rename_menu import add_same_character_menu
 from easy_saga.ui.episode.script.character_review.group_lines_panel import GroupLinesPanel
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.character_review.shared_lines_panel import SharedLinesPanel
@@ -65,6 +67,7 @@ class CharacterOverview(QWidget):
     character_rename_requested = Signal(str)  # right-click ▸ Rename… on a character
     character_export_requested = Signal(str)  # right-click ▸ Export the lines of… on a character
     character_rename_typed = Signal(str, str)  # old name, new name typed in the characters table
+    lines_reassign_requested = Signal(list, str)  # (line indexes, name): lines dragged onto a character
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character")
 
     def __init__(self) -> None:
@@ -91,6 +94,7 @@ class CharacterOverview(QWidget):
         self.characters_tree.selectionModel().selectionChanged.connect(self._on_character_selection_changed)
         self.characters_tree.customContextMenuRequested.connect(self._show_character_menu)
         self.character_lines_table = ScriptOccurrenceTable()
+        self.character_lines_table.enable_line_dragging()  # onto another character of the table: re-assign
         self.character_lines_table.line_activated.connect(self.line_activated)
         self.lines_search_field = SearchField()
         self.lines_search_field.textChanged.connect(self.character_lines_table.set_filter_text)
@@ -104,7 +108,7 @@ class CharacterOverview(QWidget):
         main_splitter.addWidget(self._build_review_column())
         main_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        spacing.apply_page_margins(layout)
         layout.addWidget(main_splitter)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
@@ -201,6 +205,8 @@ class CharacterOverview(QWidget):
         self.similar_names_panel = SimilarNamesPanel()
         self.similar_names_panel.merge_requested.connect(self.characters_merge_requested)
         self.character_stats_model.character_name_edited.connect(self.character_rename_typed)
+        self.character_stats_model.merge_dropped.connect(self.character_rename_typed)  # renamed to the kept name
+        self.character_stats_model.lines_dropped.connect(self.lines_reassign_requested)
         self.similar_names_panel.pair_dismissed.connect(
             lambda first_name, second_name: self._request_decisions(
                 self._character_decisions.with_dismissed_pair(first_name, second_name)
@@ -232,6 +238,7 @@ class CharacterOverview(QWidget):
         self.group_lines_section = CollapsibleSection(self.group_lines_panel)
         review_column = QWidget()
         review_layout = QVBoxLayout(review_column)
+        review_layout.setSpacing(spacing.SPACING_M)
         review_sections = (
             self.similar_names_section,
             self.recording_setup_section,
@@ -350,6 +357,10 @@ class CharacterOverview(QWidget):
         character_name = self._get_character_name_at(clicked_index)
         character_menu = QMenu(self)
         character_menu.addAction(self.tr("Rename…"), lambda: self.character_rename_requested.emit(character_name))
+        # Merging = renaming to the kept name: the window asks once, then merges in every episode.
+        add_same_character_menu(
+            character_menu, character_name, self._analyzed_script.character_names, self.character_rename_typed.emit
+        )
         character_menu.addAction(
             self.tr("Export the lines of {0}…").format(character_name),
             lambda: self.character_export_requested.emit(character_name),
@@ -411,7 +422,7 @@ def _stack_vertically(top_widget: QWidget, main_widget: QWidget) -> QWidget:
 
 
 def _configure_characters_tree(characters_tree: QTreeView) -> None:
-    """Whole-row selection, sortable headers, compact columns, right-click menu."""
+    """Whole-row selection, sortable headers, compact columns, right-click menu, drag a character onto another."""
     characters_tree.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     characters_tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     # Double-click a name to rename the character (Enter renames it everywhere); the setups are always shown.
@@ -420,6 +431,9 @@ def _configure_characters_tree(characters_tree: QTreeView) -> None:
     characters_tree.setSortingEnabled(True)
     characters_tree.setAlternatingRowColors(True)
     characters_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+    # Drag a character onto another one: the same character (the window asks once, then merges everywhere).
+    characters_tree.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
+    characters_tree.setDropIndicatorShown(True)
     header = characters_tree.header()
     header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     header.setStretchLastSection(True)

@@ -1,0 +1,38 @@
+{
+  "name": "Studio",
+  "radius": 6,
+  "light": {
+    "window": "#f6f5f3",
+    "surface": "#ffffff",
+    "surface_alt": "#efeeeb",
+    "border": "#dcdad5",
+    "hover": "#e6e4e0",
+    "text": "#1f1e1c",
+    "text_muted": "#66635e",
+    "accent": "#4f46e5",
+    "accent_text": "#ffffff",
+    "accent_soft": "#e4e2fb",
+    "danger": "#d93636",
+    "warning": "#c27c0e",
+    "match": "#f8d38a",
+    "match_current": "#f59e2c",
+    "match_text": "#1f1e1c"
+  },
+  "dark": {
+    "window": "#1d1d20",
+    "surface": "#242428",
+    "surface_alt": "#19191c",
+    "border": "#35353b",
+    "hover": "#2e2e34",
+    "text": "#ececee",
+    "text_muted": "#a0a0a8",
+    "accent": "#a5a0ff",
+    "accent_text": "#16161a",
+    "accent_soft": "#34325a",
+    "danger": "#ff6b6b",
+    "warning": "#e0a000",
+    "match": "#7a5b17",
+    "match_current": "#c27c0e",
+    "match_text": "#ffffff"
+  }
+}

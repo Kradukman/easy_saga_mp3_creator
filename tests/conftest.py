@@ -5,11 +5,13 @@ import os
 
 import pytest
 from PySide6.QtCore import QSettings, QStandardPaths, QThreadPool
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.ml.model_files import are_models_downloaded
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.highlight_colors import SLOT_COLORS_SETTING
+from easy_saga.ui.common.theme import active_theme
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).
@@ -39,6 +41,19 @@ def no_last_project():
     QSettings().remove("shortcuts")
     QSettings().remove("navigation")
     QSettings().remove(SLOT_COLORS_SETTING)
+    QSettings().remove("script/navigator_scenes_visible")
+    QSettings().remove("script/check_spelling")
+
+
+@pytest.fixture(autouse=True)
+def default_look_after_theme_tests(qapp):
+    """A test that applied a theme (dark…) leaves the next tests the default look: no stylesheet, default palette."""
+    yield
+    if qapp.styleSheet() or active_theme._active_theme is not None:
+        QSettings().remove("appearance")
+        active_theme._active_theme = None
+        qapp.setStyleSheet("")
+        qapp.setPalette(QPalette())
 
 
 @pytest.fixture(autouse=True)

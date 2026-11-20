@@ -1,8 +1,10 @@
 """File ▸ Export…: what to export (the whole script, some scenes, a character's lines) and in which format.
 
 A character's export holds their speeches with the scene headings, the same with the line said
-just before each speech, or only their dialog. The format is Fountain (to edit elsewhere) or a PDF
-laid out and formatted like the editor (to read or send).
+just before each speech, or only their dialog. The format: a PDF laid out and formatted like the editor (to read
+or send), or a file to edit elsewhere (Fountain, Word, LibreOffice, RTF, Final Draft, text,
+Markdown); the list opens
+on the format of the imported file when it can be written.
 """
 
 from dataclasses import dataclass, field
@@ -23,11 +25,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
 
 WHOLE_SCRIPT, SCENES, CHARACTER = "whole_script", "scenes", "character"
-FOUNTAIN_FORMAT, PDF_FORMAT = "fountain", "pdf"
+# The export formats: their key is the file extension (without the dot).
+PDF_FORMAT, FOUNTAIN_FORMAT, DOCX_FORMAT, ODT_FORMAT, RTF_FORMAT, FDX_FORMAT, TEXT_FORMAT, MARKDOWN_FORMAT = (
+    "pdf", "fountain", "docx", "odt", "rtf", "fdx", "txt", "md",
+)  # fmt: skip
+EXPORT_FORMATS = (
+    PDF_FORMAT, FOUNTAIN_FORMAT, DOCX_FORMAT, ODT_FORMAT, RTF_FORMAT, FDX_FORMAT, TEXT_FORMAT, MARKDOWN_FORMAT,
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -35,7 +45,7 @@ class ExportChoice:
     """What the user chose to export."""
 
     kind: str  # WHOLE_SCRIPT, SCENES or CHARACTER
-    file_format: str  # FOUNTAIN_FORMAT or PDF_FORMAT
+    file_format: str  # one of EXPORT_FORMATS
     scene_numbers: list[int] = field(default_factory=list)
     character_name: str = ""
     character_mode: CharacterExportMode = CharacterExportMode.SPEECHES_WITH_SCENES
@@ -45,8 +55,13 @@ class ScriptExportDialog(QDialog):
     """The choices of an export; `get_choice()` after `exec()`."""
 
     def __init__(
-        self, scene_titles: list[str], character_names: tuple[str, ...], parent: QWidget | None = None
+        self,
+        scene_titles: list[str],
+        character_names: tuple[str, ...],
+        parent: QWidget | None = None,
+        default_format: str = FOUNTAIN_FORMAT,
     ) -> None:
+        """`default_format`: the format the list opens on (the imported file's, when it can be written)."""
         super().__init__(parent)
         self.whole_script_radio, self.scenes_radio, self.character_radio = (
             QRadioButton(),
@@ -69,8 +84,10 @@ class ScriptExportDialog(QDialog):
         self.character_combo.activated.connect(lambda _index: self.character_radio.setChecked(True))
         self.mode_radios = {mode: QRadioButton() for mode in CharacterExportMode}
         self.mode_radios[CharacterExportMode.SPEECHES_WITH_SCENES].setChecked(True)
-        self.fountain_radio, self.pdf_radio = QRadioButton(), QRadioButton()
-        self.fountain_radio.setChecked(True)
+        self.format_combo = QComboBox()
+        for export_format in EXPORT_FORMATS:
+            self.format_combo.addItem("", export_format)
+        self.format_combo.setCurrentIndex(max(self.format_combo.findData(default_format), 0))
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
@@ -93,7 +110,7 @@ class ScriptExportDialog(QDialog):
             self.character_radio.setChecked(True)
 
     def get_choice(self) -> ExportChoice:
-        file_format = PDF_FORMAT if self.pdf_radio.isChecked() else FOUNTAIN_FORMAT
+        file_format = self.format_combo.currentData()
         if self.scenes_radio.isChecked():
             checked_numbers = [
                 row
@@ -125,8 +142,18 @@ class ScriptExportDialog(QDialog):
             self.tr("Their speeches, with the line said just before each one")
         )
         self.mode_radios[CharacterExportMode.DIALOG_ONLY].setText(self.tr("Only their dialog"))
-        self.fountain_radio.setText(self.tr("Fountain (to edit in another script app)"))
-        self.pdf_radio.setText(self.tr("PDF, laid out and formatted like the editor"))
+        format_texts = {
+            PDF_FORMAT: self.tr("PDF, laid out and formatted like the editor"),
+            FOUNTAIN_FORMAT: self.tr("Fountain (to edit in another script app)"),
+            DOCX_FORMAT: self.tr("Word (.docx)"),
+            ODT_FORMAT: self.tr("LibreOffice (.odt)"),
+            RTF_FORMAT: self.tr("Rich Text (.rtf)"),
+            FDX_FORMAT: self.tr("Final Draft (.fdx)"),
+            TEXT_FORMAT: self.tr("Text (.txt)"),
+            MARKDOWN_FORMAT: self.tr("Markdown (.md)"),
+        }
+        for format_index in range(self.format_combo.count()):
+            self.format_combo.setItemText(format_index, format_texts[self.format_combo.itemData(format_index)])
 
     def _build_layout(self, has_scenes: bool, has_characters: bool) -> None:
         self.what_group, self.format_group = QGroupBox(), QGroupBox()
@@ -150,10 +177,11 @@ class ScriptExportDialog(QDialog):
         for character_widget in (self.character_radio, self.character_combo, *self.mode_radios.values()):
             character_widget.setEnabled(has_characters)
         format_layout = QVBoxLayout(self.format_group)
-        format_layout.addWidget(self.fountain_radio)
-        format_layout.addWidget(self.pdf_radio)
-        self._group_radios([self.fountain_radio, self.pdf_radio])
+        format_layout.addWidget(self.format_combo)
+        what_layout.setSpacing(spacing.SPACING_S)
         dialog_layout = QVBoxLayout(self)
+        spacing.apply_dialog_margins(dialog_layout)
+        style_state.set_primary_buttons(self.button_box)
         dialog_layout.addWidget(self.what_group, stretch=1)
         dialog_layout.addWidget(self.format_group)
         dialog_layout.addWidget(self.button_box)

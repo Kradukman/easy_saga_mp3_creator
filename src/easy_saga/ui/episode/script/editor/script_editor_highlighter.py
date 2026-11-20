@@ -5,15 +5,19 @@ undo step and the typed text keeps its own case ("Coquelicot" shown as COQUELICO
 In the original formatting layout, the source file formatting of the words is drawn too.
 Layers, each over the previous one: the layout's style of the line type (with its text format and
 the episode's changes), the format of a setup's cues, a character's name format in cue lines,
-then the user's own formatted letters.
+then the user's own formatted letters. Last, the spelling issues of dialog lines are underlined (red: a word,
+blue: spacing), outside the directions typed inside the dialog.
 """
 
 import re
+from collections.abc import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
-from easy_saga.core.episode.script.line_types import is_cue_type
+from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.core.episode.script.dialog_spelling import SPELLING, SpellingIssue
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern, name_key
 from easy_saga.core.episode.script.script_line import TextRun
@@ -41,9 +45,14 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         super().__init__(document)
         self._page_layout = US_PODCAST_LAYOUT
         self._is_dark = False
-        self._dimmed_color = QColor("#888888")
+        self._dimmed_color = current_tokens().color("text_muted")
         self._character_name_patterns: list[tuple[re.Pattern, TextFormat]] = []
         self._cue_formats: dict[str, TextFormat] = {}
+        self._find_spelling_issues: Callable[[str], list[SpellingIssue]] | None = None
+
+    def set_spelling_check(self, find_issues: Callable[[str], list[SpellingIssue]] | None) -> None:
+        """Underline what `find_issues` finds in the dialog lines (None: nothing); the editor highlights again."""
+        self._find_spelling_issues = find_issues
 
     def set_name_formats(self, character_formats: dict[str, TextFormat], cue_formats: dict[str, TextFormat]) -> None:
         """Formats of characters' names (by normalized name) and of whole cues (by normalized cue text: setup cues)."""
@@ -81,6 +90,20 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
             self._draw_cue_formats(text)
         for format_run in list_format_runs(block):
             self._add_format(format_run.start, format_run.end, format_run.text_format)
+        if self._find_spelling_issues is not None and is_dialog_type(line_state.element_type):
+            self._underline_spelling_issues(text, list_inline_ranges(block))
+
+    def _underline_spelling_issues(self, text: str, inline_ranges: list[tuple[int, int, ScriptElementType]]) -> None:
+        """A wavy underline under each issue, letter by letter so the formats below stay (directions skipped)."""
+        for issue in self._find_spelling_issues(text):
+            if any(start <= issue.start < end for start, end, _inline_type in inline_ranges):
+                continue
+            underline_color = current_tokens().color("danger" if issue.kind == SPELLING else "accent")
+            for position in range(issue.start, max(issue.end, issue.start + 1)):
+                char_format = self.format(position)
+                char_format.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
+                char_format.setUnderlineColor(underline_color)
+                self.setFormat(position, 1, char_format)
 
     def _draw_cue_formats(self, text: str) -> None:
         """A setup's format on the whole cue, then each formatted character's name."""

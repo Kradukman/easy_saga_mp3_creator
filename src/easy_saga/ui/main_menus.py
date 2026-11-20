@@ -41,6 +41,19 @@ class MainMenus(QObject):
     def check_color_theme(self, theme_code: str) -> None:
         self.color_theme_actions[theme_code].setChecked(True)
 
+    def set_theme_choices(self, theme_names: dict[str, str], current_theme_id: str) -> dict[str, QAction]:
+        """List the themes (id -> name) in View ▸ Theme, the current one checked; the caller wires the actions."""
+        self.theme_menu.clear()
+        theme_group = QActionGroup(self.theme_menu)
+        self.theme_actions = {}
+        for theme_id, theme_name in theme_names.items():
+            theme_action = QAction(theme_name, self.theme_menu, checkable=True)
+            theme_action.setChecked(theme_id == current_theme_id)
+            theme_group.addAction(theme_action)
+            self.theme_menu.addAction(theme_action)
+            self.theme_actions[theme_id] = theme_action
+        return self.theme_actions
+
     def _build_file_menu(self) -> None:
         """Project actions, then episode actions."""
         self.file_menu = menu = self._window.menuBar().addMenu("")
@@ -98,7 +111,11 @@ class MainMenus(QObject):
         self.toggle_project_tree_action.setChecked(True)
         self.toggle_navigator_action = self._add_action(self.show_menu, "view.toggle_navigator", QKeySequence("C"))
         self.toggle_navigator_action.setCheckable(True)
+        self.toggle_scenes_action = self._add_action(self.show_menu, "view.toggle_scenes", QKeySequence("S"))
+        self.toggle_scenes_action.setCheckable(True)
         self.customize_tree_action = self._add_action(self.view_menu, "view.customize_tree")
+        self.theme_menu = self.view_menu.addMenu("")
+        self.theme_actions: dict[str, QAction] = {}
         self.color_theme_menu = self.view_menu.addMenu("")
         saved_theme_code = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
         theme_group = QActionGroup(self)
@@ -116,6 +133,7 @@ class MainMenus(QObject):
         self.reanalyze_with_ai_action = self._add_action(self.tools_menu, "tools.reanalyze_with_ai")
         self.tools_menu.addSeparator()
         self.rename_character_action = self._add_action(self.tools_menu, "character.rename", _RENAME_CHARACTER_SHORTCUT)
+        self.undo_rename_action = self._add_action(self.tools_menu, "character.undo_rename", QKeySequence("Ctrl+Alt+Z"))
 
     def _add_action(
         self, menu: QMenu, action_id: str, default_shortcut: QKeySequence | QKeySequence.StandardKey | None = None
@@ -154,8 +172,10 @@ class MainMenus(QObject):
             self.show_menu: self.tr("Show"),
             self.toggle_project_tree_action: self.tr("Project tree"),
             self.toggle_navigator_action: self.tr("Navigator"),
+            self.toggle_scenes_action: self.tr("Scenes"),
             self.customize_tree_action: self.tr("Customize tree…"),
-            self.color_theme_menu: self.tr("Theme"),
+            self.theme_menu: self.tr("Theme"),
+            self.color_theme_menu: self.tr("Appearance"),
             self.color_theme_actions["system"]: self.tr("System"),
             self.color_theme_actions["light"]: self.tr("Light"),
             self.color_theme_actions["dark"]: self.tr("Dark"),
@@ -163,6 +183,7 @@ class MainMenus(QObject):
             self.ai_analysis_action: self.tr("AI analysis…"),
             self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
             self.rename_character_action: self.tr("Rename character…"),
+            self.undo_rename_action: self.tr("Undo the rename"),
         }
         for menu_item, item_text in texts_by_item.items():
             if isinstance(menu_item, QMenu):

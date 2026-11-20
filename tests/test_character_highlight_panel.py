@@ -63,21 +63,23 @@ def test_an_own_color_is_used_and_its_slot_goes_to_the_next_character(qtbot):
     assert panel.get_highlight_colors() == {"Mike": "#ff0000", "Lala": GREEN, "Joe": YELLOW}
 
 
-def test_clicking_a_color_square_chooses_the_character_color(qtbot, monkeypatch):
+def test_clicking_a_color_square_opens_the_palette_and_a_click_chooses_the_color(qtbot):
     panel = _build_panel(qtbot)
     _add_to_selection(panel, 0)
-    monkeypatch.setattr(QColorDialog, "getColor", lambda *args: QColor("#123456"))
     joe_rect = panel.character_list.visualItemRect(panel.character_list.item(0))
+    qtbot.mouseClick(
+        panel.character_list.viewport(),
+        Qt.MouseButton.LeftButton,
+        pos=QPoint(joe_rect.left() + 6, joe_rect.center().y()),
+    )
+    assert panel.color_menu.isVisible()  # the palette, at the click
 
     with qtbot.waitSignal(panel.character_color_chosen) as color_signal:
-        qtbot.mouseClick(
-            panel.character_list.viewport(),
-            Qt.MouseButton.LeftButton,
-            pos=QPoint(joe_rect.left() + 6, joe_rect.center().y()),
-        )
+        panel.color_menu.swatch_buttons["#0070c0"].click()  # one click on a square
 
-    assert color_signal.args == ["Joe", "#123456"]
-    assert panel.get_highlight_colors() == {"Joe": "#123456"}
+    assert color_signal.args == ["Joe", "#0070c0"]
+    assert panel.get_highlight_colors() == {"Joe": "#0070c0"}
+    assert not panel.color_menu.isVisible()
     assert panel.character_list.item(0).isSelected()  # the click on the square did not change the selection
 
 
@@ -122,12 +124,13 @@ def test_clicking_the_own_color_square_of_an_unselected_character_changes_it_wit
     monkeypatch.setattr(QColorDialog, "getColor", lambda *args: QColor("#00ff00"))
     mike_rect = panel.character_list.visualItemRect(panel.character_list.item(2))
 
+    qtbot.mouseClick(
+        panel.character_list.viewport(),
+        Qt.MouseButton.LeftButton,
+        pos=QPoint(mike_rect.left() + 6, mike_rect.center().y()),
+    )
     with qtbot.waitSignal(panel.character_color_chosen) as color_signal:
-        qtbot.mouseClick(
-            panel.character_list.viewport(),
-            Qt.MouseButton.LeftButton,
-            pos=QPoint(mike_rect.left() + 6, mike_rect.center().y()),
-        )
+        panel.color_menu.other_color_action.trigger()  # Other color…: the system dialog
 
     assert color_signal.args == ["Mike", "#00ff00"]
     assert panel.character_list.selectedItems() == []

@@ -111,6 +111,7 @@ def load_project(project_folder: Path) -> LoadedProject:
             tuple(sorted((str(first_name), str(second_name))))
             for first_name, second_name in json_project.get("dismissed_similar_pairs", [])
         )
+        dictionary_words = tuple(str(word) for word in json_project.get("dictionary_words", []))
     except (KeyError, TypeError, ValueError) as error:
         raise ProjectFileError(f"Damaged project file: {error}") from error
     episodes, unreadable_episode_files = _load_episodes(project_folder, episode_entries)
@@ -121,6 +122,7 @@ def load_project(project_folder: Path) -> LoadedProject:
         page_layouts=page_layouts,
         actors=actors,
         dismissed_similar_pairs=dismissed_similar_pairs,
+        dictionary_words=dictionary_words,
     )
     return LoadedProject(project, unreadable_episode_files)
 
@@ -270,6 +272,7 @@ def _project_to_json(project: Project) -> dict:
         "page_layouts": [page_layout_to_json(page_layout) for page_layout in project.page_layouts],
         "actors": [_actor_to_json(actor) for actor in project.actors],
         "dismissed_similar_pairs": [list(dismissed_pair) for dismissed_pair in project.dismissed_similar_pairs],
+        "dictionary_words": list(project.dictionary_words),
     }
 
 

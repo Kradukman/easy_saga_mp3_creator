@@ -1,0 +1,342 @@
+/* The custom look (Studio and the user's themes), on top of theme_base.qss; Fusion style, palette from the tokens.
+   Item views never style ::item colors (except the navigation tree): the models give their own backgrounds. */
+
+QMainWindow, QDialog {
+    background: $window;
+}
+
+QSplitter::handle {
+    background: $border;
+}
+QSplitter::handle:horizontal {
+    width: 1px;
+}
+QSplitter::handle:vertical {
+    height: 1px;
+}
+QSplitter::handle:hover {
+    background: $accent;
+}
+
+/* ----- Navigation tree (sidebar) ----- */
+QTreeView#navigationSidebar {
+    background: $surface_alt;
+    border: none;
+    padding: 8px 6px;
+    outline: 0;
+}
+QTreeView#navigationSidebar::item {
+    min-height: 26px;
+    padding: 0 4px;
+    border-radius: ${radius_small}px;
+}
+QTreeView#navigationSidebar::item:hover {
+    background: $hover;
+}
+QTreeView#navigationSidebar::item:selected {
+    background: $accent_soft;
+    color: $text;
+}
+QTreeView#navigationSidebar::branch:selected {
+    background: transparent;
+}
+
+/* ----- Tabs: underlined, quiet ----- */
+QTabBar {
+    qproperty-drawBase: 0;
+    background: transparent;
+}
+QTabBar::tab {
+    background: transparent;
+    color: $text_muted;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 7px 14px;
+    margin-right: 2px;
+}
+QTabBar::tab:first {
+    margin-left: 8px;
+}
+QTabBar::tab:hover {
+    color: $text;
+}
+QTabBar::tab:selected {
+    color: $text;
+    border-bottom: 2px solid $accent;
+}
+QTabWidget::pane {
+    border: 1px solid $border;
+    border-radius: ${radius}px;
+    background: $surface;
+    top: -1px;
+}
+
+/* ----- Buttons ----- */
+QPushButton {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: ${radius}px;
+    padding: 5px 14px;
+    min-height: 18px;
+}
+QPushButton:hover {
+    background: $hover;
+}
+QPushButton:pressed, QPushButton:checked {
+    background: $accent_soft;
+}
+QPushButton:focus {
+    border-color: $accent;
+}
+QPushButton:disabled {
+    color: $text_muted;
+    background: $surface_alt;
+}
+QPushButton[role="primary"] {
+    background: $accent;
+    color: $accent_text;
+    border-color: $accent;
+}
+QPushButton[role="primary"]:hover {
+    background: $accent_hover;
+    border-color: $accent_hover;
+}
+QPushButton[role="primary"]:disabled {
+    background: $accent_soft;
+    border-color: $accent_soft;
+    color: $text_muted;
+}
+QPushButton:flat {
+    background: transparent;
+    border: none;
+}
+
+QToolButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: ${radius_small}px;
+    padding: 3px 6px;
+}
+QToolButton:hover {
+    background: $hover;
+}
+QToolButton:pressed, QToolButton:checked {
+    background: $accent_soft;
+    border-color: $accent_soft;
+}
+QToolButton:focus {
+    border-color: $accent;
+}
+
+/* ----- Fields ----- */
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {
+    background: $surface;
+    color: $text;
+    border: 1px solid $border;
+    border-radius: ${radius_small}px;
+    padding: 3px 6px;
+    min-height: 18px;
+    selection-background-color: $accent;
+    selection-color: $accent_text;
+}
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {
+    border-color: $text_muted;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    border-color: $accent;
+}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
+    color: $text_muted;
+    background: $surface_alt;
+}
+QComboBox, QSpinBox, QDoubleSpinBox {
+    padding-right: 20px;
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    width: 20px;
+    border: none;
+}
+QComboBox::down-arrow {
+    image: url($chevron_down);
+    width: 12px;
+    height: 12px;
+}
+QComboBox::down-arrow:on {
+    image: url($chevron_up);
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: border;
+    width: 18px;
+    border: none;
+    background: transparent;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    subcontrol-position: top right;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    subcontrol-position: bottom right;
+}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+    background: $hover;
+}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url($chevron_up);
+    width: 9px;
+    height: 9px;
+}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url($chevron_down);
+    width: 9px;
+    height: 9px;
+}
+QComboBox QAbstractItemView {
+    background: $surface;
+    border: 1px solid $border;
+    selection-background-color: $accent_soft;
+    selection-color: $text;
+    outline: 0;
+}
+
+/* ----- Lists, tables, text views ----- */
+QTableView, QTreeView, QListView {
+    background: $surface;
+    alternate-background-color: $surface_alt;
+    border: 1px solid $border;
+    border-radius: ${radius_small}px;
+    gridline-color: $border;
+    selection-background-color: $accent_soft;
+    selection-color: $text;
+    outline: 0;
+}
+QTableView::item, QListView::item, QTreeView::item {
+    padding: 3px 4px;
+}
+QHeaderView {
+    background: $surface_alt;
+}
+QHeaderView::section {
+    background: $surface_alt;
+    color: $text_muted;
+    border: none;
+    border-bottom: 1px solid $border;
+    border-right: 1px solid $border;
+    padding: 4px 8px;
+    font-weight: 600;
+}
+QTableCornerButton::section {
+    background: $surface_alt;
+    border: none;
+}
+QTextEdit, QPlainTextEdit, QTextBrowser {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: ${radius_small}px;
+    selection-background-color: $accent;
+    selection-color: $accent_text;
+}
+
+/* ----- Scroll bars: slim, no arrows ----- */
+QScrollBar:vertical {
+    background: transparent;
+    width: 11px;
+    margin: 0;
+}
+QScrollBar:horizontal {
+    background: transparent;
+    height: 11px;
+    margin: 0;
+}
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background: $scrollbar;
+    border-radius: 3px;
+    margin: 2px;
+}
+QScrollBar::handle:vertical {
+    min-height: 28px;
+}
+QScrollBar::handle:horizontal {
+    min-width: 28px;
+}
+QScrollBar::handle:hover {
+    background: $text_muted;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0;
+    height: 0;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: transparent;
+}
+
+/* ----- Menus, status bar, tooltips ----- */
+QMenu {
+    background: $surface;
+    border: 1px solid $border;
+    padding: 4px 0;
+}
+QMenu::item:selected {
+    background: $accent;
+    color: $accent_text;
+}
+QMenu::item:disabled {
+    color: $text_muted;
+}
+QMenu::separator {
+    height: 1px;
+    background: $border;
+    margin: 4px 8px;
+}
+
+QStatusBar {
+    background: $surface_alt;
+    color: $text_muted;
+    border-top: 1px solid $border;
+}
+QStatusBar::item {
+    border: none;
+}
+
+QToolTip {
+    background: $text;
+    color: $window;
+    border: none;
+    padding: 4px 8px;
+}
+
+/* ----- Groups, toolbars, bars ----- */
+QGroupBox {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: ${radius}px;
+    margin-top: 22px;
+    padding: 10px 8px 8px 8px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 2px;
+    padding: 0 0 4px 0;
+    font-weight: 600;
+}
+
+QFrame[role="toolbar"] {
+    background: $surface_alt;
+    border: none;
+    border-bottom: 1px solid $border;
+}
+QFrame[role="bar"] {
+    background: $surface_alt;
+    border: 1px solid $border;
+    border-radius: ${radius}px;
+}
+QFrame[role="separator"] {
+    background: $border;
+    max-width: 1px;
+    min-width: 1px;
+    border: none;
+}

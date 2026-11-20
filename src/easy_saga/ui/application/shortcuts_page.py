@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 
@@ -46,6 +47,7 @@ class ShortcutsPage(QWidget):
         buttons_layout.addStretch()
         buttons_layout.addWidget(self.reset_all_button)
         page_layout = QVBoxLayout(self)
+        spacing.apply_page_margins(page_layout)
         page_layout.addWidget(self.search_field)
         page_layout.addWidget(self.shortcuts_table, stretch=1)
         page_layout.addLayout(buttons_layout)

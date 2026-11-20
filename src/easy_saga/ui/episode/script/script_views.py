@@ -7,6 +7,7 @@ Display modes of the full script: the editor (edit), the editor read-only withou
 the original text colored by type, where the types are corrected (right-click ▸ Show original).
 """
 
+import sys
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject
@@ -29,6 +30,9 @@ if TYPE_CHECKING:
 EDIT_MODE = "edit"
 READ_MODE = "read"
 ORIGINAL_MODE = "original"
+
+# Shift+Cmd-click (Shift+Ctrl-click elsewhere) picks one cue line, to rename or re-assign only the picked lines.
+_PICK_MODIFIER_TEXT = "⇧⌘" if sys.platform == "darwin" else "Shift+Ctrl"
 
 
 class ScriptViews(QObject):
@@ -94,9 +98,11 @@ class ScriptViews(QObject):
         shown_page = tab.view_pages.currentWidget()
         is_script_tab_shown = shown_page in (tab.script_editor, tab.script_text_view)
         tab.script_tools_row.setVisible(is_script_tab_shown)
-        tab.find_bar_row.setVisible(is_script_tab_shown)
         tab.editor_toolbar.setVisible(shown_page is tab.script_editor)
-        tab.text_format_toolbar.setVisible(shown_page is tab.script_editor and not tab.script_editor.isReadOnly())
+        is_editing = shown_page is tab.script_editor and not tab.script_editor.isReadOnly()
+        tab.format_row.setVisible(is_editing)
+        if not is_script_tab_shown:
+            tab.find_bar.hide()  # its search stays: Cmd+F on the Script tab brings it back
         tab.navigator.setVisible(is_script_tab_shown and tab.navigator_layout.is_shown())
         if is_script_tab_shown:
             tab.find_bar.set_target(shown_page)  # the find bar searches the shown script
@@ -182,7 +188,9 @@ class ScriptViews(QObject):
     def update_edit_hint(self) -> None:
         """How to switch mode, now that no button does it."""
         if self.display_mode == EDIT_MODE:
-            self._tab.edit_hint_label.setText(self.tr("Esc: read view"))
+            self._tab.edit_hint_label.setText(
+                self.tr("Esc: read view · {0}-click a character name: pick that line").format(_PICK_MODIFIER_TEXT)
+            )
         else:
             self._tab.edit_hint_label.setText(self.tr("Click the script to edit it"))
 

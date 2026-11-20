@@ -3,17 +3,21 @@
 Columns: Character, Lines, Words, First scene. A character with recording setups (from the
 project's Characters tab) has child rows: "(normal voice)" and one row per setup, with the
 lines and words of that setup in this episode.
+A character dragged onto another one asks to merge them (`merge_dropped`); script lines dropped onto a character
+are given to that character (`lines_dropped`).
 """
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import QModelIndex, Qt, Signal
+from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 
 from easy_saga.ui.common.two_level_tree_model import ModelIndex, TwoLevelTreeModel
 from easy_saga.core.episode.script.script_overview import CharacterStats
+from easy_saga.ui.episode.script.script_line_drag import SCRIPT_LINES_MIME_TYPE, read_script_lines
 
 COLUMN_COUNT = 4
 NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN = range(COLUMN_COUNT)
+_CHARACTER_NAME_MIME_TYPE = "application/x-easy-saga-episode-character"
 
 
 @dataclass(frozen=True)
@@ -34,6 +38,8 @@ class CharacterStatsTreeModel(TwoLevelTreeModel):
     """
 
     character_name_edited = Signal(str, str)  # old name, new name
+    merge_dropped = Signal(str, str)  # (dragged name, name it was dropped on): the same character
+    lines_dropped = Signal(list, str)  # (analysis line indexes, character): these lines are said by this character
 
     def __init__(self) -> None:
         super().__init__()
@@ -75,9 +81,49 @@ class CharacterStatsTreeModel(TwoLevelTreeModel):
 
     def flags(self, index: ModelIndex) -> Qt.ItemFlag:
         item_flags = super().flags(index)
+        if index.isValid() and self.is_top_row(index):
+            item_flags |= Qt.ItemFlag.ItemIsDragEnabled | Qt.ItemFlag.ItemIsDropEnabled
         if self._is_character_name_cell(index):
             item_flags |= Qt.ItemFlag.ItemIsEditable
         return item_flags
+
+    # ----- Drag a character onto another one: merge them -----------------------
+
+    def mimeTypes(self) -> list[str]:
+        return [_CHARACTER_NAME_MIME_TYPE, SCRIPT_LINES_MIME_TYPE]
+
+    def mimeData(self, indexes: list[QModelIndex]) -> QMimeData:
+        mime_data = QMimeData()
+        if indexes:
+            mime_data.setData(_CHARACTER_NAME_MIME_TYPE, self.get_character_name_at(indexes[0]).encode("utf-8"))
+        return mime_data
+
+    def supportedDropActions(self) -> Qt.DropAction:
+        return Qt.DropAction.MoveAction | Qt.DropAction.CopyAction  # list rows are dragged as a copy
+
+    def canDropMimeData(
+        self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex
+    ) -> bool:
+        """Only onto a character (not between rows, not onto a setup): another character, or script lines."""
+        if not parent.isValid() or not self.is_top_row(parent):
+            return False
+        if mime_data.hasFormat(SCRIPT_LINES_MIME_TYPE):
+            return True
+        if not mime_data.hasFormat(_CHARACTER_NAME_MIME_TYPE):
+            return False
+        return _read_dragged_name(mime_data) != self._character_stats[parent.row()].name
+
+    def dropMimeData(
+        self, mime_data: QMimeData, action: Qt.DropAction, row: int, column: int, parent: ModelIndex
+    ) -> bool:
+        if not self.canDropMimeData(mime_data, action, row, column, parent):
+            return False
+        target_name = self._character_stats[parent.row()].name
+        if mime_data.hasFormat(SCRIPT_LINES_MIME_TYPE):
+            self.lines_dropped.emit(read_script_lines(mime_data), target_name)
+        else:
+            self.merge_dropped.emit(_read_dragged_name(mime_data), target_name)
+        return False  # nothing to remove: the rename merges, then the rows come back with the new analysis
 
     def setData(self, index: ModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole) -> bool:
         """A name typed in place: tell the new name (an unchanged or empty name does nothing)."""
@@ -117,3 +163,7 @@ class CharacterStatsTreeModel(TwoLevelTreeModel):
 
     def _get_setup_rows(self, character_row: int) -> list[SetupRowStats]:
         return self._setup_rows_by_name.get(self._character_stats[character_row].name, [])
+
+
+def _read_dragged_name(mime_data: QMimeData) -> str:
+    return bytes(mime_data.data(_CHARACTER_NAME_MIME_TYPE)).decode("utf-8")

@@ -86,6 +86,7 @@ def _build_project(tmp_path: Path) -> Project:
         actors=(Actor("ac_1", "Alice", (ActorContact("Discord", "alice#1234"),), "Free on weekends"),),
         page_layouts=(custom_layout,),
         dismissed_similar_pairs=(("Dupond", "Dupont"),),
+        dictionary_words=("glandouille", "Kergaria"),
     )
 
 

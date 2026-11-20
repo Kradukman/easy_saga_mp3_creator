@@ -65,6 +65,7 @@ class ProjectController(QObject):
     """Owns the project data that is not in an episode page, and saves the whole project."""
 
     project_changed = Signal()  # characters, layouts, name or the unsaved state changed
+    character_renamed = Signal(str, str)  # (old name, new name): renamed or merged everywhere, can be undone
     autosave_failed = Signal(str)  # error message
 
     def __init__(self, episode_pages: EpisodePages, default_project_name: str, parent: QObject | None = None) -> None:
@@ -80,6 +81,8 @@ class ProjectController(QObject):
         self._setup_line_counts_by_id: dict[str, dict[str, int]] = {}
         # The episodes as summarized by the last sync (reused to list a character's lines on demand).
         self._summaries: list[EpisodeCharacterSummary] = []
+        # The last rename or merge: (old name, new name, project before, project right after), for its undo.
+        self._rename_undo_point: tuple[str, str, Project, Project] | None = None
         self._autosave_timer = QTimer(self, singleShot=True, interval=_AUTOSAVE_DELAY_MILLISECONDS)
         self._autosave_timer.timeout.connect(self._autosave)
         self._character_sync_timer = QTimer(self, singleShot=True, interval=_CHARACTER_SYNC_DELAY_MILLISECONDS)
@@ -91,6 +94,7 @@ class ProjectController(QObject):
         episode_pages.marker_added_to_setup.connect(self.add_marker_to_setup)
         episode_pages.marker_staged.connect(self.stage_marker)
         episode_pages.character_color_chosen.connect(self.set_character_highlight_color)
+        episode_pages.dictionary_word_added.connect(self.add_dictionary_word)
 
     # ----- State --------------------------------------------------------------
 
@@ -229,6 +233,7 @@ class ProjectController(QObject):
     def rename_character(self, old_name: str, new_name: str) -> None:
         """Rename a character everywhere: every episode's cue lines and the global character (merged into the
         character already called `new_name`, if there is one)."""
+        self._episode_pages.flush_pending_edits()
         project = self.get_project()
         renamed_character = find_project_character(project.characters, old_name)
         # The global character's other names (a merged "Joey") are the same character: their cues are renamed too.
@@ -237,6 +242,34 @@ class ProjectController(QObject):
         self._episode_pages.rename_character(old_name, new_name, other_old_names)
         self._mark_project_changed()
         self._sync_characters()
+        self._rename_undo_point = (old_name, new_name, project, self.get_project())
+        self.character_renamed.emit(old_name, new_name)
+
+    def get_undoable_rename(self) -> tuple[str, str] | None:
+        """(old name, new name) of the last rename or merge, if nothing changed since (else None)."""
+        if self._rename_undo_point is None:
+            return None
+        old_name, new_name, _project_before, project_after = self._rename_undo_point
+        self._episode_pages.flush_pending_edits()
+        return (old_name, new_name) if self.get_project() == project_after else None
+
+    def undo_rename(self) -> bool:
+        """Put every episode and the characters back as they were before the last rename or merge.
+
+        Refused (False) when anything changed since: undoing would also lose that change.
+        """
+        if self.get_undoable_rename() is None:
+            return False
+        _old_name, _new_name, project_before, _project_after = self._rename_undo_point
+        self._rename_undo_point = None
+        shown_episode_index = self._episode_pages.currentIndex()
+        self._project = project_before
+        self._episode_pages.set_episodes(project_before.episodes, project_before.page_layouts)
+        self._episode_pages.setCurrentIndex(shown_episode_index)
+        self._changed_episode_ids = {episode.episode_id for episode in project_before.episodes}
+        self._mark_project_changed()
+        self._sync_characters()
+        return True
 
     def find_other_character_name(self, old_name: str, new_name: str) -> str:
         """The name of the other character already called `new_name` ("" if none): renaming would merge them."""
@@ -272,11 +305,21 @@ class ProjectController(QObject):
         self._episode_pages.set_custom_layouts(page_layouts)
         self._mark_project_changed()
 
+    def add_dictionary_word(self, word: str) -> None:
+        """A word the spelling check accepts in every episode (saved in the project)."""
+        if word in self._project.dictionary_words:
+            return
+        self._project = replace(self._project, dictionary_words=(*self._project.dictionary_words, word))
+        self._episode_pages.set_dictionary_words(self._project.dictionary_words)
+        self._mark_project_changed()
+
     # ----- Changes ------------------------------------------------------------
 
     def _show_project(self, project: Project) -> None:
         self._autosave_timer.stop()
+        self._rename_undo_point = None
         self._project = project
+        self._episode_pages.set_dictionary_words(project.dictionary_words)
         self._episode_pages.set_episodes(project.episodes, project.page_layouts)
         self._changed_episode_ids = set()
         self._has_unsaved_changes = False

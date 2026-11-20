@@ -14,7 +14,7 @@ from easy_saga.core.episode.script.loading.readers.fdx_reader import read_fdx_fi
 from easy_saga.core.episode.script.loading.readers.fountain_reader import read_fountain_file
 from easy_saga.core.episode.script.loading.readers.odt_reader import read_odt_file
 from easy_saga.core.episode.script.loading.readers.pdf_reader import read_pdf_file
-from easy_saga.core.episode.script.loading.readers.plain_text_reader import read_plain_text_file
+from easy_saga.core.episode.script.loading.readers.plain_text_reader import read_markdown_file, read_plain_text_file
 from easy_saga.core.episode.script.loading.readers.rtf_reader import read_rtf_file
 from easy_saga.core.episode.script.script_line import ScriptLine
 
@@ -24,7 +24,7 @@ SCRIPT_READERS_BY_EXTENSION: dict[str, Callable[[Path], list[ScriptLine]]] = {
     "odt": read_odt_file,
     "pdf": read_pdf_file,
     "txt": read_plain_text_file,
-    "md": read_plain_text_file,
+    "md": read_markdown_file,
     "fountain": read_fountain_file,
     "fdx": read_fdx_file,
     "rtf": read_rtf_file,

@@ -20,6 +20,7 @@ from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFor
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
+from easy_saga.ui.episode.script.format_scope_choice import FormatScopeChoice
 from easy_saga.ui.episode.script.layout_saving import LayoutSavePlan, plan_layout_save
 from easy_saga.ui.episode.script.script_formatting import ScriptFormatting
 
@@ -35,7 +36,7 @@ class ScriptLayoutController(QObject):
         parent_widget: QWidget,
         script_editor: ScriptEditor,
         editor_toolbar: ScriptEditorToolbar,
-        text_format_toolbar: TextFormatToolbar,
+        format_tools: tuple[TextFormatToolbar, FormatScopeChoice],
         list_speakers_of_element: Callable[[int], list[str]],
     ) -> None:
         super().__init__(parent_widget)
@@ -45,8 +46,10 @@ class ScriptLayoutController(QObject):
         self._shown_layout_key = editor_toolbar.get_page_layout().key
         # A "Save layout" waiting for the popup to save the layout (None when there is none).
         self._pending_layout_save: LayoutSavePlan | None = None
-        self.text_format_toolbar = text_format_toolbar
+        self.text_format_toolbar, self._format_scope_choice = format_tools
         self.script_formatting = ScriptFormatting(script_editor, list_speakers_of_element, parent_widget)
+        self._format_scope_choice.target_chosen.connect(self._on_format_target_chosen)
+        script_editor.selectionChanged.connect(self.show_format_targets)
         self.script_formatting.formatting_changed.connect(self._on_formatting_changed)
         self.text_format_toolbar.text_format_chosen.connect(self._on_text_format_chosen)
         self.text_format_toolbar.clear_requested.connect(self._on_clear_format_requested)
@@ -93,6 +96,15 @@ class ScriptLayoutController(QObject):
         self.text_format_toolbar.show_format(
             self._script_editor.get_shown_format_at_cursor(), self._editor_toolbar.get_script_font()
         )
+        self.show_format_targets()
+
+    def show_format_targets(self) -> None:
+        """The "Apply to" list offers the targets of the selection, the user's choice (or the nearest) selected."""
+        targets = self.script_formatting.list_targets_at_cursor()
+        self._format_scope_choice.set_targets(targets, self.script_formatting.get_effective_target(targets))
+
+    def _on_format_target_chosen(self, target_key: str) -> None:
+        self.script_formatting.chosen_target = target_key
 
     def get_pdf_look(self) -> tuple[ScriptPageLayout, QFont, dict[str, TextFormat], dict[str, TextFormat]]:
         """The editor's layout, font and character formats: the PDF looks like the editor."""
@@ -100,26 +112,31 @@ class ScriptLayoutController(QObject):
         return self._script_editor.get_page_layout(), self._editor_toolbar.get_script_font(), name_formats, cue_formats
 
     def _on_page_layout_changed(self, page_layout: ScriptPageLayout) -> None:
-        """Another layout chosen in the list: the episode's changes to the previous one are given up (asked first)."""
+        """Another layout chosen in the list: the episode's changes to the previous one are given up (asked first,
+        with "Save layout…" to keep them: the user then picks the other layout again)."""
         if self.script_formatting.formatting.is_layout_modified and page_layout.key != self._shown_layout_key:
-            if not self._confirm_giving_up_layout_changes():
+            answer = self._ask_about_layout_changes()
+            if answer != QMessageBox.StandardButton.Discard:
                 self._editor_toolbar.select_page_layout(self._shown_layout_key)
+                if answer == QMessageBox.StandardButton.Save:
+                    self._on_layout_save_requested(is_new=False)
                 return
             self.script_formatting.reset_type_formats()
         self.apply_page_layout()
         self.changed.emit()
 
-    def _confirm_giving_up_layout_changes(self) -> bool:
-        answer = QMessageBox.question(
-            self._parent_widget,
+    def _ask_about_layout_changes(self) -> QMessageBox.StandardButton:
+        """Save (the layout popup), Discard (the changes go) or Cancel (stay on the layout)."""
+        question_box = QMessageBox(
+            QMessageBox.Icon.Question,
             self.tr("Change the layout?"),
-            self.tr(
-                "The changes made to the layout in this episode will be lost. Save them first with "
-                "“Save the changes as a custom layout…” in the layout list."
-            ),
-            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            self.tr("The changes made to the layout in this episode will be lost, unless you save them as a layout."),
+            QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            self._parent_widget,
         )
-        return answer == QMessageBox.StandardButton.Discard
+        question_box.button(QMessageBox.StandardButton.Save).setText(self.tr("Save layout…"))
+        question_box.setDefaultButton(QMessageBox.StandardButton.Save)
+        return QMessageBox.StandardButton(question_box.exec())
 
     def _on_text_format_chosen(self, text_format: TextFormat) -> None:
         self.script_formatting.apply_text_format(text_format)

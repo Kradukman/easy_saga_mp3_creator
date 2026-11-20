@@ -22,12 +22,13 @@ from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter, QStackedWidge
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LanguageManager
+from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library_window import SoundLibraryWindow
 from easy_saga.ui.character_rename_flow import CharacterRenameFlow
-from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME, apply_color_theme
+from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME
 from easy_saga.ui.common.highlight_colors import save_slot_colors
 from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
 from easy_saga.ui.episode.episode_pages import EpisodePages
@@ -74,6 +75,7 @@ class MainWindow(QMainWindow):
         self.ai_analysis_dialog = AiAnalysisDialog(self)
         self.menus = MainMenus(self, self.shortcut_registry, languages.current)
         self.settings_dialog = SettingsDialog(self.shortcut_registry, self)
+        self.appearance = AppearanceController(self.menus, self.settings_dialog)
         self.sound_library_window = SoundLibraryWindow(self)
         self.navigation = NavigationLayoutController(self, self.sidebar, self.episode_pages)
         self._connect_menus()
@@ -233,25 +235,25 @@ class MainWindow(QMainWindow):
             menus.toggle_project_tree_action: lambda: self.sidebar.setVisible(
                 menus.toggle_project_tree_action.isChecked()
             ),
-            menus.toggle_navigator_action: self._on_toggle_navigator_triggered,
+            menus.toggle_navigator_action: lambda: self._toggle_navigator(is_scenes_only=False),
+            menus.toggle_scenes_action: lambda: self._toggle_navigator(is_scenes_only=True),
             menus.customize_tree_action: self.navigation.show_layout_dialog,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
             menus.reanalyze_with_ai_action: episode_pages.start_ai_type_refinement,
             menus.rename_character_action: self.rename_flow.rename_focused_character,
+            menus.undo_rename_action: self.rename_flow.undo_last_rename,
         }
         for menu_action, on_triggered in triggered_handlers.items():
             menu_action.triggered.connect(lambda _checked=False, handler=on_triggered: handler())
         for language_code, language_action in menus.language_actions.items():
             language_action.triggered.connect(lambda _checked, code=language_code: self._change_language(code))
-        for theme_code, theme_action in menus.color_theme_actions.items():
-            theme_action.triggered.connect(lambda _checked, code=theme_code: self._change_color_theme(code))
         menus.view_menu.aboutToShow.connect(self._sync_navigator_check)
+        menus.tools_menu.aboutToShow.connect(lambda: self.rename_flow.update_undo_action(menus.undo_rename_action))
 
     def _connect_dialogs(self) -> None:
         self.ai_analysis_dialog.models_downloaded.connect(self.episode_pages.start_ai_type_refinement)
         self.ai_analysis_dialog.ai_analysis_toggled.connect(self._on_ai_analysis_toggled)
         self.settings_dialog.language_chosen.connect(self._change_language)
-        self.settings_dialog.color_theme_chosen.connect(self._change_color_theme)
         self.settings_dialog.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
         self.settings_dialog.highlight_colors_page.slot_colors_changed.connect(self._change_highlight_slot_colors)
         self.navigation.layout_changed.connect(self._refresh_sidebar)
@@ -340,23 +342,32 @@ class MainWindow(QMainWindow):
         self.episode_pages.import_script_files(script_paths)
         self._show_current_episode()
 
-    def _on_toggle_navigator_triggered(self) -> None:
-        """View ▸ Show ▸ Navigator: show or hide the navigator (scenes, characters) of the episode's script."""
+    def _toggle_navigator(self, is_scenes_only: bool) -> None:
+        """View ▸ Show ▸ Navigator, or ▸ Scenes (a hidden navigator then shows with its scenes), on the Script tab."""
         if self.pages_stack.currentWidget() is not self.episode_pages:
-            self.show_episode_tab(SCRIPT_TAB_INDEX)  # the panel is in the script: show it there
+            self.show_episode_tab(SCRIPT_TAB_INDEX)
         script_tab = self.episode_pages.get_current_script_tab()
-        script_tab.show_script_tab()  # the navigator is on the Script tab of the feature
-        script_tab.set_navigator_shown(not script_tab.is_navigator_shown())
+        script_tab.show_script_tab()
+        if is_scenes_only:
+            are_scenes_shown = not (script_tab.is_navigator_shown() and script_tab.navigator.is_scenes_shown())
+            script_tab.navigator.set_scenes_shown(are_scenes_shown)
+            script_tab.set_navigator_shown(script_tab.is_navigator_shown() or are_scenes_shown)
+        else:
+            script_tab.set_navigator_shown(not script_tab.is_navigator_shown())
         self._sync_navigator_check()
 
     def _sync_navigator_check(self) -> None:
-        """The panel can also be toggled with ☰ or its right-click menu: the check mark follows."""
-        self.menus.toggle_navigator_action.setChecked(self.episode_pages.get_current_script_tab().is_navigator_shown())
+        """The panels can also be toggled with ☰ or their right-click menus: the check marks follow."""
+        script_tab = self.episode_pages.get_current_script_tab()
+        is_navigator_shown = script_tab.is_navigator_shown()
+        self.menus.toggle_navigator_action.setChecked(is_navigator_shown)
+        self.menus.toggle_scenes_action.setChecked(is_navigator_shown and script_tab.navigator.is_scenes_shown())
 
     def _show_settings(self) -> None:
         """Application ▸ Settings…: non-modal, changes apply at once."""
-        current_theme_code = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
-        self.settings_dialog.show_choices(self._languages.current, current_theme_code)
+        current_appearance = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
+        self.settings_dialog.show_choices(self._languages.current, current_appearance)
+        self.appearance.show_current_choices()
         self.settings_dialog.shortcuts_page.refresh_rows()
         self.settings_dialog.show()
         self.settings_dialog.raise_()
@@ -371,13 +382,6 @@ class MainWindow(QMainWindow):
         """Settings ▸ Highlight: remember the selection colors and use them in every episode now."""
         save_slot_colors(slot_colors)
         self.episode_pages.set_highlight_slot_colors(slot_colors)
-
-    def _change_color_theme(self, theme_code: str) -> None:
-        """Apply the chosen light/dark theme now and remember it for the next launch."""
-        apply_color_theme(theme_code)
-        QSettings().setValue(COLOR_THEME_SETTING, theme_code)
-        self.menus.check_color_theme(theme_code)
-        self.settings_dialog.show_choices(self._languages.current, theme_code)
 
     def _change_language(self, code: str) -> None:
         if self._languages.set_language(code):

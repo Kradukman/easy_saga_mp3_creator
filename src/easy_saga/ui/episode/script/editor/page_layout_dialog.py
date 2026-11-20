@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.page_layouts import (
     LAYOUT_SAMPLE_ELEMENTS,
@@ -131,7 +133,10 @@ class PageLayoutDialog(QDialog):
         for row_index, row_key in enumerate(row_keys, start=1):
             self._add_format_row(formats_grid, row_index, row_key)
         self.text_width_spin_box.valueChanged.connect(self._update_preview)
+        spacing.apply_form_spacing(settings_layout)
+        style_state.set_primary_buttons(self.button_box)
         dialog_layout = QVBoxLayout(self)
+        spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addLayout(settings_layout)
         dialog_layout.addLayout(formats_grid)
         dialog_layout.addWidget(self.format_hint_label)

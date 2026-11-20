@@ -37,6 +37,9 @@ class LineTypeSpec:
         default_tag: Short label in the editor's margin, when the layout gives none.
         starts_fountain_paragraph: Fountain writes a blank line before it.
         fountain_prefix: What Fountain writes before its text ("." forces a heading, "@" a character, "SFX: " a sound).
+            The other text exports (Final Draft between speeches, Word, plain text) write the same words.
+        fdx_paragraph_type: Final Draft's paragraph type ("Action": a paragraph whose type is read from its text).
+        fdx_speech_paragraph_type: Final Draft's type inside a speech, when it differs ("Parenthetical"…).
     """
 
     element_type: ScriptElementType
@@ -56,6 +59,8 @@ class LineTypeSpec:
     default_tag: str = ""
     starts_fountain_paragraph: bool = False
     fountain_prefix: str = ""
+    fdx_paragraph_type: str = "Action"
+    fdx_speech_paragraph_type: str = ""
 
     @property
     def is_spoken(self) -> bool:
@@ -79,6 +84,7 @@ _LINE_TYPES = (
         default_tag="SC",
         starts_fountain_paragraph=True,
         fountain_prefix=".",
+        fdx_paragraph_type="Scene Heading",
     ),
     LineTypeSpec(
         ScriptElementType.CHARACTER,
@@ -89,6 +95,7 @@ _LINE_TYPES = (
         default_tag="CHAR",
         starts_fountain_paragraph=True,
         fountain_prefix="@",
+        fdx_paragraph_type="Character",
     ),
     LineTypeSpec(
         ScriptElementType.DIALOG,
@@ -98,6 +105,7 @@ _LINE_TYPES = (
         selection_cycle_order=4,
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="DIAL",
+        fdx_paragraph_type="Dialogue",
     ),
     LineTypeSpec(
         ScriptElementType.INDICATION,
@@ -107,6 +115,7 @@ _LINE_TYPES = (
         editable_order=3,
         selection_cycle_order=0,
         default_tag="IND",
+        fdx_speech_paragraph_type="Parenthetical",
     ),
     LineTypeSpec(
         ScriptElementType.SOUND_DESIGN,
@@ -117,6 +126,7 @@ _LINE_TYPES = (
         selection_cycle_order=1,
         default_tag="SFX",
         fountain_prefix="SFX: ",
+        fdx_speech_paragraph_type="Sound Design",
     ),
     LineTypeSpec(
         ScriptElementType.MUSIC,
@@ -127,6 +137,7 @@ _LINE_TYPES = (
         selection_cycle_order=2,
         default_tag="MUS",
         fountain_prefix="MUSIC: ",
+        fdx_speech_paragraph_type="Music",
     ),
     LineTypeSpec(
         ScriptElementType.NOTE,
@@ -136,8 +147,11 @@ _LINE_TYPES = (
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="NOTE",
         starts_fountain_paragraph=True,
+        fdx_paragraph_type="Note",
     ),
-    LineTypeSpec(ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE),
+    LineTypeSpec(
+        ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE, fdx_paragraph_type="General"
+    ),
     LineTypeSpec(ScriptElementType.OTHER, editor_type=ScriptElementType.INDICATION),
 )
 _LINE_TYPES_BY_ELEMENT_TYPE = {line_type.element_type: line_type for line_type in _LINE_TYPES}

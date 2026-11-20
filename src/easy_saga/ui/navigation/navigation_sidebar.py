@@ -31,9 +31,10 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
+from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.loading.script_loader import is_supported_script_file
-from easy_saga.ui.common.navigation_element_drag import DROP_HIGHLIGHT_STYLE, read_dragged_element, start_element_drag
+from easy_saga.ui.common.navigation_element_drag import read_dragged_element, start_element_drag
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
     SCENES_ELEMENT_KEY,
@@ -75,7 +76,9 @@ class NavigationSidebar(QTreeView):
 
     def __init__(self) -> None:
         super().__init__()
+        self.setObjectName("navigationSidebar")  # its own look in theme_custom.qss
         self.setHeaderHidden(True)
+        self.setIndentation(14)
         self.setEditTriggers(QAbstractItemView.EditTrigger.EditKeyPressed | QAbstractItemView.EditTrigger.DoubleClicked)
         self.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)
@@ -298,7 +301,7 @@ class NavigationSidebar(QTreeView):
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
         if read_dragged_element(event.mimeData()):
-            self.setStyleSheet("QTreeView { " + DROP_HIGHLIGHT_STYLE + " }")
+            set_style_state(self, "dropTarget", True)
             event.acceptProposedAction()
             return
         if _list_dropped_script_paths(event):
@@ -313,12 +316,12 @@ class NavigationSidebar(QTreeView):
         super().dragMoveEvent(event)
 
     def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event: QDropEvent) -> None:
         """Elements come into the tree; script files are imported; a dragged episode is moved."""
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         dropped_element_key = read_dragged_element(event.mimeData())
         if dropped_element_key:
             event.acceptProposedAction()

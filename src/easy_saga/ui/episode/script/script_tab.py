@@ -7,7 +7,7 @@ episode receives them.
 """
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QFont, QKeySequence, QShowEvent
+from PySide6.QtGui import QFont, QShowEvent
 from PySide6.QtWidgets import QWidget
 
 from easy_saga.ui.common.retranslation import follow_changes
@@ -16,7 +16,6 @@ from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowl
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, build_script_elements
-from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS
 from easy_saga.core.episode.script.name_matching import add_missing_names
 from easy_saga.core.episode.script.script_overview import list_scenes
 from easy_saga.core.episode.script.text_format import TextFormat
@@ -34,7 +33,8 @@ from easy_saga.ui.episode.script.script_layout_controller import ScriptLayoutCon
 from easy_saga.ui.episode.script.script_loading import ScriptLoading
 from easy_saga.ui.episode.script.script_navigator_layout import ScriptNavigatorLayout
 from easy_saga.ui.episode.script.script_picks import ScriptPicks
-from easy_saga.ui.episode.script.script_tab_widgets import build_script_tab_widgets
+from easy_saga.ui.episode.script.script_spelling import ScriptSpelling
+from easy_saga.ui.episode.script.script_tab_widgets import build_script_tab_widgets, retranslate_script_tab_widgets
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, count_items_per_view
 from easy_saga.ui.episode.script.script_views import EDIT_MODE, ORIGINAL_MODE, ScriptViews
 
@@ -93,6 +93,9 @@ class ScriptTab(QWidget):
 
     def get_title(self) -> str:
         return self.state.title
+
+    def get_source_format(self) -> str:
+        return self.state.source.file_format if self.state.source else ""
 
     def set_title(self, title: str) -> None:
         """Rename the episode (shown on its tab)."""
@@ -239,6 +242,7 @@ class ScriptTab(QWidget):
         self.corrections = ScriptCorrections(self, self.state)
         self.export_actions = ScriptExportActions(self, self)
         self.loading = ScriptLoading(self, self.file_name_label)
+        self.loading.watch_drops_on(self.script_editor.viewport(), self.script_text_view.viewport())
         self.ai_refinement = AiRefinementController(self.ai_status_label, self.state)
         self.picks = ScriptPicks(self, get_line_lookup, script_views)
         self.character_actions = CharacterActions(
@@ -250,9 +254,10 @@ class ScriptTab(QWidget):
             self.list_proposed_character_names,
         )
         self.renaming = CharacterRenaming(self)
+        self.spelling = ScriptSpelling(self.script_editor, self.list_proposed_character_names)
         self.context_menus = ScriptContextMenus(self)
         self.layout_controller = ScriptLayoutController(
-            self, self.script_editor, self.editor_toolbar, self.text_format_toolbar, self.list_speakers_of_element
+            self, self.script_editor, self.editor_toolbar, self.format_tools, self.list_speakers_of_element
         )
         self.script_formatting = self.layout_controller.script_formatting
 
@@ -291,6 +296,7 @@ class ScriptTab(QWidget):
         self.view_selector.view_selected.connect(self.views.select_view)
         self.view_pages.currentChanged.connect(lambda _page_index: self.views.update_tools_visibility())
         self.find_action.triggered.connect(self.views.focus_search)
+        self.find_button.clicked.connect(self.views.focus_search)
         self.editor_toolbar.element_type_chosen.connect(self.script_editor.set_current_type)
         self.editor_toolbar.script_font_changed.connect(self.script_editor.set_script_font)
         self.navigator_layout.visibility_changed.connect(self.views.update_tools_visibility)
@@ -304,6 +310,7 @@ class ScriptTab(QWidget):
         self.ai_status_label.linkActivated.connect(lambda _link: self.ai_analysis_requested.emit())
         self.ai_refinement.script_refined.connect(self._on_ai_script_refined)
         self.character_actions.rename_requested.connect(self.character_rename_requested)
+        self.character_actions.merge_requested.connect(self.character_rename_typed)  # renamed to the kept name
         self.character_actions.reassign_requested.connect(self.renaming.reassign_cue_lines)
         self.character_actions.export_requested.connect(self.export_actions.export_character)
         self.renaming.characters_merged.connect(self.characters_merge_requested)
@@ -311,8 +318,7 @@ class ScriptTab(QWidget):
 
     def _connect_lists(self) -> None:
         """The navigator panels, the Characters view and the list tabs."""
-        for hidable_panel in (self.scene_panel, self.character_panel):
-            hidable_panel.hide_requested.connect(lambda: self.navigator_layout.set_shown(False))
+        self.character_panel.hide_requested.connect(lambda: self.navigator_layout.set_shown(False))
         self.scene_panel.scene_activated.connect(self.views.go_to_script_line)
         self.scene_panel.scenes_export_requested.connect(self.export_actions.export_scenes)
         self.character_panel.highlight_changed.connect(self.apply_character_highlight)
@@ -326,6 +332,7 @@ class ScriptTab(QWidget):
         self.character_overview.character_decisions_requested.connect(self.corrections.change_character_decisions)
         self.character_overview.character_rename_typed.connect(self.character_rename_typed)
         self.character_overview.characters_merge_requested.connect(self.renaming.merge_characters)
+        self.character_overview.lines_reassign_requested.connect(self.character_actions.reassign_rows)
         self.character_overview.character_lines_table.set_lines_menu_extender(
             self.character_actions.add_actions_for_rows
         )
@@ -345,19 +352,8 @@ class ScriptTab(QWidget):
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
         self.views.update_edit_hint()
-        self.show_original_action.setText(self.tr("Show original"))
-        self.navigator_button.setToolTip(self.tr("Show or hide the navigator: scenes and characters"))
-        self.find_bar.search_field.setToolTip(
-            self.tr("Find in the script ({0})").format(
-                QKeySequence(QKeySequence.StandardKey.Find).toString(QKeySequence.SequenceFormat.NativeText)
-            )
-        )
-        self.script_editor.setPlaceholderText(
-            self.tr(
-                "Type your script here: Return goes from character to dialog and back, Tab changes the line type.\n\n"
-                "Or drop script files here ({0}): each one becomes an episode."
-            ).format(", ".join(SUPPORTED_SCRIPT_EXTENSIONS))
-        )
+        retranslate_script_tab_widgets(self)
+        self.spelling.retranslate()
         self._update_file_name_label()
         self._update_format_summary()
 
@@ -382,6 +378,7 @@ class ScriptTab(QWidget):
         self._update_format_summary()
         self._refresh_analysis_views()
         self.views.set_display_mode(EDIT_MODE, reload_editor=True)
+        self.spelling.follow_script(self.script_editor.get_elements())
 
     def _show_corrected_script(self) -> None:
         """Show the state's corrected script in every view."""
@@ -402,6 +399,7 @@ class ScriptTab(QWidget):
         self.view_selector.set_counts(count_items_per_view(corrected_script))
         self.views.refresh_list()
         self.apply_character_highlight()
+        self.spelling.refresh()  # the characters' names are accepted words
 
     def _on_script_imported(self, analyzed_script: AnalyzedScript, source: EpisodeSource) -> None:
         """A script file was analyzed: it becomes the episode's script, in the editor."""

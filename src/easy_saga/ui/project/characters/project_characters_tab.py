@@ -27,6 +27,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
@@ -92,7 +94,8 @@ class ProjectCharactersTab(QWidget):
         self.similar_names_section = CollapsibleSection(self.similar_names_panel)
         characters_column = QWidget()
         characters_layout = QVBoxLayout(characters_column)
-        characters_layout.setContentsMargins(0, 0, 0, 0)
+        characters_layout.setContentsMargins(0, 0, spacing.SPACING_M, 0)
+        characters_layout.setSpacing(spacing.SPACING_S)
         characters_layout.addWidget(self.search_field)
         characters_layout.addWidget(self.characters_tree, stretch=1)
         characters_layout.addWidget(self.hint_label)
@@ -101,7 +104,9 @@ class ProjectCharactersTab(QWidget):
         splitter.addWidget(characters_column)
         splitter.addWidget(self.detail_panel)
         splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
+        style_state.set_text_role(self.hint_label, "muted")
         tab_layout = QVBoxLayout(self)
+        spacing.apply_page_margins(tab_layout)
         tab_layout.addWidget(splitter)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)

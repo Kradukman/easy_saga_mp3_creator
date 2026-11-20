@@ -7,8 +7,12 @@ also creates and edits the user's layouts. The font is remembered between sessio
 
 from PySide6.QtCore import QSettings, Signal
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QSpinBox, QWidget
+from PySide6.QtWidgets import QComboBox, QFontComboBox, QLabel, QSpinBox, QWidget
 
+from easy_saga.ui.common.flow_layout import compact_font_combo
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -56,6 +60,7 @@ class ScriptEditorToolbar(QWidget):
         self.layout_combo = QComboBox()
         self.layout_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)  # "(modified)" shows whole
         self.font_combo = QFontComboBox()
+        compact_font_combo(self.font_combo)
         self.font_size_spin_box = QSpinBox(minimum=_MIN_FONT_SIZE, maximum=_MAX_FONT_SIZE)
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
         self._page_layout_key = DEFAULT_LAYOUT_KEY
@@ -64,13 +69,15 @@ class ScriptEditorToolbar(QWidget):
         self.layout_combo.activated.connect(self._on_layout_activated)
         self.font_combo.currentFontChanged.connect(self._on_font_chosen)
         self.font_size_spin_box.valueChanged.connect(self._on_font_chosen)
-        toolbar_layout = QHBoxLayout(self)
+        # Label + field groups that wrap to another line when the area is narrow (never a minimum width).
+        toolbar_layout = FlowLayout(self, spacing.SPACING_L, spacing.SPACING_XS)
         toolbar_layout.setContentsMargins(0, 0, 0, 0)
-        for widget in (self.type_label, self.type_combo, self.layout_label, self.layout_combo, self.font_label):
-            toolbar_layout.addWidget(widget)
-        toolbar_layout.addWidget(self.font_combo)
-        toolbar_layout.addWidget(self.font_size_spin_box)
-        toolbar_layout.addStretch()
+        self.type_group = build_control_group(self.type_label, self.type_combo)
+        toolbar_layout.addWidget(self.type_group)
+        toolbar_layout.addWidget(build_control_group(self.layout_label, self.layout_combo))
+        toolbar_layout.addWidget(build_control_group(self.font_label, self.font_combo, self.font_size_spin_box))
+        for group_label in (self.type_label, self.layout_label, self.font_label):
+            style_state.set_text_role(group_label, "muted")
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate, on_palette_change=self.retranslate)
 
@@ -79,8 +86,7 @@ class ScriptEditorToolbar(QWidget):
 
     def set_type_choice_shown(self, is_shown: bool) -> None:
         """The read view hides the line type; the layout and font stay."""
-        self.type_label.setVisible(is_shown)
-        self.type_combo.setVisible(is_shown)
+        self.type_group.setVisible(is_shown)
 
     def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
         """The user's own layouts of the project (the chosen layout stays chosen if it still exists)."""
@@ -148,6 +154,8 @@ class ScriptEditorToolbar(QWidget):
         self.layout_combo.setCurrentIndex(max(self.layout_combo.findData(self.get_page_layout().key), 0))
         self.layout_combo.setToolTip(
             self.tr("Original formatting: the script as in the imported file (Ctrl+B / I / U to format)")
+            if self.get_page_layout().uses_source_formatting
+            else self.tr("Page layout: how each line type looks. Your own layouts are created and saved here too.")
         )
 
     def _restore_saved_choices(self) -> None:

@@ -12,13 +12,13 @@ from PySide6.QtCore import QEvent, QObject, QSettings, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QWidget
 
+from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS, is_supported_script_file
 from easy_saga.core.project.project_model import EpisodeSource
 from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.ui.common.background_task import BackgroundTask
-from easy_saga.ui.common.navigation_element_drag import DROP_HIGHLIGHT_STYLE
 from easy_saga.ui.episode.script.script_export_actions import LAST_SCRIPT_FOLDER_SETTING
 
 
@@ -34,8 +34,15 @@ class ScriptLoading(QObject):
         self._drop_target = drop_target
         self._file_name_label = file_name_label
         self._latest_requested_path: Path | None = None
+        self._watched_widgets: list[QWidget] = [drop_target]
         drop_target.setAcceptDrops(True)
         drop_target.installEventFilter(self)
+
+    def watch_drops_on(self, *text_viewports: QWidget) -> None:
+        """Script files dropped on these too (the texts' viewports, which would insert them as text)."""
+        for text_viewport in text_viewports:
+            text_viewport.installEventFilter(self)
+            self._watched_widgets.append(text_viewport)
 
     def is_loading(self) -> bool:
         return self._latest_requested_path is not None
@@ -68,13 +75,19 @@ class ScriptLoading(QObject):
         load_task.start()
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        """Drops on the tab: only local files that are all in a supported format."""
-        if watched is self._drop_target:
-            if event.type() == QEvent.Type.DragEnter:
+        """Drops on the tab or its texts: only local files that are all in a supported format (over a text, any
+        other drop, e.g. copied lines, goes on to the text)."""
+        if watched in self._watched_widgets:
+            is_over_text = watched is not self._drop_target
+            if event.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+                if is_over_text and not _get_dropped_script_paths(event):
+                    return False
                 return self._on_drag_entered(event)
             if event.type() == QEvent.Type.DragLeave:
-                self._drop_target.setStyleSheet("")
+                set_style_state(self._drop_target, "dropTarget", False)
             elif event.type() == QEvent.Type.Drop:
+                if is_over_text and not _get_dropped_script_paths(event):
+                    return False
                 return self._on_dropped(event)
         return super().eventFilter(watched, event)
 
@@ -82,12 +95,12 @@ class ScriptLoading(QObject):
         if not _get_dropped_script_paths(event):
             event.ignore()
             return True
-        self._drop_target.setStyleSheet(f"#{self._drop_target.objectName()} {{ {DROP_HIGHLIGHT_STYLE} }}")
+        set_style_state(self._drop_target, "dropTarget", True)
         event.acceptProposedAction()
         return True
 
     def _on_dropped(self, event: QDropEvent) -> bool:
-        self._drop_target.setStyleSheet("")
+        set_style_state(self._drop_target, "dropTarget", False)
         dropped_script_paths = _get_dropped_script_paths(event)
         if dropped_script_paths:
             event.acceptProposedAction()

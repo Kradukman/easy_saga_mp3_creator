@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
@@ -48,6 +49,7 @@ class HighlightColorsPage(QWidget):
         buttons_layout.addWidget(self.reset_button)
         buttons_layout.addStretch()
         page_layout = QVBoxLayout(self)
+        spacing.apply_page_margins(page_layout)
         page_layout.addWidget(self.explanation_label)
         page_layout.addWidget(rows_scroll_area, stretch=1)
         page_layout.addLayout(buttons_layout)

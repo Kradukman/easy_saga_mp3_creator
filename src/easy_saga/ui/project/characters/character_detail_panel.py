@@ -7,6 +7,8 @@ in the tree shows only its lines. Double-click a line to open its episode on it.
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QLabel, QTableView, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
@@ -79,7 +81,9 @@ class CharacterDetailPanel(QWidget):
         self.lines_table = _build_lines_table(self.lines_model)
         self.lines_table.activated.connect(self._on_line_activated)
         panel_layout = QVBoxLayout(self)
-        panel_layout.setContentsMargins(0, 0, 0, 0)
+        panel_layout.setContentsMargins(spacing.SPACING_M, 0, 0, 0)
+        panel_layout.setSpacing(spacing.SPACING_S)
+        style_state.set_text_role(self.title_label, "title")
         panel_layout.addWidget(self.title_label)
         panel_layout.addWidget(self.setup_section)
         panel_layout.addWidget(self.lines_table, stretch=1)

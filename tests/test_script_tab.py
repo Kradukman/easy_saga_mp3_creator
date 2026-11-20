@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QTextCharFormat, QTextCursor
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QKeySequence, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMenu, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
@@ -12,10 +12,13 @@ from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
 from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.i18n import LanguageManager
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
 from easy_saga.ui.episode.script import ai_refinement_controller as ai_refinement_module
 from easy_saga.ui.common.ai_models import SharedAiModels
+from easy_saga.ui.episode.script.character_rename_menu import add_same_character_menu
+from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.ui.episode.script.script_export_dialog import ScriptExportDialog
 from easy_saga.ui.episode.script.script_tab import ScriptTab
@@ -119,6 +122,29 @@ def test_dropped_scripts_are_passed_on_to_the_episode_pages(qtbot, tmp_path: Pat
     assert chosen_signal.args == [script_paths]
 
 
+def test_a_script_file_dropped_on_the_editor_is_imported_and_text_drops_stay_in_the_editor(qtbot, tmp_path: Path):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    editor_viewport = script_tab.script_editor.viewport()
+    script_path = tmp_path / "ep1.fountain"
+    file_data = QMimeData()
+    file_data.setUrls([QUrl.fromLocalFile(str(script_path))])
+    file_drop = QDropEvent(
+        QPointF(10, 10), Qt.DropAction.CopyAction, file_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+    )
+
+    with qtbot.waitSignal(script_tab.script_files_chosen) as chosen_signal:
+        script_tab.loading.eventFilter(editor_viewport, file_drop)  # Qt only delivers drops of a real drag
+    assert chosen_signal.args == [[script_path]]
+
+    text_data = QMimeData()
+    text_data.setText("du texte")
+    text_drop = QDropEvent(
+        QPointF(10, 10), Qt.DropAction.CopyAction, text_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+    )
+    assert not script_tab.loading.eventFilter(editor_viewport, text_drop)  # left to the editor
+
+
 def test_script_tab_is_translated_to_french(qtbot):
     languages = LanguageManager()
     script_tab = ScriptTab()
@@ -127,7 +153,7 @@ def test_script_tab_is_translated_to_french(qtbot):
     assert languages.set_language("fr")
     try:
         # The LanguageChange event is delivered through the event loop.
-        qtbot.waitUntil(lambda: script_tab.edit_hint_label.text() == "Échap : vue lecture")
+        qtbot.waitUntil(lambda: script_tab.edit_hint_label.text().startswith("Échap : vue lecture · "))
     finally:
         languages.set_language("en")
 
@@ -606,7 +632,7 @@ def test_clicking_the_read_view_edits_where_clicked(qtbot, tmp_path: Path):
     )
     assert not editor.isReadOnly() and editor.gutter.isVisible()
     assert editor.textCursor().blockNumber() == 2
-    assert script_tab.edit_hint_label.text() == "Esc: read view"
+    assert script_tab.edit_hint_label.text().startswith("Esc: read view · ")  # and how to pick a cue line
 
 
 def test_show_original_and_back_to_the_read_view(qtbot, tmp_path: Path):
@@ -650,7 +676,7 @@ def test_the_scene_panel_has_no_title(qtbot):
     assert not hasattr(script_tab.scene_panel, "title_label")
 
 
-def test_right_click_hide_scenes_hides_the_panel_and_unchecks_the_button(qtbot, tmp_path: Path):
+def test_right_click_hide_scenes_hides_only_the_scenes_and_show_scenes_brings_them_back(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.show()
     script_tab.set_navigator_shown(True)
@@ -659,10 +685,23 @@ def test_right_click_hide_scenes_hides_the_panel_and_unchecks_the_button(qtbot, 
     assert script_tab.scene_panel.hide_action in script_tab.scene_panel.actions()
     script_tab.scene_panel.hide_action.trigger()
     assert not script_tab.scene_panel.isVisible()
-    assert not script_tab.navigator_button.isChecked()
+    assert script_tab.character_panel.isVisible() and script_tab.navigator_button.isChecked()
+    assert not script_tab.character_panel.show_scenes_action.isChecked()
 
+    script_tab.character_panel.show_scenes_action.trigger()
+    assert script_tab.scene_panel.isVisible() and script_tab.navigator.is_scenes_shown()
+
+
+def test_the_scenes_choice_is_shared_by_the_episodes(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.show()
     script_tab.set_navigator_shown(True)
-    assert script_tab.scene_panel.isVisible() and script_tab.is_navigator_shown()
+    script_tab.scene_panel.hide_action.trigger()
+
+    other_script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    other_script_tab.show()
+    other_script_tab.set_navigator_shown(True)
+    assert not other_script_tab.scene_panel.isVisible()
 
 
 def _select_lines(editor, first_line: int, last_line: int) -> None:
@@ -671,6 +710,26 @@ def _select_lines(editor, first_line: int, last_line: int) -> None:
     last_block = editor.document().findBlockByNumber(last_line)
     selection_cursor.setPosition(last_block.position() + len(last_block.text()), QTextCursor.MoveMode.KeepAnchor)
     editor.setTextCursor(selection_cursor)
+
+
+def test_the_apply_to_list_follows_the_selection_and_keeps_the_users_choice(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    scope_choice = script_tab.format_scope_choice
+    editor = script_tab.script_editor
+    dialog_line = next(
+        index for index, element in enumerate(editor.get_elements()) if element.element_type == ScriptElementType.DIALOG
+    )
+    _select_lines(editor, dialog_line, dialog_line)
+    assert scope_choice.isEnabled() and scope_choice.count() == 2  # this line, all Dialog lines
+
+    scope_choice.activated.emit(1)  # All Dialog lines
+    script_tab.text_format_toolbar.text_format_chosen.emit(TextFormat(is_bold=True))
+    assert ScriptElementType.DIALOG in script_tab.layout_controller.script_formatting.formatting.type_formats
+
+    _select_lines(editor, 0, 0)
+    assert scope_choice.currentText().startswith("All ")  # the choice is kept on another line type
+    editor.moveCursor(QTextCursor.MoveOperation.End)  # no selection: only the letters
+    assert not scope_choice.isEnabled()
 
 
 def test_copy_paste_into_another_script_keeps_the_line_types(qtbot, tmp_path: Path):
@@ -958,7 +1017,67 @@ def test_rows_of_the_dialog_tab_are_re_assigned_to_another_character(qtbot, tmp_
     script_tab.character_actions.add_actions_for_rows(context_menu, [1, 3])  # Tyfus's two lines
 
     assert _find_menu_action(context_menu, "Rename Tyfus…") is not None
-    _find_menu_action(context_menu, "Thuna").trigger()  # Re-assign to ▸ Thuna
+    _find_menu_action(_find_menu_action(context_menu, "Re-assign to (2)").menu(), "Thuna").trigger()
+    assert "Tyfus" not in _list_cue_texts(script_tab)
+
+
+def test_same_character_as_asks_the_window_to_merge_from_the_script_and_the_characters_tab(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    context_menu = QMenu()
+    script_tab.character_actions.add_actions_for_rows(context_menu, [1, 3])  # Tyfus's two lines
+    same_character_menu = _find_menu_action(context_menu, "Tyfus is the same character as").menu()
+    assert "Tyfus" not in [action.text() for action in same_character_menu.actions()]
+
+    with qtbot.waitSignal(script_tab.character_rename_typed) as merge_signal:
+        _find_menu_action(same_character_menu, "Thuna").trigger()
+    assert merge_signal.args == ["Tyfus", "Thuna"]  # renamed to the kept name: the window asks, then merges
+
+    overview_menu = QMenu()
+    add_same_character_menu(
+        overview_menu,
+        "Tyfus",
+        script_tab.get_character_names(),
+        script_tab.character_overview.character_rename_typed.emit,
+    )
+    with qtbot.waitSignal(script_tab.character_rename_typed) as overview_signal:
+        _find_menu_action(overview_menu, "Thuna").trigger()
+    assert overview_signal.args == ["Tyfus", "Thuna"]
+
+
+def test_dragging_a_character_onto_another_in_the_characters_tab_asks_to_merge(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    shown_model = script_tab.character_overview.characters_tree.model()  # sorted: through the proxy
+    names_by_row = {row: shown_model.index(row, 0).data() for row in range(shown_model.rowCount())}
+    dragged_row, target_row = 0, 1
+    dragged_data = shown_model.mimeData([shown_model.index(dragged_row, 0)])
+    target_index = shown_model.index(target_row, 0)
+    assert not shown_model.canDropMimeData(
+        dragged_data, Qt.DropAction.MoveAction, -1, -1, shown_model.index(dragged_row, 0)
+    )  # not onto itself
+
+    with qtbot.waitSignal(script_tab.character_rename_typed) as merge_signal:
+        shown_model.dropMimeData(dragged_data, Qt.DropAction.MoveAction, -1, -1, target_index)
+
+    assert merge_signal.args == [names_by_row[dragged_row], names_by_row[target_row]]
+
+
+def test_lines_dragged_onto_another_character_in_the_characters_tab_are_re_assigned(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    overview = script_tab.character_overview
+    overview.select_character_named("Tyfus")
+    lines_model = overview.character_lines_table.model()
+    assert lines_model.rowCount() == 2
+    dragged_data = lines_model.mimeData([lines_model.index(row, 0) for row in range(lines_model.rowCount())])
+    characters_model = overview.characters_tree.model()
+    thuna_index = next(
+        characters_model.index(row, 0)
+        for row in range(characters_model.rowCount())
+        if characters_model.index(row, 0).data() == "Thuna"
+    )
+    assert characters_model.canDropMimeData(dragged_data, Qt.DropAction.CopyAction, -1, -1, thuna_index)
+
+    characters_model.dropMimeData(dragged_data, Qt.DropAction.CopyAction, -1, -1, thuna_index)
+
     assert "Tyfus" not in _list_cue_texts(script_tab)
 
 
@@ -1042,9 +1161,10 @@ def test_the_find_bar_finds_counts_and_filters_by_line_type(qtbot, tmp_path: Pat
     script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original
     script_tab.show()
     find_bar = script_tab.find_bar
-    assert find_bar.isVisible()  # always there on the Script tab
+    assert not find_bar.isVisible()  # on demand: the text keeps all its room
 
-    script_tab.find_action.trigger()  # Cmd+F: ready to type
+    script_tab.find_action.trigger()  # Cmd+F: the panel opens, ready to type
+    assert find_bar.isVisible()
     find_bar.search_field.setText("thuna")
     assert find_bar.match_count_label.text() == "1 of 61"  # Ah oui + 60 répliques
     assert script_tab.script_text_view.textCursor().selectedText() == "Thuna"
@@ -1062,10 +1182,110 @@ def test_the_find_bar_finds_counts_and_filters_by_line_type(qtbot, tmp_path: Pat
     find_bar.type_combo.setCurrentIndex(find_bar.type_combo.findData(ScriptElementType.DIALOG))
     assert find_bar.get_match_count() == 60
     assert len(script_tab.script_editor.extraSelections()) == 60
-    qtbot.keyClick(find_bar.search_field, Qt.Key.Key_Escape)  # Esc clears the search
+    qtbot.keyClick(find_bar.search_field, Qt.Key.Key_Escape)  # Esc clears the search and closes the panel
     assert find_bar.search_field.text() == "" and script_tab.script_editor.extraSelections() == []
+    assert not find_bar.isVisible()
+    script_tab.find_action.trigger()
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
     assert not find_bar.isVisible()  # only on the Script tab
+
+
+def test_the_find_panel_floats_over_the_text_and_never_widens_it(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.resize(1000, 700)
+    script_tab.show()
+
+    script_tab.find_button.click()  # 🔍, like Cmd+F
+
+    find_bar = script_tab.find_bar
+    assert find_bar.isVisible() and find_bar.parentWidget() is script_tab.script_area
+    assert script_tab.script_area.rect().contains(find_bar.geometry())
+    assert find_bar.geometry().right() > script_tab.script_area.width() / 2  # top right
+    assert script_tab.script_area.minimumSizeHint().width() < 400  # the navigator can take the room
+    find_bar.close_button.click()
+    assert not find_bar.isVisible()
+
+
+def test_the_editor_wraps_at_the_page_width_or_narrower_without_side_scroll(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    editor = script_tab.script_editor
+    script_tab.resize(1600, 700)
+    script_tab.show()
+    page_width = round(editor.get_page_layout().text_width * editor.logicalDpiX()) + GUTTER_WIDTH
+    assert editor.lineWrapColumnOrWidth() == page_width  # as long as the exported lines
+
+    script_tab.navigator_splitter.setSizes([1200, 400])  # a wide navigator: the text gets narrower
+    qtbot.waitUntil(lambda: editor.lineWrapColumnOrWidth() < page_width)
+
+    assert editor.lineWrapColumnOrWidth() <= editor.viewport().width()
+    assert editor.horizontalScrollBar().maximum() == 0
+
+
+def test_the_script_tab_adapts_to_a_narrow_area(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)
+    script_tab.resize(1600, 700)
+    script_tab.show()
+    wide_heights = (script_tab.view_selector.height(), script_tab.script_tools_row.height())
+
+    script_tab.resize(500, 700)
+    qtbot.waitUntil(lambda: script_tab.view_selector.height() > wide_heights[0])
+
+    assert script_tab.minimumSizeHint().width() < 500  # rows wrap instead of blocking the splitters
+    assert script_tab.script_tools_row.height() > wide_heights[1]
+    assert all(
+        script_tab.view_selector.rect().contains(button.geometry())
+        for button in script_tab.view_selector.view_buttons.values()
+        if not button.isHidden()
+    )
+
+
+def test_find_next_and_previous_keys_work_from_the_text(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.show()
+    find_bar = script_tab.find_bar
+    script_tab.find_action.trigger()
+    find_bar.search_field.setText("thuna")
+    with qtbot.waitActive(script_tab):
+        script_tab.activateWindow()
+    script_tab.script_text_view.setFocus()
+
+    qtbot.keySequence(script_tab.script_text_view, QKeySequence.StandardKey.FindNext)
+    assert find_bar.match_count_label.text() == "2 of 61"
+    qtbot.keySequence(script_tab.script_text_view, QKeySequence.StandardKey.FindPrevious)
+    assert find_bar.match_count_label.text() == "1 of 61"
+
+
+def test_replace_one_match_then_all_of_one_line_type_in_one_undo_step(qtbot, tmp_path: Path):
+    script_tab = _open_edit_script(qtbot, tmp_path)  # NELI / KERGAN, "Go." twice, "Vite !"
+    script_tab.show()
+    find_bar = script_tab.find_bar
+    find_bar.replace_action.trigger()
+    assert find_bar.replace_row.isVisible() and find_bar.replace_field.isEnabled()
+    find_bar.search_field.setText("neli")
+    find_bar.replace_field.setText("LINA")
+
+    find_bar.replace_current_match()
+    cue_texts = [element.text for element in script_tab.script_editor.get_elements() if element.text.isupper()]
+    assert cue_texts.count("NELI") == 2  # one of the three cues
+
+    find_bar.type_combo.setCurrentIndex(find_bar.type_combo.findData(ScriptElementType.CHARACTER))
+    assert find_bar.replace_all_matches() == 2
+    assert "NELI" not in [element.text for element in script_tab.script_editor.get_elements()]
+    script_tab.script_editor.undo()  # Replace all is one step
+    assert [element.text for element in script_tab.script_editor.get_elements()].count("NELI") == 2
+
+
+def test_nothing_is_replaced_in_the_original_text(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # Show original: read-only
+    script_tab.show()
+    find_bar = script_tab.find_bar
+    find_bar.show_replace()
+    find_bar.search_field.setText("thuna")
+    find_bar.replace_field.setText("X")
+
+    assert not find_bar.replace_button.isEnabled()
+    assert find_bar.replace_all_matches() == 0
+    assert "Thuna" in script_tab.script_text_view.toPlainText()
 
 
 def test_each_list_tab_keeps_its_own_search(qtbot, tmp_path: Path):
@@ -1136,10 +1356,30 @@ def _export_with(monkeypatch, export_path: Path, configure_dialog) -> list:
     return seen_choices
 
 
+def _choose_format(dialog: ScriptExportDialog, file_format: str) -> None:
+    dialog.format_combo.setCurrentIndex(dialog.format_combo.findData(file_format))
+
+
+def test_the_export_opens_on_the_format_of_the_imported_file(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)  # imported from a .txt file
+    export_path = tmp_path / "episode.txt"
+    seen_choices = _export_with(monkeypatch, export_path, lambda dialog: None)
+
+    assert script_tab.export_actions.open_export_dialog()
+
+    assert seen_choices[0].file_format == "txt"
+    assert "SEQUENCE 01" in export_path.read_text(encoding="utf-8")
+
+
 def test_chosen_scenes_are_exported_as_fountain(qtbot, tmp_path: Path, monkeypatch):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     export_path = tmp_path / "scene 2.fountain"
-    _export_with(monkeypatch, export_path, lambda dialog: dialog.preselect_scenes([1]))
+
+    def choose_scene_2_as_fountain(dialog: ScriptExportDialog) -> None:
+        dialog.preselect_scenes([1])
+        _choose_format(dialog, "fountain")
+
+    _export_with(monkeypatch, export_path, choose_scene_2_as_fountain)
 
     assert script_tab.export_actions.open_export_dialog()
 
@@ -1154,6 +1394,7 @@ def test_a_character_s_dialog_only_is_exported(qtbot, tmp_path: Path, monkeypatc
     def choose_tyfus_dialog_only(dialog: ScriptExportDialog) -> None:
         dialog.preselect_character("Tyfus")
         dialog.mode_radios[CharacterExportMode.DIALOG_ONLY].setChecked(True)
+        _choose_format(dialog, "fountain")
 
     _export_with(monkeypatch, export_path, choose_tyfus_dialog_only)
     assert script_tab.export_actions.open_export_dialog()
@@ -1165,24 +1406,42 @@ def test_a_character_s_dialog_only_is_exported(qtbot, tmp_path: Path, monkeypatc
 def test_the_whole_script_is_exported_as_pdf(qtbot, tmp_path: Path, monkeypatch):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     export_path = tmp_path / "episode.pdf"
-    _export_with(monkeypatch, export_path, lambda dialog: dialog.pdf_radio.setChecked(True))
+    _export_with(monkeypatch, export_path, lambda dialog: _choose_format(dialog, "pdf"))
 
     assert script_tab.export_actions.open_export_dialog()
 
     assert export_path.read_bytes().startswith(b"%PDF")
 
 
-def test_right_clicks_open_the_export_preselected(qtbot, tmp_path: Path, monkeypatch):
+def test_export_these_scenes_goes_straight_to_the_file_and_the_character_export_asks(qtbot, tmp_path, monkeypatch):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     seen_choices = _export_with(monkeypatch, tmp_path / "export.fountain", lambda dialog: None)
     scene_list = script_tab.scene_panel.scene_list
     scene_list.item(0).setSelected(True)
     scene_list.item(1).setSelected(True)
 
-    script_tab.scene_panel.export_action.trigger()  # navigator: Export these scenes…
-    script_tab.character_overview.character_export_requested.emit("Thuna")  # Characters tab: Export the lines of Thuna…
+    script_tab.scene_panel.export_action.trigger()  # navigator: Export these scenes…: no export popup
+    assert seen_choices == []
+    exported_text = (tmp_path / "export.fountain").read_text(encoding="utf-8")  # the extension gives the format
+    assert "SEQUENCE 01" in exported_text and "SEQUENCE 02" in exported_text
 
-    assert [(choice.kind, choice.scene_numbers, choice.character_name) for choice in seen_choices] == [
-        ("scenes", [0, 1], ""),
-        ("character", [], "Thuna"),
-    ]
+    script_tab.character_overview.character_export_requested.emit("Thuna")  # how to export: still asked
+    assert [(choice.kind, choice.character_name) for choice in seen_choices] == [("character", "Thuna")]
+
+
+def test_export_these_scenes_takes_the_format_of_the_chosen_file_type(qtbot, tmp_path: Path, monkeypatch):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    offered_filters = []
+
+    def choose_pdf_type(_parent, _title, _proposed_path, file_filters):
+        offered_filters.append(file_filters)
+        return str(tmp_path / "scenes"), "PDF files (*.pdf)"  # no extension typed
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", choose_pdf_type)
+    assert script_tab.export_actions.export_scenes([0])
+
+    assert offered_filters[0].split(";;")[:2] == [
+        "Text files (*.txt)",
+        "PDF files (*.pdf)",
+    ]  # the imported format first
+    assert (tmp_path / "scenes.pdf").read_bytes().startswith(b"%PDF")

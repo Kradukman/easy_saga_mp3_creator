@@ -28,6 +28,8 @@ features must talk, the wire is here. Its collaborators:
 - `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
   changes), "Move to tree / Hide" menus, Customize tree dialog.
 - `ui/application/sound_library_window.py`: the sound library placeholder.
+- `ui/appearance_controller.py` (`MainWindow.appearance`): theme, appearance and accent color chosen in View ▸
+  Theme / Appearance or Settings ▸ General → applied, saved, shown in both; themes folder and reload.
 
 **Project controller** — `ui/project_controller.py` (owned by the window)
 Holds the open `Project` (core), merges what the episode pages report, autosaves, syncs the global
@@ -57,7 +59,24 @@ Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
 `EpisodePages.set_highlight_slot_colors`)), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
-`ml/`). Theme: `ui/common/color_theme.py`. Language: `i18n/__init__.py` (LanguageManager) + Language menu.
+`ml/`). Language: `i18n/__init__.py` (LanguageManager) + Language menu.
+
+## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` skill)
+- Theme files: `themes/*.json` (built in: `studio` default, `classic` native look) + the user's folder
+  (`theme_tokens.user_themes_folder`), loaded by `theme_tokens.load_themes` (missing tokens → Studio's).
+- `active_theme.py`: `apply_saved_theme` (startup, follows the OS when the appearance is System), `apply_theme`
+  (Fusion style + palette + stylesheet; Classic keeps the OS style), `current_tokens()` for widgets that paint
+  colors (find matches, underlines, "to check"), read again in their `on_palette_change`.
+- `theme_base.qss` (every theme) + `theme_custom.qss` (custom look): the only stylesheets, `$token` placeholders
+  filled by `theme_stylesheet.py` (also the palette); arrow images: `theme_icons.py`.
+- Widgets ask for a look by property: `style_state.py` (`set_style_state` "dropTarget", `set_style_role`
+  "primary"/"toolbar", `set_text_role` "title"/"section"/"muted", `build_separator`). Spacing: `spacing.py`.
+- Appearance (System / Light / Dark): `ui/common/color_theme.py` (Qt color scheme, `is_dark_palette`).
+- New token: `ThemeTokens` + every built-in JSON (high), QSS (mid). New look for a kind of widget: QSS + a role.
+- Screenshots of every screen per theme: `scripts/screenshot_ui.py`.
+- Adaptive rows: `ui/common/flow_layout.py` (`FlowLayout` wraps, `build_control_group`, `compact_font_combo`) for the
+  Script view buttons, editor and formatting toolbars ("Apply to" group first) and the info row: no row sets a
+  minimum width, so the project tree and the navigator splitters move freely.
 
 ## Project pages — `ui/project/`
 - Characters (`characters/project_characters_tab.py`, model `project_characters_model.py`, detail
@@ -84,7 +103,8 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   `views` (`script_views.py`: shown view, display modes `EDIT_MODE` / `READ_MODE` / `ORIGINAL_MODE`, go to a line,
   next line of a character, Cmd+F target, which tools show), `navigator_layout` (`script_navigator_layout.py`: ☰ and
   splitter, QSettings), `corrections` (`script_corrections.py`: undo stack, Undo/Redo, `corrections_applied`),
-  `loading` (`script_loading.py`: file dialog, drops via an event filter, background analysis, latest request wins),
+  `loading` (`script_loading.py`: file dialog, drops via an event filter on the tab and on the texts' viewports
+  (`watch_drops_on`: script files only, other drops stay in the text), background analysis, latest request wins),
   `export_actions` (`script_export_actions.py`), `ai_refinement` (`ai_refinement_controller.py`: runs on the state,
   `script_refined`), `picks` (`script_picks.py`), `character_actions` (`character_actions.py`: which cue lines a
   right-click acts on), `renaming` (`character_renaming.py`: rename / merge / re-assign, rewrites cues through the
@@ -101,29 +121,40 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   `FORMAT_*` char properties (`editor_block_properties.py`), drawn in layers by `script_editor_highlighter.py`
   (layout → type text format → setup cue → character name → runs); `editor/text_format_toolbar.py` (B I U S, font, size,
   colors, clear) and Cmd+B/I/U → `ScriptFormatting` (`script_formatting.py`) decides: letters, the character's cues,
-  the setup's cues, or the line type (questions via `ask_format_target`). Layouts also keep characters' and setups'
+  the setup's cues, or the line type, as the "Apply to" list says (`format_scope_choice.py`, next to the toolbar:
+  `ScriptFormatting.list_targets_at_cursor`, `chosen_target`, fallback setup → character → line; no question). Colors:
+  `ColorMenu` (`ui/common/color_choice.py`: squares + Other color…), the buttons give their color on a click. Layouts also keep characters' and setups'
   formats (drawn under the episode's: `ScriptFormatting.set_layout`). Save layout / Save as a new layout… (layout list,
-  `layout_save_requested`) → `layout_saving.py` (`plan_layout_save`: one format per type, asked when several —
+  `layout_save_requested`) → `layout_saving.py` (`plan_layout_save`: one format per type, one popup `LayoutSaveChoicesDialog` for
+  the types formatted several ways —
   `core/.../editing/layout_formats.py`) → `layout_editing_requested` → `MainWindow._edit_page_layout` (popup) →
   `ScriptTab.show_page_layout` → `ScriptLayoutController.show_page_layout` finishes the save (episode rules cleared,
   redundant line formats removed). Layout choice, formatting toolbar and layout saving: `script_layout_controller.py`
   (`ScriptTab.layout_controller`; it owns `text_format_toolbar` and `script_formatting`).
   Layout popup (`page_layout_dialog.py`): the sample is formatted directly with a `TextFormatToolbar` (per line type).
 - **Export** — File ▸ Export… (Cmd+E) → `ScriptExportActions.open_export_dialog` (`script_export_actions.py`, reads the tab
-  through `ExportedScript`; `script_export_dialog.py`: whole script, scenes,
-  a character's lines in 3 modes; Fountain or PDF) → `core/.../editing/script_export.py` (`select_scene_elements`,
-  `select_character_elements`) → `fountain_writer.save_fountain_file` or `editor/pdf_export.save_pdf_file` (hidden
-  editor, drawn styles copied, `QPdfWriter`). Right-clicks open it preselected: navigator scenes (multi-select) and the
-  Scenes tab rows "Export these scenes…"; a character "Export the lines of X…" (navigator, Characters tab, script, lists).
-- **Search** — Script tab: `script_find_bar.py` (`ScriptFindBar`, always shown top right of the text, Cmd+F; matches of one
+  through `ExportedScript`; `script_export_dialog.py`: whole script, scenes, a character's lines in 3 modes; a format list
+  `EXPORT_FORMATS` = PDF, Fountain, Word, LibreOffice, RTF, Final Draft, text, Markdown, opened on the imported file's format, `get_source_format`)
+  → `core/.../editing/script_export.py` (`select_scene_elements`, `select_character_elements`) → a writer by format
+  (`_WRITERS_BY_FORMAT`: `fountain_writer`, `docx_writer`, `odt_writer` and `rtf_writer` (page look: `script_page_look.py`), `fdx_writer` (types: `LineTypeSpec.fdx_paragraph_type`),
+  `plain_text_writer`: .txt, and .md with "##" scene headings, read back by `read_markdown_file`) or `editor/pdf_export.save_pdf_file` (hidden editor, drawn styles copied, `QPdfWriter`).
+  Right-clicks: navigator scenes (multi-select) and the Scenes tab rows "Export these scenes…" go straight to the save dialog
+  (`export_scenes`: every format, the imported one first); a character "Export the lines of X…" opens the dialog preselected
+  (navigator, Characters tab, script, lists).
+- **Search** — Script tab: `script_find_bar.py` (`ScriptFindBar`, a panel floating over the top right of the text
+  (`place_over(script_area)`: in no layout, so it never widens the area), opened by Cmd+F or 🔍 (`find_button`),
+  closed by Esc or × (`close_panel`); Find next /
+  previous keys (Cmd+G / Shift+Cmd+G, F3) are its `next_match_action` / `previous_match_action`, added to the tab; replace row
+  (⇄, `replace_action` Cmd+Option+F / Ctrl+H: Replace / Replace all, editor only, `editor_document.replace_document_ranges`); matches of one
   line type or all, drawn with `set_find_selections` of the editor / original text, `get_type_at`). Lists: `SearchField`
   (`ui/common/search_field.py`) above the shared list table (`ScriptViews._list_search_texts`: one search per tab,
   `ScriptOccurrenceTable.set_filter_text`), above the Characters tab's characters and lines, above the navigator's scenes and characters.
 - **Navigator** — `script_navigator.py` (Script tab only): vertical splitter, scene panel on top, character
-  panel below. Show/hide: ☰, right-click Hide, View ▸ Show ▸ Navigator (`MainWindow`, also selects the Script
-  tab), QSettings.
+  panel below. Show/hide: ☰, right-click Hide, View ▸ Show ▸ Navigator (`MainWindow._toggle_navigator`, also selects
+  the Script tab), QSettings. The scenes alone: `ScriptNavigator.set_scenes_shown` (scenes' right-click Hide scenes,
+  characters' right-click Show scenes, View ▸ Show ▸ Scenes = S; QSettings, shared by the episodes).
 - **Scene panel** — `scene_navigation_panel.py`: list of scenes (`QListWidget`), "no scenes" hint,
-  right-click Hide scenes. Data: `ScriptTab._refresh_analysis_views` → `set_scenes(list_scenes(...))`
+  right-click Hide scenes (only the scenes). Data: `ScriptTab._refresh_analysis_views` → `set_scenes(list_scenes(...))`
   (`core/episode/script/script_overview.py`). Click: `scene_activated(line)` → `ScriptViews.go_to_script_line`
   → editor `go_to_element` or read view selection. Scroll sync: scroll bar of the original text (`ScriptTab._connect_texts`) →
   `highlight_scene_at`.
@@ -145,6 +176,13 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   (names proposed in a Character line); `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
+- **Spelling of the dialogs** — core `core/episode/script/dialog_spelling.py` (`DialogSpellChecker`: pyspellchecker
+  dictionaries fr/en, `detect_dialog_language`; elisions, names, the user's words accepted; spacing issues with their fix).
+  UI `script_spelling.py` (`ScriptTab.spelling`): underlines drawn by `script_editor_highlighter.py` (dialog lines only,
+  `ScriptEditor.set_spelling_check`), right-click fixes at the top of the editor menu (via `ScriptContextMenus.add_actions_at_element`),
+  fixes through `editor_document.replace_text_ranges` (one undo step, formats kept). "Add to the dictionary" →
+  `dictionary_word_added` → `EpisodePages` → `ProjectController.add_dictionary_word` (`Project.dictionary_words`, saved
+  in project.json) → `EpisodePages.set_dictionary_words` → every tab. "Check spelling" switch: QSettings.
 - **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
   `script_highlighter.py` (draws the type colors), `change_type_menu.py`.
 - **Line type presentation** — `ui/episode/script/line_type_presentation.py`: the one place for a type's translated
@@ -152,7 +190,10 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   find bar, gutter, highlighters, layout popup. Dark mode test: `is_dark_palette` in `ui/common/color_theme.py`.
 - **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`; several
   rows selectable, right-click filled by `set_lines_menu_extender`). Also the Characters tab's line list.
-- **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels).
+- **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels). Drag a character
+  onto another (`CharacterStatsTreeModel.merge_dropped`) → `character_rename_typed` (the rename flow asks once). Drag rows
+  of the selected character's lines (`ScriptOccurrenceTable.enable_line_dragging`, data in `script_line_drag.py`) onto
+  a character (`lines_dropped` → `CharacterOverview.lines_reassign_requested` → `CharacterActions.reassign_rows`).
 - **Structure menu** — `script_structure_menu.py` (speech relations, indication targets: right-click actions).
 - **Rename characters** — everywhere: "Rename…" (navigator, script area, Characters tab, list tabs, project
   Characters page and its inline name edit) or Tools ▸ Rename character… (F2 / ⌘⇧R, `CharacterRenameFlow.rename_focused_character`)
@@ -164,9 +205,15 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   Double-click a name: Characters tab table (`CharacterStatsTreeModel.character_name_edited` → `ScriptTab.character_rename_typed`
   → rename everywhere); Character cell of a list row (`ScriptOccurrenceTable.speaker_edited` → `CharacterRenaming.on_speaker_edited`
   → that line's cue only); other cells still jump to the line.
+  "X is the same character as ▸" (`add_same_character_menu` in `character_rename_menu.py`: script and list menus via
+  `CharacterActions.merge_requested`, episode Characters table) → `character_rename_typed` → the rename flow asks once.
+  F2 / ⌘⇧R where names are edited in place (tree, Characters tables) opens the name cell instead of the dialog.
   Merging = renaming the merged name to the kept one: `ProjectController.merge_characters` (Characters page) and
   the episode's "Same character" (`CharacterOverview.characters_merge_requested` → `CharacterRenaming.merge_characters`,
   then `EpisodePages.characters_merge_requested` → `ProjectController.rename_character`) rewrite every script.
+  Undo of a rename or merge (whatever started it): `ProjectController.rename_character` keeps the project before and
+  right after (`_rename_undo_point`) and emits `character_renamed` → `CharacterRenameFlow` shows "Undo" in the status bar;
+  Tools ▸ Undo the rename (⌥⌘Z) → `ProjectController.undo_rename` (refused when anything changed since).
   A merged name no cue uses any more is forgotten (free again): `without_unused_merges` at each edit
   (`EpisodeScriptState.set_edited_elements`), unused `script_names` dropped by `sync_project_characters`.
   Chosen cue lines only: in the editor / original text, Shift+Cmd/Ctrl-click picks one cue (`cue_pick_requested`,

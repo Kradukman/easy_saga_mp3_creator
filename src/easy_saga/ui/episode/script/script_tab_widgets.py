@@ -4,23 +4,30 @@
 connects nothing. The tab and its collaborators wire them.
 
     view buttons (view_selector)
-    tools row: ☰ (navigator_button) + editor toolbar
-    navigator | formatting toolbar ........ find bar
-              | view_pages: editor, original text, Characters view, list page (search + table)
+    tools row: ☰ (navigator_button) + editor toolbar ........ 🔍 (find_button)
+    format row: "Apply to" + formatting toolbar (while editing)
+    navigator | view_pages: editor, original text, Characters view, list page (search + table)
+              |   + the find panel floating over their top right (on demand)
+    The toolbar rows are above the navigator splitter: they never limit how wide the navigator can be.
     info row: file name, AI status, format summary, edit hint
 """
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QSplitter, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSplitter, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
+from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
+from easy_saga.ui.episode.script.format_scope_choice import FormatScopeChoice
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
@@ -56,13 +63,40 @@ def build_script_tab_widgets(script_tab: "ScriptTab") -> None:
     script_tab.script_page = QWidget()
     script_page_layout = QVBoxLayout(script_tab.script_page)
     script_page_layout.setContentsMargins(0, 0, 0, 0)
+    script_page_layout.setSpacing(0)
     script_page_layout.addWidget(script_tab.view_selector)
     # Above the splitter, so the navigator starts at the same height as the script text.
     script_page_layout.addWidget(script_tab.script_tools_row)
+    script_page_layout.addWidget(script_tab.format_row)
     script_page_layout.addWidget(script_tab.navigator_splitter, stretch=1)
     main_layout = QVBoxLayout(script_tab)
+    main_layout.setContentsMargins(0, 0, 0, 0)
+    main_layout.setSpacing(0)
     main_layout.addWidget(script_tab.script_page, stretch=1)
-    main_layout.addLayout(_build_info_row(script_tab))
+    main_layout.addWidget(_build_info_row(script_tab))
+
+
+def retranslate_script_tab_widgets(script_tab: "ScriptTab") -> None:
+    """The fixed texts of the tab's widgets in the current language (like Qt Designer's `retranslateUi`).
+
+    They keep the ScriptTab context of the translations.
+    """
+    script_tab.show_original_action.setText(QCoreApplication.translate("ScriptTab", "Show original"))
+    script_tab.navigator_button.setToolTip(
+        QCoreApplication.translate("ScriptTab", "Show or hide the navigator: scenes and characters")
+    )
+    find_keys = QKeySequence(QKeySequence.StandardKey.Find).toString(QKeySequence.SequenceFormat.NativeText)
+    script_tab.format_scope_label.setText(QCoreApplication.translate("ScriptTab", "Apply to:"))
+    find_tooltip = QCoreApplication.translate("ScriptTab", "Find in the script ({0})").format(find_keys)
+    script_tab.find_button.setToolTip(find_tooltip)
+    script_tab.find_bar.search_field.setToolTip(find_tooltip)
+    script_tab.script_editor.setPlaceholderText(
+        QCoreApplication.translate(
+            "ScriptTab",
+            "Type your script here: Return goes from character to dialog and back, Tab changes the line type.\n\n"
+            "Or drop script files here ({0}): each one becomes an episode.",
+        ).format(", ".join(SUPPORTED_SCRIPT_EXTENSIONS))
+    )
 
 
 def _build_texts(script_tab: "ScriptTab") -> None:
@@ -75,24 +109,39 @@ def _build_texts(script_tab: "ScriptTab") -> None:
 
 
 def _build_tools(script_tab: "ScriptTab") -> None:
-    """The view buttons, the ☰ button, the editor and formatting toolbars, the find bar and Cmd+F."""
+    """The view buttons, the ☰ and 🔍 buttons, the editor and formatting toolbars, the find panel and Cmd+F."""
     script_tab.view_selector = ScriptViewSelector()
     script_tab.navigator_button = QToolButton(checkable=True, checked=True, autoRaise=True)
     script_tab.navigator_button.setText("☰")
     script_tab.editor_toolbar = ScriptEditorToolbar()
     script_tab.script_editor.set_script_font(script_tab.editor_toolbar.get_script_font())
     script_tab.text_format_toolbar = TextFormatToolbar()
+    script_tab.format_scope_choice = FormatScopeChoice()  # "Apply to": where the toolbar's formats go
+    script_tab.format_tools = (script_tab.text_format_toolbar, script_tab.format_scope_choice)
     script_tab.find_bar = ScriptFindBar()
     script_tab.find_action = QAction(script_tab)
     script_tab.find_action.setShortcut(QKeySequence.StandardKey.Find)
     script_tab.find_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
     script_tab.addAction(script_tab.find_action)
-    script_tab.script_tools_row = QWidget()
+    find_bar = script_tab.find_bar
+    script_tab.addActions([find_bar.next_match_action, find_bar.previous_match_action, find_bar.replace_action])
+    script_tab.script_tools_row = _build_toolbar_frame()
     tools_layout = QHBoxLayout(script_tab.script_tools_row)
-    tools_layout.setContentsMargins(0, 0, 0, 0)
+    spacing.apply_toolbar_margins(tools_layout)
     tools_layout.addWidget(script_tab.navigator_button)
     tools_layout.addWidget(script_tab.editor_toolbar, stretch=1)
     tools_layout.addStretch()  # keeps the ☰ on the left when the editor toolbar is hidden
+    script_tab.find_button = QToolButton(autoRaise=True)
+    script_tab.find_button.setText("🔍")
+    tools_layout.addWidget(script_tab.find_button)
+    script_tab.format_row = _build_toolbar_frame()
+    format_layout = QHBoxLayout(script_tab.format_row)
+    spacing.apply_toolbar_margins(format_layout)
+    script_tab.format_scope_label = QLabel()
+    style_state.set_text_role(script_tab.format_scope_label, "muted")
+    apply_to_group = build_control_group(script_tab.format_scope_label, script_tab.format_scope_choice)
+    script_tab.text_format_toolbar.add_leading_group(apply_to_group)  # wraps with the formatting buttons
+    format_layout.addWidget(script_tab.text_format_toolbar)
 
 
 def _build_lists(script_tab: "ScriptTab") -> None:
@@ -102,37 +151,45 @@ def _build_lists(script_tab: "ScriptTab") -> None:
     script_tab.list_search_field = SearchField()
     script_tab.occurrence_page = QWidget()
     occurrence_layout = QVBoxLayout(script_tab.occurrence_page)
-    occurrence_layout.setContentsMargins(0, 0, 0, 0)
+    spacing.apply_page_margins(occurrence_layout)
     occurrence_layout.addWidget(script_tab.list_search_field)
     occurrence_layout.addWidget(script_tab.occurrence_table, stretch=1)
 
 
 def _build_script_area(script_tab: "ScriptTab") -> QWidget:
-    """Right of the navigator: the formatting toolbar and the find bar (top right) above the chosen view."""
-    script_tab.find_bar_row = QWidget()
-    find_bar_layout = QHBoxLayout(script_tab.find_bar_row)
-    find_bar_layout.setContentsMargins(0, 0, 0, 0)
-    find_bar_layout.addWidget(script_tab.text_format_toolbar)  # formatting on the left, search on the right
-    find_bar_layout.addStretch()
-    find_bar_layout.addWidget(script_tab.find_bar)
-    script_area = QWidget()
-    script_area_layout = QVBoxLayout(script_area)
+    """Right of the navigator: the chosen view, with the find panel floating over its top right."""
+    script_tab.script_area = QWidget()
+    script_area_layout = QVBoxLayout(script_tab.script_area)
     script_area_layout.setContentsMargins(0, 0, 0, 0)
-    script_area_layout.setSpacing(0)
-    script_area_layout.addWidget(script_tab.find_bar_row)
-    script_area_layout.addWidget(script_tab.view_pages, stretch=1)
-    return script_area
+    script_area_layout.addWidget(script_tab.view_pages)
+    script_tab.find_bar.place_over(script_tab.script_area)
+    return script_tab.script_area
 
 
-def _build_info_row(script_tab: "ScriptTab") -> QHBoxLayout:
+def _build_toolbar_frame() -> QFrame:
+    """A toolbar row: its own background and a line below (role "toolbar" in the theme)."""
+    toolbar_frame = QFrame()
+    style_state.set_style_role(toolbar_frame, "toolbar")
+    return toolbar_frame
+
+
+def _build_info_row(script_tab: "ScriptTab") -> QWidget:
     """Below the script: where it comes from, the AI status, the format found, how to switch mode."""
     script_tab.file_name_label = QLabel()
     script_tab.ai_status_label = QLabel()
     script_tab.format_summary_label = QLabel()
     script_tab.edit_hint_label = QLabel()
     script_tab.edit_hint_label.setEnabled(False)  # greyed: a hint, not information
-    info_layout = QHBoxLayout()
-    info_layout.addWidget(script_tab.file_name_label, stretch=1)
-    for info_label in (script_tab.ai_status_label, script_tab.format_summary_label, script_tab.edit_hint_label):
+    for secondary_label in (script_tab.file_name_label, script_tab.format_summary_label):
+        style_state.set_text_role(secondary_label, "muted")
+    info_row = QWidget()
+    info_layout = FlowLayout(info_row, spacing.SPACING_L, spacing.SPACING_XS)  # wraps when narrow
+    info_layout.setContentsMargins(spacing.SPACING_S, spacing.SPACING_XS, spacing.SPACING_S, spacing.SPACING_XS)
+    for info_label in (
+        script_tab.file_name_label,
+        script_tab.ai_status_label,
+        script_tab.format_summary_label,
+        script_tab.edit_hint_label,
+    ):
         info_layout.addWidget(info_label)
-    return info_layout
+    return info_row

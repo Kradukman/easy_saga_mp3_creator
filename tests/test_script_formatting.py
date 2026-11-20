@@ -1,4 +1,4 @@
-"""Tests for where a format goes: letters, a character's cues, a setup's cues, a line type (with the questions)."""
+"""Tests for where a format goes: letters, a character's cues, a setup's cues, a line type (the "Apply to" choice)."""
 
 from dataclasses import replace
 
@@ -10,7 +10,6 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType 
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
-from easy_saga.ui.episode.script import script_formatting as script_formatting_module
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.script_formatting import (
     ALL_CHARACTER_LINES,
@@ -63,93 +62,80 @@ def _shown_format(script_editor: ScriptEditor, element_index: int, position: int
     return script_editor.get_shown_format_at_cursor()
 
 
-def _answer(monkeypatch, *answers: str) -> list:
-    """The next questions get these answers; returns the targets offered each time."""
-    offered_targets = []
-    queued_answers = list(answers)
-
-    def fake_ask(_parent, targets):
-        offered_targets.append([key for key, _text in targets])
-        return queued_answers.pop(0)
-
-    monkeypatch.setattr(script_formatting_module, "ask_format_target", fake_ask)
-    return offered_targets
+def _list_target_keys(script_formatting: ScriptFormatting) -> list[str]:
+    return [target_key for target_key, _text in script_formatting.list_targets_at_cursor()]
 
 
-def test_the_first_format_of_a_cue_goes_to_every_cue_of_the_character(qtbot, monkeypatch):
+def test_a_format_on_a_cue_stays_on_the_line_by_default_without_a_question(qtbot):
     script_editor, script_formatting = _build(qtbot)
-    offered_targets = _answer(monkeypatch)
     _select(script_editor, 5, 0)  # Olrich
 
     script_formatting.apply_text_format(BOLD)
 
-    assert offered_targets == []  # no question the first time
-    assert script_formatting.formatting.character_formats == {"olrich": BOLD}
-    assert _shown_format(script_editor, 5).is_bold and not _shown_format(script_editor, 3).is_bold
+    assert script_formatting.formatting.character_formats == {}
+    assert script_editor.get_elements()[5].format_runs == (FormatRun(0, 6, BOLD),)
 
 
-def test_a_second_format_asks_and_can_stay_on_this_line(qtbot, monkeypatch):
+def test_all_lines_of_the_character_formats_every_cue_and_merges_with_the_layout(qtbot):
     script_editor, script_formatting = _build(qtbot)
-    _answer(monkeypatch, THIS_LINE)
-    _select(script_editor, 3, 0)
-    script_formatting.set_formatting(script_formatting.formatting.with_character_format("jerefa", BOLD))
+    script_formatting.set_layout(replace(US_PODCAST_LAYOUT, character_formats={"olrich": BOLD}))
+    assert _shown_format(script_editor, 5).is_bold
+    script_formatting.chosen_target = ALL_CHARACTER_LINES
 
+    _select(script_editor, 5, 0)
     script_formatting.apply_text_format(ITALIC)
 
-    assert script_formatting.formatting.character_formats == {"jerefa": BOLD}
-    assert script_editor.get_elements()[3].format_runs == (FormatRun(0, 6, ITALIC),)
-    assert _shown_format(script_editor, 1).is_bold and not _shown_format(script_editor, 1).is_italic
+    assert script_formatting.formatting.character_formats == {"olrich": TextFormat(is_bold=True, is_italic=True)}
 
 
-def test_a_cue_with_a_setup_offers_the_setup(qtbot, monkeypatch):
+def test_a_cue_with_a_setup_offers_the_setup(qtbot):
     script_editor, script_formatting = _build(qtbot)
-    offered_targets = _answer(monkeypatch, ALL_SETUP_LINES)
+    script_formatting.chosen_target = ALL_SETUP_LINES
     _select(script_editor, 1, 0, 6)  # "Jerefa" in "Jerefa VO"
 
+    assert _list_target_keys(script_formatting) == [THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES]
     script_formatting.apply_text_format(ITALIC)
 
-    assert offered_targets == [[THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES]]
     assert script_formatting.formatting.setup_formats == {"su_1": ITALIC}
     assert _shown_format(script_editor, 1, 8).is_italic  # the whole VO cue
     assert not _shown_format(script_editor, 3).is_italic  # Jerefa without VO
 
 
-def test_a_whole_line_asks_and_can_change_the_layout(qtbot, monkeypatch):
+def test_a_setup_choice_falls_back_to_the_character_then_to_the_line(qtbot):
     script_editor, script_formatting = _build(qtbot)
-    _answer(monkeypatch, ALL_TYPE_LINES, THIS_LINE)
+    script_formatting.chosen_target = ALL_SETUP_LINES
+    _select(script_editor, 3, 0)  # Jerefa, normal voice: no setup
+    targets = script_formatting.list_targets_at_cursor()
+    assert script_formatting.get_effective_target(targets) == ALL_CHARACTER_LINES
+
+    _select(script_editor, 2, 0)  # a whole dialog line: no character
+    targets = script_formatting.list_targets_at_cursor()
+    assert [key for key, _text in targets] == [THIS_LINE, ALL_TYPE_LINES]
+    assert script_formatting.get_effective_target(targets) == THIS_LINE
+
+
+def test_all_lines_of_a_type_changes_the_layout(qtbot):
+    script_editor, script_formatting = _build(qtbot)
+    script_formatting.chosen_target = ALL_TYPE_LINES
     _select(script_editor, 2, 0)  # the whole dialog line
 
     script_formatting.apply_text_format(TextFormat(text_color="#ff0000"))
 
     assert script_formatting.formatting.type_formats == {Type.DIALOG: TextFormat(text_color="#ff0000")}
+    script_formatting.chosen_target = THIS_LINE
     _select(script_editor, 0, 0)  # the whole scene line, this line only
     script_formatting.apply_text_format(BOLD)
     assert script_editor.get_elements()[0].format_runs == (FormatRun(0, 11, BOLD),)
-    assert (
-        not script_formatting.formatting.is_layout_modified
-        or Type.SCENE not in script_formatting.formatting.type_formats
-    )
+    assert Type.SCENE not in script_formatting.formatting.type_formats
 
 
-def test_letters_inside_a_line_are_formatted_without_a_question(qtbot, monkeypatch):
+def test_letters_inside_a_line_are_only_those_letters(qtbot):
     script_editor, script_formatting = _build(qtbot)
-    offered_targets = _answer(monkeypatch)
+    script_formatting.chosen_target = ALL_TYPE_LINES
     _select(script_editor, 4, 0, 3)
 
+    assert script_formatting.list_targets_at_cursor() == []
     script_formatting.apply_text_format(BOLD)
 
-    assert offered_targets == []
     assert script_editor.get_elements()[4].format_runs == (FormatRun(0, 3, BOLD),)
-
-
-def test_a_layout_character_format_is_drawn_and_counts_as_a_first_format(qtbot, monkeypatch):
-    script_editor, script_formatting = _build(qtbot)
-    offered_targets = _answer(monkeypatch, ALL_CHARACTER_LINES)
-    script_formatting.set_layout(replace(US_PODCAST_LAYOUT, character_formats={"olrich": BOLD}))
-    assert _shown_format(script_editor, 5).is_bold
-
-    _select(script_editor, 5, 0)
-    script_formatting.apply_text_format(ITALIC)
-
-    assert offered_targets  # the layout's format was there: the user is asked
-    assert script_formatting.formatting.character_formats == {"olrich": TextFormat(is_bold=True, is_italic=True)}
+    assert script_formatting.formatting.type_formats == {}

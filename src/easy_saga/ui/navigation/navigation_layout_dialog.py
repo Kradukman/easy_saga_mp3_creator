@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.navigation.navigation_layout import (
     EPISODE_LEVEL,
@@ -54,7 +55,9 @@ class NavigationLayoutDialog(QDialog):
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.addButton(self.reset_button, QDialogButtonBox.ButtonRole.ResetRole)
         close_buttons.rejected.connect(self.close)
+        spacing.apply_form_spacing(form_layout)
         dialog_layout = QVBoxLayout(self)
+        spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.hint_label)
         dialog_layout.addLayout(form_layout)
         dialog_layout.addWidget(close_buttons)

@@ -3,12 +3,14 @@
 Double-click or Enter on a row emits `line_activated` with the script line, so the
 Script tab can jump to it. Several rows can be selected (Shift-click, Cmd- or Ctrl-click); the
 right-click menu is filled by the owner for the selected rows' lines. Model/view keeps long lists fast.
+With `enable_line_dragging`, the selected rows can be dragged (their script lines, `script_line_drag.py`).
 """
 
 from collections.abc import Callable
 
 from PySide6.QtCore import (
     QAbstractTableModel,
+    QMimeData,
     QModelIndex,
     QPersistentModelIndex,
     QPoint,
@@ -22,6 +24,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
+from easy_saga.ui.episode.script.script_line_drag import SCRIPT_LINES_MIME_TYPE, build_script_lines_mime_data
 
 _SCENE_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)
 _COLUMN_COUNT = 4
@@ -44,6 +47,7 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
         self._occurrences: list[ScriptOccurrence] = []
         self._setup_names_by_line: dict[int, str] = {}
         self._is_dark = False
+        self.is_line_dragging_enabled = False
 
     def set_occurrences(
         self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None
@@ -78,7 +82,17 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
         item_flags = super().flags(index)
         if self.is_speaker_cell(index):
             item_flags |= Qt.ItemFlag.ItemIsEditable
+        if self.is_line_dragging_enabled and index.isValid():
+            item_flags |= Qt.ItemFlag.ItemIsDragEnabled
         return item_flags
+
+    def mimeTypes(self) -> list[str]:
+        return [SCRIPT_LINES_MIME_TYPE]
+
+    def mimeData(self, indexes: list[QModelIndex]) -> QMimeData:
+        """The script lines of the dragged rows (once each, in reading order)."""
+        line_indexes = sorted({self._occurrences[index.row()].line_index for index in indexes})
+        return build_script_lines_mime_data(line_indexes)
 
     def setData(
         self, index: QModelIndex | QPersistentModelIndex, value: object, role: int = Qt.ItemDataRole.EditRole
@@ -151,6 +165,12 @@ class ScriptOccurrenceTable(QTableView):
         self._sort_proxy_model.setFilterKeyColumn(-1)
         self._sort_proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self._sort_proxy_model.setFilterFixedString(filter_text)
+
+    def enable_line_dragging(self) -> None:
+        """The selected rows can be dragged onto a view that takes script lines (e.g. a character)."""
+        self.occurrence_model.is_line_dragging_enabled = True
+        self.setDragEnabled(True)
+        self.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
 
     def set_lines_menu_extender(self, lines_menu_extender: LinesMenuExtender) -> None:
         """Let the owner add actions about the selected rows' lines to the right-click menu."""

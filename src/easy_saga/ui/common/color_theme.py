@@ -1,10 +1,11 @@
-"""Light / dark appearance: follow the OS or force one, using Qt's built-in color schemes."""
+"""Light / dark appearance: follow the OS or force one, using Qt's built-in color schemes.
 
-import sys
+The "color theme" codes here are the appearance (System / Light / Dark); the theme itself (Studio,
+Classic, the user's) is in `theme/active_theme.py`, which picks its light or dark colors from the appearance.
+"""
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication, QPalette
-from PySide6.QtWidgets import QApplication
 
 # Theme code saved in the settings -> Qt color scheme. "Unknown" tells Qt to follow the OS.
 COLOR_THEMES = {
@@ -23,15 +24,6 @@ def apply_color_theme(theme_code: str) -> None:
     """
     color_scheme = COLOR_THEMES.get(theme_code, COLOR_THEMES[DEFAULT_COLOR_THEME])
     QGuiApplication.styleHints().setColorScheme(color_scheme)
-
-
-def use_cross_platform_style(app: QApplication) -> None:
-    """Use the Fusion style on Windows and Linux, where it reliably follows light/dark.
-
-    macOS keeps its native style, which already supports both appearances.
-    """
-    if sys.platform != "darwin":
-        app.setStyle("Fusion")
 
 
 def is_dark_palette(palette: QPalette) -> bool:

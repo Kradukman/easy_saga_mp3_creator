@@ -9,8 +9,12 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QMenu, QToolButton, QWidget
+from PySide6.QtWidgets import QButtonGroup, QMenu, QToolButton, QWidget
 
+from easy_saga.ui.common.flow_layout import FlowLayout
+from easy_saga.ui.common.theme import spacing
+from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.common.theme.style_state import set_style_state, set_text_color
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -22,7 +26,6 @@ from easy_saga.core.episode.script.line_types import (
     list_editable_types,
 )
 from easy_saga.ui.common.navigation_element_drag import (
-    DROP_HIGHLIGHT_STYLE,
     LIST_KEY_PREFIX,
     build_list_key,
     is_drag_distance,
@@ -63,8 +66,6 @@ def count_items_per_view(analyzed_script: AnalyzedScript) -> dict[str, int]:
     return counts_by_view
 
 
-# Same amber as the dotted underline of doubtful segments in the text.
-_TO_CHECK_COLOR = "#e0a000"
 # Called with the right-click menu of a list button and its view key, to add actions (e.g. Move to tree).
 ButtonMenuExtender = Callable[[QMenu, str], None]
 
@@ -85,8 +86,8 @@ class ScriptViewSelector(QWidget):
         self._button_menu_extender: ButtonMenuExtender | None = None
         self._view_button_group = QButtonGroup(self)
         self.view_buttons = {view_key: QToolButton(checkable=True) for view_key in VIEW_KEYS}
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout = FlowLayout(self, spacing.SPACING_XS, spacing.SPACING_XS)  # wraps when narrow: no minimum width
+        layout.setContentsMargins(spacing.SPACING_S, spacing.SPACING_S, spacing.SPACING_S, spacing.SPACING_XS)
         for view_key, view_button in self.view_buttons.items():
             self._view_button_group.addButton(view_button)
             view_button.clicked.connect(lambda _checked, key=view_key: self.view_selected.emit(key))
@@ -97,7 +98,6 @@ class ScriptViewSelector(QWidget):
                 )
                 view_button.installEventFilter(self)  # dragging the button out to the tree
             layout.addWidget(view_button)
-        layout.addStretch()
         self.view_buttons[SCRIPT_VIEW].setChecked(True)
         self._update_colors()
         self.retranslate()
@@ -142,6 +142,8 @@ class ScriptViewSelector(QWidget):
             view_button.setText(
                 view_names[view_key] if view_count is None else f"{view_names[view_key]} ({view_count})"
             )
+            if view_key != SCRIPT_VIEW:
+                view_button.setToolTip(self.tr("Drag this tab onto the project tree to show the list there"))
 
     # ----- Drag and drop between the list buttons and the project tree ----------
 
@@ -163,15 +165,15 @@ class ScriptViewSelector(QWidget):
         if not _get_dragged_list_key(event):
             event.ignore()
             return
-        self.setStyleSheet("#ScriptViewSelector { " + DROP_HIGHLIGHT_STYLE + " }")
+        set_style_state(self, "dropTarget", True)
         event.acceptProposedAction()
 
     def dragLeaveEvent(self, event: QEvent) -> None:
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event: QDropEvent) -> None:
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         list_key = _get_dragged_list_key(event)
         if list_key:
             event.acceptProposedAction()
@@ -194,9 +196,9 @@ class ScriptViewSelector(QWidget):
         is_dark = is_dark_palette(self.palette())
         for element_type in _ELEMENT_TYPE_VIEWS:
             color = get_type_color(element_type, is_dark)
-            style_sheet = f"QToolButton:enabled {{ color: {color.name()}; }}" if color is not None else ""
-            self.view_buttons[element_type.value].setStyleSheet(style_sheet)
-        self.view_buttons[TO_CHECK_VIEW].setStyleSheet(f"QToolButton:enabled {{ color: {_TO_CHECK_COLOR}; }}")
+            set_text_color(self.view_buttons[element_type.value], color)
+        # The theme's warning color, as the dotted underline of doubtful segments in the text.
+        set_text_color(self.view_buttons[TO_CHECK_VIEW], current_tokens().color("warning"))
 
 
 def _get_dragged_list_key(event: QDragEnterEvent | QDropEvent) -> str | None:

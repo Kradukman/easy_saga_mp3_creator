@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.color_choice import ask_color
+from easy_saga.ui.common.color_choice import ColorMenu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
@@ -142,7 +142,7 @@ class CharacterHighlightPanel(QWidget):
             mouse_event: QMouseEvent = event
             clicked_item = self._find_item_with_swatch_at(mouse_event.position().toPoint())
             if clicked_item is not None and mouse_event.button() == Qt.MouseButton.LeftButton:
-                self._ask_character_color(clicked_item.data(_CHARACTER_NAME_ROLE))
+                self._show_color_menu(clicked_item.data(_CHARACTER_NAME_ROLE), mouse_event.globalPosition().toPoint())
                 return True
         return super().eventFilter(watched, event)
 
@@ -153,19 +153,26 @@ class CharacterHighlightPanel(QWidget):
         self.character_list.setToolTip(
             self.tr(
                 "Click to highlight a character in the script; "
-                "Cmd-click or Ctrl-click to add one, Shift-click for a range."
+                "Cmd-click or Ctrl-click to add one, Shift-click for a range. "
+                "Click the color square to choose the character's own color."
             )
         )
         self.rename_action.setText(self.tr("Rename…"))
         self.highlight_settings_action.setText(self.tr("Highlight colors…"))
         self.reset_color_action.setText(self.tr("Use the selection color"))
         self.clear_highlight_action.setText(self.tr("Clear the highlight"))
+        self.show_scenes_action.setText(self.tr("Show scenes"))
         self.hide_action.setText(self.tr("Hide the navigator"))
         self.jump_on_click_action.setText(self.tr("Jump to the next line on click"))
 
     # ----- Private ------------------------------------------------------------
 
     def _build_menu_actions(self) -> None:
+        self.color_menu = ColorMenu(self)  # opened by a click on a color square
+        self._color_menu_character_name = ""
+        self.color_menu.color_chosen.connect(
+            lambda chosen_color: self.choose_character_color(self._color_menu_character_name, chosen_color)
+        )
         self.rename_action = QAction(self)
         self.rename_action.triggered.connect(lambda: self.character_rename_requested.emit(self._menu_character_name))
         self.export_action = QAction(self)
@@ -176,6 +183,7 @@ class CharacterHighlightPanel(QWidget):
         self.reset_color_action.triggered.connect(lambda: self.choose_character_color(self._menu_character_name, ""))
         self.clear_highlight_action = QAction(self)
         self.clear_highlight_action.triggered.connect(self.clear_highlight)
+        self.show_scenes_action = QAction(self, checkable=True)  # the navigator shows or hides the scenes
         self.hide_action = QAction(self)
         self.hide_action.triggered.connect(self.hide_requested)
         self.jump_on_click_action = QAction(self, checkable=True)
@@ -198,6 +206,7 @@ class CharacterHighlightPanel(QWidget):
         context_menu.addAction(self.clear_highlight_action)
         context_menu.addAction(self.jump_on_click_action)
         context_menu.addSeparator()
+        context_menu.addAction(self.show_scenes_action)
         context_menu.addAction(self.hide_action)
         context_menu.exec(self.character_list.viewport().mapToGlobal(menu_position))
 
@@ -238,12 +247,12 @@ class CharacterHighlightPanel(QWidget):
         """The color of the square: the highlight color when selected, else the own color, else "" (no square)."""
         return self._colors_by_name.get(character_name) or self._own_colors.get(character_name, "")
 
-    def _ask_character_color(self, character_name: str) -> None:
-        chosen_color = ask_color(
-            self, self._get_shown_color(character_name), self.tr("Color of {0}").format(character_name)
-        )
-        if chosen_color is not None:
-            self.choose_character_color(character_name, chosen_color)
+    def _show_color_menu(self, character_name: str, global_position: QPoint) -> None:
+        """A click on the color square: the palette, at the click (the system dialog behind "Other color…")."""
+        self._color_menu_character_name = character_name
+        self.color_menu.current_color = self._get_shown_color(character_name)
+        self.color_menu.dialog_title = self.tr("Color of {0}").format(character_name)
+        self.color_menu.popup(global_position)
 
     def _find_item_with_swatch_at(self, viewport_position: QPoint) -> QListWidgetItem | None:
         """The item whose color square (selected, or with an own color) is under this point, else None."""

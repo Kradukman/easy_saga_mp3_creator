@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox, QPushButton
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QInputDialog, QMessageBox, QPushButton
 
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
@@ -507,6 +507,22 @@ def test_the_c_key_toggles_the_navigator_outside_text_editing(qtbot):
     assert script_tab.is_navigator_shown()
 
 
+def test_view_show_scenes_toggles_the_scenes_and_shows_a_hidden_navigator(qtbot):
+    window = _build_window(qtbot)
+    window.show()
+    script_tab = window.episode_pages.get_current_script_tab()
+    script_tab.set_navigator_shown(False)
+
+    window.menus.toggle_scenes_action.trigger()
+    assert script_tab.is_navigator_shown() and script_tab.navigator.is_scenes_shown()
+    assert window.menus.toggle_scenes_action.isChecked()
+
+    window.menus.toggle_scenes_action.trigger()
+    assert script_tab.is_navigator_shown() and not script_tab.navigator.is_scenes_shown()
+    assert not window.menus.toggle_scenes_action.isChecked()
+    assert window.menus.toggle_scenes_action.shortcut().toString() == "S"
+
+
 def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
@@ -763,6 +779,24 @@ def test_the_rename_shortcut_renames_the_character_under_the_focus(qtbot, tmp_pa
     assert asked_names == [f"New name of {character_list.item(0).text()}, in every episode:"]
 
 
+def test_the_rename_shortcut_edits_the_name_in_place_in_the_characters_tables(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    window.show()
+    _import_two_episodes(qtbot, window, tmp_path)
+    monkeypatch.setattr(
+        QInputDialog, "getText", lambda *args, **kwargs: pytest.fail("no dialog where names are edited")
+    )
+    window.show_page(CHARACTERS_PAGE_KEY)
+    characters_tree = window.characters_tab.characters_tree
+    characters_tree.setFocus()
+    characters_tree.setCurrentIndex(characters_tree.model().index(0, 2))  # another column of the row
+
+    window.menus.rename_character_action.trigger()
+
+    assert characters_tree.state() == QAbstractItemView.State.EditingState
+    assert characters_tree.currentIndex().column() == 0
+
+
 def test_renaming_a_character_rewrites_the_cues_of_a_character_merged_into_it(qtbot, tmp_path: Path, monkeypatch):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)
@@ -879,11 +913,23 @@ def _type_formatted_episode(window: MainWindow):
 RED, BOLD, ITALIC = TextFormat(text_color="#ff0000"), TextFormat(is_bold=True), TextFormat(is_italic=True)
 
 
+def _answer_layout_save(monkeypatch, format_row: int, is_taken_by_all: bool) -> None:
+    """The Save layout popup gets this answer for every line type formatted in several ways."""
+
+    def answer(choices_dialog: layout_saving.LayoutSaveChoicesDialog) -> bool:
+        assert len(choices_dialog.format_combos) == 1  # one popup, one row: the Indication lines
+        for element_type, format_combo in choices_dialog.format_combos.items():
+            format_combo.setCurrentIndex(format_row)
+            choices_dialog.take_layout_format_boxes[element_type].setChecked(is_taken_by_all)
+        return True
+
+    monkeypatch.setattr(layout_saving.LayoutSaveChoicesDialog, "exec", answer)
+
+
 def test_saving_a_layout_keeps_the_chosen_formats_and_cleans_the_episode(qtbot, monkeypatch):
     window = _build_window(qtbot)
     script_tab = _type_formatted_episode(window)
-    monkeypatch.setattr(QInputDialog, "getItem", lambda _parent, _title, _label, items, *args: (items[1], True))  # bold
-    monkeypatch.setattr(layout_saving, "ask_other_lines_take_layout_format", lambda *args: True)
+    _answer_layout_save(monkeypatch, format_row=1, is_taken_by_all=True)  # bold, for every Indication line
     monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
 
     script_tab.editor_toolbar.layout_save_requested.emit(True)  # Save as a new layout…
@@ -899,10 +945,7 @@ def test_saving_a_layout_keeps_the_chosen_formats_and_cleans_the_episode(qtbot, 
 def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custom_one(qtbot, monkeypatch):
     window = _build_window(qtbot)
     script_tab = _type_formatted_episode(window)
-    monkeypatch.setattr(QInputDialog, "getItem", lambda _parent, _title, _label, items, *args: (items[0], True))  # red
-    monkeypatch.setattr(
-        layout_saving, "ask_other_lines_take_layout_format", lambda *args: False
-    )  # bold stays on its line
+    _answer_layout_save(monkeypatch, format_row=0, is_taken_by_all=False)  # red; bold stays on its line
     monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: False)
     script_tab.editor_toolbar.layout_save_requested.emit(False)
     assert window.project_controller.get_page_layouts() == ()
@@ -934,3 +977,73 @@ def test_the_settings_have_no_analysis_word_lists_tab(qtbot):
         "Shortcuts",
         "Highlight",
     ]
+
+
+def test_choosing_another_layout_with_unsaved_changes_offers_to_save_them(qtbot, monkeypatch):
+    window = _build_window(qtbot)
+    script_tab = _type_formatted_episode(window)
+    script_formatting = script_tab.script_formatting
+    script_formatting.change_formatting(script_formatting.formatting.with_type_format(ScriptElementType.SCENE, BOLD))
+    shown_layout_key = script_tab.editor_toolbar.get_page_layout().key
+    _answer_layout_save(monkeypatch, format_row=0, is_taken_by_all=False)
+    monkeypatch.setattr(QMessageBox, "exec", lambda question_box: QMessageBox.StandardButton.Save)
+    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    layout_combo = script_tab.editor_toolbar.layout_combo
+    other_layout_row = next(
+        row for row in range(layout_combo.count()) if layout_combo.itemData(row) not in (shown_layout_key, None)
+    )
+
+    layout_combo.setCurrentIndex(other_layout_row)
+    layout_combo.activated.emit(other_layout_row)
+
+    saved_layout = window.project_controller.get_page_layouts()[-1]  # Save layout…: the changes are kept
+    assert saved_layout.text_formats[ScriptElementType.SCENE] == BOLD
+    assert script_tab.get_episode().page_layout_key == saved_layout.key
+
+
+def test_a_rename_across_episodes_can_be_undone_until_something_else_changes(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    _import_two_episodes(qtbot, window, tmp_path)
+    cues_before = [_list_episode_cue_texts(window, 0), _list_episode_cue_texts(window, 1)]
+    controller = window.project_controller
+
+    window.rename_character("NELI", "Nelia")
+    assert "NELIA" in _list_episode_cue_texts(window, 0)
+    assert controller.get_undoable_rename() == ("NELI", "Nelia")
+
+    assert controller.undo_rename()
+    assert [_list_episode_cue_texts(window, 0), _list_episode_cue_texts(window, 1)] == cues_before
+    assert "NELI" in [character.name for character in controller.get_characters()]
+    assert controller.get_undoable_rename() is None  # once
+
+    window.rename_character("NELI", "Nelia")
+    window.episode_pages.get_script_tab(1).rename_character("KERGAN", "Kerg")  # another change, in one episode
+    assert controller.get_undoable_rename() is None
+    assert not controller.undo_rename()
+    assert "NELIA" in _list_episode_cue_texts(window, 0)
+
+
+def test_the_status_bar_and_the_tools_menu_undo_a_merge(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    window.show()
+    _import_two_episodes(qtbot, window, tmp_path)
+    ids_by_name = {character.name: character.character_id for character in window.project_controller.get_characters()}
+    undo_action = window.menus.undo_rename_action
+
+    window.project_controller.merge_characters(ids_by_name["NELI"], ids_by_name["JOE"])  # Characters page
+    undo_link = window.rename_flow._undo_link_label
+    assert undo_link.isVisible() and "JOE → NELI" in undo_link.text()
+    window.menus.tools_menu.aboutToShow.emit()
+    assert undo_action.isEnabled() and undo_action.text() == "Undo the rename of JOE"
+
+    undo_link.linkActivated.emit("undo")
+
+    assert "JOE" in _list_episode_cue_texts(window, 0) and not undo_link.isVisible()
+    window.menus.tools_menu.aboutToShow.emit()
+    assert not undo_action.isEnabled()
+
+
+def test_the_pages_never_block_widening_the_project_tree(qtbot):
+    window = _build_window(qtbot)
+
+    assert window.pages_stack.minimumSizeHint().width() < 600

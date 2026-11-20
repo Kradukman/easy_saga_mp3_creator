@@ -5,6 +5,7 @@ to the line type catalog, lower or remove the entry (the test says which). Never
 """
 
 import importlib.util
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -136,3 +137,39 @@ def test_ruff_finds_nothing():
             [str(ruff_path), *ruff_arguments, "src", "tests"], capture_output=True, text=True, cwd=REPOSITORY_ROOT
         )
         assert ruff_run.returncode == 0, ruff_run.stdout + ruff_run.stderr
+
+
+# Colors of content, not of the app's chrome: they stay where they are (see the expert-ui-designer skill).
+CONTENT_COLOR_HOMES = (
+    "ui/common/theme/",  # the theme files and their tokens
+    "ui/episode/script/line_type_presentation.py",  # the color of each line type
+    "ui/episode/script/editor/text_format_toolbar.py",  # the user's default text and background colors
+    "ui/episode/script/layout_saving.py",  # a color in an example of a docstring
+    "ui/common/color_choice.py",  # the swatches the user picks from
+    "ui/common/highlight_colors.py",  # the border of those swatches, on any background
+)
+_HEX_COLOR_PATTERN = re.compile(r'#[0-9a-fA-F]{6}\b|QColor\("[a-z]+"\)')
+
+
+def test_ui_colors_come_from_the_theme():
+    """No hex color or named color in a UI file: chrome colors are theme tokens (current_tokens())."""
+    scattered_colors = [
+        f"{module_path.relative_to(SOURCE_ROOT)}: {color_match.group()} (use current_tokens())"
+        for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
+        if not str(module_path.relative_to(SOURCE_ROOT)).startswith(CONTENT_COLOR_HOMES)
+        for color_match in _HEX_COLOR_PATTERN.finditer(module_path.read_text(encoding="utf-8"))
+    ]
+
+    assert not scattered_colors, "\n".join(scattered_colors)
+
+
+def test_only_the_theme_writes_stylesheets():
+    """Widgets ask for a look with set_style_state / set_style_role / set_text_role, styled in the theme's QSS."""
+    styled_modules = [
+        str(module_path.relative_to(SOURCE_ROOT))
+        for module_path in SOURCE_ROOT.rglob("*.py")
+        if not str(module_path.relative_to(SOURCE_ROOT)).startswith("ui/common/theme/")
+        and "setStyleSheet(" in module_path.read_text(encoding="utf-8")
+    ]
+
+    assert not styled_modules, "\n".join(styled_modules)

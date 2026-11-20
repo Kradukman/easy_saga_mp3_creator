@@ -1,0 +1,29 @@
+/* Applied with every theme, the native-style one (Classic) too. Dollar names are the active theme's tokens. */
+
+/* A tab bar, button row or tree while an element it can take is dragged over it (set_style_state). */
+*[dropTarget="true"] {
+    border: 2px dashed $accent;
+    border-radius: ${radius_small}px;
+}
+
+/* A review row answered with the keyboard: its focus is always visible. */
+#keyboardAnswerRow:focus {
+    border: 2px solid $accent;
+    border-radius: ${radius_small}px;
+}
+
+QToolButton#collapsibleSectionHeader {
+    border: none;
+    background: transparent;
+    font-weight: bold;
+    padding: 2px 0;
+}
+
+/* Text roles (set_text_role): titles and section headers are bold, muted text is secondary. */
+QLabel[role="title"], QLabel[role="section"] {
+    font-weight: 600;
+}
+
+QLabel[role="muted"] {
+    color: $text_muted;
+}

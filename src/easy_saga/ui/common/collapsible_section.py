@@ -4,6 +4,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
 
+_HEADER_MIN_WIDTH = 60
+
+
 class CollapsibleSection(QWidget):
     """Header button (▾ open / ▸ folded) above a content widget."""
 
@@ -12,7 +15,9 @@ class CollapsibleSection(QWidget):
         self.header_button = QToolButton(checkable=True, checked=True)
         self.header_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.header_button.setArrowType(Qt.ArrowType.DownArrow)
-        self.header_button.setStyleSheet("QToolButton { border: none; font-weight: bold; }")
+        self.header_button.setObjectName("collapsibleSectionHeader")
+        # A long title ("Similar names across episodes (3)") is cut rather than widening its panel.
+        self.header_button.setMinimumWidth(_HEADER_MIN_WIDTH)  # bold, no frame: theme_base.qss
         self.header_button.toggled.connect(self._on_header_toggled)
         self.content_widget = content_widget
         layout = QVBoxLayout(self)

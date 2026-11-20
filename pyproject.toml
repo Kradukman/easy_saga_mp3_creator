@@ -16,6 +16,8 @@ dependencies = [
     "odfpy>=1.4",
     "pdfplumber>=0.11",
     "striprtf>=0.0.26",
+    # Spelling of the dialogs: French and English dictionaries included, offline
+    "pyspellchecker>=0.8",
     # Local AI models (embeddings, label re-ranking), run on the CPU; the models are downloaded on demand
     "onnxruntime>=1.20",
     "tokenizers>=0.20",
@@ -32,7 +34,7 @@ easy-saga = "easy_saga.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-easy_saga = ["i18n/*.qm"]
+easy_saga = ["i18n/*.qm", "ui/common/theme/*.qss", "ui/common/theme/themes/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

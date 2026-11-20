@@ -12,8 +12,6 @@ from PySide6.QtWidgets import QApplication, QWidget
 ELEMENT_MIME_TYPE = "application/x-easy-saga-navigation-element"
 SECTION_KEY_PREFIX = "section:"
 LIST_KEY_PREFIX = "list:"
-# Dashed outline on a tab bar or button row while an element it can take is dragged over it.
-DROP_HIGHLIGHT_STYLE = "border: 2px dashed palette(highlight); border-radius: 4px;"
 
 
 def build_section_key(section: str) -> str:

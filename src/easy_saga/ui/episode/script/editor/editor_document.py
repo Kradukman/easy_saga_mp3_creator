@@ -137,6 +137,53 @@ def without_user_formats(page_layout: ScriptPageLayout) -> ScriptPageLayout:
     return replace(page_layout, text_formats={}, character_formats={}, setup_formats={})
 
 
+def replace_element_texts(document: QTextDocument, new_text_by_element_index: dict[int, str]) -> None:
+    """Replace the whole text of these elements (lines keep their type), in one step of the undo history."""
+    element_blocks = list_element_blocks(document)
+    edit_cursor = QTextCursor(document)
+    edit_cursor.beginEditBlock()
+    # From the end, so the positions of the blocks still to change do not move.
+    for element_index in sorted(new_text_by_element_index, reverse=True):
+        if element_index >= len(element_blocks):
+            continue
+        block = element_blocks[element_index]
+        edit_cursor.setPosition(block.position() + 1)
+        first_character_format = edit_cursor.charFormat()
+        edit_cursor.setPosition(block.position())
+        edit_cursor.setPosition(block.position() + len(block.text()), QTextCursor.MoveMode.KeepAnchor)
+        edit_cursor.insertText(new_text_by_element_index[element_index], first_character_format)
+    edit_cursor.endEditBlock()
+
+
+def replace_text_ranges(document: QTextDocument, replacements: list[tuple[int, int, int, str]]) -> None:
+    """Replace parts of lines: (element index, start, end, new text), in one step of the undo history.
+
+    The new text takes the format of the letters it replaces (the user's formatting, a word's inline type).
+    """
+    element_blocks = list_element_blocks(document)
+    replace_document_ranges(
+        document,
+        [
+            (element_blocks[element_index].position() + start, element_blocks[element_index].position() + end, new_text)
+            for element_index, start, end, new_text in replacements
+            if element_index < len(element_blocks)
+        ],
+    )
+
+
+def replace_document_ranges(document: QTextDocument, replacements: list[tuple[int, int, str]]) -> None:
+    """Replace (start, end, new text) ranges of document positions, in one undo step, each in its letters' format."""
+    edit_cursor = QTextCursor(document)
+    edit_cursor.beginEditBlock()
+    for start, end, new_text in sorted(replacements, reverse=True):  # from the end: the other positions stay
+        edit_cursor.setPosition(start + 1 if end > start else start)
+        replaced_format = edit_cursor.charFormat()  # the format of the first replaced letter
+        edit_cursor.setPosition(start)
+        edit_cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        edit_cursor.insertText(new_text, replaced_format)
+    edit_cursor.endEditBlock()
+
+
 def _select_in_block(text_cursor: QTextCursor, block: QTextBlock, start: int, end: int) -> None:
     text_cursor.setPosition(block.position() + start)
     text_cursor.setPosition(block.position() + min(end, len(block.text())), QTextCursor.MoveMode.KeepAnchor)

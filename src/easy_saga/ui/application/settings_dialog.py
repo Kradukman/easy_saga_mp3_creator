@@ -1,7 +1,7 @@
 """Application ▸ Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, light/dark theme, AI analysis), Shortcuts, and Highlight (the colors of the
-characters selected in a Script tab). The dialog only emits the choices: the main window applies them.
+Tabs: General (language, look: theme, appearance, accent color; AI analysis), Shortcuts, and Highlight (the
+colors of the characters selected in a Script tab). The dialog only emits the choices: the window applies them.
 """
 
 from PySide6.QtCore import Signal
@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QHBoxLayout,
     QLabel,
     QPushButton,
     QTabWidget,
@@ -22,7 +23,11 @@ from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.shortcuts_page import ShortcutsPage
+from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
+from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
+from easy_saga.ui.common.theme.style_state import set_text_role
 
 GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX = range(3)
 
@@ -31,7 +36,11 @@ class SettingsDialog(QDialog):
     """Non-modal settings window: changes apply at once."""
 
     language_chosen = Signal(str)  # language code
-    color_theme_chosen = Signal(str)  # theme code
+    color_theme_chosen = Signal(str)  # appearance code: "system", "light" or "dark"
+    theme_chosen = Signal(str)  # theme id ("studio", a user theme's file name…)
+    accent_color_chosen = Signal(str)  # "#rrggbb", "" for the theme's own accent
+    themes_folder_requested = Signal()
+    themes_reload_requested = Signal()
     ai_analysis_requested = Signal()
 
     def __init__(self, shortcut_registry: ShortcutRegistry, parent: QWidget | None = None) -> None:
@@ -42,12 +51,7 @@ class SettingsDialog(QDialog):
         self.language_combo.activated.connect(
             lambda _index: self.language_chosen.emit(self.language_combo.currentData())
         )
-        self.color_theme_combo = QComboBox()
-        for theme_code in COLOR_THEMES:
-            self.color_theme_combo.addItem("", theme_code)
-        self.color_theme_combo.activated.connect(
-            lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.currentData())
-        )
+        self._build_look_controls()
         self.ai_analysis_button = QPushButton()
         self.ai_analysis_button.clicked.connect(self.ai_analysis_requested)
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
@@ -59,16 +63,26 @@ class SettingsDialog(QDialog):
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
+        apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.settings_tabs)
         dialog_layout.addWidget(close_buttons)
-        self.resize(700, 550)
+        self.resize(720, 560)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_choices(self, language_code: str, theme_code: str) -> None:
-        """Show the current language and theme (without emitting)."""
+        """Show the current language and appearance (without emitting)."""
         self.language_combo.setCurrentIndex(max(self.language_combo.findData(language_code), 0))
         self.color_theme_combo.setCurrentIndex(max(self.color_theme_combo.findData(theme_code), 0))
+
+    def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
+        """List the themes (id -> name), select the current one and show the accent color (without emitting)."""
+        self.theme_combo.clear()
+        for listed_theme_id, theme_name in theme_names.items():
+            self.theme_combo.addItem(theme_name, listed_theme_id)
+        self.theme_combo.setCurrentIndex(max(self.theme_combo.findData(theme_id), 0))
+        self._accent_color = accent_color
+        self._show_accent_color()
 
     def show_tab(self, tab_index: int) -> None:
         self.settings_tabs.setCurrentIndex(tab_index)
@@ -76,22 +90,103 @@ class SettingsDialog(QDialog):
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Settings"))
         self.language_label.setText(self.tr("Language:"))
-        self.color_theme_label.setText(self.tr("Theme:"))
-        theme_names = {"system": self.tr("System"), "light": self.tr("Light"), "dark": self.tr("Dark")}
-        for theme_index in range(self.color_theme_combo.count()):
-            theme_code = self.color_theme_combo.itemData(theme_index)
-            self.color_theme_combo.setItemText(theme_index, theme_names.get(theme_code, theme_code))
+        self.look_header.setText(self.tr("Look"))
+        self.theme_label.setText(self.tr("Theme:"))
+        self.themes_folder_button.setText(self.tr("Open themes folder"))
+        self.themes_folder_button.setToolTip(
+            self.tr("Add your own theme: put a .json theme file in this folder, then click Reload.")
+        )
+        self.themes_reload_button.setText(self.tr("Reload"))
+        self.themes_reload_button.setToolTip(self.tr("Read the theme files again"))
+        self.color_theme_label.setText(self.tr("Appearance:"))
+        appearance_names = {"system": self.tr("System"), "light": self.tr("Light"), "dark": self.tr("Dark")}
+        for appearance_index in range(self.color_theme_combo.count()):
+            appearance_code = self.color_theme_combo.itemData(appearance_index)
+            self.color_theme_combo.setItemText(appearance_index, appearance_names.get(appearance_code, appearance_code))
+        self.accent_label.setText(self.tr("Accent color:"))
+        self.accent_reset_button.setText(self.tr("Reset"))
+        self.accent_reset_button.setToolTip(self.tr("Use the accent color of the theme"))
+        self._show_accent_color()
+        self.other_header.setText(self.tr("Analysis"))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
         tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
 
+    def _build_look_controls(self) -> None:
+        """Theme (with its folder and reload buttons), appearance, accent color."""
+        self.theme_combo = QComboBox()
+        self.theme_combo.activated.connect(lambda _index: self.theme_chosen.emit(self.theme_combo.currentData()))
+        self.themes_folder_button = QPushButton()
+        self.themes_folder_button.clicked.connect(self.themes_folder_requested)
+        self.themes_reload_button = QPushButton()
+        self.themes_reload_button.clicked.connect(self.themes_reload_requested)
+        self.color_theme_combo = QComboBox()
+        for appearance_code in COLOR_THEMES:
+            self.color_theme_combo.addItem("", appearance_code)
+        self.color_theme_combo.activated.connect(
+            lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.currentData())
+        )
+        self._accent_color = ""
+        self.accent_button = QPushButton()
+        self.accent_button.clicked.connect(self._on_accent_button_clicked)
+        self.accent_reset_button = QPushButton()
+        self.accent_reset_button.clicked.connect(self._on_accent_reset_clicked)
+
     def _build_general_tab(self) -> QWidget:
-        self.language_label, self.color_theme_label, self.ai_analysis_label = QLabel(), QLabel(), QLabel()
+        self.language_label, self.theme_label, self.color_theme_label = QLabel(), QLabel(), QLabel()
+        self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
+        self.look_header, self.other_header = QLabel(), QLabel()
+        for header_label in (self.look_header, self.other_header):
+            set_text_role(header_label, "section")
         general_tab = QWidget()
         general_layout = QFormLayout(general_tab)
+        apply_page_margins(general_layout)
+        apply_form_spacing(general_layout)
         general_layout.addRow(self.language_label, self.language_combo)
+        general_layout.addRow(self.look_header)
+        theme_row = _build_button_row(self.theme_combo, self.themes_folder_button, self.themes_reload_button)
+        general_layout.addRow(self.theme_label, theme_row)
         general_layout.addRow(self.color_theme_label, self.color_theme_combo)
+        accent_row = _build_button_row(self.accent_button, self.accent_reset_button, is_field_stretched=False)
+        general_layout.addRow(self.accent_label, accent_row)
+        general_layout.addRow(self.other_header)
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
         return general_tab
+
+    def _show_accent_color(self) -> None:
+        if self._accent_color:
+            self.accent_button.setIcon(build_color_swatch_icon(self._accent_color))
+            self.accent_button.setText(self._accent_color)
+        else:
+            self.accent_button.setIcon(build_color_swatch_icon(self.palette().highlight().color().name()))
+            self.accent_button.setText(self.tr("Theme default"))
+        self.accent_reset_button.setEnabled(bool(self._accent_color))
+
+    def _on_accent_button_clicked(self) -> None:
+        current_color = self._accent_color or self.palette().highlight().color().name()
+        chosen_color = ask_color(self, current_color, self.tr("Accent color"))
+        if chosen_color is not None:
+            self._accent_color = chosen_color
+            self._show_accent_color()
+            self.accent_color_chosen.emit(chosen_color)
+
+    def _on_accent_reset_clicked(self) -> None:
+        self._accent_color = ""
+        self.accent_color_chosen.emit("")
+        self._show_accent_color()
+
+
+def _build_button_row(main_widget: QWidget, *buttons: QPushButton, is_field_stretched: bool = True) -> QWidget:
+    """A field followed by its buttons, on one form row (the field takes the width, or the row stays compact)."""
+    row = QWidget()
+    row_layout = QHBoxLayout(row)
+    row_layout.setContentsMargins(0, 0, 0, 0)
+    row_layout.setSpacing(SPACING_S)
+    row_layout.addWidget(main_widget, 1 if is_field_stretched else 0)
+    for button in buttons:
+        row_layout.addWidget(button)
+    if not is_field_stretched:
+        row_layout.addStretch()
+    return row

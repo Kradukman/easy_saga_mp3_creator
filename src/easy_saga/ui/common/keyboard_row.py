@@ -11,8 +11,6 @@ from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QFrame
 
 _RETURN_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
-# The focused row is outlined in the highlight color (cheap: one style sheet per row).
-_ROW_STYLE = "#keyboardAnswerRow:focus { border: 2px solid palette(highlight); border-radius: 4px; }"
 
 
 class KeyboardAnswerRow(QFrame):
@@ -20,10 +18,9 @@ class KeyboardAnswerRow(QFrame):
 
     def __init__(self, on_move: Callable[[int], None], on_return: Callable[[], None]) -> None:
         super().__init__()
-        self.setObjectName("keyboardAnswerRow")
+        self.setObjectName("keyboardAnswerRow")  # the focused row is outlined in the accent: theme_base.qss
         self.setFrameShape(QFrame.Shape.StyledPanel)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setStyleSheet(_ROW_STYLE)
         self._on_move = on_move
         self._on_return = on_return
 

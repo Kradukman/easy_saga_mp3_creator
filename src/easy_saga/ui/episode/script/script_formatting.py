@@ -1,18 +1,20 @@
 """Where a format chosen in the Script tab goes: the selected letters, a character, a setup, or a line type.
 
 - letters inside a line: those letters only;
-- a cue (Character line): the first time, the character's name in every cue of the episode; then (and
-  always for a cue said with a recording setup, e.g. JEREFA VO) the user is asked: this line only, all
-  lines of the character, all lines of its setup, or all Character lines;
-- a whole line of another type: the user is asked: this line only, or all lines of that type in this
-  episode (the episode's layout is then "modified", until saved as a custom layout).
-The episode's rules (`EpisodeFormatting`) are kept here and given to the editor to draw.
+- a cue (Character line): this line only, all lines of the character, all lines of its recording setup (e.g.
+  JEREFA VO), or all Character lines;
+- a whole line of another type: this line only, or all lines of that type in this episode (the episode's
+  layout is then "modified", until saved as a custom layout).
+The user chooses in the "Apply to" list (`format_scope_choice.py`), which shows `list_targets_at_cursor`; the
+choice (`chosen_target`) is kept, and falls back to the nearest target where it does not exist (a setup → the
+character → this line). No question is asked. The episode's rules (`EpisodeFormatting`) are kept here and given
+to the editor to draw.
 """
 
 from collections.abc import Callable
 
 from PySide6.QtCore import QCoreApplication, QObject, Signal
-from PySide6.QtWidgets import QMessageBox, QWidget
+from PySide6.QtWidgets import QWidget
 
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
@@ -24,6 +26,9 @@ from easy_saga.ui.episode.script.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 
 THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES = "this_line", "character", "setup", "type"
+
+# Where the user's choice goes when it does not exist on the selected line.
+_FALLBACK_TARGETS = {ALL_SETUP_LINES: ALL_CHARACTER_LINES, ALL_CHARACTER_LINES: THIS_LINE, ALL_TYPE_LINES: THIS_LINE}
 
 # Gives the speakers of an editor element (cue line), as the analysis names them.
 SpeakersOfElement = Callable[[int], list[str]]
@@ -46,6 +51,7 @@ class ScriptFormatting(QObject):
         self._layout_setup_formats: dict[str, TextFormat] = {}
         self._setup_ids_by_cue_key: dict[str, str] = {}
         self._setup_names_by_id: dict[str, str] = {}
+        self.chosen_target = THIS_LINE  # the user's choice in the "Apply to" list
 
     # ----- State --------------------------------------------------------------
 
@@ -87,88 +93,75 @@ class ScriptFormatting(QObject):
 
     # ----- A new format -------------------------------------------------------
 
-    def apply_text_format(self, text_format: TextFormat) -> None:
-        """Send the chosen format where it belongs (asking the user when it could go to several places)."""
+    def list_targets_at_cursor(self) -> list[tuple[str, str]]:
+        """Where a format could go for the selection: (key, text) pairs; [] for letters inside a line."""
         selection_place = self._script_editor.get_selection_place()
         if selection_place is None:
-            self._script_editor.apply_user_format(text_format)
-            return
+            return []
         element_index, element_type, is_whole_line = selection_place
         if is_cue_type(element_type):
-            self._apply_to_cue(element_index, element_type, text_format)
-        elif is_whole_line:
-            self._apply_to_whole_line(element_type, text_format)
-        else:
-            self._script_editor.apply_user_format(text_format)
+            speaker_name = self._find_selected_speaker(element_index)
+            if not speaker_name:
+                return []
+            return self._list_cue_targets(element_type, speaker_name, self._find_setup_id(element_index))
+        return self._list_line_targets(element_type) if is_whole_line else []
 
-    def _apply_to_cue(self, element_index: int, cue_type: ScriptElementType, text_format: TextFormat) -> None:
-        speaker_name = self._find_selected_speaker(element_index)
-        if not speaker_name:
+    def get_effective_target(self, targets: list[tuple[str, str]]) -> str:
+        """The user's choice if the selection has it, else the nearest one (a setup → the character → this line)."""
+        target_keys = [target_key for target_key, _text in targets]
+        target_key = self.chosen_target
+        while target_key not in target_keys and target_key in _FALLBACK_TARGETS:
+            target_key = _FALLBACK_TARGETS[target_key]
+        return target_key if target_key in target_keys else ""
+
+    def apply_text_format(self, text_format: TextFormat) -> None:
+        """Send the chosen format where the "Apply to" choice says (the letters when there is no choice)."""
+        target_key = self.get_effective_target(self.list_targets_at_cursor())
+        if target_key in ("", THIS_LINE):
             self._script_editor.apply_user_format(text_format)
             return
-        character_key = name_key(speaker_name)
-        current_name_format = self._get_character_format(character_key)
-        setup_id = self._setup_ids_by_cue_key.get(name_key(self._get_element_text(element_index)), "")
-        if current_name_format is None and not setup_id:  # the first format of this character: every cue of theirs
-            self.change_formatting(self.formatting.with_character_format(character_key, text_format))
-            return
-        current_name_format = current_name_format or TextFormat()
-        target = ask_format_target(self._dialog_parent, self._list_cue_targets(speaker_name, setup_id))
-        if target == THIS_LINE:
-            self._script_editor.apply_user_format(text_format)
-        elif target == ALL_CHARACTER_LINES:
-            self.change_formatting(
-                self.formatting.with_character_format(character_key, current_name_format.merged_with(text_format))
-            )
-        elif target == ALL_SETUP_LINES:
+        element_index, element_type, _is_whole_line = self._script_editor.get_selection_place()
+        if target_key == ALL_TYPE_LINES:
+            self.change_formatting(self.formatting.with_type_format(element_type, text_format))
+        elif target_key == ALL_CHARACTER_LINES:
+            character_key = name_key(self._find_selected_speaker(element_index))
+            name_format = (self._get_character_format(character_key) or TextFormat()).merged_with(text_format)
+            self.change_formatting(self.formatting.with_character_format(character_key, name_format))
+        elif target_key == ALL_SETUP_LINES:
+            setup_id = self._find_setup_id(element_index)
             setup_format = self.formatting.setup_formats.get(setup_id, TextFormat()).merged_with(text_format)
             self.change_formatting(self.formatting.with_setup_format(setup_id, setup_format))
-        elif target == ALL_TYPE_LINES:
-            self.change_formatting(self.formatting.with_type_format(cue_type, text_format))
 
-    def _apply_to_whole_line(self, element_type: ScriptElementType, text_format: TextFormat) -> None:
-        type_name = get_type_name(element_type)
-        targets = [
+    def _find_setup_id(self, element_index: int) -> str:
+        """The recording setup of a cue ("" for the normal voice)."""
+        return self._setup_ids_by_cue_key.get(name_key(self._get_element_text(element_index)), "")
+
+    def _list_line_targets(self, element_type: ScriptElementType) -> list[tuple[str, str]]:
+        """This line, or every line of its type (the episode's layout is then modified)."""
+        return [
             (THIS_LINE, QCoreApplication.translate("ScriptFormatting", "This line only")),
             (
                 ALL_TYPE_LINES,
-                QCoreApplication.translate(
-                    "ScriptFormatting", "All {0} lines of this episode (changes the layout)"
-                ).format(type_name),
+                QCoreApplication.translate("ScriptFormatting", "All {0} lines").format(get_type_name(element_type)),
             ),
         ]
-        target = ask_format_target(self._dialog_parent, targets)
-        if target == THIS_LINE:
-            self._script_editor.apply_user_format(text_format)
-        elif target == ALL_TYPE_LINES:
-            self.change_formatting(self.formatting.with_type_format(element_type, text_format))
 
-    def _list_cue_targets(self, speaker_name: str, setup_id: str) -> list[tuple[str, str]]:
+    def _list_cue_targets(self, cue_type: ScriptElementType, speaker_name: str, setup_id: str) -> list[tuple[str, str]]:
+        """This line, the character's lines, its setup's lines (when the cue has one), every Character line."""
+        this_line_target, type_target = self._list_line_targets(cue_type)
         targets = [
-            (THIS_LINE, QCoreApplication.translate("ScriptFormatting", "This line only")),
+            this_line_target,
             (
                 ALL_CHARACTER_LINES,
                 QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(speaker_name),
             ),
         ]
         if setup_id:
+            setup_name = self._setup_names_by_id.get(setup_id, "")
             targets.append(
-                (
-                    ALL_SETUP_LINES,
-                    QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(
-                        self._setup_names_by_id.get(setup_id, "")
-                    ),
-                )
+                (ALL_SETUP_LINES, QCoreApplication.translate("ScriptFormatting", "All lines of {0}").format(setup_name))
             )
-        targets.append(
-            (
-                ALL_TYPE_LINES,
-                QCoreApplication.translate(
-                    "ScriptFormatting", "All Character lines of this episode (changes the layout)"
-                ),
-            )
-        )
-        return targets
+        return [*targets, type_target]
 
     def _find_selected_speaker(self, element_index: int) -> str:
         """The speaker whose name is selected in the cue, else its first speaker ("" for none)."""
@@ -218,15 +211,3 @@ def _layer_formats(
     for key, episode_format in episode_formats.items():
         layered_formats[key] = layered_formats.get(key, TextFormat()).merged_with(episode_format)
     return layered_formats
-
-
-def ask_format_target(parent: QWidget, targets: list[tuple[str, str]]) -> str | None:
-    """Ask where the format goes; the key of the chosen target, None when the user cancels."""
-    question_box = QMessageBox(parent)
-    question_box.setWindowTitle(QCoreApplication.translate("ScriptFormatting", "Apply the formatting"))
-    question_box.setText(QCoreApplication.translate("ScriptFormatting", "Where should this formatting go?"))
-    buttons_by_key = {key: question_box.addButton(text, QMessageBox.ButtonRole.AcceptRole) for key, text in targets}
-    question_box.addButton(QMessageBox.StandardButton.Cancel)
-    question_box.exec()
-    clicked_button = question_box.clickedButton()
-    return next((key for key, button in buttons_by_key.items() if button is clicked_button), None)

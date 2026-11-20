@@ -9,6 +9,8 @@ import threading
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.theme import style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ml.model_files import ALL_MODELS, DownloadCancelledError, download_all_models, is_model_downloaded
 from easy_saga.ui.common.ai_models import (
@@ -61,7 +63,9 @@ class AiAnalysisDialog(QDialog):
         buttons_layout.addWidget(self.cancel_download_button)
         buttons_layout.addStretch()
         buttons_layout.addWidget(self.close_button)
+        style_state.set_style_role(self.download_button, "primary")
         dialog_layout = QVBoxLayout(self)
+        spacing.apply_dialog_margins(dialog_layout)
         for widget in (
             self.explanation_label,
             self.models_label,

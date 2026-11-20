@@ -129,6 +129,8 @@ src/easy_saga/ui/
 
 ## 7. Pretty, but never at the cost of performance
 
+- **Visual design (colors, spacing, type, themes, the review checklist) follows the `expert-ui-designer` skill.**
+  Colors come from theme tokens (`ui/common/theme/`), never from a hex value or a `setStyleSheet` in a feature file.
 - Aim for a clean, modern, consistent look: one stylesheet (QSS) applied once at startup, consistent
   spacing, alignment and icons, and readable fonts. Light and dark mode should follow the OS.
 - Performance wins over looks: no effect that slows the UI.

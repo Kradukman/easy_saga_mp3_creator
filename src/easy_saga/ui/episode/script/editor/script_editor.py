@@ -31,6 +31,7 @@ from PySide6.QtWidgets import QMenu, QTextEdit
 from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
+from easy_saga.core.episode.script.dialog_spelling import SpellingIssue
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, is_cue_type
@@ -52,6 +53,8 @@ from easy_saga.ui.episode.script.editor.editor_document import (
     build_line_state,
     get_element_index,
     list_element_blocks,
+    replace_element_texts,
+    replace_text_ranges,
     without_user_formats,
     write_element,
     write_element_text,
@@ -64,6 +67,7 @@ from easy_saga.ui.episode.script.script_highlighter import build_highlight_selec
 from easy_saga.ui.episode.script.script_text_view import is_cue_pick_click
 
 _CHANGE_DEBOUNCE_MILLISECONDS = 500
+_MIN_WRAP_WIDTH = 120  # pixels: the text stays readable in a very narrow area
 _RETURN_KEYS = (Qt.Key.Key_Return, Qt.Key.Key_Enter)
 _COMPLETER_KEYS = (*_RETURN_KEYS, Qt.Key.Key_Escape, Qt.Key.Key_Tab, Qt.Key.Key_Backtab)
 # Called with the context menu, the element index under the cursor and the offset in its text.
@@ -123,20 +127,16 @@ class ScriptEditor(QTextEdit):
 
     def replace_element_texts(self, new_text_by_element_index: dict[int, str]) -> None:
         """Replace the whole text of these elements (lines keep their type), in one step of the undo history."""
-        element_blocks = self.list_element_blocks()
-        edit_cursor = QTextCursor(self.document())
-        edit_cursor.beginEditBlock()
-        # From the end, so the positions of the blocks still to change do not move.
-        for element_index in sorted(new_text_by_element_index, reverse=True):
-            if element_index >= len(element_blocks):
-                continue
-            block = element_blocks[element_index]
-            edit_cursor.setPosition(block.position() + 1)
-            first_character_format = edit_cursor.charFormat()
-            edit_cursor.setPosition(block.position())
-            edit_cursor.setPosition(block.position() + len(block.text()), QTextCursor.MoveMode.KeepAnchor)
-            edit_cursor.insertText(new_text_by_element_index[element_index], first_character_format)
-        edit_cursor.endEditBlock()
+        replace_element_texts(self.document(), new_text_by_element_index)
+
+    def replace_text_ranges(self, replacements: list[tuple[int, int, int, str]]) -> None:
+        """Replace parts of lines (element index, start, end, new text), in one step of the undo history."""
+        replace_text_ranges(self.document(), replacements)
+
+    def set_spelling_check(self, find_issues: Callable[[str], list[SpellingIssue]] | None) -> None:
+        """Underline the issues of the dialog lines (None: no spelling check)."""
+        self._highlighter.set_spelling_check(find_issues)
+        self._highlighter.rehighlight()
 
     def get_elements(self) -> list[ScriptElement]:
         """The typed lines of the editor (empty lines are left out)."""
@@ -289,7 +289,7 @@ class ScriptEditor(QTextEdit):
         return build_block_format(self._page_layout, line_state, self.document(), self.logicalDpiX())
 
     def _apply_layout_to_all_lines(self) -> None:
-        self.setLineWrapColumnOrWidth(round(self._page_layout.text_width * self.logicalDpiX()) + GUTTER_WIDTH)
+        fit_line_wrap(self, self._page_layout.text_width)
         with self._not_an_edit():
             block = self.document().firstBlock()
             while block.isValid():
@@ -318,6 +318,7 @@ class ScriptEditor(QTextEdit):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
+        fit_line_wrap(self, self._page_layout.text_width)
         contents_rect = self.contentsRect()
         self.gutter.setGeometry(contents_rect.left(), contents_rect.top(), GUTTER_WIDTH, contents_rect.height())
 
@@ -467,3 +468,14 @@ class ScriptEditor(QTextEdit):
         text_cursor.insertText(character_name)
         self.setTextCursor(text_cursor)
         self._line_types.insert_next_line()
+
+
+def fit_line_wrap(editor: QTextEdit, text_width_inches: float) -> None:
+    """Lines as long as the layout's (as in the exports), or shorter when the editor is narrower: no side scroll.
+
+    Laid out again only when the width changes (a long script takes time to wrap).
+    """
+    page_width = round(text_width_inches * editor.logicalDpiX()) + GUTTER_WIDTH
+    wrap_width = max(min(page_width, editor.viewport().width()), _MIN_WRAP_WIDTH)
+    if wrap_width != editor.lineWrapColumnOrWidth():
+        editor.setLineWrapColumnOrWidth(wrap_width)

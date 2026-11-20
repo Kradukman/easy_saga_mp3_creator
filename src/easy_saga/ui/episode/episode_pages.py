@@ -35,11 +35,13 @@ class EpisodePages(QStackedWidget):
     highlight_settings_requested = Signal()
     character_rename_requested = Signal(str)  # character name: "Rename…" in an episode
     character_rename_typed = Signal(str, str)  # old name, new name typed in place (a table cell)
+    dictionary_word_added = Signal(str)  # a word added to the project's spelling dictionary (from a script)
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character" in an episode)
 
     def __init__(self) -> None:
         super().__init__()
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
+        self._dictionary_words: tuple[str, ...] = ()
         self._highlight_own_colors: dict[str, str] = {}  # given to the episodes added later too
         # What the user shows as tabs (the other sections and lists are in the project tree or hidden).
         self._tab_sections: list[str] = list(SECTIONS)
@@ -168,12 +170,23 @@ class EpisodePages(QStackedWidget):
         for tab_index in range(self.count()):
             self.get_script_tab(tab_index).set_custom_layouts(custom_layouts)
 
+    def set_dictionary_words(self, dictionary_words: tuple[str, ...]) -> None:
+        """The project's spelling dictionary changed: every episode accepts its words."""
+        self._dictionary_words = dictionary_words
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).spelling.set_dictionary_words(dictionary_words)
+
     def set_project_name_knowledge(self, knowledge_by_episode_id: dict[str, ProjectNameKnowledge]) -> None:
         """Give each episode what the other episodes know about character names."""
         for tab_index in range(self.count()):
             script_tab = self.get_script_tab(tab_index)
             episode_id = script_tab.get_episode().episode_id
             script_tab.set_project_name_knowledge(knowledge_by_episode_id.get(episode_id, ProjectNameKnowledge()))
+
+    def flush_pending_edits(self) -> None:
+        """Take into account what was typed in the last 0.5 s, in every episode."""
+        for tab_index in range(self.count()):
+            self.get_script_tab(tab_index).flush_pending_edits()
 
     def rename_character(self, old_name: str, new_name: str, other_old_names: tuple[str, ...] = ()) -> None:
         """Rewrite the character's cue lines in every episode (also those of its other names)."""
@@ -246,6 +259,8 @@ class EpisodePages(QStackedWidget):
         episode_page = EpisodePage(episode)
         script_tab = episode_page.script_tab
         script_tab.set_custom_layouts(self._custom_layouts)
+        script_tab.spelling.set_dictionary_words(self._dictionary_words)
+        script_tab.spelling.dictionary_word_added.connect(self.dictionary_word_added)
         script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)

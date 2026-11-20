@@ -30,7 +30,7 @@ def write_fountain_text(script_elements: list[ScriptElement]) -> str:
     """The Fountain text of these elements, ending with a line break."""
     fountain_lines: list[str] = []
     for script_element in script_elements:
-        if _starts_paragraph(script_element) and fountain_lines:
+        if starts_new_paragraph(script_element) and fountain_lines:
             fountain_lines.append("")
         fountain_lines.append(_write_element(_with_emphasis_markers(script_element)))
     return "\n".join(fountain_lines) + "\n"
@@ -45,7 +45,7 @@ def save_fountain_file(path: Path, script_elements: list[ScriptElement]) -> None
     path.write_text(write_fountain_text(script_elements), encoding="utf-8")
 
 
-def _starts_paragraph(script_element: ScriptElement) -> bool:
+def starts_new_paragraph(script_element: ScriptElement) -> bool:
     """Directions between speeches, headings, characters and notes are separate Fountain paragraphs."""
     line_type = get_line_type(script_element.element_type)
     return line_type.starts_fountain_paragraph or (line_type.is_direction and not script_element.is_in_speech)

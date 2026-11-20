@@ -1,6 +1,6 @@
 """Left side panel listing the scenes (with a search).
 
-Clicking a scene jumps to it in the script; right-click hides the panel.
+Clicking a scene jumps to it in the script; right-click ▸ Hide scenes hides this panel only (the navigator does).
 """
 
 from PySide6.QtCore import QSignalBlocker, Qt, Signal

@@ -1,4 +1,4 @@
-"""What the right-click menus of the Script tab add: character actions, structure actions, export of scenes.
+"""What the right-click menus of the Script tab add: spelling, character actions, structure actions, export of scenes.
 
 `ScriptContextMenus` fills the menus of the original text (a line of the analysis), of the editor (an element,
 taken back to its analysis line) and of the list tabs' rows.
@@ -39,8 +39,9 @@ class ScriptContextMenus(QObject):
         )
 
     def add_actions_at_element(self, context_menu: QMenu, element_index: int, position_in_element: int) -> None:
-        """Right-click in the editor: the same actions, on the analysis line of the element."""
+        """Right-click in the editor: the spelling fixes, then the same actions, on the analysis line of the element."""
         self._tab.flush_pending_edits()
+        self._tab.spelling.add_actions(context_menu, element_index, position_in_element)
         line_position = self._tab.state.get_line_lookup().element_to_line_position(element_index, position_in_element)
         if line_position is not None:
             self.add_actions_at_line(context_menu, *line_position)

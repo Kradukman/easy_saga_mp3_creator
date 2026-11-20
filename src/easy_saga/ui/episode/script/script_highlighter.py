@@ -22,15 +22,13 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QTextEdit
 
+from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.core.episode.script.analysis.ai_type_refinement import AI_RULE_NAMES
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_style
-
-# Underline color of segments the classifier was not sure about.
-_DOUBTFUL_UNDERLINE_COLOR = "#e0a000"
 
 
 def build_highlight_selections(
@@ -125,7 +123,7 @@ def _with_doubtful_underline(text_format: QTextCharFormat) -> QTextCharFormat:
     """Copy of the format with a dotted underline, to show the segment needs review."""
     doubtful_format = QTextCharFormat(text_format)
     doubtful_format.setUnderlineStyle(QTextCharFormat.UnderlineStyle.DotLine)
-    doubtful_format.setUnderlineColor(QColor(_DOUBTFUL_UNDERLINE_COLOR))
+    doubtful_format.setUnderlineColor(current_tokens().color("warning"))  # the classifier was not sure
     return doubtful_format
 
 

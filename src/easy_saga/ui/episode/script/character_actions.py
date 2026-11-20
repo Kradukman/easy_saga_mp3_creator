@@ -1,4 +1,4 @@
-"""The character actions of the right-click menus of the Script tab: rename, re-assign, export the lines.
+"""The character actions of the right-click menus of the Script tab: rename, merge, re-assign, export the lines.
 
 `CharacterActions` chooses the cue lines an action is about (the picked lines, the cue lines of a selection
 over several lines, this cue, or the speeches of list rows) and adds the actions (`character_rename_menu.py`).
@@ -24,6 +24,7 @@ class CharacterActions(QObject):
     rename_requested = Signal(str)  # rename this character everywhere
     reassign_requested = Signal(list, str)  # (cue line indexes, name): these lines only
     export_requested = Signal(str)  # export the lines of this character
+    merge_requested = Signal(str, str)  # (merged name, kept name): "X is the same character as ▸"
 
     def __init__(
         self,
@@ -58,14 +59,24 @@ class CharacterActions(QObject):
     def add_actions_for_rows(self, context_menu: QMenu, line_indexes: list[int]) -> None:
         """Right-click on rows of a list (Dialog tab, a character's lines): the cue lines of their speeches."""
         line_lookup = self._get_line_lookup()
-        cue_line_indexes = sorted(
+        cue_line_indexes = self._list_cue_lines_of_rows(line_indexes)
+        self._add_actions(context_menu, line_lookup.list_speakers(line_indexes), cue_line_indexes)
+
+    def reassign_rows(self, line_indexes: list[int], new_name: str) -> None:
+        """Rows dragged onto a character: their speeches are said by that character (like Re-assign to ▸)."""
+        cue_line_indexes = self._list_cue_lines_of_rows(line_indexes)
+        if cue_line_indexes:
+            self.reassign_requested.emit(cue_line_indexes, new_name)
+
+    def _list_cue_lines_of_rows(self, line_indexes: list[int]) -> list[int]:
+        line_lookup = self._get_line_lookup()
+        return sorted(
             {
                 cue_line
                 for line_index in line_indexes
                 if (cue_line := line_lookup.find_cue_line_of(line_index)) is not None
             }
         )
-        self._add_actions(context_menu, line_lookup.list_speakers(line_indexes), cue_line_indexes)
 
     def _add_actions(self, context_menu: QMenu, speaker_names: list[str], cue_line_indexes: list[int]) -> None:
         add_character_rename_actions(
@@ -77,6 +88,7 @@ class CharacterActions(QObject):
             lambda: self._ask_cue_lines_name(cue_line_indexes),
             lambda new_name: self.reassign_requested.emit(cue_line_indexes, new_name),
             self.export_requested.emit,
+            self.merge_requested.emit,
         )
 
     def _list_selected_cue_lines(self) -> list[int]:

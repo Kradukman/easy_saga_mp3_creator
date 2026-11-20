@@ -11,10 +11,10 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QLabel, QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import Episode
 from easy_saga.ui.common.navigation_element_drag import (
-    DROP_HIGHLIGHT_STYLE,
     SECTION_KEY_PREFIX,
     build_section_key,
     is_drag_distance,
@@ -159,15 +159,15 @@ class EpisodePage(QWidget):
         if not _get_dragged_section_key(event):
             event.ignore()
             return
-        self.setStyleSheet("#EpisodePage { " + DROP_HIGHLIGHT_STYLE + " }")
+        set_style_state(self, "dropTarget", True)
         event.acceptProposedAction()
 
     def dragLeaveEvent(self, event: QEvent) -> None:
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         super().dragLeaveEvent(event)
 
     def dropEvent(self, event: QDropEvent) -> None:
-        self.setStyleSheet("")
+        set_style_state(self, "dropTarget", False)
         section_key = _get_dragged_section_key(event)
         if section_key:
             event.acceptProposedAction()
