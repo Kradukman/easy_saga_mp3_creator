@@ -24,7 +24,7 @@ from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
-from easy_saga.ui.application.speech_to_text_dialog import SpeechToTextDialog
+from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library_window import SoundLibraryWindow
@@ -74,7 +74,7 @@ class MainWindow(QMainWindow):
         )
         # Kept between openings, so a download goes on when the dialog is closed.
         self.ai_analysis_dialog = AiAnalysisDialog(self)
-        self.speech_to_text_dialog = SpeechToTextDialog(self)
+        self.rush_analysis_dialog = RushAnalysisDialog(self)
         self.menus = MainMenus(self, self.shortcut_registry, languages.current)
         self.settings_dialog = SettingsDialog(self.shortcut_registry, self)
         self.appearance = AppearanceController(self.menus, self.settings_dialog)
@@ -241,7 +241,7 @@ class MainWindow(QMainWindow):
             menus.toggle_scenes_action: lambda: self._toggle_navigator(is_scenes_only=True),
             menus.customize_tree_action: self.navigation.show_layout_dialog,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
-            menus.speech_to_text_action: self._show_speech_to_text_dialog,
+            menus.speech_to_text_action: self._show_rush_analysis_dialog,
             menus.reanalyze_with_ai_action: episode_pages.start_ai_type_refinement,
             menus.rename_character_action: self.rename_flow.rename_focused_character,
             menus.undo_rename_action: self.rename_flow.undo_last_rename,
@@ -265,8 +265,8 @@ class MainWindow(QMainWindow):
     def _connect_pages(self) -> None:
         episode_pages = self.episode_pages
         episode_pages.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
-        episode_pages.speech_settings_requested.connect(self._show_speech_to_text_dialog)
-        self.speech_to_text_dialog.speech_model_ready.connect(episode_pages.start_waiting_rushes)
+        episode_pages.speech_settings_requested.connect(self._show_rush_analysis_dialog)
+        self.rush_analysis_dialog.speech_model_ready.connect(episode_pages.start_waiting_rushes)
         episode_pages.layout_editing_requested.connect(self._edit_page_layout)
         episode_pages.episodes_changed.connect(self._refresh_sidebar)
         episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode
@@ -399,11 +399,11 @@ class MainWindow(QMainWindow):
         self.ai_analysis_dialog.raise_()
         self.ai_analysis_dialog.activateWindow()
 
-    def _show_speech_to_text_dialog(self) -> None:
+    def _show_rush_analysis_dialog(self) -> None:
         """Tools > Speech to text… (also the link in a rush): non-modal, so the user keeps working."""
-        self.speech_to_text_dialog.show()
-        self.speech_to_text_dialog.raise_()
-        self.speech_to_text_dialog.activateWindow()
+        self.rush_analysis_dialog.show()
+        self.rush_analysis_dialog.raise_()
+        self.rush_analysis_dialog.activateWindow()
 
     def _on_ai_analysis_toggled(self, is_enabled: bool) -> None:
         if is_enabled:

@@ -34,7 +34,7 @@ _BYTES_PER_MEGABYTE = 1024 * 1024
 _STATE_COLUMN, _BUTTON_COLUMN = 1, 2
 
 
-class SpeechToTextDialog(QDialog):
+class RushAnalysisDialog(QDialog):
     """One row per speech model; the chosen one transcribes the rushes."""
 
     speech_model_ready = Signal()  # the chosen model can be used now (downloaded, or another one chosen)

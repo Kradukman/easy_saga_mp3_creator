@@ -116,7 +116,7 @@ the text, right-click: Edit text / Delete line). Edits are pure functions of `co
 (`with_added_segment`, `with_segment_text`, `without_segment`); the panel emits `transcript_edited` (autosave).
 Waveform mouse: `rush_view_box.py` (left-drag selects, Shift / middle-drag / horizontal swipe pans, wheel zooms,
 right-click → `RushBlock.build_waveform_menu`: Add a transcript line for the selection). The models are downloaded
-from `ui/application/speech_to_text_dialog.py` (Tools ▸ Speech to text…, `ui/common/speech_model_download.py`), which
+from `ui/application/rush_analysis_dialog.py` (Tools ▸ Speech to text…, `ui/common/speech_model_download.py`), which
 also saves the chosen model (`ai_models.get_chosen_speech_model`: multilingual large-v3-turbo or English
 distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `speech_model_ready` → `EpisodePages.start_waiting_rushes`.
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt) on samples decoded by `audio/speech_audio.py` (16 kHz

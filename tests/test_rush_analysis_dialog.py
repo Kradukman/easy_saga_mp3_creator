@@ -3,8 +3,8 @@
 from PySide6.QtCore import QSettings
 
 from easy_saga.ml.model_files import ENGLISH_SPEECH, MULTILINGUAL_SPEECH
-from easy_saga.ui.application import speech_to_text_dialog as dialog_module
-from easy_saga.ui.application.speech_to_text_dialog import SpeechToTextDialog
+from easy_saga.ui.application import rush_analysis_dialog as dialog_module
+from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.common.ai_models import SPEECH_MODEL_SETTING, get_chosen_speech_model
 
@@ -18,7 +18,7 @@ def _build_dialog(qtbot, monkeypatch, downloaded_names):
         lambda: get_chosen_speech_model().spec.name in downloaded_names,
     )
     QSettings().remove(SPEECH_MODEL_SETTING)
-    dialog = SpeechToTextDialog()
+    dialog = RushAnalysisDialog()
     qtbot.addWidget(dialog)
     return dialog
 
