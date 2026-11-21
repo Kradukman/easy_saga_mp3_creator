@@ -1205,7 +1205,7 @@ The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
 - class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
   - methods: tickStrings
 - class `_EdgesOnlyRegion`: A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
-  - methods: mouseDragEvent
+  - methods: hoverEvent, mouseDragEvent
 - class `RushWaveformView`: Shows the peaks of one file; a click or a drag of the playhead asks to seek there.
   - signals: seek_requested(float), context_menu_requested(QPoint), clip_edges_changed(float, float), gain_change_requested(float, float, float, bool)
   - methods: __init__, show_peaks, set_gain, get_drawn_maximums, clear_peaks, show_clip, get_clip_band, get_selection, clear_selection, keyPressEvent, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+12 private)

@@ -586,11 +586,27 @@ def _waveform_point(waveform_view, seconds):
     return waveform_view.mapFromScene(scene_point)
 
 
+def _hover(viewport, point):
+    """The mouse comes over `point` before pressing, as a real mouse does (items under it may claim the drag)."""
+    hover_event = QMouseEvent(
+        QEvent.Type.MouseMove,
+        QPointF(point),
+        QPointF(viewport.mapToGlobal(point)),
+        Qt.MouseButton.NoButton,
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    QTest.qWait(15)  # pyqtgraph drops mouse moves closer than 10 ms
+    QApplication.sendEvent(viewport, hover_event)
+    QTest.qWait(15)
+
+
 def _drag_on_waveform(waveform_view, from_seconds, to_seconds, modifiers=Qt.KeyboardModifier.NoModifier):
     """A real mouse drag: press, a few moves with the button held, release."""
     viewport = waveform_view.viewport()
     start_point = _waveform_point(waveform_view, from_seconds)
     end_point = _waveform_point(waveform_view, to_seconds)
+    _hover(viewport, start_point)
     QTest.mousePress(viewport, Qt.MouseButton.LeftButton, modifiers, start_point)
     for step in range(1, 6):
         move_point = start_point + (end_point - start_point) * step / 5
@@ -806,6 +822,7 @@ def _drag_up_on_waveform(waveform_view, at_seconds, up_pixels):
     viewport = waveform_view.viewport()
     start_point = _waveform_point(waveform_view, at_seconds)
     end_point = start_point - QPoint(0, up_pixels)
+    _hover(viewport, start_point)
     QTest.mousePress(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start_point)
     for step in range(1, 7):
         move_point = start_point + (end_point - start_point) * step / 6
@@ -849,7 +866,7 @@ def test_dragging_up_on_a_selection_makes_only_it_louder(qtbot, tmp_path):
     assert drawn_maximums[peak_times > 1.2].max() == pytest.approx(0.5, abs=0.01)  # outside: unchanged
     assert waveform_view.get_selection() is not None  # the selection stays
     assert saved_changes == ["changed"]  # once, when the drag is let go
-    assert not block.volume_note_label.isHidden()
+    assert block.volume_note_label.text() == "Volume changed"
     assert rushes_tab.get_rush_gains()[0][1] == block.volume.rush_gain
 
 
@@ -881,7 +898,7 @@ def test_the_volume_is_reset_from_the_right_click(qtbot, tmp_path):
     _menu_action(block, "Reset volume of the rush").trigger()
     assert block.volume.rush_gain == RushGain()
     assert not _menu_action(block, "Reset volume of the rush").isEnabled()
-    assert block.volume_note_label.isHidden()
+    assert block.volume_note_label.text() == ""
 
 
 def test_saved_volume_changes_come_back_with_the_rush(qtbot, tmp_path):

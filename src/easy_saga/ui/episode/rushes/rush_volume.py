@@ -74,9 +74,13 @@ class RushVolume(QObject):
         self.gain_changed.emit(rush_gain, is_finished)
 
     def _show_note(self) -> None:
-        """ "Volume changed", its tooltip listing the passages and their gains."""
-        self._note_label.setVisible(self.rush_gain.is_changed())
-        self._note_label.setText(self.tr("Volume changed"))
+        """Volume changed, its tooltip listing the passages and their gains.
+
+        The note keeps its room even when empty: showing it during a drag must not move the waveform under the mouse
+        (a header that wraps would grow a row)."""
+        note_text = self.tr("Volume changed")
+        self._note_label.setMinimumWidth(self._note_label.fontMetrics().horizontalAdvance(note_text))
+        self._note_label.setText(note_text if self.rush_gain.is_changed() else "")
         passage_lines = [
             f"{format_time_code(passage.start_seconds)} – {format_time_code(passage.end_seconds)}: "
             f"{passage.gain_db:+.1f} dB"

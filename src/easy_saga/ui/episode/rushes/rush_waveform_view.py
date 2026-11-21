@@ -44,6 +44,11 @@ class _EdgesOnlyRegion(pyqtgraph.LinearRegionItem):
     """A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
     so a drag inside it is the waveform's (a volume change, a new selection)."""
 
+    def hoverEvent(self, event) -> None:
+        """Never claim the drag: pyqtgraph would give it to the band (which refuses it) and to nothing else.
+        The edges are lines of their own: they still highlight and are still dragged."""
+        self.setMouseHover(False)
+
     def mouseDragEvent(self, event) -> None:
         event.ignore()
 

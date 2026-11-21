@@ -18,6 +18,7 @@ from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import LINE_TEXT_COLUMN
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, RushesSection
+from test_rushes_tab import _drag_up_on_waveform
 
 SAMPLE_RATE = 16000
 SCRIPT = [
@@ -262,3 +263,20 @@ def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot
     )
     reset_clip.trigger()
     assert rushes_tab.get_rush_gain(rush_path).passages == (GainPassage(0.0, 1.0, 3.0),)
+
+
+def test_a_real_vertical_drag_on_a_clip_changes_its_volume(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    good_take = characters_tab.takes_panel.clip_blocks[0]
+    qtbot.waitUntil(lambda: good_take.waveform_view.isVisible())  # laid out on screen, as when the user sees it
+
+    _drag_up_on_waveform(good_take.waveform_view, 3.0, 24)  # the mouse hovers the clip band, then drags up
+
+    (passage,) = good_take.volume.rush_gain.passages
+    assert (passage.start_seconds, passage.end_seconds) == (2.0, 4.0)
+    assert 4.5 <= passage.gain_db <= 7.0
+    rush_path = section.rushes_tab.blocks[0].rush_path
+    assert section.rushes_tab.get_rush_gain(rush_path) == good_take.volume.rush_gain

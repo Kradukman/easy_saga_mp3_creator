@@ -320,6 +320,9 @@ Main integration tests: `test_main_window.py`, `test_script_tab.py`, `test_rushe
 ## Hotspots (to watch)
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).
 - Fragile: never change a QTextDocument while walking its fragments (list them first: `clear_user_format_between`).
+- Fragile: a pyqtgraph item that accepts drags on hover gets the whole drag, and no other item is tried. A band whose
+  body must not move (`_EdgesOnlyRegion`: clips, selections) overrides `hoverEvent` too, else a drag inside it reaches
+  nothing. Tests of mouse drags hover first, as a real mouse does (`_hover` in `tests/test_rushes_tab.py`).
 - Fragile: a QMimeData made in Python must outlive its use by the clipboard (`editor_clipboard._keep_alive`); else the
   app crashed on quit after a copy (`tests/test_editor_clipboard_exit.py`). Same in tests: keep the QMimeData of a
   built QDragEnterEvent / QDropEvent in a variable, or reading the event crashes.
