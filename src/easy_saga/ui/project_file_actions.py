@@ -1,4 +1,4 @@
-"""File ▸ New / Open / Save project: the dialogs and messages around the project folder (a .esaga folder).
+"""File ▸ New / Open / Open recent / Save project: the dialogs and messages around the project folder (a .esaga folder).
 
 `ProjectFileActions` asks the user and tells what went wrong; `ProjectController` reads and writes.
 A saved project is saved again before it is closed; an untitled one asks. `project_shown` asks the window to
@@ -8,10 +8,11 @@ show the project's current episode.
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, Signal
-from PySide6.QtWidgets import QFileDialog, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMainWindow, QMenu, QMessageBox
 
 from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, ProjectFileError, is_project_folder
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING, ProjectController
+from easy_saga.ui.recent_projects import clear_recent_projects, get_recent_project_label, list_recent_projects
 
 STATUS_MESSAGE_MILLISECONDS = 4000
 
@@ -41,6 +42,26 @@ class ProjectFileActions(QObject):
         )
         if chosen_folder:
             self.open_project(Path(chosen_folder))
+
+    def fill_recent_menu(self, recent_menu: QMenu) -> None:
+        """File ▸ Open recent, built each time it opens: the recent projects still on disk, then Clear menu."""
+        recent_menu.clear()
+        recent_folders = list_recent_projects()
+        if not recent_folders:
+            recent_menu.addAction(self.tr("No recent projects")).setEnabled(False)
+            return
+        for project_folder in recent_folders:
+            recent_action = recent_menu.addAction(get_recent_project_label(project_folder, recent_folders))
+            recent_action.setToolTip(str(project_folder))
+            recent_action.triggered.connect(lambda _checked=False, folder=project_folder: self.open_recent(folder))
+        recent_menu.setToolTipsVisible(True)
+        recent_menu.addSeparator()
+        recent_menu.addAction(self.tr("Clear menu")).triggered.connect(clear_recent_projects)
+
+    def open_recent(self, project_folder: Path) -> None:
+        """A project chosen in File ▸ Open recent (the open one is saved, or asked about, first)."""
+        if self.confirm_unsaved_changes():
+            self.open_project(project_folder)
 
     def open_project(self, project_folder: Path) -> bool:
         """Show a saved project; tell the user what could not be read."""

@@ -15,6 +15,7 @@ from easy_saga.ui.common.theme import active_theme
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
+from easy_saga.ui.recent_projects import RECENT_PROJECTS_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.
@@ -40,6 +41,7 @@ def isolated_app_data_folder(monkeypatch, tmp_path):
 def no_last_project():
     """Each test starts like a first launch: no project saved by another test, default shortcuts, tree and colors."""
     QSettings().remove(LAST_PROJECT_FOLDER_SETTING)
+    QSettings().remove(RECENT_PROJECTS_SETTING)
     QSettings().remove("shortcuts")
     QSettings().remove("navigation")
     QSettings().remove(SLOT_COLORS_SETTING)

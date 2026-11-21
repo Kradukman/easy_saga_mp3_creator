@@ -145,6 +145,21 @@ def test_a_saved_project_reopens_without_analyzing_again(qtbot, tmp_path: Path, 
     assert {character.name: character.description for character in reopened_characters}["NELI"] == "Jeune sorcière"
 
 
+def test_open_recent_lists_the_saved_projects_and_opens_one(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    for project_name in ("First saga", "Second saga"):
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, name=project_name: (str(tmp_path / name), ""))
+        assert window.save_project_as()
+    recent_menu = window.menus.open_recent_menu
+
+    recent_menu.aboutToShow.emit()
+
+    recent_texts = [action.text() for action in recent_menu.actions() if not action.isSeparator()]
+    assert recent_texts == ["Second saga", "First saga", "Clear menu"]
+    recent_menu.actions()[1].trigger()
+    assert window.project_controller.project_folder == tmp_path / "First saga.esaga"
+
+
 def test_a_saved_project_is_saved_again_automatically(qtbot, tmp_path: Path, monkeypatch):
     window = _build_window(qtbot)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga.esaga"), ""))

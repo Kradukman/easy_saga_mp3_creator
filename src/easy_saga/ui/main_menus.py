@@ -59,6 +59,7 @@ class MainMenus(QObject):
         self.file_menu = menu = self._window.menuBar().addMenu("")
         self.new_project_action = self._add_action(menu, "file.new_project")
         self.open_project_action = self._add_action(menu, "file.open_project", QKeySequence.StandardKey.Open)
+        self.open_recent_menu = menu.addMenu("")  # filled by ProjectFileActions.fill_recent_menu when shown
         self.save_project_action = self._add_action(menu, "file.save_project", QKeySequence.StandardKey.Save)
         self.save_project_as_action = self._add_action(menu, "file.save_project_as", QKeySequence.StandardKey.SaveAs)
         menu.addSeparator()
@@ -150,6 +151,7 @@ class MainMenus(QObject):
             self.file_menu: self.tr("&File"),
             self.new_project_action: self.tr("New &project"),
             self.open_project_action: self.tr("&Open project…"),
+            self.open_recent_menu: self.tr("Open &recent"),
             self.save_project_action: self.tr("&Save project"),
             self.save_project_as_action: self.tr("Save project &as…"),
             self.new_episode_action: self.tr("&New episode"),

@@ -557,7 +557,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
 - uses: core.episode.rushes.rush_gain, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
-- used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions
+- used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions, ui.recent_projects
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.
 - functions: `save_project()`: Write the project file and the episodes (all, or only the changed ones).; `load_project()`: Read a project folder.; `build_episode_source()`: Remember where a script was imported from, and a hash of its content.; `is_project_folder()`: True if the folder holds a project file.; `episode_to_json()`: An episode as a JSON-ready dictionary (the lines are written once for both analyses).; `episode_from_json()`: Rebuild an episode, without analyzing anything again.
@@ -2067,6 +2067,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: get_rush_transcription().finished → lambda *_result: self.rush_analysis_dialog.show_measured_speeds()
 - connects: language_action.triggered → lambda _checked, code=language_code: self._change_language(code)
 - connects: menu_action.triggered → lambda _checked=False, handler=on_triggered: handler()
+- connects: menus.open_recent_menu.aboutToShow → lambda: project_files.fill_recent_menu(menus.open_recent_menu)
 - connects: menus.tools_menu.aboutToShow → lambda: self.rename_flow.update_undo_action(menus.undo_rename_action)
 - connects: menus.view_menu.aboutToShow → self._sync_navigator_check
 - connects: self.actors_page.actor_add_requested → self._add_actor
@@ -2218,7 +2219,7 @@ Characters tab: the saga's characters across all episodes, with their recording 
 
 ## src/easy_saga/ui/project_controller.py
 The open project: its folder, global characters and layouts, what changed, and saving.
-- uses: core.episode.script.character_suggestions, core.episode.script.editing.page_layouts, core.project.project_actors, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.episode_pages
+- uses: core.episode.script.character_suggestions, core.episode.script.editing.page_layouts, core.project.project_actors, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.episode_pages, ui.recent_projects
 - used by: ui.character_rename_flow, ui.main_window, ui.project_file_actions
 - class `ProjectController`: Owns the project data that is not in an episode page, and saves the whole project.
   - signals: project_changed(), character_renamed(str, str), autosave_failed(str)
@@ -2235,11 +2236,20 @@ The open project: its folder, global characters and layouts, what changed, and s
 - connects: self._character_sync_timer.timeout → self._sync_characters
 
 ## src/easy_saga/ui/project_file_actions.py
-File ▸ New / Open / Save project: the dialogs and messages around the project folder (a .esaga folder).
-- uses: core.project.project_storage, ui.project_controller
+File ▸ New / Open / Open recent / Save project: the dialogs and messages around the project folder (a .esaga folder).
+- uses: core.project.project_storage, ui.project_controller, ui.recent_projects
 - used by: ui.character_rename_flow, ui.main_window
 - class `ProjectFileActions`: New, open, save, save as, the question about unsaved changes, reopening the last project.
   - signals: project_shown()
-  - methods: __init__, new_project, choose_project_to_open, open_project, reopen_last_project, save_project, save_project_as, confirm_unsaved_changes (+4 private)
+  - methods: __init__, new_project, choose_project_to_open, fill_recent_menu, open_recent, open_project, reopen_last_project, save_project, save_project_as, confirm_unsaved_changes (+4 private)
 - constants: STATUS_MESSAGE_MILLISECONDS
 - connects: project_controller.autosave_failed → self._on_autosave_failed
+- connects: recent_action.triggered → lambda _checked=False, folder=project_folder: self.open_recent(folder)
+- connects: recent_menu.addAction(self.tr('Clear menu')).triggered → clear_recent_projects
+
+## src/easy_saga/ui/recent_projects.py
+The projects opened or saved last, for File ▸ Open recent (kept per computer in QSettings, newest first).
+- uses: core.project.project_storage
+- used by: ui.project_controller, ui.project_file_actions
+- functions: `remember_recent_project()`: Put `project_folder` first in the list (once), keeping the 10 newest.; `list_recent_projects()`: The recent project folders still on disk, newest first (the missing ones are forgotten).; `clear_recent_projects()`; `get_recent_project_label()`: The name shown in the menu: the project's name, with its parent folder when another project has the same.
+- constants: RECENT_PROJECTS_SETTING, LARGEST_RECENT_PROJECT_COUNT

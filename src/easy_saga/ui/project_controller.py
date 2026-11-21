@@ -53,6 +53,7 @@ from easy_saga.core.project.recording_setups import (
 from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_pages import EpisodePages
+from easy_saga.ui.recent_projects import remember_recent_project
 
 LAST_PROJECT_FOLDER_SETTING = "project/last_folder"
 _AUTOSAVE_DELAY_MILLISECONDS = 3000
@@ -192,6 +193,7 @@ class ProjectController(QObject):
         loaded_project = load_project(project_folder)
         self.project_folder = project_folder
         QSettings().setValue(LAST_PROJECT_FOLDER_SETTING, str(project_folder))
+        remember_recent_project(project_folder)
         self._show_project(loaded_project.project)
         return loaded_project
 
@@ -211,6 +213,7 @@ class ProjectController(QObject):
         save_project(target_folder, self.get_project(), None if is_new_folder else self._changed_episode_ids)
         self.project_folder = target_folder
         QSettings().setValue(LAST_PROJECT_FOLDER_SETTING, str(target_folder))
+        remember_recent_project(target_folder)
         self._changed_episode_ids = set()
         self._has_unsaved_changes = False
         self._autosave_timer.stop()

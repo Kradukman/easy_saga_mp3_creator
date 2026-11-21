@@ -23,7 +23,9 @@ features must talk, the wire is here. Its collaborators:
 - `ui/main_menus.py` (`MainWindow.menus`): menus and actions, registered shortcuts, texts. New menu action:
   `_add_action(menu, "id", QKeySequence)` + text in `MainMenus.retranslate` + handler in `MainWindow._connect_menus`;
   shortcuts registry: `ui/application/shortcuts.py`.
-- `ui/project_file_actions.py` (`MainWindow.project_files`): new / open / save / save as, unsaved changes, reopen.
+- `ui/project_file_actions.py` (`MainWindow.project_files`): new / open / save / save as, unsaved changes, reopen;
+  File ▸ Open recent (`fill_recent_menu` on `aboutToShow`) from `ui/recent_projects.py` (QSettings list, 10 newest, kept
+  by `ProjectController.open_project` / `save`, missing folders dropped).
 - `ui/character_rename_flow.py` (`MainWindow.rename_flow`): rename dialog, merge question, Rename shortcut.
 - `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
   changes), "Move to tree / Hide" menus, Customize tree dialog.

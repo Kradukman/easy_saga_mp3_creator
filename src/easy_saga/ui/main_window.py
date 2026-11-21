@@ -212,6 +212,7 @@ class MainWindow(QMainWindow):
 
     def _connect_menus(self) -> None:
         menus, project_files, episode_pages = self.menus, self.project_files, self.episode_pages
+        menus.open_recent_menu.aboutToShow.connect(lambda: project_files.fill_recent_menu(menus.open_recent_menu))
         triggered_handlers = {
             menus.new_project_action: project_files.new_project,
             menus.open_project_action: project_files.choose_project_to_open,
