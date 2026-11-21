@@ -988,8 +988,9 @@ One episode's page: its sections Script | Rushes | Montage (montage comes later)
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
 - class `EpisodePage`: The Script and Rushes sections of the episode, and the placeholder of its Montage section.
   - signals: section_dropped(str)
-  - methods: __init__, get_episode, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+4 private)
+  - methods: __init__, get_episode, show_script_line, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+4 private)
 - constants: SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION, SECTIONS, SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, MONTAGE_TAB_INDEX
+- connects: self.rushes_tab.script_line_requested → self.show_script_line
 - connects: self.script_tab.episode_changed → self._on_script_changed
 - connects: self.section_tab_bar.currentChanged → self._on_section_tab_changed
 - connects: self.section_tab_bar.customContextMenuRequested → self._show_tab_menu
@@ -1185,12 +1186,13 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 - uses: audio.srt_file, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
-  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), display_changed()
-  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+12 private)
+  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
+  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+13 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE, NOT_STARTED
 - connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
 - connects: self.transcript_view.delete_requested → self.delete_line
+- connects: self.transcript_view.dialog_open_requested → self._open_dialog_in_script
 - connects: self.transcript_view.join_requested → self.join_with_next
 - connects: self.transcript_view.kind_chosen → self.set_kind
 - connects: self.transcript_view.link_requested → self._choose_dialog
@@ -1204,7 +1206,7 @@ The transcript of a rush as a short scrolling table: Start | End | Text | Voice 
 - uses: audio.srt_file, audio.time_code, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.rush_transcript_panel
 - class `RushTranscriptView`: The timed lines of one rush; only their text can be edited here.
-  - signals: segment_clicked(float), text_edited(int, str), delete_requested(int), kind_chosen(int, object), link_requested(int), unlink_requested(int), join_requested(int), split_requested(int), voice_chosen(int, int)
+  - signals: segment_clicked(float), text_edited(int, str), delete_requested(int), kind_chosen(int, object), link_requested(int), unlink_requested(int), dialog_open_requested(int), join_requested(int), split_requested(int), voice_chosen(int, int)
   - methods: __init__, set_segments, add_segment, set_voices, set_row_marks, edit_text, highlight_time, set_split_checker, copy_time_codes, copy_line, keyPressEvent, retranslate, build_row_menu, build_kind_menu (+9 private)
 - constants: START_COLUMN, END_COLUMN, TEXT_COLUMN, VOICE_COLUMN, KIND_COLUMN, DIALOG_COLUMN
 - connects: kind_action.triggered → lambda _checked, kind=take_kind: self.kind_chosen.emit(row, kind)
@@ -1330,13 +1332,14 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 - uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section
 - class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
-  - signals: rushes_changed(), speech_settings_requested(), dialog_lines_changed()
+  - signals: rushes_changed(), speech_settings_requested(), script_line_requested(int), dialog_lines_changed()
   - methods: __init__, get_rush_paths, get_rush_transcripts, set_script, start_waiting_rushes, set_transcript, get_rush_gains, get_rush_gain, set_rush_gain, get_transcript, find_block, add_rush_files, remove_block, toggle_active_rush, showEvent, hideEvent, retranslate (+13 private)
 - connects: block.activated → lambda: self._set_active_block(block)
 - connects: block.gain_changed → self.rushes_changed
 - connects: block.playback_started → lambda: self._pause_other_blocks(block)
 - connects: block.remove_requested → lambda: self.remove_block(block)
 - connects: block.transcript_panel.clips_rearranged → self.dialog_linking.schedule
+- connects: block.transcript_panel.script_line_requested → self.script_line_requested
 - connects: play_pause_shortcut.activated → self.toggle_active_rush
 - connects: self.loading.load_failed → self._on_load_failed
 - connects: self.loading.loading_progressed → self._on_loading_progressed

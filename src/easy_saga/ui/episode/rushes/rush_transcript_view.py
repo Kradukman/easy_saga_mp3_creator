@@ -42,6 +42,7 @@ class RushTranscriptView(QTableWidget):
     kind_chosen = Signal(int, object)  # (row, TakeKind or None)
     link_requested = Signal(int)  # row: "Link to a dialog…"
     unlink_requested = Signal(int)  # row
+    dialog_open_requested = Signal(int)  # row: its dialog shown in the script (a double-click on the Dialog cell)
     join_requested = Signal(int)  # row: "Join with the next line"
     split_requested = Signal(int)  # row: "Split at the playhead"
     voice_chosen = Signal(int, int)  # (row, voice): "Voice ▸ Voice 2"
@@ -127,7 +128,8 @@ class RushTranscriptView(QTableWidget):
         dialog_label = "" if is_outtake else dialog_label
         dialog_item = self.item(row, DIALOG_COLUMN)
         dialog_item.setText(dialog_label)
-        dialog_item.setToolTip(dialog_label)
+        open_hint = self.tr("Double-click: show it in the script")
+        dialog_item.setToolTip(f"{dialog_label}\n{open_hint}" if dialog_label else "")
         _set_italic(dialog_item, is_link_automatic)
         self._grey_row(row, is_outtake)
         self._is_filling = False
@@ -221,9 +223,13 @@ class RushTranscriptView(QTableWidget):
             self.kind_menu.popup(self.viewport().mapToGlobal(cell_rect.bottomLeft()))
 
     def _on_item_activated(self, activated_item: QTableWidgetItem) -> None:
-        """Enter, or a double-click on the times (a double-click on the text edits it)."""
-        if activated_item.column() != TEXT_COLUMN:
-            self.segment_clicked.emit(self._get_row_start(activated_item.row()))
+        """Enter, or a double-click: on the dialog of a linked clip, show it in the script; on the times, go there
+        (a double-click on the text edits it)."""
+        row = activated_item.row()
+        if activated_item.column() == DIALOG_COLUMN and self._row_is_linked[row]:
+            self.dialog_open_requested.emit(row)
+        elif activated_item.column() != TEXT_COLUMN:
+            self.segment_clicked.emit(self._get_row_start(row))
 
     def _on_item_changed(self, changed_item: QTableWidgetItem) -> None:
         if not self._is_filling and changed_item.column() == TEXT_COLUMN:

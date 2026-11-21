@@ -165,6 +165,8 @@ different; verdict from the likeness of the characters they play) shown by `simi
 the voices that waited for a model.
 `rushes_tab.DialogLinking` (`dialog_linking.py`) runs it in the background (script changed: `EpisodePage` →
 `RushesTab.set_script`; rush transcribed), drops stale results; `RushesTab.set_transcript` writes back and saves.
+Double-click on a clip's Dialog cell → `dialog_open_requested` → `RushTranscriptPanel.script_line_requested` →
+`RushesTab.script_line_requested` → `EpisodePage.show_script_line` (Script section, `ScriptTab.go_to_line`).
 Table: Voice (hidden until found) / Kind / Dialog columns + row menu (`rush_transcript_view.py`: `set_voices`,
 a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake rows greyed, their kind "Outtake" in
 italics when it comes from the voice; Voice ▸ → `voice_chosen` →

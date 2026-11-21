@@ -34,6 +34,7 @@ class RushesTab(QWidget):
 
     rushes_changed = Signal()  # a rush or a transcript was added or removed (the project saves them)
     speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
+    script_line_requested = Signal(int)  # a clip's dialog double-clicked: show this analysis line in the script
     dialog_lines_changed = Signal()  # the script's dialogs changed (the Characters tab lists them)
 
     def __init__(
@@ -234,6 +235,7 @@ class RushesTab(QWidget):
         self.voices.follow_block(block)
         block.transcript_panel.set_dialog_lines(self.dialog_linking.dialog_lines)
         block.transcript_panel.clips_rearranged.connect(self.dialog_linking.schedule)
+        block.transcript_panel.script_line_requested.connect(self.script_line_requested)
         block.volume.set_gain(self._saved_gains.pop(str(rush_path), RushGain()))
         block.gain_changed.connect(self.rushes_changed)
         self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch

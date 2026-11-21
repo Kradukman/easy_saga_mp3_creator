@@ -1228,3 +1228,16 @@ def test_a_character_barely_recorded_in_the_rush_is_an_outtake_and_says_why(qtbo
     assert kind_item.toolTip().startswith("Probably not a dialog of NELI: only 1 of their 5 dialogs")
     assert transcript_view.item(0, DIALOG_COLUMN).text() == ""
     assert rushes_tab.blocks[0].characters_label.text() == ""
+
+
+def test_a_double_click_on_a_clips_dialog_asks_to_show_it_in_the_script(qtbot, tmp_path, fake_speech):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    nelis_line = next(line for line in rushes_tab.dialog_linking.dialog_lines if line.speaker == "NELI").line_index
+    assert transcript_view.item(0, DIALOG_COLUMN).toolTip().endswith("Double-click: show it in the script")
+
+    with qtbot.waitSignal(rushes_tab.script_line_requested) as line_request:
+        transcript_view.itemActivated.emit(transcript_view.item(0, DIALOG_COLUMN))
+
+    assert line_request.args == [nelis_line]
+    with qtbot.assertNotEmitted(rushes_tab.script_line_requested):
+        transcript_view.itemActivated.emit(transcript_view.item(1, DIALOG_COLUMN))  # "Vite !": not linked

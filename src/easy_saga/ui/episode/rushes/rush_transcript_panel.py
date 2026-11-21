@@ -62,6 +62,7 @@ class RushTranscriptPanel(QWidget):
     transcript_edited = Signal()  # the user added, corrected or deleted a line (the project saves it)
     clips_rearranged = Signal()  # clips joined, split or given voices (the linking runs again)
     speakers_changed = Signal(list)  # [(character, number of takes)]: the characters detected in the rush
+    script_line_requested = Signal(int)  # the analysis line of a clip's dialog: show it in the script
     display_changed = Signal()  # the state or the clips shown changed (the voices panel follows)
 
     def __init__(self) -> None:
@@ -88,6 +89,7 @@ class RushTranscriptPanel(QWidget):
         self.transcript_view.join_requested.connect(self.join_with_next)
         self.transcript_view.split_requested.connect(self.split_at_playhead)
         self.transcript_view.voice_chosen.connect(self.set_voice)
+        self.transcript_view.dialog_open_requested.connect(self._open_dialog_in_script)
         self.transcript_view.set_split_checker(self._is_playhead_inside)
         self._get_playhead_seconds: Callable[[], float] = lambda: 0.0
         self._build_layout()
@@ -260,6 +262,16 @@ class RushTranscriptPanel(QWidget):
                 kind_reason=self._get_kind_reason(clip_marks, dialog_texts, coverages),
             )
         self.display_changed.emit()
+
+    def _open_dialog_in_script(self, row: int) -> None:
+        """A double-click on a clip's dialog: where that dialog is in the script now."""
+        clip_link = self._transcript.clip_marks[row].link if self._transcript is not None else None
+        if clip_link is None:
+            return
+        dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in self._dialog_lines_by_index.items()}
+        line_index = resolve_clip_link(clip_link, dialog_texts)
+        if line_index is not None:
+            self.script_line_requested.emit(line_index)
 
     def _get_kind_reason(
         self, clip_marks: ClipMarks, dialog_texts: dict[int, str], coverages: dict[tuple, DialogCoverage]

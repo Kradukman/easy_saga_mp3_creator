@@ -51,6 +51,7 @@ class EpisodePage(QWidget):
         self.rushes_tab = self.rushes_section.rushes_tab
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
+        self.rushes_tab.script_line_requested.connect(self.show_script_line)
         self.montage_placeholder = QLabel()
         self.section_pages = QStackedWidget()
         for section_widget in (self.script_tab, self.rushes_section, self.montage_placeholder):
@@ -81,6 +82,12 @@ class EpisodePage(QWidget):
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
             rush_gains=self.rushes_tab.get_rush_gains(),
         )
+
+    def show_script_line(self, line_index: int) -> None:
+        """A clip's dialog double-clicked in Rushes: Script ▸ Script, on that line (like the Characters tab does)."""
+        self.show_section(SCRIPT_SECTION)
+        self.script_tab.show_script_tab()
+        self.script_tab.go_to_line(line_index)
 
     def _on_script_changed(self) -> None:
         """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops)."""

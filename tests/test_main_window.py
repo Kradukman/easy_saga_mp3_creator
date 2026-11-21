@@ -1140,3 +1140,21 @@ def test_the_pages_never_block_widening_the_project_tree(qtbot):
     window = _build_window(qtbot)
 
     assert window.pages_stack.minimumSizeHint().width() < 600
+
+
+def test_a_clip_dialog_double_clicked_in_rushes_shows_its_line_in_the_script(qtbot, tmp_path: Path):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Chapitres.txt"
+    script_path.write_text(
+        "\n".join(["SEQUENCE 01", "NELI -- Ici.", "JOE -- Oui.", "SEQUENCE 02", "NELI -- Vite."]), encoding="utf-8"
+    )
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: not window.episode_pages.get_script_tab(0).is_empty())
+    page = window.episode_pages.get_episode_page(0)
+    qtbot.waitUntil(lambda: len(page.script_tab.script_editor.list_element_blocks()) == 5)  # the editor is filled
+    page.show_section("rushes")
+
+    page.rushes_tab.script_line_requested.emit(4)  # what a double-click on a clip's dialog asks for
+
+    assert page.section_pages.currentWidget() is page.script_tab
+    assert page.script_tab.views.get_current_script_line() == 4
