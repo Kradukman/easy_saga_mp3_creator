@@ -127,6 +127,22 @@ def list_takes_by_dialog(
     return takes_by_dialog
 
 
+def count_takes_by_speaker(transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]) -> list[tuple[str, int]]:
+    """The characters of a rush: the speakers of the dialogs its clips are linked to, with their number of takes,
+    most takes first (then in the order they first speak in the rush)."""
+    dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
+    dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
+    take_counts: dict[str, int] = {}
+    for clip_marks in transcript.clip_marks:
+        if clip_marks.link is None:
+            continue
+        line_index = resolve_clip_link(clip_marks.link, dialog_texts)
+        if line_index is not None:
+            speaker = dialogs_by_index[line_index].speaker
+            take_counts[speaker] = take_counts.get(speaker, 0) + 1
+    return sorted(take_counts.items(), key=lambda speaker_count: -speaker_count[1])  # stable: first speech order
+
+
 def find_similar_clips(
     dialog_line: DialogLine, transcripts: tuple[RushTranscript, ...], smallest_similarity: float = 0.5
 ) -> list[tuple[str, int, float]]:

@@ -12,7 +12,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.dialog_matching import DialogLine, count_takes_by_speaker
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     RushTranscript,
@@ -46,6 +46,7 @@ class RushTranscriptPanel(QWidget):
     cancel_requested = Signal()
     transcript_edited = Signal()  # the user added, corrected or deleted a line (the project saves it)
     clips_rearranged = Signal()  # clips joined or split by the user (the linking runs again)
+    speakers_changed = Signal(list)  # [(character, number of takes)]: the characters detected in the rush
 
     def __init__(self) -> None:
         super().__init__()
@@ -178,6 +179,8 @@ class RushTranscriptPanel(QWidget):
         if self._transcript is None:
             return
         dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in self._dialog_lines_by_index.items()}
+        dialog_lines = tuple(self._dialog_lines_by_index.values())
+        self.speakers_changed.emit(count_takes_by_speaker(self._transcript, dialog_lines))
         for row, clip_marks in enumerate(self._transcript.clip_marks):
             self.transcript_view.set_row_marks(
                 row,

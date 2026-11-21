@@ -913,3 +913,19 @@ def test_saved_volume_changes_come_back_with_the_rush(qtbot, tmp_path):
 
     assert rushes_tab.blocks[0].volume.rush_gain == saved_gain
     assert rushes_tab.get_rush_gains() == ((str(audio_path), saved_gain),)
+
+
+def test_the_block_shows_the_characters_detected_in_the_rush(qtbot, tmp_path, fake_speech):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    block = rushes_tab.blocks[0]
+    assert block.characters_label.text() == "NELI"
+    assert block.characters_label.toolTip() == "NELI: 1 take"
+
+    _menu_entry(transcript_view.build_row_menu(0), "Unlink").trigger()
+    assert block.characters_label.text() == ""
+
+    joes_dialog = next(line for line in rushes_tab.dialog_linking.dialog_lines if line.speaker == "JOE")
+    block.transcript_panel.link_to(0, joes_dialog)
+    block.transcript_panel.link_to(1, joes_dialog)
+    assert block.characters_label.text() == "JOE"
+    assert block.characters_label.toolTip() == "JOE: 2 takes"

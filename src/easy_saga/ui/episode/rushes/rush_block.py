@@ -24,6 +24,7 @@ from easy_saga.ui.episode.rushes.rush_volume import RushVolume
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
 
 WAVEFORM_HEIGHT = 160
+_SHOWN_CHARACTERS = 3  # names in the header; the others are counted ("+2")
 _LISTED_SATURATIONS = 20  # time codes in the tooltip of the saturation button
 
 
@@ -50,6 +51,7 @@ class RushBlock(QFrame):
         self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
         self.volume.gain_changed.connect(lambda _rush_gain, is_finished: is_finished and self.gain_changed.emit())
         self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
+        self.transcript_panel.speakers_changed.connect(self._show_speakers)
         self._connect_parts()
         self._show_waveform(False)
         self.retranslate()
@@ -100,6 +102,7 @@ class RushBlock(QFrame):
     def retranslate(self) -> None:
         self.remove_button.setToolTip(self.tr("Remove this rush (the file itself is kept)"))
         self.volume.retranslate()
+        self._show_speakers(self._speakers)
         self.status_label.setText(self._get_status_text())
         self.status_label.setVisible(bool(self.status_label.text()))
         self.saturation_button.setVisible(bool(self._saturations))
@@ -138,6 +141,9 @@ class RushBlock(QFrame):
         set_text_role(self.file_name_label, "section")
         self.status_label = QLabel()
         set_text_role(self.status_label, "muted")
+        self.characters_label = QLabel()
+        set_text_role(self.characters_label, "section")
+        self._speakers: list[tuple[str, int]] = []
         self.volume_note_label = QLabel()
         set_text_role(self.volume_note_label, "muted")
         self.saturation_button = QToolButton()
@@ -156,6 +162,7 @@ class RushBlock(QFrame):
         header_layout.setSpacing(SPACING_S)
         header_layout.addWidget(self.file_name_label)
         header_layout.addWidget(self.status_label)
+        header_layout.addWidget(self.characters_label)
         header_layout.addWidget(self.saturation_button)
         header_layout.addWidget(self.volume_note_label)
         header_layout.addStretch(1)
@@ -220,6 +227,22 @@ class RushBlock(QFrame):
         row = self.transcript_panel.add_line(*selection, self.rush_path)
         self.waveform_view.clear_selection()
         self.transcript_panel.transcript_view.edit_text(row)
+
+    def _show_speakers(self, speakers: list[tuple[str, int]]) -> None:
+        """The characters detected in the rush (from its linked clips), the most takes first."""
+        self._speakers = speakers
+        shown_names = [speaker for speaker, _take_count in speakers[:_SHOWN_CHARACTERS]]
+        hidden_count = len(speakers) - _SHOWN_CHARACTERS
+        names_text = " · ".join(shown_names)
+        if hidden_count > 0:
+            names_text += " " + self.tr("+{0}").format(hidden_count)
+        self.characters_label.setText(names_text)
+        self.characters_label.setToolTip(
+            "\n".join(f"{speaker}: {self._format_take_count(take_count)}" for speaker, take_count in speakers)
+        )
+
+    def _format_take_count(self, take_count: int) -> str:
+        return self.tr("1 take") if take_count == 1 else self.tr("{0} takes").format(take_count)
 
     def _go_to_next_saturation(self) -> None:
         """Move the playhead (and the playback) to the next saturation; the zoom level stays."""

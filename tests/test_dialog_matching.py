@@ -6,6 +6,7 @@ from pathlib import Path
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_matching import (
     DialogLine,
+    count_takes_by_speaker,
     find_similar_clips,
     link_clips_to_dialogs,
     list_dialog_lines,
@@ -229,3 +230,14 @@ def test_a_long_pause_or_a_users_mark_keeps_the_clips_apart():
     assert len(linked_long_pause.segments) == 2
     assert len(linked_users_kind.segments) == 2
     assert linked_users_kind.clip_marks[1].kind == TakeKind.IMPROVISATION
+
+
+def test_the_characters_of_a_rush_are_the_speakers_of_its_linked_clips():
+    dialog_lines = _dialog_lines()  # JOE, NELI, JOE, NELI, JOE
+    links = [ClipLink(dialog_lines[index].line_index, dialog_lines[index].text) for index in (1, 0, 3, 3)]
+    transcript = _transcript(
+        "a", "b", "c", "d", "e", clip_marks=tuple(ClipMarks(link) for link in links) + (ClipMarks(),)
+    )
+
+    assert count_takes_by_speaker(transcript, dialog_lines) == [("NELI", 3), ("JOE", 1)]
+    assert count_takes_by_speaker(_transcript("a"), dialog_lines) == []

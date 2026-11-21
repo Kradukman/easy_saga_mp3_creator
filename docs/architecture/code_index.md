@@ -93,7 +93,7 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 - class `_ClipMatch`
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, are_parts_in_order, follow_link (+3 private)
-- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `list_takes_by_dialog()`: The clips linked to each dialog (by its first line index), in recording order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
+- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `list_takes_by_dialog()`: The clips linked to each dialog (by its first line index), in recording order.; `count_takes_by_speaker()`: The characters of a rush: the speakers of the dialogs its clips are linked to, with their number of takes,; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
 - constants: GOOD_TAKE_SIMILARITY, GOOD_TAKE_COVERAGE, BAD_TAKE_PRECISION, BAD_TAKE_SHORTEST_MATCH, JOIN_LARGEST_PAUSE_SECONDS, JOIN_LARGEST_CLIP_COUNT, JOIN_LARGEST_OVERLAP_WORDS
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py
@@ -1076,13 +1076,14 @@ One rush in the Rushes tab: a card with its name, its waveform, its controller, 
 - used by: ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts
 - class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
   - signals: remove_requested(), gain_changed(), playback_started(), activated()
-  - methods: __init__, is_loaded, get_audio_info, get_waveform_peaks, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate, build_waveform_menu (+13 private)
+  - methods: __init__, is_loaded, get_audio_info, get_waveform_peaks, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate, build_waveform_menu (+15 private)
 - constants: WAVEFORM_HEIGHT
 - connects: button_signal → self.activated
 - connects: self.playback.playing_changed → self._on_playing_changed
 - connects: self.playback.position_changed → self._on_position_changed
 - connects: self.remove_button.clicked → self.remove_requested
 - connects: self.saturation_button.clicked → self._go_to_next_saturation
+- connects: self.transcript_panel.speakers_changed → self._show_speakers
 - connects: self.transcript_panel.transcript_view.segment_clicked → self._go_to_time
 - connects: self.volume.gain_changed → lambda _rush_gain, is_finished: is_finished and self.gain_changed.emi…
 - connects: self.waveform_view.context_menu_requested → self._show_waveform_menu
@@ -1123,7 +1124,7 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 - uses: audio.srt_file, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
-  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged()
+  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list)
   - methods: __init__, get_transcript, show_transcript, set_dialog_lines, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+11 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE
 - connects: self.action_button.clicked → self._on_action_clicked
