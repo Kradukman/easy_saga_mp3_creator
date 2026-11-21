@@ -1882,87 +1882,97 @@
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="291"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="297"/>
         <source>Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : seulement {1} de ses {2} répliques dans ce rush (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="301"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="307"/>
         <source>(dialog not in the script any more) {0}</source>
         <translation>(dialogue absent du script) {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="360"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="366"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="342"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="348"/>
         <source>Transcribe the rush, then find its voices</source>
         <translation>Transcrire le rush, puis trouver ses voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="344"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="284"/>
+        <source>Said among the takes of this dialog, in other words: probably an improvisation</source>
+        <translation>Dit parmi les prises de cette réplique, avec d’autres mots : sans doute une improvisation</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="286"/>
+        <source>Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)</source>
+        <translation>Pas une prise : aucune réplique du script, et pas dit parmi les prises (discussion, pause…)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="350"/>
         <source>Its lines, hand-made ones too, are replaced</source>
         <translation>Ses lignes, même celles faites à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="362"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="368"/>
         <source>The audio file changed since it was transcribed</source>
         <translation>Le fichier audio a changé depuis sa transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="364"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="370"/>
         <source>Not analysed yet</source>
         <translation>Pas encore analysé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="366"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="372"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="368"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="374"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="370"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="376"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="373"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="379"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="374"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="380"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="378"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="384"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="379"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="385"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="384"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="390"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="386"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="392"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="388"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="394"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>

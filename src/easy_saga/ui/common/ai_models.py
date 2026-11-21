@@ -230,6 +230,13 @@ def get_shared_ai_models() -> SharedAiModels:
     return _shared_models_by_folder[models_folder]
 
 
+def get_shared_text_embedder() -> Callable[[list[str]], list[list[float]]] | None:
+    """The text model's embedding (cached answers), or None when it is not downloaded."""
+    if not is_model_downloaded(EMBEDDING_MODEL, get_models_folder()):
+        return None
+    return get_shared_ai_models().text_embedder.embed
+
+
 def run_ai_type_refinement(
     analyzed_script: AnalyzedScript,
     shared_models: SharedAiModels,

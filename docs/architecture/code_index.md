@@ -58,7 +58,7 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples.
 
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
-- used by: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
+- used by: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
@@ -101,15 +101,24 @@ Has every dialog of a character been recorded? Its dialogs in the script with at
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.rushes.character_completeness, core.episode.rushes.voice_merging, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.rushes.character_completeness, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
 - class `_ClipMatch`
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, are_parts_in_order, follow_link (+3 private)
-- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `list_takes_by_dialog()`: The clips linked to each dialog (by its first line index), in recording order.; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
+- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
 - constants: GOOD_TAKE_SIMILARITY, GOOD_TAKE_COVERAGE, BAD_TAKE_PRECISION, BAD_TAKE_SHORTEST_MATCH, JOIN_LARGEST_PAUSE_SECONDS, JOIN_LARGEST_CLIP_COUNT, JOIN_LARGEST_OVERLAP_WORDS, STRAY_DIALOG_COVERAGE
+
+## src/easy_saga/core/episode/rushes/improvisation_detection.py
+Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript
+- used by: ui.episode.rushes.dialog_linking
+- class `_ImprovisationDetector`: The script's dialogs, ready to find where each clip of a rush stands.
+  - methods: __init__, mark_transcript (+8 private)
+- functions: `detect_improvisations()`: The linked transcripts with their automatic Improvisation and Not a take kinds (the user's marks kept).; `is_variation_of_dialog()`: The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end.; `has_talk_words()`: Words of the work between takes: the script, a retake, an excuse, the director's words.
+- constants: IMPROV_LARGEST_GAP_SECONDS, IMPROV_LARGEST_SPEAKER_STEP, IMPROV_MEANING_MARGIN
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
@@ -123,13 +132,13 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file
-- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
 - class `RushTranscript`: Everything said in a rush, with time codes.
 - functions: `build_rush_transcript()`: A transcript of `rush_path` as the file is now (its size and modification time are kept).; `is_transcript_current()`: True when the audio file is still there, unchanged since it was transcribed.; `is_outtake()`: True when clip `row` is set aside (never a take). Its kind decides first: Outtake or Blooper (the user's, or; `list_voices()`: The voices found in the rush, in order (none before they are found).; `with_clip_voices()`: The voices just found, one per clip: a new grouping, so no voice is an outtake yet, no pair decided.; `with_voices_merged()`: The two voices are one person: the merged voice's clips take the kept voice (its number, and its Plays /; `with_voices_said_different()`: The user says the two voices are two people: the pair is not proposed for a merge again.; `with_voice_as_outtakes()`: The user says `voice` is not playing (its clips become outtakes), or is playing again.; `with_clip_voice()`: The user puts clip `row` in another voice (it was grouped wrong): it follows that voice, outtake or not.; `with_added_segment()`: The transcript with `segment` inserted in time order (after the lines starting at the same time), and its row.; `with_segment_text()`: The transcript with the text of line `row` corrected (its times unchanged).; `with_segment_times()`: The transcript with clip `row` trimmed or extended (its row stays the same).; `with_segments_joined()`: Clips `first_row` to `last_row` made one (a dialog said with pauses): from the first start to the last end,; `with_segment_split()`: Clip `row` cut in two at `at_seconds` (inside it). Its text is cut at the word in the same proportion of the; `with_clip_marks()`; `with_clip_kind()`: The user chose the kind of take of clip `row` (None: no kind); the automatic linking keeps it.; `with_clip_linked()`: The user linked clip `row` to this dialog; the automatic linking keeps it.; `with_clip_unlinked()`: The user says clip `row` is a take of no dialog; it stays so. Its automatic kind goes with the link,; `without_segment()`: The transcript without line `row` (and its marks).; `resolve_clip_link()`: Where the linked dialog is in the script now (`dialog_texts`: each dialog's text by its first line index):
-- constants: SET_ASIDE_KINDS, NO_MARKS
+- constants: SET_ASIDE_KINDS, NOT_TAKE_KINDS, NO_MARKS
 
 ## src/easy_saga/core/episode/rushes/voice_grouping.py
 Group the clips of a rush by voice, from their voice signatures (one normalised vector per clip).
@@ -623,7 +632,7 @@ Remember what the models answered, so reopening a script never runs them again.
 
 ## src/easy_saga/ml/speech_transcriber.py
 Speech to text of an audio file, with time codes: a Whisper model run by faster-whisper, on the CPU.
-- uses: audio.speech_audio, audio.srt_file
+- uses: audio.speech_audio, audio.srt_file, ml.transcript_sentences
 - used by: ml.voice_embedder, ui.common.ai_models, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices
 - class `TranscriptionCancelledError`: The user cancelled the transcription (or quit the app).
 - class `SpeechTranscriber`: Transcribes audio files with the Whisper model stored in `model_folder` (CTranslate2 format).
@@ -634,6 +643,13 @@ Turn short texts into vectors whose cosine similarity measures how close their m
 - used by: ui.common.ai_models
 - class `TextEmbedder`: Embeds texts with an e5 model stored in `model_folder` (model.onnx + tokenizer.json).
   - methods: __init__, embed (+2 private)
+
+## src/easy_saga/ml/transcript_sentences.py
+Cut a Whisper segment into its sentences, from the time of each word.
+- uses: audio.srt_file
+- used by: ml.speech_transcriber
+- class `TimedWord`: A word of a transcript with its time (seconds); its text keeps Whisper's leading space (" Comment", "-il").
+- functions: `split_into_sentences()`: One line per sentence of `words`, timed from its words (nothing when there are no words).
 
 ## src/easy_saga/ml/voice_embedder.py
 Voice signatures of the clips of a rush: one vector per clip, close for clips said by the same voice.
@@ -772,10 +788,10 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.rush_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.rush_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
-- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
+- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/background_task.py
@@ -1112,10 +1128,11 @@ Clips whose text is close to the chosen dialog but which are not its takes: wher
 
 ## src/easy_saga/ui/episode/rushes/dialog_linking.py
 Keep the rushes' clips linked to the script's dialogs: the automatic linking, run in the background.
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.background_task
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.background_task
 - used by: ui.episode.rushes.rushes_tab
 - class `DialogLinking`: Links the clips of one episode's rushes to its script's dialogs.
   - methods: __init__, set_script, schedule, link_now, is_running (+3 private)
+- functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs, then find the improvisations and the talk.
 - connects: linking_task.signals.failed → self._on_failed
 - connects: linking_task.signals.succeeded → lambda linked: self._on_linked(transcripts, linked)
 - connects: self._delay_timer.timeout → self._start_linking

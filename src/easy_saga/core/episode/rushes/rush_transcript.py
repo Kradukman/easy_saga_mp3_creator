@@ -28,6 +28,8 @@ class TakeKind(enum.Enum):
 
 
 SET_ASIDE_KINDS = frozenset({TakeKind.OUTTAKE, TakeKind.BLOOPER})  # never takes: not linked, not counted
+# Linked to a dialog, maybe (an improvisation follows its dialog), but never a take of it: not counted.
+NOT_TAKE_KINDS = frozenset({TakeKind.IMPROVISATION, TakeKind.NOT_A_TAKE})
 
 
 @dataclass(frozen=True)

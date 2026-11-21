@@ -32,6 +32,7 @@ from dataclasses import dataclass, replace
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import (
     NO_MARKS,
+    NOT_TAKE_KINDS,
     ClipLink,
     ClipMarks,
     RushTranscript,
@@ -149,7 +150,13 @@ def measure_dialog_coverage(
     covered_dialogs: dict[CoverageKey, set[int]] = {}
     for clip_marks in transcript.clip_marks:
         is_set_aside_by_user = clip_marks.is_kind_set_by_user and clip_marks.kind in SET_ASIDE_KINDS
-        if clip_marks.link is None or is_set_aside_by_user or clip_marks.voice in transcript.outtake_voices:
+        is_not_a_take = clip_marks.kind in NOT_TAKE_KINDS
+        if (
+            clip_marks.link is None
+            or is_set_aside_by_user
+            or is_not_a_take
+            or clip_marks.voice in transcript.outtake_voices
+        ):
             continue
         line_index = resolve_clip_link(clip_marks.link, dialog_texts)
         if line_index is not None:
@@ -201,14 +208,20 @@ ClipPlace = tuple[str, int]  # (rush path, row in its transcript)
 
 
 def list_takes_by_dialog(
-    transcripts: tuple[RushTranscript, ...], dialog_lines: tuple[DialogLine, ...]
+    transcripts: tuple[RushTranscript, ...],
+    dialog_lines: tuple[DialogLine, ...],
+    is_improvisation_included: bool = False,
 ) -> dict[int, list[ClipPlace]]:
-    """The clips linked to each dialog (by its first line index), in recording order."""
+    """The takes of each dialog (by its first line index), in recording order; with its improvisations when asked
+    (they are linked to the dialog they follow, but never count as one of its takes)."""
     dialog_texts = {dialog_line.line_index: dialog_line.text for dialog_line in dialog_lines}
     takes_by_dialog: dict[int, list[ClipPlace]] = {}
     for transcript in transcripts:
         for row, clip_marks in enumerate(transcript.clip_marks):
+            is_included_improvisation = is_improvisation_included and clip_marks.kind == TakeKind.IMPROVISATION
             if clip_marks.link is None or is_outtake(transcript, row):
+                continue
+            if clip_marks.kind in NOT_TAKE_KINDS and not is_included_improvisation:
                 continue
             line_index = resolve_clip_link(clip_marks.link, dialog_texts)
             if line_index is not None:
@@ -241,7 +254,7 @@ def _iter_takes(
     dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
     dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
     for row, clip_marks in enumerate(transcript.clip_marks):
-        if clip_marks.link is None or is_outtake(transcript, row):
+        if clip_marks.link is None or clip_marks.kind in NOT_TAKE_KINDS or is_outtake(transcript, row):
             continue
         if voice is not None and clip_marks.voice != voice:
             continue

@@ -51,6 +51,7 @@ class RushCharactersTab(QWidget):
         self._rushes_tab = rushes_tab
         self._dialog_lines: tuple[DialogLine, ...] = ()
         self._takes_by_dialog: dict[int, list[ClipPlace]] = {}
+        self._clips_by_dialog: dict[int, list[ClipPlace]] = {}
         self._active_block: ClipBlock | None = None
         self._is_writing = False  # an edit made here: no need to rebuild what shows it already
         self._needs_refresh = True
@@ -75,7 +76,10 @@ class RushCharactersTab(QWidget):
         """Count the takes again and show the same character and dialog (if they are still there)."""
         self._needs_refresh = False
         self._dialog_lines = self._rushes_tab.dialog_linking.dialog_lines
-        self._takes_by_dialog = list_takes_by_dialog(self._rushes_tab.get_rush_transcripts(), self._dialog_lines)
+        transcripts = self._rushes_tab.get_rush_transcripts()
+        self._takes_by_dialog = list_takes_by_dialog(transcripts, self._dialog_lines)
+        # The clip blocks also show a dialog's improvisations (not counted as takes), in recording order.
+        self._clips_by_dialog = list_takes_by_dialog(transcripts, self._dialog_lines, is_improvisation_included=True)
         self.dialog_lists.set_dialogs(self._dialog_lines, self._takes_by_dialog)
         self._show_chosen_dialog_takes()
 
@@ -110,7 +114,7 @@ class RushCharactersTab(QWidget):
             return
         clip_blocks = [
             self._build_clip_block(Path(rush_path), row)
-            for rush_path, row in self._takes_by_dialog.get(chosen_dialog.line_index, ())
+            for rush_path, row in self._clips_by_dialog.get(chosen_dialog.line_index, ())
         ]
         shown_blocks = [clip_block for clip_block in clip_blocks if clip_block is not None]
         self.takes_panel.show_takes(format_dialog_label(chosen_dialog), shown_blocks)

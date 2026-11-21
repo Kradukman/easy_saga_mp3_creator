@@ -4,6 +4,8 @@ The model is loaded on the first transcription (a few seconds), not when the app
 Voice activity detection skips the silences (a rush has many between takes): much faster, and Whisper does not
 invent words in them. The language is detected per file, unless the model is for one language only.
 The audio is decoded by `audio/speech_audio.py` (16 kHz mono), not by faster-whisper's own decoder.
+Each segment is cut into its sentences from the time of its words (`transcript_sentences.py`): a rush whose takes
+are separated by short pauses would otherwise come as one line holding every take.
 """
 
 import threading
@@ -11,9 +13,11 @@ from collections.abc import Callable
 from pathlib import Path
 
 from faster_whisper import WhisperModel
+from faster_whisper.transcribe import Segment
 
 from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE, read_speech_audio
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.ml.transcript_sentences import TimedWord, split_into_sentences
 
 SegmentCallback = Callable[[SubtitleSegment], None]
 ProgressCallback = Callable[[int], None]  # percent of the file transcribed
@@ -74,14 +78,15 @@ class SpeechTranscriber:
             initial_prompt=_INTERJECTIONS_PROMPT,
             # Each window on its own: a mistake is not carried on (Whisper can loop on long audio otherwise).
             condition_on_previous_text=False,
+            word_timestamps=True,  # to cut the segments into sentences
         )
         segments = []
         for found_segment in found_segments:  # a generator: the work is done while iterating
             if is_cancelled():
                 raise TranscriptionCancelledError()
-            segment = SubtitleSegment(found_segment.start, found_segment.end, found_segment.text.strip())
-            segments.append(segment)
-            on_segment(segment)
+            for segment in _split_found_segment(found_segment):
+                segments.append(segment)
+                on_segment(segment)
             on_progress(_get_percent_done(found_segment.end, total_seconds))
         on_progress(100)
         return file_information.language, tuple(segments)
@@ -97,6 +102,16 @@ class SpeechTranscriber:
                     cpu_threads=self._cpu_thread_count,
                 )
             return self._whisper_model
+
+
+def _split_found_segment(found_segment: Segment) -> list[SubtitleSegment]:
+    """The sentences of a faster-whisper segment; the segment whole when its words have no times."""
+    whole_segment = SubtitleSegment(found_segment.start, found_segment.end, found_segment.text.strip())
+    found_words = getattr(found_segment, "words", None) or []
+    if not found_words or any(word.start is None or word.end is None for word in found_words):
+        return [whole_segment]
+    timed_words = [TimedWord(word.start, word.end, word.word) for word in found_words]
+    return split_into_sentences(timed_words) or [whole_segment]
 
 
 def _get_percent_done(seconds_done: float, total_seconds: float) -> int:

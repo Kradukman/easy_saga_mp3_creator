@@ -129,7 +129,8 @@ voices: `transcript_finished(path, is_asked_by_user)` → `RushesVoices.on_trans
 new rushes; `start_waiting_rushes` starts only the rushes that waited for a model.
 Each finished transcription records its model's speed here (`rush_transcription._transcribe_rush`, model
 loading excluded → `ai_models.record_speech_speed`); the dialog's model rows show it (`show_measured_speeds`).
-Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt) on samples decoded by `audio/speech_audio.py` (16 kHz
+Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt, word times:
+each segment cut into its sentences by `ml/transcript_sentences.py`) on samples decoded by `audio/speech_audio.py` (16 kHz
 mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.rush_transcripts` →
 `core/project/transcript_storage.py` (transcripts/*.srt).
 Clips ↔ script: `core/episode/rushes/dialog_matching.py` (`list_dialog_lines`: speeches; `link_clips_to_dialogs`: in
@@ -167,7 +168,14 @@ different; verdict from the likeness of the characters they play) shown by `simi
 (`with_voices_merged`, the linking runs again), Different → `set_voices_different` (`different_voice_pairs`, saved).
 `RushesTab.start_waiting_rushes` starts both the transcripts and
 the voices that waited for a model.
-`rushes_tab.DialogLinking` (`dialog_linking.py`) runs it in the background (script changed: `EpisodePage` →
+Improvisations: after the linking, `core/episode/rushes/improvisation_detection.py` (`detect_improvisations`): per rush,
+the "current dialog" is the one of the last take; an automatic bad take that is a variation (`is_variation_of_dialog`)
+with no retake after → Improvisation; an unlinked clip among the current dialog's takes (short pause, next take near,
+same voice, no `has_talk_words`, e5 meaning margin via `ai_models.get_shared_text_embedder` when downloaded) →
+Improvisation linked to it; a piece of a next dialog → left; the rest → Not a take. `NOT_TAKE_KINDS`
+(`rush_transcript.py`) are never takes (`list_takes_by_dialog` / `_iter_takes` / coverage; Rushes ▸ Characters shows
+the improvisations with `is_improvisation_included`).
+`rushes_tab.DialogLinking` (`dialog_linking.py`, `link_and_mark_clips`: linking + improvisations) runs it in the background (script changed: `EpisodePage` →
 `RushesTab.set_script`; rush transcribed), drops stale results; `RushesTab.set_transcript` writes back and saves.
 Double-click on a clip's Dialog cell → `dialog_open_requested` → `RushTranscriptPanel.script_line_requested` →
 `RushesTab.script_line_requested` → `EpisodePage.show_script_line` (Script section, `ScriptTab.go_to_line`).

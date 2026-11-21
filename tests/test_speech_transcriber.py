@@ -60,6 +60,29 @@ def test_lines_come_one_by_one_with_progress_and_the_language(transcriber, rush_
     assert progress_reports == [20, 75, 100, 100]
 
 
+def test_a_segment_is_cut_into_its_sentences_with_the_times_of_its_words(monkeypatch, tmp_path, rush_path):
+    words = [
+        SimpleNamespace(start=0.8, end=1.2, word=" Coupez."),
+        SimpleNamespace(start=2.0, end=2.4, word=" Par"),
+        SimpleNamespace(start=2.4, end=2.9, word=" ici"),
+        SimpleNamespace(start=2.9, end=3.6, word=" !"),
+    ]
+    one_segment = SimpleNamespace(start=0.8, end=3.6, text=" Coupez. Par ici ! ", words=words)
+
+    class _OneSegmentModel(_FakeWhisperModel):
+        def transcribe(self, speech_samples, **options):
+            self.transcribe_options = options
+            return iter([one_segment]), SimpleNamespace(language="fr", duration=10.0)
+
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _OneSegmentModel)
+    transcriber = SpeechTranscriber(tmp_path / "model")
+
+    _language, segments = transcriber.transcribe(rush_path, lambda _line: None, lambda _percent: None, lambda: False)
+
+    assert transcriber._whisper_model.transcribe_options["word_timestamps"] is True
+    assert segments == (SubtitleSegment(0.8, 1.2, "Coupez."), SubtitleSegment(2.0, 2.9, "Par ici !"))
+
+
 def test_cancel_stops_the_transcription(transcriber, rush_path):
     found_lines = []
     with pytest.raises(TranscriptionCancelledError):

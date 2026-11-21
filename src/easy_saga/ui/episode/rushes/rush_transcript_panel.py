@@ -277,8 +277,14 @@ class RushTranscriptPanel(QWidget):
     def _get_kind_reason(
         self, clip_marks: ClipMarks, dialog_texts: dict[int, str], coverages: dict[tuple, DialogCoverage]
     ) -> str:
-        """Why the linking made a clip an outtake: its character is barely covered by its voice in this rush."""
-        if clip_marks.kind != TakeKind.OUTTAKE or clip_marks.is_kind_set_by_user or clip_marks.link is None:
+        """Why the linking chose an automatic kind (an outtake: its character is barely covered by its voice here)."""
+        if clip_marks.is_kind_set_by_user:
+            return ""
+        if clip_marks.kind == TakeKind.IMPROVISATION:
+            return self.tr("Said among the takes of this dialog, in other words: probably an improvisation")
+        if clip_marks.kind == TakeKind.NOT_A_TAKE:
+            return self.tr("Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)")
+        if clip_marks.kind != TakeKind.OUTTAKE or clip_marks.link is None:
             return ""
         line_index = resolve_clip_link(clip_marks.link, dialog_texts)
         if line_index is None:
