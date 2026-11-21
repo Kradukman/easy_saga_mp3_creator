@@ -24,9 +24,11 @@ from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common.ai_models import get_chosen_speech_model, get_speech_speed, set_automatic_analysis_enabled
 from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,
+    NOT_STARTED,
     MODEL_NEEDED,
     STOPPED,
     TRANSCRIBING,
@@ -325,6 +327,9 @@ class _FakeTranscriber:
         self.transcribed_paths = []
         self.was_cancelled = False
 
+    def load_model(self):
+        pass  # nothing to load
+
     def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
         self.transcribed_paths.append(rush_path)
         on_segment(FIRST_LINE)
@@ -379,6 +384,9 @@ def test_a_dropped_rush_is_transcribed_and_its_lines_are_kept(qtbot, tmp_path, f
     (transcript,) = rushes_tab.get_rush_transcripts()
     assert transcript.rush_path == str(audio_path)
     assert transcript.segments == (FIRST_LINE, SECOND_LINE)
+    measured_speed = get_speech_speed(get_chosen_speech_model().key)  # shown in Tools > Rush analysis…
+    assert measured_speed.audio_seconds == pytest.approx(2.0, abs=0.1)
+    assert measured_speed.elapsed_seconds >= 0
 
 
 def test_rushes_are_transcribed_one_after_the_other(qtbot, tmp_path, fake_speech):
@@ -430,7 +438,7 @@ def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_read
     assert panel.state == MODEL_NEEDED
     assert panel.action_button.text() == "Transcribe"
     assert not panel.action_button.isEnabled()
-    assert "Tools ▸ Speech to text…" in panel.status_label.text()
+    assert "Tools ▸ Rush analysis…" in panel.status_label.text()
     assert fake_transcriber.transcribed_paths == []
     with qtbot.waitSignal(rushes_tab.speech_settings_requested):
         panel.status_label.linkActivated.emit("speech")  # the link opens Tools > Speech to text…
@@ -438,6 +446,31 @@ def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_read
     is_model_there[0] = True  # downloaded from the dialog
     rushes_tab.transcripts.start_waiting_rushes()
     _wait_for_state(qtbot, block, DONE)
+
+
+def test_with_the_automatic_analysis_off_a_rush_waits_for_transcribe(qtbot, tmp_path, fake_speech):
+    set_automatic_analysis_enabled(False)
+    rushes_tab = _build_tab(qtbot)
+    first_path, second_path = _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav")
+    _drop_rushes(qtbot, rushes_tab, first_path, second_path)
+    first_block, second_block = rushes_tab.blocks
+    qtbot.waitUntil(lambda: second_block.transcript_panel.state == NOT_STARTED, timeout=10000)
+    panel = first_block.transcript_panel
+
+    assert panel.state == NOT_STARTED
+    assert panel.status_label.text() == "Not transcribed yet (the automatic analysis is off)"
+    assert panel.action_button.text() == "Transcribe"
+    assert panel.action_button.isEnabled()
+    assert fake_speech.transcribed_paths == []
+
+    panel.action_button.click()  # Transcribe: this rush only
+    _wait_for_state(qtbot, first_block, DONE)
+    assert fake_speech.transcribed_paths == [first_path]
+    assert second_block.transcript_panel.state == NOT_STARTED
+
+    set_automatic_analysis_enabled(True)  # turned on in Tools > Rush analysis…: the waiting rushes start
+    rushes_tab.transcripts.start_waiting_rushes()
+    _wait_for_state(qtbot, second_block, DONE)
 
 
 def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):

@@ -14,7 +14,8 @@ from easy_saga.ml.speech_transcriber import SpeechTranscriber, TranscriptionCanc
 class _FakeWhisperModel:
     created_count = 0
 
-    def __init__(self, model_folder, device, compute_type):
+    def __init__(self, model_folder, device, compute_type, cpu_threads=0):
+        self.cpu_threads = cpu_threads
         _FakeWhisperModel.created_count += 1
         self.transcribe_options = None
 
@@ -74,6 +75,15 @@ def test_the_model_is_loaded_once_and_skips_silences(transcriber, rush_path):
     assert transcriber._whisper_model.transcribe_options["language"] is None  # detected per rush
     assert transcriber._whisper_model.transcribe_options["vad_parameters"]["threshold"] == 0.3  # keeps cries
     assert "Argh" in transcriber._whisper_model.transcribe_options["initial_prompt"]
+
+
+def test_the_model_uses_the_cores_it_is_given(monkeypatch, tmp_path, rush_path):
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _FakeWhisperModel)
+    transcriber = SpeechTranscriber(tmp_path / "model", cpu_thread_count=3)
+
+    transcriber.transcribe(rush_path, lambda _segment: None, lambda _percent: None, lambda: False)
+
+    assert transcriber._whisper_model.cpu_threads == 3
 
 
 def test_a_one_language_model_forces_its_language(monkeypatch, tmp_path, rush_path):

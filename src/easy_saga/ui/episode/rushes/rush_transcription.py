@@ -1,21 +1,29 @@
 """Speech to text of the rushes: one rush at a time for the whole app, the others wait their turn.
 
-Whisper already uses every CPU core: two transcriptions at once would each go at half speed. The lines found are
-sent as they come (`segment_found`), so a rush can be read and clicked before its end. Quitting the app cancels
-the running transcription; a cancelled one is never saved.
+Whisper already uses the cores it is given: two transcriptions at once would each go at half speed. The lines found
+are sent as they come (`segment_found`), so a rush can be read and clicked before its end. Quitting the app cancels
+the running transcription; a cancelled one is never saved. Each finished rush records the model's speed on this
+computer (shown in Tools > Rush analysis…).
 """
 
 import threading
+import time
 from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication
 
+from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import CancelCheck, SpeechTranscriber
-from easy_saga.ui.common.ai_models import get_shared_speech_transcriber
+from easy_saga.ui.common.ai_models import (
+    MeasuredSpeed,
+    get_chosen_speech_model,
+    get_shared_speech_transcriber,
+    record_speech_speed,
+)
 from easy_saga.ui.common.background_task import BackgroundTask
 
 _shared_transcription: "RushTranscription | None" = None
@@ -98,7 +106,9 @@ class RushTranscription(QObject):
             running_signals,
             self._cancel_event.is_set,
         )
-        transcription_task.signals.succeeded.connect(partial(self._on_succeeded, rush_path))
+        transcription_task.signals.succeeded.connect(
+            partial(self._on_succeeded, rush_path, get_chosen_speech_model().key)
+        )
         transcription_task.signals.failed.connect(partial(self._on_failed, rush_path))
         self.started.emit(rush_path)
         transcription_task.start()
@@ -111,9 +121,11 @@ class RushTranscription(QObject):
         if rush_path == self._running_path:
             self.progressed.emit(rush_path, percent_done)
 
-    def _on_succeeded(self, rush_path: Path, transcription_result: tuple[str, tuple[SubtitleSegment, ...]]) -> None:
-        language, segments = transcription_result
+    def _on_succeeded(self, rush_path: Path, model_key: str, transcription_result: "_TranscriptionResult") -> None:
+        language, segments, measured_speed = transcription_result
         self._end_running()
+        if measured_speed is not None:
+            record_speech_speed(model_key, measured_speed)
         try:
             transcript = build_rush_transcript(rush_path, language, segments)
         except OSError as error:  # the file went away meanwhile
@@ -136,10 +148,23 @@ class RushTranscription(QObject):
         self._running_signals = None
 
 
+_TranscriptionResult = tuple[str, tuple[SubtitleSegment, ...], MeasuredSpeed | None]
+
+
 def _transcribe_rush(
     transcriber: SpeechTranscriber, rush_path: Path, running_signals: _TranscriptionSignals, is_cancelled: CancelCheck
-) -> tuple[str, tuple[SubtitleSegment, ...]]:
-    """Run in the background: only emits signals, never touches a widget."""
-    return transcriber.transcribe(
+) -> _TranscriptionResult:
+    """Run in the background: only emits signals, never touches a widget.
+
+    The speed is measured without the model's loading (done once per session), so it tells what a rush costs."""
+    transcriber.load_model()
+    start_time = time.monotonic()
+    language, segments = transcriber.transcribe(
         rush_path, running_signals.segment_found.emit, running_signals.progressed.emit, is_cancelled
     )
+    elapsed_seconds = time.monotonic() - start_time
+    try:
+        audio_seconds = read_audio_file_info(rush_path).duration_seconds
+    except Exception:  # a format soundfile cannot read the header of: no speed this time
+        return language, segments, None
+    return language, segments, MeasuredSpeed(audio_seconds, elapsed_seconds)

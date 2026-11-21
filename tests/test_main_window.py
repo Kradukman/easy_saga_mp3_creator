@@ -176,6 +176,9 @@ def test_the_rushes_of_an_episode_are_saved_with_the_project(qtbot, tmp_path: Pa
 
 
 class _OneLineTranscriber:
+    def load_model(self):
+        pass
+
     def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
         segment = SubtitleSegment(0.5, 1.5, "Par ici !")
         on_segment(segment)
@@ -209,7 +212,7 @@ def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(q
 def test_tools_speech_to_text_and_a_rush_link_open_the_speech_dialog(qtbot):
     window = _build_window(qtbot)
 
-    window.menus.speech_to_text_action.trigger()
+    window.menus.rush_analysis_action.trigger()
     assert window.rush_analysis_dialog.isVisible()
 
     window.rush_analysis_dialog.close()

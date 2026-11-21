@@ -306,6 +306,41 @@ ENGLISH_SPEECH_MODEL = ModelSpec(
         ),
     ),
 )
+_WHISPER_SMALL_URL = (
+    "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120"
+)
+# Light speech to text (MIT license): Whisper small, for older or slower computers (several times faster than
+# large-v3-turbo, more mistakes on names and shouted lines).
+SMALL_SPEECH_MODEL = ModelSpec(
+    "whisper-small-ct2",
+    (
+        ModelFile(
+            "model.bin",
+            f"{_WHISPER_SMALL_URL}/model.bin",
+            "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+            483546902,
+        ),
+        ModelFile(
+            "config.json",
+            f"{_WHISPER_SMALL_URL}/config.json",
+            "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+            2370,
+        ),
+        ModelFile(
+            "tokenizer.json",
+            f"{_WHISPER_SMALL_URL}/tokenizer.json",
+            "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+            2203239,
+        ),
+        ModelFile(
+            "vocabulary.txt",
+            f"{_WHISPER_SMALL_URL}/vocabulary.txt",
+            "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+            459861,
+        ),
+    ),
+)
+LIGHT_SPEECH = SpeechModelChoice("light", SMALL_SPEECH_MODEL, None)
 MULTILINGUAL_SPEECH = SpeechModelChoice("multilingual", SPEECH_MODEL, None)
 ENGLISH_SPEECH = SpeechModelChoice("english", ENGLISH_SPEECH_MODEL, "en")
-SPEECH_MODEL_CHOICES = (MULTILINGUAL_SPEECH, ENGLISH_SPEECH)
+SPEECH_MODEL_CHOICES = (LIGHT_SPEECH, MULTILINGUAL_SPEECH, ENGLISH_SPEECH)  # from light to accurate

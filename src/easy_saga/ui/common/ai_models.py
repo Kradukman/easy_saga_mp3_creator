@@ -30,6 +30,9 @@ from easy_saga.ml.text_embedder import TextEmbedder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
 SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for the rushes
+CPU_THREADS_SETTING = "analysis/cpu_threads"  # processor cores the rush analyses may use
+AUTOMATIC_ANALYSIS_SETTING = "analysis/automatic"  # analyse a rush as soon as it is added
+SPEECH_SPEED_SETTING = "analysis/speech_speed/{0}"  # per model key: [audio seconds, seconds it took] of the last rush
 # Lets developers and tests use models stored elsewhere (e.g. a shared folder).
 MODELS_FOLDER_ENVIRONMENT_VARIABLE = "EASY_SAGA_MODELS_FOLDER"
 _AI_CACHE_FILE_NAME = "ai_cache.json"
@@ -46,7 +49,7 @@ class SharedAiModels:
 
 # One set of models per folder (normally a single one for the whole app).
 _shared_models_by_folder: dict[Path, SharedAiModels] = {}
-_shared_speech_transcribers_by_folder: dict[Path, SpeechTranscriber] = {}
+_shared_speech_transcribers_by_folder: dict[tuple[Path, int], SpeechTranscriber] = {}
 
 
 def get_models_folder() -> Path:
@@ -59,6 +62,54 @@ def get_models_folder() -> Path:
 
 def are_ai_models_downloaded() -> bool:
     return are_models_downloaded(get_models_folder())
+
+
+def count_processor_cores() -> int:
+    return max(1, os.cpu_count() or 1)
+
+
+def get_cpu_thread_count() -> int:
+    """Processor cores the rush analyses may use (half of them by default: the computer stays usable)."""
+    default_count = max(1, count_processor_cores() // 2)
+    chosen_count = QSettings().value(CPU_THREADS_SETTING, default_count, type=int)
+    return min(max(chosen_count, 1), count_processor_cores())
+
+
+def set_cpu_thread_count(thread_count: int) -> None:
+    QSettings().setValue(CPU_THREADS_SETTING, thread_count)
+
+
+def is_automatic_analysis_enabled() -> bool:
+    """Rushes are analysed as soon as they are added (on by default); off, only when the user asks."""
+    return QSettings().value(AUTOMATIC_ANALYSIS_SETTING, True, type=bool)
+
+
+def set_automatic_analysis_enabled(is_enabled: bool) -> None:
+    QSettings().setValue(AUTOMATIC_ANALYSIS_SETTING, is_enabled)
+
+
+@dataclass(frozen=True)
+class MeasuredSpeed:
+    """How long a model took on this computer for the last rush it analysed."""
+
+    audio_seconds: float
+    elapsed_seconds: float
+
+
+def record_speech_speed(choice_key: str, measured_speed: MeasuredSpeed) -> None:
+    QSettings().setValue(
+        SPEECH_SPEED_SETTING.format(choice_key), [measured_speed.audio_seconds, measured_speed.elapsed_seconds]
+    )
+
+
+def get_speech_speed(choice_key: str) -> MeasuredSpeed | None:
+    """The speed measured for the model on this computer, or None before its first rush."""
+    saved_value = QSettings().value(SPEECH_SPEED_SETTING.format(choice_key))
+    try:
+        audio_seconds, elapsed_seconds = (float(number) for number in saved_value)
+    except (TypeError, ValueError):  # never measured, or an unreadable value
+        return None
+    return MeasuredSpeed(audio_seconds, elapsed_seconds)
 
 
 def get_chosen_speech_model() -> SpeechModelChoice:
@@ -77,14 +128,16 @@ def is_speech_model_downloaded() -> bool:
 
 
 def get_shared_speech_transcriber() -> SpeechTranscriber:
-    """The chosen speech-to-text model, created once per model (it loads on its first transcription)."""
+    """The chosen speech-to-text model, created once per model and number of cores (it loads on first use)."""
     chosen_model = get_chosen_speech_model()
     model_folder = get_model_folder(chosen_model.spec, get_models_folder())
-    if model_folder not in _shared_speech_transcribers_by_folder:
-        _shared_speech_transcribers_by_folder[model_folder] = SpeechTranscriber(
-            model_folder, chosen_model.forced_language
+    thread_count = get_cpu_thread_count()
+    transcriber_key = (model_folder, thread_count)
+    if transcriber_key not in _shared_speech_transcribers_by_folder:
+        _shared_speech_transcribers_by_folder[transcriber_key] = SpeechTranscriber(
+            model_folder, chosen_model.forced_language, thread_count
         )
-    return _shared_speech_transcribers_by_folder[model_folder]
+    return _shared_speech_transcribers_by_folder[transcriber_key]
 
 
 def is_ai_analysis_enabled() -> bool:

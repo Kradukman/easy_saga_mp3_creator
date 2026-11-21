@@ -40,9 +40,10 @@ class SpeechTranscriber:
     Thread-safe for loading; transcriptions run one at a time (the caller's queue sees to it).
     """
 
-    def __init__(self, model_folder: Path, forced_language: str | None = None) -> None:
+    def __init__(self, model_folder: Path, forced_language: str | None = None, cpu_thread_count: int = 0) -> None:
         self._model_folder = model_folder
         self._forced_language = forced_language
+        self._cpu_thread_count = cpu_thread_count  # 0: let CTranslate2 choose
         self._loading_lock = threading.Lock()
         self._whisper_model: WhisperModel | None = None
 
@@ -61,7 +62,7 @@ class SpeechTranscriber:
         Raises:
             TranscriptionCancelledError: `is_cancelled()` became True.
         """
-        whisper_model = self._load_model_once()
+        whisper_model = self.load_model()
         speech_samples = read_speech_audio(audio_path)
         total_seconds = len(speech_samples) / SPEECH_SAMPLE_RATE
         found_segments, file_information = whisper_model.transcribe(
@@ -85,10 +86,16 @@ class SpeechTranscriber:
         on_progress(100)
         return file_information.language, tuple(segments)
 
-    def _load_model_once(self) -> WhisperModel:
+    def load_model(self) -> WhisperModel:
+        """Load the model on its first use (slow: seconds), then give the loaded one."""
         with self._loading_lock:
             if self._whisper_model is None:
-                self._whisper_model = WhisperModel(str(self._model_folder), device="cpu", compute_type=_COMPUTE_TYPE)
+                self._whisper_model = WhisperModel(
+                    str(self._model_folder),
+                    device="cpu",
+                    compute_type=_COMPUTE_TYPE,
+                    cpu_threads=self._cpu_thread_count,
+                )
             return self._whisper_model
 
 

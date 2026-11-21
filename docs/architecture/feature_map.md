@@ -110,15 +110,21 @@ the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
 transcript (none, or its file changed: `is_transcript_current`), queues it on the app-wide `rush_transcription.py`
 (one rush at a time, lines as they come, cancel; quitting cancels) and shows it in the block's
-`rush_transcript_panel.py` (state + one button; without the model: a link to Tools ▸ Speech to text… and a disabled
-Transcribe) and `rush_transcript_view.py` (table Start | End | Text; click → seek, current row highlighted; F2 / double-click edits
+`rush_transcript_panel.py` (state + one button; without the model: a link to Tools ▸ Rush analysis… and a disabled
+Transcribe; automatic analysis off: `NOT_STARTED`, Transcribe starts it) and `rush_transcript_view.py` (table Start | End | Text; click → seek, current row highlighted; F2 / double-click edits
 the text, right-click: Edit text / Delete line). Edits are pure functions of `core/episode/rushes/rush_transcript.py`
 (`with_added_segment`, `with_segment_text`, `without_segment`); the panel emits `transcript_edited` (autosave).
 Waveform mouse: `rush_view_box.py` (left-drag selects, Shift / middle-drag / horizontal swipe pans, wheel zooms,
 right-click → `RushBlock.build_waveform_menu`: Add a transcript line for the selection). The models are downloaded
-from `ui/application/rush_analysis_dialog.py` (Tools ▸ Speech to text…, `ui/common/speech_model_download.py`), which
-also saves the chosen model (`ai_models.get_chosen_speech_model`: multilingual large-v3-turbo or English
-distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `speech_model_ready` → `EpisodePages.start_waiting_rushes`.
+from `ui/application/rush_analysis_dialog.py` (Tools ▸ Rush analysis…, `ui/common/speech_model_download.py`), which
+also saves the chosen model (`ai_models.get_chosen_speech_model`: light Whisper small, multilingual large-v3-turbo or
+English distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `waiting_rushes_can_start` → `EpisodePages.start_waiting_rushes`.
+Its `analysis_resources_box.py` sets, per computer (QSettings, `ai_models`), the processor cores the analyses use
+(`get_cpu_thread_count`, half by default, passed to faster-whisper) and whether rushes are analysed automatically when
+added (`is_automatic_analysis_enabled`; turned on → `waiting_rushes_can_start`, and `start_waiting_rushes` also starts
+the `NOT_STARTED` rushes).
+Each finished transcription records its model's speed here (`rush_transcription._transcribe_rush`, model
+loading excluded → `ai_models.record_speech_speed`); the dialog's model rows show it (`show_measured_speeds`).
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt) on samples decoded by `audio/speech_audio.py` (16 kHz
 mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.rush_transcripts` →
 `core/project/transcript_storage.py` (transcripts/*.srt).

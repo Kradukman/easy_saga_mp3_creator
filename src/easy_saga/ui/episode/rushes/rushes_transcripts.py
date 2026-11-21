@@ -14,7 +14,8 @@ from PySide6.QtCore import QObject, Signal
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
-from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
+from easy_saga.ui.common.ai_models import is_automatic_analysis_enabled
+from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED, NOT_STARTED
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.common.speech_model_download import get_speech_model_download
 
@@ -63,12 +64,16 @@ class RushesTranscripts(QObject):
         transcript = block.transcript_panel.get_transcript()
         if transcript is not None and is_transcript_current(transcript):
             return
-        self._start_transcript(block)
+        if is_automatic_analysis_enabled():
+            self._start_transcript(block)
+        else:
+            block.transcript_panel.show_not_started()
 
     def start_waiting_rushes(self) -> None:
-        """The speech model is ready: transcribe the rushes that were waiting for it."""
+        """The speech model is ready, or the automatic analysis was turned on: transcribe the rushes that wait."""
+        waiting_states = (MODEL_NEEDED, NOT_STARTED) if is_automatic_analysis_enabled() else (MODEL_NEEDED,)
         for block in self._list_blocks():
-            if block.transcript_panel.state == MODEL_NEEDED:
+            if block.transcript_panel.state in waiting_states:
                 self._start_transcript(block)
 
     def forget_block(self, block: RushBlock) -> None:

@@ -25,6 +25,7 @@ from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
+from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library_window import SoundLibraryWindow
@@ -241,7 +242,7 @@ class MainWindow(QMainWindow):
             menus.toggle_scenes_action: lambda: self._toggle_navigator(is_scenes_only=True),
             menus.customize_tree_action: self.navigation.show_layout_dialog,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
-            menus.speech_to_text_action: self._show_rush_analysis_dialog,
+            menus.rush_analysis_action: self._show_rush_analysis_dialog,
             menus.reanalyze_with_ai_action: episode_pages.start_ai_type_refinement,
             menus.rename_character_action: self.rename_flow.rename_focused_character,
             menus.undo_rename_action: self.rename_flow.undo_last_rename,
@@ -266,7 +267,8 @@ class MainWindow(QMainWindow):
         episode_pages = self.episode_pages
         episode_pages.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
         episode_pages.speech_settings_requested.connect(self._show_rush_analysis_dialog)
-        self.rush_analysis_dialog.speech_model_ready.connect(episode_pages.start_waiting_rushes)
+        self.rush_analysis_dialog.waiting_rushes_can_start.connect(episode_pages.start_waiting_rushes)
+        get_rush_transcription().finished.connect(lambda *_result: self.rush_analysis_dialog.show_measured_speeds())
         episode_pages.layout_editing_requested.connect(self._edit_page_layout)
         episode_pages.episodes_changed.connect(self._refresh_sidebar)
         episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode
@@ -400,7 +402,7 @@ class MainWindow(QMainWindow):
         self.ai_analysis_dialog.activateWindow()
 
     def _show_rush_analysis_dialog(self) -> None:
-        """Tools > Speech to text… (also the link in a rush): non-modal, so the user keeps working."""
+        """Tools > Rush analysis… (also the link in a rush): non-modal, so the user keeps working."""
         self.rush_analysis_dialog.show()
         self.rush_analysis_dialog.raise_()
         self.rush_analysis_dialog.activateWindow()
