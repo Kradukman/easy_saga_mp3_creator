@@ -527,7 +527,7 @@ Ask a small local LLM which of a few labels fits a text best.
 
 ## src/easy_saga/ml/model_files.py
 The AI model files: where they come from, where they are stored, and their download.
-- used by: ui.application.ai_analysis_dialog, ui.common.ai_models, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.speech_model_download
+- used by: ui.application.ai_analysis_dialog, ui.common.ai_models, ui.common.speech_model_download, ui.episode.rushes.rush_transcript_panel
 - class `ModelFile`: One file of a model.
 - class `ModelSpec`: A model: the name of its folder and its files.
   - methods: size_bytes
@@ -668,14 +668,14 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder
-- used by: ui.application.ai_analysis_dialog, ui.episode.rushes.rush_transcription, ui.episode.rushes.speech_model_download, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `is_speech_model_downloaded()`: The speech-to-text model of the rushes (downloaded on its own, from the Rushes tab).; `get_shared_speech_transcriber()`: The speech-to-text of the app, created once (it loads its model on the first transcription).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.speech_model_download, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
+- used by: ui.application.ai_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -783,6 +783,18 @@ Similar character names: ask the user whether it is a typo (same character) or t
   - methods: __init__, set_similar_pairs, pair_count, get_similar_pairs, focus_first_pair (+7 private)
 - connects: different_button.clicked → lambda: self._dismiss_pair(row_index, similar_pair)
 - connects: same_character_button.clicked → lambda: self._request_merge(row_index, similar_pair, kept_name_combo.…
+
+## src/easy_saga/ui/common/speech_model_download.py
+The download of the speech-to-text model, shared by every Rushes tab (one download for the whole app).
+- uses: ml.model_files, ui.common.ai_models, ui.common.background_task
+- used by: ui.episode.rushes.rushes_transcripts
+- class `SpeechModelDownload`: Download / cancel of the speech model, with its progress.
+  - signals: progressed(int, int), finished(), failed(str)
+  - methods: __init__, is_ready, is_downloading, get_size_bytes, start, cancel (+2 private)
+- functions: `get_speech_model_download()`: The app's download of the speech model (created on first use).
+- connects: download_task.signals.failed → self._on_failed
+- connects: download_task.signals.succeeded → self._on_succeeded
+- connects: self._progress_signals.progress_changed → self.progressed
 
 ## src/easy_saga/ui/common/text_scrolling.py
 Scrolling helpers shared by the text views (QTextEdit scrolls in pixels, QPlainTextEdit in lines).
@@ -1012,7 +1024,7 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 
 ## src/easy_saga/ui/episode/rushes/rushes_transcripts.py
 The transcripts of a Rushes tab: which rush needs one, and the shared queue and model download, to its block.
-- uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.speech_model_download
+- uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.speech_model_download, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription
 - used by: ui.episode.rushes.rushes_tab
 - class `RushesTranscripts`: Starts, follows and keeps the transcripts of one tab's rushes.
   - signals: transcripts_changed()
@@ -1030,18 +1042,6 @@ The transcripts of a Rushes tab: which rush needs one, and the shared queue and 
 - connects: transcription.segment_found → self._on_segment_found
 - connects: transcription.started → self._on_started
 - connects: transcription.waiting → self._on_waiting
-
-## src/easy_saga/ui/episode/rushes/speech_model_download.py
-The download of the speech-to-text model, shared by every Rushes tab (one download for the whole app).
-- uses: ml.model_files, ui.common.ai_models, ui.common.background_task
-- used by: ui.episode.rushes.rushes_transcripts
-- class `SpeechModelDownload`: Download / cancel of the speech model, with its progress.
-  - signals: progressed(int, int), finished(), failed(str)
-  - methods: __init__, is_ready, is_downloading, get_size_bytes, start, cancel (+2 private)
-- functions: `get_speech_model_download()`: The app's download of the speech model (created on first use).
-- connects: download_task.signals.failed → self._on_failed
-- connects: download_task.signals.succeeded → self._on_succeeded
-- connects: self._progress_signals.progress_changed → self.progressed
 
 ## src/easy_saga/ui/episode/script/__init__.py
 Script of an episode: the editor, the colored read view, the type lists and the characters view.

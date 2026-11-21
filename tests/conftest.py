@@ -12,7 +12,8 @@ from easy_saga.ml.model_files import SPEECH_MODEL, are_models_downloaded, get_mo
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.highlight_colors import SLOT_COLORS_SETTING
 from easy_saga.ui.common.theme import active_theme
-from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
+from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).

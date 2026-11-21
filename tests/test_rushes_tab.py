@@ -14,7 +14,8 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
-from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
+from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE, MODEL_NEEDED, STOPPED, TRANSCRIBING, WAITING
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 

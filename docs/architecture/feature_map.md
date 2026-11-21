@@ -109,7 +109,7 @@ red curve in `rush_waveform_view.py`, "N saturations" button (text role "danger"
 the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
 transcript (none, or its file changed: `is_transcript_current`) and routes the app-wide `rush_transcription.py`
-(one rush at a time, lines as they come, cancel; quitting cancels) and `speech_model_download.py` (the model,
+(one rush at a time, lines as they come, cancel; quitting cancels) and `ui/common/speech_model_download.py` (the model,
 downloaded only on the user's click) to the block's `rush_transcript_panel.py` (state + one button) and
 `rush_transcript_view.py` (lines; click → seek, current line highlighted). Engine: `ml/speech_transcriber.py`
 (faster-whisper, large-v3-turbo int8, VAD); model files pinned in `ml/model_files.py` (`SPEECH_MODEL`, not in

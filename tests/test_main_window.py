@@ -22,7 +22,8 @@ from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.ui.episode import episode_page as episode_page_module
-from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
+from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
