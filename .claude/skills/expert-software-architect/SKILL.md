@@ -1,6 +1,6 @@
 ---
 name: expert-software-architect
-description: Software architect of this project (Easy Saga MP3 Creator). Use BEFORE editing code whenever the files to change are not obvious from a single file — a feature request, a UI tweak ("add a line between scenes", "highlight on click"), a bug whose location is unknown, "where is X / which files", planning a feature — to rank files by their chance to be edited from the code index instead of reading the code. Use AFTER a change that adds, moves or rewires a feature, a file or a signal, to keep docs/architecture/ up to date.
+description: Software architect of this project (Easy Saga MP3 Creator). Use BEFORE editing code whenever the files to change are not obvious from a single file — a feature request, a UI tweak ("add a line between scenes", "highlight on click"), a bug whose location is unknown, "where is X / which files", planning a feature — to rank files by their chance to be edited from the code index instead of reading the code. Use AFTER a change that adds, moves or rewires a feature, a file or a signal, to keep docs/architecture/ up to date, and AFTER any change the user can see, to keep the feature status files (features_txt/features_claude/) true.
 ---
 
 # Expert software architect
@@ -56,6 +56,35 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
   details belong in the generated index, not in the map.
 - Commit the map and the index with the code they describe (see `expert-git`).
 
+## 2b. The feature status files (`features_txt/features_claude/`)
+
+The user writes the wishes in `features_txt/NN_name.txt` (**never edit these**: they are the user's specs).
+Claude keeps, for each one, `features_txt/features_claude/NN_name.txt` (same `NN_name`): **what the app does today**,
+written from the code, so the user sees where every wish stands without reading the code.
+`features_claude/00_architecture.txt` is the overview of the whole app (levels, project file, menus, every feature).
+
+**When to update** (in the same piece of work, before telling the user it is done):
+- planning a feature from a spec: create the file if missing, with the wishes about to be built marked NOT DONE;
+- after any change the user can see (a feature, a behavior, a fix that changes what happens, a setting, a menu):
+  update the lines it touches; mark DONE / PARTIAL; add the new behavior with its rules and numbers
+  (thresholds, shortcuts, limits), and the user's own example when they gave one;
+- remove or correct what is no longer true (a renamed menu, a button moved to a dialog, a rule that changed);
+- update `00_architecture.txt` when a feature's state changes, or the project file / menus / levels change.
+
+**Format** (plain text, the existing files are the model):
+- line 1: `<Title> (written by Claude, <date of the last update>)`; line 2: the order and the statuses it follows;
+- the **same order and headings as the user's spec**, then what the user asked later, under the heading it belongs to;
+- each wish on one line ending with `: DONE`, `: PARTIAL` (say what is missing) or `: NOT DONE`; under it,
+  indented by 4 spaces, what the user sees and does, in the user's words (buttons, menus, keys, what is shown), and
+  the rules that decide (numbers included); no code names, except a file the user may open (an `.srt`, the project);
+- short lines (about 120 characters), no Markdown.
+
+**Check before finishing:** every wish of the spec has a status; nothing described is missing from the app (search
+the code or run it when unsure); the date on line 1 is today's.
+
+`features_txt/` is git-ignored (local only, see `expert-git`): the files are never committed, so say in the answer
+which ones were updated.
+
 ## 3. Architect duties
 
 - The folder rules live in `expert-python-developer` (core/, by level then feature) and
@@ -64,8 +93,8 @@ Find where a change goes **from the maps, not by reading the code**, then keep t
   import that breaks the import directions. Note new ones there and mention them to the user; don't refactor
   them unasked.
 - When planning a feature, start the plan with the ranking table: it shows the scope before any code is read.
-- A feature from `features_txt/NN_*.txt`: the plan starts by writing its status file
-  `features_txt/features_claude/NN_*.txt` (see `expert-python-developer` § 1); the last step marks it DONE / PARTIAL.
+- A feature from `features_txt/NN_*.txt`: the plan starts by writing its status file and ends by updating it
+  (§ 2b).
 
 ## 4. Quality checks
 

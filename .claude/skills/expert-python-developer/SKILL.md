@@ -41,9 +41,9 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 └── features_claude/ # Claude's status of each spec (same NN and order): DONE / PARTIAL / NOT DONE
 ```
 
-- **Feature files:** before starting a feature of `features_txt/NN_*.txt`, write (or update) its
-  `features_txt/features_claude/NN_*.txt` with what will be built, each wish marked NOT DONE; when it lands,
-  mark it DONE / PARTIAL and update `features_claude/00_architecture.txt`. Never edit the user's own files.
+- **Feature files:** the user's specs in `features_txt/` are never edited; Claude keeps their status files in
+  `features_txt/features_claude/` up to date after every visible change (rules and format: `expert-software-architect`
+  § 2b).
 
 - `core/` mirrors `ui/`: a module goes in the level of the data it works on (project or episode), then
   in its feature folder (`core/episode/script/`). A feature gets sub-feature folders once it has 3 or more
