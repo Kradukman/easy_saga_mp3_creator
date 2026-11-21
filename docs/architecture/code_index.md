@@ -108,7 +108,7 @@ Second opinion of local AI models on the directions the keyword rules could not 
 ## src/easy_saga/core/episode/script/analysis/character_cue_parsing.py
 Find the character cue (who speaks) in a script line, for each writing convention.
 - uses: core.episode.script.script_line
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, ui.episode.script.script_info
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, ui.episode.script.script_info
 - class `CharacterCueStyle`: How a writer marks the character who speaks.
 - class `CharacterCue`: Where the name, its qualifiers and the dialog are in a cue line.
 - functions: `parse_character_cue()`: Return the character cue of `lines[line_index]` for this convention, or None.
@@ -120,16 +120,22 @@ Decide whether a direction is sound design, music or an acting/stage indication.
 - used by: core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.editing.fountain_writer
 - functions: `classify_direction_text()`: Return the type of a direction and whether the decision is doubtful.
 
+## src/easy_saga/core/episode/script/analysis/paragraph_joining.py
+Join back the lines a file wrapped out of one paragraph (PDF, hard-wrapped text).
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
+- used by: core.episode.script.analysis.script_analyzer
+- functions: `has_wrapped_lines()`: True if a reader marked at least one line as wrapped out of the previous one.; `join_wrapped_lines()`: Return the lines with every wrapped line joined to the one before, unless it starts a new element.
+
 ## src/easy_saga/core/episode/script/analysis/script_analyzer.py
 Read a script file and classify its content in one call.
-- uses: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.loading.script_loader
+- uses: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.loading.script_loader
 - used by: ui.episode.script.script_loading
-- functions: `analyze_script()`: Load a script, detect its writer's conventions and classify every line.
+- functions: `analyze_script()`: Load a script, detect its writer's conventions, join its wrapped lines and classify every line.
 
 ## src/easy_saga/core/episode/script/analysis/script_format_profile.py
 Detect the writer's conventions of a script before classifying its lines.
 - uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
-- used by: core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.project.analyzed_script_json
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.project.analyzed_script_json
 - class `ScriptFormatProfile`: The conventions used by the writer of one script.
 - functions: `detect_script_format_profile()`: Find the cue convention that explains the most repeated character names.
 
@@ -137,14 +143,15 @@ Detect the writer's conventions of a script before classifying its lines.
 Classify every line of a script into typed segments, using its format profile.
 - uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.analysis.script_analyzer
-- class `_DialogBlockState`: Who is speaking while reading the lines of a block-style script.
+- class `_DialogBlockState`: Who is speaking while reading the lines of a speech.
 - functions: `classify_script_lines()`: Classify all lines; return them with the sorted display names of the characters.
+- constants: DIALOG_CONTINUATION_RULE_NAME
 
 ## src/easy_saga/core/episode/script/analysis/script_line_markers.py
-Simple checks on a single line: heading, writer's note, direction look.
+Simple checks on a line: heading, writer's note, direction look, direction over several lines.
 - uses: core.episode.script.analysis.direction_classification, core.episode.script.script_element_type, core.episode.script.script_line
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
-- functions: `is_scene_heading()`: True for a heading: a Word heading style, or a short "Sequence 1"-like line.; `is_writer_note()`: True for a writer's comment line such as "// idea for later".; `is_enclosed_direction()`: True if the whole line is a direction: inside brackets/parentheses, or entirely italic.; `looks_like_direction()`: True if the line is enclosed/italic, or names a sound or a music ("Bruitage de porte").
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
+- functions: `is_scene_heading()`: True for a heading: a Word heading style, or a short "Sequence 1"-like line.; `is_writer_note()`: True for a writer's comment line such as "// idea for later".; `is_enclosed_direction()`: True if the whole line is a direction: inside brackets/parentheses, or entirely italic.; `looks_like_direction()`: True if the line is enclosed/italic, or names a sound or a music ("Bruitage de porte").; `find_multiline_direction_lines()`: Indexes of the lines of directions written over several paragraphs: "[On voit…" … "…le canap’]".
 
 ## src/easy_saga/core/episode/script/analysis/type_corrections.py
 User corrections of segment types ("this indication is really a sound design").
@@ -353,6 +360,7 @@ Reader for OpenDocument / LibreOffice scripts (.odt), keeping alignment, bold, i
 Reader for PDF scripts (.pdf), keeping indentation and centering.
 - uses: core.episode.script.script_line
 - used by: core.episode.script.loading.script_loader
+- class `_PrintedLineEnd`: Where a printed line starts and ends, and how far right its column goes (in points).
 - functions: `read_pdf_file()`: Return the lines of every page of a .pdf file, pages separated by a blank line.
 
 ## src/easy_saga/core/episode/script/loading/readers/plain_text_reader.py
@@ -377,7 +385,7 @@ Entry point to read a script file of any supported format.
 
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, core.project.recording_setups, ui.character_rename_flow, ui.episode.script.character_rename_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, core.project.recording_setups, ui.character_rename_flow, ui.episode.script.character_rename_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
 - functions: `remove_accents()`: The text with its accents removed: "Élève" -> "Eleve".; `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
@@ -389,11 +397,11 @@ Kinds of content found in an audio fiction script.
 ## src/easy_saga/core/episode/script/script_line.py
 One line (paragraph) of a script, with the layout clues needed to classify it.
 - uses: core.episode.script.text_format
-- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
+- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
 - class `TextRun`: Formatting of a part of a line (only formatted parts get a run).
   - methods: has_formatting, has_same_format
 - class `ScriptLine`: Text of one script line plus how it was laid out in the source file.
-  - methods: is_all_caps, is_blank, split_soft_line_breaks
+  - methods: is_all_caps, is_blank, joined_with, split_soft_line_breaks
 - functions: `locate_text_runs()`: Place formatted pieces of text (as read from a file, in order) on the line text.; `clip_text_runs()`: The runs inside text[start:end], with positions relative to `start` (for a part of a line).
 
 ## src/easy_saga/core/episode/script/script_line_lookup.py

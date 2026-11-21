@@ -137,14 +137,20 @@ def _parse_inline_cue(line_text: str, inline_separator: str, is_name_only_allowe
 
 def _find_first_separator(line_text: str, inline_separator: str) -> tuple[int, int]:
     """Return (index, length) of the first separator equivalent to `inline_separator`; index -1 if none."""
-    # A trailing space lets " -- " match at the very end of "NELI --".
-    searchable_text = line_text + " "
+    # A trailing space lets " -- " match at the very end of "NELI --". A separator inside parentheses
+    # belongs to a qualifier: "Luc (EQ : porte) : Mike ?" is cut at the second colon.
+    searchable_text = _PARENTHESIZED_PATTERN.sub(_blank_out, line_text) + " "
     found_separators = [
         (searchable_text.find(separator), len(separator))
         for separator in _EQUIVALENT_INLINE_SEPARATORS.get(inline_separator, (inline_separator,))
         if separator in searchable_text
     ]
     return min(found_separators, default=(-1, 0))
+
+
+def _blank_out(parenthesized_match: re.Match) -> str:
+    """The same number of characters, none of them a separator (positions in the line are kept)."""
+    return "_" * len(parenthesized_match.group(0))
 
 
 def _build_cue(line_text: str, cue_start: int, cue_end: int, dialog_start: int | None) -> CharacterCue | None:

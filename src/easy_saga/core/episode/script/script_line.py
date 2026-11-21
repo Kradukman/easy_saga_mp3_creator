@@ -80,6 +80,8 @@ class ScriptLine:
         is_indented: The line starts further right than normal text (docx, odt, pdf).
         style_name: Paragraph style given by the writer, e.g. "Character" (docx, odt).
         source_element_type: Element type stored in the file itself, e.g. "Dialogue" (fdx).
+        continues_previous_line: The file wrapped this line out of the previous one: same paragraph, unless
+            the analysis sees a new element start here (pdf, hard-wrapped txt). See `paragraph_joining`.
         runs: Formatted parts of the text, in order, not overlapping (docx, odt, fdx, pdf, fountain).
         format_runs: The user's own formatting of parts of the text (made in the editor).
     """
@@ -91,6 +93,7 @@ class ScriptLine:
     is_indented: bool = False
     style_name: str = ""
     source_element_type: str = ""
+    continues_previous_line: bool = False
     runs: tuple[TextRun, ...] = ()
     format_runs: tuple[FormatRun, ...] = ()
 
@@ -103,6 +106,29 @@ class ScriptLine:
     def is_blank(self) -> bool:
         """True if the line has no visible text."""
         return not self.text.strip()
+
+    def joined_with(self, next_line: "ScriptLine") -> "ScriptLine":
+        """This line and the next one as one paragraph: texts joined by a space, the runs of both kept.
+
+        The layout clues are this line's (where the paragraph starts), `continues_previous_line` too; bold /
+        italic only if both are.
+        """
+        first_text = self.text.rstrip()
+        second_text = next_line.text.lstrip()
+        second_start = len(first_text) + 1  # + the joining space
+        removed_leading_length = len(next_line.text) - len(second_text)
+        joined_text = f"{first_text} {second_text}"
+        joined_runs = list(clip_text_runs(self.runs, 0, len(first_text)))
+        for text_run in clip_text_runs(next_line.runs, removed_leading_length, len(next_line.text)):
+            shifted_run = replace(text_run, start=text_run.start + second_start, end=text_run.end + second_start)
+            _append_text_run(joined_runs, joined_text, shifted_run)
+        return replace(
+            self,
+            text=joined_text,
+            is_bold=self.is_bold and next_line.is_bold,
+            is_italic=self.is_italic and next_line.is_italic,
+            runs=tuple(joined_runs),
+        )
 
     def split_soft_line_breaks(self) -> list["ScriptLine"]:
         """Split a paragraph containing soft line breaks (Shift+Enter) into one line each.

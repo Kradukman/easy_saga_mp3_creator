@@ -269,7 +269,13 @@ mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.r
 - `loading/`: `script_loader.py` + `readers/` (one per format). New format: a reader (high) + `SCRIPT_READERS_BY_EXTENSION` in the loader (high).
 - `analysis/`: `script_analyzer.py` (entry), `script_line_classifier.py`, `script_line_markers.py`,
   `character_cue_parsing.py`, `direction_classification.py`, `script_format_profile.py`, `type_corrections.py`,
-  `ai_type_refinement.py` (+ `ml/`).
+  `ai_type_refinement.py` (+ `ml/`), `paragraph_joining.py`.
+  Pipeline (`analyze_script`): reader → profile → `join_wrapped_lines` (only lines a reader marked
+  `continues_previous_line`: PDF geometry, hard-wrapped .txt/.md; kept apart when they start a known cue, a heading or "[…]") →
+  profile again → classifier. The classifier also reads paragraphs: with inline cues a paragraph after a speech
+  goes on with it (`dialog_continuation`, to check); a "[…" direction over several paragraphs
+  (`find_multiline_direction_lines` in `script_line_markers.py`) holds no cue. A wrongly typed line that continues
+  a paragraph: the reader's wrap test (high), `paragraph_joining` or the classifier's speech state (high).
 - `editing/`: `script_elements.py` (editor model ↔ analysis), `element_type_navigation.py` (Return/Tab rules),
   `script_element_clipboard.py`, `page_layouts.py`, `fountain_writer.py` (export).
 - `script_overview.py` (scenes, occurrences, stats), `script_structure.py` (speeches, targets),

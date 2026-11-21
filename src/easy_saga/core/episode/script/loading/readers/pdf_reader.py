@@ -7,10 +7,14 @@ pdfplumber gives the exact position of every text line on the page, in points:
   of the page (a full-width line also has its middle there, hence the indent check).
 Vertical gaps larger than a normal line spacing become blank lines, which
 separate blocks (character + dialog) as in the original layout.
+A PDF stores printed lines, not paragraphs: a line is marked `continues_previous_line` when the
+word processor wrapped it out of the previous one (its first word would not fit at the end of the
+previous line), also over a page break; the analysis joins them back (`paragraph_joining`).
 Bold and italic come from the font names embedded in the PDF ("Arial-BoldMT"),
 for the whole line and for each part of it (the runs).
 """
 
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pdfplumber
@@ -30,6 +34,19 @@ _ITALIC_FONT_NAME_MARKERS = ("italic", "oblique")
 # Embedded fonts are named "ABCDEF+Arial-BoldMT": subset prefix, family, then style.
 _SUBSET_PREFIX_SEPARATOR = "+"
 _FONT_STYLE_SEPARATORS = ("-", ",")
+# Lines starting within this many points of each other start at the same left (same column).
+_SAME_LEFT_TOLERANCE_POINTS = 3
+# Width of a space, as a share of the font size, added to the first word that did not fit.
+_SPACE_WIDTH_RATIO = 0.25
+
+
+@dataclass(frozen=True)
+class _PrintedLineEnd:
+    """Where a printed line starts and ends, and how far right its column goes (in points)."""
+
+    start: float
+    end: float
+    column_right: float
 
 
 def read_pdf_file(path: Path) -> list[ScriptLine]:
@@ -38,29 +55,83 @@ def read_pdf_file(path: Path) -> list[ScriptLine]:
     Scanned PDFs (images only) have no text layer and give no lines.
     """
     script_lines: list[ScriptLine] = []
+    previous_page_last_line_end = None
     with pdfplumber.open(str(path)) as pdf_document:
         for page in pdf_document.pages:
-            page_lines = _read_page_lines(page)
-            if script_lines and page_lines:
+            page_lines, last_line_end = _read_page_lines(page, previous_page_last_line_end)
+            # A paragraph going on over the page break gets no blank line between its parts.
+            if script_lines and page_lines and not page_lines[0].continues_previous_line:
                 script_lines.append(ScriptLine(text=""))
             script_lines.extend(page_lines)
+            previous_page_last_line_end = last_line_end or previous_page_last_line_end
     return script_lines
 
 
-def _read_page_lines(page: Page) -> list[ScriptLine]:
-    """Convert the positioned text lines of one page to ScriptLines."""
+def _read_page_lines(
+    page: Page, previous_page_last_line_end: _PrintedLineEnd | None
+) -> tuple[list[ScriptLine], _PrintedLineEnd | None]:
+    """Convert the positioned text lines of one page to ScriptLines; also return where its last line ends."""
     positioned_lines = page.extract_text_lines()
     if not positioned_lines:
-        return []
+        return [], None
     left_margin = min(positioned_line["x0"] for positioned_line in positioned_lines)
     page_lines: list[ScriptLine] = []
     previous_line_bottom = None
+    previous_line_end = previous_page_last_line_end
     for positioned_line in positioned_lines:
-        if _has_blank_line_above(positioned_line, previous_line_bottom):
+        has_blank_line_above = _has_blank_line_above(positioned_line, previous_line_bottom)
+        if has_blank_line_above:
             page_lines.append(ScriptLine(text=""))
-        page_lines.append(_convert_positioned_line(positioned_line, left_margin, page.width))
+        script_line = _convert_positioned_line(positioned_line, left_margin, page.width)
+        if not has_blank_line_above and _is_wrapped_from(previous_line_end, positioned_line):
+            script_line = replace(script_line, continues_previous_line=True)
+        page_lines.append(script_line)
         previous_line_bottom = positioned_line["bottom"]
-    return page_lines
+        previous_line_end = _PrintedLineEnd(
+            positioned_line["x0"], positioned_line["x1"], _find_column_right(positioned_lines, positioned_line)
+        )
+    return page_lines, previous_line_end
+
+
+def _find_column_right(positioned_lines: list[dict], positioned_line: dict) -> float:
+    """How far right the lines starting at the same left as this one go: the right edge of its column."""
+    return max(
+        other_line["x1"]
+        for other_line in positioned_lines
+        if abs(other_line["x0"] - positioned_line["x0"]) <= _SAME_LEFT_TOLERANCE_POINTS
+    )
+
+
+def _is_wrapped_from(previous_line_end: _PrintedLineEnd | None, positioned_line: dict) -> bool:
+    """True if the word processor wrapped this line out of the previous one.
+
+    It did when the line starts at the same left (not indented further) and its first word would not
+    have fit in the room left at the end of the previous line: a paragraph ending there would have left
+    that room empty only by chance.
+    """
+    if previous_line_end is None:
+        return False
+    if positioned_line["x0"] > previous_line_end.start + _SAME_LEFT_TOLERANCE_POINTS:
+        return False
+    room_left = previous_line_end.column_right - previous_line_end.end
+    return room_left < _measure_first_word_width(positioned_line)
+
+
+def _measure_first_word_width(positioned_line: dict) -> float:
+    """Width of the line's first word plus a space, in points.
+
+    Many PDFs store no space characters (words are only placed apart): the word's characters are
+    the first visible ones, as many as the letters of the first word of the text.
+    """
+    text_words = positioned_line["text"].split()
+    if not text_words:
+        return 0.0
+    visible_characters = [character for character in positioned_line["chars"] if character["text"].strip()]
+    first_word_characters = visible_characters[: len(text_words[0])]
+    if not first_word_characters:
+        return 0.0
+    space_width = float(first_word_characters[0].get("size", 0.0)) * _SPACE_WIDTH_RATIO
+    return first_word_characters[-1]["x1"] - first_word_characters[0]["x0"] + space_width
 
 
 def _has_blank_line_above(positioned_line: dict, previous_line_bottom: float | None) -> bool:

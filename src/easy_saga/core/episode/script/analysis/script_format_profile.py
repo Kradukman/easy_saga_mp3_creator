@@ -18,6 +18,7 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
 )
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
+    find_multiline_direction_lines,
     is_scene_heading,
     looks_like_direction,
 )
@@ -71,9 +72,13 @@ def _find_all_cues(
 
     For the INLINE style only cues with dialog on the same line count: a name alone
     ("Tyfus :") belongs to a name-line convention, even if INLINE also accepts it.
+    Lines inside a direction written over several paragraphs hold no cue.
     """
+    direction_line_indexes = find_multiline_direction_lines(lines)
     cues_by_line_index = {}
     for line_index in range(len(lines)):
+        if line_index in direction_line_indexes:
+            continue
         cue = parse_character_cue(lines, line_index, cue_style, inline_separator)
         if cue is None:
             continue

@@ -96,3 +96,11 @@ def test_inline_dash_separators_are_equivalent():
     cue = _parse_first_line(ScriptLine(text=line_text), CharacterCueStyle.INLINE, " - ")
     assert cue.name == "Juge"
     assert line_text[cue.dialog_start :].strip() == "Retrouvé dans la cuisine ?"
+
+
+def test_inline_separator_inside_parentheses_belongs_to_the_qualifier():
+    line_text = "Luc (EQ : porte) : Mike ? Ça va ?"
+    cue = _parse_first_line(ScriptLine(text=line_text), CharacterCueStyle.INLINE, ":")
+    assert cue.name == "Luc"
+    assert _qualifier_texts(line_text, cue) == ["(EQ : porte)"]
+    assert line_text[cue.dialog_start :].strip() == "Mike ? Ça va ?"

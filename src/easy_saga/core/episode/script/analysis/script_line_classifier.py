@@ -5,14 +5,16 @@ Rules, from the most reliable to the least:
 2. writer's notes ("// …") and scene headings;
 3. native element types stored in the file (Final Draft);
 4. character cues of the detected convention, with their qualifiers and inline dialog;
-5. lines inside a dialog block (block styles: from a cue to the next blank line);
-6. anything else is a direction: indication, sound design or music.
+5. lines of a direction written over several paragraphs ("[On voit…" … "…canap’]");
+6. lines inside a dialog block (from a cue to the next blank line). With inline cues, a paragraph
+   after the speech without a cue goes on with it, but this is less sure: "to check";
+7. anything else is a direction: indication, sound design or music.
 Inside dialog, "(…)" and "[…]" parts are directions too.
 """
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
@@ -26,6 +28,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
+    find_multiline_direction_lines,
     is_scene_heading,
     is_enclosed_direction,
     is_writer_note,
@@ -51,24 +54,39 @@ _NATIVE_SPEECH_TYPES = {"Parenthetical", "Indication", "Sound Design", "Music"}
 _UNTYPED_NATIVE_TYPES = {"", "Action", "General"}
 
 
+# Rule name of a paragraph taken as more of the speech above it (inline cues); the AI may review it.
+DIALOG_CONTINUATION_RULE_NAME = "dialog_continuation"
+
+
 @dataclass
 class _DialogBlockState:
-    """Who is speaking while reading the lines of a block-style script."""
+    """Who is speaking while reading the lines of a speech.
+
+    Attributes:
+        speaker_key: Identity key of the speaker, "" outside a speech.
+        has_dialog_started: The speech has a dialog line: a blank line now ends it.
+        is_inline_speech: The speech started on its cue line ("Trubli - Hum…"): the next paragraphs only
+            probably go on with it.
+        direction_line_indexes: Lines of the directions written over several paragraphs.
+    """
 
     speaker_key: str = ""
     has_dialog_started: bool = False
+    is_inline_speech: bool = False
+    direction_line_indexes: frozenset[int] = frozenset()
 
 
 def classify_script_lines(
     lines: tuple[ScriptLine, ...], profile: ScriptFormatProfile
 ) -> tuple[tuple[ClassifiedLine, ...], tuple[str, ...]]:
     """Classify all lines; return them with the sorted display names of the characters."""
-    cues_by_line_index = _find_cues_in_body(lines, profile)
+    direction_line_indexes = frozenset(find_multiline_direction_lines(lines))
+    cues_by_line_index = _find_cues_in_body(lines, profile, direction_line_indexes)
     if profile.cue_style == CharacterCueStyle.NATIVE:
         display_names_by_key = _choose_native_display_names(lines)
     else:
         display_names_by_key = _choose_display_names(cues_by_line_index.values())
-    dialog_block = _DialogBlockState()
+    dialog_block = _DialogBlockState(direction_line_indexes=direction_line_indexes)
     classified_lines = []
     for line_index, script_line in enumerate(lines):
         segments, speaker_key = _classify_line(
@@ -81,14 +99,16 @@ def classify_script_lines(
     return tuple(classified_lines), character_names
 
 
-def _find_cues_in_body(lines: tuple[ScriptLine, ...], profile: ScriptFormatProfile) -> dict[int, CharacterCue]:
+def _find_cues_in_body(
+    lines: tuple[ScriptLine, ...], profile: ScriptFormatProfile, direction_line_indexes: frozenset[int]
+) -> dict[int, CharacterCue]:
     """Parse the character cues of the script body with the profile's convention."""
     if profile.cue_style in (CharacterCueStyle.NONE, CharacterCueStyle.NATIVE):
         return {}
     cues_by_line_index = {}
     for line_index in range(profile.body_start_line_index, len(lines)):
         script_line = lines[line_index]
-        if is_writer_note(script_line) or is_scene_heading(script_line):
+        if is_writer_note(script_line) or is_scene_heading(script_line) or line_index in direction_line_indexes:
             continue
         cue = parse_character_cue(lines, line_index, profile.cue_style, profile.inline_separator)
         if cue is not None:
@@ -141,11 +161,22 @@ def _classify_line(
         return [_whole_line(script_line, ScriptElementType.SCENE, "heading")], ""
     if profile.cue_style == CharacterCueStyle.NATIVE:
         return _classify_native_line(script_line, dialog_block)
+    if line_index in dialog_block.direction_line_indexes:
+        dialog_block.speaker_key = ""
+        return [_direction_segment(script_line.text, 0, len(script_line.text), "direction_paragraphs")], ""
     if cue is not None:
         return _classify_cue_line(script_line, cue, profile, dialog_block)
+    if dialog_block.is_inline_speech and _ends_inline_speech(script_line):
+        dialog_block.speaker_key = ""
     if dialog_block.speaker_key:
         return _classify_dialog_block_line(script_line, dialog_block)
     return [_direction_segment(script_line.text, 0, len(script_line.text), "direction")], ""
+
+
+def _ends_inline_speech(script_line: ScriptLine) -> bool:
+    """A whole-line direction ("[pas]") or a line without words ("…") is not more of an inline speech."""
+    has_letters = any(character.isalpha() for character in script_line.text)
+    return is_enclosed_direction(script_line) or not has_letters
 
 
 def _classify_cue_line(
@@ -158,13 +189,16 @@ def _classify_cue_line(
         ClassifiedSegment(*qualifier_span, ScriptElementType.INDICATION, "cue_qualifier")
         for qualifier_span in cue.qualifier_spans
     ]
+    dialog_block.speaker_key = speaker_key
     if cue.dialog_start is not None:
         segments += _split_dialog_text(script_line.text, cue.dialog_start, len(script_line.text))
-        dialog_block.speaker_key = ""
+        # Inline: the speech may go on in the next paragraphs, until a blank line.
+        dialog_block.has_dialog_started = True
+        dialog_block.is_inline_speech = True
     else:
         # Block style: the next lines are this character's dialog.
-        dialog_block.speaker_key = speaker_key
         dialog_block.has_dialog_started = False
+        dialog_block.is_inline_speech = False
     return segments, speaker_key
 
 
@@ -177,7 +211,17 @@ def _classify_dialog_block_line(
         return [
             _direction_segment(script_line.text, 0, len(script_line.text), "direction_in_dialog")
         ], dialog_block.speaker_key
-    return _split_dialog_text(script_line.text, 0, len(script_line.text)), dialog_block.speaker_key
+    dialog_segments = _split_dialog_text(script_line.text, 0, len(script_line.text))
+    if dialog_block.is_inline_speech:
+        dialog_segments = [_mark_as_continuation(segment) for segment in dialog_segments]
+    return dialog_segments, dialog_block.speaker_key
+
+
+def _mark_as_continuation(segment: ClassifiedSegment) -> ClassifiedSegment:
+    """A dialog part of a paragraph without its own cue: probably the same speech, to check."""
+    if segment.element_type != ScriptElementType.DIALOG:
+        return segment
+    return replace(segment, rule_name=DIALOG_CONTINUATION_RULE_NAME, is_doubtful=True)
 
 
 def _classify_native_line(

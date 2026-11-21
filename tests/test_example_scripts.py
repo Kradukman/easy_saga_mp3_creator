@@ -106,3 +106,64 @@ def test_character_review_suggestions_on_real_scripts():
     for file_name, group_name in (("Faites entrer l'accusé.docx", "Tous"), ("CLO_contagion.docx", "Tout le monde")):
         group_lines = find_group_lines(analyze_script(EXAMPLE_SCRIPTS_FOLDER / file_name), decisions)
         assert group_lines and all(group_line.speaker_name == group_name for group_line in group_lines)
+
+
+def _find_classified_line(analyzed_script, text_start: str):
+    """The classified line whose text starts with `text_start`, and its text."""
+    script_lines = analyzed_script.loaded_script.lines
+    line_index = next(index for index, line in enumerate(script_lines) if line.text.startswith(text_start))
+    return analyzed_script.classified_lines[line_index], script_lines[line_index].text
+
+
+def _segment_types(classified_line) -> list[str]:
+    return [segment.element_type.name for segment in classified_line.segments]
+
+
+def test_tasheman_08_pdf_reads_paragraphs_not_printed_lines():
+    analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / "Tasheman08.pdf")
+
+    wrapped_speech, wrapped_speech_text = _find_classified_line(analyzed_script, "Obiwan : Je conçois")
+    assert wrapped_speech_text.endswith("un repas de MA composition.")
+    assert _segment_types(wrapped_speech) == ["CHARACTER", "DIALOG"]
+    first_speech, _text = _find_classified_line(analyzed_script, "MPVO : J’ai tout dit")
+    assert first_speech.speaker_names == ("MPVO",)
+    door_cue, _text = _find_classified_line(analyzed_script, "Luc (EQ : porte)")
+    assert door_cue.speaker_names == ("Luc",)
+
+
+def test_tasheman_08_pdf_has_only_bracketed_whole_line_directions():
+    analyzed_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / "Tasheman08.pdf")
+    script_lines = analyzed_script.loaded_script.lines
+
+    unspoken_texts = [
+        script_lines[classified_line.line_index].text.strip()
+        for classified_line in analyzed_script.classified_lines[1:]
+        if classified_line.segments and not classified_line.speaker_names
+    ]
+    assert all(text.startswith(("[", "(", "…")) for text in unspoken_texts)
+
+
+def test_episode_13_pdf_reads_the_same_lines_as_the_docx():
+    line_texts_by_format = {
+        extension: [
+            " ".join(script_line.text.split())
+            for script_line in analyze_script(
+                EXAMPLE_SCRIPTS_FOLDER / f"013 - Episode 13.{extension}"
+            ).loaded_script.lines
+            if not script_line.is_blank
+        ]
+        for extension in ("docx", "pdf")
+    }
+    assert line_texts_by_format["pdf"] == line_texts_by_format["docx"]
+
+
+def test_speech_over_several_paragraphs_and_direction_over_several_paragraphs():
+    trial_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / "Faites entrer l'accusé.docx")
+    continuation, _text = _find_classified_line(trial_script, "Ceci est inadmissible")
+    assert continuation.speaker_names == ("Trubli",)
+    assert _segment_types(continuation) == ["DIALOG"]
+
+    rpg_script = analyze_script(EXAMPLE_SCRIPTS_FOLDER / "RPG - Episode 1.docx")
+    title_band, _text = _find_classified_line(rpg_script, "Bandeau titre")
+    assert _segment_types(title_band) == ["INDICATION"]
+    assert "Bandeau titre" not in rpg_script.character_names

@@ -135,3 +135,47 @@ def test_notes_are_not_play_content():
     lines = [ScriptLine(text="// idée : blague sur le PQ")]
     _profile, classified_lines, _names = _classify(lines)
     assert classified_lines[0].segments[0].element_type == Type.NOTE
+
+
+def _inline_speeches(*extra_lines: str) -> list[ScriptLine]:
+    """Three inline speeches of Trubli and the judge (enough for the convention), then the extra lines."""
+    texts = ["Juge - Silence.", "Trubli - Objection !", "Juge - Encore ?", "Trubli - Oui.", "Juge - Bien.", ""]
+    return [ScriptLine(text=text) for text in texts + list(extra_lines)]
+
+
+def test_paragraph_after_an_inline_speech_goes_on_with_it_to_check():
+    lines = _inline_speeches("Trubli - Hum… OBJECTION !", "Ceci est inadmissible.", "Petit deux, la voiture.", "")
+
+    _profile, classified_lines, _names = _classify(lines)
+
+    for continuation_line in classified_lines[7:9]:
+        assert continuation_line.speaker_names == ("Trubli",)
+        assert [(segment.element_type, segment.is_doubtful) for segment in continuation_line.segments] == [
+            (Type.DIALOG, True)
+        ]
+
+
+def test_inline_speech_ends_at_a_whole_line_direction_or_a_silence():
+    lines = _inline_speeches("Trubli - Hum.", "[pas]", "Juge - Alors ?", "…")
+
+    _profile, classified_lines, _names = _classify(lines)
+
+    assert classified_lines[7].speaker_names == () and classified_lines[7].segments[0].element_type != Type.DIALOG
+    assert classified_lines[9].speaker_names == ()
+
+
+def test_direction_over_several_paragraphs_holds_no_cue():
+    lines = _inline_speeches(
+        "[On voit la boutique la nuit.",
+        "Bandeau titre: Le lendemain matin. Le facteur arrive.",
+        "Intérieur appart.]",
+        "",
+        "Juge - Reprenons.",
+    )
+
+    _profile, classified_lines, character_names = _classify(lines)
+
+    for direction_line in classified_lines[6:9]:
+        assert [segment.element_type for segment in direction_line.segments] == [Type.INDICATION]
+        assert direction_line.speaker_names == ()
+    assert "Bandeau titre" not in character_names

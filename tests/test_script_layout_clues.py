@@ -1,5 +1,6 @@
 """Tests that readers keep the layout clues (centered, bold, italic, indent, style, type)."""
 
+import textwrap
 from pathlib import Path
 
 import docx
@@ -12,6 +13,7 @@ from odf.text import P, Span
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QPageSize, QPainter, QPdfWriter
 
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.loading.script_loader import load_script
 from easy_saga.core.episode.script.script_line import ScriptLine
 
@@ -124,6 +126,30 @@ def test_pdf_detects_centered_and_indented_lines(tmp_path: Path, qapp):
     assert not (dialog_line.is_centered or dialog_line.is_indented)
 
 
+def test_pdf_marks_the_lines_wrapped_out_of_a_paragraph(tmp_path: Path, qapp):
+    script_path = tmp_path / "script.pdf"
+    pdf_writer = QPdfWriter(str(script_path))
+    pdf_writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
+    painter = QPainter(pdf_writer)
+    margin = 600
+    text_width = pdf_writer.width() - 2 * margin
+    long_paragraph = " ".join([LONG_DIALOG_LINE] * 6)
+    wrapping_flags = Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap
+    painter.drawText(QRect(margin, 400, text_width, 2000), wrapping_flags, long_paragraph)
+    painter.drawText(QRect(margin, 2600, text_width, 200), Qt.AlignmentFlag.AlignLeft, "Fin.")
+    painter.drawText(QRect(margin, 2800, text_width, 200), Qt.AlignmentFlag.AlignLeft, "Suite.")
+    painter.end()
+
+    script_lines = [script_line for script_line in load_script(script_path).lines if not script_line.is_blank]
+
+    paragraph_lines = script_lines[:-2]
+    assert len(paragraph_lines) >= 3
+    assert not paragraph_lines[0].continues_previous_line
+    assert all(script_line.continues_previous_line for script_line in paragraph_lines[1:])
+    # "Suite." would have fit after the short "Fin.": a new paragraph.
+    assert not script_lines[-1].continues_previous_line
+
+
 def test_plain_text_lines_have_no_layout_clues(tmp_path: Path):
     script_path = tmp_path / "script.txt"
     script_path.write_text("DUPONT: (en chuchotant) Viens ici. [porte]\n\nMUSIQUE", encoding="utf-8")
@@ -134,3 +160,28 @@ def test_plain_text_lines_have_no_layout_clues(tmp_path: Path):
     assert script_lines[1].is_blank
     assert script_lines[2].is_all_caps
     assert not any(script_line.is_centered or script_line.is_bold for script_line in script_lines)
+
+
+def test_hard_wrapped_text_marks_the_cut_lines(tmp_path: Path):
+    wrapped_speech = textwrap.wrap("NELI -- " + " ".join([LONG_DIALOG_LINE] * 2), width=60)
+    script_lines_text = []
+    for _speech_number in range(3):
+        script_lines_text += wrapped_speech + ["KERGAN -- Quoi ?", ""]
+    script_path = tmp_path / "script.txt"
+    script_path.write_text("\n".join(script_lines_text), encoding="utf-8")
+
+    script_lines = load_script(script_path).lines
+
+    assert [script_line.continues_previous_line for script_line in script_lines[: len(wrapped_speech)]] == (
+        [False] + [True] * (len(wrapped_speech) - 1)
+    )
+    # The analysis joins the speech back, and keeps the next cue apart.
+    analyzed_lines = [line.text for line in analyze_script(script_path).loaded_script.lines if not line.is_blank]
+    assert analyzed_lines[:2] == [" ".join(wrapped_speech), "KERGAN -- Quoi ?"]
+
+
+def test_text_of_whole_paragraphs_has_no_cut_lines(tmp_path: Path):
+    script_path = tmp_path / "script.txt"
+    script_path.write_text(f"NELI -- {LONG_DIALOG_LINE}\nKERGAN -- {LONG_DIALOG_LINE}\n", encoding="utf-8")
+
+    assert not any(script_line.continues_previous_line for script_line in load_script(script_path).lines)
