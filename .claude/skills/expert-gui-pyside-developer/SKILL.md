@@ -122,6 +122,8 @@ src/easy_saga/ui/
 
 - Every action gives immediate visible feedback (busy cursor, status bar message, progress, highlighted result).
 - Show partial results as they arrive (e.g. transcribed lines, tagged sounds) instead of waiting for the whole task.
+- Waveforms behave like an audio editor (`ui/episode/rushes/rush_view_box.py`): left-drag selects a passage, a click
+  moves the playhead, Shift-drag / middle-drag / horizontal swipe pans, the wheel zooms, right-click opens its menu.
 - Let the user listen, select and correct directly: click a dialog line to play it, drag markers on the waveform,
   keyboard shortcuts for play/pause and marking (space, arrows, M).
 - Make edits reversible with undo/redo (`QUndoStack`) and never lose user work (autosave the project).

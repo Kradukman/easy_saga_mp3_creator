@@ -1554,6 +1554,21 @@
         <source>and {0} more</source>
         <translation>et {0} de plus</translation>
     </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="183"/>
+        <source>Add a transcript line</source>
+        <translation>Ajouter une ligne de transcription</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="187"/>
+        <source>Not while the rush is transcribed</source>
+        <translation>Pas pendant la transcription du rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_block.py" line="189"/>
+        <source>Select a passage first: drag on the waveform</source>
+        <translation>Sélectionnez d’abord un passage : glissez sur la forme d’onde</translation>
+    </message>
 </context>
 <context>
     <name>RushLoading</name>
@@ -1583,49 +1598,87 @@
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="99"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="126"/>
+        <source>Transcribe the rush again: its lines, hand-made ones too, are replaced</source>
+        <translation>Transcrire le rush à nouveau : ses lignes, même celles ajoutées à la main, sont remplacées</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="141"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Speech to text…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Transcription de la parole…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="101"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="143"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="103"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="145"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="105"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="147"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="108"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="150"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="109"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="151"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="111"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="155"/>
+        <source>Transcript: {0} lines</source>
+        <translation>Transcription : {0} lignes</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="156"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="118"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="161"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="120"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="163"/>
         <source>Transcribe</source>
         <translation>Transcrire</translation>
+    </message>
+</context>
+<context>
+    <name>RushTranscriptView</name>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <source>End</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="125"/>
+        <source>Edit text</source>
+        <translation>Modifier le texte</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="126"/>
+        <source>Delete line</source>
+        <translation>Supprimer la ligne</translation>
     </message>
 </context>
 <context>

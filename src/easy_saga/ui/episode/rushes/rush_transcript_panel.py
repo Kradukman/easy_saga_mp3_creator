@@ -5,11 +5,19 @@ transcribing (Cancel), cancelled or failed (Transcribe), done (the language and 
 The tab decides; the panel shows.
 """
 
+from pathlib import Path
+
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.rush_transcript import (
+    RushTranscript,
+    build_rush_transcript,
+    with_added_segment,
+    with_segment_text,
+    without_segment,
+)
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -24,6 +32,7 @@ class RushTranscriptPanel(QWidget):
     speech_settings_requested = Signal()  # the link to Tools > Speech to text… (to download the model)
     transcribe_requested = Signal()
     cancel_requested = Signal()
+    transcript_edited = Signal()  # the user added, corrected or deleted a line (the project saves it)
 
     def __init__(self) -> None:
         super().__init__()
@@ -40,6 +49,8 @@ class RushTranscriptPanel(QWidget):
         self.progress_bar = QProgressBar()
         self.progress_bar.setTextVisible(False)  # the status says the percentage
         self.transcript_view = RushTranscriptView()
+        self.transcript_view.text_edited.connect(self.change_line_text)
+        self.transcript_view.delete_requested.connect(self.delete_line)
         self._build_layout()
         self._show_state("")
         follow_changes(self, on_language_change=self.retranslate)
@@ -51,6 +62,31 @@ class RushTranscriptPanel(QWidget):
         self._transcript = transcript
         self.transcript_view.set_segments(transcript.segments)
         self._show_state(DONE)
+
+    def can_add_line(self) -> bool:
+        """Not while the rush is (about to be) transcribed: its new transcript would replace the line."""
+        return self.state not in (WAITING, TRANSCRIBING)
+
+    def add_line(self, start_seconds: float, end_seconds: float, rush_path: Path) -> int:
+        """A hand-made line with empty text, in time order (it starts a transcript if there is none); its row."""
+        transcript = self._transcript or build_rush_transcript(rush_path, "", ())
+        self._transcript, row = with_added_segment(transcript, SubtitleSegment(start_seconds, end_seconds, ""))
+        self.show_transcript(self._transcript)
+        self.transcript_edited.emit()
+        return row
+
+    def change_line_text(self, row: int, text: str) -> None:
+        if self._transcript is None or self._transcript.segments[row].text == text:
+            return
+        self._transcript = with_segment_text(self._transcript, row, text)
+        self.transcript_edited.emit()
+
+    def delete_line(self, row: int) -> None:
+        if self._transcript is None:
+            return
+        self._transcript = without_segment(self._transcript, row)
+        self.show_transcript(self._transcript)
+        self.transcript_edited.emit()
 
     def show_model_needed(self) -> None:
         """The chosen speech model is not downloaded: nothing can run until it is (Transcribe is disabled)."""
@@ -85,11 +121,17 @@ class RushTranscriptPanel(QWidget):
         self.action_button.setText(self._get_action_text())
         self.action_button.setVisible(bool(self.action_button.text()))
         self.action_button.setEnabled(self.state != MODEL_NEEDED)
+        if self.state in (MODEL_NEEDED, STOPPED):
+            self.action_button.setToolTip(
+                self.tr("Transcribe the rush again: its lines, hand-made ones too, are replaced")
+            )
+        else:
+            self.action_button.setToolTip("")
 
     def _show_state(self, state: str) -> None:
         self.state = state
         self.setVisible(bool(state))
-        has_lines = self.transcript_view.count() > 0
+        has_lines = self.transcript_view.rowCount() > 0
         self.transcript_view.setVisible(has_lines or state == TRANSCRIBING)
         self.progress_bar.setVisible(state == TRANSCRIBING)
         self.retranslate()
@@ -108,9 +150,10 @@ class RushTranscriptPanel(QWidget):
                 return self.tr("Transcription failed: {0}").format(self._error_message)
             return self.tr("Transcription cancelled")
         if self.state == DONE and self._transcript is not None:
-            return self.tr("Transcript ({0}): {1} lines").format(
-                self._transcript.language or "?", len(self._transcript.segments)
-            )
+            line_count = len(self._transcript.segments)
+            if not self._transcript.language:  # only hand-made lines
+                return self.tr("Transcript: {0} lines").format(line_count)
+            return self.tr("Transcript ({0}): {1} lines").format(self._transcript.language, line_count)
         return ""
 
     def _get_action_text(self) -> str:

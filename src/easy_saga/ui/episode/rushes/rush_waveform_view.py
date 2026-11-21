@@ -2,25 +2,30 @@
 
 The peaks (min/max per 256 samples) are drawn as two filled curves; pyqtgraph draws only what is in view
 and reduces it to the screen's width (`clipToView`, peak downsampling), so zooming a long rush stays smooth.
-Only the time axis zooms (mouse wheel, around the pointer) and pans (drag); the view never leaves the file.
+Only the time axis zooms (mouse wheel, around the pointer) and pans (Shift-drag, middle-drag, horizontal swipe);
+the view never leaves the file. A left-drag selects a passage (`get_selection`); the mouse rules are in
+`rush_view_box.py`.
 The saturated peaks are drawn again on top in the danger (red) color: 0 elsewhere and no outline, so only they show; the
 peak downsampling keeps them visible at any zoom.
 """
 
 import numpy
 import pyqtgraph
-from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QPoint, QPointF, Qt, Signal
+from PySide6.QtGui import QColor, QKeyEvent
 
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.episode.rushes.rush_view_box import RushViewBox
 
 _ZOOM_STEP = 2.0
 _SHORTEST_VIEW_SECONDS = 0.05
 # Where the playhead lands when the zoomed view follows it: near the left, to see what comes.
 _FOLLOW_LEFT_MARGIN = 0.1
+_SELECTION_ALPHA = 60
+_SMALLEST_SELECTION_SECONDS = 0.02  # a shorter drag is a click that moved a little
 
 
 class _TimeAxisItem(pyqtgraph.AxisItem):
@@ -35,9 +40,10 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     """Shows the peaks of one file; a click or a drag of the playhead asks to seek there."""
 
     seek_requested = Signal(float)  # seconds
+    context_menu_requested = Signal(QPoint)  # right-click, global position
 
     def __init__(self) -> None:
-        super().__init__(axisItems={"bottom": _TimeAxisItem("bottom")})
+        super().__init__(viewBox=RushViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
         self._duration_seconds = 0.0
         self.plot_item = self.getPlotItem()
         self.view_box = self.plot_item.getViewBox()
@@ -49,6 +55,12 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self.playhead = pyqtgraph.InfiniteLine(pos=0, angle=90, movable=True)
         self.playhead.setZValue(10)  # over the waveform
         self.plot_item.addItem(self.playhead)
+        self.selection = pyqtgraph.LinearRegionItem(movable=True)
+        self.selection.setZValue(5)  # over the waveform, under the playhead
+        self.selection.setVisible(False)
+        self.plot_item.addItem(self.selection)
+        self.view_box.selection_dragged.connect(self._on_selection_dragged)
+        self.view_box.context_menu_requested.connect(self.context_menu_requested)
         self.playhead.sigPositionChangeFinished.connect(self._on_playhead_dropped)
         self.scene().sigMouseClicked.connect(self._on_scene_clicked)
         self.apply_theme_colors()
@@ -68,6 +80,8 @@ class RushWaveformView(pyqtgraph.PlotWidget):
             minXRange=min(_SHORTEST_VIEW_SECONDS, max(duration_seconds, _SHORTEST_VIEW_SECONDS)),
         )
         self.playhead.setBounds((0, duration_seconds))
+        self.selection.setBounds((0, duration_seconds))
+        self.clear_selection()
         self.playhead.setValue(0)
         self.fit_whole_file()
 
@@ -76,6 +90,22 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         for curve in self._list_curves():
             curve.setData([], [])
         self.playhead.setValue(0)
+
+    def get_selection(self) -> tuple[float, float] | None:
+        """The selected passage (start, end in seconds), or None."""
+        if not self.selection.isVisible():
+            return None
+        selection_start, selection_end = self.selection.getRegion()
+        return float(selection_start), float(selection_end)
+
+    def clear_selection(self) -> None:
+        self.selection.setVisible(False)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and self.selection.isVisible():
+            self.clear_selection()
+            return
+        super().keyPressEvent(event)
 
     def get_visible_time_range(self) -> tuple[float, float]:
         visible_start, visible_end = self.view_box.viewRange()[0]
@@ -119,6 +149,14 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         # The text color, not red: the playhead must stand out from the red saturations.
         self.playhead.setPen(pyqtgraph.mkPen(theme_tokens.text, width=2))
         self.playhead.setHoverPen(pyqtgraph.mkPen(theme_tokens.text, width=4))
+        selection_fill = QColor(theme_tokens.accent)
+        selection_fill.setAlpha(_SELECTION_ALPHA)
+        self.selection.setBrush(pyqtgraph.mkBrush(selection_fill))
+        selection_hover = QColor(theme_tokens.accent)
+        selection_hover.setAlpha(_SELECTION_ALPHA * 2)
+        self.selection.setHoverBrush(pyqtgraph.mkBrush(selection_hover))
+        for selection_edge in self.selection.lines:
+            selection_edge.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=1))
         bottom_axis = self.plot_item.getAxis("bottom")
         bottom_axis.setPen(pyqtgraph.mkPen(theme_tokens.border))
         bottom_axis.setTextPen(pyqtgraph.mkPen(theme_tokens.text_muted))
@@ -142,7 +180,6 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self.plot_item.setMenuEnabled(False)
         self.plot_item.setClipToView(True)
         self.plot_item.setDownsampling(auto=True, mode="peak")
-        self.view_box.setMouseEnabled(x=True, y=False)
         self.view_box.setLimits(yMin=-1.05, yMax=1.05)
         self.view_box.setYRange(-1, 1, padding=0.02)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -158,16 +195,27 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         new_start = seconds - visible_width * _FOLLOW_LEFT_MARGIN
         self.view_box.setXRange(new_start, new_start + visible_width, padding=0)
 
+    def _on_selection_dragged(self, drag_start: float, drag_now: float, is_finished: bool) -> None:
+        """A left-drag draws the selection; a drag too short to mean a passage clears it."""
+        selection_start, selection_end = sorted(
+            (_clamp(drag_start, self._duration_seconds), _clamp(drag_now, self._duration_seconds))
+        )
+        if is_finished and selection_end - selection_start < _SMALLEST_SELECTION_SECONDS:
+            self.clear_selection()
+            return
+        self.selection.setRegion((selection_start, selection_end))
+        self.selection.setVisible(True)
+
     def _on_playhead_dropped(self) -> None:
         self.seek_requested.emit(float(self.playhead.value()))
 
     def _on_scene_clicked(self, mouse_event: object) -> None:
-        """A left click on the waveform (not a drag, which pans) seeks there."""
+        """A left click on the waveform (not a drag, which selects) seeks there and clears the selection."""
         if mouse_event.button() != Qt.MouseButton.LeftButton or self._duration_seconds <= 0:
             return
         clicked_point = self.view_box.mapSceneToView(mouse_event.scenePos())
-        clicked_seconds = min(max(clicked_point.x(), 0.0), self._duration_seconds)
-        self.seek_requested.emit(clicked_seconds)
+        self.clear_selection()
+        self.seek_requested.emit(_clamp(clicked_point.x(), self._duration_seconds))
 
 
 def _format_tick(seconds: float, is_under_a_second: bool) -> str:
@@ -176,3 +224,7 @@ def _format_tick(seconds: float, is_under_a_second: bool) -> str:
         return time_code
     whole_seconds_code, _milliseconds = time_code.split(".")
     return whole_seconds_code
+
+
+def _clamp(seconds: float, duration_seconds: float) -> float:
+    return min(max(seconds, 0.0), duration_seconds)

@@ -217,6 +217,29 @@ def test_tools_speech_to_text_and_a_rush_link_open_the_speech_dialog(qtbot):
     assert window.speech_to_text_dialog.isVisible()
 
 
+def test_a_hand_made_transcript_line_is_saved_in_the_srt_with_start_and_end(qtbot, tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: False)
+    window = _build_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+    assert window.save_project_as()
+    rush_path = tmp_path / "take.wav"
+    soundfile.write(str(rush_path), numpy.zeros(48000 * 3, dtype="float32"), 48000)
+    rushes_tab = window.episode_pages.get_current_episode_page().rushes_tab
+    rushes_tab.add_rush_files([rush_path])
+    qtbot.waitUntil(lambda: rushes_tab.blocks[0].is_loaded(), timeout=10000)
+    panel = rushes_tab.blocks[0].transcript_panel
+
+    row = panel.add_line(1.25, 2.5, rush_path)
+    panel.change_line_text(row, "Aaaargh !")
+    window.project_controller.save()
+    window.close()
+
+    (srt_file,) = (tmp_path / "saga.esaga" / "transcripts").glob("*.srt")
+    assert srt_file.read_text(encoding="utf-8") == "1\n00:00:01,250 --> 00:00:02,500\nAaaargh !\n"
+    reopened_tab = _build_window(qtbot).episode_pages.get_current_episode_page().rushes_tab
+    assert reopened_tab.get_rush_transcripts()[0].segments == (SubtitleSegment(1.25, 2.5, "Aaaargh !"),)
+
+
 def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)

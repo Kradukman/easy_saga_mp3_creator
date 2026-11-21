@@ -79,11 +79,11 @@ Episode level of the logic: what belongs to one episode (its script; later its r
 An episode's rushes: what the project keeps about each audio file (its transcript).
 
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
-The transcript of a rush (speech to text), and whether it still matches the audio file.
+The transcript of a rush (speech to text): whether it still matches the audio file, and the user's edits.
 - uses: audio.srt_file
 - used by: core.project.project_model, core.project.transcript_storage, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts
 - class `RushTranscript`: Everything said in a rush, with time codes.
-- functions: `build_rush_transcript()`: A transcript of `rush_path` as the file is now (its size and modification time are kept).; `is_transcript_current()`: True when the audio file is still there, unchanged since it was transcribed.
+- functions: `build_rush_transcript()`: A transcript of `rush_path` as the file is now (its size and modification time are kept).; `is_transcript_current()`: True when the audio file is still there, unchanged since it was transcribed.; `with_added_segment()`: The transcript with `segment` inserted in time order (after the lines starting at the same time), and its row.; `with_segment_text()`: The transcript with the text of line `row` corrected (its times unchanged).; `without_segment()`: The transcript without line `row`.
 
 ## src/easy_saga/core/episode/script/__init__.py
 The script of an episode: shared models (lines, types, analyzed script), structure, scenes and characters.
@@ -780,7 +780,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.application.speech_to_text_dialog, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.application.speech_to_text_dialog, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -925,7 +925,7 @@ One rush in the Rushes tab: a card with its name, its waveform, its controller, 
 - used by: ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts
 - class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
   - signals: remove_requested(), playback_started(), activated()
-  - methods: __init__, is_loaded, get_audio_info, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate (+11 private)
+  - methods: __init__, is_loaded, get_audio_info, show_loading, show_missing, show_rush, toggle_play_pause, pause, release, retranslate, build_waveform_menu (+13 private)
 - constants: WAVEFORM_HEIGHT
 - connects: button_signal → self.activated
 - connects: self.playback.playing_changed → self._on_playing_changed
@@ -933,6 +933,7 @@ One rush in the Rushes tab: a card with its name, its waveform, its controller, 
 - connects: self.remove_button.clicked → self.remove_requested
 - connects: self.saturation_button.clicked → self._go_to_next_saturation
 - connects: self.transcript_panel.transcript_view.segment_clicked → self._go_to_time
+- connects: self.waveform_view.context_menu_requested → self._show_waveform_menu
 - connects: self.waveform_view.seek_requested → self.activated
 - connects: self.waveform_view.seek_requested → self.playback.seek
 - connects: transport_bar.fit_clicked → self.waveform_view.fit_whole_file
@@ -968,21 +969,26 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_transcript_view
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
-  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested()
-  - methods: __init__, get_transcript, show_transcript, show_model_needed, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+5 private)
+  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited()
+  - methods: __init__, get_transcript, show_transcript, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+5 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE
 - connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
+- connects: self.transcript_view.delete_requested → self.delete_line
+- connects: self.transcript_view.text_edited → self.change_line_text
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_view.py
-The transcript of a rush as a short scrolling list: one line per segment, "00:01:02  text".
-- uses: audio.srt_file, audio.time_code
+The transcript of a rush as a short scrolling table: Start | End | Text, one row per line.
+- uses: audio.srt_file, audio.time_code, ui.common.retranslation
 - used by: ui.episode.rushes.rush_transcript_panel
-- class `RushTranscriptView`: The timed lines of one rush.
-  - signals: segment_clicked(float)
-  - methods: __init__, set_segments, add_segment, highlight_time (+1 private)
-- connects: self.itemActivated → self._on_item_clicked
-- connects: self.itemClicked → self._on_item_clicked
+- class `RushTranscriptView`: The timed lines of one rush; only their text can be edited here.
+  - signals: segment_clicked(float), text_edited(int, str), delete_requested(int)
+  - methods: __init__, set_segments, add_segment, edit_text, highlight_time, keyPressEvent, retranslate (+6 private)
+- constants: START_COLUMN, END_COLUMN, TEXT_COLUMN
+- connects: self.cellClicked → self._on_cell_clicked
+- connects: self.customContextMenuRequested → self._show_row_menu
+- connects: self.itemActivated → self._on_item_activated
+- connects: self.itemChanged → self._on_item_changed
 
 ## src/easy_saga/ui/episode/rushes/rush_transcription.py
 Speech to text of the rushes: one rush at a time for the whole app, the others wait their turn.
@@ -1013,17 +1019,26 @@ The controller under a rush's waveform: Play / Pause, Stop, zoom buttons, the ti
 - connects: self.zoom_in_button.clicked → self.zoom_in_clicked
 - connects: self.zoom_out_button.clicked → self.zoom_out_clicked
 
+## src/easy_saga/ui/episode/rushes/rush_view_box.py
+How the mouse acts on a rush's waveform (pyqtgraph's view box, with the rules of an audio editor).
+- used by: ui.episode.rushes.rush_waveform_view
+- class `RushViewBox`: The waveform's view box: only time zooms and pans; a drag selects.
+  - signals: selection_dragged(float, float, bool), context_menu_requested(QPoint)
+  - methods: __init__, mouseDragEvent, mouseClickEvent, wheelEvent (+1 private)
+
 ## src/easy_saga/ui/episode/rushes/rush_waveform_view.py
 The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
-- uses: audio.time_code, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.active_theme
+- uses: audio.time_code, audio.waveform_peaks, ui.common.retranslation, ui.common.theme.active_theme, ui.episode.rushes.rush_view_box
 - used by: ui.episode.rushes.rush_block
 - class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
   - methods: tickStrings
 - class `RushWaveformView`: Shows the peaks of one file; a click or a drag of the playhead asks to seek there.
-  - signals: seek_requested(float)
-  - methods: __init__, show_peaks, clear_peaks, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+6 private)
+  - signals: seek_requested(float), context_menu_requested(QPoint)
+  - methods: __init__, show_peaks, clear_peaks, get_selection, clear_selection, keyPressEvent, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+7 private)
 - connects: self.playhead.sigPositionChangeFinished → self._on_playhead_dropped
 - connects: self.scene().sigMouseClicked → self._on_scene_clicked
+- connects: self.view_box.context_menu_requested → self.context_menu_requested
+- connects: self.view_box.selection_dragged → self._on_selection_dragged
 
 ## src/easy_saga/ui/episode/rushes/rushes_tab.py
 The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
@@ -1054,6 +1069,7 @@ The transcripts of a Rushes tab: which rush needs one, and the shared queue and 
 - connects: panel.cancel_requested → partial(self._cancel, block)
 - connects: panel.speech_settings_requested → self.speech_settings_requested
 - connects: panel.transcribe_requested → partial(self._start_transcript, block)
+- connects: panel.transcript_edited → self.transcripts_changed
 - connects: transcription.cancelled → self._on_cancelled
 - connects: transcription.failed → self._on_failed
 - connects: transcription.finished → self._on_finished

@@ -52,6 +52,7 @@ class RushesTranscripts(QObject):
         panel.speech_settings_requested.connect(self.speech_settings_requested)
         panel.transcribe_requested.connect(partial(self._start_transcript, block))
         panel.cancel_requested.connect(partial(self._cancel, block))
+        panel.transcript_edited.connect(self.transcripts_changed)
         saved_transcript = self._saved_by_path.pop(str(block.rush_path), None)
         if saved_transcript is not None:
             panel.show_transcript(saved_transcript)

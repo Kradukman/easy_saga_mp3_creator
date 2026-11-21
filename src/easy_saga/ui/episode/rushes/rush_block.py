@@ -7,8 +7,8 @@ for a saved file that is gone), then with its waveform once the tab gives it the
 
 from pathlib import Path
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QStyle, QToolButton, QVBoxLayout
+from PySide6.QtCore import QPoint, Signal
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QStyle, QToolButton, QVBoxLayout
 
 from easy_saga.audio.audio_file_info import AudioFileInfo
 from easy_saga.audio.saturation_detection import Saturation, find_next_saturation
@@ -156,6 +156,7 @@ class RushBlock(QFrame):
     def _connect_parts(self) -> None:
         self.remove_button.clicked.connect(self.remove_requested)
         self.saturation_button.clicked.connect(self._go_to_next_saturation)
+        self.waveform_view.context_menu_requested.connect(self._show_waveform_menu)
         self.transcript_panel.transcript_view.segment_clicked.connect(self._go_to_time)
         self.playback.position_changed.connect(self._on_position_changed)
         self.playback.playing_changed.connect(self._on_playing_changed)
@@ -175,6 +176,33 @@ class RushBlock(QFrame):
             transport_bar.fit_clicked,
         ):
             button_signal.connect(self.activated)
+
+    def build_waveform_menu(self) -> QMenu:
+        """The waveform's right-click menu: add a transcript line for the selected passage."""
+        waveform_menu = QMenu(self)
+        add_line_action = waveform_menu.addAction(self.tr("Add a transcript line"), self._add_transcript_line)
+        can_add_line = self.waveform_view.get_selection() is not None and self.transcript_panel.can_add_line()
+        add_line_action.setEnabled(self.is_loaded() and can_add_line)
+        if not self.transcript_panel.can_add_line():
+            add_line_action.setToolTip(self.tr("Not while the rush is transcribed"))
+        elif self.waveform_view.get_selection() is None:
+            add_line_action.setToolTip(self.tr("Select a passage first: drag on the waveform"))
+        waveform_menu.setToolTipsVisible(True)
+        return waveform_menu
+
+    def _show_waveform_menu(self, global_position: QPoint) -> None:
+        waveform_menu = self.build_waveform_menu()
+        waveform_menu.exec(global_position)
+        waveform_menu.deleteLater()
+
+    def _add_transcript_line(self) -> None:
+        """A line for the selected passage, its text opened for typing."""
+        selection = self.waveform_view.get_selection()
+        if selection is None:
+            return
+        row = self.transcript_panel.add_line(*selection, self.rush_path)
+        self.waveform_view.clear_selection()
+        self.transcript_panel.transcript_view.edit_text(row)
 
     def _go_to_next_saturation(self) -> None:
         """Move the playhead (and the playback) to the next saturation; the zoom level stays."""

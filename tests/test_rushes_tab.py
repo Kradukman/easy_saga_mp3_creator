@@ -7,10 +7,10 @@ from dataclasses import replace
 import numpy
 import pytest
 import soundfile
-from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
@@ -365,8 +365,9 @@ def test_a_dropped_rush_is_transcribed_and_its_lines_are_kept(qtbot, tmp_path, f
     assert len(saved_changes) == 2  # the rush, then its transcript
 
     assert panel.status_label.text() == "Transcript (fr): 2 lines"
-    assert panel.transcript_view.count() == 2
-    assert panel.transcript_view.item(0).text() == "00:00:00  Par ici !"
+    assert panel.transcript_view.rowCount() == 2
+    first_row = [panel.transcript_view.item(0, column).text() for column in range(3)]
+    assert first_row == ["00:00:00.250", "00:00:00.900", "Par ici !"]
     (transcript,) = rushes_tab.get_rush_transcripts()
     assert transcript.rush_path == str(audio_path)
     assert transcript.segments == (FIRST_LINE, SECOND_LINE)
@@ -380,7 +381,7 @@ def test_rushes_are_transcribed_one_after_the_other(qtbot, tmp_path, fake_speech
     _drop_rushes(qtbot, rushes_tab, first_path, second_path)
     first_block, second_block = rushes_tab.blocks
     _wait_for_state(qtbot, first_block, TRANSCRIBING)
-    qtbot.waitUntil(lambda: first_block.transcript_panel.transcript_view.count() == 1)  # lines come as found
+    qtbot.waitUntil(lambda: first_block.transcript_panel.transcript_view.rowCount() == 1)  # lines come as found
 
     assert second_block.transcript_panel.state == WAITING
     gate.set()
@@ -438,7 +439,7 @@ def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech
     _wait_for_state(qtbot, block, DONE)
     transcript_view = block.transcript_panel.transcript_view
 
-    transcript_view.itemClicked.emit(transcript_view.item(1))
+    transcript_view.cellClicked.emit(1, 0)
 
     assert block.transport_bar.time_code_label.text() == "00:00:01.200"
     assert block.waveform_view.playhead.value() == 1.2
@@ -455,7 +456,7 @@ def test_a_saved_transcript_is_shown_without_transcribing_again(qtbot, tmp_path,
     qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
 
     assert rushes_tab.blocks[0].transcript_panel.state == DONE
-    assert rushes_tab.blocks[0].transcript_panel.transcript_view.item(0).text().endswith("Déjà fait.")
+    assert rushes_tab.blocks[0].transcript_panel.transcript_view.item(0, 2).text() == "Déjà fait."
     assert fake_speech.transcribed_paths == []
     assert rushes_tab.get_rush_transcripts() == (saved_transcript,)
 
@@ -520,7 +521,7 @@ def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_pa
     block = rushes_tab.blocks[0]
     _wait_for_state(qtbot, block, DONE)
     transcript_view = block.transcript_panel.transcript_view
-    second_line_center = transcript_view.visualItemRect(transcript_view.item(1)).center()
+    second_line_center = transcript_view.visualItemRect(transcript_view.item(1, 0)).center()
 
     QTest.mouseClick(
         transcript_view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, second_line_center
@@ -529,5 +530,143 @@ def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_pa
     assert block.transport_bar.time_code_label.text() == "00:00:01.200"
     assert block.waveform_view.playhead.value() == 1.2
 
-    transcript_view.itemActivated.emit(transcript_view.item(0))  # Enter or a double-click
+    transcript_view.itemActivated.emit(transcript_view.item(0, 0))  # Enter, or a double-click on the times
     assert block.transport_bar.time_code_label.text() == "00:00:00.250"
+
+
+def _build_transcribed_tab(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    _wait_for_state(qtbot, rushes_tab.blocks[0], DONE)
+    return rushes_tab
+
+
+def test_a_line_text_is_corrected_with_f2_and_saved(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    transcript_view = rushes_tab.blocks[0].transcript_panel.transcript_view
+    saved_changes = []
+    rushes_tab.rushes_changed.connect(lambda: saved_changes.append("changed"))
+
+    transcript_view.setCurrentCell(0, 2)
+    QTest.keyClick(transcript_view, Qt.Key.Key_F2)
+    editor = transcript_view.viewport().findChild(QLineEdit)  # the cell's editor
+    assert editor is not None
+    editor.setText("Par là !")  # QTest cannot type accented letters
+    QTest.keyClick(editor, Qt.Key.Key_Return)
+
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].segments[0].text == "Par là !")
+    assert saved_changes == ["changed"]
+
+
+def test_delete_line_removes_it_from_the_transcript(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    transcript_view = rushes_tab.blocks[0].transcript_panel.transcript_view
+
+    transcript_view.delete_requested.emit(0)  # the row's right-click menu
+
+    assert transcript_view.rowCount() == 1
+    assert rushes_tab.get_rush_transcripts()[0].segments == (SECOND_LINE,)
+
+
+# ----- Select a passage on the waveform and add a transcript line ----------------------------
+
+
+def _waveform_point(waveform_view, seconds):
+    """Where `seconds` is in the waveform's viewport (the middle of its height)."""
+    scene_point = waveform_view.view_box.mapViewToScene(QPointF(seconds, 0))
+    return waveform_view.mapFromScene(scene_point)
+
+
+def _drag_on_waveform(waveform_view, from_seconds, to_seconds, modifiers=Qt.KeyboardModifier.NoModifier):
+    """A real mouse drag: press, a few moves with the button held, release."""
+    viewport = waveform_view.viewport()
+    start_point = _waveform_point(waveform_view, from_seconds)
+    end_point = _waveform_point(waveform_view, to_seconds)
+    QTest.mousePress(viewport, Qt.MouseButton.LeftButton, modifiers, start_point)
+    for step in range(1, 6):
+        move_point = start_point + (end_point - start_point) * step / 5
+        move_event = QMouseEvent(
+            QEvent.Type.MouseMove,
+            QPointF(move_point),
+            QPointF(viewport.mapToGlobal(move_point)),
+            Qt.MouseButton.NoButton,
+            Qt.MouseButton.LeftButton,
+            modifiers,
+        )
+        QApplication.sendEvent(viewport, move_event)
+    QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, modifiers, end_point)
+
+
+def _menu_action(block, action_text):
+    waveform_menu = block.build_waveform_menu()
+    return next(action for action in waveform_menu.actions() if action.text() == action_text)
+
+
+def test_a_drag_selects_a_passage_and_a_line_is_added_for_it(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    waveform_view = block.waveform_view
+
+    _drag_on_waveform(waveform_view, 0.95, 1.15)
+
+    selection_start, selection_end = waveform_view.get_selection()
+    assert selection_start == pytest.approx(0.95, abs=0.02)
+    assert selection_end == pytest.approx(1.15, abs=0.02)
+    add_line_action = _menu_action(block, "Add a transcript line")
+    assert add_line_action.isEnabled()
+
+    add_line_action.trigger()
+
+    transcript_view = block.transcript_panel.transcript_view
+    assert transcript_view.rowCount() == 3
+    assert transcript_view.item(1, 0).text().startswith("00:00:00.9")
+    assert transcript_view.state() == QAbstractItemView.State.EditingState  # its text is open for typing
+    assert waveform_view.get_selection() is None
+    new_line = rushes_tab.get_rush_transcripts()[0].segments[1]
+    assert (new_line.start_seconds, new_line.text) == (pytest.approx(0.95, abs=0.02), "")
+
+
+def test_a_hand_made_line_starts_a_transcript_when_there_is_none(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: False)
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+
+    _drag_on_waveform(block.waveform_view, 0.5, 1.0)
+    _menu_action(block, "Add a transcript line").trigger()
+
+    (transcript,) = rushes_tab.get_rush_transcripts()
+    assert len(transcript.segments) == 1
+    assert block.transcript_panel.status_label.text() == "Transcript: 1 lines"
+
+
+def test_no_line_can_be_added_while_the_rush_is_transcribed_or_without_a_selection(qtbot, tmp_path, fake_speech):
+    _hold_transcriptions(fake_speech)
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    assert not _menu_action(block, "Add a transcript line").isEnabled()  # no selection
+
+    _wait_for_state(qtbot, block, TRANSCRIBING)
+    _drag_on_waveform(block.waveform_view, 0.5, 1.0)
+
+    assert not _menu_action(block, "Add a transcript line").isEnabled()
+
+
+def test_a_click_clears_the_selection_and_shift_drag_pans_without_selecting(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    waveform_view = rushes_tab.blocks[0].waveform_view
+    _drag_on_waveform(waveform_view, 0.5, 1.0)
+    QTest.mouseClick(waveform_view.viewport(), Qt.MouseButton.LeftButton, pos=_waveform_point(waveform_view, 1.5))
+    assert waveform_view.get_selection() is None
+
+    waveform_view.view_box.setXRange(0.5, 1.0, padding=0)
+    qtbot.wait(QApplication.doubleClickInterval() + 50)  # else the next press makes a double-click
+    _drag_on_waveform(waveform_view, 0.9, 0.6, Qt.KeyboardModifier.ShiftModifier)
+
+    visible_start, _visible_end = waveform_view.get_visible_time_range()
+    assert visible_start > 0.6  # moved to later times
+    assert waveform_view.get_selection() is None
