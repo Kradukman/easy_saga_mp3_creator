@@ -10,7 +10,10 @@ Texts are compared word by word, lower case, without accents or punctuation. For
     coverage   = part of the dialog's words found in the clip;
     precision  = part of the clip's words found in the dialog.
 A good take is similar and covers the dialog; a bad take is made of the dialog's words but stops short of it.
-The user's links and kinds are never changed; the automatic ones are made again each time.
+A dialog said with short pauses comes as several clips: consecutive clips are joined into one when, together, they
+are a good take of a dialog, more alike than the first alone, and each part follows the previous one in the dialog
+(a retake starts the dialog again, so it is never joined to the take before it).
+The user's links and kinds are never changed (and such clips never joined); the automatic ones are made again.
 """
 
 import difflib
@@ -19,7 +22,9 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass, replace
 
+from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import (
+    NO_MARKS,
     ClipLink,
     ClipMarks,
     RushTranscript,
@@ -34,6 +39,10 @@ GOOD_TAKE_SIMILARITY = 0.7
 GOOD_TAKE_COVERAGE = 0.8
 BAD_TAKE_PRECISION = 0.7
 BAD_TAKE_SHORTEST_MATCH = 2  # words: a single common word ("oui") in a long dialog is not a take of it
+# A dialog said with pauses: clips this close are tried together (a breath, not a new take), a few at most.
+JOIN_LARGEST_PAUSE_SECONDS = 1.5
+JOIN_LARGEST_CLIP_COUNT = 3
+JOIN_LARGEST_OVERLAP_WORDS = 1  # a part may repeat the previous part's last word, not more
 # Dialogs looked at around the expected place, and dialogs sharing the most words with the clip, anywhere.
 _NEARBY_DIALOGS = 25
 _WORD_SHARING_DIALOGS = 10
@@ -164,6 +173,20 @@ class _DialogMatcher:
         matches = [self._measure(clip_words, position) for position in self._list_candidates(clip_words)]
         return max(matches, key=self._score, default=None)
 
+    def are_parts_in_order(self, parts: tuple[SubtitleSegment, ...], position: int) -> bool:
+        """Each part matches the dialog after the previous part (a retake would start it again)."""
+        dialog_words = self._dialog_words[position]
+        previous_end = 0
+        for part in parts:
+            part_matcher = difflib.SequenceMatcher(None, normalize_words(part.text), dialog_words, autojunk=False)
+            matching_blocks = [block for block in part_matcher.get_matching_blocks() if block.size]
+            if not matching_blocks:
+                return False
+            if matching_blocks[0].b < previous_end - JOIN_LARGEST_OVERLAP_WORDS:
+                return False
+            previous_end = max(block.b + block.size for block in matching_blocks)
+        return True
+
     def follow_link(self, clip_link: ClipLink) -> None:
         """A clip the user linked: the recording is there now."""
         if clip_link.line_index in self._positions_by_line_index:
@@ -200,15 +223,64 @@ class _DialogMatcher:
 
 
 def _link_transcript(transcript: RushTranscript, matcher: _DialogMatcher) -> RushTranscript:
-    linked_marks = []
-    for segment, clip_marks in zip(transcript.segments, transcript.clip_marks):
+    """The clips marked in order; the parts of a dialog said with pauses joined first."""
+    segments, all_marks = transcript.segments, transcript.clip_marks
+    linked_segments: list[SubtitleSegment] = []
+    linked_marks: list[ClipMarks] = []
+    row = 0
+    while row < len(segments):
+        clip_marks = all_marks[row]
         if clip_marks.is_link_set_by_user:  # linked, or unlinked, by the user: kept as it is
             if clip_marks.link is not None:
                 matcher.follow_link(clip_marks.link)
+            linked_segments.append(segments[row])
             linked_marks.append(clip_marks)
+            row += 1
             continue
-        linked_marks.append(_mark_clip(segment.text, clip_marks, matcher))
-    return replace(transcript, clip_marks=tuple(linked_marks))
+        joined_count = _count_clips_to_join(segments, all_marks, row, matcher)
+        segment = _join_segments(segments[row : row + joined_count])
+        linked_segments.append(segment)
+        joined_marks = clip_marks if joined_count == 1 else replace(NO_MARKS, is_kept_apart=clip_marks.is_kept_apart)
+        linked_marks.append(_mark_clip(segment.text, joined_marks, matcher))
+        row += joined_count
+    return replace(transcript, segments=tuple(linked_segments), clip_marks=tuple(linked_marks))
+
+
+def _count_clips_to_join(
+    segments: tuple[SubtitleSegment, ...], all_marks: tuple[ClipMarks, ...], row: int, matcher: _DialogMatcher
+) -> int:
+    """How many clips from `row` are one dialog said with pauses (1: the clip alone)."""
+    if all_marks[row].is_kind_set_by_user:
+        return 1
+    alone_match = matcher.find_best_match(segments[row].text)
+    if alone_match is not None and alone_match.coverage >= 1.0 and _get_take_kind(alone_match) == TakeKind.GOOD:
+        return 1  # the whole dialog already: nothing to join (and no time spent on it)
+    alone_similarity = alone_match.similarity if alone_match is not None else 0.0
+    joined_count = 1
+    for clip_count in range(2, JOIN_LARGEST_CLIP_COUNT + 1):
+        last_row = row + clip_count - 1
+        if last_row >= len(segments) or _is_user_marked(all_marks[last_row]) or all_marks[last_row].is_kept_apart:
+            break
+        if segments[last_row].start_seconds - segments[last_row - 1].end_seconds > JOIN_LARGEST_PAUSE_SECONDS:
+            break
+        parts = segments[row : last_row + 1]
+        joined_match = matcher.find_best_match(_join_segments(parts).text)
+        if joined_match is None or _get_take_kind(joined_match) != TakeKind.GOOD:
+            continue
+        if joined_match.similarity > alone_similarity and matcher.are_parts_in_order(parts, joined_match.position):
+            joined_count = clip_count
+    return joined_count
+
+
+def _join_segments(segments: tuple[SubtitleSegment, ...]) -> SubtitleSegment:
+    if len(segments) == 1:
+        return segments[0]
+    joined_text = " ".join(segment.text.strip() for segment in segments if segment.text.strip())
+    return SubtitleSegment(segments[0].start_seconds, segments[-1].end_seconds, joined_text)
+
+
+def _is_user_marked(clip_marks: ClipMarks) -> bool:
+    return clip_marks.is_link_set_by_user or clip_marks.is_kind_set_by_user
 
 
 def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -> ClipMarks:

@@ -10,7 +10,7 @@ The block only shows and asks: the tab applies the changes to the rush's transcr
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QLineEdit, QToolButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -120,6 +120,9 @@ class ClipBlock(QFrame):
         set_text_role(self.file_name_label, "section")
         self.times_label = QLabel()
         set_text_role(self.times_label, "muted")
+        self.times_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
+        )  # to copy them
         self.kind_buttons = QButtonGroup(self)
         self.kind_buttons.setExclusive(False)  # a second click on the chosen kind clears it
         for kind_index, button_kind in enumerate(TAKE_KINDS_IN_MENU_ORDER):

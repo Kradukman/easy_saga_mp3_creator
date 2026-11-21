@@ -1,9 +1,10 @@
 """The controller under a rush's waveform: Play / Pause, Stop, zoom buttons, the time code and the duration."""
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton
 
 from easy_saga.audio.time_code import format_time_code
+from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
@@ -31,6 +32,10 @@ class RushTransportBar(QFrame):
         self.time_code_label = QLabel()
         self.duration_label = QLabel()
         set_text_role(self.duration_label, "muted")
+        for time_label in (self.time_code_label, self.duration_label):
+            time_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
+            )  # to copy a time code
         self._build_layout()
         self._connect_buttons()
         self.set_position(0.0)
@@ -60,16 +65,20 @@ class RushTransportBar(QFrame):
         self.duration_label.setText(self.tr("/ {0}").format(format_time_code(self._duration_seconds)))
 
     def _build_layout(self) -> None:
-        bar_layout = QHBoxLayout(self)
+        # Wraps when the block is narrow (a clip in the Characters tab): never a width that cuts the card.
+        bar_layout = FlowLayout(self, SPACING_S, SPACING_S)
         bar_layout.setContentsMargins(0, 0, 0, 0)
-        bar_layout.setSpacing(SPACING_S)
-        for button in (self.play_pause_button, self.stop_button):
-            bar_layout.addWidget(button)
-        bar_layout.addWidget(self.time_code_label)
-        bar_layout.addWidget(self.duration_label)
-        bar_layout.addStretch(1)
-        for button in (self.zoom_in_button, self.zoom_out_button, self.fit_button):
-            bar_layout.addWidget(button)
+        bar_widgets = (
+            self.play_pause_button,
+            self.stop_button,
+            self.time_code_label,
+            self.duration_label,
+            self.zoom_in_button,
+            self.zoom_out_button,
+            self.fit_button,
+        )
+        for bar_widget in bar_widgets:
+            bar_layout.addWidget(bar_widget)
 
     def _connect_buttons(self) -> None:
         self.play_pause_button.clicked.connect(self.play_pause_clicked)

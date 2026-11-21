@@ -15,7 +15,9 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_added_segment,
     with_clip_marks,
     with_segment_text,
+    with_segment_split,
     with_segment_times,
+    with_segments_joined,
     without_segment,
 )
 
@@ -84,3 +86,27 @@ def test_a_link_follows_its_line_when_the_script_is_edited():
     moved_up = dict(enumerate(("A", "Hello all", "B", "C", "Hello all")))
     assert resolve_clip_link(clip_link, moved_up) == 1  # the nearest of the same text
     assert resolve_clip_link(clip_link, dict(enumerate(("A", "B", "Hello everyone")))) is None
+
+
+def test_clips_are_joined_and_split_with_their_marks_in_step():
+    three_clips = RushTranscript(
+        "/rushes/take.wav",
+        "fr",
+        1,
+        1,
+        (
+            SubtitleSegment(1.0, 2.0, "Non R2,"),
+            SubtitleSegment(2.1, 3.0, "pas de télé."),
+            SubtitleSegment(5, 6, "Bip."),
+        ),
+        (GOOD_TAKE_OF_LINE_4,),
+    )
+
+    joined = with_segments_joined(three_clips, 0, 1)
+
+    assert joined.segments[0] == SubtitleSegment(1.0, 3.0, "Non R2, pas de télé.")
+    assert joined.clip_marks == (NO_MARKS, NO_MARKS)
+    split = with_segment_split(joined, 0, 1.5)  # a quarter of the clip: the first of four words
+    assert split.segments[:2] == (SubtitleSegment(1.0, 1.5, "Non"), SubtitleSegment(1.5, 3.0, "R2, pas de télé."))
+    assert len(split.clip_marks) == 3
+    assert with_segment_split(joined, 0, 4.0) == joined  # not inside the clip: unchanged

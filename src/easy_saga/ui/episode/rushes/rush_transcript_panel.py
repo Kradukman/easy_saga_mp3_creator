@@ -23,7 +23,9 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_clip_kind,
     with_clip_linked,
     with_clip_unlinked,
+    with_segment_split,
     with_segment_text,
+    with_segments_joined,
     without_segment,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -43,6 +45,7 @@ class RushTranscriptPanel(QWidget):
     transcribe_requested = Signal()
     cancel_requested = Signal()
     transcript_edited = Signal()  # the user added, corrected or deleted a line (the project saves it)
+    clips_rearranged = Signal()  # clips joined or split by the user (the linking runs again)
 
     def __init__(self) -> None:
         super().__init__()
@@ -65,6 +68,10 @@ class RushTranscriptPanel(QWidget):
         self.transcript_view.kind_chosen.connect(self.set_kind)
         self.transcript_view.link_requested.connect(self._choose_dialog)
         self.transcript_view.unlink_requested.connect(self.unlink)
+        self.transcript_view.join_requested.connect(self.join_with_next)
+        self.transcript_view.split_requested.connect(self.split_at_playhead)
+        self.transcript_view.set_split_checker(self._is_playhead_inside)
+        self._get_playhead_seconds: Callable[[], float] = lambda: 0.0
         self._build_layout()
         self._show_state("")
         follow_changes(self, on_language_change=self.retranslate)
@@ -96,6 +103,33 @@ class RushTranscriptPanel(QWidget):
     def unlink(self, row: int) -> None:
         """Clip `row` is a take of no dialog (and stays so: the automatic linking does not link it again)."""
         self._edit_marks(lambda transcript: with_clip_unlinked(transcript, row))
+
+    def set_playhead_getter(self, get_playhead_seconds: Callable[[], float]) -> None:
+        """Where the rush's playhead is ("Split at the playhead")."""
+        self._get_playhead_seconds = get_playhead_seconds
+
+    def join_with_next(self, row: int) -> None:
+        """Clip `row` and the next one are one dialog: one clip (the linking marks it again)."""
+        if self._transcript is None or row + 1 >= len(self._transcript.segments):
+            return
+        self._rearrange(with_segments_joined(self._transcript, row, row + 1))
+
+    def split_at_playhead(self, row: int) -> None:
+        """Clip `row` cut in two at the playhead (the linking keeps the parts apart)."""
+        if self._transcript is not None and self._is_playhead_inside(row):
+            self._rearrange(with_segment_split(self._transcript, row, round(self._get_playhead_seconds(), 3)))
+
+    def _is_playhead_inside(self, row: int) -> bool:
+        if self._transcript is None:
+            return False
+        segment = self._transcript.segments[row]
+        return segment.start_seconds < self._get_playhead_seconds() < segment.end_seconds
+
+    def _rearrange(self, rearranged_transcript: RushTranscript) -> None:
+        self._transcript = rearranged_transcript
+        self.show_transcript(rearranged_transcript)
+        self.transcript_edited.emit()
+        self.clips_rearranged.emit()
 
     def can_add_line(self) -> bool:
         """Not while the rush is (about to be) transcribed: its new transcript would replace the line."""

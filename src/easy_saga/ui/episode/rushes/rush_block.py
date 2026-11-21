@@ -45,6 +45,7 @@ class RushBlock(QFrame):
         self._build_widgets()
         self._build_layout()
         self.playback = RushPlayback(self)
+        self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
         self._connect_parts()
         self._show_waveform(False)
         self.retranslate()

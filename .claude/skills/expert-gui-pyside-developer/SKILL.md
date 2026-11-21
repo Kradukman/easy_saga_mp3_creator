@@ -71,6 +71,9 @@ src/easy_saga/ui/
   `retranslate()` method, called on a language change through
   `follow_changes(self, on_language_change=self.retranslate)` at the end of `__init__` (`ui/common/retranslation.py`;
   `on_palette_change` for light/dark). Never write a `changeEvent` for it (`tests/test_code_quality.py` checks).
+- A feature's tabs are a `ViewButtonRow` (`ui/common/view_button_row.py`: Script, Rushes); a characters view is laid out
+  like Script ▸ Characters (`layout_helpers.stack_vertically`, `configure_list_view`, folding sections on the right).
+- Time codes the user may send to someone are copyable: selectable labels, Cmd/Ctrl+C and a Copy menu in tables.
 - When the same UI block appears twice, extract it once into a small widget class: in the feature folder,
   or in `ui/common/` when two features use it.
 - Qt boilerplate has one helper each, in `ui/common/`: retranslation on language change (`retranslation.py`),

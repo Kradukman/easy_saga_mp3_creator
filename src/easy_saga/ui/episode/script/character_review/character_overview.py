@@ -5,7 +5,6 @@ lines, group lines) where the user decides who speaks and how it is recorded."""
 from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QHeaderView,
     QMenu,
     QScrollArea,
     QSplitter,
@@ -30,6 +29,7 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.layout_helpers import configure_list_view, stack_vertically
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_stats_model import (
@@ -101,8 +101,8 @@ class CharacterOverview(QWidget):
         self._build_review_panels()
 
         characters_splitter = QSplitter(Qt.Orientation.Vertical)
-        characters_splitter.addWidget(_stack_vertically(self.character_search_field, self.characters_tree))
-        characters_splitter.addWidget(_stack_vertically(self.lines_search_field, self.character_lines_table))
+        characters_splitter.addWidget(stack_vertically(self.character_search_field, self.characters_tree))
+        characters_splitter.addWidget(stack_vertically(self.lines_search_field, self.character_lines_table))
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(characters_splitter)
         main_splitter.addWidget(self._build_review_column())
@@ -411,29 +411,13 @@ def _build_setup_row(setup_id: str, setup_name: str, character_lines: tuple[Char
     return SetupRowStats(setup_id, setup_name, len(setup_lines), word_count)
 
 
-def _stack_vertically(top_widget: QWidget, main_widget: QWidget) -> QWidget:
-    """A search field above its list, as one widget (a splitter part)."""
-    stacked_widget = QWidget()
-    stacked_layout = QVBoxLayout(stacked_widget)
-    stacked_layout.setContentsMargins(0, 0, 0, 0)
-    stacked_layout.addWidget(top_widget)
-    stacked_layout.addWidget(main_widget, stretch=1)
-    return stacked_widget
-
-
 def _configure_characters_tree(characters_tree: QTreeView) -> None:
     """Whole-row selection, sortable headers, compact columns, right-click menu, drag a character onto another."""
-    characters_tree.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    characters_tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+    configure_list_view(characters_tree)
     # Double-click a name to rename the character (Enter renames it everywhere); the setups are always shown.
     characters_tree.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
     characters_tree.setExpandsOnDoubleClick(False)
-    characters_tree.setSortingEnabled(True)
-    characters_tree.setAlternatingRowColors(True)
     characters_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
     # Drag a character onto another one: the same character (the window asks once, then merges everywhere).
     characters_tree.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
     characters_tree.setDropIndicatorShown(True)
-    header = characters_tree.header()
-    header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-    header.setStretchLastSection(True)

@@ -8,7 +8,7 @@ import numpy
 import pytest
 import soundfile
 from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence, QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox
 
@@ -753,3 +753,45 @@ def test_link_to_a_dialog_uses_the_dialog_chosen_in_the_picker(qtbot, tmp_path, 
     assert chosen_dialogs[0].speaker == "NELI"  # "Par ici !" is NELI's
     assert transcript_view.item(0, DIALOG_COLUMN).text() == "JOE: Vite, la porte est fermée !"
     assert rushes_tab.get_rush_transcripts()[0].clip_marks[0].is_link_set_by_user
+
+
+# ----- Join, split, copy ------------------------------------------------------------------------
+
+
+def test_join_with_the_next_line_and_split_at_the_playhead(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" 0.25–0.9, "Vite !" 1.2–1.8
+    block = rushes_tab.blocks[0]
+    transcript_view = block.transcript_panel.transcript_view
+
+    _menu_entry(transcript_view.build_row_menu(0), "Join with the next line").trigger()
+
+    (joined_clip,) = rushes_tab.get_rush_transcripts()[0].segments
+    assert joined_clip == SubtitleSegment(0.25, 1.8, "Par ici ! Vite !")
+    assert transcript_view.rowCount() == 1
+    assert not _menu_entry(transcript_view.build_row_menu(0), "Join with the next line").isEnabled()
+
+    assert not _menu_entry(transcript_view.build_row_menu(0), "Split at the playhead").isEnabled()  # playhead at 0
+    block.playback.seek(1.0)
+    _menu_entry(transcript_view.build_row_menu(0), "Split at the playhead").trigger()
+
+    split_transcript = rushes_tab.get_rush_transcripts()[0]
+    assert [(segment.start_seconds, segment.end_seconds) for segment in split_transcript.segments] == [
+        (0.25, 1.0),
+        (1.0, 1.8),
+    ]
+    assert split_transcript.clip_marks[1].is_kept_apart  # the linking will not join them again
+
+
+def test_time_codes_and_lines_are_copied(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    transcript_view = rushes_tab.blocks[0].transcript_panel.transcript_view
+    clipboard = QApplication.clipboard()
+
+    _menu_entry(transcript_view.build_row_menu(0), "Copy time codes").trigger()
+    assert clipboard.text() == "00:00:00.250 – 00:00:00.900"
+    _menu_entry(transcript_view.build_row_menu(1), "Copy line").trigger()
+    assert clipboard.text() == "00:00:01.200 – 00:00:01.800  Vite !"
+
+    transcript_view.setCurrentCell(1, 0)
+    QTest.keySequence(transcript_view, QKeySequence(QKeySequence.StandardKey.Copy))
+    assert clipboard.text() == "00:00:01.200"

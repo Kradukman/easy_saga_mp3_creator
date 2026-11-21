@@ -2,15 +2,18 @@
 
 A click on a row (or Enter, or a double-click on its times) asks to go there; the row being played is highlighted.
 The text can be corrected (F2, or a double-click on it, or Return on macOS); a right-click offers to edit or delete
-the line, to choose its kind of take, and to link it to a script dialog or unlink it. A kind or a dialog found
+the line, to copy its time codes, to join it with the next line or split it at the playhead, to choose its kind of
+take, and to link it to a script dialog or unlink it. Cmd/Ctrl+C copies the current cell. A kind or a dialog found
 automatically is shown in italics; the user's choices in plain text.
 """
 
 import bisect
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QFont, QKeyEvent
-from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QMenu, QTableWidget, QTableWidgetItem
+from PySide6.QtGui import QFont, QKeyEvent, QKeySequence
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QTableWidget, QTableWidgetItem
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
@@ -32,6 +35,8 @@ class RushTranscriptView(QTableWidget):
     kind_chosen = Signal(int, object)  # (row, TakeKind or None)
     link_requested = Signal(int)  # row: "Link to a dialog…"
     unlink_requested = Signal(int)  # row
+    join_requested = Signal(int)  # row: "Join with the next line"
+    split_requested = Signal(int)  # row: "Split at the playhead"
 
     def __init__(self) -> None:
         super().__init__(0, 5)
@@ -40,6 +45,7 @@ class RushTranscriptView(QTableWidget):
         self._row_is_linked: list[bool] = []
         self._highlighted_row = -1
         self._is_filling = False  # rows written by the code are not the user's edits
+        self._can_split: Callable[[int], bool] = lambda _row: False  # is the playhead inside this row's clip?
         self._set_up_table()
         self.cellClicked.connect(self._on_cell_clicked)
         self.itemActivated.connect(self._on_item_activated)
@@ -107,10 +113,24 @@ class RushTranscriptView(QTableWidget):
         self.selectRow(row)
         self.scrollToItem(self.item(row, START_COLUMN), QAbstractItemView.ScrollHint.EnsureVisible)
 
+    def set_split_checker(self, can_split: Callable[[int], bool]) -> None:
+        """Tells whether "Split at the playhead" can cut a row (the playhead is inside its clip)."""
+        self._can_split = can_split
+
+    def copy_time_codes(self, row: int) -> None:
+        QApplication.clipboard().setText(self._get_time_codes(row))
+
+    def copy_line(self, row: int) -> None:
+        QApplication.clipboard().setText(f"{self._get_time_codes(row)}  {self.item(row, TEXT_COLUMN).text()}")
+
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """F2 edits the text of the current row on every platform (Qt's own edit key is Return on macOS)."""
+        """F2 edits the text of the current row on every platform (Qt's own edit key is Return on macOS);
+        Cmd/Ctrl+C copies the current cell (a time code, a text, a dialog)."""
         if event.key() == Qt.Key.Key_F2 and self.currentRow() >= 0:
             self.edit_text(self.currentRow())
+            return
+        if event.matches(QKeySequence.StandardKey.Copy) and self.currentItem() is not None:
+            QApplication.clipboard().setText(self.currentItem().text())
             return
         super().keyPressEvent(event)
 
@@ -139,6 +159,9 @@ class RushTranscriptView(QTableWidget):
     def _get_row_start(self, row: int) -> float:
         return float(self.item(row, START_COLUMN).data(Qt.ItemDataRole.UserRole))
 
+    def _get_time_codes(self, row: int) -> str:
+        return f"{self.item(row, START_COLUMN).text()} – {self.item(row, END_COLUMN).text()}"
+
     def _on_cell_clicked(self, row: int, _column: int) -> None:
         self.segment_clicked.emit(self._get_row_start(row))
 
@@ -162,7 +185,14 @@ class RushTranscriptView(QTableWidget):
     def build_row_menu(self, row: int) -> QMenu:
         """The right-click menu of a clip: its text, its kind of take, its dialog."""
         row_menu = QMenu(self)
+        row_menu.addAction(self.tr("Copy time codes"), lambda: self.copy_time_codes(row))
+        row_menu.addAction(self.tr("Copy line"), lambda: self.copy_line(row))
+        row_menu.addSeparator()
         row_menu.addAction(self.tr("Edit text"), lambda: self.edit_text(row))
+        join_action = row_menu.addAction(self.tr("Join with the next line"), lambda: self.join_requested.emit(row))
+        join_action.setEnabled(row < self.rowCount() - 1)
+        split_action = row_menu.addAction(self.tr("Split at the playhead"), lambda: self.split_requested.emit(row))
+        split_action.setEnabled(self._can_split(row))
         row_menu.addAction(self.tr("Delete line"), lambda: self.delete_requested.emit(row))
         row_menu.addSeparator()
         kind_menu = row_menu.addMenu(self.tr("Kind"))

@@ -91,6 +91,7 @@ def _clip_marks_to_json(clip_marks: ClipMarks) -> dict | None:
         "kind": clip_marks.kind.value if clip_marks.kind else None,
         "link_by_user": clip_marks.is_link_set_by_user,
         "kind_by_user": clip_marks.is_kind_set_by_user,
+        "kept_apart": clip_marks.is_kept_apart,
     }
 
 
@@ -107,6 +108,7 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
         kind=take_kind,
         is_link_set_by_user=bool(json_marks.get("link_by_user", False)),
         is_kind_set_by_user=bool(json_marks.get("kind_by_user", False)),
+        is_kept_apart=bool(json_marks.get("kept_apart", False)),
     )
 
 

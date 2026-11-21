@@ -192,6 +192,7 @@ class RushesTab(QWidget):
         self.loading.watch_drops_on(block.waveform_view.viewport())
         self.transcripts.follow_block(block)
         block.transcript_panel.set_dialog_lines(self.dialog_linking.dialog_lines)
+        block.transcript_panel.clips_rearranged.connect(self.dialog_linking.schedule)
         self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch
         self.blocks.append(block)
         self._update_hint()

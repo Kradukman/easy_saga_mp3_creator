@@ -36,12 +36,14 @@ class ClipMarks:
         link: The dialog line it is a take of, or None.
         kind: The kind of take, or None (not decided).
         is_link_set_by_user, is_kind_set_by_user: The user chose them.
+        is_kept_apart: The user split it from the clip before: the linking never joins them again.
     """
 
     link: ClipLink | None = None
     kind: TakeKind | None = None
     is_link_set_by_user: bool = False
     is_kind_set_by_user: bool = False
+    is_kept_apart: bool = False
 
 
 NO_MARKS = ClipMarks()
@@ -112,6 +114,43 @@ def with_segment_times(
     """The transcript with clip `row` trimmed or extended (its row stays the same)."""
     moved_segment = replace(transcript.segments[row], start_seconds=start_seconds, end_seconds=end_seconds)
     return replace(transcript, segments=_replaced(transcript.segments, row, moved_segment))
+
+
+def with_segments_joined(transcript: RushTranscript, first_row: int, last_row: int) -> RushTranscript:
+    """Clips `first_row` to `last_row` made one (a dialog said with pauses): from the first start to the last end,
+    their texts joined. The joined clip has no marks yet (the linking gives it its own)."""
+    joined_segments = transcript.segments[first_row : last_row + 1]
+    joined_segment = SubtitleSegment(
+        joined_segments[0].start_seconds,
+        joined_segments[-1].end_seconds,
+        " ".join(segment.text.strip() for segment in joined_segments if segment.text.strip()),
+    )
+    return replace(
+        transcript,
+        segments=transcript.segments[:first_row] + (joined_segment,) + transcript.segments[last_row + 1 :],
+        clip_marks=transcript.clip_marks[:first_row] + (NO_MARKS,) + transcript.clip_marks[last_row + 1 :],
+    )
+
+
+def with_segment_split(transcript: RushTranscript, row: int, at_seconds: float) -> RushTranscript:
+    """Clip `row` cut in two at `at_seconds` (inside it). Its text is cut at the word in the same proportion of the
+    clip (to correct by hand if needed); both parts have no marks yet, and the second is kept apart from the first
+    (the linking does not join them again). Unchanged if `at_seconds` is not inside."""
+    segment = transcript.segments[row]
+    if not segment.start_seconds < at_seconds < segment.end_seconds:
+        return transcript
+    words = segment.text.split()
+    clip_part = (at_seconds - segment.start_seconds) / (segment.end_seconds - segment.start_seconds)
+    cut_word = min(max(round(len(words) * clip_part), 1), len(words) - 1) if len(words) > 1 else len(words)
+    first_part = SubtitleSegment(segment.start_seconds, at_seconds, " ".join(words[:cut_word]))
+    second_part = SubtitleSegment(at_seconds, segment.end_seconds, " ".join(words[cut_word:]))
+    return replace(
+        transcript,
+        segments=transcript.segments[:row] + (first_part, second_part) + transcript.segments[row + 1 :],
+        clip_marks=transcript.clip_marks[:row]
+        + (NO_MARKS, ClipMarks(is_kept_apart=True))
+        + transcript.clip_marks[row + 1 :],
+    )
 
 
 def with_clip_marks(transcript: RushTranscript, row: int, clip_marks: ClipMarks) -> RushTranscript:

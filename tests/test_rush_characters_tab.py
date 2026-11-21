@@ -4,19 +4,17 @@ from pathlib import Path
 
 import numpy
 import soundfile
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_transcript
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common import speech_model_download
-from easy_saga.ui.episode.rushes.characters.rush_characters_tab import (
-    CHARACTER_DIALOGS_COLUMN,
-    CHARACTER_NAME_COLUMN,
-    CHARACTER_TAKES_COLUMN,
-    LINE_TAKES_COLUMN,
-    LINE_TEXT_COLUMN,
-)
+from easy_saga.ui.episode.rushes.characters.character_dialog_lists import LINE_TEXT_COLUMN
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, RushesSection
 
@@ -55,40 +53,59 @@ def _build_section(qtbot, tmp_path, monkeypatch):
     return section
 
 
-def _row_texts(table, row):
-    return [table.item(row, column).text() for column in range(table.columnCount())]
+def _view_rows(list_view):
+    """The rows shown by a list view (sorted, filtered), as tuples of cell values."""
+    proxy_model = list_view.model()
+    return [
+        tuple(proxy_model.index(row, column).data() for column in range(proxy_model.columnCount()))
+        for row in range(proxy_model.rowCount())
+    ]
 
 
 def test_characters_are_listed_with_their_dialogs_and_takes(qtbot, tmp_path, monkeypatch):
-    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
-    characters_table = characters_tab.characters_table
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    dialog_lists = section.characters_tab.dialog_lists
 
-    rows = [_row_texts(characters_table, row) for row in range(characters_table.rowCount())]
-    assert [
-        (row[CHARACTER_NAME_COLUMN], row[CHARACTER_DIALOGS_COLUMN], row[CHARACTER_TAKES_COLUMN]) for row in rows
-    ] == [
-        ("JOE", "2", "2"),
-        ("NELI", "1", "2"),
-    ]
+    assert _view_rows(dialog_lists.characters_view) == [("JOE", 2, 2), ("NELI", 1, 2)]
+    assert section.view_selector.view_buttons["characters"].text() == "Characters (2)"
+    assert section.view_selector.view_buttons["rushes"].text() == "Rushes (1)"
 
-    characters_tab.select_character("NELI")
+    section.characters_tab.select_character("NELI")
 
-    (neli_line,) = [_row_texts(characters_tab.lines_table, 0)]
-    assert (neli_line[LINE_TEXT_COLUMN], neli_line[LINE_TAKES_COLUMN]) == ("Par ici, vite ! La porte est fermée.", "2")
+    assert _view_rows(dialog_lists.dialogs_view) == [("SCÈNE 1", "Par ici, vite ! La porte est fermée.", 2)]
+
+
+def test_the_lists_look_and_search_like_script_characters(qtbot, tmp_path, monkeypatch):
+    dialog_lists = _build_section(qtbot, tmp_path, monkeypatch).characters_tab.dialog_lists
+    characters_view = dialog_lists.characters_view
+    assert characters_view.alternatingRowColors() and characters_view.isSortingEnabled()
+
+    dialog_lists.character_search_field.setText("ne")
+    assert _view_rows(characters_view) == [("NELI", 1, 2)]
+
+    dialog_lists.character_search_field.setText("")
+    dialog_lists.select_character("JOE")
+    dialog_lists.dialog_search_field.setText("attends")
+    assert [row[1] for row in _view_rows(dialog_lists.dialogs_view)] == ["Attends-moi, je ne vois rien."]
+
+    dialog_lists.dialogs_view.setCurrentIndex(dialog_lists.dialogs_view.model().index(0, LINE_TEXT_COLUMN))
+    QTest.keySequence(dialog_lists.dialogs_view, QKeySequence(QKeySequence.StandardKey.Copy))
+    assert QApplication.clipboard().text() == "Attends-moi, je ne vois rien."
 
 
 def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, monkeypatch):
     characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
     characters_tab.select_character("NELI")
 
-    characters_tab.lines_table.cellClicked.emit(0, LINE_TEXT_COLUMN)
+    characters_tab.choose_dialog(0)
 
     clip_blocks = characters_tab.takes_panel.clip_blocks
     assert [clip_block.segment.text for clip_block in clip_blocks] == [
         "Par ici, vite ! La porte est fermée.",
         "Par ici, vite",
     ]
-    assert characters_tab.takes_panel.title_label.text() == "Takes of NELI: Par ici, vite ! La porte est fermée."
+    takes_title = characters_tab.takes_panel.takes_section.header_button.text()
+    assert takes_title == "Takes of NELI: Par ici, vite ! La porte est fermée. (2)"
     good_take, bad_take = clip_blocks
     assert good_take.get_chosen_kind() == TakeKind.GOOD and bad_take.get_chosen_kind() == TakeKind.BAD
     visible_start, visible_end = good_take.waveform_view.get_visible_time_range()
@@ -209,3 +226,13 @@ def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_pat
     ]
     moved_link = section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link
     assert moved_link.line_text == "Attends-moi, je ne vois rien."
+
+
+def test_the_time_codes_of_a_clip_and_its_playback_can_be_selected(qtbot, tmp_path, monkeypatch):
+    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    clip_block = characters_tab.takes_panel.clip_blocks[0]
+
+    for time_label in (clip_block.times_label, clip_block.transport_bar.time_code_label):
+        assert time_label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByMouse

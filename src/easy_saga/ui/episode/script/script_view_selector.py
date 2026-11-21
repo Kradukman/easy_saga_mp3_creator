@@ -9,10 +9,9 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QButtonGroup, QMenu, QToolButton, QWidget
+from PySide6.QtWidgets import QMenu, QToolButton
 
-from easy_saga.ui.common.flow_layout import FlowLayout
-from easy_saga.ui.common.theme import spacing
+from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.common.theme.style_state import set_style_state, set_text_color
 from easy_saga.ui.common.retranslation import follow_changes
@@ -70,35 +69,26 @@ def count_items_per_view(analyzed_script: AnalyzedScript) -> dict[str, int]:
 ButtonMenuExtender = Callable[[QMenu, str], None]
 
 
-class ScriptViewSelector(QWidget):
-    """The feature's tabs: exclusive view buttons with counts."""
+class ScriptViewSelector(ViewButtonRow):
+    """The feature's tabs: exclusive view buttons with counts, colored like the text, dragged to the tree."""
 
-    view_selected = Signal(str)  # one of VIEW_KEYS
     list_dropped = Signal(str)  # element key of a list node dropped on the row: show it as a button
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__(VIEW_KEYS)
         self.setObjectName("ScriptViewSelector")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
         self.setAcceptDrops(True)
         self._press_position: QPoint | None = None
         self._counts_by_view: dict[str, int] = {}
         self._button_menu_extender: ButtonMenuExtender | None = None
-        self._view_button_group = QButtonGroup(self)
-        self.view_buttons = {view_key: QToolButton(checkable=True) for view_key in VIEW_KEYS}
-        layout = FlowLayout(self, spacing.SPACING_XS, spacing.SPACING_XS)  # wraps when narrow: no minimum width
-        layout.setContentsMargins(spacing.SPACING_S, spacing.SPACING_S, spacing.SPACING_S, spacing.SPACING_XS)
         for view_key, view_button in self.view_buttons.items():
-            self._view_button_group.addButton(view_button)
-            view_button.clicked.connect(lambda _checked, key=view_key: self.view_selected.emit(key))
             if view_key != SCRIPT_VIEW:
                 view_button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 view_button.customContextMenuRequested.connect(
                     lambda menu_position, key=view_key: self._show_button_menu(key, menu_position)
                 )
                 view_button.installEventFilter(self)  # dragging the button out to the tree
-            layout.addWidget(view_button)
-        self.view_buttons[SCRIPT_VIEW].setChecked(True)
         self._update_colors()
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._update_colors)
@@ -125,10 +115,6 @@ class ScriptViewSelector(QWidget):
         """Show only these list buttons (the user may put the other lists in the project tree, or hide them)."""
         for view_key, view_button in self.view_buttons.items():
             view_button.setVisible(view_key == SCRIPT_VIEW or view_key in shown_view_keys)
-
-    def select_view(self, view_key: str) -> None:
-        """Check the button of a view (without emitting view_selected)."""
-        self.view_buttons[view_key].setChecked(True)
 
     def retranslate(self) -> None:
         """Button texts in the current language, with their counts."""

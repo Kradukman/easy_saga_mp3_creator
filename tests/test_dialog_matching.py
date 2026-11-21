@@ -144,3 +144,88 @@ def test_a_long_episode_links_quickly():
 
     assert time.perf_counter() - started < 2.0
     assert linked.clip_marks[999].link.line_index == dialog_lines[499].line_index
+
+
+# ----- A dialog said with pauses: its clips joined --------------------------------------------
+
+C3PO_SCRIPT = [
+    ScriptElement(ScriptElementType.SCENE, "SCÈNE 4"),
+    ScriptElement(ScriptElementType.CHARACTER, "R2D2"),
+    ScriptElement(ScriptElementType.DIALOG, "Bip bip bidou."),
+    ScriptElement(ScriptElementType.CHARACTER, "C3PO"),
+    ScriptElement(ScriptElementType.DIALOG, "Non R2, il n'y a pas de télé ici, et cesse de draguer la carte mère."),
+    ScriptElement(ScriptElementType.CHARACTER, "R2D2"),
+    ScriptElement(ScriptElementType.DIALOG, "Bidou bip."),
+]
+
+
+def _c3po_dialog_lines():
+    return list_dialog_lines(analyze_script_elements(C3PO_SCRIPT, Path("tasheman_8.fountain")))
+
+
+def _timed_transcript(*timed_texts, clip_marks=()):
+    segments = tuple(SubtitleSegment(start, end, text) for start, end, text in timed_texts)
+    return RushTranscript("/rushes/tasheman_8.wav", "fr", 1, 1, segments, clip_marks)
+
+
+def test_a_dialog_said_with_a_short_pause_becomes_one_clip():
+    (linked,) = link_clips_to_dialogs(
+        (
+            _timed_transcript(
+                (67.440, 68.560, "Non R2, il n'y a pas de télé ici"),
+                (68.660, 69.540, "cesse de draguer la carte mère"),
+            ),
+        ),
+        _c3po_dialog_lines(),
+    )
+
+    (joined_clip,) = linked.segments
+    assert (joined_clip.start_seconds, joined_clip.end_seconds) == (67.440, 69.540)
+    assert joined_clip.text == "Non R2, il n'y a pas de télé ici cesse de draguer la carte mère"
+    assert linked.clip_marks[0].kind == TakeKind.GOOD
+    assert linked.clip_marks[0].link.line_text.startswith("Non R2")
+
+
+def test_three_parts_are_joined():
+    (linked,) = link_clips_to_dialogs(
+        (
+            _timed_transcript(
+                (10.0, 11.0, "Non R2,"),
+                (11.3, 12.5, "il n'y a pas de télé ici,"),
+                (12.9, 14.0, "et cesse de draguer la carte mère."),
+            ),
+        ),
+        _c3po_dialog_lines(),
+    )
+    assert [(segment.start_seconds, segment.end_seconds) for segment in linked.segments] == [(10.0, 14.0)]
+
+
+def test_a_retake_is_not_joined_to_the_take_before_it():
+    (linked,) = link_clips_to_dialogs(
+        (
+            _timed_transcript(
+                (10.0, 11.5, "Non R2, il n'y a pas"),
+                (11.8, 15.0, "Non R2, il n'y a pas de télé ici, et cesse de draguer la carte mère."),
+            ),
+        ),
+        _c3po_dialog_lines(),
+    )
+    assert len(linked.segments) == 2
+    assert [marks.kind for marks in linked.clip_marks] == [TakeKind.BAD, TakeKind.GOOD]
+
+
+def test_a_long_pause_or_a_users_mark_keeps_the_clips_apart():
+    long_pause = _timed_transcript(
+        (10.0, 11.0, "Non R2, il n'y a pas de télé ici"), (13.0, 14.0, "cesse de draguer la carte mère")
+    )
+    users_kind = _timed_transcript(
+        (10.0, 11.0, "Non R2, il n'y a pas de télé ici"),
+        (11.1, 12.0, "cesse de draguer la carte mère"),
+        clip_marks=(ClipMarks(), ClipMarks(kind=TakeKind.IMPROVISATION, is_kind_set_by_user=True)),
+    )
+
+    linked_long_pause, linked_users_kind = link_clips_to_dialogs((long_pause, users_kind), _c3po_dialog_lines())
+
+    assert len(linked_long_pause.segments) == 2
+    assert len(linked_users_kind.segments) == 2
+    assert linked_users_kind.clip_marks[1].kind == TakeKind.IMPROVISATION
