@@ -10,7 +10,7 @@ import soundfile
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox, QPushButton
 
 from pathlib import Path
 
@@ -20,12 +20,13 @@ from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
-from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN
+from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN, TEXT_COLUMN, VOICE_COLUMN
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
-from easy_saga.ui.common.ai_models import get_chosen_speech_model, get_speech_speed, set_automatic_analysis_enabled
-from easy_saga.ui.episode.rushes import rush_transcription
+from easy_saga.ui.common.ai_models import get_chosen_speech_model, get_model_speed, set_automatic_analysis_enabled
+from easy_saga.ui.episode.rushes import rush_transcription, rush_voices, rushes_voices
+from easy_saga.ui.episode.rushes import rush_voices_panel
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,
     NOT_STARTED,
@@ -379,12 +380,13 @@ def test_a_dropped_rush_is_transcribed_and_its_lines_are_kept(qtbot, tmp_path, f
 
     assert panel.status_label.text() == "Transcript (fr): 2 lines"
     assert panel.transcript_view.rowCount() == 2
+    assert panel.transcript_view.isColumnHidden(VOICE_COLUMN)  # until the voices are found
     first_row = [panel.transcript_view.item(0, column).text() for column in range(3)]
     assert first_row == ["00:00:00.250", "00:00:00.900", "Par ici !"]
     (transcript,) = rushes_tab.get_rush_transcripts()
     assert transcript.rush_path == str(audio_path)
     assert transcript.segments == (FIRST_LINE, SECOND_LINE)
-    measured_speed = get_speech_speed(get_chosen_speech_model().key)  # shown in Tools > Rush analysis…
+    measured_speed = get_model_speed(get_chosen_speech_model().key)  # shown in Tools > Rush analysis…
     assert measured_speed.audio_seconds == pytest.approx(2.0, abs=0.1)
     assert measured_speed.elapsed_seconds >= 0
 
@@ -962,3 +964,267 @@ def test_the_block_shows_the_characters_detected_in_the_rush(qtbot, tmp_path, fa
     block.transcript_panel.link_to(1, joes_dialog)
     assert block.characters_label.text() == "JOE"
     assert block.characters_label.toolTip() == "JOE: 2 takes"
+
+
+# ----- The voices of a rush, and the outtakes (a fake voice model: the real one is never run in tests) -----
+
+
+class _FakeVoiceEmbedder:
+    def compute_signatures(self, rush_path, clip_times, on_progress, is_cancelled):
+        on_progress(100)
+        return numpy.zeros((len(clip_times), 2), dtype="float32")
+
+
+@pytest.fixture
+def fake_voices(monkeypatch):
+    """The voice model is there; each clip in turn is said by voice 1, then voice 2 ("Par ici !" 1, "Vite !" 2)."""
+    monkeypatch.setattr(rushes_voices, "is_voice_model_downloaded", lambda: True)
+    monkeypatch.setattr(rush_voices, "get_shared_voice_embedder", lambda: _FakeVoiceEmbedder())
+    monkeypatch.setattr(
+        rush_voices, "group_voices", lambda _signatures, durations: tuple(1 + row % 2 for row in range(len(durations)))
+    )
+
+
+def _wait_for_voices(qtbot, block):
+    qtbot.waitUntil(lambda: block.voices_panel.state == rush_voices_panel.DONE, timeout=10000)
+
+
+def test_after_its_transcription_the_voices_of_a_rush_are_found(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, _transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    voices_panel = block.voices_panel
+
+    assert [marks.voice for marks in rushes_tab.get_rush_transcripts()[0].clip_marks] == [1, 2]  # saved
+    assert voices_panel.status_label.text().startswith("2 voices in this rush")
+    assert sorted(voices_panel.voice_rows) == [1, 2]
+    assert voices_panel.voice_rows[1].description_label.text() == 'Voice 1 · 1 clip · <a href="0">NELI</a>'
+    assert voices_panel.voice_rows[2].description_label.text() == "Voice 2 · 1 clip"
+    assert voices_panel.voice_rows[1].choice_buttons.checkedId() == 0  # every voice plays at first
+
+
+def test_a_voice_set_aside_as_outtakes_is_never_a_take(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    assert block.characters_label.text() == "NELI"
+
+    block.voices_panel.voice_rows[1].choice_buttons.button(1).click()  # Outtakes: the director, say
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
+
+    (transcript,) = rushes_tab.get_rush_transcripts()
+    assert transcript.outtake_voices == frozenset({1})
+    assert transcript.clip_marks[0].link is None
+    assert block.characters_label.text() == ""
+    assert block.voices_panel.voice_rows[1].choice_buttons.checkedId() == 1
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Outtake"  # kept, greyed
+    assert (
+        transcript_view.item(0, TEXT_COLUMN).foreground().color()
+        != transcript_view.item(1, TEXT_COLUMN).foreground().color()
+    )
+    assert not _menu_entry(transcript_view.build_row_menu(0), "Link to a dialog…").isEnabled()
+
+    block.voices_panel.voice_rows[1].choice_buttons.button(0).click()  # Plays again
+    qtbot.waitUntil(lambda: transcript_view.item(0, DIALOG_COLUMN).text() == "NELI: Par ici !", timeout=5000)
+    assert block.characters_label.text() == "NELI"
+
+
+def test_the_play_button_of_a_voice_plays_its_clips_one_after_the_other(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    played_clips = []
+    block.play_clip = lambda start_seconds, end_seconds: played_clips.append((start_seconds, end_seconds))
+
+    block.voices_panel.voice_rows[2].play_button.click()
+    block.voices_panel.voice_rows[2].play_button.click()  # its only clip, again
+
+    assert played_clips == [(1.2, 1.8), (1.2, 1.8)]
+
+
+def test_without_the_voice_model_the_voices_wait_for_it(qtbot, tmp_path, fake_speech, fake_voices, monkeypatch):
+    is_model_there = [False]
+    monkeypatch.setattr(rushes_voices, "is_voice_model_downloaded", lambda: is_model_there[0])
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    voices_panel = rushes_tab.blocks[0].voices_panel
+    qtbot.waitUntil(lambda: voices_panel.state == rush_voices_panel.MODEL_NEEDED, timeout=5000)
+
+    assert "Tools ▸ Rush analysis…" in voices_panel.status_label.text()
+    assert not voices_panel.action_button.isEnabled()
+    with qtbot.waitSignal(rushes_tab.speech_settings_requested):
+        voices_panel.status_label.linkActivated.emit("voices")
+
+    is_model_there[0] = True  # downloaded from the dialog
+    rushes_tab.start_waiting_rushes()
+    _wait_for_voices(qtbot, rushes_tab.blocks[0])
+
+
+def test_with_the_automatic_analysis_off_find_the_voices_starts_them(qtbot, tmp_path, fake_speech, fake_voices):
+    set_automatic_analysis_enabled(False)
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    qtbot.waitUntil(lambda: block.transcript_panel.state == NOT_STARTED, timeout=10000)
+    block.transcript_panel.action_button.click()  # Transcribe
+    _wait_for_state(qtbot, block, DONE)
+    voices_panel = block.voices_panel
+
+    assert voices_panel.state == rush_voices_panel.NOT_FOUND
+    assert voices_panel.status_label.text() == "Voices not looked for yet"
+    voices_panel.action_button.click()  # Find the voices
+    _wait_for_voices(qtbot, block)
+
+
+def test_the_voice_column_shows_each_clips_voice_and_a_clip_can_change_voice(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+
+    assert not transcript_view.isColumnHidden(VOICE_COLUMN)
+    assert [transcript_view.item(row, VOICE_COLUMN).text() for row in range(2)] == ["1", "2"]
+    block.voices_panel.voice_rows[2].choice_buttons.button(1).click()  # voice 2 set aside
+    assert _menu_entry(transcript_view.build_row_menu(0), "Voice 2 (outtakes)") is not None
+
+    _menu_entry(transcript_view.build_row_menu(0), "Voice 2 (outtakes)").trigger()  # grouped wrong: the director's
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
+
+    assert transcript_view.item(0, VOICE_COLUMN).text() == "2"
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Outtake"
+    assert rushes_tab.get_rush_transcripts()[0].clip_marks[0].voice == 2
+    assert block.voices_panel.status_label.text() == "One voice in this rush"  # all its clips are voice 2 now
+
+
+def test_a_click_on_a_character_of_a_voice_goes_through_its_clips(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    nelis_dialog = next(line for line in rushes_tab.dialog_linking.dialog_lines if line.speaker == "NELI")
+    third_row = block.transcript_panel.add_line(1.85, 1.95, block.rush_path)  # a line added by hand
+    block.transcript_panel.set_voice(third_row, 1)
+    block.transcript_panel.link_to(third_row, nelis_dialog)  # NELI twice in voice 1 (rows 0 and 2)
+    block.transcript_panel.link_to(1, nelis_dialog)  # and once in voice 2: not one of voice 1's clips
+    names_label = block.voices_panel.voice_rows[1].description_label
+    assert names_label.toolTip() == "Click a character to go through its clips"
+
+    visited = []
+    for _click in range(3):
+        names_label.linkActivated.emit("0")  # NELI
+        visited.append((transcript_view.currentRow(), block.transport_bar.time_code_label.text()))
+
+    assert visited == [(0, "00:00:00.250"), (2, "00:00:01.850"), (0, "00:00:00.250")]  # back to the first
+
+
+def test_a_click_on_a_kind_cell_opens_the_kinds_at_once(qtbot, tmp_path, fake_speech):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    block = rushes_tab.blocks[0]
+
+    transcript_view.cellClicked.emit(0, KIND_COLUMN)
+    kind_menu = transcript_view.kind_menu
+    assert [action.text() for action in kind_menu.actions() if not action.isSeparator()] == [
+        "Good take",
+        "Bad take",
+        "Not a take",
+        "Improvisation",
+        "Outtake",
+        "Blooper",
+        "No kind",
+    ]
+    assert _menu_entry(kind_menu, "Good take").isChecked()
+
+    _menu_entry(kind_menu, "Blooper").trigger()  # set aside, kept for the bloopers
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
+    rushes_tab.dialog_linking.link_now()
+    qtbot.waitUntil(lambda: not rushes_tab.dialog_linking.is_running(), timeout=5000)
+
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Blooper"
+    assert not transcript_view.item(0, KIND_COLUMN).font().italic()  # the user's
+    assert transcript_view.item(0, DIALOG_COLUMN).text() == ""
+    assert (
+        transcript_view.item(0, TEXT_COLUMN).foreground().color()
+        != transcript_view.item(1, TEXT_COLUMN).foreground().color()
+    )
+    assert block.characters_label.text() == ""
+
+
+def test_a_clip_of_a_voice_set_aside_can_be_kinded_a_take_again(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    block.voices_panel.voice_rows[1].choice_buttons.button(1).click()  # voice 1 set aside
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Outtake"
+    assert transcript_view.item(0, KIND_COLUMN).font().italic()  # from its voice
+
+    transcript_view.cellClicked.emit(0, KIND_COLUMN)
+    _menu_entry(transcript_view.kind_menu, "Good take").trigger()  # this one is really played
+    qtbot.waitUntil(lambda: transcript_view.item(0, DIALOG_COLUMN).text() == "NELI: Par ici !", timeout=5000)
+
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Good take"
+    assert (
+        transcript_view.item(0, TEXT_COLUMN).foreground().color()
+        == transcript_view.item(1, TEXT_COLUMN).foreground().color()
+    )
+    assert block.characters_label.text() == "NELI"
+
+
+def test_two_voices_found_for_one_actor_are_merged_with_same_voice(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    nelis_dialog = next(line for line in rushes_tab.dialog_linking.dialog_lines if line.speaker == "NELI")
+    block.transcript_panel.link_to(1, nelis_dialog)  # both voices play NELI: one actor split in two
+    voices_panel = block.voices_panel
+    similar_voices_panel = voices_panel.similar_voices_panel
+
+    assert voices_panel.similar_voices_section.header_button.text().endswith("Similar voices (1)")
+    (voice_pair,) = similar_voices_panel._pairs
+    assert similar_voices_panel.describe_pair(voice_pair).description_html.startswith(
+        "<b>Voice 1</b> (1 clip) · <b>Voice 2</b> (1 clip) — <i>probably the same actor</i>"
+    )
+
+    similar_voices_panel.focus_first_pair()
+    with qtbot.waitSignal(rushes_tab.rushes_changed):
+        similar_voices_panel._pair_rows[0].findChildren(QPushButton)[0].click()  # Same voice, keeping voice 1
+
+    assert [marks.voice for marks in rushes_tab.get_rush_transcripts()[0].clip_marks] == [1, 1]  # saved
+    assert [transcript_view.item(row, VOICE_COLUMN).text() for row in range(2)] == ["1", "1"]
+    assert voices_panel.status_label.text() == "One voice in this rush"
+    assert voices_panel.similar_voices_section.isHidden()
+
+
+def test_voices_said_different_are_not_proposed_again(qtbot, tmp_path, fake_speech, fake_voices):
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    block = rushes_tab.blocks[0]
+    _wait_for_voices(qtbot, block)
+    similar_voices_panel = block.voices_panel.similar_voices_panel
+    assert similar_voices_panel.pair_count() == 1
+
+    similar_voices_panel._pair_rows[0].findChildren(QPushButton)[1].click()  # Different
+
+    assert similar_voices_panel.pair_count() == 0
+    assert rushes_tab.get_rush_transcripts()[0].different_voice_pairs == frozenset({(1, 2)})
+    assert sorted(block.voices_panel.voice_rows) == [1, 2]  # both voices stay
+
+
+def test_a_character_barely_recorded_in_the_rush_is_an_outtake_and_says_why(qtbot, tmp_path, fake_speech):
+    """NELI has 5 dialogs; the rush has one of them: she was not recorded here, it is a linking mistake."""
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    neli_dialogs = ["Par ici !", "La porte est fermée.", "Attends-moi.", "Je ne vois rien.", "On y va."]
+    script = [ScriptElement(ScriptElementType.SCENE, "SCÈNE 1")]
+    for neli_dialog in neli_dialogs:
+        script += [
+            ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+            ScriptElement(ScriptElementType.DIALOG, neli_dialog),
+            ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+            ScriptElement(ScriptElementType.DIALOG, "Bien."),
+        ]
+    rushes_tab.set_script(analyze_script_elements(script, Path("episode.fountain")))
+    rushes_tab.dialog_linking.link_now()
+    transcript_view = rushes_tab.blocks[0].transcript_panel.transcript_view
+    qtbot.waitUntil(lambda: transcript_view.item(0, KIND_COLUMN).text() == "Outtake", timeout=5000)
+
+    kind_item = transcript_view.item(0, KIND_COLUMN)
+    assert kind_item.font().italic()  # found by the linking
+    assert kind_item.toolTip().startswith("Probably not a dialog of NELI: only 1 of their 5 dialogs")
+    assert transcript_view.item(0, DIALOG_COLUMN).text() == ""
+    assert rushes_tab.blocks[0].characters_label.text() == ""

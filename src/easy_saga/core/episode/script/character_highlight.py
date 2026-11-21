@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.cycling import find_next_wrapping
 
 # Light colors, readable behind black text, distinct from each other. Selection 1 is yellow.
 DEFAULT_SLOT_COLORS = (
@@ -113,10 +114,7 @@ def find_next_cue_line(analyzed_script: AnalyzedScript, character_name: str, aft
         for classified_line in analyzed_script.classified_lines
         if character_name in classified_line.speaker_names and classified_line.is_cue_line
     ]
-    later_line_indexes = [line_index for line_index in cue_line_indexes if line_index > after_line_index]
-    if later_line_indexes:
-        return later_line_indexes[0]
-    return cue_line_indexes[0] if cue_line_indexes else None
+    return find_next_wrapping(cue_line_indexes, after_line_index)
 
 
 def move_ranges_to_elements(

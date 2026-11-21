@@ -81,7 +81,7 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
 ## Project pages — `ui/project/`
 - Characters (`characters/project_characters_tab.py`, model `project_characters_model.py`, detail
   `character_detail_panel.py`): global characters tree, merge, actor cell, recording setups
-  (`ui/common/recording_setup_panel.py`), similar names (`ui/common/similar_names_panel.py`). Signals go to
+  (`ui/common/recording_setup_panel.py`), similar names (`ui/common/similar_names_panel.py`, on the shared `pair_suggestions_panel.py`). Signals go to
   MainWindow, which calls the project controller.
 - Actors (`actors/actors_page.py`): actors, contacts, casting.
 
@@ -120,7 +120,7 @@ from `ui/application/rush_analysis_dialog.py` (Tools ▸ Rush analysis…, `ui/c
 also saves the chosen model (`ai_models.get_chosen_speech_model`: light Whisper small, multilingual large-v3-turbo or
 English distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `waiting_rushes_can_start` → `EpisodePages.start_waiting_rushes`.
 Its `analysis_resources_box.py` sets, per computer (QSettings, `ai_models`), the processor cores the analyses use
-(`get_cpu_thread_count`, half by default, passed to faster-whisper) and whether rushes are analysed automatically when
+(`get_cpu_thread_count`, half by default, passed to faster-whisper and sherpa-onnx) and whether rushes are analysed automatically when
 added (`is_automatic_analysis_enabled`; turned on → `waiting_rushes_can_start`, and `start_waiting_rushes` also starts
 the `NOT_STARTED` rushes).
 Each finished transcription records its model's speed here (`rush_transcription._transcribe_rush`, model
@@ -133,9 +133,42 @@ recording order, near the expected dialog, good / bad take, joins the parts of a
 `RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
 `with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times / with_segments_joined /
 with_segment_split`, a split clip `is_kept_apart`; saved as `"clips"` next to the SRT).
+Set aside: `is_outtake` (`rush_transcript.py`) is the one rule: the user's kind decides (`SET_ASIDE_KINDS`: Outtake,
+Blooper; a kind of take brings a clip of a voice set aside back), else its voice. `RushTranscriptPanel.set_kind` runs the
+linking when it changes; Characters ▸ clip blocks have all the kinds (`ALL_KINDS_IN_MENU_ORDER`).
+Voices: `ClipMarks.voice` (1, 2…, by number of clips) and `RushTranscript.outtake_voices` (per rush, the user's
+choice; `with_clip_voices` / `with_voice_as_outtakes` / `with_clip_voice`, `is_outtake`, `list_voices`; saved as
+`"voice"` and `"outtake_voices"`). Outtakes are never linked, joined or counted (`dialog_matching`), but a cue
+read from the script still moves the expected dialog; clips of two voices are never joined.
+Coherence: after linking, a character covered by under 25 % of its dialogs in a voice of the rush (or the rush,
+without voices) is stray (`measure_dialog_coverage`, `DialogCoverage.is_stray`, `STRAY_DIALOG_COVERAGE`): its
+automatic takes get the automatic kind Outtake (link kept, hidden; cleared and decided again at each linking); the
+Kind cell's tooltip says why (`RushTranscriptPanel._get_kind_reason`).
+Finding the voices: `ml/voice_embedder.py` (`VoiceEmbedder`: one signature per clip, sherpa-onnx speaker embedding,
+the cores setting) then `core/episode/rushes/voice_grouping.py` (`group_voices`: average linkage on clips ≥ 0.8 s,
+nearest centre, small voices merged, numbered by size). Models: `VOICE_MODEL_CHOICES` in
+`ml/model_files.py` (CAM++ default, ERES2Net), chosen in the Voices section of Tools ▸ Rush analysis…
+(`ai_models.get_chosen_voice_model`, `get_shared_voice_embedder`).
+In the tab: `rushes_voices.py` (`RushesVoices`, owned by the tab) looks for a rush's voices after its transcription
+(`RushesTranscripts.transcript_finished`, automatic analysis on) or on Find the voices, through the app-wide queue
+`rush_voices.py` (one rush at a time, cancel, speed recorded); the result goes to
+`RushTranscriptPanel.set_found_voices` (dropped if the clips changed; the linking runs again). The block's
+`rush_voices_panel.py` (under the transcript status: `add_below_status`) shows the search and one row per voice
+(a name → `RushBlock._go_to_next_clip_of_character`: `dialog_matching.list_take_rows` +
+`core/episode/cycling.find_next_wrapping`, the rule of Script's navigator `find_next_cue_line`;
+(▶ → `RushBlock._play_voice`: its clips longest first, `play_clip` stops at the clip's end; Plays / Outtakes →
+`set_voice_as_outtakes`, the linking runs again). Similar voices (under the rows): `core/episode/rushes/voice_merging.find_similar_voice_pairs` (every pair not said
+different; verdict from the likeness of the characters they play) shown by `similar_voices_panel.py` (on the shared
+`ui/common/pair_suggestions_panel.py`, like the similar names); Same voice → `RushTranscriptPanel.merge_voices`
+(`with_voices_merged`, the linking runs again), Different → `set_voices_different` (`different_voice_pairs`, saved).
+`RushesTab.start_waiting_rushes` starts both the transcripts and
+the voices that waited for a model.
 `rushes_tab.DialogLinking` (`dialog_linking.py`) runs it in the background (script changed: `EpisodePage` →
 `RushesTab.set_script`; rush transcribed), drops stale results; `RushesTab.set_transcript` writes back and saves.
-Table: Kind / Dialog columns + row menu (`rush_transcript_view.py`), `dialog_picker_dialog.py`.
+Table: Voice (hidden until found) / Kind / Dialog columns + row menu (`rush_transcript_view.py`: `set_voices`,
+a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake rows greyed, their kind "Outtake" in
+italics when it comes from the voice; Voice ▸ → `voice_chosen` →
+`RushTranscriptPanel.set_voice`, the linking runs again), `dialog_picker_dialog.py`.
 `rushes_section.py`: view buttons Rushes (n) | Characters (n) (`ui/common/view_button_row.py`, shared with Script).
 `characters/`, laid out like Script ▸ Characters: `rush_characters_tab.py` (assembles; edits through
 `RushesTab.set_transcript`), `character_dialog_lists.py` (searchable, sortable tree views: characters, their dialogs

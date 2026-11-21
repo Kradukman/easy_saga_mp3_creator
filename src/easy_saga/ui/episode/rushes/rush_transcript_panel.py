@@ -1,6 +1,7 @@
 """The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
 
-States: the model is needed (a link to Tools > Speech to text…, Transcribe disabled), waiting for another rush,
+States: the model is needed (a link to Tools > Rush analysis…, Transcribe disabled), not started (the automatic
+analysis is off: Transcribe), waiting for another rush,
 transcribing (Cancel), cancelled or failed (Transcribe), done (the language and the number of lines).
 The tab decides; the panel shows. The user's edits of the lines (text, kind of take, linked dialog) are made here.
 """
@@ -12,20 +13,33 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, count_takes_by_speaker
+from easy_saga.core.episode.rushes.dialog_matching import (
+    DialogCoverage,
+    DialogLine,
+    count_takes_by_speaker,
+    measure_dialog_coverage,
+)
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
+    ClipMarks,
     RushTranscript,
     TakeKind,
     build_rush_transcript,
+    is_outtake,
+    list_voices,
     resolve_clip_link,
     with_added_segment,
     with_clip_kind,
     with_clip_linked,
     with_clip_unlinked,
+    with_clip_voice,
+    with_clip_voices,
     with_segment_split,
     with_segment_text,
     with_segments_joined,
+    with_voice_as_outtakes,
+    with_voices_merged,
+    with_voices_said_different,
     without_segment,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -42,12 +56,13 @@ NOT_STARTED = "not_started"  # the automatic analysis is off: Transcribe starts 
 class RushTranscriptPanel(QWidget):
     """Shows where the transcript of a rush stands; its button asks the tab to act."""
 
-    speech_settings_requested = Signal()  # the link to Tools > Speech to text… (to download the model)
+    speech_settings_requested = Signal()  # the link to Tools > Rush analysis… (to download the model)
     transcribe_requested = Signal()
     cancel_requested = Signal()
     transcript_edited = Signal()  # the user added, corrected or deleted a line (the project saves it)
-    clips_rearranged = Signal()  # clips joined or split by the user (the linking runs again)
+    clips_rearranged = Signal()  # clips joined, split or given voices (the linking runs again)
     speakers_changed = Signal(list)  # [(character, number of takes)]: the characters detected in the rush
+    display_changed = Signal()  # the state or the clips shown changed (the voices panel follows)
 
     def __init__(self) -> None:
         super().__init__()
@@ -72,6 +87,7 @@ class RushTranscriptPanel(QWidget):
         self.transcript_view.unlink_requested.connect(self.unlink)
         self.transcript_view.join_requested.connect(self.join_with_next)
         self.transcript_view.split_requested.connect(self.split_at_playhead)
+        self.transcript_view.voice_chosen.connect(self.set_voice)
         self.transcript_view.set_split_checker(self._is_playhead_inside)
         self._get_playhead_seconds: Callable[[], float] = lambda: 0.0
         self._build_layout()
@@ -93,9 +109,57 @@ class RushTranscriptPanel(QWidget):
         if self.state == DONE:
             self._show_clip_marks()
 
+    def get_dialog_lines(self) -> tuple[DialogLine, ...]:
+        return tuple(self._dialog_lines_by_index.values())
+
+    def get_shown_transcript(self) -> RushTranscript | None:
+        """The transcript, when it is the one shown (not while the rush is transcribed again or waits to be)."""
+        return self._transcript if self.state == DONE else None
+
+    def add_below_status(self, widget: QWidget) -> None:
+        """A part shown between the status and the lines (the voices)."""
+        self.layout().insertWidget(2, widget)
+
+    def set_found_voices(self, segments: tuple[SubtitleSegment, ...], voices: tuple[int, ...]) -> None:
+        """The voices found for these clips; dropped if the clips were edited meanwhile."""
+        if self._transcript is None or self._transcript.segments != segments:
+            return
+        self._rearrange(with_clip_voices(self._transcript, voices))
+
+    def set_voice_as_outtakes(self, voice: int, is_outtake_voice: bool) -> None:
+        """The user says a voice is not playing in this rush (its clips are outtakes), or plays again."""
+        if self._transcript is None:
+            return
+        self._edit_marks(lambda transcript: with_voice_as_outtakes(transcript, voice, is_outtake_voice))
+        self.clips_rearranged.emit()
+
+    def set_voice(self, row: int, voice: int) -> None:
+        """The user puts clip `row` in another voice (it was grouped wrong); the linking runs again."""
+        if self._transcript is None or self._transcript.clip_marks[row].voice == voice:
+            return
+        self._edit_marks(lambda transcript: with_clip_voice(transcript, row, voice))
+        self.clips_rearranged.emit()
+
+    def merge_voices(self, merged_voice: int, kept_voice: int) -> None:
+        """The two voices are one person: one voice now (the linking runs again)."""
+        if self._transcript is None:
+            return
+        self._edit_marks(lambda transcript: with_voices_merged(transcript, merged_voice, kept_voice))
+        self.clips_rearranged.emit()
+
+    def set_voices_different(self, first_voice: int, second_voice: int) -> None:
+        """The two voices are two people: the pair is not proposed again."""
+        self._edit_marks(lambda transcript: with_voices_said_different(transcript, first_voice, second_voice))
+
     def set_kind(self, row: int, take_kind: TakeKind | None) -> None:
-        """The user's kind of take for clip `row` (the automatic linking keeps it)."""
+        """The user's kind for clip `row` (the automatic linking keeps it). A clip set aside (Outtake, Blooper) or
+        brought back as a take: the linking runs again (unlinks it, or links it)."""
+        if self._transcript is None:
+            return
+        was_outtake = is_outtake(self._transcript, row)
         self._edit_marks(lambda transcript: with_clip_kind(transcript, row, take_kind))
+        if is_outtake(self._transcript, row) != was_outtake:
+            self.clips_rearranged.emit()
 
     def link_to(self, row: int, dialog_line: DialogLine) -> None:
         """The user links clip `row` to this dialog (the automatic linking keeps it)."""
@@ -182,6 +246,8 @@ class RushTranscriptPanel(QWidget):
         dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in self._dialog_lines_by_index.items()}
         dialog_lines = tuple(self._dialog_lines_by_index.values())
         self.speakers_changed.emit(count_takes_by_speaker(self._transcript, dialog_lines))
+        self.transcript_view.set_voices(list_voices(self._transcript), self._transcript.outtake_voices)
+        coverages = measure_dialog_coverage(self._transcript, dialog_lines)
         for row, clip_marks in enumerate(self._transcript.clip_marks):
             self.transcript_view.set_row_marks(
                 row,
@@ -189,7 +255,28 @@ class RushTranscriptPanel(QWidget):
                 is_kind_automatic=not clip_marks.is_kind_set_by_user,
                 dialog_label=self._get_dialog_label(clip_marks.link, dialog_texts),
                 is_link_automatic=not clip_marks.is_link_set_by_user,
+                voice=clip_marks.voice,
+                is_outtake=is_outtake(self._transcript, row),
+                kind_reason=self._get_kind_reason(clip_marks, dialog_texts, coverages),
             )
+        self.display_changed.emit()
+
+    def _get_kind_reason(
+        self, clip_marks: ClipMarks, dialog_texts: dict[int, str], coverages: dict[tuple, DialogCoverage]
+    ) -> str:
+        """Why the linking made a clip an outtake: its character is barely covered by its voice in this rush."""
+        if clip_marks.kind != TakeKind.OUTTAKE or clip_marks.is_kind_set_by_user or clip_marks.link is None:
+            return ""
+        line_index = resolve_clip_link(clip_marks.link, dialog_texts)
+        if line_index is None:
+            return ""
+        speaker = self._dialog_lines_by_index[line_index].speaker
+        coverage = coverages.get((clip_marks.voice, speaker))
+        if coverage is None:
+            return ""
+        return self.tr(
+            "Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)"
+        ).format(speaker, coverage.covered, coverage.total)
 
     def _get_dialog_label(self, clip_link: ClipLink | None, dialog_texts: dict[int, str]) -> str:
         if clip_link is None:
@@ -252,6 +339,7 @@ class RushTranscriptPanel(QWidget):
         self.transcript_view.setVisible(has_lines or state == TRANSCRIBING)
         self.progress_bar.setVisible(state == TRANSCRIBING)
         self.retranslate()
+        self.display_changed.emit()
 
     def _get_status_text(self) -> str:
         if self.state == MODEL_NEEDED:

@@ -17,9 +17,12 @@ from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import (
     EMBEDDING_MODEL,
     LABEL_MODEL,
+    CAMPPLUS_VOICES,
     MULTILINGUAL_SPEECH,
     SPEECH_MODEL_CHOICES,
+    VOICE_MODEL_CHOICES,
     SpeechModelChoice,
+    VoiceModelChoice,
     are_models_downloaded,
     get_model_folder,
     is_model_downloaded,
@@ -27,12 +30,14 @@ from easy_saga.ml.model_files import (
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
+from easy_saga.ml.voice_embedder import VoiceEmbedder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
 SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for the rushes
+VOICE_MODEL_SETTING = "analysis/voice_model"  # key of the VoiceModelChoice that tells the voices of a rush apart
 CPU_THREADS_SETTING = "analysis/cpu_threads"  # processor cores the rush analyses may use
 AUTOMATIC_ANALYSIS_SETTING = "analysis/automatic"  # analyse a rush as soon as it is added
-SPEECH_SPEED_SETTING = "analysis/speech_speed/{0}"  # per model key: [audio seconds, seconds it took] of the last rush
+MODEL_SPEED_SETTING = "analysis/model_speed/{0}"  # per model key: [audio seconds, seconds it took] of the last rush
 # Lets developers and tests use models stored elsewhere (e.g. a shared folder).
 MODELS_FOLDER_ENVIRONMENT_VARIABLE = "EASY_SAGA_MODELS_FOLDER"
 _AI_CACHE_FILE_NAME = "ai_cache.json"
@@ -50,6 +55,7 @@ class SharedAiModels:
 # One set of models per folder (normally a single one for the whole app).
 _shared_models_by_folder: dict[Path, SharedAiModels] = {}
 _shared_speech_transcribers_by_folder: dict[tuple[Path, int], SpeechTranscriber] = {}
+_shared_voice_embedders: dict[tuple[Path, int], VoiceEmbedder] = {}
 
 
 def get_models_folder() -> Path:
@@ -96,15 +102,15 @@ class MeasuredSpeed:
     elapsed_seconds: float
 
 
-def record_speech_speed(choice_key: str, measured_speed: MeasuredSpeed) -> None:
+def record_model_speed(choice_key: str, measured_speed: MeasuredSpeed) -> None:
     QSettings().setValue(
-        SPEECH_SPEED_SETTING.format(choice_key), [measured_speed.audio_seconds, measured_speed.elapsed_seconds]
+        MODEL_SPEED_SETTING.format(choice_key), [measured_speed.audio_seconds, measured_speed.elapsed_seconds]
     )
 
 
-def get_speech_speed(choice_key: str) -> MeasuredSpeed | None:
+def get_model_speed(choice_key: str) -> MeasuredSpeed | None:
     """The speed measured for the model on this computer, or None before its first rush."""
-    saved_value = QSettings().value(SPEECH_SPEED_SETTING.format(choice_key))
+    saved_value = QSettings().value(MODEL_SPEED_SETTING.format(choice_key))
     try:
         audio_seconds, elapsed_seconds = (float(number) for number in saved_value)
     except (TypeError, ValueError):  # never measured, or an unreadable value
@@ -113,7 +119,7 @@ def get_speech_speed(choice_key: str) -> MeasuredSpeed | None:
 
 
 def get_chosen_speech_model() -> SpeechModelChoice:
-    """The speech-to-text model the user chose for the rushes (Tools > Speech to text…; multilingual by default)."""
+    """The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default)."""
     chosen_key = QSettings().value(SPEECH_MODEL_SETTING, MULTILINGUAL_SPEECH.key)
     return next((choice for choice in SPEECH_MODEL_CHOICES if choice.key == chosen_key), MULTILINGUAL_SPEECH)
 
@@ -123,7 +129,7 @@ def set_chosen_speech_model(choice_key: str) -> None:
 
 
 def is_speech_model_downloaded() -> bool:
-    """True when the chosen speech-to-text model is ready (it is downloaded from Tools > Speech to text…)."""
+    """True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…)."""
     return is_model_downloaded(get_chosen_speech_model().spec, get_models_folder())
 
 
@@ -138,6 +144,30 @@ def get_shared_speech_transcriber() -> SpeechTranscriber:
             model_folder, chosen_model.forced_language, thread_count
         )
     return _shared_speech_transcribers_by_folder[transcriber_key]
+
+
+def get_chosen_voice_model() -> VoiceModelChoice:
+    """The voice model the user chose (Tools > Rush analysis…; CAM++ by default)."""
+    chosen_key = QSettings().value(VOICE_MODEL_SETTING, CAMPPLUS_VOICES.key)
+    return next((choice for choice in VOICE_MODEL_CHOICES if choice.key == chosen_key), CAMPPLUS_VOICES)
+
+
+def set_chosen_voice_model(choice_key: str) -> None:
+    QSettings().setValue(VOICE_MODEL_SETTING, choice_key)
+
+
+def is_voice_model_downloaded() -> bool:
+    return is_model_downloaded(get_chosen_voice_model().spec, get_models_folder())
+
+
+def get_shared_voice_embedder() -> VoiceEmbedder:
+    """The chosen voice model, created once per model and number of cores (it loads on first use)."""
+    model_spec = get_chosen_voice_model().spec
+    model_path = get_model_folder(model_spec, get_models_folder()) / model_spec.files[0].file_name
+    embedder_key = (model_path, get_cpu_thread_count())
+    if embedder_key not in _shared_voice_embedders:
+        _shared_voice_embedders[embedder_key] = VoiceEmbedder(*embedder_key)
+    return _shared_voice_embedders[embedder_key]
 
 
 def is_ai_analysis_enabled() -> bool:

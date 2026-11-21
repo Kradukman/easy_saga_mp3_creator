@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.ml.model_files import ENGLISH_SPEECH, LIGHT_SPEECH, MULTILINGUAL_SPEECH
+from easy_saga.ml.model_files import CAMPPLUS_VOICES, ENGLISH_SPEECH, ERES2NET_VOICES, LIGHT_SPEECH, MULTILINGUAL_SPEECH
 from easy_saga.ui.application import rush_analysis_dialog as dialog_module
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.common import speech_model_download
@@ -11,9 +11,10 @@ from easy_saga.ui.common.ai_models import (
     SPEECH_MODEL_SETTING,
     count_processor_cores,
     get_chosen_speech_model,
+    get_chosen_voice_model,
     get_cpu_thread_count,
     is_automatic_analysis_enabled,
-    record_speech_speed,
+    record_model_speed,
 )
 
 
@@ -45,7 +46,7 @@ def test_the_models_are_listed_with_their_state_and_multilingual_is_chosen(qtbot
     assert english_row.state_label.text() == "not downloaded"
     assert not english_row.action_button.isHidden()
     assert english_row.action_button.text() == "Download"
-    assert list(dialog.model_rows) == [LIGHT_SPEECH.key, MULTILINGUAL_SPEECH.key, ENGLISH_SPEECH.key]
+    assert list(dialog.model_rows)[:3] == [LIGHT_SPEECH.key, MULTILINGUAL_SPEECH.key, ENGLISH_SPEECH.key]
     assert "Whisper small" in dialog.model_rows[LIGHT_SPEECH.key].choice_button.text()
 
 
@@ -97,8 +98,27 @@ def test_each_model_shows_the_speed_it_reached_on_this_computer(qtbot, monkeypat
     light_row = dialog.model_rows[LIGHT_SPEECH.key]
     assert "On this computer" not in light_row.details_label.text()  # never used here
 
-    record_speech_speed(LIGHT_SPEECH.key, MeasuredSpeed(audio_seconds=600, elapsed_seconds=40))
+    record_model_speed(LIGHT_SPEECH.key, MeasuredSpeed(audio_seconds=600, elapsed_seconds=40))
     dialog.show_measured_speeds()
 
     assert light_row.details_label.text().endswith("On this computer, last rush: 10 min of audio in 40 s")
     assert "On this computer" not in dialog.model_rows[ENGLISH_SPEECH.key].details_label.text()
+
+
+def test_the_voice_models_have_their_own_section_and_choice(qtbot, monkeypatch):
+    dialog = _build_dialog(qtbot, monkeypatch, {ERES2NET_VOICES.spec.name})
+    campplus_row = dialog.model_rows[CAMPPLUS_VOICES.key]
+    eres2net_row = dialog.model_rows[ERES2NET_VOICES.key]
+
+    assert dialog.voices_box.title() == "Voices"
+    assert campplus_row.choice_button.isChecked()  # the default
+    assert dialog.model_rows[MULTILINGUAL_SPEECH.key].choice_button.isChecked()  # a choice per task
+    assert "CAM++ (28 MB)" in campplus_row.choice_button.text()
+    assert campplus_row.action_button.text() == "Download"
+
+    with qtbot.waitSignal(dialog.waiting_rushes_can_start):  # downloaded already: ready
+        eres2net_row.choice_button.click()
+
+    assert get_chosen_voice_model() == ERES2NET_VOICES
+    assert get_chosen_speech_model() == MULTILINGUAL_SPEECH
+    assert dialog.model_rows[MULTILINGUAL_SPEECH.key].choice_button.isChecked()

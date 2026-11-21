@@ -27,6 +27,9 @@ dependencies = [
     "pyqtgraph>=0.13",
     # Rushes: speech to text, Whisper on the CPU (CTranslate2); the model is downloaded on demand
     "faster-whisper>=1.1",
+    # Rushes: voice signatures to tell the voices of a rush apart (Apache-2.0; onnxruntime inside, CPU wheels for
+    # Windows, Linux and macOS, Python 3.11 to 3.14); the voice model is downloaded on demand
+    "sherpa-onnx>=2.0",
 ]
 
 [project.optional-dependencies]

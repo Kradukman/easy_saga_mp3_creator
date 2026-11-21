@@ -148,6 +148,22 @@ def test_kind_text_and_unlink_made_on_a_clip_go_to_the_rushes_transcript(qtbot, 
     assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link is None
 
 
+def test_a_take_kinded_blooper_leaves_the_dialogs_takes(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    _good_take, bad_take = characters_tab.takes_panel.clip_blocks
+    assert [button.text() for button in bad_take.kind_buttons.buttons()][4:] == ["Outtake", "Blooper"]
+
+    bad_take.kind_buttons.button(5).click()  # Blooper: set aside, kept for the bloopers
+
+    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.clip_blocks] == [
+        "Par ici, vite ! La porte est fermée."
+    ]
+    assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER
+
+
 def _drop_clip_edge(clip_block, edge_index, seconds):
     """Drag an edge of the clip band to `seconds` and let it go."""
     clip_edge = clip_block.waveform_view._clip_band.lines[edge_index]

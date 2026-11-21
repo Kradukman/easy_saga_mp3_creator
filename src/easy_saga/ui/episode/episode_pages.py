@@ -26,7 +26,7 @@ class EpisodePages(QStackedWidget):
     current_episode_changed = Signal(str)  # episode id now shown
     episode_changed = Signal(str)  # episode id whose content changed
     ai_analysis_requested = Signal()
-    speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
+    speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
     layout_editing_requested = Signal(object, bool)  # (layout, is_new)
     setup_created = Signal(str, str, str)  # character id, marker, setup name
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
@@ -213,9 +213,9 @@ class EpisodePages(QStackedWidget):
             script_tab.set_recording_setups(setups_by_episode_id.get(episode_id, EpisodeRecordingSetups()))
 
     def start_waiting_rushes(self) -> None:
-        """The speech model is ready: every episode transcribes the rushes that waited for it."""
+        """A model is ready (or the automatic analysis turned on): every episode starts the rushes that waited."""
         for page_index in range(self.count()):
-            self.get_episode_page(page_index).rushes_tab.transcripts.start_waiting_rushes()
+            self.get_episode_page(page_index).rushes_tab.start_waiting_rushes()
 
     def start_ai_type_refinement(self) -> None:
         """Tools > Re-analyze with AI: the current episode."""

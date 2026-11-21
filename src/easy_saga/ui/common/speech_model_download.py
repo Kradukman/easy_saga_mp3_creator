@@ -1,4 +1,5 @@
-"""The downloads of the speech-to-text models, shared by the whole app (Tools > Speech to text…).
+"""The downloads of the rush analysis models (speech to text, voices), shared by the whole app (Tools > Rush
+analysis…).
 
 Nothing is downloaded until the user asks. Each model has its own download; the files are checked with their
 SHA-256 (`ml/model_files.py`), and a cancel or an error leaves no partial file.
@@ -38,6 +39,7 @@ class SpeechModelDownload(QObject):
         self._progress_signals: dict[str, ProgressSignals] = {}
 
     def is_chosen_model_ready(self) -> bool:
+        """The chosen speech model is downloaded: the rushes can be transcribed."""
         return is_speech_model_downloaded()
 
     def is_downloading(self, model_spec: ModelSpec) -> bool:

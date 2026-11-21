@@ -3,8 +3,10 @@
     MySaga.esaga/transcripts/<episode id>-<n>.srt
 
 The episode file lists, for each transcript, its rush, its .srt file, its language, the audio file's size and
-modification time, and what each clip is (`"clips"`: its linked dialog line and kind of take, in the .srt's order;
-the .srt stays plain SubRip for other tools). A missing or damaged .srt file only loses that transcript.
+modification time, what each clip is (`"clips"`: its linked dialog line, kind of take and voice, in the .srt's
+order; the .srt stays plain SubRip for other tools), which voices are outtakes (`"outtake_voices"`) and which pairs
+of voices the user said are two people (`"different_voice_pairs"`). A missing
+or damaged .srt file only loses that transcript.
 """
 
 import os
@@ -28,6 +30,8 @@ def rush_transcripts_to_json(episode: Episode) -> list[dict]:
             "file_size": transcript.file_size,
             "file_modified_ns": transcript.file_modified_ns,
             "clips": [_clip_marks_to_json(clip_marks) for clip_marks in transcript.clip_marks],
+            "outtake_voices": sorted(transcript.outtake_voices),
+            "different_voice_pairs": [list(voice_pair) for voice_pair in sorted(transcript.different_voice_pairs)],
         }
         for transcript_index, transcript in enumerate(episode.rush_transcripts)
     ]
@@ -59,6 +63,11 @@ def read_rush_transcripts(project_folder: Path, json_episode: dict) -> tuple[Rus
                     segments=read_srt(srt_path.read_text(encoding="utf-8")),
                     clip_marks=tuple(
                         _clip_marks_from_json(json_marks) for json_marks in json_transcript.get("clips", [])
+                    ),
+                    outtake_voices=frozenset(int(voice) for voice in json_transcript.get("outtake_voices", [])),
+                    different_voice_pairs=frozenset(
+                        (int(first_voice), int(second_voice))
+                        for first_voice, second_voice in json_transcript.get("different_voice_pairs", [])
                     ),
                 )
             )
@@ -92,6 +101,7 @@ def _clip_marks_to_json(clip_marks: ClipMarks) -> dict | None:
         "link_by_user": clip_marks.is_link_set_by_user,
         "kind_by_user": clip_marks.is_kind_set_by_user,
         "kept_apart": clip_marks.is_kept_apart,
+        "voice": clip_marks.voice,
     }
 
 
@@ -109,6 +119,7 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
         is_link_set_by_user=bool(json_marks.get("link_by_user", False)),
         is_kind_set_by_user=bool(json_marks.get("kind_by_user", False)),
         is_kept_apart=bool(json_marks.get("kept_apart", False)),
+        voice=int(voice) if isinstance(voice := json_marks.get("voice"), int) else None,
     )
 
 

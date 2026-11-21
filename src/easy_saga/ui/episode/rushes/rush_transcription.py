@@ -22,7 +22,7 @@ from easy_saga.ui.common.ai_models import (
     MeasuredSpeed,
     get_chosen_speech_model,
     get_shared_speech_transcriber,
-    record_speech_speed,
+    record_model_speed,
 )
 from easy_saga.ui.common.background_task import BackgroundTask
 
@@ -125,7 +125,7 @@ class RushTranscription(QObject):
         language, segments, measured_speed = transcription_result
         self._end_running()
         if measured_speed is not None:
-            record_speech_speed(model_key, measured_speed)
+            record_model_speed(model_key, measured_speed)
         try:
             transcript = build_rush_transcript(rush_path, language, segments)
         except OSError as error:  # the file went away meanwhile

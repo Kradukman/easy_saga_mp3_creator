@@ -25,6 +25,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     RushTranscript,
     TakeKind,
     resolve_clip_link,
+    SET_ASIDE_KINDS,
     with_clip_kind,
     with_clip_linked,
     with_clip_unlinked,
@@ -182,6 +183,8 @@ class RushCharactersTab(QWidget):
 
     def _set_kind(self, clip_block: ClipBlock, take_kind: TakeKind | None) -> None:
         self._edit(clip_block, lambda transcript: with_clip_kind(transcript, clip_block.row, take_kind))
+        if take_kind in SET_ASIDE_KINDS:  # Outtake, Blooper: no longer a take of the dialog, it leaves the list
+            self.refresh()
 
     def _set_text(self, clip_block: ClipBlock, text: str) -> None:
         self._edit(clip_block, lambda transcript: with_segment_text(transcript, clip_block.row, text))

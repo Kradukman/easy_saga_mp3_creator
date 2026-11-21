@@ -1,8 +1,8 @@
 """The transcripts of a Rushes tab: which rush needs one, and the shared queue and model download, to its block.
 
-A loaded rush with no transcript, or one made from another version of its file, is transcribed, or waits for the
-speech model (downloaded from Tools > Speech to text…; `start_waiting_rushes` once it is ready). Saved transcripts
-are shown as they are, never made again.
+A loaded rush with no transcript, or one made from another version of its file, is transcribed (or waits for the
+user's Transcribe when the automatic analysis is off), or waits for the speech model (downloaded from Tools > Rush
+analysis…; `start_waiting_rushes` once it is ready). Saved transcripts are shown as they are, never made again.
 """
 
 from collections.abc import Callable
@@ -27,8 +27,8 @@ class RushesTranscripts(QObject):
     """Starts, follows and keeps the transcripts of one tab's rushes."""
 
     transcripts_changed = Signal()  # a transcript was made or dropped (the project saves them)
-    speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
-    transcript_finished = Signal()  # a rush was transcribed (its clips can be linked to the script)
+    speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
+    transcript_finished = Signal(object)  # Path: the rush was transcribed (its clips are linked, its voices found)
 
     def __init__(
         self, parent: QObject, find_block: BlockFinder, list_blocks: BlockLister, saved: tuple[RushTranscript, ...]
@@ -123,7 +123,7 @@ class RushesTranscripts(QObject):
         if (block := self._find_block(rush_path)) is not None:
             block.transcript_panel.show_transcript(transcript)
             self.transcripts_changed.emit()
-            self.transcript_finished.emit()
+            self.transcript_finished.emit(rush_path)
 
     def _on_failed(self, rush_path: Path, error_message: str) -> None:
         if (block := self._find_block(rush_path)) is not None:

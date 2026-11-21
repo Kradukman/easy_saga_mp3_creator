@@ -344,3 +344,46 @@ LIGHT_SPEECH = SpeechModelChoice("light", SMALL_SPEECH_MODEL, None)
 MULTILINGUAL_SPEECH = SpeechModelChoice("multilingual", SPEECH_MODEL, None)
 ENGLISH_SPEECH = SpeechModelChoice("english", ENGLISH_SPEECH_MODEL, "en")
 SPEECH_MODEL_CHOICES = (LIGHT_SPEECH, MULTILINGUAL_SPEECH, ENGLISH_SPEECH)  # from light to accurate
+
+
+@dataclass(frozen=True)
+class VoiceModelChoice:
+    """A voice signature model the user can choose to tell the voices of a rush apart.
+
+    Attributes:
+        key: Saved in the settings ("campplus", "eres2net").
+        spec: Its file (one ONNX file, run by sherpa-onnx).
+    """
+
+    key: str
+    spec: ModelSpec
+
+
+# Voice signatures (speaker embeddings) of 3D-Speaker (Apache-2.0 license), trained on VoxCeleb, in the ONNX format of
+# sherpa-onnx. Tested on a rush where the director reads the cues: CAM++ separates the two voices best.
+_VOICE_MODELS_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models"
+CAMPPLUS_VOICE_MODEL = ModelSpec(
+    "3dspeaker-campplus-voxceleb",
+    (
+        ModelFile(
+            "model.onnx",
+            f"{_VOICE_MODELS_URL}/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+            "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5",
+            29596979,
+        ),
+    ),
+)
+ERES2NET_VOICE_MODEL = ModelSpec(
+    "3dspeaker-eres2net-voxceleb",
+    (
+        ModelFile(
+            "model.onnx",
+            f"{_VOICE_MODELS_URL}/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx",
+            "c4947caf150b8502fdd75bbe4089b971ab1ec42e90ee3ba547faca2cde44d9ee",
+            26485264,
+        ),
+    ),
+)
+CAMPPLUS_VOICES = VoiceModelChoice("campplus", CAMPPLUS_VOICE_MODEL)
+ERES2NET_VOICES = VoiceModelChoice("eres2net", ERES2NET_VOICE_MODEL)
+VOICE_MODEL_CHOICES = (CAMPPLUS_VOICES, ERES2NET_VOICES)

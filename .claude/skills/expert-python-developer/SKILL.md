@@ -34,6 +34,7 @@ src/easy_saga/
 │                   #   read with soundfile, block by block (playback is Qt: ui/episode/rushes/)
 ├── ml/             # Local AI models on the CPU: embeddings, label re-ranking (onnxruntime + tokenizers),
 │                   #   speech to text (faster-whisper: speech_transcriber.py);
+│                   #   voice signatures (sherpa-onnx: voice_embedder.py);
 │                   #   downloaded on demand, checked by SHA-256, results cached; shared by levels
 └── i18n/           # FR/EN translations (.ts sources, compiled .qm)
 tests/              # pytest, one test file per module: tests/test_<module>.py

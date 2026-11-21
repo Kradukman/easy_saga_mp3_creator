@@ -1,5 +1,5 @@
-"""One rush in the Rushes tab: a card with its name, its waveform, its controller, its transcript, and a button
-to remove it.
+"""One rush in the Rushes tab: a card with its name, its waveform, its controller, its transcript, its voices, and
+a button to remove it.
 
 The block owns its playback: each rush plays, seeks and zooms on its own. It is first shown loading (or missing,
 for a saved file that is gone), then with its waveform once the tab gives it the read file.
@@ -14,11 +14,15 @@ from easy_saga.audio.audio_file_info import AudioFileInfo
 from easy_saga.audio.saturation_detection import Saturation, find_next_saturation
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.core.episode.cycling import find_next_wrapping
+from easy_saga.core.episode.rushes.dialog_matching import list_take_rows
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
 from easy_saga.ui.episode.rushes.rush_transcript_panel import RushTranscriptPanel
+from easy_saga.ui.episode.rushes.rush_voices_panel import RushVoicesPanel
 from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
 from easy_saga.ui.episode.rushes.rush_volume import RushVolume
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
@@ -45,6 +49,8 @@ class RushBlock(QFrame):
         self._saturations: tuple[Saturation, ...] = ()
         self._loading_percent: int | None = None
         self._is_missing = False
+        self._clip_end_seconds: float | None = None  # playing one clip only (a voice heard): stop there
+        self._heard_clip_counts: dict[int, int] = {}  # per voice: how many of its clips were played
         self._build_widgets()
         self._build_layout()
         self.playback = RushPlayback(self)
@@ -52,6 +58,13 @@ class RushBlock(QFrame):
         self.volume.gain_changed.connect(lambda _rush_gain, is_finished: is_finished and self.gain_changed.emit())
         self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
         self.transcript_panel.speakers_changed.connect(self._show_speakers)
+        self.transcript_panel.display_changed.connect(self.refresh_voices)
+        self.transcript_panel.add_below_status(self.voices_panel)
+        self.voices_panel.outtakes_chosen.connect(self.transcript_panel.set_voice_as_outtakes)
+        self.voices_panel.play_requested.connect(self._play_voice)
+        self.voices_panel.character_requested.connect(self._go_to_next_clip_of_character)
+        self.voices_panel.voices_merge_requested.connect(self.transcript_panel.merge_voices)
+        self.voices_panel.voices_said_different.connect(self.transcript_panel.set_voices_different)
         self._connect_parts()
         self._show_waveform(False)
         self.retranslate()
@@ -87,6 +100,22 @@ class RushBlock(QFrame):
         self.playback.load(audio_info.file_path)
         self._show_waveform(True)
         self.retranslate()
+
+    def refresh_voices(self) -> None:
+        """The voices panel shows the transcript as it is now."""
+        panel = self.transcript_panel
+        self.voices_panel.show_voices(panel.get_shown_transcript(), panel.get_dialog_lines())
+
+    def play_clip(self, start_seconds: float, end_seconds: float) -> None:
+        """Play this passage only, from its start (the playhead stays at its end)."""
+        if not self.is_loaded():
+            return
+        self.playback.seek(start_seconds)
+        self.waveform_view.center_on(start_seconds)
+        if not self.playback.is_playing():
+            self.playback.toggle_play_pause()
+        self._clip_end_seconds = end_seconds
+        self.activated.emit()
 
     def toggle_play_pause(self) -> None:
         if self.is_loaded():
@@ -156,6 +185,7 @@ class RushBlock(QFrame):
         self.waveform_view.setFixedHeight(WAVEFORM_HEIGHT)
         self.transport_bar = RushTransportBar()
         self.transcript_panel = RushTranscriptPanel()
+        self.voices_panel = RushVoicesPanel()
 
     def _build_layout(self) -> None:
         header_layout = QHBoxLayout()
@@ -262,13 +292,57 @@ class RushBlock(QFrame):
         self.waveform_view.setVisible(is_shown)
         self.transport_bar.setVisible(is_shown)
 
+    def _play_voice(self, voice: int) -> None:
+        """▶ of a voice: its next clip, the longest first (each click another one, around again after the last)."""
+        transcript = self.transcript_panel.get_transcript()
+        if transcript is None:
+            return
+        clips = _list_clips_of_voice(transcript, voice)
+        if not clips:
+            return
+        heard_count = self._heard_clip_counts.get(voice, 0)
+        self._heard_clip_counts[voice] = heard_count + 1
+        self.play_clip(*clips[heard_count % len(clips)])
+
+    def _go_to_next_clip_of_character(self, voice: int, speaker: str) -> None:
+        """A name clicked in a voice's row (as in Script's navigator): its next clip of that voice after the current
+        row of the table, the first one after the last; the row is selected and the playhead goes there."""
+        panel = self.transcript_panel
+        transcript = panel.get_transcript()
+        if transcript is None:
+            return
+        take_rows = list_take_rows(transcript, panel.get_dialog_lines(), speaker, voice)
+        transcript_view = panel.transcript_view
+        next_row = find_next_wrapping(take_rows, transcript_view.currentRow())
+        if next_row is None:
+            return
+        transcript_view.selectRow(next_row)
+        transcript_view.scrollToItem(transcript_view.item(next_row, 0))
+        self._go_to_time(transcript.segments[next_row].start_seconds)
+
     def _on_position_changed(self, seconds: float) -> None:
+        if self._clip_end_seconds is not None and seconds >= self._clip_end_seconds:
+            self._clip_end_seconds = None
+            self.playback.pause()
+            return
         self.transport_bar.set_position(seconds)
         self.waveform_view.set_playhead(seconds, self.playback.is_playing())
         self.transcript_panel.transcript_view.highlight_time(seconds)
 
     def _on_playing_changed(self, is_playing: bool) -> None:
+        if not is_playing:
+            self._clip_end_seconds = None  # paused by the user: the next play goes on
         self.transport_bar.set_playing(is_playing)
         if is_playing:
             self.playback_started.emit()
             self.activated.emit()
+
+
+def _list_clips_of_voice(transcript: RushTranscript, voice: int) -> list[tuple[float, float]]:
+    """The (start, end) of the voice's clips, the longest first (the clearest to recognise a voice)."""
+    clips = [
+        (segment.start_seconds, segment.end_seconds)
+        for segment, clip_marks in zip(transcript.segments, transcript.clip_marks)
+        if clip_marks.voice == voice
+    ]
+    return sorted(clips, key=lambda clip: clip[0] - clip[1])

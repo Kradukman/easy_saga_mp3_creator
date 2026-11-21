@@ -75,7 +75,12 @@ def _build_project(tmp_path: Path) -> Project:
                 1234,
                 5678,
                 (SubtitleSegment(1.5, 3.25, "Par ici ! Vite !"), SubtitleSegment(4.0, 5.0, "On la refait ?")),
-                (ClipMarks(ClipLink(1, "Par ici ! Vite !"), TakeKind.BAD, is_kind_set_by_user=True),),
+                (
+                    ClipMarks(ClipLink(1, "Par ici ! Vite !"), TakeKind.BAD, is_kind_set_by_user=True, voice=1),
+                    ClipMarks(kind=TakeKind.BLOOPER, is_kind_set_by_user=True, voice=2),
+                ),
+                outtake_voices=frozenset({2}),
+                different_voice_pairs=frozenset({(1, 2)}),
             ),
         ),
         formatting=EpisodeFormatting().with_type_format(

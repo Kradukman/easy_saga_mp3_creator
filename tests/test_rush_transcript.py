@@ -10,14 +10,20 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     RushTranscript,
     TakeKind,
     build_rush_transcript,
+    is_outtake,
     is_transcript_current,
+    list_voices,
     resolve_clip_link,
     with_added_segment,
+    with_clip_kind,
     with_clip_marks,
+    with_clip_voice,
+    with_clip_voices,
     with_segment_text,
     with_segment_split,
     with_segment_times,
     with_segments_joined,
+    with_voice_as_outtakes,
     without_segment,
 )
 
@@ -110,3 +116,45 @@ def test_clips_are_joined_and_split_with_their_marks_in_step():
     assert split.segments[:2] == (SubtitleSegment(1.0, 1.5, "Non"), SubtitleSegment(1.5, 3.0, "R2, pas de télé."))
     assert len(split.clip_marks) == 3
     assert with_segment_split(joined, 0, 4.0) == joined  # not inside the clip: unchanged
+
+
+def _three_clips():
+    segments = (SubtitleSegment(1, 2, "Luc !"), SubtitleSegment(3, 4, "Mike !"), SubtitleSegment(5, 6, "Luc encore."))
+    return RushTranscript("/rushes/take.wav", "fr", 1, 1, segments)
+
+
+def test_the_clips_of_an_outtake_voice_are_outtakes_and_a_clip_can_change_voice():
+    voiced = with_clip_voices(_three_clips(), (1, 2, 1))
+    assert list_voices(voiced) == (1, 2)
+    assert list_voices(_three_clips()) == ()  # not found yet
+
+    director_apart = with_voice_as_outtakes(voiced, 2, True)
+    assert [is_outtake(director_apart, row) for row in range(3)] == [False, True, False]
+    moved = with_clip_voice(director_apart, 2, 2)  # grouped wrong: the director said it
+    assert [is_outtake(moved, row) for row in range(3)] == [False, True, True]
+    assert not is_outtake(with_voice_as_outtakes(moved, 2, False), 1)  # playing again
+    assert with_clip_voices(moved, (1, 1, 2)).outtake_voices == frozenset()  # found again: decided again
+
+
+def test_joined_and_split_clips_keep_their_voice():
+    voiced = with_clip_voices(_three_clips(), (2, 2, 1))
+
+    joined = with_segments_joined(voiced, 0, 1)
+    assert [marks.voice for marks in joined.clip_marks] == [2, 1]
+    split = with_segment_split(joined, 0, 1.5)
+    assert [marks.voice for marks in split.clip_marks] == [2, 2, 1]
+
+
+def test_a_clips_own_kind_sets_it_aside_or_brings_it_back_from_its_voice():
+    director_apart = with_voice_as_outtakes(with_clip_voices(_three_clips(), (1, 2, 1)), 2, True)
+
+    assert is_outtake(with_clip_kind(director_apart, 0, TakeKind.BLOOPER), 0)  # the actor laughs: a blooper
+    assert is_outtake(with_clip_kind(director_apart, 0, TakeKind.OUTTAKE), 0)
+    assert not is_outtake(with_clip_kind(director_apart, 1, TakeKind.GOOD), 1)  # the director really plays this one
+    assert is_outtake(with_clip_kind(director_apart, 1, None), 1)  # no kind: its voice decides
+
+
+def test_a_clip_kinded_outtake_by_the_linking_is_set_aside_too():
+    stray = with_clip_marks(_three_clips(), 1, ClipMarks(kind=TakeKind.OUTTAKE))
+    assert is_outtake(stray, 1)
+    assert not is_outtake(stray, 0)

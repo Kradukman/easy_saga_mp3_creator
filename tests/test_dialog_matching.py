@@ -7,12 +7,23 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_matching import (
     DialogLine,
     count_takes_by_speaker,
+    measure_dialog_coverage,
     find_similar_clips,
+    list_take_rows,
+    list_takes_by_dialog,
     link_clips_to_dialogs,
     list_dialog_lines,
     normalize_words,
 )
-from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.rush_transcript import (
+    ClipLink,
+    ClipMarks,
+    RushTranscript,
+    TakeKind,
+    with_clip_kind,
+    with_clip_voices,
+    with_voice_as_outtakes,
+)
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
@@ -241,3 +252,141 @@ def test_the_characters_of_a_rush_are_the_speakers_of_its_linked_clips():
 
     assert count_takes_by_speaker(transcript, dialog_lines) == [("NELI", 3), ("JOE", 1)]
     assert count_takes_by_speaker(_transcript("a"), dialog_lines) == []
+    voiced = with_clip_voices(transcript, (1, 2, 1, 1, 2))
+    assert count_takes_by_speaker(voiced, dialog_lines, voice=1) == [("NELI", 3)]
+    assert count_takes_by_speaker(voiced, dialog_lines, voice=2) == [("JOE", 1)]
+    assert list_take_rows(voiced, dialog_lines, "NELI") == [0, 2, 3]
+    assert list_take_rows(voiced, dialog_lines, "JOE", voice=1) == []
+    assert list_take_rows(with_voice_as_outtakes(voiced, 1, True), dialog_lines, "NELI") == []
+
+
+def test_the_outtakes_of_a_director_giving_the_cues_are_never_takes():
+    """The director (voice 2) reads NELI's lines to the actor playing JOE (voice 1)."""
+    dialog_lines = _dialog_lines()  # JOE, NELI, JOE, NELI, JOE
+    recording = _transcript(
+        "Hello all.",
+        "Par ici, vite ! La porte est fermée.",  # the director's cue
+        "Hello all.",
+        "Attends-moi, je ne vois rien du tout.",  # the director's cue
+        "Hello all. On y va maintenant.",
+    )
+    voiced = with_clip_voices(recording, (1, 2, 1, 2, 1))
+    (linked_with_director,) = link_clips_to_dialogs((voiced,), dialog_lines)
+    assert count_takes_by_speaker(linked_with_director, dialog_lines) == [("JOE", 3), ("NELI", 2)]
+
+    (linked,) = link_clips_to_dialogs((with_voice_as_outtakes(linked_with_director, 2, True),), dialog_lines)
+
+    assert _linked_texts(linked, dialog_lines) == [
+        "Hello all.",
+        None,
+        "Hello all.",
+        None,
+        "Hello all. On y va maintenant.",
+    ]
+    assert [marks.line_index for marks in (linked.clip_marks[0].link, linked.clip_marks[2].link)] == [
+        dialog_lines[0].line_index,
+        dialog_lines[2].line_index,  # each in its place: the cue between them moved the recording on
+    ]
+    assert linked.clip_marks[1].kind is None
+    assert count_takes_by_speaker(linked, dialog_lines) == [("JOE", 3)]
+    assert all(
+        rush_row not in (1, 3)
+        for takes in list_takes_by_dialog((linked,), dialog_lines).values()
+        for _rush, rush_row in takes
+    )
+    assert find_similar_clips(dialog_lines[1], (linked,)) == []
+
+
+def test_an_outtake_keeps_the_users_marks_for_when_its_voice_plays_again():
+    dialog_lines = _dialog_lines()
+    users_link = ClipLink(dialog_lines[1].line_index, dialog_lines[1].text)
+    marked = _transcript("Par ici, vite !", clip_marks=(ClipMarks(users_link, is_link_set_by_user=True, voice=2),))
+
+    (linked,) = link_clips_to_dialogs((with_voice_as_outtakes(marked, 2, True),), dialog_lines)
+
+    assert linked.clip_marks[0].link == users_link
+    assert count_takes_by_speaker(linked, dialog_lines) == []
+
+
+def test_clips_of_two_voices_are_never_joined():
+    dialog_lines = _dialog_lines()
+    segments = (SubtitleSegment(1.0, 2.0, "Par ici, vite !"), SubtitleSegment(2.3, 3.5, "La porte est fermée."))
+    one_voice = RushTranscript("/rushes/take.wav", "fr", 1, 1, segments)
+
+    (joined,) = link_clips_to_dialogs((with_clip_voices(one_voice, (1, 1)),), dialog_lines)
+    (apart,) = link_clips_to_dialogs((with_clip_voices(one_voice, (1, 2)),), dialog_lines)
+
+    assert len(joined.segments) == 1
+    assert len(apart.segments) == 2
+
+
+def test_a_blooper_is_never_a_take_and_a_director_line_kinded_good_is_one():
+    dialog_lines = _dialog_lines()  # JOE, NELI, JOE, NELI, JOE
+    recording = with_clip_voices(_transcript("Hello all.", "Par ici, vite ! La porte est fermée."), (1, 2))
+    director_apart = with_voice_as_outtakes(recording, 2, True)
+
+    (with_blooper,) = link_clips_to_dialogs((with_clip_kind(director_apart, 0, TakeKind.BLOOPER),), dialog_lines)
+    assert with_blooper.clip_marks[0].link is None
+    assert count_takes_by_speaker(with_blooper, dialog_lines) == []
+
+    (director_plays,) = link_clips_to_dialogs((with_clip_kind(director_apart, 1, TakeKind.GOOD),), dialog_lines)
+    assert director_plays.clip_marks[1].link.line_index == dialog_lines[1].line_index
+    assert count_takes_by_speaker(director_plays, dialog_lines) == [("JOE", 1), ("NELI", 1)]
+
+
+# A script where LEIA has 8 dialogs: a rush of JOE with one of them has her by mistake.
+COHERENCE_SCRIPT = [ScriptElement(ScriptElementType.SCENE, "SCÈNE 1")]
+for leia_line in range(8):
+    COHERENCE_SCRIPT += [
+        ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+        ScriptElement(ScriptElementType.DIALOG, f"Joe parle de la porte numéro {leia_line} maintenant."),
+        ScriptElement(ScriptElementType.CHARACTER, "LEIA"),
+        ScriptElement(ScriptElementType.DIALOG, f"Leia répond au sujet du vaisseau {leia_line} ce soir."),
+    ]
+
+
+def _coherence_dialog_lines():
+    return list_dialog_lines(analyze_script_elements(COHERENCE_SCRIPT, Path("episode.fountain")))
+
+
+def _joes_rush(*extra_texts):
+    joe_texts = [f"Joe parle de la porte numéro {joe_line} maintenant." for joe_line in range(8)]
+    return _transcript(*joe_texts, *extra_texts)
+
+
+def test_a_character_barely_covered_in_a_rush_is_an_outtake_not_a_take():
+    dialog_lines = _coherence_dialog_lines()
+
+    (linked,) = link_clips_to_dialogs((_joes_rush("Leia répond au sujet du vaisseau 3 ce soir."),), dialog_lines)
+
+    leia_marks = linked.clip_marks[8]
+    assert leia_marks.kind == TakeKind.OUTTAKE and not leia_marks.is_kind_set_by_user  # automatic
+    assert leia_marks.link is not None  # kept, hidden: why it is an outtake
+    assert count_takes_by_speaker(linked, dialog_lines) == [("JOE", 8)]
+    coverage = measure_dialog_coverage(linked, dialog_lines)[(None, "LEIA")]  # no voices yet: the whole rush
+    assert (coverage.covered, coverage.total, coverage.is_stray()) == (1, 8, True)
+    assert link_clips_to_dialogs((linked,), dialog_lines) == (linked,)  # decided again: the same
+
+
+def test_a_character_well_covered_or_with_few_dialogs_stays():
+    dialog_lines = _coherence_dialog_lines()
+    leia_texts = [f"Leia répond au sujet du vaisseau {leia_line} ce soir." for leia_line in (1, 4)]
+    (two_of_eight,) = link_clips_to_dialogs((_joes_rush(*leia_texts),), dialog_lines)
+    assert count_takes_by_speaker(two_of_eight, dialog_lines) == [("JOE", 8), ("LEIA", 2)]  # 25 %: recorded
+
+    (one_of_three,) = link_clips_to_dialogs(
+        (_transcript("Hello all.", "Hello all. On y va maintenant."),), _dialog_lines()
+    )
+    assert [marks.kind for marks in one_of_three.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD]  # JOE: 3 dialogs
+
+
+def test_the_coverage_is_counted_per_voice_and_the_users_marks_win():
+    dialog_lines = _coherence_dialog_lines()
+    leia_line = "Leia répond au sujet du vaisseau 3 ce soir."
+    two_voices = with_clip_voices(_joes_rush(leia_line), (1,) * 8 + (2,))  # voice 2: one LEIA line…
+    (linked,) = link_clips_to_dialogs((two_voices,), dialog_lines)
+    assert linked.clip_marks[8].kind == TakeKind.OUTTAKE  # …of her 8: still not recorded here
+
+    (kept,) = link_clips_to_dialogs((with_clip_kind(linked, 8, TakeKind.GOOD),), dialog_lines)
+    assert kept.clip_marks[8].kind == TakeKind.GOOD
+    assert count_takes_by_speaker(kept, dialog_lines) == [("JOE", 8), ("LEIA", 1)]

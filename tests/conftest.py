@@ -45,7 +45,7 @@ def no_last_project():
     QSettings().remove(SLOT_COLORS_SETTING)
     QSettings().remove("script/navigator_scenes_visible")
     QSettings().remove("script/check_spelling")
-    QSettings().remove("analysis")  # the cores to use and the automatic analysis
+    QSettings().remove("analysis")  # the cores to use, the automatic analysis, the voice model and the speeds
 
 
 @pytest.fixture(autouse=True)

@@ -1,5 +1,10 @@
 """The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
-each clip (timed line) is: the script dialog it is a take of, and the kind of take.
+each clip (timed line) is: the script dialog it is a take of, the kind of take, and whose voice says it.
+
+The voices of a rush are numbered from 1 (the voice with the most clips). The user decides, per rush, which voices
+are outtakes (e.g. the director giving the cues): their clips are kept but are never takes (never linked or
+counted). One clip can also be set aside by its kind (Outtake, Blooper: kept for a future bloopers reel), or brought
+back from a voice set aside by a kind of take.
 """
 
 import bisect
@@ -18,6 +23,11 @@ class TakeKind(enum.Enum):
     BAD = "bad"  # stopped in the middle, incomplete
     NOT_A_TAKE = "not_a_take"  # talk with the director, a sentence to find the voice back
     IMPROVISATION = "improvisation"  # said, but not in the script
+    OUTTAKE = "outtake"  # set aside: never a take (e.g. the director giving a cue)
+    BLOOPER = "blooper"  # set aside like an outtake, kept for the bloopers
+
+
+SET_ASIDE_KINDS = frozenset({TakeKind.OUTTAKE, TakeKind.BLOOPER})  # never takes: not linked, not counted
 
 
 @dataclass(frozen=True)
@@ -37,6 +47,7 @@ class ClipMarks:
         kind: The kind of take, or None (not decided).
         is_link_set_by_user, is_kind_set_by_user: The user chose them.
         is_kept_apart: The user split it from the clip before: the linking never joins them again.
+        voice: The voice that says it (1, 2…), or None (the voices were not found yet).
     """
 
     link: ClipLink | None = None
@@ -44,6 +55,7 @@ class ClipMarks:
     is_link_set_by_user: bool = False
     is_kind_set_by_user: bool = False
     is_kept_apart: bool = False
+    voice: int | None = None
 
 
 NO_MARKS = ClipMarks()
@@ -59,6 +71,9 @@ class RushTranscript:
         file_size, file_modified_ns: The audio file when it was transcribed: another value means it changed.
         segments: The timed lines (clips), in order.
         clip_marks: One per segment (missing ones are filled with NO_MARKS).
+        outtake_voices: The voices whose clips are outtakes (the user's choice, for this rush only).
+        different_voice_pairs: Pairs of voices the user said are two people (not proposed for a merge again),
+            each (smaller number, larger number).
     """
 
     rush_path: str
@@ -67,6 +82,8 @@ class RushTranscript:
     file_modified_ns: int
     segments: tuple[SubtitleSegment, ...]
     clip_marks: tuple[ClipMarks, ...] = field(default=())
+    outtake_voices: frozenset[int] = frozenset()
+    different_voice_pairs: frozenset[tuple[int, int]] = frozenset()
 
     def __post_init__(self) -> None:
         if len(self.clip_marks) != len(self.segments):  # always one per segment, whoever built it
@@ -87,6 +104,62 @@ def is_transcript_current(transcript: RushTranscript) -> bool:
         return False
     file_status = rush_path.stat()
     return file_status.st_size == transcript.file_size and file_status.st_mtime_ns == transcript.file_modified_ns
+
+
+def is_outtake(transcript: RushTranscript, row: int) -> bool:
+    """True when clip `row` is set aside (never a take). Its kind decides first: Outtake or Blooper (the user's, or
+    found by the linking: a character barely recorded in the rush) set it aside, a kind of take the user chose makes
+    it a take, even in a voice set aside; without one, its voice decides."""
+    clip_marks = transcript.clip_marks[row]
+    if clip_marks.kind in SET_ASIDE_KINDS:
+        return True
+    if clip_marks.is_kind_set_by_user and clip_marks.kind is not None:
+        return False
+    return clip_marks.voice in transcript.outtake_voices
+
+
+def list_voices(transcript: RushTranscript) -> tuple[int, ...]:
+    """The voices found in the rush, in order (none before they are found)."""
+    return tuple(sorted({clip_marks.voice for clip_marks in transcript.clip_marks if clip_marks.voice is not None}))
+
+
+def with_clip_voices(transcript: RushTranscript, voices: tuple[int, ...]) -> RushTranscript:
+    """The voices just found, one per clip: a new grouping, so no voice is an outtake yet, no pair decided."""
+    voiced_marks = tuple(replace(clip_marks, voice=voice) for clip_marks, voice in zip(transcript.clip_marks, voices))
+    return replace(transcript, clip_marks=voiced_marks, outtake_voices=frozenset(), different_voice_pairs=frozenset())
+
+
+def with_voices_merged(transcript: RushTranscript, merged_voice: int, kept_voice: int) -> RushTranscript:
+    """The two voices are one person: the merged voice's clips take the kept voice (its number, and its Plays /
+    Outtakes choice); the clips' own kinds are kept. No voice is renumbered."""
+    merged_marks = tuple(
+        replace(clip_marks, voice=kept_voice) if clip_marks.voice == merged_voice else clip_marks
+        for clip_marks in transcript.clip_marks
+    )
+    return replace(
+        transcript,
+        clip_marks=merged_marks,
+        outtake_voices=transcript.outtake_voices - {merged_voice},
+        different_voice_pairs=frozenset(pair for pair in transcript.different_voice_pairs if merged_voice not in pair),
+    )
+
+
+def with_voices_said_different(transcript: RushTranscript, first_voice: int, second_voice: int) -> RushTranscript:
+    """The user says the two voices are two people: the pair is not proposed for a merge again."""
+    voice_pair = (min(first_voice, second_voice), max(first_voice, second_voice))
+    return replace(transcript, different_voice_pairs=transcript.different_voice_pairs | {voice_pair})
+
+
+def with_voice_as_outtakes(transcript: RushTranscript, voice: int, is_outtake_voice: bool) -> RushTranscript:
+    """The user says `voice` is not playing (its clips become outtakes), or is playing again."""
+    if is_outtake_voice:
+        return replace(transcript, outtake_voices=transcript.outtake_voices | {voice})
+    return replace(transcript, outtake_voices=transcript.outtake_voices - {voice})
+
+
+def with_clip_voice(transcript: RushTranscript, row: int, voice: int) -> RushTranscript:
+    """The user puts clip `row` in another voice (it was grouped wrong): it follows that voice, outtake or not."""
+    return with_clip_marks(transcript, row, replace(transcript.clip_marks[row], voice=voice))
 
 
 def with_added_segment(transcript: RushTranscript, segment: SubtitleSegment) -> tuple[RushTranscript, int]:
@@ -118,7 +191,7 @@ def with_segment_times(
 
 def with_segments_joined(transcript: RushTranscript, first_row: int, last_row: int) -> RushTranscript:
     """Clips `first_row` to `last_row` made one (a dialog said with pauses): from the first start to the last end,
-    their texts joined. The joined clip has no marks yet (the linking gives it its own)."""
+    their texts joined. The joined clip has no marks yet (the linking gives it its own), but the first clip's voice."""
     joined_segments = transcript.segments[first_row : last_row + 1]
     joined_segment = SubtitleSegment(
         joined_segments[0].start_seconds,
@@ -128,27 +201,31 @@ def with_segments_joined(transcript: RushTranscript, first_row: int, last_row: i
     return replace(
         transcript,
         segments=transcript.segments[:first_row] + (joined_segment,) + transcript.segments[last_row + 1 :],
-        clip_marks=transcript.clip_marks[:first_row] + (NO_MARKS,) + transcript.clip_marks[last_row + 1 :],
+        clip_marks=transcript.clip_marks[:first_row]
+        + (ClipMarks(voice=transcript.clip_marks[first_row].voice),)
+        + transcript.clip_marks[last_row + 1 :],
     )
 
 
 def with_segment_split(transcript: RushTranscript, row: int, at_seconds: float) -> RushTranscript:
     """Clip `row` cut in two at `at_seconds` (inside it). Its text is cut at the word in the same proportion of the
-    clip (to correct by hand if needed); both parts have no marks yet, and the second is kept apart from the first
-    (the linking does not join them again). Unchanged if `at_seconds` is not inside."""
+    clip (to correct by hand if needed); both parts have no marks yet but the clip's voice (each part's voice can be
+    fixed then), and the second is kept apart from the first (the linking does not join them again). Unchanged if
+    `at_seconds` is not inside."""
     segment = transcript.segments[row]
     if not segment.start_seconds < at_seconds < segment.end_seconds:
         return transcript
     words = segment.text.split()
     clip_part = (at_seconds - segment.start_seconds) / (segment.end_seconds - segment.start_seconds)
     cut_word = min(max(round(len(words) * clip_part), 1), len(words) - 1) if len(words) > 1 else len(words)
+    voice = transcript.clip_marks[row].voice
     first_part = SubtitleSegment(segment.start_seconds, at_seconds, " ".join(words[:cut_word]))
     second_part = SubtitleSegment(at_seconds, segment.end_seconds, " ".join(words[cut_word:]))
     return replace(
         transcript,
         segments=transcript.segments[:row] + (first_part, second_part) + transcript.segments[row + 1 :],
         clip_marks=transcript.clip_marks[:row]
-        + (NO_MARKS, ClipMarks(is_kept_apart=True))
+        + (ClipMarks(voice=voice), ClipMarks(is_kept_apart=True, voice=voice))
         + transcript.clip_marks[row + 1 :],
     )
 

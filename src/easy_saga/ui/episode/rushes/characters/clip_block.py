@@ -4,8 +4,8 @@ A card like the rush block, with the same waveform, playback and controller, but
 shows the clip (a band) with a margin on each side, and Play plays the clip only. Dragging an edge of the band
 trims or extends the clip (`times_changed`); a drag up or down changes the volume of the clip's passage (the rush's
 gain, shared with its block in the Rushes tab: `gain_changed`), reset from the right-click menu. The header has the
-rush, the clip's times, its kind of take (four buttons, a second click clears it) and Unlink; under the controller,
-its text.
+rush, the clip's times, its kind (a button per kind, a second click clears it; Outtake and Blooper set it aside:
+it leaves the dialog's takes) and Unlink; under the controller, its text.
 The block only shows and asks: the tab applies the changes to the rush's transcript.
 """
 
@@ -28,7 +28,7 @@ from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
 from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
 from easy_saga.ui.episode.rushes.rush_volume import RushVolume
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
-from easy_saga.ui.episode.rushes.take_kind_presentation import TAKE_KINDS_IN_MENU_ORDER, get_take_kind_name
+from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER, get_take_kind_name
 
 CLIP_WAVEFORM_HEIGHT = 110
 _END_TOLERANCE_SECONDS = 0.05  # a play from just before the end starts the clip again
@@ -106,7 +106,7 @@ class ClipBlock(QFrame):
 
     def get_chosen_kind(self) -> TakeKind | None:
         """The kind whose button is down (the group is not exclusive, so Qt's checkedButton() does not tell)."""
-        for kind_index, take_kind in enumerate(TAKE_KINDS_IN_MENU_ORDER):
+        for kind_index, take_kind in enumerate(ALL_KINDS_IN_MENU_ORDER):
             if self.kind_buttons.button(kind_index).isChecked():
                 return take_kind
         return None
@@ -115,7 +115,7 @@ class ClipBlock(QFrame):
         self.times_label.setText(
             f"{format_time_code(self.segment.start_seconds)} – {format_time_code(self.segment.end_seconds)}"
         )
-        for kind_index, take_kind in enumerate(TAKE_KINDS_IN_MENU_ORDER):
+        for kind_index, take_kind in enumerate(ALL_KINDS_IN_MENU_ORDER):
             self.kind_buttons.button(kind_index).setText(get_take_kind_name(take_kind))
         self.unlink_button.setText(self.tr("Unlink"))
         self.unlink_button.setToolTip(self.tr("This clip is not a take of this dialog"))
@@ -137,7 +137,7 @@ class ClipBlock(QFrame):
         )  # to copy them
         self.kind_buttons = QButtonGroup(self)
         self.kind_buttons.setExclusive(False)  # a second click on the chosen kind clears it
-        for kind_index, button_kind in enumerate(TAKE_KINDS_IN_MENU_ORDER):
+        for kind_index, button_kind in enumerate(ALL_KINDS_IN_MENU_ORDER):
             kind_button = QToolButton()
             kind_button.setCheckable(True)
             kind_button.setAutoRaise(True)
