@@ -93,6 +93,47 @@ LABEL_MODEL = ModelSpec(
 )
 ALL_MODELS = (EMBEDDING_MODEL, LABEL_MODEL)
 
+_WHISPER_URL = (
+    "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+)
+# Speech to text of the rushes (MIT license): Whisper large-v3-turbo in CTranslate2 format, run by faster-whisper
+# (quantized to int8 when loaded). Not in ALL_MODELS: it is downloaded from the Rushes tab, only when needed.
+SPEECH_MODEL = ModelSpec(
+    "whisper-large-v3-turbo-ct2",
+    (
+        ModelFile(
+            "model.bin",
+            f"{_WHISPER_URL}/model.bin",
+            "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+            1617884929,
+        ),
+        ModelFile(
+            "config.json",
+            f"{_WHISPER_URL}/config.json",
+            "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+            2263,
+        ),
+        ModelFile(
+            "preprocessor_config.json",
+            f"{_WHISPER_URL}/preprocessor_config.json",
+            "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+            340,
+        ),
+        ModelFile(
+            "tokenizer.json",
+            f"{_WHISPER_URL}/tokenizer.json",
+            "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+            2710337,
+        ),
+        ModelFile(
+            "vocabulary.json",
+            f"{_WHISPER_URL}/vocabulary.json",
+            "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+            1068114,
+        ),
+    ),
+)
+
 
 def get_model_folder(model_spec: ModelSpec, models_folder: Path) -> Path:
     """Folder holding the files of this model."""

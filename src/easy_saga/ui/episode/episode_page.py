@@ -47,7 +47,7 @@ class EpisodePage(QWidget):
         self.script_tab = ScriptTab(episode)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
-        self.rushes_tab = RushesTab(episode.rush_paths)
+        self.rushes_tab = RushesTab(episode.rush_paths, episode.rush_transcripts)
         self.montage_placeholder = QLabel()
         self.section_pages = QStackedWidget()
         for section_widget in (self.script_tab, self.rushes_tab, self.montage_placeholder):
@@ -71,8 +71,12 @@ class EpisodePage(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_episode(self) -> Episode:
-        """Everything the project saves about this episode: the script tab's part and the rushes."""
-        return replace(self.script_tab.get_episode(), rush_paths=self.rushes_tab.get_rush_paths())
+        """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts."""
+        return replace(
+            self.script_tab.get_episode(),
+            rush_paths=self.rushes_tab.get_rush_paths(),
+            rush_transcripts=self.rushes_tab.get_rush_transcripts(),
+        )
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""

@@ -27,10 +27,12 @@ src/easy_saga/
 │           ├── analysis/       # line types: classifier, markers, cues, format profile, corrections, AI
 │           └── editing/        # the editor's model: typed elements, navigation, clipboard,
 │                               #   page layouts, Fountain export
+│   │   └── rushes/             # an episode's rushes: their transcripts (rush_transcript)
 │                               # later: episode/montage/, application/ (sound library)
 ├── audio/          # Audio files, no Qt: formats, header (rate, length), waveform peaks, time codes;
 │                   #   read with soundfile, block by block (playback is Qt: ui/episode/rushes/)
-├── ml/             # Local AI models on the CPU (onnxruntime + tokenizers): embeddings, label re-ranking;
+├── ml/             # Local AI models on the CPU: embeddings, label re-ranking (onnxruntime + tokenizers),
+│                   #   speech to text (faster-whisper: speech_transcriber.py);
 │                   #   downloaded on demand, checked by SHA-256, results cached; shared by levels
 └── i18n/           # FR/EN translations (.ts sources, compiled .qm)
 tests/              # pytest, one test file per module: tests/test_<module>.py
@@ -82,9 +84,31 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 
 - Before writing a new function, search `src/` (grep for related names) for an existing one that does the job or can be extended.
 - Reuse existing project pieces, e.g. `easy_saga.i18n.LanguageManager` for language switching.
-- Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves work:
-  add it to `pyproject.toml` with a comment saying what it is for, then install it (`.venv/bin/pip install "name>=x.y"`).
+- Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves
+  work, following § 5a.
 - Never duplicate logic: if two places need it, extract it once into the right package.
+
+## 5a. `pyproject.toml`
+
+The one file for the package, its dependencies and the tools' settings. Commit it with the code that needs the change.
+
+- **A dependency** (`[project].dependencies`):
+  - only when it clearly saves work; under a comment saying which feature needs it (group with that comment);
+  - a minimum version, the oldest tested (`"name>=x.y"`); no upper pin;
+  - its license, and the license of any model it downloads, must be compatible with GPL-3.0-or-later (MIT, BSD,
+    Apache-2.0, LGPL…); say it in the commit message;
+  - it must have wheels for every Python of `requires-python` on macOS (arm64, x86_64), Windows and Linux; check with
+    `.venv/bin/pip download --no-deps --only-binary=:all: --python-version 3.11 -d <scratch folder> "name>=x.y"`
+    (and the newest Python);
+  - then install it: `.venv/bin/pip install "name>=x.y"`.
+- **Removing one:** grep that nothing imports it any more, then remove its line (and its comment if it was the last).
+- **Test and lint tools** go in `[project.optional-dependencies] dev`, never in `dependencies`.
+- **Data files:** a non-`.py` file read at runtime (`*.qss`, `*.json`, `*.qm`, icons…) is added to
+  `[tool.setuptools.package-data]` in the same commit: the tests run from the source tree and would not notice,
+  an installed app would break.
+- **Tool settings stay here** (`[tool.ruff]`, `[tool.pytest.ini_options]`): no `setup.cfg`, `.flake8` or `pytest.ini`.
+- **`version`** changes only when the user asks for a release.
+- Check the file after a change: `.venv/bin/pip install --dry-run --no-deps .` must succeed.
 
 ## 5b. One place per piece of logic (the domain carries its logic)
 

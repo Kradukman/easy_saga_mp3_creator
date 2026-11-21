@@ -1,4 +1,5 @@
-"""One rush in the Rushes tab: a card with its name, its waveform and its controller, and a button to remove it.
+"""One rush in the Rushes tab: a card with its name, its waveform, its controller, its transcript, and a button
+to remove it.
 
 The block owns its playback: each rush plays, seeks and zooms on its own. It is first shown loading (or missing,
 for a saved file that is gone), then with its waveform once the tab gives it the read file.
@@ -17,6 +18,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
+from easy_saga.ui.episode.rushes.rush_transcript_panel import RushTranscriptPanel
 from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
 
@@ -133,6 +135,7 @@ class RushBlock(QFrame):
         self.waveform_view = RushWaveformView()
         self.waveform_view.setFixedHeight(WAVEFORM_HEIGHT)
         self.transport_bar = RushTransportBar()
+        self.transcript_panel = RushTranscriptPanel()
 
     def _build_layout(self) -> None:
         header_layout = QHBoxLayout()
@@ -148,10 +151,12 @@ class RushBlock(QFrame):
         block_layout.addLayout(header_layout)
         block_layout.addWidget(self.waveform_view)
         block_layout.addWidget(self.transport_bar)
+        block_layout.addWidget(self.transcript_panel)
 
     def _connect_parts(self) -> None:
         self.remove_button.clicked.connect(self.remove_requested)
         self.saturation_button.clicked.connect(self._go_to_next_saturation)
+        self.transcript_panel.transcript_view.segment_clicked.connect(self._go_to_time)
         self.playback.position_changed.connect(self._on_position_changed)
         self.playback.playing_changed.connect(self._on_playing_changed)
         self.waveform_view.seek_requested.connect(self.playback.seek)
@@ -174,10 +179,15 @@ class RushBlock(QFrame):
     def _go_to_next_saturation(self) -> None:
         """Move the playhead (and the playback) to the next saturation; the zoom level stays."""
         next_saturation = find_next_saturation(self._saturations, self.playback.get_position_seconds())
-        if next_saturation is None:
+        if next_saturation is not None:
+            self._go_to_time(next_saturation.start_seconds)
+
+    def _go_to_time(self, seconds: float) -> None:
+        """Move the playhead (and the playback) there, keeping the zoom level."""
+        if not self.is_loaded():
             return
-        self.playback.seek(next_saturation.start_seconds)
-        self.waveform_view.center_on(next_saturation.start_seconds)
+        self.playback.seek(seconds)
+        self.waveform_view.center_on(seconds)
         self.activated.emit()
 
     def _show_waveform(self, is_shown: bool) -> None:
@@ -187,6 +197,7 @@ class RushBlock(QFrame):
     def _on_position_changed(self, seconds: float) -> None:
         self.transport_bar.set_position(seconds)
         self.waveform_view.set_playhead(seconds, self.playback.is_playing())
+        self.transcript_panel.transcript_view.highlight_time(seconds)
 
     def _on_playing_changed(self, is_playing: bool) -> None:
         self.transport_bar.set_playing(is_playing)

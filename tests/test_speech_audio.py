@@ -1,0 +1,29 @@
+"""Rush audio read for speech to text: 16 kHz mono float32, whatever the format (the real PyAV decoding)."""
+
+import av
+import numpy
+import pytest
+import soundfile
+
+from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE, read_speech_audio
+
+
+@pytest.mark.parametrize("audio_format", ["WAV", "AIFF", "FLAC", "OGG", "MP3"])
+def test_every_rush_format_becomes_16_khz_mono_float(tmp_path, audio_format):
+    audio_path = tmp_path / f"take.{audio_format.lower()}"
+    stereo_samples = numpy.stack([numpy.sin(numpy.linspace(0, 3000, 96000))] * 2, axis=1).astype("float32") * 0.5
+    soundfile.write(str(audio_path), stereo_samples, 48000, format=audio_format)  # 2 seconds
+
+    speech_samples = read_speech_audio(audio_path)
+
+    assert speech_samples.dtype == numpy.float32
+    assert speech_samples.ndim == 1
+    assert abs(len(speech_samples) - 2 * SPEECH_SAMPLE_RATE) < 0.05 * SPEECH_SAMPLE_RATE  # encoder padding
+    assert 0.3 < numpy.abs(speech_samples).max() <= 1.0
+
+
+def test_a_file_that_is_not_audio_raises(tmp_path):
+    fake_path = tmp_path / "fake.wav"
+    fake_path.write_text("not audio")
+    with pytest.raises(av.FFmpegError):
+        read_speech_audio(fake_path)

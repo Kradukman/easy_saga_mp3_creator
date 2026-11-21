@@ -14,6 +14,8 @@ from easy_saga.core.project.project_model import (
     RecordingSetup,
     build_empty_episode,
 )
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
     PROJECT_FILE_NAME,
@@ -64,6 +66,11 @@ def _build_project(tmp_path: Path) -> Project:
         ),
         page_layout_key="original",
         rush_paths=("/rushes/ep1_take2.wav", "/rushes/ep1_take3.flac"),
+        rush_transcripts=(
+            RushTranscript(
+                "/rushes/ep1_take2.wav", "fr", 1234, 5678, (SubtitleSegment(1.5, 3.25, "Par ici ! Vite !"),)
+            ),
+        ),
         formatting=EpisodeFormatting().with_type_format(
             ScriptElementType.SCENE, TextFormat(is_bold=True, text_color="#ff0000")
         ),
@@ -165,3 +172,30 @@ def test_an_episode_saved_with_a_single_rush_or_none_opens(tmp_path: Path):
     json_episode["rush_path"] = "/rushes/old.wav"  # saved before several rushes
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     assert load_project(project_folder).project.episodes[0].rush_paths == ("/rushes/old.wav",)
+
+
+def test_transcripts_are_srt_files_in_the_project_and_removed_ones_are_deleted(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    first_episode = project.episodes[0]
+    srt_path = project_folder / "transcripts" / f"{first_episode.episode_id}-1.srt"
+    assert "Par ici ! Vite !" in srt_path.read_text(encoding="utf-8")
+
+    without_transcripts = replace(first_episode, rush_transcripts=())
+    save_project(project_folder, replace(project, episodes=(without_transcripts, project.episodes[1])))
+
+    assert not srt_path.exists()
+
+
+def test_a_missing_srt_file_only_loses_its_transcript(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    for srt_path in (project_folder / "transcripts").glob("*.srt"):
+        srt_path.unlink()
+
+    loaded_project = load_project(project_folder)
+
+    assert loaded_project.unreadable_episode_files == ()
+    assert loaded_project.project.episodes[0].rush_transcripts == ()

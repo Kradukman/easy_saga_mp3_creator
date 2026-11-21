@@ -8,10 +8,11 @@ from PySide6.QtCore import QSettings, QStandardPaths, QThreadPool
 from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QMessageBox
 
-from easy_saga.ml.model_files import are_models_downloaded
+from easy_saga.ml.model_files import SPEECH_MODEL, are_models_downloaded, get_model_folder, is_model_downloaded
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.highlight_colors import SLOT_COLORS_SETTING
 from easy_saga.ui.common.theme import active_theme
+from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).
@@ -81,6 +82,16 @@ def garbage_collected_on_main_thread():
 
 
 @pytest.fixture(autouse=True)
+def fresh_rush_transcription():
+    """Each test gets its own speech-to-text queue and model download (they are shared by the whole app)."""
+    yield
+    if rush_transcription._shared_transcription is not None:
+        rush_transcription._shared_transcription.cancel_all()
+    rush_transcription._shared_transcription = None
+    speech_model_download._shared_download = None
+
+
+@pytest.fixture(autouse=True)
 def finished_background_tasks(qapp):
     """Wait for the background tasks of a test, then collect its garbage on the main thread."""
     yield
@@ -103,3 +114,16 @@ def real_ai_models_folder(qapp):
     if not are_models_downloaded(models_folder):
         pytest.skip("AI models not downloaded (Tools > AI analysis…)")
     return models_folder
+
+
+@pytest.fixture(scope="session")
+def real_speech_model_folder(qapp):
+    """Folder of the speech model downloaded by the app (Tools > Speech to text…); skip when missing."""
+    qapp.setOrganizationName("EasySaga")
+    qapp.setApplicationName("Easy Saga MP3 Creator")
+    models_folder = get_models_folder()
+    qapp.setOrganizationName("EasySagaTests")
+    qapp.setApplicationName("Easy Saga MP3 Creator Tests")
+    if not is_model_downloaded(SPEECH_MODEL, models_folder):
+        pytest.skip("speech model not downloaded (Tools > Speech to text…)")
+    return get_model_folder(SPEECH_MODEL, models_folder)

@@ -1,6 +1,7 @@
 """The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
 
-`RushesTab` only assembles: `RushLoading` (drops, dialog, background reading) and one `RushBlock` per rush.
+`RushesTab` only assembles: `RushLoading` (drops, dialog, background reading), one `RushBlock` per rush and
+`RushesTranscripts` (speech to text of each rush).
 It keeps the order, refuses a file already open, removes a block on request, lets one rush sound at a time,
 and sends Space to the active block (the last one used).
 """
@@ -17,15 +18,17 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.episode.rushes.rush_loading import RushLoading
+from easy_saga.ui.episode.rushes.rushes_transcripts import RushesTranscripts
 
 
 class RushesTab(QWidget):
     """The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one."""
 
-    rushes_changed = Signal()  # a rush was added or removed (the project saves the list)
+    rushes_changed = Signal()  # a rush or a transcript was added or removed (the project saves them)
 
-    def __init__(self, rush_paths: tuple[str, ...] = ()) -> None:
+    def __init__(self, rush_paths: tuple[str, ...] = (), rush_transcripts: tuple[RushTranscript, ...] = ()) -> None:
         super().__init__()
         self.setObjectName("RushesTab")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
@@ -38,6 +41,8 @@ class RushesTab(QWidget):
         self.loading = RushLoading(self)
         self.loading.watch_drops_on(self.scroll_area.viewport())
         self._connect_loading()
+        self.transcripts = RushesTranscripts(self, self.find_block, lambda: self.blocks, rush_transcripts)
+        self.transcripts.transcripts_changed.connect(self.rushes_changed)
         play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
         play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         play_pause_shortcut.activated.connect(self.toggle_active_rush)
@@ -50,6 +55,10 @@ class RushesTab(QWidget):
         if self._waiting_saved_paths is not None:
             return self._waiting_saved_paths
         return tuple(str(block.rush_path) for block in self.blocks)
+
+    def get_rush_transcripts(self) -> tuple[RushTranscript, ...]:
+        """The rushes' transcripts: what the project saves."""
+        return self.transcripts.get_transcripts(are_blocks_created=self._waiting_saved_paths is None)
 
     def find_block(self, rush_path: Path) -> RushBlock | None:
         return next((block for block in self.blocks if block.rush_path == rush_path), None)
@@ -73,6 +82,7 @@ class RushesTab(QWidget):
     def remove_block(self, block: RushBlock) -> None:
         """Remove a rush from the episode (the file itself is kept)."""
         self.loading.forget(block.rush_path)
+        self.transcripts.forget_block(block)
         self._discard_block(block)
         self.rushes_changed.emit()
 
@@ -151,6 +161,7 @@ class RushesTab(QWidget):
         block.playback_started.connect(lambda: self._pause_other_blocks(block))
         block.activated.connect(lambda: self._set_active_block(block))
         self.loading.watch_drops_on(block.waveform_view.viewport())
+        self.transcripts.follow_block(block)
         self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch
         self.blocks.append(block)
         self._update_hint()
@@ -188,6 +199,7 @@ class RushesTab(QWidget):
         block = self.find_block(audio_info.file_path)
         if block is not None:
             block.show_rush(audio_info, waveform_peaks)
+            self.transcripts.on_rush_loaded(block)
 
     def _on_load_failed(self, rush_path: Path) -> None:
         """The file could not be read (the user was told): its block goes away."""

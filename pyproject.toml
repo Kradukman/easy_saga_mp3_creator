@@ -11,7 +11,7 @@ license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
 dependencies = [
     "PySide6>=6.8",
-    # Script readers (imported lazily, only when a file of that format is opened)
+    # Script readers: Word, OpenDocument, PDF, RTF
     "python-docx>=1.1",
     "odfpy>=1.4",
     "pdfplumber>=0.11",
@@ -25,6 +25,8 @@ dependencies = [
     # Rushes: read every audio format (WAV, AIFF, FLAC, OGG, MP3) and draw the waveform
     "soundfile>=0.12",
     "pyqtgraph>=0.13",
+    # Rushes: speech to text, Whisper on the CPU (CTranslate2); the model is downloaded on demand
+    "faster-whisper>=1.1",
 ]
 
 [project.optional-dependencies]

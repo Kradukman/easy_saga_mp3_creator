@@ -20,7 +20,10 @@ from easy_saga.ui.common.highlight_colors import load_slot_colors
 from easy_saga.ui.episode.script import layout_saving
 from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
+from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.ui.episode import episode_page as episode_page_module
+from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
+from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
     SCENES_ELEMENT_KEY,
@@ -169,6 +172,37 @@ def test_the_rushes_of_an_episode_are_saved_with_the_project(qtbot, tmp_path: Pa
     reopened_window = _build_window(qtbot)
     reopened_rushes_tab = reopened_window.episode_pages.get_current_episode_page().rushes_tab
     assert reopened_rushes_tab.get_rush_paths() == tuple(str(rush_path) for rush_path in rush_paths)
+
+
+class _OneLineTranscriber:
+    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
+        segment = SubtitleSegment(0.5, 1.5, "Par ici !")
+        on_segment(segment)
+        return "fr", (segment,)
+
+
+def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(qtbot, tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: _OneLineTranscriber())
+    window = _build_window(qtbot)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
+    assert window.save_project_as()
+    rush_path = tmp_path / "take.wav"
+    soundfile.write(str(rush_path), numpy.zeros(48000, dtype="float32"), 48000)
+    rushes_tab = window.episode_pages.get_current_episode_page().rushes_tab
+
+    rushes_tab.add_rush_files([rush_path])
+    qtbot.waitUntil(lambda: rushes_tab.blocks[0].transcript_panel.state == DONE, timeout=10000)
+    window.project_controller.save()
+    window.close()
+
+    srt_files = list((tmp_path / "saga.esaga" / "transcripts").glob("*.srt"))
+    assert [srt_file.read_text(encoding="utf-8") for srt_file in srt_files] == [
+        "1\n00:00:00,500 --> 00:00:01,500\nPar ici !\n"
+    ]
+    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: None)  # must not be used
+    reopened_tab = _build_window(qtbot).episode_pages.get_current_episode_page().rushes_tab
+    assert reopened_tab.get_rush_transcripts()[0].segments == (SubtitleSegment(0.5, 1.5, "Par ici !"),)
 
 
 def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):

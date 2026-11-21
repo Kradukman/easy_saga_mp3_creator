@@ -110,6 +110,9 @@ src/easy_saga/ui/
   Use `QThreadPool` + `QRunnable`, or a `QObject` worker moved to a `QThread`, and send results
   and progress back with signals.
 - Show progress (`QProgressBar` / `QProgressDialog`) and allow cancelling long tasks.
+- One heavy AI job at a time for the whole app when it already uses every core (speech to text:
+  `ui/episode/rushes/rush_transcription.py`, an app-wide queue); the others say they wait. A model is downloaded
+  only on the user's click (`speech_model_download.py`), with progress and Cancel.
 - Read what a tab shows when it is first shown, not when the project opens (e.g. a saved rush:
   `RushesTab.showEvent`); stop what plays when its tab is hidden.
 - Never touch widgets from a worker thread; only emit signals.

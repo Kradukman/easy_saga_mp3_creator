@@ -107,6 +107,13 @@ Saturation (clipping) is found on load, in the same read as the peaks: `audio/sa
 (`SaturationDetector`, per channel, before the mono mix) → `WaveformPeaks.saturations` / `saturated_peaks` →
 red curve in `rush_waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to
 the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
+Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
+transcript (none, or its file changed: `is_transcript_current`) and routes the app-wide `rush_transcription.py`
+(one rush at a time, lines as they come, cancel; quitting cancels) and `speech_model_download.py` (the model,
+downloaded only on the user's click) to the block's `rush_transcript_panel.py` (state + one button) and
+`rush_transcript_view.py` (lines; click → seek, current line highlighted). Engine: `ml/speech_transcriber.py`
+(faster-whisper, large-v3-turbo int8, VAD); model files pinned in `ml/model_files.py` (`SPEECH_MODEL`, not in
+`ALL_MODELS`). Saved: `Episode.rush_transcripts` → `core/project/transcript_storage.py` (transcripts/*.srt).
 - Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
@@ -264,7 +271,7 @@ the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 ## Audio core — `audio/` (no Qt)
 - `audio_formats.py` (accepted extensions), `audio_file_info.py` (sample rate, frames, channels, duration),
   `waveform_peaks.py` (min/max per 256 samples, read block by block with progress; soundfile/libsndfile),
-  `time_code.py` (hh:mm:ss.mmm), `saturation_detection.py` (clipping: 3+ samples at >= 0.999 on a channel, runs
+  `time_code.py` (hh:mm:ss.mmm), `srt_file.py` (SubRip read / write), `saturation_detection.py` (clipping: 3+ samples at >= 0.999 on a channel, runs
   closer than 50 ms merged; its rule and constants are at its top).
 
 ## Translations — `i18n/`

@@ -8,6 +8,7 @@ import secrets
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.script_elements import analyze_script_elements
@@ -56,6 +57,7 @@ class Episode:
         export_path: Last Fountain file the script was exported to, "" if never.
         formatting: The episode's formatting rules (layout changes, characters' and setups' formats).
         rush_paths: The audio files of the Rushes tab, in order (the files are not copied).
+        rush_transcripts: The transcripts (speech to text) of those rushes that have one.
     """
 
     episode_id: str
@@ -71,6 +73,7 @@ class Episode:
     export_path: str = ""
     formatting: EpisodeFormatting = field(default_factory=EpisodeFormatting)
     rush_paths: tuple[str, ...] = ()
+    rush_transcripts: tuple[RushTranscript, ...] = ()
 
 
 @dataclass(frozen=True)

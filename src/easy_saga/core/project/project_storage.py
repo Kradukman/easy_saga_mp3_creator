@@ -4,6 +4,7 @@
       project.json          name, episode order, global characters, custom layouts
       episodes/<id>.json    one episode: its lines with formatting, analyses, user's decisions
       sources/<id>.<ext>    copy of each imported file (reference only, never read again)
+      transcripts/<id>-<n>.srt  the rushes' transcripts (see transcript_storage.py)
 
 Each file is written to a temporary file first, then renamed over the old one, so a
 crash never leaves a half-written file. Only changed episodes need to be rewritten.
@@ -14,7 +15,7 @@ import hashlib
 import json
 import os
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from easy_saga.core.project.analyzed_script_json import (
@@ -32,6 +33,12 @@ from easy_saga.core.project.project_model import (
     Project,
     ProjectCharacter,
     RecordingSetup,
+)
+from easy_saga.core.project.transcript_storage import (
+    delete_removed_transcript_files,
+    read_rush_transcripts,
+    rush_transcripts_to_json,
+    write_transcript_files,
 )
 from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
 from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
@@ -82,8 +89,10 @@ def save_project(project_folder: Path, project: Project, changed_episode_ids: se
         if changed_episode_ids is None or episode.episode_id in changed_episode_ids:
             _write_json_file(episodes_folder / _get_episode_file_name(episode.episode_id), episode_to_json(episode))
             _copy_source_file(project_folder, episode)
+            write_transcript_files(project_folder, episode)
     _write_json_file(project_folder / PROJECT_FILE_NAME, _project_to_json(project))
     _delete_removed_episode_files(episodes_folder, project)
+    delete_removed_transcript_files(project_folder, project)
 
 
 def load_project(project_folder: Path) -> LoadedProject:
@@ -158,6 +167,7 @@ def episode_to_json(episode: Episode) -> dict:
         "export_path": episode.export_path,
         "formatting": episode_formatting_to_json(episode.formatting),
         "rush_paths": list(episode.rush_paths),
+        "rush_transcripts": rush_transcripts_to_json(episode),
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -224,9 +234,9 @@ def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[E
             str(episode_entry.get("id", "")) if isinstance(episode_entry, dict) else ""
         )
         try:
-            episodes.append(
-                episode_from_json(_read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name))
-            )
+            json_episode = _read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name)
+            episode = episode_from_json(json_episode)
+            episodes.append(replace(episode, rush_transcripts=read_rush_transcripts(project_folder, json_episode)))
         except ProjectFileError:
             unreadable_episode_files.append(episode_file_name)
     return tuple(episodes), tuple(unreadable_episode_files)

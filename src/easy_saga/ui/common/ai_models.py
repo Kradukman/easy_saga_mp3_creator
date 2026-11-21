@@ -14,8 +14,16 @@ from PySide6.QtCore import QSettings, QStandardPaths
 from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
-from easy_saga.ml.model_files import EMBEDDING_MODEL, LABEL_MODEL, are_models_downloaded, get_model_folder
+from easy_saga.ml.model_files import (
+    EMBEDDING_MODEL,
+    LABEL_MODEL,
+    SPEECH_MODEL,
+    are_models_downloaded,
+    get_model_folder,
+    is_model_downloaded,
+)
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
+from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
@@ -35,6 +43,7 @@ class SharedAiModels:
 
 # One set of models per folder (normally a single one for the whole app).
 _shared_models_by_folder: dict[Path, SharedAiModels] = {}
+_shared_speech_transcribers_by_folder: dict[Path, SpeechTranscriber] = {}
 
 
 def get_models_folder() -> Path:
@@ -47,6 +56,21 @@ def get_models_folder() -> Path:
 
 def are_ai_models_downloaded() -> bool:
     return are_models_downloaded(get_models_folder())
+
+
+def is_speech_model_downloaded() -> bool:
+    """The speech-to-text model of the rushes (downloaded on its own, from the Rushes tab)."""
+    return is_model_downloaded(SPEECH_MODEL, get_models_folder())
+
+
+def get_shared_speech_transcriber() -> SpeechTranscriber:
+    """The speech-to-text of the app, created once (it loads its model on the first transcription)."""
+    models_folder = get_models_folder()
+    if models_folder not in _shared_speech_transcribers_by_folder:
+        _shared_speech_transcribers_by_folder[models_folder] = SpeechTranscriber(
+            get_model_folder(SPEECH_MODEL, models_folder)
+        )
+    return _shared_speech_transcribers_by_folder[models_folder]
 
 
 def is_ai_analysis_enabled() -> bool:

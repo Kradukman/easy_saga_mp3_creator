@@ -1,5 +1,9 @@
 """The Rushes tab: several rushes, one block each (waveform, information, controller), added by drop or dialog."""
 
+import threading
+import time
+from dataclasses import replace
+
 import numpy
 import pytest
 import soundfile
@@ -7,6 +11,11 @@ from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
+from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
+from easy_saga.ui.episode.rushes import rush_transcription, speech_model_download
+from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE, MODEL_NEEDED, STOPPED, TRANSCRIBING, WAITING
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 
 SAMPLE_RATE = 48000
@@ -43,8 +52,8 @@ def _drop_rushes(qtbot, rushes_tab, *audio_paths, drop_widget=None):
     qtbot.waitUntil(lambda: all(block.is_loaded() for block in rushes_tab.blocks), timeout=10000)
 
 
-def _build_tab(qtbot, rush_paths=()):
-    rushes_tab = RushesTab(rush_paths)
+def _build_tab(qtbot, rush_paths=(), rush_transcripts=()):
+    rushes_tab = RushesTab(rush_paths, rush_transcripts)
     qtbot.addWidget(rushes_tab)
     rushes_tab.resize(800, 600)
     return rushes_tab
@@ -283,3 +292,182 @@ def test_the_saturation_button_goes_to_the_next_saturation_and_keeps_the_zoom(qt
     assert block.transport_bar.time_code_label.text() == "00:00:01.250"
     block.saturation_button.click()
     assert block.transport_bar.time_code_label.text() == "00:00:00.500"  # after the last: the first again
+
+
+# ----- Speech to text (a fake transcriber: the real model is never run in tests) -------------
+
+FIRST_LINE = SubtitleSegment(0.25, 0.9, "Par ici !")
+SECOND_LINE = SubtitleSegment(1.2, 1.8, "Vite !")
+
+
+class _FakeTranscriber:
+    """Finds two lines; with a gate, waits between them until the gate opens or the transcription is cancelled."""
+
+    def __init__(self):
+        self.gate = None
+        self.transcribed_paths = []
+        self.was_cancelled = False
+
+    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
+        self.transcribed_paths.append(rush_path)
+        on_segment(FIRST_LINE)
+        on_progress(50)
+        while self.gate is not None and not self.gate.is_set():
+            if is_cancelled():
+                self.was_cancelled = True
+                raise TranscriptionCancelledError()
+            time.sleep(0.005)
+        on_segment(SECOND_LINE)
+        on_progress(100)
+        return "fr", (FIRST_LINE, SECOND_LINE)
+
+
+@pytest.fixture
+def fake_speech(monkeypatch):
+    """The speech model is there, and transcribing is instant (or held by `fake_speech.gate`)."""
+    fake_transcriber = _FakeTranscriber()
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
+    yield fake_transcriber
+    if fake_transcriber.gate is not None:
+        fake_transcriber.gate.set()  # never leave a worker waiting
+
+
+def _hold_transcriptions(fake_transcriber):
+    fake_transcriber.gate = threading.Event()
+    return fake_transcriber.gate
+
+
+def _wait_for_state(qtbot, block, state):
+    qtbot.waitUntil(lambda: block.transcript_panel.state == state, timeout=10000)
+
+
+def test_a_dropped_rush_is_transcribed_and_its_lines_are_kept(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_tab(qtbot)
+    audio_path = _write_rush(tmp_path / "take.wav")
+
+    saved_changes = []
+    rushes_tab.rushes_changed.connect(lambda: saved_changes.append("changed"))
+
+    _drop_rushes(qtbot, rushes_tab, audio_path)
+    panel = rushes_tab.blocks[0].transcript_panel
+    _wait_for_state(qtbot, rushes_tab.blocks[0], DONE)
+
+    assert len(saved_changes) == 2  # the rush, then its transcript
+
+    assert panel.status_label.text() == "Transcript (fr): 2 lines"
+    assert panel.transcript_view.count() == 2
+    assert panel.transcript_view.item(0).text() == "00:00:00  Par ici !"
+    (transcript,) = rushes_tab.get_rush_transcripts()
+    assert transcript.rush_path == str(audio_path)
+    assert transcript.segments == (FIRST_LINE, SECOND_LINE)
+
+
+def test_rushes_are_transcribed_one_after_the_other(qtbot, tmp_path, fake_speech):
+    gate = _hold_transcriptions(fake_speech)
+    rushes_tab = _build_tab(qtbot)
+    first_path, second_path = _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav")
+
+    _drop_rushes(qtbot, rushes_tab, first_path, second_path)
+    first_block, second_block = rushes_tab.blocks
+    _wait_for_state(qtbot, first_block, TRANSCRIBING)
+    qtbot.waitUntil(lambda: first_block.transcript_panel.transcript_view.count() == 1)  # lines come as found
+
+    assert second_block.transcript_panel.state == WAITING
+    gate.set()
+    _wait_for_state(qtbot, second_block, DONE)
+    assert fake_speech.transcribed_paths == [first_path, second_path]
+
+
+def test_cancel_stops_the_transcription_and_transcribe_starts_it_again(qtbot, tmp_path, fake_speech):
+    gate = _hold_transcriptions(fake_speech)
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    panel = block.transcript_panel
+    _wait_for_state(qtbot, block, TRANSCRIBING)
+
+    panel.action_button.click()  # Cancel
+    _wait_for_state(qtbot, block, STOPPED)
+
+    assert fake_speech.was_cancelled
+    assert panel.status_label.text() == "Transcription cancelled"
+    assert panel.action_button.text() == "Transcribe"
+    assert rushes_tab.get_rush_transcripts() == ()
+    gate.set()
+    panel.action_button.click()  # Transcribe
+    _wait_for_state(qtbot, block, DONE)
+
+
+def test_without_the_speech_model_nothing_runs_until_download_is_clicked(qtbot, tmp_path, monkeypatch):
+    fake_transcriber = _FakeTranscriber()
+    is_model_there = [False]
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
+    monkeypatch.setattr(speech_model_download, "download_model", lambda *args: is_model_there.__setitem__(0, True))
+    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    panel = block.transcript_panel
+
+    assert panel.state == MODEL_NEEDED
+    assert panel.action_button.text() == "Download"
+    assert "speech model" in panel.status_label.text()
+    assert fake_transcriber.transcribed_paths == []
+
+    panel.action_button.click()
+    _wait_for_state(qtbot, block, DONE)
+
+
+def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    _wait_for_state(qtbot, block, DONE)
+    transcript_view = block.transcript_panel.transcript_view
+
+    transcript_view.itemClicked.emit(transcript_view.item(1))
+
+    assert block.transport_bar.time_code_label.text() == "00:00:01.200"
+    assert block.waveform_view.playhead.value() == 1.2
+    assert transcript_view.currentRow() == 1
+
+
+def test_a_saved_transcript_is_shown_without_transcribing_again(qtbot, tmp_path, fake_speech):
+    audio_path = _write_rush(tmp_path / "saved.wav")
+    saved_transcript = build_rush_transcript(audio_path, "fr", (SubtitleSegment(0.0, 1.0, "Déjà fait."),))
+    rushes_tab = _build_tab(qtbot, (str(audio_path),), (saved_transcript,))
+    assert rushes_tab.get_rush_transcripts() == (saved_transcript,)  # before the tab is shown
+
+    rushes_tab.show()
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
+
+    assert rushes_tab.blocks[0].transcript_panel.state == DONE
+    assert rushes_tab.blocks[0].transcript_panel.transcript_view.item(0).text().endswith("Déjà fait.")
+    assert fake_speech.transcribed_paths == []
+    assert rushes_tab.get_rush_transcripts() == (saved_transcript,)
+
+
+def test_a_rush_whose_file_changed_is_transcribed_again(qtbot, tmp_path, fake_speech):
+    audio_path = _write_rush(tmp_path / "changed.wav")
+    old_transcript = replace(build_rush_transcript(audio_path, "fr", ()), file_size=1)
+    rushes_tab = _build_tab(qtbot, (str(audio_path),), (old_transcript,))
+
+    rushes_tab.show()
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].transcript_panel.state == DONE, timeout=10000)
+    qtbot.waitUntil(lambda: len(rushes_tab.get_rush_transcripts()[0].segments) == 2, timeout=10000)
+
+    assert fake_speech.transcribed_paths == [audio_path]
+
+
+def test_removing_a_rush_cancels_its_transcription(qtbot, tmp_path, fake_speech):
+    _hold_transcriptions(fake_speech)
+    rushes_tab = _build_tab(qtbot)
+    audio_path = _write_rush(tmp_path / "take.wav")
+    _drop_rushes(qtbot, rushes_tab, audio_path)
+    _wait_for_state(qtbot, rushes_tab.blocks[0], TRANSCRIBING)
+
+    rushes_tab.blocks[0].remove_button.click()
+
+    qtbot.waitUntil(lambda: fake_speech.was_cancelled, timeout=10000)
+    qtbot.waitUntil(lambda: not rush_transcription.get_rush_transcription().is_busy_with(audio_path), timeout=10000)

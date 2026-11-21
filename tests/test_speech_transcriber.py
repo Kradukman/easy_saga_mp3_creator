@@ -1,0 +1,97 @@
+"""Speech to text, with a fake Whisper model: lines, progress, language, cancel (the real model is not run)."""
+
+from types import SimpleNamespace
+
+import numpy
+import pytest
+import soundfile
+
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.ml import speech_transcriber as speech_transcriber_module
+from easy_saga.ml.speech_transcriber import SpeechTranscriber, TranscriptionCancelledError
+
+
+class _FakeWhisperModel:
+    created_count = 0
+
+    def __init__(self, model_folder, device, compute_type):
+        _FakeWhisperModel.created_count += 1
+        self.transcribe_options = None
+
+    def transcribe(self, speech_samples, **options):
+        assert isinstance(speech_samples, numpy.ndarray)  # decoded by us, never by faster-whisper
+        self.transcribe_options = options
+        found_segments = (
+            SimpleNamespace(start=start, end=end, text=text)
+            for start, end, text in ((0.5, 2.0, " Par ici ! "), (5.0, 7.5, " Vite ! "), (8.0, 10.0, " Oh non. "))
+        )
+        return found_segments, SimpleNamespace(language="fr", duration=10.0)
+
+
+@pytest.fixture
+def rush_path(tmp_path):
+    """Ten seconds of audio (the fake model does not listen to it, but it is really decoded)."""
+    audio_path = tmp_path / "take.wav"
+    soundfile.write(str(audio_path), numpy.zeros(16000 * 10, dtype="float32"), 16000)
+    return audio_path
+
+
+@pytest.fixture
+def transcriber(monkeypatch, tmp_path):
+    _FakeWhisperModel.created_count = 0
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _FakeWhisperModel)
+    return SpeechTranscriber(tmp_path / "model")
+
+
+def test_lines_come_one_by_one_with_progress_and_the_language(transcriber, rush_path):
+    found_lines = []
+    progress_reports = []
+
+    language, segments = transcriber.transcribe(rush_path, found_lines.append, progress_reports.append, lambda: False)
+
+    assert language == "fr"
+    assert segments == (
+        SubtitleSegment(0.5, 2.0, "Par ici !"),
+        SubtitleSegment(5.0, 7.5, "Vite !"),
+        SubtitleSegment(8.0, 10.0, "Oh non."),
+    )
+    assert found_lines == list(segments)
+    assert progress_reports == [20, 75, 100, 100]
+
+
+def test_cancel_stops_the_transcription(transcriber, rush_path):
+    found_lines = []
+    with pytest.raises(TranscriptionCancelledError):
+        transcriber.transcribe(rush_path, found_lines.append, lambda _percent: None, lambda: bool(found_lines))
+    assert len(found_lines) == 1
+
+
+def test_the_model_is_loaded_once_and_skips_silences(transcriber, rush_path):
+    for _ in range(2):
+        transcriber.transcribe(rush_path, lambda _segment: None, lambda _percent: None, lambda: False)
+    assert _FakeWhisperModel.created_count == 1
+    assert transcriber._whisper_model.transcribe_options["vad_filter"] is True
+    assert transcriber._whisper_model.transcribe_options["language"] is None  # detected per rush
+
+
+def test_a_one_language_model_forces_its_language(monkeypatch, tmp_path, rush_path):
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _FakeWhisperModel)
+    english_transcriber = SpeechTranscriber(tmp_path / "model", forced_language="en")
+    english_transcriber.transcribe(rush_path, lambda _segment: None, lambda _percent: None, lambda: False)
+    assert english_transcriber._whisper_model.transcribe_options["language"] == "en"
+
+
+def test_the_real_model_transcribes_a_real_file(real_speech_model_folder, tmp_path):
+    """The whole pipeline with the downloaded model (skipped when it is not downloaded)."""
+    audio_path = tmp_path / "tone.mp3"
+    tone = 0.3 * numpy.sin(2 * numpy.pi * 220 * numpy.arange(44100 * 3) / 44100)
+    soundfile.write(str(audio_path), numpy.stack([tone, tone], axis=1).astype("float32"), 44100)
+    progress_reports = []
+
+    language, segments = SpeechTranscriber(real_speech_model_folder).transcribe(
+        audio_path, lambda _segment: None, progress_reports.append, lambda: False
+    )
+
+    assert isinstance(language, str) and language
+    assert isinstance(segments, tuple)
+    assert progress_reports[-1] == 100
