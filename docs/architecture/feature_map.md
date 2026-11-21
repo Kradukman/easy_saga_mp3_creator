@@ -136,6 +136,13 @@ Table: Kind / Dialog columns + row menu (`rush_transcript_view.py`), `dialog_pic
 with take counts), `clip_takes_panel.py` (framed column of folding sections), `clip_block.py` (waveform around
 the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
 `similar_clips_table.py` (Link here).
+Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
+`get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
+→ `RushWaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `rush_volume.py`
+(`RushVolume`, owned by a rush block or a clip block: redraws the peaks, gives the gain to the playback, "Volume
+changed" note, reset entries of the right-click menu) → `RushesTab.rushes_changed` (saved). Playback:
+`rush_playback.py` plays through `QAudioSink` from `audio/gained_audio_stream.py` (`GainedAudioReader`: blocks read with
+soundfile, gain applied, clipped), since Qt's media player cannot raise the volume.
 - Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 

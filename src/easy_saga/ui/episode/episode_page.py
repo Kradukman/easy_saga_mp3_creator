@@ -47,7 +47,7 @@ class EpisodePage(QWidget):
         self.script_tab = ScriptTab(episode)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
-        self.rushes_section = RushesSection(episode.rush_paths, episode.rush_transcripts)
+        self.rushes_section = RushesSection(episode.rush_paths, episode.rush_transcripts, episode.rush_gains)
         self.rushes_tab = self.rushes_section.rushes_tab
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
@@ -79,6 +79,7 @@ class EpisodePage(QWidget):
             self.script_tab.get_episode(),
             rush_paths=self.rushes_tab.get_rush_paths(),
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
+            rush_gains=self.rushes_tab.get_rush_gains(),
         )
 
     def _on_script_changed(self) -> None:

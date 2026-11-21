@@ -19,6 +19,7 @@ from easy_saga.core.episode.rushes.dialog_matching import (
     find_similar_clips,
     list_takes_by_dialog,
 )
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     RushTranscript,
@@ -165,11 +166,15 @@ class RushCharactersTab(QWidget):
             transcript.clip_marks[row],
             rush_block.get_waveform_peaks(),
             audio_info.duration_seconds if audio_info is not None else 0.0,
+            self._rushes_tab.get_rush_gain(rush_path),
         )
         clip_block.kind_chosen.connect(lambda take_kind: self._set_kind(clip_block, take_kind))
         clip_block.unlink_requested.connect(lambda: self._unlink(clip_block))
         clip_block.move_requested.connect(lambda: self._move_clip(clip_block))
         clip_block.text_edited.connect(lambda text: self._set_text(clip_block, text))
+        clip_block.gain_changed.connect(
+            lambda rush_gain, is_finished: self._set_rush_gain(clip_block, rush_gain, is_finished)
+        )
         clip_block.times_changed.connect(lambda start, end: self._set_times(clip_block, start, end))
         clip_block.playback_started.connect(lambda: self._pause_other_blocks(clip_block))
         clip_block.activated.connect(lambda: setattr(self, "_active_block", clip_block))
@@ -186,6 +191,15 @@ class RushCharactersTab(QWidget):
         self._edit(
             clip_block, lambda transcript: with_segment_times(transcript, clip_block.row, start_seconds, end_seconds)
         )
+
+    def _set_rush_gain(self, changed_block: ClipBlock, rush_gain: RushGain, is_finished: bool) -> None:
+        """A clip's volume changed: the rush's gain, also in its other clips and its block of the Rushes tab."""
+        for clip_block in self.takes_panel.clip_blocks:
+            if clip_block is not changed_block and clip_block.rush_path == changed_block.rush_path:
+                clip_block.volume.set_gain(rush_gain)
+        self._is_writing = True
+        self._rushes_tab.set_rush_gain(changed_block.rush_path, rush_gain, is_finished)
+        self._is_writing = False
 
     def _unlink(self, clip_block: ClipBlock) -> None:
         """The clip is not a take of this dialog: it leaves the list."""

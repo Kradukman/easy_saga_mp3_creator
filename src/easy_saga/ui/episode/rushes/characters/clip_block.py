@@ -2,20 +2,23 @@
 
 A card like the rush block, with the same waveform, playback and controller, but limited to the clip: the waveform
 shows the clip (a band) with a margin on each side, and Play plays the clip only. Dragging an edge of the band
-trims or extends the clip (`times_changed`). The header has the rush, the clip's
-times, its kind of take (four buttons, a second click clears it) and Unlink; under the controller, its text.
+trims or extends the clip (`times_changed`); a drag up or down changes the volume of the clip's passage (the rush's
+gain, shared with its block in the Rushes tab: `gain_changed`), reset from the right-click menu. The header has the
+rush, the clip's times, its kind of take (four buttons, a second click clears it) and Unlink; under the controller,
+its text.
 The block only shows and asks: the tab applies the changes to the rush's transcript.
 """
 
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QLineEdit, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QLineEdit, QMenu, QToolButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, TakeKind
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.retranslation import follow_changes
@@ -23,6 +26,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
 from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
+from easy_saga.ui.episode.rushes.rush_volume import RushVolume
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
 from easy_saga.ui.episode.rushes.take_kind_presentation import TAKE_KINDS_IN_MENU_ORDER, get_take_kind_name
 
@@ -38,6 +42,7 @@ class ClipBlock(QFrame):
     move_requested = Signal()  # "Move to another line…": the tab asks which dialog
     text_edited = Signal(str)
     times_changed = Signal(float, float)  # the clip trimmed or extended: (start, end) in seconds
+    gain_changed = Signal(object, bool)  # (the rush's new RushGain, is the change finished)
     playback_started = Signal()  # the tab pauses the other clips
     activated = Signal()  # the user acted on this clip: Space now plays / pauses it
 
@@ -49,6 +54,7 @@ class ClipBlock(QFrame):
         clip_marks: ClipMarks,
         waveform_peaks: WaveformPeaks | None,
         duration_seconds: float,
+        rush_gain: RushGain = RushGain(),
     ) -> None:
         super().__init__()
         set_style_role(self, "card")
@@ -62,6 +68,11 @@ class ClipBlock(QFrame):
         self.text_field = QLineEdit(segment.text)
         self.text_field.editingFinished.connect(self._on_text_edited)
         self.playback = RushPlayback(self)
+        self.volume_note_label = QLabel()
+        set_text_role(self.volume_note_label, "muted")
+        self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
+        self.volume.set_gain(rush_gain)
+        self.volume.gain_changed.connect(self.gain_changed)
         self._is_loaded = waveform_peaks is not None
         self._build_layout()
         self._connect_parts()
@@ -111,6 +122,7 @@ class ClipBlock(QFrame):
         self.move_button.setText(self.tr("Move to another line…"))
         self.move_button.setToolTip(self.tr("This clip is a take of another dialog: choose it"))
         self.text_field.setPlaceholderText(self.tr("What is said in the clip"))
+        self.volume.retranslate()
         if not self._is_loaded:
             self.times_label.setText(self.times_label.text() + "  " + self.tr("(the rush is still loading)"))
 
@@ -146,6 +158,7 @@ class ClipBlock(QFrame):
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.addWidget(self.file_name_label)
         header_layout.addWidget(self.times_label)
+        header_layout.addWidget(self.volume_note_label)
         for kind_button in self.kind_buttons.buttons():
             header_layout.addWidget(kind_button)
         header_layout.addWidget(self.unlink_button)
@@ -164,6 +177,7 @@ class ClipBlock(QFrame):
         self.waveform_view.seek_requested.connect(self.playback.seek)
         self.waveform_view.seek_requested.connect(self.activated)
         self.waveform_view.clip_edges_changed.connect(self._on_clip_edges_changed)
+        self.waveform_view.context_menu_requested.connect(self._show_waveform_menu)
         transport_bar = self.transport_bar
         transport_bar.play_pause_clicked.connect(self.toggle_play_pause)
         transport_bar.stop_clicked.connect(self._stop_at_clip_start)
@@ -172,6 +186,17 @@ class ClipBlock(QFrame):
         transport_bar.fit_clicked.connect(self._show_clip_again)
         for button_signal in (transport_bar.play_pause_clicked, transport_bar.stop_clicked):
             button_signal.connect(self.activated)
+
+    def build_waveform_menu(self) -> QMenu:
+        """The clip waveform's right-click menu: reset the volume of the clip or of the whole rush."""
+        waveform_menu = QMenu(self)
+        self.volume.add_reset_entries(waveform_menu, self.waveform_view.get_clip_band(), is_clip=True)
+        return waveform_menu
+
+    def _show_waveform_menu(self, global_position: QPoint) -> None:
+        waveform_menu = self.build_waveform_menu()
+        waveform_menu.exec(global_position)
+        waveform_menu.deleteLater()
 
     def _stop_at_clip_start(self) -> None:
         self.playback.pause()

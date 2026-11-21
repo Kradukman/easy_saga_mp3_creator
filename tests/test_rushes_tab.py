@@ -7,7 +7,7 @@ from dataclasses import replace
 import numpy
 import pytest
 import soundfile
-from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence, QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox
@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLin
 from pathlib import Path
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_gain_added
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -795,3 +796,103 @@ def test_time_codes_and_lines_are_copied(qtbot, tmp_path, fake_speech):
     transcript_view.setCurrentCell(1, 0)
     QTest.keySequence(transcript_view, QKeySequence(QKeySequence.StandardKey.Copy))
     assert clipboard.text() == "00:00:01.200"
+
+
+# ----- Volume: drag up or down, reset ---------------------------------------------------------
+
+
+def _drag_up_on_waveform(waveform_view, at_seconds, up_pixels):
+    """A real vertical mouse drag (press, moves with the button held, release)."""
+    viewport = waveform_view.viewport()
+    start_point = _waveform_point(waveform_view, at_seconds)
+    end_point = start_point - QPoint(0, up_pixels)
+    QTest.mousePress(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start_point)
+    for step in range(1, 7):
+        move_point = start_point + (end_point - start_point) * step / 6
+        move_event = QMouseEvent(
+            QEvent.Type.MouseMove,
+            QPointF(move_point),
+            QPointF(viewport.mapToGlobal(move_point)),
+            Qt.MouseButton.NoButton,
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+        )
+        QTest.qWait(15)  # pyqtgraph drops mouse moves closer than 10 ms (as a hand never sends them)
+        QApplication.sendEvent(viewport, move_event)
+    QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end_point)
+
+
+def _build_loaded_tab(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))  # 2 s at 0.5 amplitude
+    return rushes_tab
+
+
+def test_dragging_up_on_a_selection_makes_only_it_louder(qtbot, tmp_path):
+    rushes_tab = _build_loaded_tab(qtbot, tmp_path)
+    block = rushes_tab.blocks[0]
+    waveform_view = block.waveform_view
+    _drag_on_waveform(waveform_view, 0.5, 1.0)
+    qtbot.wait(QApplication.doubleClickInterval() + 50)
+    saved_changes = []
+    rushes_tab.rushes_changed.connect(lambda: saved_changes.append("changed"))
+
+    _drag_up_on_waveform(waveform_view, 0.75, 24)  # about +6 dB
+
+    (passage,) = block.volume.rush_gain.passages
+    assert (passage.start_seconds, passage.end_seconds) == pytest.approx((0.5, 1.0), abs=0.02)
+    assert 4.5 <= passage.gain_db <= 7.0
+    peak_times = waveform_view._peaks.get_peak_times()
+    drawn_maximums = waveform_view.get_drawn_maximums()
+    assert drawn_maximums[(peak_times > 0.6) & (peak_times < 0.9)].min() > 0.8  # 0.5 made about twice as loud
+    assert drawn_maximums[peak_times > 1.2].max() == pytest.approx(0.5, abs=0.01)  # outside: unchanged
+    assert waveform_view.get_selection() is not None  # the selection stays
+    assert saved_changes == ["changed"]  # once, when the drag is let go
+    assert not block.volume_note_label.isHidden()
+    assert rushes_tab.get_rush_gains()[0][1] == block.volume.rush_gain
+
+
+def test_without_a_selection_the_whole_rush_changes_and_a_sideways_drag_still_selects(qtbot, tmp_path):
+    rushes_tab = _build_loaded_tab(qtbot, tmp_path)
+    block = rushes_tab.blocks[0]
+
+    _drag_up_on_waveform(block.waveform_view, 1.0, -24)  # down: quieter
+
+    (passage,) = block.volume.rush_gain.passages
+    assert (passage.start_seconds, passage.end_seconds) == (0.0, 2.0)
+    assert passage.gain_db < -4.0
+    qtbot.wait(QApplication.doubleClickInterval() + 50)
+    _drag_on_waveform(block.waveform_view, 0.2, 0.6)
+    assert block.waveform_view.get_selection() is not None
+    assert len(block.volume.rush_gain.passages) == 1  # a sideways drag changes no volume
+
+
+def test_the_volume_is_reset_from_the_right_click(qtbot, tmp_path):
+    rushes_tab = _build_loaded_tab(qtbot, tmp_path)
+    block = rushes_tab.blocks[0]
+    block.volume.set_gain(with_gain_added(with_gain_added(RushGain(), 0.0, 2.0, 3.0), 0.5, 1.0, 3.0))
+    block.waveform_view.selection.setRegion((0.5, 1.0))
+    block.waveform_view.selection.setVisible(True)
+
+    _menu_action(block, "Reset volume of the selection").trigger()
+
+    assert block.volume.rush_gain.passages == (GainPassage(0.0, 0.5, 3.0), GainPassage(1.0, 2.0, 3.0))
+    _menu_action(block, "Reset volume of the rush").trigger()
+    assert block.volume.rush_gain == RushGain()
+    assert not _menu_action(block, "Reset volume of the rush").isEnabled()
+    assert block.volume_note_label.isHidden()
+
+
+def test_saved_volume_changes_come_back_with_the_rush(qtbot, tmp_path):
+    audio_path = _write_rush(tmp_path / "saved.wav")
+    saved_gain = with_gain_added(RushGain(), 0.0, 1.0, 6.0)
+    rushes_tab = RushesTab((str(audio_path),), (), ((str(audio_path), saved_gain),))
+    qtbot.addWidget(rushes_tab)
+    assert rushes_tab.get_rush_gains() == ((str(audio_path), saved_gain),)  # before the tab is shown
+
+    rushes_tab.show()
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
+
+    assert rushes_tab.blocks[0].volume.rush_gain == saved_gain
+    assert rushes_tab.get_rush_gains() == ((str(audio_path), saved_gain),)

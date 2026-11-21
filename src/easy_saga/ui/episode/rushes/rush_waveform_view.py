@@ -5,8 +5,10 @@ and reduces it to the screen's width (`clipToView`, peak downsampling), so zoomi
 Only the time axis zooms (mouse wheel, around the pointer) and pans (Shift-drag, middle-drag, horizontal swipe);
 the view never leaves the file. A left-drag selects a passage (`get_selection`); the mouse rules are in
 `rush_view_box.py`.
-The saturated peaks are drawn again on top in the danger (red) color: 0 elsewhere and no outline, so only they show; the
-peak downsampling keeps them visible at any zoom.
+The peaks are drawn as heard: with the rush's volume changes (`set_gain`); a drag up or down asks to change the
+volume of the clip, the selection or the whole rush (`gain_change_requested`), a label showing the dB.
+The saturated peaks (and those the gain makes clip) are drawn again on top in the danger (red) color: 0 elsewhere
+and no outline, so only they show; the peak downsampling keeps them visible at any zoom.
 """
 
 import numpy
@@ -16,6 +18,7 @@ from PySide6.QtGui import QColor, QKeyEvent
 
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.core.episode.rushes.rush_gain import RushGain, apply_gain_to_peaks
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.rush_view_box import RushViewBox
@@ -37,11 +40,12 @@ class _TimeAxisItem(pyqtgraph.AxisItem):
         return [_format_tick(value * scale, is_under_a_second) for value in values]
 
 
-class _ClipBand(pyqtgraph.LinearRegionItem):
-    """A clip on the waveform: its two edges are dragged to trim or extend it; the band itself does not move."""
+class _EdgesOnlyRegion(pyqtgraph.LinearRegionItem):
+    """A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
+    so a drag inside it is the waveform's (a volume change, a new selection)."""
 
     def mouseDragEvent(self, event) -> None:
-        event.ignore()  # a drag inside the band is the waveform's (it selects or pans)
+        event.ignore()
 
 
 class RushWaveformView(pyqtgraph.PlotWidget):
@@ -50,11 +54,15 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     seek_requested = Signal(float)  # seconds
     context_menu_requested = Signal(QPoint)  # right-click, global position
     clip_edges_changed = Signal(float, float)  # a clip edge was dropped: (start, end) in seconds
+    gain_change_requested = Signal(float, float, float, bool)  # (start, end, dB added, is the drag finished)
 
     def __init__(self) -> None:
         super().__init__(viewBox=RushViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
         self._duration_seconds = 0.0
-        self._clip_band: _ClipBand | None = None
+        self._clip_band: _EdgesOnlyRegion | None = None
+        self._peaks: WaveformPeaks | None = None
+        self._rush_gain = RushGain()
+        self._dragged_gain_db = 0.0  # added by the drag going on (for its label)
         self.plot_item = self.getPlotItem()
         self.view_box = self.plot_item.getViewBox()
         self._set_up_plot()
@@ -65,12 +73,17 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self.playhead = pyqtgraph.InfiniteLine(pos=0, angle=90, movable=True)
         self.playhead.setZValue(10)  # over the waveform
         self.plot_item.addItem(self.playhead)
-        self.selection = pyqtgraph.LinearRegionItem(movable=True)
+        self.selection = _EdgesOnlyRegion(movable=True)
         self.selection.setZValue(5)  # over the waveform, under the playhead
         self.selection.setVisible(False)
         self.plot_item.addItem(self.selection)
         self.view_box.selection_dragged.connect(self._on_selection_dragged)
         self.view_box.context_menu_requested.connect(self.context_menu_requested)
+        self.view_box.gain_dragged.connect(self._on_gain_dragged)
+        self.gain_label = pyqtgraph.TextItem(anchor=(0, 0))
+        self.gain_label.setZValue(20)
+        self.gain_label.setVisible(False)
+        self.plot_item.addItem(self.gain_label, ignoreBounds=True)
         self.playhead.sigPositionChangeFinished.connect(self._on_playhead_dropped)
         self.scene().sigMouseClicked.connect(self._on_scene_clicked)
         self.apply_theme_colors()
@@ -79,11 +92,8 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     def show_peaks(self, peaks: WaveformPeaks, duration_seconds: float) -> None:
         """Draw `peaks` and show the whole file."""
         self._duration_seconds = duration_seconds
-        peak_times = peaks.get_peak_times()
-        self._maximum_curve.setData(peak_times, peaks.maximums)
-        self._minimum_curve.setData(peak_times, peaks.minimums)
-        self._saturated_maximum_curve.setData(peak_times, numpy.where(peaks.saturated_peaks, peaks.maximums, 0))
-        self._saturated_minimum_curve.setData(peak_times, numpy.where(peaks.saturated_peaks, peaks.minimums, 0))
+        self._peaks = peaks
+        self._draw_peaks()
         self.view_box.setLimits(
             xMin=0,
             xMax=max(duration_seconds, _SHORTEST_VIEW_SECONDS),
@@ -95,8 +105,49 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self.playhead.setValue(0)
         self.fit_whole_file()
 
+    def set_gain(self, rush_gain: RushGain) -> None:
+        """Draw the peaks with these volume changes."""
+        self._rush_gain = rush_gain
+        self._draw_peaks()
+
+    def get_drawn_maximums(self) -> numpy.ndarray:
+        """The highest values drawn (the peaks with the gain, clipped to full scale)."""
+        _times, drawn_maximums = self._maximum_curve.getOriginalDataset()
+        return drawn_maximums if drawn_maximums is not None else numpy.zeros(0)
+
+    def _draw_peaks(self) -> None:
+        if self._peaks is None:
+            return
+        peak_times = self._peaks.get_peak_times()
+        maximums, minimums, is_clipped = apply_gain_to_peaks(
+            self._peaks.maximums, self._peaks.minimums, peak_times, self._rush_gain
+        )
+        is_shown_red = self._peaks.saturated_peaks | is_clipped
+        self._maximum_curve.setData(peak_times, maximums)
+        self._minimum_curve.setData(peak_times, minimums)
+        self._saturated_maximum_curve.setData(peak_times, numpy.where(is_shown_red, maximums, 0))
+        self._saturated_minimum_curve.setData(peak_times, numpy.where(is_shown_red, minimums, 0))
+
+    def _get_gain_span(self) -> tuple[float, float]:
+        """What a volume drag changes: the clip (a clip block), else the selection, else the whole rush."""
+        return self.get_clip_band() or self.get_selection() or (0.0, self._duration_seconds)
+
+    def _on_gain_dragged(self, added_db: float, is_finished: bool) -> None:
+        if self._duration_seconds <= 0:
+            return
+        span_start, span_end = self._get_gain_span()
+        self._dragged_gain_db += added_db
+        self.gain_label.setText(f"{self._dragged_gain_db:+.1f} dB")
+        visible_start, _visible_end = self.get_visible_time_range()
+        self.gain_label.setPos(max(span_start, visible_start), 1.0)
+        self.gain_label.setVisible(not is_finished)
+        if is_finished:
+            self._dragged_gain_db = 0.0
+        self.gain_change_requested.emit(span_start, span_end, added_db, is_finished)
+
     def clear_peaks(self) -> None:
         self._duration_seconds = 0.0
+        self._peaks = None
         for curve in self._list_curves():
             curve.setData([], [])
         self.playhead.setValue(0)
@@ -104,7 +155,7 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     def show_clip(self, start_seconds: float, end_seconds: float) -> None:
         """Mark a clip with a band whose edges can be dragged, and show it with a margin on each side."""
         if self._clip_band is None:
-            self._clip_band = _ClipBand(movable=True)
+            self._clip_band = _EdgesOnlyRegion(movable=True)
             self._clip_band.setZValue(4)  # over the waveform, under the selection and the playhead
             self._clip_band.setBounds((0, self._duration_seconds))
             self.plot_item.addItem(self._clip_band)
@@ -213,6 +264,7 @@ class RushWaveformView(pyqtgraph.PlotWidget):
             self._clip_band.setBrush(pyqtgraph.mkBrush(clip_fill))
             for clip_edge in self._clip_band.lines:
                 clip_edge.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=2))
+        self.gain_label.setColor(theme_tokens.text)
         bottom_axis = self.plot_item.getAxis("bottom")
         bottom_axis.setPen(pyqtgraph.mkPen(theme_tokens.border))
         bottom_axis.setTextPen(pyqtgraph.mkPen(theme_tokens.text_muted))

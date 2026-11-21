@@ -8,6 +8,7 @@ import secrets
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -58,6 +59,7 @@ class Episode:
         formatting: The episode's formatting rules (layout changes, characters' and setups' formats).
         rush_paths: The audio files of the Rushes tab, in order (the files are not copied).
         rush_transcripts: The transcripts (speech to text) of those rushes that have one.
+        rush_gains: The volume changes of the rushes that have some (rush path, gain); never in the audio files.
     """
 
     episode_id: str
@@ -74,6 +76,7 @@ class Episode:
     formatting: EpisodeFormatting = field(default_factory=EpisodeFormatting)
     rush_paths: tuple[str, ...] = ()
     rush_transcripts: tuple[RushTranscript, ...] = ()
+    rush_gains: tuple[tuple[str, RushGain], ...] = ()
 
 
 @dataclass(frozen=True)

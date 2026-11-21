@@ -15,6 +15,7 @@ from easy_saga.core.project.project_model import (
     build_empty_episode,
 )
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
@@ -66,6 +67,7 @@ def _build_project(tmp_path: Path) -> Project:
         ),
         page_layout_key="original",
         rush_paths=("/rushes/ep1_take2.wav", "/rushes/ep1_take3.flac"),
+        rush_gains=(("/rushes/ep1_take2.wav", RushGain((GainPassage(1.0, 2.5, 6.0),))),),
         rush_transcripts=(
             RushTranscript(
                 "/rushes/ep1_take2.wav",

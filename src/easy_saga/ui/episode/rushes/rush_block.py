@@ -20,6 +20,7 @@ from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
 from easy_saga.ui.episode.rushes.rush_transcript_panel import RushTranscriptPanel
 from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
+from easy_saga.ui.episode.rushes.rush_volume import RushVolume
 from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
 
 WAVEFORM_HEIGHT = 160
@@ -30,6 +31,7 @@ class RushBlock(QFrame):
     """A card for one audio file: loading, missing, or loaded (waveform + controller)."""
 
     remove_requested = Signal()
+    gain_changed = Signal()  # the rush's volume changes were changed (to save)
     playback_started = Signal()  # the rush starts playing (the tab pauses the others)
     activated = Signal()  # the user acted on this rush: Space now plays / pauses it
 
@@ -45,6 +47,8 @@ class RushBlock(QFrame):
         self._build_widgets()
         self._build_layout()
         self.playback = RushPlayback(self)
+        self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
+        self.volume.gain_changed.connect(lambda _rush_gain, is_finished: is_finished and self.gain_changed.emit())
         self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
         self._connect_parts()
         self._show_waveform(False)
@@ -95,6 +99,7 @@ class RushBlock(QFrame):
 
     def retranslate(self) -> None:
         self.remove_button.setToolTip(self.tr("Remove this rush (the file itself is kept)"))
+        self.volume.retranslate()
         self.status_label.setText(self._get_status_text())
         self.status_label.setVisible(bool(self.status_label.text()))
         self.saturation_button.setVisible(bool(self._saturations))
@@ -133,6 +138,8 @@ class RushBlock(QFrame):
         set_text_role(self.file_name_label, "section")
         self.status_label = QLabel()
         set_text_role(self.status_label, "muted")
+        self.volume_note_label = QLabel()
+        set_text_role(self.volume_note_label, "muted")
         self.saturation_button = QToolButton()
         self.saturation_button.setAutoRaise(True)
         set_text_role(self.saturation_button, "danger")
@@ -150,6 +157,7 @@ class RushBlock(QFrame):
         header_layout.addWidget(self.file_name_label)
         header_layout.addWidget(self.status_label)
         header_layout.addWidget(self.saturation_button)
+        header_layout.addWidget(self.volume_note_label)
         header_layout.addStretch(1)
         header_layout.addWidget(self.remove_button)
         block_layout = QVBoxLayout(self)
@@ -185,7 +193,7 @@ class RushBlock(QFrame):
             button_signal.connect(self.activated)
 
     def build_waveform_menu(self) -> QMenu:
-        """The waveform's right-click menu: add a transcript line for the selected passage."""
+        """The waveform's right-click menu: add a transcript line for the selected passage, reset the volume."""
         waveform_menu = QMenu(self)
         add_line_action = waveform_menu.addAction(self.tr("Add a transcript line"), self._add_transcript_line)
         can_add_line = self.waveform_view.get_selection() is not None and self.transcript_panel.can_add_line()
@@ -194,6 +202,8 @@ class RushBlock(QFrame):
             add_line_action.setToolTip(self.tr("Not while the rush is transcribed"))
         elif self.waveform_view.get_selection() is None:
             add_line_action.setToolTip(self.tr("Select a passage first: drag on the waveform"))
+        waveform_menu.addSeparator()
+        self.volume.add_reset_entries(waveform_menu, self.waveform_view.get_selection())
         waveform_menu.setToolTipsVisible(True)
         return waveform_menu
 

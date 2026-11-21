@@ -34,6 +34,7 @@ from easy_saga.core.project.project_model import (
     ProjectCharacter,
     RecordingSetup,
 )
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.project.transcript_storage import (
     delete_removed_transcript_files,
     read_rush_transcripts,
@@ -168,6 +169,10 @@ def episode_to_json(episode: Episode) -> dict:
         "formatting": episode_formatting_to_json(episode.formatting),
         "rush_paths": list(episode.rush_paths),
         "rush_transcripts": rush_transcripts_to_json(episode),
+        "rush_gains": {
+            rush_path: [[passage.start_seconds, passage.end_seconds, passage.gain_db] for passage in rush_gain.passages]
+            for rush_path, rush_gain in episode.rush_gains
+        },
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -212,6 +217,7 @@ def episode_from_json(json_episode: dict) -> Episode:
             export_path=str(json_episode.get("export_path", "")),
             formatting=episode_formatting_from_json(json_episode.get("formatting")),
             rush_paths=_rush_paths_from_json(json_episode),
+            rush_gains=_rush_gains_from_json(json_episode.get("rush_gains", {})),
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error
@@ -223,6 +229,19 @@ def _rush_paths_from_json(json_episode: dict) -> tuple[str, ...]:
         return tuple(str(rush_path) for rush_path in json_episode["rush_paths"])
     single_rush_path = str(json_episode.get("rush_path", ""))
     return (single_rush_path,) if single_rush_path else ()
+
+
+def _rush_gains_from_json(json_rush_gains: object) -> tuple[tuple[str, RushGain], ...]:
+    """The rushes' volume changes (an episode saved before them has none)."""
+    if not isinstance(json_rush_gains, dict):
+        return ()
+    return tuple(
+        (
+            str(rush_path),
+            RushGain(tuple(GainPassage(float(start), float(end), float(gain_db)) for start, end, gain_db in passages)),
+        )
+        for rush_path, passages in json_rush_gains.items()
+    )
 
 
 def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[Episode, ...], tuple[str, ...]]:

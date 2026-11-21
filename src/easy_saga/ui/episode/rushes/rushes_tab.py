@@ -19,6 +19,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ui.episode.rushes.dialog_linking import DialogLinking
@@ -33,12 +34,18 @@ class RushesTab(QWidget):
     speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
     dialog_lines_changed = Signal()  # the script's dialogs changed (the Characters tab lists them)
 
-    def __init__(self, rush_paths: tuple[str, ...] = (), rush_transcripts: tuple[RushTranscript, ...] = ()) -> None:
+    def __init__(
+        self,
+        rush_paths: tuple[str, ...] = (),
+        rush_transcripts: tuple[RushTranscript, ...] = (),
+        rush_gains: tuple[tuple[str, RushGain], ...] = (),
+    ) -> None:
         super().__init__()
         self.setObjectName("RushesTab")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
         self.blocks: list[RushBlock] = []
         self._active_block: RushBlock | None = None
+        self._saved_gains = dict(rush_gains)  # until the saved rushes have their blocks
         # The saved rushes get their blocks when the tab is first shown, not when the project opens.
         self._waiting_saved_paths: tuple[str, ...] | None = rush_paths or None
         self._build_widgets()
@@ -83,6 +90,28 @@ class RushesTab(QWidget):
             return
         block.transcript_panel.show_transcript(transcript)
         self.rushes_changed.emit()
+
+    def get_rush_gains(self) -> tuple[tuple[str, RushGain], ...]:
+        """The rushes' volume changes (rush path, gain): what the project saves."""
+        if self._waiting_saved_paths is not None:
+            return tuple(self._saved_gains.items())
+        return tuple(
+            (str(block.rush_path), block.volume.rush_gain)
+            for block in self.blocks
+            if block.volume.rush_gain.is_changed()
+        )
+
+    def get_rush_gain(self, rush_path: Path) -> RushGain:
+        block = self.find_block(rush_path)
+        return block.volume.rush_gain if block is not None else RushGain()
+
+    def set_rush_gain(self, rush_path: Path, rush_gain: RushGain, is_finished: bool = True) -> None:
+        """A rush's volume changed elsewhere (a clip of the Characters tab): shown, played, saved."""
+        block = self.find_block(rush_path)
+        if block is not None:
+            block.volume.set_gain(rush_gain)
+            if is_finished:
+                self.rushes_changed.emit()
 
     def get_transcript(self, rush_path: Path) -> RushTranscript | None:
         block = self.find_block(rush_path)
@@ -193,6 +222,8 @@ class RushesTab(QWidget):
         self.transcripts.follow_block(block)
         block.transcript_panel.set_dialog_lines(self.dialog_linking.dialog_lines)
         block.transcript_panel.clips_rearranged.connect(self.dialog_linking.schedule)
+        block.volume.set_gain(self._saved_gains.pop(str(rush_path), RushGain()))
+        block.gain_changed.connect(self.rushes_changed)
         self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch
         self.blocks.append(block)
         self._update_hint()

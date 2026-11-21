@@ -1,13 +1,40 @@
-"""Play the rush: Qt's media player, seen as play / pause / stop / seek in seconds.
+"""Play the rush: play / pause / stop / seek in seconds, with its volume changes heard.
 
-Qt ignores a position asked while it still loads the file, then reports 0: such a position is kept and applied
-once the file is loaded, so a click (on the waveform, a transcript line…) is never lost.
+Qt's media player cannot make a passage louder (its volume stops at 1.0, for the whole file), so the app plays the
+rush itself: `GainedAudioReader` reads the file block by block and applies the gain, and Qt's `QAudioSink` pulls
+the samples from a small device. The file is only read. A seek or a pause restarts the sink at the new place.
 """
 
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QUrl, Signal
-from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PySide6.QtCore import QIODevice, QObject, QTimer, Signal
+from PySide6.QtMultimedia import QAudio, QAudioFormat, QAudioSink, QMediaDevices
+
+from easy_saga.audio.gained_audio_stream import GainedAudioReader, GainFactors, no_gain
+
+_POSITION_INTERVAL_MS = 30  # how often the playhead moves while playing
+
+
+class _ReaderDevice(QIODevice):
+    """What the audio sink pulls its samples from: the reader's next frames."""
+
+    def __init__(self, reader: GainedAudioReader, parent: QObject) -> None:
+        super().__init__(parent)
+        self._reader = reader
+        self.open(QIODevice.OpenModeFlag.ReadOnly)
+
+    def isSequential(self) -> bool:
+        return True
+
+    def readData(self, max_size: int) -> bytes:
+        return self._reader.read(max_size // self._reader.bytes_per_frame)
+
+    def writeData(self, _data: bytes) -> int:
+        return -1
+
+    def bytesAvailable(self) -> int:
+        remaining_frames = self._reader.frame_count - round(self._reader.position_seconds * self._reader.sample_rate)
+        return remaining_frames * self._reader.bytes_per_frame + super().bytesAvailable()
 
 
 class RushPlayback(QObject):
@@ -18,79 +45,106 @@ class RushPlayback(QObject):
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self._audio_output = QAudioOutput(self)
-        self._media_player = QMediaPlayer(self)
-        self._media_player.setAudioOutput(self._audio_output)
-        self._media_player.positionChanged.connect(self._on_position_changed)
-        self._media_player.playbackStateChanged.connect(self._on_playback_state_changed)
-        self._media_player.mediaStatusChanged.connect(self._on_media_status_changed)
-        self._pending_position_ms: int | None = None  # asked before the file was loaded
+        self._reader: GainedAudioReader | None = None
+        self._gain_factors: GainFactors = no_gain
+        self._audio_sink: QAudioSink | None = None
+        self._is_playing = False
+        self._position_seconds = 0.0  # where the playback starts (paused) or started (playing)
+        self._position_timer = QTimer(self)
+        self._position_timer.setInterval(_POSITION_INTERVAL_MS)
+        self._position_timer.timeout.connect(self._on_position_timer)
 
     def load(self, audio_path: Path) -> None:
         """Get ready to play `audio_path` from its start (stops the previous file)."""
-        self._pending_position_ms = None
-        self._media_player.stop()
-        self._media_player.setSource(QUrl.fromLocalFile(str(audio_path)))
+        self.unload()
+        self._reader = GainedAudioReader(audio_path, self._gain_factors)
+        self._position_seconds = 0.0
         self.position_changed.emit(0.0)
 
     def unload(self) -> None:
-        self._media_player.stop()
-        self._media_player.setSource(QUrl())
+        self._stop_sink()
+        if self._reader is not None:
+            self._reader.close()
+            self._reader = None
+
+    def set_gain(self, gain_factors: GainFactors) -> None:
+        """The rush's volume changes (heard from the next block, so a drag is heard while playing)."""
+        self._gain_factors = gain_factors
+        if self._reader is not None:
+            self._reader.set_gain(gain_factors)
 
     def is_playing(self) -> bool:
-        return self._media_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+        return self._is_playing
 
     def get_position_seconds(self) -> float:
-        if self._pending_position_ms is not None:
-            return self._pending_position_ms / 1000
-        return self._media_player.position() / 1000
+        if self._is_playing and self._audio_sink is not None:
+            return self._position_seconds + self._audio_sink.processedUSecs() / 1_000_000
+        return self._position_seconds
 
     def toggle_play_pause(self) -> None:
-        if self.is_playing():
-            self._media_player.pause()
+        if self._is_playing:
+            self.pause()
         else:
-            self._media_player.play()
+            self._play()
 
     def pause(self) -> None:
-        if self.is_playing():
-            self._media_player.pause()
+        if self._is_playing:
+            self._position_seconds = self.get_position_seconds()
+            self._stop_sink()
 
     def stop(self) -> None:
         """Stop and go back to the start."""
-        self._media_player.stop()
-        self._set_position_ms(0)
+        self._stop_sink()
+        self._position_seconds = 0.0
         self.position_changed.emit(0.0)
 
     def seek(self, seconds: float) -> None:
         """Go to `seconds`, playing or paused as before."""
-        self._set_position_ms(max(0, round(seconds * 1000)))
-        self.position_changed.emit(max(0.0, seconds))
+        was_playing = self._is_playing
+        self._stop_sink()
+        self._position_seconds = max(0.0, seconds)
+        self.position_changed.emit(self._position_seconds)
+        if was_playing:
+            self._play()
 
-    def _set_position_ms(self, position_milliseconds: int) -> None:
-        if self._is_media_loaded():
-            self._pending_position_ms = None
-            self._media_player.setPosition(position_milliseconds)
-        else:
-            self._pending_position_ms = position_milliseconds  # applied in _on_media_status_changed
+    def _play(self) -> None:
+        if self._reader is None:
+            return
+        self._reader.seek(self._position_seconds)
+        audio_sink = QAudioSink(QMediaDevices.defaultAudioOutput(), self._build_format(), self)
+        audio_sink.stateChanged.connect(self._on_sink_state_changed)
+        self._audio_sink = audio_sink
+        self._is_playing = True
+        audio_sink.start(_ReaderDevice(self._reader, audio_sink))
+        self._position_timer.start()
+        self.playing_changed.emit(True)
 
-    def _is_media_loaded(self) -> bool:
-        return self._media_player.mediaStatus() in (
-            QMediaPlayer.MediaStatus.LoadedMedia,
-            QMediaPlayer.MediaStatus.BufferingMedia,
-            QMediaPlayer.MediaStatus.BufferedMedia,
-            QMediaPlayer.MediaStatus.EndOfMedia,
-        )
+    def _build_format(self) -> QAudioFormat:
+        audio_format = QAudioFormat()
+        audio_format.setSampleRate(self._reader.sample_rate)
+        audio_format.setChannelCount(self._reader.channel_count)
+        audio_format.setSampleFormat(QAudioFormat.SampleFormat.Float)
+        return audio_format
 
-    def _on_media_status_changed(self, _media_status: QMediaPlayer.MediaStatus) -> None:
-        if self._pending_position_ms is not None and self._is_media_loaded():
-            pending_position_ms = self._pending_position_ms
-            self._pending_position_ms = None
-            self._media_player.setPosition(pending_position_ms)
+    def _stop_sink(self) -> None:
+        self._position_timer.stop()
+        if self._audio_sink is not None:
+            audio_sink = self._audio_sink
+            self._audio_sink = None
+            audio_sink.stateChanged.disconnect(self._on_sink_state_changed)
+            audio_sink.stop()
+            audio_sink.deleteLater()
+        if self._is_playing:
+            self._is_playing = False
+            self.playing_changed.emit(False)
 
-    def _on_position_changed(self, position_milliseconds: int) -> None:
-        if self._pending_position_ms is not None:
-            return  # the player still loads: it would report 0, not the position asked
-        self.position_changed.emit(position_milliseconds / 1000)
+    def _on_position_timer(self) -> None:
+        self.position_changed.emit(self.get_position_seconds())
 
-    def _on_playback_state_changed(self, _playback_state: QMediaPlayer.PlaybackState) -> None:
-        self.playing_changed.emit(self.is_playing())
+    def _on_sink_state_changed(self, sink_state: QAudio.State) -> None:
+        """The reader gave its last samples (the sink is idle), or the sound device failed: the playback ends."""
+        if sink_state in (QAudio.State.IdleState, QAudio.State.StoppedState):
+            end_position = self.get_position_seconds()
+            self._stop_sink()
+            self._position_seconds = end_position
+            self.position_changed.emit(end_position)

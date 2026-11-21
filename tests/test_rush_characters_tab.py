@@ -10,6 +10,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_gain_added
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_transcript
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -236,3 +237,28 @@ def test_the_time_codes_of_a_clip_and_its_playback_can_be_selected(qtbot, tmp_pa
 
     for time_label in (clip_block.times_label, clip_block.transport_bar.time_code_label):
         assert time_label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByMouse
+
+
+def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    rushes_tab = section.rushes_tab
+    rush_path = rushes_tab.blocks[0].rush_path
+    rushes_tab.set_rush_gain(rush_path, with_gain_added(RushGain(), 0.0, 1.0, 3.0))
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    good_take, bad_take = characters_tab.takes_panel.clip_blocks
+    assert good_take.volume.rush_gain.passages == (GainPassage(0.0, 1.0, 3.0),)
+
+    good_take.waveform_view.gain_change_requested.emit(2.0, 4.0, 6.0, True)  # a drag on the clip (2.0–4.0)
+
+    expected_passages = (GainPassage(0.0, 1.0, 3.0), GainPassage(2.0, 4.0, 6.0))
+    assert rushes_tab.get_rush_gain(rush_path).passages == expected_passages  # the Rushes tab's block too
+    assert bad_take.volume.rush_gain.passages == expected_passages  # the other clip of the same rush
+    assert good_take.waveform_view._get_gain_span() == (2.0, 4.0)
+
+    reset_clip = next(
+        action for action in good_take.build_waveform_menu().actions() if action.text() == "Reset volume of the clip"
+    )
+    reset_clip.trigger()
+    assert rushes_tab.get_rush_gain(rush_path).passages == (GainPassage(0.0, 1.0, 3.0),)

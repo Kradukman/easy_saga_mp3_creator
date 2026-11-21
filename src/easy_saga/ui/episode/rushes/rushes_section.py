@@ -3,6 +3,7 @@ as the Script feature's view buttons, with their counts."""
 
 from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
@@ -17,9 +18,14 @@ _VIEW_KEYS = (RUSHES_VIEW, CHARACTERS_VIEW)
 class RushesSection(QWidget):
     """The view buttons over the two tabs; the Characters tab works on the Rushes tab's transcripts."""
 
-    def __init__(self, rush_paths: tuple[str, ...], rush_transcripts: tuple[RushTranscript, ...]) -> None:
+    def __init__(
+        self,
+        rush_paths: tuple[str, ...],
+        rush_transcripts: tuple[RushTranscript, ...],
+        rush_gains: tuple[tuple[str, RushGain], ...] = (),
+    ) -> None:
         super().__init__()
-        self.rushes_tab = RushesTab(rush_paths, rush_transcripts)
+        self.rushes_tab = RushesTab(rush_paths, rush_transcripts, rush_gains)
         self.characters_tab = RushCharactersTab(self.rushes_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
