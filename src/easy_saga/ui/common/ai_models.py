@@ -137,14 +137,21 @@ class MeasuredSpeed:
 
 
 def record_model_speed(choice_key: str, measured_speed: MeasuredSpeed) -> None:
+    # Plain floats: numpy floats (summed segment times) would be pickled, and QSettings cannot read them back.
     QSettings().setValue(
-        MODEL_SPEED_SETTING.format(choice_key), [measured_speed.audio_seconds, measured_speed.elapsed_seconds]
+        MODEL_SPEED_SETTING.format(choice_key),
+        [float(measured_speed.audio_seconds), float(measured_speed.elapsed_seconds)],
     )
 
 
 def get_model_speed(choice_key: str) -> MeasuredSpeed | None:
     """The speed measured for the model on this computer, or None before its first rush."""
-    saved_value = QSettings().value(MODEL_SPEED_SETTING.format(choice_key))
+    setting_key = MODEL_SPEED_SETTING.format(choice_key)
+    try:
+        saved_value = QSettings().value(setting_key)
+    except RuntimeError:  # a value saved as Python objects by an older version: forget it, the next rush measures again
+        QSettings().remove(setting_key)
+        return None
     try:
         audio_seconds, elapsed_seconds = (float(number) for number in saved_value)
     except (TypeError, ValueError):  # never measured, or an unreadable value
