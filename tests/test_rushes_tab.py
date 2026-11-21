@@ -9,6 +9,7 @@ import pytest
 import soundfile
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -16,7 +17,14 @@ from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.episode.rushes import rush_transcription
-from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE, MODEL_NEEDED, STOPPED, TRANSCRIBING, WAITING
+from easy_saga.ui.episode.rushes.rush_transcript_panel import (
+    DONE,
+    MODEL_NEEDED,
+    STOPPED,
+    TRANSCRIBING,
+    WAITING,
+    RushTranscriptPanel,
+)
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 
 SAMPLE_RATE = 48000
@@ -400,11 +408,10 @@ def test_cancel_stops_the_transcription_and_transcribe_starts_it_again(qtbot, tm
     _wait_for_state(qtbot, block, DONE)
 
 
-def test_without_the_speech_model_nothing_runs_until_download_is_clicked(qtbot, tmp_path, monkeypatch):
+def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_ready(qtbot, tmp_path, monkeypatch):
     fake_transcriber = _FakeTranscriber()
     is_model_there = [False]
     monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
-    monkeypatch.setattr(speech_model_download, "download_model", lambda *args: is_model_there.__setitem__(0, True))
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
@@ -412,11 +419,15 @@ def test_without_the_speech_model_nothing_runs_until_download_is_clicked(qtbot, 
     panel = block.transcript_panel
 
     assert panel.state == MODEL_NEEDED
-    assert panel.action_button.text() == "Download"
-    assert "speech model" in panel.status_label.text()
+    assert panel.action_button.text() == "Transcribe"
+    assert not panel.action_button.isEnabled()
+    assert "Tools ▸ Speech to text…" in panel.status_label.text()
     assert fake_transcriber.transcribed_paths == []
+    with qtbot.waitSignal(rushes_tab.speech_settings_requested):
+        panel.status_label.linkActivated.emit("speech")  # the link opens Tools > Speech to text…
 
-    panel.action_button.click()
+    is_model_there[0] = True  # downloaded from the dialog
+    rushes_tab.transcripts.start_waiting_rushes()
     _wait_for_state(qtbot, block, DONE)
 
 
@@ -472,3 +483,51 @@ def test_removing_a_rush_cancels_its_transcription(qtbot, tmp_path, fake_speech)
 
     qtbot.waitUntil(lambda: fake_speech.was_cancelled, timeout=10000)
     qtbot.waitUntil(lambda: not rush_transcription.get_rush_transcription().is_busy_with(audio_path), timeout=10000)
+
+
+def test_a_progress_bar_shows_while_transcribing(qtbot, tmp_path, fake_speech):
+    gate = _hold_transcriptions(fake_speech)
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav"))
+    first_panel = rushes_tab.blocks[0].transcript_panel
+    second_panel = rushes_tab.blocks[1].transcript_panel
+
+    qtbot.waitUntil(lambda: first_panel.progress_bar.value() == 50, timeout=10000)  # after on_progress(50)
+    assert not first_panel.progress_bar.isHidden()
+    assert first_panel.status_label.text() == "Transcribing… 50 %"
+    assert second_panel.progress_bar.isHidden()  # waiting for its turn
+
+    gate.set()
+    _wait_for_state(qtbot, rushes_tab.blocks[1], DONE)
+    assert first_panel.progress_bar.isHidden()
+
+
+def test_the_bar_is_busy_while_the_model_loads(qtbot):
+    panel = RushTranscriptPanel()
+    qtbot.addWidget(panel)
+
+    panel.show_transcribing(None)  # started: no progress known yet
+
+    assert panel.progress_bar.maximum() == 0  # busy, no value
+    assert not panel.progress_bar.isHidden()
+    assert panel.status_label.text() == "Loading the speech model…"
+
+
+def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    _wait_for_state(qtbot, block, DONE)
+    transcript_view = block.transcript_panel.transcript_view
+    second_line_center = transcript_view.visualItemRect(transcript_view.item(1)).center()
+
+    QTest.mouseClick(
+        transcript_view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, second_line_center
+    )
+
+    assert block.transport_bar.time_code_label.text() == "00:00:01.200"
+    assert block.waveform_view.playhead.value() == 1.2
+
+    transcript_view.itemActivated.emit(transcript_view.item(0))  # Enter or a double-click
+    assert block.transport_bar.time_code_label.text() == "00:00:00.250"

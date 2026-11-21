@@ -1,6 +1,6 @@
 """The transcript of a rush as a short scrolling list: one line per segment, "00:01:02  text".
 
-A click on a line asks to go there; the line being played is highlighted.
+A click on a line (or Enter, or a double-click) asks to go there; the line being played is highlighted.
 """
 
 import bisect
@@ -28,6 +28,7 @@ class RushTranscriptView(QListWidget):
         self.setWordWrap(True)
         self.setFixedHeight(_VISIBLE_LINES * (self.fontMetrics().lineSpacing() + _LINE_PADDING))
         self.itemClicked.connect(self._on_item_clicked)
+        self.itemActivated.connect(self._on_item_clicked)  # Enter or a double-click
 
     def set_segments(self, segments: tuple[SubtitleSegment, ...]) -> None:
         self.clear()

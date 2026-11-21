@@ -46,6 +46,21 @@ class ModelSpec:
         return sum(model_file.size_bytes for model_file in self.files)
 
 
+@dataclass(frozen=True)
+class SpeechModelChoice:
+    """A speech-to-text model the user can choose for the rushes.
+
+    Attributes:
+        key: Saved in the settings ("multilingual", "english").
+        spec: Its files.
+        forced_language: The one language it knows ("en"), None when it detects the language per rush.
+    """
+
+    key: str
+    spec: ModelSpec
+    forced_language: str | None
+
+
 class DownloadCancelledError(Exception):
     """The user cancelled the download."""
 
@@ -249,3 +264,48 @@ def _offset_progress(
         on_progress(already_downloaded_bytes + file_downloaded_bytes, total_bytes)
 
     return report_progress
+
+
+_DISTIL_WHISPER_URL = (
+    "https://huggingface.co/distil-whisper/distil-large-v3.5-ct2/resolve/9793ccc07920e0f830e1dba0343efcdf0ef8c903"
+)
+# English speech to text (MIT license): Distil-Whisper distil-large-v3.5 in CTranslate2 format, English only,
+# about 1.5x faster than large-v3-turbo and as accurate in English.
+ENGLISH_SPEECH_MODEL = ModelSpec(
+    "distil-whisper-large-v3.5-ct2",
+    (
+        ModelFile(
+            "model.bin",
+            f"{_DISTIL_WHISPER_URL}/model.bin",
+            "c58b88b8585ffcd2135fddaaf421ce72cb223b32edea70d156aed1dea319a119",
+            1512927867,
+        ),
+        ModelFile(
+            "config.json",
+            f"{_DISTIL_WHISPER_URL}/config.json",
+            "90c55f775cc4e0bb17293d0bf12f96557a486f20dea886fabd8e6075a3588b21",
+            2690,
+        ),
+        ModelFile(
+            "preprocessor_config.json",
+            f"{_DISTIL_WHISPER_URL}/preprocessor_config.json",
+            "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+            340,
+        ),
+        ModelFile(
+            "tokenizer.json",
+            f"{_DISTIL_WHISPER_URL}/tokenizer.json",
+            "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb",
+            2480645,
+        ),
+        ModelFile(
+            "vocabulary.json",
+            f"{_DISTIL_WHISPER_URL}/vocabulary.json",
+            "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+            1068114,
+        ),
+    ),
+)
+MULTILINGUAL_SPEECH = SpeechModelChoice("multilingual", SPEECH_MODEL, None)
+ENGLISH_SPEECH = SpeechModelChoice("english", ENGLISH_SPEECH_MODEL, "en")
+SPEECH_MODEL_CHOICES = (MULTILINGUAL_SPEECH, ENGLISH_SPEECH)

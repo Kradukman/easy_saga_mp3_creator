@@ -27,6 +27,7 @@ class RushesTab(QWidget):
     """The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one."""
 
     rushes_changed = Signal()  # a rush or a transcript was added or removed (the project saves them)
+    speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
 
     def __init__(self, rush_paths: tuple[str, ...] = (), rush_transcripts: tuple[RushTranscript, ...] = ()) -> None:
         super().__init__()
@@ -43,6 +44,7 @@ class RushesTab(QWidget):
         self._connect_loading()
         self.transcripts = RushesTranscripts(self, self.find_block, lambda: self.blocks, rush_transcripts)
         self.transcripts.transcripts_changed.connect(self.rushes_changed)
+        self.transcripts.speech_settings_requested.connect(self.speech_settings_requested)
         play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
         play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         play_pause_shortcut.activated.connect(self.toggle_active_rush)

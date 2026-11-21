@@ -17,7 +17,9 @@ from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import (
     EMBEDDING_MODEL,
     LABEL_MODEL,
-    SPEECH_MODEL,
+    MULTILINGUAL_SPEECH,
+    SPEECH_MODEL_CHOICES,
+    SpeechModelChoice,
     are_models_downloaded,
     get_model_folder,
     is_model_downloaded,
@@ -27,6 +29,7 @@ from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
+SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for the rushes
 # Lets developers and tests use models stored elsewhere (e.g. a shared folder).
 MODELS_FOLDER_ENVIRONMENT_VARIABLE = "EASY_SAGA_MODELS_FOLDER"
 _AI_CACHE_FILE_NAME = "ai_cache.json"
@@ -58,19 +61,30 @@ def are_ai_models_downloaded() -> bool:
     return are_models_downloaded(get_models_folder())
 
 
+def get_chosen_speech_model() -> SpeechModelChoice:
+    """The speech-to-text model the user chose for the rushes (Tools > Speech to text…; multilingual by default)."""
+    chosen_key = QSettings().value(SPEECH_MODEL_SETTING, MULTILINGUAL_SPEECH.key)
+    return next((choice for choice in SPEECH_MODEL_CHOICES if choice.key == chosen_key), MULTILINGUAL_SPEECH)
+
+
+def set_chosen_speech_model(choice_key: str) -> None:
+    QSettings().setValue(SPEECH_MODEL_SETTING, choice_key)
+
+
 def is_speech_model_downloaded() -> bool:
-    """The speech-to-text model of the rushes (downloaded on its own, from the Rushes tab)."""
-    return is_model_downloaded(SPEECH_MODEL, get_models_folder())
+    """True when the chosen speech-to-text model is ready (it is downloaded from Tools > Speech to text…)."""
+    return is_model_downloaded(get_chosen_speech_model().spec, get_models_folder())
 
 
 def get_shared_speech_transcriber() -> SpeechTranscriber:
-    """The speech-to-text of the app, created once (it loads its model on the first transcription)."""
-    models_folder = get_models_folder()
-    if models_folder not in _shared_speech_transcribers_by_folder:
-        _shared_speech_transcribers_by_folder[models_folder] = SpeechTranscriber(
-            get_model_folder(SPEECH_MODEL, models_folder)
+    """The chosen speech-to-text model, created once per model (it loads on its first transcription)."""
+    chosen_model = get_chosen_speech_model()
+    model_folder = get_model_folder(chosen_model.spec, get_models_folder())
+    if model_folder not in _shared_speech_transcribers_by_folder:
+        _shared_speech_transcribers_by_folder[model_folder] = SpeechTranscriber(
+            model_folder, chosen_model.forced_language
         )
-    return _shared_speech_transcribers_by_folder[models_folder]
+    return _shared_speech_transcribers_by_folder[model_folder]
 
 
 def is_ai_analysis_enabled() -> bool:

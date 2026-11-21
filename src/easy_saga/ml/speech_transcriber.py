@@ -22,6 +22,11 @@ CancelCheck = Callable[[], bool]
 # int8 weights: about 4x less memory than float32, close accuracy, faster on a CPU.
 _COMPUTE_TYPE = "int8"
 _BEAM_SIZE = 5
+# Voice detection tuned for drama: shouts, cries and gasps score lower than words (default threshold 0.5), are short,
+# and start abruptly. A lower threshold keeps them, at the cost of a few false lines (breaths, noises).
+_VAD_PARAMETERS = {"threshold": 0.3, "min_speech_duration_ms": 100, "speech_pad_ms": 400}
+# Whisper tends to leave out sounds that are not words; a prompt made of interjections makes it write them.
+_INTERJECTIONS_PROMPT = "Ah ! Aaah ! Argh ! Aïe ! Hein ? Oh ! Pff… Hmm…"
 
 
 class TranscriptionCancelledError(Exception):
@@ -64,6 +69,8 @@ class SpeechTranscriber:
             language=self._forced_language,
             beam_size=_BEAM_SIZE,
             vad_filter=True,
+            vad_parameters=_VAD_PARAMETERS,
+            initial_prompt=_INTERJECTIONS_PROMPT,
             # Each window on its own: a mistake is not carried on (Whisper can loop on long audio otherwise).
             condition_on_previous_text=False,
         )

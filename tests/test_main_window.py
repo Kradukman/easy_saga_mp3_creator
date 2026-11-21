@@ -206,6 +206,17 @@ def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(q
     assert reopened_tab.get_rush_transcripts()[0].segments == (SubtitleSegment(0.5, 1.5, "Par ici !"),)
 
 
+def test_tools_speech_to_text_and_a_rush_link_open_the_speech_dialog(qtbot):
+    window = _build_window(qtbot)
+
+    window.menus.speech_to_text_action.trigger()
+    assert window.speech_to_text_dialog.isVisible()
+
+    window.speech_to_text_dialog.close()
+    window.episode_pages.get_current_episode_page().rushes_tab.speech_settings_requested.emit()
+    assert window.speech_to_text_dialog.isVisible()
+
+
 def test_opening_an_episode_from_the_characters_tab(qtbot, tmp_path: Path):
     window = _build_window(qtbot)
     _import_two_episodes(qtbot, window, tmp_path)

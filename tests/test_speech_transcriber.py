@@ -72,6 +72,8 @@ def test_the_model_is_loaded_once_and_skips_silences(transcriber, rush_path):
     assert _FakeWhisperModel.created_count == 1
     assert transcriber._whisper_model.transcribe_options["vad_filter"] is True
     assert transcriber._whisper_model.transcribe_options["language"] is None  # detected per rush
+    assert transcriber._whisper_model.transcribe_options["vad_parameters"]["threshold"] == 0.3  # keeps cries
+    assert "Argh" in transcriber._whisper_model.transcribe_options["initial_prompt"]
 
 
 def test_a_one_language_model_forces_its_language(monkeypatch, tmp_path, rush_path):

@@ -527,13 +527,14 @@ Ask a small local LLM which of a few labels fits a text best.
 
 ## src/easy_saga/ml/model_files.py
 The AI model files: where they come from, where they are stored, and their download.
-- used by: ui.application.ai_analysis_dialog, ui.common.ai_models, ui.common.speech_model_download, ui.episode.rushes.rush_transcript_panel
+- used by: ui.application.ai_analysis_dialog, ui.application.speech_to_text_dialog, ui.common.ai_models, ui.common.speech_model_download
 - class `ModelFile`: One file of a model.
 - class `ModelSpec`: A model: the name of its folder and its files.
   - methods: size_bytes
+- class `SpeechModelChoice`: A speech-to-text model the user can choose for the rushes.
 - class `DownloadCancelledError`: The user cancelled the download.
 - functions: `get_model_folder()`: Folder holding the files of this model.; `is_model_downloaded()`: True when every file of the model is present with its expected size.; `are_models_downloaded()`: True when every AI model of the app is ready to use.; `download_all_models()`: Download every AI model of the app; progress is reported for all of them together.; `download_model()`: Download the missing files of a model, checking each one.; `download_file()`: Download one file to "<name>.part", verify its checksum, then rename it to its final name.
-- constants: EMBEDDING_MODEL, LABEL_MODEL, ALL_MODELS, SPEECH_MODEL
+- constants: EMBEDDING_MODEL, LABEL_MODEL, ALL_MODELS, SPEECH_MODEL, ENGLISH_SPEECH_MODEL, MULTILINGUAL_SPEECH, ENGLISH_SPEECH, SPEECH_MODEL_CHOICES
 
 ## src/easy_saga/ml/model_result_cache.py
 Remember what the models answered, so reopening a script never runs them again.
@@ -652,6 +653,22 @@ Application ▸ Sound library…: placeholder of the sound library (application-
 - class `SoundLibraryWindow`
   - methods: __init__, show_window, retranslate
 
+## src/easy_saga/ui/application/speech_to_text_dialog.py
+Tools > Speech to text…: the models that transcribe the rushes, their download, and which one is used.
+- uses: ml.model_files, ui.common.ai_models, ui.common.retranslation, ui.common.speech_model_download, ui.common.theme
+- used by: ui.main_window
+- class `SpeechToTextDialog`: One row per speech model; the chosen one transcribes the rushes.
+  - signals: speech_model_ready()
+  - methods: __init__, retranslate (+7 private)
+- class `_SpeechModelRow`: The widgets of one model: choice, state, Download / Cancel, progress (laid out in the dialog's grid).
+  - methods: __init__, add_to, retranslate, show_state, show_progress (+1 private)
+- connects: model_row.choice_button.toggled → lambda is_checked, key=speech_model.key: self._on_chosen(key, is_chec…
+- connects: self._model_download.failed → self._on_download_failed
+- connects: self._model_download.finished → self._on_download_finished
+- connects: self._model_download.progressed → self._on_download_progressed
+- connects: self.action_button.clicked → self._on_action_clicked
+- connects: self.close_button.clicked → self.close
+
 ## src/easy_saga/ui/character_rename_flow.py
 Rename a character of the project everywhere: ask the new name, ask before merging, then rename; and undo it.
 - uses: core.episode.script.name_matching, ui.episode.episode_pages, ui.navigation.navigation_sidebar, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
@@ -668,10 +685,10 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder
-- used by: ui.application.ai_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.speech_to_text_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
-- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `is_speech_model_downloaded()`: The speech-to-text model of the rushes (downloaded on its own, from the Rushes tab).; `get_shared_speech_transcriber()`: The speech-to-text of the app, created once (it loads its model on the first transcription).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
-- constants: AI_ANALYSIS_ENABLED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
+- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Speech to text…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Speech to text…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model (it loads on its first transcription).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
+- constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
@@ -763,7 +780,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.application.speech_to_text_dialog, ui.common.color_choice, ui.common.recording_setup_panel, ui.common.similar_names_panel, ui.episode.episode_page, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -785,16 +802,16 @@ Similar character names: ask the user whether it is a typo (same character) or t
 - connects: same_character_button.clicked → lambda: self._request_merge(row_index, similar_pair, kept_name_combo.…
 
 ## src/easy_saga/ui/common/speech_model_download.py
-The download of the speech-to-text model, shared by every Rushes tab (one download for the whole app).
+The downloads of the speech-to-text models, shared by the whole app (Tools > Speech to text…).
 - uses: ml.model_files, ui.common.ai_models, ui.common.background_task
-- used by: ui.episode.rushes.rushes_transcripts
-- class `SpeechModelDownload`: Download / cancel of the speech model, with its progress.
-  - signals: progressed(int, int), finished(), failed(str)
-  - methods: __init__, is_ready, is_downloading, get_size_bytes, start, cancel (+2 private)
-- functions: `get_speech_model_download()`: The app's download of the speech model (created on first use).
-- connects: download_task.signals.failed → self._on_failed
-- connects: download_task.signals.succeeded → self._on_succeeded
-- connects: self._progress_signals.progress_changed → self.progressed
+- used by: ui.application.speech_to_text_dialog, ui.episode.rushes.rushes_transcripts
+- class `SpeechModelDownload`: Download / cancel of each speech model, with its progress; each signal carries the model.
+  - signals: progressed(object, int, int), finished(object), failed(object, str)
+  - methods: __init__, is_chosen_model_ready, is_downloading, start, cancel (+3 private)
+- functions: `get_speech_model_download()`: The app's downloads of the speech models (created on first use).
+- connects: download_task.signals.failed → partial(self._on_failed, model_spec)
+- connects: download_task.signals.succeeded → partial(self._on_succeeded, model_spec)
+- connects: progress_signals.progress_changed → partial(self.progressed.emit, model_spec)
 
 ## src/easy_saga/ui/common/text_scrolling.py
 Scrolling helpers shared by the text views (QTextEdit scrolls in pixels, QPlainTextEdit in lines).
@@ -809,7 +826,7 @@ The extra selections of a script text view, in layers: the character highlight, 
 
 ## src/easy_saga/ui/common/theme/__init__.py
 The app's look: themes (JSON color tokens), the one stylesheet built from them, spacing and text roles.
-- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.shortcuts_page, ui.episode.script.character_review.character_overview, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_navigator, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.navigation.navigation_layout_dialog, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.highlight_colors_page, ui.application.shortcuts_page, ui.application.speech_to_text_dialog, ui.episode.script.character_review.character_overview, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_navigator, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.navigation.navigation_layout_dialog, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
@@ -878,12 +895,13 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - uses: core.episode.script.character_suggestions, core.episode.script.editing.page_layouts, core.project.project_model, core.project.recording_setups, ui.episode.episode_page, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller, ui.project_controller
 - class `EpisodePages`: One EpisodePage per episode, in project order; the current one is shown.
-  - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), dictionary_word_added(str), characters_merge_requested(str, str)
-  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_dictionary_words, set_project_name_knowledge, flush_pending_edits, rename_character, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
+  - signals: episodes_changed(), current_episode_changed(str), episode_changed(str), ai_analysis_requested(), speech_settings_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), dictionary_word_added(str), characters_merge_requested(str, str)
+  - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_dictionary_words, set_project_name_knowledge, flush_pending_edits, rename_character, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, start_waiting_rushes, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
 - connects: character_overview.marker_added_to_setup → self.marker_added_to_setup
 - connects: character_overview.marker_staged → self.marker_staged
 - connects: character_overview.setup_created → self.setup_created
 - connects: episode_page.rushes_tab.rushes_changed → lambda page=episode_page: self._on_episode_page_changed(page)
+- connects: episode_page.rushes_tab.speech_settings_requested → self.speech_settings_requested
 - connects: episode_page.section_dropped → self.element_dropped_as_tab
 - connects: script_tab.ai_analysis_requested → self.ai_analysis_requested
 - connects: script_tab.character_color_chosen → self.character_color_chosen
@@ -940,19 +958,21 @@ Play the rush: Qt's media player, seen as play / pause / stop / seek in seconds.
 - used by: ui.episode.rushes.rush_block
 - class `RushPlayback`: One audio file at a time; tells where the playback is and whether it plays.
   - signals: position_changed(float), playing_changed(bool)
-  - methods: __init__, load, unload, is_playing, get_position_seconds, toggle_play_pause, pause, stop, seek (+2 private)
+  - methods: __init__, load, unload, is_playing, get_position_seconds, toggle_play_pause, pause, stop, seek (+5 private)
+- connects: self._media_player.mediaStatusChanged → self._on_media_status_changed
 - connects: self._media_player.playbackStateChanged → self._on_playback_state_changed
 - connects: self._media_player.positionChanged → self._on_position_changed
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_panel.py
 The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
-- uses: audio.srt_file, core.episode.rushes.rush_transcript, ml.model_files, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_transcript_view
+- uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_transcript_view
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
-  - signals: download_requested(), transcribe_requested(), cancel_requested()
-  - methods: __init__, get_transcript, show_transcript, show_model_needed, show_downloading, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+5 private)
-- constants: MODEL_NEEDED, DOWNLOADING, WAITING, TRANSCRIBING, STOPPED, DONE
+  - signals: speech_settings_requested(), transcribe_requested(), cancel_requested()
+  - methods: __init__, get_transcript, show_transcript, show_model_needed, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+5 private)
+- constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE
 - connects: self.action_button.clicked → self._on_action_clicked
+- connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_view.py
 The transcript of a rush as a short scrolling list: one line per segment, "00:01:02  text".
@@ -961,6 +981,7 @@ The transcript of a rush as a short scrolling list: one line per segment, "00:01
 - class `RushTranscriptView`: The timed lines of one rush.
   - signals: segment_clicked(float)
   - methods: __init__, set_segments, add_segment, highlight_time (+1 private)
+- connects: self.itemActivated → self._on_item_clicked
 - connects: self.itemClicked → self._on_item_clicked
 
 ## src/easy_saga/ui/episode/rushes/rush_transcription.py
@@ -1009,7 +1030,7 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 - uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts
 - used by: ui.episode.episode_page
 - class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
-  - signals: rushes_changed()
+  - signals: rushes_changed(), speech_settings_requested()
   - methods: __init__, get_rush_paths, get_rush_transcripts, find_block, add_rush_files, remove_block, toggle_active_rush, showEvent, hideEvent, retranslate (+12 private)
 - connects: block.activated → lambda: self._set_active_block(block)
 - connects: block.playback_started → lambda: self._pause_other_blocks(block)
@@ -1020,6 +1041,7 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 - connects: self.loading.rush_files_chosen → self.add_rush_files
 - connects: self.loading.rush_loaded → self._on_rush_loaded
 - connects: self.open_button.clicked → self.loading.choose_rush_files
+- connects: self.transcripts.speech_settings_requested → self.speech_settings_requested
 - connects: self.transcripts.transcripts_changed → self.rushes_changed
 
 ## src/easy_saga/ui/episode/rushes/rushes_transcripts.py
@@ -1027,14 +1049,11 @@ The transcripts of a Rushes tab: which rush needs one, and the shared queue and 
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.speech_model_download, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription
 - used by: ui.episode.rushes.rushes_tab
 - class `RushesTranscripts`: Starts, follows and keeps the transcripts of one tab's rushes.
-  - signals: transcripts_changed()
-  - methods: __init__, get_transcripts, follow_block, on_rush_loaded, forget_block (+15 private)
+  - signals: transcripts_changed(), speech_settings_requested()
+  - methods: __init__, get_transcripts, follow_block, on_rush_loaded, start_waiting_rushes, forget_block (+10 private)
 - connects: panel.cancel_requested → partial(self._cancel, block)
-- connects: panel.download_requested → self._model_download.start
+- connects: panel.speech_settings_requested → self.speech_settings_requested
 - connects: panel.transcribe_requested → partial(self._start_transcript, block)
-- connects: self._model_download.failed → self._on_model_download_failed
-- connects: self._model_download.finished → self._on_model_ready
-- connects: self._model_download.progressed → self._on_model_download_progressed
 - connects: transcription.cancelled → self._on_cancelled
 - connects: transcription.failed → self._on_failed
 - connects: transcription.finished → self._on_finished
@@ -1635,10 +1654,10 @@ The menu bar of the main window: its menus and actions, their shortcuts and thei
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library_window, ui.application.speech_to_text_dialog, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`
-  - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, closeEvent (+29 private)
+  - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, closeEvent (+30 private)
 - connects: characters_tab.actor_assigned → controller.set_character_actor
 - connects: characters_tab.character_changed → self.rename_flow.on_project_character_changed
 - connects: characters_tab.character_rename_requested → self.rename_character
@@ -1663,6 +1682,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: episode_pages.episodes_changed → self._update_window_title
 - connects: episode_pages.highlight_settings_requested → self._show_highlight_settings
 - connects: episode_pages.layout_editing_requested → self._edit_page_layout
+- connects: episode_pages.speech_settings_requested → self._show_speech_to_text_dialog
 - connects: language_action.triggered → lambda _checked, code=language_code: self._change_language(code)
 - connects: menu_action.triggered → lambda _checked=False, handler=on_triggered: handler()
 - connects: menus.tools_menu.aboutToShow → lambda: self.rename_flow.update_undo_action(menus.undo_rename_action)
@@ -1685,6 +1705,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: self.sidebar.new_episode_requested → self._on_new_episode_triggered
 - connects: self.sidebar.page_requested → self.show_page
 - connects: self.sidebar.script_files_dropped → self._import_dropped_scripts
+- connects: self.speech_to_text_dialog.speech_model_ready → episode_pages.start_waiting_rushes
 
 ## src/easy_saga/ui/navigation/__init__.py
 The project tree on the left of the window: the tree, which elements it shows, and moving them to and from tabs.

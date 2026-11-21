@@ -130,6 +130,7 @@ class MainMenus(QObject):
     def _build_tools_menu(self) -> None:
         self.tools_menu = self._window.menuBar().addMenu("")
         self.ai_analysis_action = self._add_action(self.tools_menu, "tools.ai_analysis")
+        self.speech_to_text_action = self._add_action(self.tools_menu, "tools.speech_to_text")
         self.reanalyze_with_ai_action = self._add_action(self.tools_menu, "tools.reanalyze_with_ai")
         self.tools_menu.addSeparator()
         self.rename_character_action = self._add_action(self.tools_menu, "character.rename", _RENAME_CHARACTER_SHORTCUT)
@@ -181,6 +182,7 @@ class MainMenus(QObject):
             self.color_theme_actions["dark"]: self.tr("Dark"),
             self.tools_menu: self.tr("&Tools"),
             self.ai_analysis_action: self.tr("AI analysis…"),
+            self.speech_to_text_action: self.tr("Speech to text…"),
             self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
             self.rename_character_action: self.tr("Rename character…"),
             self.undo_rename_action: self.tr("Undo the rename"),

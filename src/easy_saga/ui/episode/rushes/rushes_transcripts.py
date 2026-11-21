@@ -1,7 +1,8 @@
 """The transcripts of a Rushes tab: which rush needs one, and the shared queue and model download, to its block.
 
-A loaded rush with no transcript, or one made from another version of its file, is transcribed (or waits for the
-speech model, downloaded only when the user asks). Saved transcripts are shown as they are, never made again.
+A loaded rush with no transcript, or one made from another version of its file, is transcribed, or waits for the
+speech model (downloaded from Tools > Speech to text…; `start_waiting_rushes` once it is ready). Saved transcripts
+are shown as they are, never made again.
 """
 
 from collections.abc import Callable
@@ -13,7 +14,7 @@ from PySide6.QtCore import QObject, Signal
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
-from easy_saga.ui.episode.rushes.rush_transcript_panel import DOWNLOADING, MODEL_NEEDED
+from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.common.speech_model_download import get_speech_model_download
 
@@ -25,6 +26,7 @@ class RushesTranscripts(QObject):
     """Starts, follows and keeps the transcripts of one tab's rushes."""
 
     transcripts_changed = Signal()  # a transcript was made or dropped (the project saves them)
+    speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
 
     def __init__(
         self, parent: QObject, find_block: BlockFinder, list_blocks: BlockLister, saved: tuple[RushTranscript, ...]
@@ -36,7 +38,6 @@ class RushesTranscripts(QObject):
         self._transcription = get_rush_transcription()
         self._model_download = get_speech_model_download()
         self._connect_transcription()
-        self._connect_model_download()
 
     def get_transcripts(self, are_blocks_created: bool) -> tuple[RushTranscript, ...]:
         """What the project saves: the blocks' transcripts (the saved ones until the blocks exist)."""
@@ -48,7 +49,7 @@ class RushesTranscripts(QObject):
     def follow_block(self, block: RushBlock) -> None:
         """A new block: its buttons act on its rush; a saved transcript is shown at once."""
         panel = block.transcript_panel
-        panel.download_requested.connect(self._model_download.start)
+        panel.speech_settings_requested.connect(self.speech_settings_requested)
         panel.transcribe_requested.connect(partial(self._start_transcript, block))
         panel.cancel_requested.connect(partial(self._cancel, block))
         saved_transcript = self._saved_by_path.pop(str(block.rush_path), None)
@@ -62,6 +63,12 @@ class RushesTranscripts(QObject):
             return
         self._start_transcript(block)
 
+    def start_waiting_rushes(self) -> None:
+        """The speech model is ready: transcribe the rushes that were waiting for it."""
+        for block in self._list_blocks():
+            if block.transcript_panel.state == MODEL_NEEDED:
+                self._start_transcript(block)
+
     def forget_block(self, block: RushBlock) -> None:
         """The rush was removed: stop its transcription (its transcript goes with it)."""
         self._transcription.cancel(block.rush_path)
@@ -69,23 +76,15 @@ class RushesTranscripts(QObject):
             self.transcripts_changed.emit()
 
     def _start_transcript(self, block: RushBlock) -> None:
-        if self._model_download.is_ready():
+        if self._model_download.is_chosen_model_ready():
             self._transcription.request(block.rush_path)
-        elif self._model_download.is_downloading():
-            block.transcript_panel.show_downloading(0, self._model_download.get_size_bytes())
         else:
             block.transcript_panel.show_model_needed()
 
     def _cancel(self, block: RushBlock) -> None:
-        if block.transcript_panel.state == DOWNLOADING:
-            self._model_download.cancel()
-        else:
-            self._transcription.cancel(block.rush_path)
+        self._transcription.cancel(block.rush_path)
 
-    def _list_blocks_waiting_for_the_model(self) -> list[RushBlock]:
-        return [block for block in self._list_blocks() if block.transcript_panel.state in (MODEL_NEEDED, DOWNLOADING)]
-
-    # ----- The shared queue and download, to the block of the rush -------------------
+    # ----- The shared queue, to the block of the rush --------------------------------
 
     def _connect_transcription(self) -> None:
         transcription = self._transcription
@@ -97,18 +96,13 @@ class RushesTranscripts(QObject):
         transcription.failed.connect(self._on_failed)
         transcription.cancelled.connect(self._on_cancelled)
 
-    def _connect_model_download(self) -> None:
-        self._model_download.progressed.connect(self._on_model_download_progressed)
-        self._model_download.finished.connect(self._on_model_ready)
-        self._model_download.failed.connect(self._on_model_download_failed)
-
     def _on_waiting(self, rush_path: Path) -> None:
         if (block := self._find_block(rush_path)) is not None:
             block.transcript_panel.show_waiting()
 
     def _on_started(self, rush_path: Path) -> None:
         if (block := self._find_block(rush_path)) is not None:
-            block.transcript_panel.show_transcribing(0)
+            block.transcript_panel.show_transcribing(None)  # the model loads first
 
     def _on_segment_found(self, rush_path: Path, segment: SubtitleSegment) -> None:
         if (block := self._find_block(rush_path)) is not None:
@@ -130,15 +124,3 @@ class RushesTranscripts(QObject):
     def _on_cancelled(self, rush_path: Path) -> None:
         if (block := self._find_block(rush_path)) is not None:
             block.transcript_panel.show_stopped()
-
-    def _on_model_download_progressed(self, downloaded_bytes: int, total_bytes: int) -> None:
-        for block in self._list_blocks_waiting_for_the_model():
-            block.transcript_panel.show_downloading(downloaded_bytes, total_bytes)
-
-    def _on_model_ready(self) -> None:
-        for block in self._list_blocks_waiting_for_the_model():
-            self._transcription.request(block.rush_path)
-
-    def _on_model_download_failed(self, error_message: str) -> None:
-        for block in self._list_blocks_waiting_for_the_model():
-            block.transcript_panel.show_model_needed(error_message)
