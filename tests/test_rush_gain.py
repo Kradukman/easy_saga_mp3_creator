@@ -6,6 +6,7 @@ import pytest
 from easy_saga.core.episode.rushes.rush_gain import (
     GainPassage,
     RushGain,
+    get_gain_db_at,
     get_gain_factors,
     is_gain_changed_between,
     with_gain_added,
@@ -38,3 +39,8 @@ def test_factors_at_given_times():
     assert factors == pytest.approx([1.0, 1.995, 1.995, 1.0, 1.0], abs=0.001)
     assert is_gain_changed_between(rush_gain, 1.8, 3.0)
     assert not is_gain_changed_between(rush_gain, 2.0, 3.0)
+
+
+def test_the_gain_at_a_time_is_its_passage_gain_and_0_db_elsewhere():
+    rush_gain = RushGain((GainPassage(1.0, 2.0, 6.0),))
+    assert [get_gain_db_at(rush_gain, time_seconds) for time_seconds in (0.5, 1.0, 1.9, 2.0)] == [0.0, 6.0, 6.0, 0.0]

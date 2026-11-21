@@ -62,6 +62,14 @@ def get_gain_factors(rush_gain: RushGain, times_seconds: numpy.ndarray) -> numpy
     return factors
 
 
+def get_gain_db_at(rush_gain: RushGain, time_seconds: float) -> float:
+    """The gain in dB at one time (0 dB outside the changed passages)."""
+    for passage in rush_gain.passages:
+        if passage.start_seconds <= time_seconds < passage.end_seconds:
+            return passage.gain_db
+    return 0.0
+
+
 def apply_gain_to_peaks(
     maximums: numpy.ndarray, minimums: numpy.ndarray, peak_times: numpy.ndarray, rush_gain: RushGain
 ) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:

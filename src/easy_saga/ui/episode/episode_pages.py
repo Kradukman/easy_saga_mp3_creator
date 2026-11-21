@@ -208,9 +208,9 @@ class EpisodePages(QStackedWidget):
     def set_recording_setups(self, setups_by_episode_id: dict[str, EpisodeRecordingSetups]) -> None:
         """Give each episode the recording setups of its characters."""
         for tab_index in range(self.count()):
-            script_tab = self.get_script_tab(tab_index)
-            episode_id = script_tab.get_episode().episode_id
-            script_tab.set_recording_setups(setups_by_episode_id.get(episode_id, EpisodeRecordingSetups()))
+            episode_id = self.get_script_tab(tab_index).get_episode().episode_id
+            episode_page = self.get_episode_page(tab_index)
+            episode_page.set_recording_setups(setups_by_episode_id.get(episode_id, EpisodeRecordingSetups()))
 
     def start_waiting_rushes(self) -> None:
         """A model is ready (or the automatic analysis turned on): every episode starts the rushes that waited."""

@@ -1,0 +1,110 @@
+"""A montage plan written as a Reaper project (`.rpp`).
+
+An `.rpp` file is Reaper's text format: nested chunks (`<TRACK` … `>`) of one setting per line. Folders are not
+nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the folder depth changes after it
+(`ISBUS 1 1` opens a folder, `ISBUS 2 -n` is the last track of n folders, `ISBUS 0 0` changes nothing). Reaper fills
+every setting left out with its defaults. The audio files are referenced, never copied or changed.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan
+
+REAPER_PROJECT_EXTENSION = "rpp"
+# Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
+_SOURCE_TYPES = {"wav": "WAVE", "aiff": "WAVE", "aif": "WAVE", "mp3": "MP3", "flac": "FLAC", "ogg": "VORBIS"}
+_INDENT = "  "
+
+
+@dataclass(frozen=True)
+class _FlatTrack:
+    """A track in Reaper's flat list: its name, its clips, and the folder depth change after it."""
+
+    name: str
+    clips: tuple[MontageClip, ...]
+    depth_change: int
+
+
+def write_reaper_project(montage_plan: MontagePlan) -> str:
+    """The text of the `.rpp` file of the montage."""
+    lines = ['<REAPER_PROJECT 0.1 "7.0" 0']
+    for flat_track in _flatten_folders(montage_plan.character_folders):
+        lines.extend(_write_track(flat_track))
+    lines.append(">")
+    return "\n".join(lines) + "\n"
+
+
+def save_reaper_project(montage_plan: MontagePlan, project_path: Path) -> None:
+    """Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written."""
+    project_path.write_text(write_reaper_project(montage_plan), encoding="utf-8")
+
+
+def _flatten_folders(folders: tuple[MontageFolder, ...]) -> list[_FlatTrack]:
+    """The folders and tracks in Reaper's order; the last track of each folder closes it."""
+    flat_tracks: list[_FlatTrack] = []
+    for folder in folders:
+        children = _flatten_folders(folder.folders) + [
+            _FlatTrack(track.name, track.clips, 0) for track in folder.tracks
+        ]
+        if not children:  # an empty folder is written as a plain track: a folder must have a last track to close it
+            flat_tracks.append(_FlatTrack(folder.name, (), 0))
+            continue
+        last_child = children[-1]
+        children[-1] = _FlatTrack(last_child.name, last_child.clips, last_child.depth_change - 1)
+        flat_tracks.append(_FlatTrack(folder.name, (), 1))
+        flat_tracks.extend(children)
+    return flat_tracks
+
+
+def _write_track(flat_track: _FlatTrack) -> list[str]:
+    lines = [
+        f"{_INDENT}<TRACK",
+        f"{_INDENT * 2}NAME {_quote(flat_track.name)}",
+        f"{_INDENT * 2}{_write_isbus(flat_track)}",
+    ]
+    for clip in flat_track.clips:
+        lines.extend(_write_item(clip))
+    lines.append(f"{_INDENT}>")
+    return lines
+
+
+def _write_isbus(flat_track: _FlatTrack) -> str:
+    if flat_track.depth_change > 0:
+        return "ISBUS 1 1"
+    if flat_track.depth_change < 0:
+        return f"ISBUS 2 {flat_track.depth_change}"
+    return "ISBUS 0 0"
+
+
+def _write_item(clip: MontageClip) -> list[str]:
+    """A media item: where it is, how long, where it starts in the file, its volume (linear) and its file."""
+    item_indent = _INDENT * 3
+    volume = 10 ** (clip.gain_db / 20)
+    extension = Path(clip.rush_path).suffix.lower().removeprefix(".")
+    return [
+        f"{_INDENT * 2}<ITEM",
+        f"{item_indent}POSITION {_format_number(clip.position_seconds)}",
+        f"{item_indent}LENGTH {_format_number(clip.length_seconds)}",
+        f"{item_indent}SOFFS {_format_number(clip.rush_start_seconds)}",
+        f"{item_indent}VOLPAN {_format_number(volume)} 0 1 -1",
+        f"{item_indent}NAME {_quote(clip.name)}",
+        f"{item_indent}<SOURCE {_SOURCE_TYPES.get(extension, 'WAVE')}",
+        f"{item_indent}{_INDENT}FILE {_quote(clip.rush_path)}",
+        f"{item_indent}>",
+        f"{_INDENT * 2}>",
+    ]
+
+
+def _format_number(value: float) -> str:
+    """Seconds and factors to the microsecond, without useless zeros ("1.5", "0")."""
+    return f"{value:.6f}".rstrip("0").rstrip(".")
+
+
+def _quote(text: str) -> str:
+    """A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.
+    Reaper has no escape character, so a text holding all three loses its backticks (turned into single quotes)."""
+    for quote in ('"', "'", "`"):
+        if quote not in text:
+            return f"{quote}{text}{quote}"
+    return "`" + text.replace("`", "'") + "`"

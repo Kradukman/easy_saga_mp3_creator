@@ -87,6 +87,31 @@ Go through places one after the other, back to the first after the last (a name 
 - used by: core.episode.script.character_highlight, ui.episode.rushes.rush_block
 - functions: `find_next_wrapping()`: The first of `positions` (in order) after `after`, else the first one (wrap); None when there are none.
 
+## src/easy_saga/core/episode/montage/__init__.py
+An episode's montage: its clips laid out by character, setup and kind of take, and written for Reaper.
+
+## src/easy_saga/core/episode/montage/montage_plan.py
+The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.project.project_characters, core.project.project_model, core.project.recording_setups
+- used by: core.episode.montage.reaper_project, ui.episode.montage.montage_tab
+- class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
+- class `MontageClip`: A passage of a rush placed in the montage.
+- class `MontageTrack`: An audio track and its clips, in time order.
+- class `MontageFolder`: A folder track: its folders first, then its tracks.
+  - methods: list_tracks
+- class `MontagePlan`: The montage: one folder per character.
+  - methods: list_tracks, count_clips
+- functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips.
+- constants: DIALOG_GAP_SECONDS
+
+## src/easy_saga/core/episode/montage/reaper_project.py
+A montage plan written as a Reaper project (`.rpp`).
+- uses: core.episode.montage.montage_plan
+- used by: ui.episode.montage.montage_tab
+- class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, and the folder depth change after it.
+- functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
+- constants: REAPER_PROJECT_EXTENSION
+
 ## src/easy_saga/core/episode/rushes/__init__.py
 An episode's rushes: what the project keeps about each audio file (its transcript).
 
@@ -101,7 +126,7 @@ Has every dialog of a character been recorded? Its dialogs in the script with at
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.rushes.character_completeness, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
@@ -122,17 +147,17 @@ Tell the improvisations of a rush from the talk around the takes, after the link
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
-- used by: core.project.project_model, core.project.project_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rush_volume, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
+- used by: core.episode.montage.montage_plan, core.project.project_model, core.project.project_storage, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rush_volume, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
 - class `GainPassage`
 - class `RushGain`: The passages of a rush whose volume was changed, in time order (0 dB elsewhere).
   - methods: is_changed
-- functions: `with_gain_added()`: `delta_db` added to the gain between `start_seconds` and `end_seconds` (clamped to ±24 dB).; `with_gain_reset()`: The span between `start_seconds` and `end_seconds` back to 0 dB.; `get_gain_factors()`: The linear factor (1.0 at 0 dB, about 2.0 at +6 dB) at each time.; `apply_gain_to_peaks()`: The peaks as heard with the gain (clipped to full scale), and True where the gain makes them clip.; `is_gain_changed_between()`
+- functions: `with_gain_added()`: `delta_db` added to the gain between `start_seconds` and `end_seconds` (clamped to ±24 dB).; `with_gain_reset()`: The span between `start_seconds` and `end_seconds` back to 0 dB.; `get_gain_factors()`: The linear factor (1.0 at 0 dB, about 2.0 at +6 dB) at each time.; `get_gain_db_at()`: The gain in dB at one time (0 dB outside the changed passages).; `apply_gain_to_peaks()`: The peaks as heard with the gain (clipped to full scale), and True where the gain makes them clip.; `is_gain_changed_between()`
 - constants: LOWEST_GAIN_DB, HIGHEST_GAIN_DB
 
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file
-- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -543,7 +568,7 @@ Actors of the saga: who voices which character, and how to reach them.
 ## src/easy_saga/core/project/project_characters.py
 The saga's characters across episodes: link the names found in each script to one global character.
 - uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_overview, core.project.project_model
-- used by: core.project.recording_setups, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, core.project.recording_setups, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterAppearance`: A character in one episode: how much they speak there.
 - class `EpisodeCharacterSummary`: What an episode says about its characters, computed once from its corrected analysis.
 - functions: `summarize_episodes()`: One summary per episode, in episode order (the slow part: each episode's corrections are applied once).; `find_project_character()`: The global character with this name, or with it among its script names.; `sync_project_characters()`: Add a global character for each new speaking name; drop empty ones no episode uses any more.; `list_character_appearances()`: For each global character id, the episodes they speak in, in episode order.; `with_character_changed()`: Rename or describe a character; an old name stays a script name, so the scripts still match.; `with_character_highlight_color()`: Give the character with this script name its own highlight color ("" goes back to the selection colors).; `list_highlight_colors()`: Script name -> own highlight color, for the names whose global character has one.; `with_characters_merged()`: The merged character becomes the kept one: its names, description, setups and staging markers go to it.; `list_project_name_knowledge()`: For each episode id, what the *other* episodes know about names (their names, merges, "different" answers).; `find_similar_project_characters()`: Global characters that may be the same one written differently (for the Characters tab).; `find_other_character()`: The global character already called `new_name`, when it is not the one called `old_name` (renaming merges them).; `with_character_renamed()`: The global character called `old_name` is now called `new_name` (the scripts are rewritten by the caller).; `with_similar_characters_dismissed()`: The user said these two characters are different: no episode or tab proposes them again.
@@ -551,7 +576,7 @@ The saga's characters across episodes: link the names found in each script to on
 ## src/easy_saga/core/project/project_model.py
 What a project holds: its episodes (script, analysis, user's decisions), global characters and layouts.
 - uses: core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format
-- used by: core.project.episode_state, core.project.project_actors, core.project.project_characters, core.project.project_storage, core.project.recording_setups, core.project.transcript_storage, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, core.project.episode_state, core.project.project_actors, core.project.project_characters, core.project.project_storage, core.project.recording_setups, core.project.transcript_storage, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `EpisodeSource`: The file an episode was imported from (kept for reference: it is never read again).
 - class `Episode`: One script of the project, with its analysis and everything the user decided.
 - class `RecordingSetup`: A way the actor records a character that needs its own setup ("VO": another distance, another mic).
@@ -575,7 +600,7 @@ Save and load a project folder.
 ## src/easy_saga/core/project/recording_setups.py
 Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, recorded two ways.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_structure, core.project.project_characters, core.project.project_model
-- used by: ui.common.recording_setup_panel, ui.episode.episode_pages, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_tab, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterLine`: One speech of a character, in one episode.
 - class `SetupSuggestion`: A marker that may be a recording setup of the character.
 - class `EpisodeRecordingSetups`: The recording setups as one episode's Characters view shows them.
@@ -896,7 +921,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -955,13 +980,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
+- used by: ui.application.settings_dialog, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.settings_dialog, ui.episode.episode_page, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.settings_dialog, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1005,12 +1030,12 @@ The tabs of a feature as a row of buttons (Script feature: Script, Scenes, Chara
 Episode level: everything about one episode (its script, later its rushes and montage).
 
 ## src/easy_saga/ui/episode/episode_page.py
-One episode's page: its sections Script | Rushes | Montage (montage comes later).
-- uses: core.project.project_model, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.episode.rushes.rushes_section, ui.episode.script.script_tab
+One episode's page: its sections Script | Rushes | Montage.
+- uses: core.episode.rushes.dialog_matching, core.project.project_model, core.project.recording_setups, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
-- class `EpisodePage`: The Script and Rushes sections of the episode, and the placeholder of its Montage section.
+- class `EpisodePage`: The Script, Rushes and Montage sections of the episode.
   - signals: section_dropped(str)
-  - methods: __init__, get_episode, show_script_line, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+4 private)
+  - methods: __init__, get_episode, set_recording_setups, show_script_line, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate, eventFilter, dragEnterEvent, dragLeaveEvent, dropEvent (+5 private)
 - constants: SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION, SECTIONS, SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, MONTAGE_TAB_INDEX
 - connects: self.rushes_tab.script_line_requested → self.show_script_line
 - connects: self.script_tab.episode_changed → self._on_script_changed
@@ -1042,6 +1067,19 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - connects: script_tab.spelling.dictionary_word_added → self.dictionary_word_added
 - connects: script_tab.view_selector.list_dropped → self.element_dropped_as_tab
 - connects: self.currentChanged → self._on_current_page_changed
+
+## src/easy_saga/ui/episode/montage/__init__.py
+The Montage feature of an episode: a rough montage of its rushes, written as a Reaper project.
+
+## src/easy_saga/ui/episode/montage/montage_tab.py
+The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
+- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.project.recording_setups, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- used by: ui.episode.episode_page
+- class `MontageInputs`: What the montage is made from, as the episode has it now.
+- class `MontageTab`: A button that writes the episode's montage as a Reaper project, and what it wrote.
+  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+4 private)
+- constants: LAST_MONTAGE_FOLDER_SETTING
+- connects: self.generate_button.clicked → self._on_generate_clicked
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
 The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.

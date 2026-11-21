@@ -1,4 +1,4 @@
-"""One episode's page: its sections Script | Rushes | Montage (montage comes later).
+"""One episode's page: its sections Script | Rushes | Montage.
 
 A section is a tab, or a node of the project tree (the user's choice): the tab bar lists only the
 sections shown as tabs, and every section can be shown whatever its place. A tab dragged out goes
@@ -10,11 +10,13 @@ from dataclasses import replace
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QLabel, QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.core.episode.rushes.dialog_matching import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
+from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.navigation_element_drag import (
     SECTION_KEY_PREFIX,
     build_section_key,
@@ -22,6 +24,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     read_dragged_element,
     start_element_drag,
 )
+from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 
@@ -34,7 +37,7 @@ TabMenuExtender = Callable[[QMenu, str], None]
 
 
 class EpisodePage(QWidget):
-    """The Script and Rushes sections of the episode, and the placeholder of its Montage section."""
+    """The Script, Rushes and Montage sections of the episode."""
 
     section_dropped = Signal(str)  # element key of a section node dropped here: show it as a tab
 
@@ -52,9 +55,9 @@ class EpisodePage(QWidget):
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
-        self.montage_placeholder = QLabel()
+        self.montage_tab = MontageTab(self._read_montage_inputs)
         self.section_pages = QStackedWidget()
-        for section_widget in (self.script_tab, self.rushes_section, self.montage_placeholder):
+        for section_widget in (self.script_tab, self.rushes_section, self.montage_tab):
             self.section_pages.addWidget(section_widget)
         self.section_tab_bar = QTabBar()
         self.section_tab_bar.setDocumentMode(True)
@@ -83,11 +86,25 @@ class EpisodePage(QWidget):
             rush_gains=self.rushes_tab.get_rush_gains(),
         )
 
+    def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
+        """The setups of the episode's characters: the Script tab shows them, the montage gives them folders."""
+        self.script_tab.set_recording_setups(recording_setups)
+        self.montage_tab.set_recording_setups(recording_setups)
+
     def show_script_line(self, line_index: int) -> None:
         """A clip's dialog double-clicked in Rushes: Script ▸ Script, on that line (like the Characters tab does)."""
         self.show_section(SCRIPT_SECTION)
         self.script_tab.show_script_tab()
         self.script_tab.go_to_line(line_index)
+
+    def _read_montage_inputs(self) -> MontageInputs:
+        """The script's dialogs and the rushes as they are now, for the Montage tab."""
+        return MontageInputs(
+            self.script_tab.get_episode().title,
+            list_dialog_lines(self.script_tab.state.corrected_script),
+            self.rushes_tab.get_rush_transcripts(),
+            dict(self.rushes_tab.get_rush_gains()),
+        )
 
     def _on_script_changed(self) -> None:
         """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops)."""
@@ -155,7 +172,6 @@ class EpisodePage(QWidget):
         }
         for tab_index, section in enumerate(self._tab_sections):
             self.section_tab_bar.setTabText(tab_index, section_titles[section])
-        self.montage_placeholder.setText(self.tr("Coming soon: the montage of this episode"))
 
     def _show_tab_menu(self, menu_position: QPoint) -> None:
         tab_menu = self.build_tab_menu(self.section_tab_bar.tabAt(menu_position))

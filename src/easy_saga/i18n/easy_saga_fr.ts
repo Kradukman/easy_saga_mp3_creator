@@ -669,24 +669,19 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="152"/>
+        <location filename="../ui/episode/episode_page.py" line="169"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="153"/>
+        <location filename="../ui/episode/episode_page.py" line="170"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="154"/>
+        <location filename="../ui/episode/episode_page.py" line="171"/>
         <source>Montage</source>
         <translation>Montage</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/episode_page.py" line="158"/>
-        <source>Coming soon: the montage of this episode</source>
-        <translation>Bientôt : le montage de cet épisode</translation>
     </message>
 </context>
 <context>
@@ -1221,6 +1216,84 @@
         <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="59"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
+    </message>
+</context>
+<context>
+    <name>MontageTab</name>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="80"/>
+        <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
+        <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="91"/>
+        <source>Cannot write the montage</source>
+        <translation>Impossible d’écrire le montage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="92"/>
+        <source>{0} could not be written:
+{1}</source>
+        <translation>{0} n’a pas pu être écrit :
+{1}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="97"/>
+        <source>Written: {0}
+{1}</source>
+        <translation>Écrit : {0}
+{1}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="102"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="156"/>
+        <source>Montage</source>
+        <translation>Montage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="105"/>
+        <source>A rough montage of the episode for Reaper: a folder per character (and per setup), with its good takes, bad takes and improvisations. Every take of a dialog starts at the same time, in the order of the script: keep the one you like.</source>
+        <translation>Un premier montage de l’épisode pour Reaper : un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations. Toutes les prises d’un dialogue commencent au même moment, dans l’ordre du script : gardez celle que vous préférez.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="110"/>
+        <source>Generate Reaper project…</source>
+        <translation>Générer le projet Reaper…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="122"/>
+        <source>Generate Reaper project</source>
+        <translation>Générer le projet Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="124"/>
+        <source>Reaper projects (*.rpp)</source>
+        <translation>Projets Reaper (*.rpp)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="132"/>
+        <source>Good take</source>
+        <translation>Bonne prise</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="133"/>
+        <source>Bad take</source>
+        <translation>Prise ratée</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="134"/>
+        <source>Improvisation</source>
+        <translation>Improvisation</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="135"/>
+        <source>Normal voice</source>
+        <translation>Voix normale</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="142"/>
+        <source>{0} characters, {1} clips on {2} tracks</source>
+        <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
 </context>
 <context>

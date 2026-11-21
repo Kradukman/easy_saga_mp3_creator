@@ -1,0 +1,157 @@
+"""The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
+
+The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
+clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
+clicked (the episode page gives it a function for that), so it is never out of date.
+"""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtGui import QShowEvent
+from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+
+from easy_saga.core.episode.montage.montage_plan import MontageNames, MontagePlan, build_montage_plan
+from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
+from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.rush_gain import RushGain
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.spacing import apply_page_margins
+from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
+
+LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
+
+
+@dataclass(frozen=True)
+class MontageInputs:
+    """What the montage is made from, as the episode has it now."""
+
+    episode_title: str
+    dialog_lines: tuple[DialogLine, ...]
+    transcripts: tuple[RushTranscript, ...]
+    gains_by_path: Mapping[str, RushGain]
+
+
+class MontageTab(QWidget):
+    """A button that writes the episode's montage as a Reaper project, and what it wrote."""
+
+    def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
+        super().__init__()
+        self._read_inputs = read_inputs
+        self._recording_setups = EpisodeRecordingSetups()
+        self.title_label = QLabel()
+        set_text_role(self.title_label, "title")
+        self.explanation_label = QLabel()
+        self.explanation_label.setWordWrap(True)
+        set_text_role(self.explanation_label, "muted")
+        self.generate_button = QPushButton()
+        set_style_role(self.generate_button, "primary")
+        self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)
+        self.generate_button.clicked.connect(self._on_generate_clicked)
+        self.status_label = QLabel()
+        self.status_label.setWordWrap(True)
+        tab_layout = QVBoxLayout(self)
+        apply_page_margins(tab_layout)
+        tab_layout.addWidget(self.title_label)
+        tab_layout.addWidget(self.explanation_label)
+        tab_layout.addWidget(self.generate_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        tab_layout.addWidget(self.status_label)
+        tab_layout.addStretch(1)
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
+
+    def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
+        """The setups of the episode's characters: a character with several gets a folder per setup."""
+        self._recording_setups = recording_setups
+
+    def refresh(self) -> None:
+        """Say what the montage would hold; the button waits for at least one clip linked to a dialog."""
+        montage_plan = self._build_plan()
+        has_clips = montage_plan.count_clips() > 0
+        self.generate_button.setEnabled(has_clips)
+        if has_clips:
+            self.status_label.setText(self._describe_plan(montage_plan))
+        else:
+            self.status_label.setText(
+                self.tr("No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.")
+            )
+
+    def generate_reaper_project(self, project_path: Path) -> MontagePlan | None:
+        """Write the montage to `project_path`; None (and a message) when it cannot be written."""
+        montage_plan = self._build_plan()
+        try:
+            save_reaper_project(montage_plan, project_path)
+        except OSError as error:
+            QMessageBox.warning(
+                self,
+                self.tr("Cannot write the montage"),
+                self.tr("{0} could not be written:\n{1}").format(project_path.name, error),
+            )
+            return None
+        QSettings().setValue(LAST_MONTAGE_FOLDER_SETTING, str(project_path.parent))
+        self.status_label.setText(
+            self.tr("Written: {0}\n{1}").format(str(project_path), self._describe_plan(montage_plan))
+        )
+        return montage_plan
+
+    def retranslate(self) -> None:
+        self.title_label.setText(self.tr("Montage"))
+        self.explanation_label.setText(
+            self.tr(
+                "A rough montage of the episode for Reaper: a folder per character (and per setup), with its good "
+                "takes, bad takes and improvisations. Every take of a dialog starts at the same time, in the order "
+                "of the script: keep the one you like."
+            )
+        )
+        self.generate_button.setText(self.tr("Generate Reaper project…"))
+        if self.isVisible():  # else it is read when shown (no work for the tabs never opened)
+            self.refresh()
+
+    def showEvent(self, event: QShowEvent) -> None:
+        """Read the episode when the tab is shown: the rushes may have been analysed meanwhile."""
+        super().showEvent(event)
+        self.refresh()
+
+    def _on_generate_clicked(self) -> None:
+        chosen_path, _selected_filter = QFileDialog.getSaveFileName(
+            self,
+            self.tr("Generate Reaper project"),
+            str(self._get_default_project_path()),
+            self.tr("Reaper projects (*.rpp)"),
+        )
+        if chosen_path:
+            self.generate_reaper_project(Path(chosen_path).with_suffix(f".{REAPER_PROJECT_EXTENSION}"))
+
+    def _build_plan(self) -> MontagePlan:
+        inputs = self._read_inputs()
+        names = MontageNames(
+            good_take=self.tr("Good take"),
+            bad_take=self.tr("Bad take"),
+            improvisation=self.tr("Improvisation"),
+            normal_voice=self.tr("Normal voice"),
+        )
+        return build_montage_plan(
+            inputs.dialog_lines, inputs.transcripts, inputs.gains_by_path, self._recording_setups, names
+        )
+
+    def _describe_plan(self, montage_plan: MontagePlan) -> str:
+        return self.tr("{0} characters, {1} clips on {2} tracks").format(
+            len(montage_plan.character_folders), montage_plan.count_clips(), len(montage_plan.list_tracks())
+        )
+
+    def _get_default_project_path(self) -> Path:
+        """`<episode title>.rpp` in the last montage folder, else next to the first rush, else at home."""
+        inputs = self._read_inputs()
+        last_folder = QSettings().value(LAST_MONTAGE_FOLDER_SETTING, "", str)
+        if last_folder and Path(last_folder).is_dir():
+            folder = Path(last_folder)
+        elif inputs.transcripts:
+            folder = Path(inputs.transcripts[0].rush_path).parent
+        else:
+            folder = Path.home()
+        file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Montage")
+        return folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}"

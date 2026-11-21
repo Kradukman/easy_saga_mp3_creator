@@ -5,7 +5,7 @@ date by the `expert-software-architect` skill. For the details of a module (clas
 who uses it), search `code_index.md` (generated). Paths are under `src/easy_saga/`.
 
 Levels (see `features_txt/00_architecture.txt`): **application** (the app's own settings), **project** (the
-saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, later Montage).
+saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, Montage).
 `ui/` and `core/` follow these levels; `core/` never imports Qt widgets.
 
 **Vocabulary** (the user's words → the code's):
@@ -92,6 +92,7 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
   Script tab signals up, applies the tab choices of the navigation layout.
 - `episode_page.py`: sections Script | Rushes | Montage, tab bar of the sections shown as tabs, tab drag
   out / section drop back. `EpisodePage.get_episode()` = the script tab's episode + the rush paths (what is saved).
+  `EpisodePage.set_recording_setups` (from `EpisodePages`, sent by `ProjectController`) feeds Script and Montage.
 
 ## Rushes tab — `ui/episode/rushes/`
 `rushes_tab.py` (`RushesTab`) is the list: a scroll area of `RushBlock`s (`rush_block.py`, a `role="card"` frame: name,
@@ -205,6 +206,21 @@ changed" note, reset entries of the right-click menu) → `RushesTab.rushes_chan
 soundfile, gain applied, clipped), since Qt's media player cannot raise the volume.
 - Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
+
+## Montage tab — `ui/episode/montage/`
+`montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
+in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
+are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
+`list_dialog_lines` of the corrected script, rush transcripts, gains). Folder names are translated here
+(`MontageNames`) and passed to the core.
+Core `core/episode/montage/`: `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
+one slot per dialog in script order, all its clips start together, next slot after the longest + `DIALOG_GAP_SECONDS`;
+folders character → setup (only when it uses more than one: `CharacterLine` ranges of `EpisodeRecordingSetups`) →
+Good / Bad / Improvisation (left out when empty) → tracks re-used by every dialog; gain = `rush_gain.get_gain_db_at`
+the clip's middle) and `reaper_project.py` (`write_reaper_project`: flat `<TRACK>` list, `ISBUS` opens / closes the
+folders, one `<ITEM>` per clip with `SOFFS`, `VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`).
+- Another montage format → a writer next to `reaper_project.py` from the same `MontagePlan`; a new folder rule →
+  `montage_plan.py`; what the tab shows → `montage_tab.py`.
 
 ## Script tab — `ui/episode/script/` (the biggest feature)
 `script_tab.py` (`ScriptTab`, ~390 lines) only assembles and wires: widgets built by `script_tab_widgets.py`
