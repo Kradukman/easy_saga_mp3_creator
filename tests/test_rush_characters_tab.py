@@ -1,0 +1,211 @@
+"""Rushes ▸ Characters: each character's dialogs with their takes, and a dialog's takes as clip blocks."""
+
+from pathlib import Path
+
+import numpy
+import soundfile
+
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_transcript
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.episode.rushes.characters.rush_characters_tab import (
+    CHARACTER_DIALOGS_COLUMN,
+    CHARACTER_NAME_COLUMN,
+    CHARACTER_TAKES_COLUMN,
+    LINE_TAKES_COLUMN,
+    LINE_TEXT_COLUMN,
+)
+from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, RushesSection
+
+SAMPLE_RATE = 16000
+SCRIPT = [
+    ScriptElement(ScriptElementType.SCENE, "SCÈNE 1"),
+    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+    ScriptElement(ScriptElementType.DIALOG, "Hello all."),
+    ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+    ScriptElement(ScriptElementType.DIALOG, "Par ici, vite ! La porte est fermée."),
+    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+    ScriptElement(ScriptElementType.DIALOG, "Attends-moi, je ne vois rien."),
+]
+CLIPS = (
+    SubtitleSegment(0.5, 1.5, "Hello all."),
+    SubtitleSegment(2.0, 4.0, "Par ici, vite ! La porte est fermée."),
+    SubtitleSegment(4.5, 5.5, "Par ici, vite"),  # a bad take of the same dialog
+    SubtitleSegment(6.0, 7.5, "Attends-moi, je ne vois rien."),
+)
+
+
+def _build_section(qtbot, tmp_path, monkeypatch):
+    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    rush_path = tmp_path / "take.wav"
+    soundfile.write(str(rush_path), numpy.zeros(SAMPLE_RATE * 9, dtype="float32"), SAMPLE_RATE)
+    section = RushesSection((str(rush_path),), (build_rush_transcript(rush_path, "fr", CLIPS),))
+    qtbot.addWidget(section)
+    section.resize(1200, 800)
+    section.show()
+    rushes_tab = section.rushes_tab
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
+    rushes_tab.set_script(analyze_script_elements(SCRIPT, Path("episode.fountain")))
+    rushes_tab.dialog_linking.link_now()
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is not None, timeout=5000)
+    section.show_tab(CHARACTERS_TAB_INDEX)
+    return section
+
+
+def _row_texts(table, row):
+    return [table.item(row, column).text() for column in range(table.columnCount())]
+
+
+def test_characters_are_listed_with_their_dialogs_and_takes(qtbot, tmp_path, monkeypatch):
+    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
+    characters_table = characters_tab.characters_table
+
+    rows = [_row_texts(characters_table, row) for row in range(characters_table.rowCount())]
+    assert [
+        (row[CHARACTER_NAME_COLUMN], row[CHARACTER_DIALOGS_COLUMN], row[CHARACTER_TAKES_COLUMN]) for row in rows
+    ] == [
+        ("JOE", "2", "2"),
+        ("NELI", "1", "2"),
+    ]
+
+    characters_tab.select_character("NELI")
+
+    (neli_line,) = [_row_texts(characters_tab.lines_table, 0)]
+    assert (neli_line[LINE_TEXT_COLUMN], neli_line[LINE_TAKES_COLUMN]) == ("Par ici, vite ! La porte est fermée.", "2")
+
+
+def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, monkeypatch):
+    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
+    characters_tab.select_character("NELI")
+
+    characters_tab.lines_table.cellClicked.emit(0, LINE_TEXT_COLUMN)
+
+    clip_blocks = characters_tab.takes_panel.clip_blocks
+    assert [clip_block.segment.text for clip_block in clip_blocks] == [
+        "Par ici, vite ! La porte est fermée.",
+        "Par ici, vite",
+    ]
+    assert characters_tab.takes_panel.title_label.text() == "Takes of NELI: Par ici, vite ! La porte est fermée."
+    good_take, bad_take = clip_blocks
+    assert good_take.get_chosen_kind() == TakeKind.GOOD and bad_take.get_chosen_kind() == TakeKind.BAD
+    visible_start, visible_end = good_take.waveform_view.get_visible_time_range()
+    assert (visible_start, visible_end) == (1.0, 5.0)  # the clip and a second on each side
+    assert good_take.waveform_view.get_clip_band() == (2.0, 4.0)
+
+
+def test_a_clip_plays_alone_and_stops_at_its_end(qtbot, tmp_path, monkeypatch):
+    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    clip_block = characters_tab.takes_panel.clip_blocks[0]
+    monkeypatch.setattr(clip_block.playback, "is_playing", lambda: True)
+
+    clip_block._on_position_changed(4.02)  # just past the clip's end, while playing
+
+    assert clip_block.playback.get_position_seconds() == 2.0  # back to its start
+
+
+def test_kind_text_and_unlink_made_on_a_clip_go_to_the_rushes_transcript(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    good_take, bad_take = characters_tab.takes_panel.clip_blocks
+
+    bad_take.kind_buttons.button(2).click()  # Not a take
+    good_take.text_field.setText("Par ici, vite ! La porte est fermée à clé.")
+    good_take.text_field.editingFinished.emit()
+
+    transcript = section.rushes_tab.get_rush_transcripts()[0]
+    assert (transcript.clip_marks[2].kind, transcript.clip_marks[2].is_kind_set_by_user) == (TakeKind.NOT_A_TAKE, True)
+    assert transcript.segments[1].text == "Par ici, vite ! La porte est fermée à clé."
+
+    bad_take.unlink_button.click()
+
+    assert len(characters_tab.takes_panel.clip_blocks) == 1
+    assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link is None
+
+
+def _drop_clip_edge(clip_block, edge_index, seconds):
+    """Drag an edge of the clip band to `seconds` and let it go."""
+    clip_edge = clip_block.waveform_view._clip_band.lines[edge_index]
+    clip_edge.setValue(seconds)
+    clip_edge.sigPositionChangeFinished.emit(clip_edge)
+
+
+def test_shortening_a_clip_saves_its_new_end_in_the_transcript(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    good_take = characters_tab.takes_panel.clip_blocks[0]
+
+    _drop_clip_edge(good_take, 1, 3.5)  # half a second shorter
+
+    assert section.rushes_tab.get_rush_transcripts()[0].segments[1] == SubtitleSegment(
+        2.0, 3.5, "Par ici, vite ! La porte est fermée."
+    )
+    assert good_take.times_label.text().startswith("00:00:02.000 – 00:00:03.500")
+    rushes_table = section.rushes_tab.blocks[0].transcript_panel.transcript_view
+    assert rushes_table.item(1, 1).text() == "00:00:03.500"  # the Rushes tab shows it too
+
+
+def test_extending_a_clip_past_the_view_shows_more_of_the_waveform(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    good_take = characters_tab.takes_panel.clip_blocks[0]
+    assert good_take.waveform_view.get_visible_time_range() == (1.0, 5.0)
+
+    _drop_clip_edge(good_take, 0, 0.5)  # extended to before the view's start
+
+    visible_start, _visible_end = good_take.waveform_view.get_visible_time_range()
+    assert visible_start < 0.5
+    assert section.rushes_tab.get_rush_transcripts()[0].segments[1].start_seconds == 0.5
+
+
+def test_a_similar_clip_linked_elsewhere_is_linked_here_in_one_click(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    rushes_tab = section.rushes_tab
+    bad_take_row = 2
+    rushes_tab.blocks[0].transcript_panel.unlink(bad_take_row)  # "Par ici, vite" left without a dialog
+    characters_tab.refresh()
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    similar_clips_table = characters_tab.takes_panel.similar_clips_table
+    assert len(characters_tab.takes_panel.clip_blocks) == 1
+    assert similar_clips_table.rowCount() == 1
+    assert similar_clips_table.item(0, 2).text() == "Par ici, vite"
+    assert similar_clips_table.item(0, 3).text() == "not linked"
+
+    similar_clips_table.cellWidget(0, 4).click()  # Link here
+
+    assert len(characters_tab.takes_panel.clip_blocks) == 2
+    assert rushes_tab.get_rush_transcripts()[0].clip_marks[bad_take_row].is_link_set_by_user
+
+
+def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    bad_take = characters_tab.takes_panel.clip_blocks[1]
+
+    def choose_joes_last_dialog(picker):
+        picker.dialogs_table.selectRow(2)  # JOE: Attends-moi, je ne vois rien.
+        return True
+
+    monkeypatch.setattr(DialogPickerDialog, "exec", choose_joes_last_dialog)
+
+    bad_take.move_button.click()
+
+    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.clip_blocks] == [
+        "Par ici, vite ! La porte est fermée."
+    ]
+    moved_link = section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link
+    assert moved_link.line_text == "Attends-moi, je ne vois rien."

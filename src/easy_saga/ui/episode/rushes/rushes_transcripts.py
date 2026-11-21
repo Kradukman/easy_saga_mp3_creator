@@ -27,6 +27,7 @@ class RushesTranscripts(QObject):
 
     transcripts_changed = Signal()  # a transcript was made or dropped (the project saves them)
     speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
+    transcript_finished = Signal()  # a rush was transcribed (its clips can be linked to the script)
 
     def __init__(
         self, parent: QObject, find_block: BlockFinder, list_blocks: BlockLister, saved: tuple[RushTranscript, ...]
@@ -117,6 +118,7 @@ class RushesTranscripts(QObject):
         if (block := self._find_block(rush_path)) is not None:
             block.transcript_panel.show_transcript(transcript)
             self.transcripts_changed.emit()
+            self.transcript_finished.emit()
 
     def _on_failed(self, rush_path: Path, error_message: str) -> None:
         if (block := self._find_block(rush_path)) is not None:

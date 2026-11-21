@@ -490,6 +490,62 @@
     </message>
 </context>
 <context>
+    <name>ClipBlock</name>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="109"/>
+        <source>Unlink</source>
+        <translation>Délier</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="110"/>
+        <source>This clip is not a take of this dialog</source>
+        <translation>Ce clip n’est pas une prise de ce dialogue</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="111"/>
+        <source>Move to another line…</source>
+        <translation>Déplacer vers une autre réplique…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="112"/>
+        <source>This clip is a take of another dialog: choose it</source>
+        <translation>Ce clip est une prise d’un autre dialogue : choisissez-le</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="113"/>
+        <source>What is said in the clip</source>
+        <translation>Ce qui est dit dans le clip</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_block.py" line="115"/>
+        <source>(the rush is still loading)</source>
+        <translation>(le rush est en cours de chargement)</translation>
+    </message>
+</context>
+<context>
+    <name>ClipTakesPanel</name>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="76"/>
+        <source>Takes of {0}</source>
+        <translation>Prises de {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="79"/>
+        <source>Click a dialog to see and hear its takes</source>
+        <translation>Cliquez sur un dialogue pour voir et écouter ses prises</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="81"/>
+        <source>No take of this dialog in the rushes</source>
+        <translation>Aucune prise de ce dialogue dans les rushs</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="85"/>
+        <source>Similar clips not linked here ({0})</source>
+        <translation>Clips proches non liés ici ({0})</translation>
+    </message>
+</context>
+<context>
     <name>ColorMenu</name>
     <message>
         <location filename="../ui/common/color_choice.py" line="62"/>
@@ -498,24 +554,52 @@
     </message>
 </context>
 <context>
+    <name>DialogPickerDialog</name>
+    <message>
+        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="61"/>
+        <source>Link to a dialog</source>
+        <translation>Lier à un dialogue</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="62"/>
+        <source>Search a character, a scene or words of the dialog</source>
+        <translation>Chercher un personnage, une scène ou des mots du dialogue</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="63"/>
+        <source>Character</source>
+        <translation>Personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="63"/>
+        <source>Scene</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="63"/>
+        <source>Dialog</source>
+        <translation>Dialogue</translation>
+    </message>
+</context>
+<context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="137"/>
+        <location filename="../ui/episode/episode_page.py" line="144"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="138"/>
+        <location filename="../ui/episode/episode_page.py" line="145"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="139"/>
+        <location filename="../ui/episode/episode_page.py" line="146"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="143"/>
+        <location filename="../ui/episode/episode_page.py" line="150"/>
         <source>Coming soon: the montage of this episode</source>
         <translation>Bientôt : le montage de cet épisode</translation>
     </message>
@@ -1515,59 +1599,93 @@
 <context>
     <name>RushBlock</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="90"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="96"/>
         <source>Remove this rush (the file itself is kept)</source>
         <translation>Retirer ce rush (le fichier lui-même est conservé)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="100"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="106"/>
         <source>Missing: {0}</source>
         <translation>Introuvable : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="102"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="108"/>
         <source>Loading… {0} %</source>
         <translation>Chargement… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="104"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="110"/>
         <source>{0} kHz</source>
         <translation>{0} kHz</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="110"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="116"/>
         <source>1 saturation</source>
         <translation>1 saturation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="111"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="117"/>
         <source>{0} saturations</source>
         <translation>{0} saturations</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="116"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="122"/>
         <source>Go to the next saturation (clipping). Saturated at:</source>
         <translation>Aller à la saturation suivante (écrêtage). Saturé à :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="120"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="126"/>
         <source>and {0} more</source>
         <translation>et {0} de plus</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="183"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="189"/>
         <source>Add a transcript line</source>
         <translation>Ajouter une ligne de transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="187"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="193"/>
         <source>Not while the rush is transcribed</source>
         <translation>Pas pendant la transcription du rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_block.py" line="189"/>
+        <location filename="../ui/episode/rushes/rush_block.py" line="195"/>
         <source>Select a passage first: drag on the waveform</source>
         <translation>Sélectionnez d’abord un passage : glissez sur la forme d’onde</translation>
+    </message>
+</context>
+<context>
+    <name>RushCharactersTab</name>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="116"/>
+        <source>Search a character</source>
+        <translation>Chercher un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="117"/>
+        <source>Character</source>
+        <translation>Personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="117"/>
+        <source>Dialogs</source>
+        <translation>Dialogues</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="117"/>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="118"/>
+        <source>Takes</source>
+        <translation>Prises</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="118"/>
+        <source>Scene</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/rush_characters_tab.py" line="118"/>
+        <source>Dialog</source>
+        <translation>Dialogue</translation>
     </message>
 </context>
 <context>
@@ -1598,57 +1716,62 @@
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="126"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="163"/>
+        <source>(dialog not in the script any more) {0}</source>
+        <translation>(dialogue absent du script) {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="201"/>
         <source>Transcribe the rush again: its lines, hand-made ones too, are replaced</source>
         <translation>Transcrire le rush à nouveau : ses lignes, même celles ajoutées à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="141"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="216"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Speech to text…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Transcription de la parole…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="143"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="218"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="145"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="220"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="147"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="222"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="150"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="225"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="151"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="226"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="155"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="230"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="156"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="231"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="161"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="236"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="163"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="238"/>
         <source>Transcribe</source>
         <translation>Transcrire</translation>
     </message>
@@ -1656,29 +1779,55 @@
 <context>
     <name>RushTranscriptView</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="119"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="119"/>
         <source>End</source>
         <translation>Fin</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="88"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="119"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="125"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="119"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="168"/>
+        <source>Kind</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="119"/>
+        <source>Dialog</source>
+        <translation>Dialogue</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="165"/>
         <source>Edit text</source>
         <translation>Modifier le texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="126"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="166"/>
         <source>Delete line</source>
         <translation>Supprimer la ligne</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="175"/>
+        <source>No kind</source>
+        <translation>Aucun type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="176"/>
+        <source>Link to a dialog…</source>
+        <translation>Lier à un dialogue…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="177"/>
+        <source>Unlink</source>
+        <translation>Délier</translation>
     </message>
 </context>
 <context>
@@ -1735,19 +1884,32 @@
     </message>
 </context>
 <context>
+    <name>RushesSection</name>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="42"/>
+        <source>Rushes</source>
+        <translation>Rushs</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="43"/>
+        <source>Characters</source>
+        <translation>Personnages</translation>
+    </message>
+</context>
+<context>
     <name>RushesTab</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="108"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="134"/>
         <source>Open rushes…</source>
         <translation>Ouvrir des rushs…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="109"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="135"/>
         <source>Choose audio files (or drop them on this tab)</source>
         <translation>Choisir des fichiers audio (ou les déposer sur cet onglet)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="110"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="136"/>
         <source>Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)</source>
         <translation>Déposez des fichiers audio ici (WAV, AIFF, MP3, FLAC, OGG)</translation>
     </message>
@@ -2625,6 +2787,39 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
 </context>
 <context>
+    <name>SimilarClipsTable</name>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="39"/>
+        <source>not linked</source>
+        <translation>non lié</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="40"/>
+        <source>Link here</source>
+        <translation>Lier ici</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="47"/>
+        <source>Rush</source>
+        <translation>Rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="47"/>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="47"/>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="47"/>
+        <source>Linked to</source>
+        <translation>Lié à</translation>
+    </message>
+</context>
+<context>
     <name>SimilarNamesPanel</name>
     <message>
         <location filename="../ui/common/similar_names_panel.py" line="54"/>
@@ -2726,6 +2921,29 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/application/speech_to_text_dialog.py" line="64"/>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>TakeKind</name>
+    <message>
+        <location filename="../ui/episode/rushes/take_kind_presentation.py" line="13"/>
+        <source>Good take</source>
+        <translation>Bonne prise</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/take_kind_presentation.py" line="14"/>
+        <source>Bad take</source>
+        <translation>Prise ratée</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/take_kind_presentation.py" line="15"/>
+        <source>Not a take</source>
+        <translation>Hors prise</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/take_kind_presentation.py" line="16"/>
+        <source>Improvisation</source>
+        <translation>Improvisation</translation>
     </message>
 </context>
 <context>

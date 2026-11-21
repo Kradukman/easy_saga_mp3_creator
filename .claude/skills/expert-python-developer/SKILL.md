@@ -27,7 +27,8 @@ src/easy_saga/
 │           ├── analysis/       # line types: classifier, markers, cues, format profile, corrections, AI
 │           └── editing/        # the editor's model: typed elements, navigation, clipboard,
 │                               #   page layouts, Fountain export
-│   │   └── rushes/             # an episode's rushes: their transcripts (rush_transcript)
+│   │   └── rushes/             # an episode's rushes: transcripts and clip marks (rush_transcript),
+│   │                           #   clips linked to the script's dialogs (dialog_matching)
 │                               # later: episode/montage/, application/ (sound library)
 ├── audio/          # Audio files, no Qt: formats, header (rate, length), waveform peaks, time codes;
 │                   #   read with soundfile, block by block (playback is Qt: ui/episode/rushes/)

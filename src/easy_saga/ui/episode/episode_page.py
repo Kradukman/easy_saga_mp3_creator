@@ -22,7 +22,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     read_dragged_element,
     start_element_drag,
 )
-from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
+from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 
 SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION = "script", "rushes", "montage"
@@ -47,10 +47,13 @@ class EpisodePage(QWidget):
         self.script_tab = ScriptTab(episode)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
-        self.rushes_tab = RushesTab(episode.rush_paths, episode.rush_transcripts)
+        self.rushes_section = RushesSection(episode.rush_paths, episode.rush_transcripts)
+        self.rushes_tab = self.rushes_section.rushes_tab
+        self.rushes_tab.set_script(self.script_tab.state.corrected_script)
+        self.script_tab.episode_changed.connect(self._on_script_changed)
         self.montage_placeholder = QLabel()
         self.section_pages = QStackedWidget()
-        for section_widget in (self.script_tab, self.rushes_tab, self.montage_placeholder):
+        for section_widget in (self.script_tab, self.rushes_section, self.montage_placeholder):
             self.section_pages.addWidget(section_widget)
         self.section_tab_bar = QTabBar()
         self.section_tab_bar.setDocumentMode(True)
@@ -77,6 +80,10 @@ class EpisodePage(QWidget):
             rush_paths=self.rushes_tab.get_rush_paths(),
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
         )
+
+    def _on_script_changed(self) -> None:
+        """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops)."""
+        self.rushes_tab.set_script(self.script_tab.state.corrected_script)
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""

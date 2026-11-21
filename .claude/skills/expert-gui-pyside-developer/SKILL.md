@@ -34,7 +34,8 @@ src/easy_saga/ui/
 │   ├── script/              # the Script tab: ScriptTab, read view, lists, menus
 │   │   ├── editor/          # script editor, its toolbar, highlighting, page layouts and layout dialog
 │   │   └── character_review/  # the episode's characters: similar names, setups, shared and group lines
-│   └── rushes/              # the Rushes tab: drop / open, waveform, playback, zoom
+│   └── rushes/              # the Rushes feature (rushes_section: Rushes | Characters): rushes, transcripts
+│       └── characters/      # its Characters tab: each dialog's takes as clip blocks
 │                            #   later: montage/ next to script/
 └── common/                  # pieces used by several features: helpers, small generic widgets
 ```

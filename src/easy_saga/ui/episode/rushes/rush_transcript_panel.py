@@ -2,26 +2,36 @@
 
 States: the model is needed (a link to Tools > Speech to text…, Transcribe disabled), waiting for another rush,
 transcribing (Cancel), cancelled or failed (Transcribe), done (the language and the number of lines).
-The tab decides; the panel shows.
+The tab decides; the panel shows. The user's edits of the lines (text, kind of take, linked dialog) are made here.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.dialog_matching import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
+    ClipLink,
     RushTranscript,
+    TakeKind,
     build_rush_transcript,
+    resolve_clip_link,
     with_added_segment,
+    with_clip_kind,
+    with_clip_linked,
+    with_clip_unlinked,
     with_segment_text,
     without_segment,
 )
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
+from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
+from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
 
 MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE = "model_needed", "waiting", "transcribing", "stopped", "done"
 
@@ -40,6 +50,7 @@ class RushTranscriptPanel(QWidget):
         self._percent_done: int | None = None  # None: the model loads, no progress known yet
         self._error_message = ""
         self._transcript: RushTranscript | None = None
+        self._dialog_lines_by_index: dict[int, DialogLine] = {}
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         set_text_role(self.status_label, "muted")
@@ -51,6 +62,9 @@ class RushTranscriptPanel(QWidget):
         self.transcript_view = RushTranscriptView()
         self.transcript_view.text_edited.connect(self.change_line_text)
         self.transcript_view.delete_requested.connect(self.delete_line)
+        self.transcript_view.kind_chosen.connect(self.set_kind)
+        self.transcript_view.link_requested.connect(self._choose_dialog)
+        self.transcript_view.unlink_requested.connect(self.unlink)
         self._build_layout()
         self._show_state("")
         follow_changes(self, on_language_change=self.retranslate)
@@ -61,7 +75,27 @@ class RushTranscriptPanel(QWidget):
     def show_transcript(self, transcript: RushTranscript) -> None:
         self._transcript = transcript
         self.transcript_view.set_segments(transcript.segments)
+        self._show_clip_marks()
         self._show_state(DONE)
+
+    def set_dialog_lines(self, dialog_lines: tuple[DialogLine, ...]) -> None:
+        """The script's dialogs (to show the linked ones and to choose one)."""
+        self._dialog_lines_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
+        if self.state == DONE:
+            self._show_clip_marks()
+
+    def set_kind(self, row: int, take_kind: TakeKind | None) -> None:
+        """The user's kind of take for clip `row` (the automatic linking keeps it)."""
+        self._edit_marks(lambda transcript: with_clip_kind(transcript, row, take_kind))
+
+    def link_to(self, row: int, dialog_line: DialogLine) -> None:
+        """The user links clip `row` to this dialog (the automatic linking keeps it)."""
+        clip_link = ClipLink(dialog_line.line_index, dialog_line.text)
+        self._edit_marks(lambda transcript: with_clip_linked(transcript, row, clip_link))
+
+    def unlink(self, row: int) -> None:
+        """Clip `row` is a take of no dialog (and stays so: the automatic linking does not link it again)."""
+        self._edit_marks(lambda transcript: with_clip_unlinked(transcript, row))
 
     def can_add_line(self) -> bool:
         """Not while the rush is (about to be) transcribed: its new transcript would replace the line."""
@@ -87,6 +121,47 @@ class RushTranscriptPanel(QWidget):
         self._transcript = without_segment(self._transcript, row)
         self.show_transcript(self._transcript)
         self.transcript_edited.emit()
+
+    def _edit_marks(self, edit_transcript: Callable[[RushTranscript], RushTranscript]) -> None:
+        if self._transcript is None:
+            return
+        self._transcript = edit_transcript(self._transcript)
+        self._show_clip_marks()
+        self.transcript_edited.emit()
+
+    def _choose_dialog(self, row: int) -> None:
+        """Right-click ▸ Link to a dialog…: the picker opens on the dialog closest to the clip's words."""
+        if self._transcript is None or not self._dialog_lines_by_index:
+            return
+        dialog_picker = DialogPickerDialog(
+            tuple(self._dialog_lines_by_index.values()), self._transcript.segments[row].text, self
+        )
+        if dialog_picker.exec() and (chosen_dialog := dialog_picker.get_chosen_dialog()) is not None:
+            self.link_to(row, chosen_dialog)
+        dialog_picker.deleteLater()
+
+    def _show_clip_marks(self) -> None:
+        if self._transcript is None:
+            return
+        dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in self._dialog_lines_by_index.items()}
+        for row, clip_marks in enumerate(self._transcript.clip_marks):
+            self.transcript_view.set_row_marks(
+                row,
+                clip_marks.kind,
+                is_kind_automatic=not clip_marks.is_kind_set_by_user,
+                dialog_label=self._get_dialog_label(clip_marks.link, dialog_texts),
+                is_link_automatic=not clip_marks.is_link_set_by_user,
+            )
+
+    def _get_dialog_label(self, clip_link: ClipLink | None, dialog_texts: dict[int, str]) -> str:
+        if clip_link is None:
+            return ""
+        if not dialog_texts:  # the script is not known yet
+            return clip_link.line_text
+        line_index = resolve_clip_link(clip_link, dialog_texts)
+        if line_index is None:
+            return self.tr("(dialog not in the script any more) {0}").format(clip_link.line_text)
+        return format_dialog_label(self._dialog_lines_by_index[line_index])
 
     def show_model_needed(self) -> None:
         """The chosen speech model is not downloaded: nothing can run until it is (Transcribe is disabled)."""

@@ -1,7 +1,7 @@
 """The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
 
-`RushesTab` only assembles: `RushLoading` (drops, dialog, background reading), one `RushBlock` per rush and
-`RushesTranscripts` (speech to text of each rush).
+`RushesTab` only assembles: `RushLoading` (drops, dialog, background reading), one `RushBlock` per rush,
+`RushesTranscripts` (speech to text of each rush) and `DialogLinking` (each clip linked to a script dialog).
 It keeps the order, refuses a file already open, removes a block on request, lets one rush sound at a time,
 and sends Space to the active block (the last one used).
 """
@@ -18,7 +18,10 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
+from easy_saga.core.episode.rushes.dialog_matching import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.ui.episode.rushes.dialog_linking import DialogLinking
 from easy_saga.ui.episode.rushes.rush_loading import RushLoading
 from easy_saga.ui.episode.rushes.rushes_transcripts import RushesTranscripts
 
@@ -28,6 +31,7 @@ class RushesTab(QWidget):
 
     rushes_changed = Signal()  # a rush or a transcript was added or removed (the project saves them)
     speech_settings_requested = Signal()  # a rush's link to Tools > Speech to text…
+    dialog_lines_changed = Signal()  # the script's dialogs changed (the Characters tab lists them)
 
     def __init__(self, rush_paths: tuple[str, ...] = (), rush_transcripts: tuple[RushTranscript, ...] = ()) -> None:
         super().__init__()
@@ -45,6 +49,10 @@ class RushesTab(QWidget):
         self.transcripts = RushesTranscripts(self, self.find_block, lambda: self.blocks, rush_transcripts)
         self.transcripts.transcripts_changed.connect(self.rushes_changed)
         self.transcripts.speech_settings_requested.connect(self.speech_settings_requested)
+        self.dialog_linking = DialogLinking(
+            self, self.get_rush_transcripts, self.set_transcript, self._set_dialog_lines
+        )
+        self.transcripts.transcript_finished.connect(self.dialog_linking.schedule)
         play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
         play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         play_pause_shortcut.activated.connect(self.toggle_active_rush)
@@ -61,6 +69,24 @@ class RushesTab(QWidget):
     def get_rush_transcripts(self) -> tuple[RushTranscript, ...]:
         """The rushes' transcripts: what the project saves."""
         return self.transcripts.get_transcripts(are_blocks_created=self._waiting_saved_paths is None)
+
+    def set_script(self, analyzed_script: AnalyzedScript) -> None:
+        """The episode's script: the clips are linked to its dialogs."""
+        self.dialog_linking.set_script(analyzed_script)
+
+    def set_transcript(self, transcript: RushTranscript) -> None:
+        """A rush's transcript changed elsewhere (the linking, the Characters tab): show it and save it.
+
+        Not while that rush is being transcribed: its new transcript will come instead."""
+        block = self.find_block(Path(transcript.rush_path))
+        if block is None or not block.transcript_panel.can_add_line():
+            return
+        block.transcript_panel.show_transcript(transcript)
+        self.rushes_changed.emit()
+
+    def get_transcript(self, rush_path: Path) -> RushTranscript | None:
+        block = self.find_block(rush_path)
+        return block.transcript_panel.get_transcript() if block is not None else None
 
     def find_block(self, rush_path: Path) -> RushBlock | None:
         return next((block for block in self.blocks if block.rush_path == rush_path), None)
@@ -156,6 +182,7 @@ class RushesTab(QWidget):
                 self.loading.open_rush_file(saved_path)
             else:
                 block.show_missing()
+        self.dialog_linking.schedule()  # the saved transcripts have blocks now
 
     def _add_block(self, rush_path: Path) -> RushBlock:
         block = RushBlock(rush_path)
@@ -164,10 +191,16 @@ class RushesTab(QWidget):
         block.activated.connect(lambda: self._set_active_block(block))
         self.loading.watch_drops_on(block.waveform_view.viewport())
         self.transcripts.follow_block(block)
+        block.transcript_panel.set_dialog_lines(self.dialog_linking.dialog_lines)
         self.blocks_layout.insertWidget(len(self.blocks), block)  # before the stretch
         self.blocks.append(block)
         self._update_hint()
         return block
+
+    def _set_dialog_lines(self, dialog_lines: tuple[DialogLine, ...]) -> None:
+        for block in self.blocks:
+            block.transcript_panel.set_dialog_lines(dialog_lines)
+        self.dialog_lines_changed.emit()
 
     def _discard_block(self, block: RushBlock) -> None:
         block.release()

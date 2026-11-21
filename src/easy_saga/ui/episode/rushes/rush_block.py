@@ -38,6 +38,7 @@ class RushBlock(QFrame):
         set_style_role(self, "card")
         self.rush_path = rush_path
         self._audio_info: AudioFileInfo | None = None
+        self._waveform_peaks: WaveformPeaks | None = None
         self._saturations: tuple[Saturation, ...] = ()
         self._loading_percent: int | None = None
         self._is_missing = False
@@ -55,6 +56,10 @@ class RushBlock(QFrame):
     def get_audio_info(self) -> AudioFileInfo | None:
         return self._audio_info
 
+    def get_waveform_peaks(self) -> WaveformPeaks | None:
+        """The rush's peaks (the Characters tab draws its clips from them, without reading the file again)."""
+        return self._waveform_peaks
+
     def show_loading(self, percent_read: int = 0) -> None:
         self._loading_percent = percent_read
         self.retranslate()
@@ -67,6 +72,7 @@ class RushBlock(QFrame):
     def show_rush(self, audio_info: AudioFileInfo, waveform_peaks: WaveformPeaks) -> None:
         """The file was read: draw its waveform and get ready to play it."""
         self._audio_info = audio_info
+        self._waveform_peaks = waveform_peaks
         self._saturations = waveform_peaks.saturations
         self._loading_percent = None
         self.waveform_view.show_peaks(waveform_peaks, audio_info.duration_seconds)

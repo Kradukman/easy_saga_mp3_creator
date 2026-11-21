@@ -15,7 +15,7 @@ from easy_saga.core.project.project_model import (
     build_empty_episode,
 )
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
     PROJECT_FILE_NAME,
@@ -68,7 +68,12 @@ def _build_project(tmp_path: Path) -> Project:
         rush_paths=("/rushes/ep1_take2.wav", "/rushes/ep1_take3.flac"),
         rush_transcripts=(
             RushTranscript(
-                "/rushes/ep1_take2.wav", "fr", 1234, 5678, (SubtitleSegment(1.5, 3.25, "Par ici ! Vite !"),)
+                "/rushes/ep1_take2.wav",
+                "fr",
+                1234,
+                5678,
+                (SubtitleSegment(1.5, 3.25, "Par ici ! Vite !"), SubtitleSegment(4.0, 5.0, "On la refait ?")),
+                (ClipMarks(ClipLink(1, "Par ici ! Vite !"), TakeKind.BAD, is_kind_set_by_user=True),),
             ),
         ),
         formatting=EpisodeFormatting().with_type_format(
@@ -199,3 +204,17 @@ def test_a_missing_srt_file_only_loses_its_transcript(tmp_path: Path):
 
     assert loaded_project.unreadable_episode_files == ()
     assert loaded_project.project.episodes[0].rush_transcripts == ()
+
+
+def test_an_old_transcript_entry_without_clips_loads_with_empty_marks(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    episode_file = project_folder / EPISODES_FOLDER_NAME / f"{project.episodes[0].episode_id}.json"
+    json_episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    del json_episode["rush_transcripts"][0]["clips"]
+    episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
+
+    (transcript,) = load_project(project_folder).project.episodes[0].rush_transcripts
+
+    assert transcript.clip_marks == (ClipMarks(), ClipMarks())

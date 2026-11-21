@@ -12,7 +12,14 @@ from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox
 
+from pathlib import Path
+
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
@@ -670,3 +677,79 @@ def test_a_click_clears_the_selection_and_shift_drag_pans_without_selecting(qtbo
     visible_start, _visible_end = waveform_view.get_visible_time_range()
     assert visible_start > 0.6  # moved to later times
     assert waveform_view.get_selection() is None
+
+
+# ----- Clips linked to the script's dialogs, kinds of take -------------------------------------
+
+LINKING_SCRIPT = [
+    ScriptElement(ScriptElementType.SCENE, "SCÈNE 1"),
+    ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+    ScriptElement(ScriptElementType.DIALOG, "Par ici !"),
+    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+    ScriptElement(ScriptElementType.DIALOG, "Vite, la porte est fermée !"),
+]
+
+
+def _build_linked_tab(qtbot, tmp_path, fake_speech):
+    """A transcribed rush ("Par ici !", "Vite !") and a script: the first clip is linked to NELI's dialog."""
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    rushes_tab.set_script(analyze_script_elements(LINKING_SCRIPT, Path("episode.fountain")))
+    rushes_tab.dialog_linking.link_now()
+    transcript_view = rushes_tab.blocks[0].transcript_panel.transcript_view
+    qtbot.waitUntil(lambda: transcript_view.item(0, DIALOG_COLUMN).text() != "", timeout=5000)
+    return rushes_tab, transcript_view
+
+
+def _menu_entry(menu, text):
+    for action in menu.actions():
+        if action.text() == text:
+            return action
+        if action.menu() is not None and (found_action := _menu_entry(action.menu(), text)) is not None:
+            return found_action
+    return None
+
+
+def test_clips_are_linked_to_the_script_and_shown_in_italics(qtbot, tmp_path, fake_speech):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+
+    assert transcript_view.item(0, DIALOG_COLUMN).text() == "NELI: Par ici !"
+    assert transcript_view.item(0, KIND_COLUMN).text() == "Good take"
+    assert transcript_view.item(0, KIND_COLUMN).font().italic()  # found automatically
+    assert transcript_view.item(1, DIALOG_COLUMN).text() == ""  # "Vite !": one word in common is not enough
+    assert transcript_view.item(1, KIND_COLUMN).text() == ""
+    assert rushes_tab.get_rush_transcripts()[0].clip_marks[0].kind == TakeKind.GOOD
+
+
+def test_the_users_kind_and_unlink_are_kept_by_the_linking(qtbot, tmp_path, fake_speech):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+
+    _menu_entry(transcript_view.build_row_menu(0), "Unlink").trigger()
+    _menu_entry(transcript_view.build_row_menu(1), "Improvisation").trigger()
+    rushes_tab.dialog_linking.link_now()
+    qtbot.waitUntil(lambda: not rushes_tab.dialog_linking.is_running(), timeout=5000)
+
+    first_marks, second_marks = rushes_tab.get_rush_transcripts()[0].clip_marks
+    assert first_marks.link is None and first_marks.is_link_set_by_user  # not linked again
+    assert (second_marks.kind, second_marks.is_kind_set_by_user) == (TakeKind.IMPROVISATION, True)
+    assert transcript_view.item(0, DIALOG_COLUMN).text() == ""
+    assert not _menu_entry(transcript_view.build_row_menu(0), "Unlink").isEnabled()
+    assert transcript_view.item(1, KIND_COLUMN).text() == "Improvisation"
+    assert not transcript_view.item(1, KIND_COLUMN).font().italic()  # the user's
+
+
+def test_link_to_a_dialog_uses_the_dialog_chosen_in_the_picker(qtbot, tmp_path, fake_speech, monkeypatch):
+    rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    chosen_dialogs = []
+
+    def choose_joes_dialog(picker):
+        chosen_dialogs.append(picker.get_chosen_dialog())  # opens on the closest dialog
+        picker.dialogs_table.selectRow(1)
+        return True
+
+    monkeypatch.setattr(DialogPickerDialog, "exec", choose_joes_dialog)
+
+    _menu_entry(transcript_view.build_row_menu(0), "Link to a dialog…").trigger()
+
+    assert chosen_dialogs[0].speaker == "NELI"  # "Par ici !" is NELI's
+    assert transcript_view.item(0, DIALOG_COLUMN).text() == "JOE: Vite, la porte est fermée !"
+    assert rushes_tab.get_rush_transcripts()[0].clip_marks[0].is_link_set_by_user

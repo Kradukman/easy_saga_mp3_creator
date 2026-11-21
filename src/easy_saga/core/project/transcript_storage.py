@@ -2,15 +2,16 @@
 
     MySaga.esaga/transcripts/<episode id>-<n>.srt
 
-The episode file lists, for each transcript, its rush, its .srt file, its language and the audio file's size and
-modification time. A missing or damaged .srt file only loses that transcript (the rush is transcribed again).
+The episode file lists, for each transcript, its rush, its .srt file, its language, the audio file's size and
+modification time, and what each clip is (`"clips"`: its linked dialog line and kind of take, in the .srt's order;
+the .srt stays plain SubRip for other tools). A missing or damaged .srt file only loses that transcript.
 """
 
 import os
 from pathlib import Path
 
 from easy_saga.audio.srt_file import read_srt, write_srt
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.rush_transcript import NO_MARKS, ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import Episode, Project
 
 TRANSCRIPTS_FOLDER_NAME = "transcripts"
@@ -26,6 +27,7 @@ def rush_transcripts_to_json(episode: Episode) -> list[dict]:
             "language": transcript.language,
             "file_size": transcript.file_size,
             "file_modified_ns": transcript.file_modified_ns,
+            "clips": [_clip_marks_to_json(clip_marks) for clip_marks in transcript.clip_marks],
         }
         for transcript_index, transcript in enumerate(episode.rush_transcripts)
     ]
@@ -55,6 +57,9 @@ def read_rush_transcripts(project_folder: Path, json_episode: dict) -> tuple[Rus
                     file_size=int(json_transcript["file_size"]),
                     file_modified_ns=int(json_transcript["file_modified_ns"]),
                     segments=read_srt(srt_path.read_text(encoding="utf-8")),
+                    clip_marks=tuple(
+                        _clip_marks_from_json(json_marks) for json_marks in json_transcript.get("clips", [])
+                    ),
                 )
             )
         except (KeyError, TypeError, ValueError, OSError):
@@ -75,6 +80,34 @@ def delete_removed_transcript_files(project_folder: Path, project: Project) -> N
     for srt_path in transcripts_folder.glob("*.srt"):
         if srt_path.name not in kept_file_names:
             srt_path.unlink(missing_ok=True)
+
+
+def _clip_marks_to_json(clip_marks: ClipMarks) -> dict | None:
+    if clip_marks == NO_MARKS:
+        return None
+    return {
+        "line_index": clip_marks.link.line_index if clip_marks.link else None,
+        "line_text": clip_marks.link.line_text if clip_marks.link else "",
+        "kind": clip_marks.kind.value if clip_marks.kind else None,
+        "link_by_user": clip_marks.is_link_set_by_user,
+        "kind_by_user": clip_marks.is_kind_set_by_user,
+    }
+
+
+def _clip_marks_from_json(json_marks: object) -> ClipMarks:
+    """A clip's marks (an unknown kind or a damaged entry gives no marks: the automatic linking redoes them)."""
+    if not isinstance(json_marks, dict):
+        return NO_MARKS
+    line_index = json_marks.get("line_index")
+    clip_link = ClipLink(int(line_index), str(json_marks.get("line_text", ""))) if line_index is not None else None
+    kind_value = json_marks.get("kind")
+    take_kind = TakeKind(kind_value) if kind_value in {kind.value for kind in TakeKind} else None
+    return ClipMarks(
+        link=clip_link,
+        kind=take_kind,
+        is_link_set_by_user=bool(json_marks.get("link_by_user", False)),
+        is_kind_set_by_user=bool(json_marks.get("kind_by_user", False)),
+    )
 
 
 def _get_srt_file_name(episode_id: str, transcript_index: int) -> str:

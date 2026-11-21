@@ -25,6 +25,7 @@ _SHORTEST_VIEW_SECONDS = 0.05
 # Where the playhead lands when the zoomed view follows it: near the left, to see what comes.
 _FOLLOW_LEFT_MARGIN = 0.1
 _SELECTION_ALPHA = 60
+CLIP_MARGIN_SECONDS = 1.0  # shown around a clip, to hear and see what comes before and after
 _SMALLEST_SELECTION_SECONDS = 0.02  # a shorter drag is a click that moved a little
 
 
@@ -36,15 +37,24 @@ class _TimeAxisItem(pyqtgraph.AxisItem):
         return [_format_tick(value * scale, is_under_a_second) for value in values]
 
 
+class _ClipBand(pyqtgraph.LinearRegionItem):
+    """A clip on the waveform: its two edges are dragged to trim or extend it; the band itself does not move."""
+
+    def mouseDragEvent(self, event) -> None:
+        event.ignore()  # a drag inside the band is the waveform's (it selects or pans)
+
+
 class RushWaveformView(pyqtgraph.PlotWidget):
     """Shows the peaks of one file; a click or a drag of the playhead asks to seek there."""
 
     seek_requested = Signal(float)  # seconds
     context_menu_requested = Signal(QPoint)  # right-click, global position
+    clip_edges_changed = Signal(float, float)  # a clip edge was dropped: (start, end) in seconds
 
     def __init__(self) -> None:
         super().__init__(viewBox=RushViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
         self._duration_seconds = 0.0
+        self._clip_band: _ClipBand | None = None
         self.plot_item = self.getPlotItem()
         self.view_box = self.plot_item.getViewBox()
         self._set_up_plot()
@@ -90,6 +100,46 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         for curve in self._list_curves():
             curve.setData([], [])
         self.playhead.setValue(0)
+
+    def show_clip(self, start_seconds: float, end_seconds: float) -> None:
+        """Mark a clip with a band whose edges can be dragged, and show it with a margin on each side."""
+        if self._clip_band is None:
+            self._clip_band = _ClipBand(movable=True)
+            self._clip_band.setZValue(4)  # over the waveform, under the selection and the playhead
+            self._clip_band.setBounds((0, self._duration_seconds))
+            self.plot_item.addItem(self._clip_band)
+            self._clip_band.sigRegionChanged.connect(self._keep_clip_edges_in_view)
+            self._clip_band.sigRegionChangeFinished.connect(self._on_clip_edges_dropped)
+            self.apply_theme_colors()
+        self._clip_band.blockSignals(True)
+        self._clip_band.setRegion((start_seconds, end_seconds))
+        self._clip_band.blockSignals(False)
+        self.view_box.setXRange(
+            max(0.0, start_seconds - CLIP_MARGIN_SECONDS),
+            min(self._duration_seconds, end_seconds + CLIP_MARGIN_SECONDS),
+            padding=0,
+        )
+
+    def get_clip_band(self) -> tuple[float, float] | None:
+        if self._clip_band is None:
+            return None
+        band_start, band_end = self._clip_band.getRegion()
+        return float(band_start), float(band_end)
+
+    def _keep_clip_edges_in_view(self) -> None:
+        """Dragging an edge past the view widens it: the extended part of the waveform shows."""
+        band_start, band_end = self.get_clip_band()
+        visible_start, visible_end = self.get_visible_time_range()
+        if band_start < visible_start or band_end > visible_end:
+            self.view_box.setXRange(
+                max(0.0, min(visible_start, band_start - CLIP_MARGIN_SECONDS)),
+                min(self._duration_seconds, max(visible_end, band_end + CLIP_MARGIN_SECONDS)),
+                padding=0,
+            )
+
+    def _on_clip_edges_dropped(self) -> None:
+        band_start, band_end = self.get_clip_band()
+        self.clip_edges_changed.emit(band_start, band_end)
 
     def get_selection(self) -> tuple[float, float] | None:
         """The selected passage (start, end in seconds), or None."""
@@ -157,6 +207,12 @@ class RushWaveformView(pyqtgraph.PlotWidget):
         self.selection.setHoverBrush(pyqtgraph.mkBrush(selection_hover))
         for selection_edge in self.selection.lines:
             selection_edge.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=1))
+        if self._clip_band is not None:
+            clip_fill = QColor(theme_tokens.accent)
+            clip_fill.setAlpha(_SELECTION_ALPHA // 2)
+            self._clip_band.setBrush(pyqtgraph.mkBrush(clip_fill))
+            for clip_edge in self._clip_band.lines:
+                clip_edge.setPen(pyqtgraph.mkPen(theme_tokens.accent, width=2))
         bottom_axis = self.plot_item.getAxis("bottom")
         bottom_axis.setPen(pyqtgraph.mkPen(theme_tokens.border))
         bottom_axis.setTextPen(pyqtgraph.mkPen(theme_tokens.text_muted))

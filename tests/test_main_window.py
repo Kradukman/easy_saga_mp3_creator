@@ -629,7 +629,7 @@ def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Pat
     assert first_page.section_tab_bar.count() == 2  # Script, Montage
     assert first_page.script_tab.view_selector.view_buttons["dialog"].isHidden()
     window.show_page(build_episode_element_page_key(first_episode_id, RUSHES_SECTION_KEY))
-    assert first_page.section_pages.currentWidget() is first_page.rushes_tab
+    assert first_page.section_pages.currentWidget() is first_page.rushes_section
     window.show_page(build_episode_element_page_key(first_episode_id, build_list_key("dialog")))
     assert first_page.section_pages.currentWidget() is first_page.script_tab
     assert first_page.script_tab.view_pages.currentWidget() is first_page.script_tab.occurrence_page

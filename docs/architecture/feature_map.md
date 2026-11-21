@@ -122,6 +122,17 @@ distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `speech_model
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt) on samples decoded by `audio/speech_audio.py` (16 kHz
 mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.rush_transcripts` →
 `core/project/transcript_storage.py` (transcripts/*.srt).
+Clips ↔ script: `core/episode/rushes/dialog_matching.py` (`list_dialog_lines`: speeches; `link_clips_to_dialogs`: in
+recording order, near the expected dialog, good / bad take; `list_takes_by_dialog`, `find_similar_clips`) on
+`RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
+`with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times`; saved as `"clips"` next to the SRT).
+`rushes_tab.DialogLinking` (`dialog_linking.py`) runs it in the background (script changed: `EpisodePage` →
+`RushesTab.set_script`; rush transcribed), drops stale results; `RushesTab.set_transcript` writes back and saves.
+Table: Kind / Dialog columns + row menu (`rush_transcript_view.py`), `dialog_picker_dialog.py`.
+`rushes_section.py`: tab bar Rushes | Characters. `characters/`: `rush_characters_tab.py` (characters, their dialogs
+with take counts, edits through `RushesTab.set_transcript`), `clip_takes_panel.py`, `clip_block.py` (waveform around
+the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
+`similar_clips_table.py` (Link here).
 - Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
