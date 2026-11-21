@@ -55,7 +55,7 @@ _STATE_COLUMN, _BUTTON_COLUMN = 1, 2
 class RushAnalysisDialog(QDialog):
     """One row per model, a section per task; the chosen model of each task analyses the rushes."""
 
-    # The waiting rushes can start: the chosen model was downloaded or chosen, or the automatic analysis turned on.
+    # The rushes that waited for a model can start: the chosen model was downloaded or chosen.
     waiting_rushes_can_start = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -69,9 +69,6 @@ class RushAnalysisDialog(QDialog):
         self.speech_box = QGroupBox()
         self.voices_box = QGroupBox()
         self.resources_box = AnalysisResourcesBox()
-        self.resources_box.automatic_analysis_toggled.connect(
-            lambda is_enabled: is_enabled and self.waiting_rushes_can_start.emit()
-        )
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
         self._build_layout()

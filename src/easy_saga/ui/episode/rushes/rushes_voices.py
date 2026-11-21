@@ -1,9 +1,10 @@
 """The voices of a Rushes tab's rushes: when to look for them, and the shared queue, to each rush's block.
 
-A rush's voices are looked for right after it is transcribed (when the automatic analysis is on), or when the user
-clicks Find the voices (for rushes transcribed before). Without the voice model, the block links to Tools > Rush
-analysis… and `start_waiting_rushes` starts them once it is downloaded. The voices found are put in the transcript
-(the linking runs again); the user then decides, per rush, which voices are outtakes.
+A rush's voices are looked for right after it is transcribed (when the user clicked Analyse, or the analysis of new
+rushes is automatic), or when the user clicks Find the voices (for rushes transcribed before). Without the voice
+model, the block links to Tools > Rush analysis… and `start_waiting_rushes` starts them once it is downloaded. The
+voices found are put in the transcript (the linking runs again); the user then decides, per rush, which voices are
+outtakes.
 """
 
 from collections.abc import Callable
@@ -43,9 +44,11 @@ class RushesVoices(QObject):
         panel.cancel_requested.connect(partial(self._voices.cancel, block.rush_path))
         panel.settings_requested.connect(self.settings_requested)
 
-    def on_transcribed(self, rush_path: Path) -> None:
-        """A rush was just transcribed: its voices are looked for (unless the user starts each analysis)."""
-        if is_automatic_analysis_enabled() and (block := self._find_block(rush_path)) is not None:
+    def on_transcribed(self, rush_path: Path, is_asked_by_user: bool) -> None:
+        """A rush was just transcribed: its voices are looked for, when the user asked for its analysis or the
+        analysis of new rushes is automatic."""
+        is_wanted = is_asked_by_user or is_automatic_analysis_enabled()
+        if is_wanted and (block := self._find_block(rush_path)) is not None:
             self._start(block)
 
     def start_waiting_rushes(self) -> None:

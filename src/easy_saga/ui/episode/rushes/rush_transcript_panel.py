@@ -1,8 +1,9 @@
 """The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
 
-States: the model is needed (a link to Tools > Rush analysis…, Transcribe disabled), not started (the automatic
-analysis is off: Transcribe), waiting for another rush,
-transcribing (Cancel), cancelled or failed (Transcribe), done (the language and the number of lines).
+Nothing runs unless asked: a rush waits (not started) until its Analyse button is clicked, or is analysed on its own
+when "Analyse new rushes automatically" is on. States: not started (Analyse; "Analyse again" when its audio file
+changed since its transcript), the model is needed (a link to Tools > Rush analysis…, Analyse disabled), waiting
+for another rush, transcribing (Cancel), cancelled or failed (Analyse), done (the language and the number of lines).
 The tab decides; the panel shows. The user's edits of the lines (text, kind of take, linked dialog) are made here.
 """
 
@@ -50,7 +51,7 @@ from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
 from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
 
 MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE = "model_needed", "waiting", "transcribing", "stopped", "done"
-NOT_STARTED = "not_started"  # the automatic analysis is off: Transcribe starts it
+NOT_STARTED = "not_started"  # not analysed (or its file changed): Analyse starts it
 
 
 class RushTranscriptPanel(QWidget):
@@ -338,9 +339,10 @@ class RushTranscriptPanel(QWidget):
         self.action_button.setVisible(bool(self.action_button.text()))
         self.action_button.setEnabled(self.state != MODEL_NEEDED)
         if self.state in (MODEL_NEEDED, STOPPED, NOT_STARTED):
-            self.action_button.setToolTip(
-                self.tr("Transcribe the rush again: its lines, hand-made ones too, are replaced")
-            )
+            analyse_tooltip = self.tr("Transcribe the rush, then find its voices")
+            if self._transcript is not None:
+                analyse_tooltip += "\n" + self.tr("Its lines, hand-made ones too, are replaced")
+            self.action_button.setToolTip(analyse_tooltip)
         else:
             self.action_button.setToolTip("")
 
@@ -356,8 +358,10 @@ class RushTranscriptPanel(QWidget):
     def _get_status_text(self) -> str:
         if self.state == MODEL_NEEDED:
             return self.tr('Speech model not downloaded: <a href="speech">Tools ▸ Rush analysis…</a>')
+        if self.state == NOT_STARTED and self._transcript is not None:
+            return self.tr("The audio file changed since it was transcribed")
         if self.state == NOT_STARTED:
-            return self.tr("Not transcribed yet (the automatic analysis is off)")
+            return self.tr("Not analysed yet")
         if self.state == WAITING:
             return self.tr("Waiting to transcribe (another rush is being transcribed)")
         if self.state == TRANSCRIBING and self._percent_done is None:
@@ -378,8 +382,10 @@ class RushTranscriptPanel(QWidget):
     def _get_action_text(self) -> str:
         if self.state in (WAITING, TRANSCRIBING):
             return self.tr("Cancel")
+        if self.state == NOT_STARTED and self._transcript is not None:
+            return self.tr("Analyse again")
         if self.state in (MODEL_NEEDED, STOPPED, NOT_STARTED):
-            return self.tr("Transcribe")
+            return self.tr("Analyse")
         return ""
 
     def _on_action_clicked(self) -> None:

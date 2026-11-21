@@ -121,8 +121,10 @@ also saves the chosen model (`ai_models.get_chosen_speech_model`: light Whisper 
 English distil-large-v3.5, `SPEECH_MODEL_CHOICES` in `ml/model_files.py`); `waiting_rushes_can_start` → `EpisodePages.start_waiting_rushes`.
 Its `analysis_resources_box.py` sets, per computer (QSettings, `ai_models`), the processor cores the analyses use
 (`get_cpu_thread_count`, half by default, passed to faster-whisper and sherpa-onnx) and whether rushes are analysed automatically when
-added (`is_automatic_analysis_enabled`; turned on → `waiting_rushes_can_start`, and `start_waiting_rushes` also starts
-the `NOT_STARTED` rushes).
+added (`is_automatic_analysis_enabled`, off by default; also in the Rushes tab header's Automatic analysis ▸ menu). Off: a rush waits
+(`NOT_STARTED`) for its Analyse button (`RushesTranscripts._start_asked_transcript`: its transcription, then its
+voices: `transcript_finished(path, is_asked_by_user)` → `RushesVoices.on_transcribed`). Turning it on concerns only
+new rushes; `start_waiting_rushes` starts only the rushes that waited for a model.
 Each finished transcription records its model's speed here (`rush_transcription._transcribe_rush`, model
 loading excluded → `ai_models.record_speech_speed`); the dialog's model rows show it (`show_measured_speeds`).
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt) on samples decoded by `audio/speech_audio.py` (16 kHz
@@ -167,6 +169,13 @@ the voices that waited for a model.
 `RushesTab.set_script`; rush transcribed), drops stale results; `RushesTab.set_transcript` writes back and saves.
 Double-click on a clip's Dialog cell → `dialog_open_requested` → `RushTranscriptPanel.script_line_requested` →
 `RushesTab.script_line_requested` → `EpisodePage.show_script_line` (Script section, `ScriptTab.go_to_line`).
+Completeness: `core/episode/rushes/character_completeness.py` (`measure_completeness`: a character's dialogs with a
+take in any rush, via `list_takes_by_dialog`); `RushesTab.refresh_completeness` (on each `speakers_changed`, a removed
+rush, the block's Analyse completeness button `completeness_requested`, the header's Automatic analysis ▸ "Analyse
+completeness automatically" (`ai_models.is_automatic_completeness_enabled`, off by default); only for the rushes asked or all when
+automatic) → the header's `rush_characters_label.py` ("Luc 93 %", links, "+N" menu) → `missing_dialogs_requested` →
+`RushesTab.show_missing_dialogs` → `missing_dialogs_dialog.py` (on the shared `dialogs_table.py`, also used by
+`dialog_picker_dialog.py`; double-click → `script_line_requested`).
 Table: Voice (hidden until found) / Kind / Dialog columns + row menu (`rush_transcript_view.py`: `set_voices`,
 a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake rows greyed, their kind "Outtake" in
 italics when it comes from the voice; Voice ▸ → `voice_chosen` →

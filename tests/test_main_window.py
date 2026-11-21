@@ -15,6 +15,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatRun, TextFormat
 from easy_saga.i18n import LanguageManager
+from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX
 from easy_saga.ui.common.highlight_colors import load_slot_colors
 from easy_saga.ui.episode.script import layout_saving
@@ -188,6 +189,7 @@ class _OneLineTranscriber:
 def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(qtbot, tmp_path: Path, monkeypatch):
     monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: _OneLineTranscriber())
+    set_automatic_analysis_enabled(True)  # the new rush is transcribed on its own
     window = _build_window(qtbot)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
     assert window.save_project_as()

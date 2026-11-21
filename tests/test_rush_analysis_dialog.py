@@ -84,11 +84,9 @@ def test_the_cores_and_the_automatic_analysis_are_set_for_this_computer(qtbot, m
     assert get_cpu_thread_count() == 1
     assert resources_box.cores_label.text() == f"Processor cores to use: 1 of {core_count}"
 
-    assert resources_box.automatic_checkbox.isChecked()
-    with qtbot.assertNotEmitted(dialog.waiting_rushes_can_start):
-        resources_box.automatic_checkbox.click()
-    assert not is_automatic_analysis_enabled()
-    with qtbot.waitSignal(dialog.waiting_rushes_can_start):  # turned on again: the waiting rushes start
+    assert not resources_box.automatic_checkbox.isChecked()  # off by default: rushes wait for Analyse
+    assert resources_box.automatic_checkbox.text() == "Analyse new rushes automatically"
+    with qtbot.assertNotEmitted(dialog.waiting_rushes_can_start):  # only new rushes are concerned
         resources_box.automatic_checkbox.click()
     assert is_automatic_analysis_enabled()
 

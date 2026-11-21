@@ -90,10 +90,18 @@ Go through places one after the other, back to the first after the last (a name 
 ## src/easy_saga/core/episode/rushes/__init__.py
 An episode's rushes: what the project keeps about each audio file (its transcript).
 
+## src/easy_saga/core/episode/rushes/character_completeness.py
+Has every dialog of a character been recorded? Its dialogs in the script with at least one take, in any rush of
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript
+- used by: ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rushes_tab
+- class `CharacterCompleteness`: How much of a character is recorded.
+  - methods: total, percent
+- functions: `measure_completeness()`: The completeness of each of `speakers`, in their order, from the takes of every rush.
+
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.rushes.voice_merging, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.rushes.character_completeness, core.episode.rushes.voice_merging, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
@@ -115,7 +123,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file
-- used by: core.episode.rushes.dialog_matching, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -669,13 +677,12 @@ Tools > AI analysis…: explain the local AI, download its models, turn it on or
 - connects: self.download_button.clicked → self._on_download_clicked
 
 ## src/easy_saga/ui/application/analysis_resources_box.py
-The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether rushes are
+The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether new rushes are
 - uses: ui.common.ai_models, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.rush_analysis_dialog
 - class `AnalysisResourcesBox`: A cores slider (fewer: the computer stays usable; more: the analysis ends sooner) and the automatic switch.
-  - signals: automatic_analysis_toggled(bool)
-  - methods: __init__, retranslate (+2 private)
-- connects: self.automatic_checkbox.toggled → self._on_automatic_toggled
+  - methods: __init__, retranslate, showEvent (+1 private)
+- connects: self.automatic_checkbox.toggled → set_automatic_analysis_enabled
 - connects: self.cores_slider.valueChanged → self._on_cores_changed
 
 ## src/easy_saga/ui/application/highlight_colors_page.py
@@ -705,7 +712,6 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 - connects: self._model_download.progressed → self._on_download_progressed
 - connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.close_button.clicked → self.close
-- connects: self.resources_box.automatic_analysis_toggled → lambda is_enabled: is_enabled and self.waiting_rushes_can_start.emit()
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Application ▸ Settings…: what belongs to the app, not to a project.
@@ -766,11 +772,11 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.rush_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.rush_analysis_dialog, ui.common.speech_model_download, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
-- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: Rushes are analysed as soon as they are added (on by default); off, only when the user asks.; `set_automatic_analysis_enabled()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
-- constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
+- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
+- constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
@@ -874,7 +880,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -933,13 +939,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
+- used by: ui.application.settings_dialog, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.settings_dialog, ui.episode.episode_page, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.settings_dialog, ui.episode.episode_page, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1116,31 +1122,48 @@ Keep the rushes' clips linked to the script's dialogs: the automatic linking, ru
 
 ## src/easy_saga/ui/episode/rushes/dialog_picker_dialog.py
 Choose the script dialog a clip is a take of: a search over the episode's dialogs (character, scene, text).
-- uses: core.episode.rushes.dialog_matching, ui.common.retranslation, ui.common.search_field, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: core.episode.rushes.dialog_matching, ui.common.retranslation, ui.common.search_field, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialogs_table
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rush_transcript_panel
 - class `DialogPickerDialog`: The dialogs of the script; the search keeps those whose character, scene or text has the typed words.
-  - methods: __init__, get_chosen_dialog, retranslate (+3 private)
-- constants: SPEAKER_COLUMN, SCENE_COLUMN, TEXT_COLUMN
+  - methods: __init__, get_chosen_dialog, retranslate (+2 private)
 - connects: self.button_box.accepted → self.accept
 - connects: self.button_box.rejected → self.reject
 - connects: self.dialogs_table.itemDoubleClicked → lambda _item: self.accept()
 - connects: self.search_field.textChanged → self._filter_rows
 
+## src/easy_saga/ui/episode/rushes/dialogs_table.py
+A read-only table of script dialogs, one per row (character, scene, text): the dialog picker, the missing
+- uses: core.episode.rushes.dialog_matching
+- used by: ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog
+- functions: `fill_dialogs_table()`: One row per dialog, whole rows selected, nothing editable, the text column taking the room left.
+- constants: SPEAKER_COLUMN, SCENE_COLUMN, TEXT_COLUMN
+
+## src/easy_saga/ui/episode/rushes/missing_dialogs_dialog.py
+The dialogs of a character still to record: none of the episode's rushes has a take of them.
+- uses: core.episode.rushes.character_completeness, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialogs_table
+- used by: ui.episode.rushes.rushes_tab
+- class `MissingDialogsDialog`: One character's missing dialogs (scene, text), in script order.
+  - signals: script_line_requested(int)
+  - methods: __init__, retranslate
+- connects: button_box.rejected → self.close
+- connects: self.dialogs_table.cellDoubleClicked → lambda row, _column: self.script_line_requested.emit(completeness.mis…
+
 ## src/easy_saga/ui/episode/rushes/rush_block.py
 One rush in the Rushes tab: a card with its name, its waveform, its controller, its transcript, its voices, and
-- uses: audio.audio_file_info, audio.saturation_detection, audio.time_code, audio.waveform_peaks, core.episode.cycling, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_playback, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_volume, ui.episode.rushes.rush_waveform_view
+- uses: audio.audio_file_info, audio.saturation_detection, audio.time_code, audio.waveform_peaks, core.episode.cycling, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_playback, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_volume, ui.episode.rushes.rush_waveform_view
 - used by: ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
-  - signals: remove_requested(), gain_changed(), playback_started(), activated()
-  - methods: __init__, is_loaded, get_audio_info, get_waveform_peaks, show_loading, show_missing, show_rush, refresh_voices, play_clip, toggle_play_pause, pause, release, retranslate, build_waveform_menu (+17 private)
+  - signals: remove_requested(), gain_changed(), playback_started(), activated(), completeness_requested()
+  - methods: __init__, is_loaded, get_audio_info, get_waveform_peaks, show_loading, show_missing, show_rush, refresh_voices, play_clip, toggle_play_pause, pause, release, retranslate, build_waveform_menu (+16 private)
 - constants: WAVEFORM_HEIGHT
 - connects: button_signal → self.activated
+- connects: self.completeness_button.clicked → self._on_completeness_clicked
 - connects: self.playback.playing_changed → self._on_playing_changed
 - connects: self.playback.position_changed → self._on_position_changed
 - connects: self.remove_button.clicked → self.remove_requested
 - connects: self.saturation_button.clicked → self._go_to_next_saturation
 - connects: self.transcript_panel.display_changed → self.refresh_voices
-- connects: self.transcript_panel.speakers_changed → self._show_speakers
+- connects: self.transcript_panel.speakers_changed → self.characters_label.show_speakers
 - connects: self.transcript_panel.transcript_view.segment_clicked → self._go_to_time
 - connects: self.voices_panel.character_requested → self._go_to_next_clip_of_character
 - connects: self.voices_panel.outtakes_chosen → self.transcript_panel.set_voice_as_outtakes
@@ -1156,6 +1179,16 @@ One rush in the Rushes tab: a card with its name, its waveform, its controller, 
 - connects: transport_bar.stop_clicked → self.playback.stop
 - connects: transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
 - connects: transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
+
+## src/easy_saga/ui/episode/rushes/rush_characters_label.py
+The characters of a rush, in its block's header: "Luc 93 % · MIKE POWEL 71 % +2", the most takes first.
+- uses: core.episode.rushes.character_completeness, ui.common.theme.style_state
+- used by: ui.episode.rushes.rush_block
+- class `RushCharactersLabel`: The rush's characters with their completeness; a click on one asks for its missing dialogs.
+  - signals: missing_dialogs_requested(object)
+  - methods: __init__, show_speakers, show_completeness, clear_completeness, get_speakers, get_plain_text, retranslate (+4 private)
+- constants: SHOWN_CHARACTERS
+- connects: self.linkActivated → self._on_link_clicked
 
 ## src/easy_saga/ui/episode/rushes/rush_loading.py
 Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
@@ -1329,25 +1362,32 @@ The Rushes feature of an episode: its tabs, Rushes (the audio files) and Charact
 
 ## src/easy_saga/ui/episode/rushes/rushes_tab.py
 The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
-- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
+- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section
 - class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
   - signals: rushes_changed(), speech_settings_requested(), script_line_requested(int), dialog_lines_changed()
-  - methods: __init__, get_rush_paths, get_rush_transcripts, set_script, start_waiting_rushes, set_transcript, get_rush_gains, get_rush_gain, set_rush_gain, get_transcript, find_block, add_rush_files, remove_block, toggle_active_rush, showEvent, hideEvent, retranslate (+13 private)
+  - methods: __init__, get_rush_paths, get_rush_transcripts, set_script, refresh_completeness, show_missing_dialogs, start_waiting_rushes, set_transcript, get_rush_gains, get_rush_gain, set_rush_gain, get_transcript, find_block, add_rush_files, remove_block, toggle_active_rush, showEvent, hideEvent, retranslate (+14 private)
 - connects: block.activated → lambda: self._set_active_block(block)
+- connects: block.characters_label.missing_dialogs_requested → self.show_missing_dialogs
+- connects: block.completeness_requested → self.refresh_completeness
 - connects: block.gain_changed → self.rushes_changed
 - connects: block.playback_started → lambda: self._pause_other_blocks(block)
 - connects: block.remove_requested → lambda: self.remove_block(block)
 - connects: block.transcript_panel.clips_rearranged → self.dialog_linking.schedule
 - connects: block.transcript_panel.script_line_requested → self.script_line_requested
+- connects: block.transcript_panel.speakers_changed → lambda _speakers: self.refresh_completeness()
+- connects: missing_dialogs_dialog.finished → missing_dialogs_dialog.deleteLater
+- connects: missing_dialogs_dialog.script_line_requested → self.script_line_requested
 - connects: play_pause_shortcut.activated → self.toggle_active_rush
+- connects: self.automatic_analysis_action.toggled → set_automatic_analysis_enabled
+- connects: self.automatic_completeness_action.toggled → self._on_automatic_completeness_toggled
 - connects: self.loading.load_failed → self._on_load_failed
 - connects: self.loading.loading_progressed → self._on_loading_progressed
 - connects: self.loading.rush_files_chosen → self.add_rush_files
 - connects: self.loading.rush_loaded → self._on_rush_loaded
 - connects: self.open_button.clicked → self.loading.choose_rush_files
 - connects: self.transcripts.speech_settings_requested → self.speech_settings_requested
-- connects: self.transcripts.transcript_finished → lambda _rush_path: self.dialog_linking.schedule()
+- connects: self.transcripts.transcript_finished → lambda _rush_path, _is_asked: self.dialog_linking.schedule()
 - connects: self.transcripts.transcript_finished → self.voices.on_transcribed
 - connects: self.transcripts.transcripts_changed → self.rushes_changed
 - connects: self.voices.settings_requested → self.speech_settings_requested
@@ -1357,11 +1397,11 @@ The transcripts of a Rushes tab: which rush needs one, and the shared queue and 
 - uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.ai_models, ui.common.speech_model_download, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription
 - used by: ui.episode.rushes.rushes_tab
 - class `RushesTranscripts`: Starts, follows and keeps the transcripts of one tab's rushes.
-  - signals: transcripts_changed(), speech_settings_requested(), transcript_finished(object)
-  - methods: __init__, get_transcripts, follow_block, on_rush_loaded, start_waiting_rushes, forget_block (+10 private)
+  - signals: transcripts_changed(), speech_settings_requested(), transcript_finished(object, bool)
+  - methods: __init__, get_transcripts, follow_block, on_rush_loaded, start_waiting_rushes, forget_block (+11 private)
 - connects: panel.cancel_requested → partial(self._cancel, block)
 - connects: panel.speech_settings_requested → self.speech_settings_requested
-- connects: panel.transcribe_requested → partial(self._start_transcript, block)
+- connects: panel.transcribe_requested → partial(self._start_asked_transcript, block)
 - connects: panel.transcript_edited → self.transcripts_changed
 - connects: transcription.cancelled → self._on_cancelled
 - connects: transcription.failed → self._on_failed

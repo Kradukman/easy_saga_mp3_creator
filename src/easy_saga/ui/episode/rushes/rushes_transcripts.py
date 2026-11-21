@@ -1,8 +1,9 @@
 """The transcripts of a Rushes tab: which rush needs one, and the shared queue and model download, to its block.
 
-A loaded rush with no transcript, or one made from another version of its file, is transcribed (or waits for the
-user's Transcribe when the automatic analysis is off), or waits for the speech model (downloaded from Tools > Rush
-analysis…; `start_waiting_rushes` once it is ready). Saved transcripts are shown as they are, never made again.
+A loaded rush with no transcript, or one made from another version of its file, waits for the user's Analyse (or
+is transcribed at once when "Analyse new rushes automatically" is on). Without the speech model, it waits for it
+(downloaded from Tools > Rush analysis…; `start_waiting_rushes` once it is ready). Saved transcripts are shown as
+they are, never made again. A rush the user asked to analyse has its voices found after its transcription.
 """
 
 from collections.abc import Callable
@@ -15,7 +16,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.ui.common.ai_models import is_automatic_analysis_enabled
-from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED, NOT_STARTED
+from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.common.speech_model_download import get_speech_model_download
 
@@ -28,7 +29,8 @@ class RushesTranscripts(QObject):
 
     transcripts_changed = Signal()  # a transcript was made or dropped (the project saves them)
     speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
-    transcript_finished = Signal(object)  # Path: the rush was transcribed (its clips are linked, its voices found)
+    # (Path, asked by the user): the rush was transcribed (its clips are linked, its voices found if asked or automatic)
+    transcript_finished = Signal(object, bool)
 
     def __init__(
         self, parent: QObject, find_block: BlockFinder, list_blocks: BlockLister, saved: tuple[RushTranscript, ...]
@@ -39,6 +41,7 @@ class RushesTranscripts(QObject):
         self._saved_by_path = {transcript.rush_path: transcript for transcript in saved}
         self._transcription = get_rush_transcription()
         self._model_download = get_speech_model_download()
+        self._paths_asked_by_user: set[Path] = set()  # Analyse clicked: the voices follow the transcription
         self._connect_transcription()
 
     def get_transcripts(self, are_blocks_created: bool) -> tuple[RushTranscript, ...]:
@@ -52,7 +55,7 @@ class RushesTranscripts(QObject):
         """A new block: its buttons act on its rush; a saved transcript is shown at once."""
         panel = block.transcript_panel
         panel.speech_settings_requested.connect(self.speech_settings_requested)
-        panel.transcribe_requested.connect(partial(self._start_transcript, block))
+        panel.transcribe_requested.connect(partial(self._start_asked_transcript, block))
         panel.cancel_requested.connect(partial(self._cancel, block))
         panel.transcript_edited.connect(self.transcripts_changed)
         saved_transcript = self._saved_by_path.pop(str(block.rush_path), None)
@@ -70,10 +73,9 @@ class RushesTranscripts(QObject):
             block.transcript_panel.show_not_started()
 
     def start_waiting_rushes(self) -> None:
-        """The speech model is ready, or the automatic analysis was turned on: transcribe the rushes that wait."""
-        waiting_states = (MODEL_NEEDED, NOT_STARTED) if is_automatic_analysis_enabled() else (MODEL_NEEDED,)
+        """The speech model is ready: transcribe the rushes that waited for it (not those never asked for)."""
         for block in self._list_blocks():
-            if block.transcript_panel.state in waiting_states:
+            if block.transcript_panel.state == MODEL_NEEDED:
                 self._start_transcript(block)
 
     def forget_block(self, block: RushBlock) -> None:
@@ -81,6 +83,11 @@ class RushesTranscripts(QObject):
         self._transcription.cancel(block.rush_path)
         if block.transcript_panel.get_transcript() is not None:
             self.transcripts_changed.emit()
+
+    def _start_asked_transcript(self, block: RushBlock) -> None:
+        """Analyse clicked on a rush: its transcription, then its voices."""
+        self._paths_asked_by_user.add(block.rush_path)
+        self._start_transcript(block)
 
     def _start_transcript(self, block: RushBlock) -> None:
         if self._model_download.is_chosen_model_ready():
@@ -123,7 +130,9 @@ class RushesTranscripts(QObject):
         if (block := self._find_block(rush_path)) is not None:
             block.transcript_panel.show_transcript(transcript)
             self.transcripts_changed.emit()
-            self.transcript_finished.emit(rush_path)
+            is_asked_by_user = rush_path in self._paths_asked_by_user
+            self._paths_asked_by_user.discard(rush_path)
+            self.transcript_finished.emit(rush_path, is_asked_by_user)
 
     def _on_failed(self, rush_path: Path, error_message: str) -> None:
         if (block := self._find_block(rush_path)) is not None:

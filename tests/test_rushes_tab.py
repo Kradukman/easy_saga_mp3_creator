@@ -24,7 +24,13 @@ from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
-from easy_saga.ui.common.ai_models import get_chosen_speech_model, get_model_speed, set_automatic_analysis_enabled
+from easy_saga.ui.common.ai_models import (
+    get_chosen_speech_model,
+    get_model_speed,
+    is_automatic_analysis_enabled,
+    is_automatic_completeness_enabled,
+    set_automatic_analysis_enabled,
+)
 from easy_saga.ui.episode.rushes import rush_transcription, rush_voices, rushes_voices
 from easy_saga.ui.episode.rushes import rush_voices_panel
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
@@ -347,7 +353,9 @@ class _FakeTranscriber:
 
 @pytest.fixture
 def fake_speech(monkeypatch):
-    """The speech model is there, and transcribing is instant (or held by `fake_speech.gate`)."""
+    """The speech model is there, new rushes are analysed on their own (the setting is off by default), and
+    transcribing is instant (or held by `fake_speech.gate`)."""
+    set_automatic_analysis_enabled(True)
     fake_transcriber = _FakeTranscriber()
     monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
@@ -420,14 +428,14 @@ def test_cancel_stops_the_transcription_and_transcribe_starts_it_again(qtbot, tm
 
     assert fake_speech.was_cancelled
     assert panel.status_label.text() == "Transcription cancelled"
-    assert panel.action_button.text() == "Transcribe"
+    assert panel.action_button.text() == "Analyse"
     assert rushes_tab.get_rush_transcripts() == ()
     gate.set()
     panel.action_button.click()  # Transcribe
     _wait_for_state(qtbot, block, DONE)
 
 
-def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_ready(qtbot, tmp_path, monkeypatch):
+def test_without_the_speech_model_analyse_waits_until_the_model_is_ready(qtbot, tmp_path, monkeypatch):
     fake_transcriber = _FakeTranscriber()
     is_model_there = [False]
     monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
@@ -436,9 +444,11 @@ def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_read
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
     block = rushes_tab.blocks[0]
     panel = block.transcript_panel
+    qtbot.waitUntil(lambda: panel.state == NOT_STARTED, timeout=10000)
+    panel.action_button.click()  # Analyse, without the model
 
     assert panel.state == MODEL_NEEDED
-    assert panel.action_button.text() == "Transcribe"
+    assert panel.action_button.text() == "Analyse"
     assert not panel.action_button.isEnabled()
     assert "Tools ▸ Rush analysis…" in panel.status_label.text()
     assert fake_transcriber.transcribed_paths == []
@@ -450,8 +460,8 @@ def test_without_the_speech_model_transcribe_is_disabled_until_the_model_is_read
     _wait_for_state(qtbot, block, DONE)
 
 
-def test_with_the_automatic_analysis_off_a_rush_waits_for_transcribe(qtbot, tmp_path, fake_speech):
-    set_automatic_analysis_enabled(False)
+def test_by_default_a_rush_waits_for_its_analyse_button(qtbot, tmp_path, fake_speech, fake_voices):
+    set_automatic_analysis_enabled(False)  # the default (the fixture turns it on for the other tests)
     rushes_tab = _build_tab(qtbot)
     first_path, second_path = _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav")
     _drop_rushes(qtbot, rushes_tab, first_path, second_path)
@@ -460,19 +470,57 @@ def test_with_the_automatic_analysis_off_a_rush_waits_for_transcribe(qtbot, tmp_
     panel = first_block.transcript_panel
 
     assert panel.state == NOT_STARTED
-    assert panel.status_label.text() == "Not transcribed yet (the automatic analysis is off)"
-    assert panel.action_button.text() == "Transcribe"
+    assert panel.status_label.text() == "Not analysed yet"
+    assert panel.action_button.text() == "Analyse"
     assert panel.action_button.isEnabled()
     assert fake_speech.transcribed_paths == []
 
-    panel.action_button.click()  # Transcribe: this rush only
+    panel.action_button.click()  # Analyse: this rush only, its transcription then its voices
     _wait_for_state(qtbot, first_block, DONE)
+    _wait_for_voices(qtbot, first_block)
     assert fake_speech.transcribed_paths == [first_path]
     assert second_block.transcript_panel.state == NOT_STARTED
+    assert second_block.voices_panel.isHidden()
 
-    set_automatic_analysis_enabled(True)  # turned on in Tools > Rush analysis…: the waiting rushes start
-    rushes_tab.transcripts.start_waiting_rushes()
-    _wait_for_state(qtbot, second_block, DONE)
+    rushes_tab.automatic_analysis_action.trigger()  # Analyse new rushes automatically: the waiting rush stays as it is…
+    rushes_tab.start_waiting_rushes()
+    assert second_block.transcript_panel.state == NOT_STARTED
+    third_path = _write_rush(tmp_path / "third.wav")
+    _drop_rushes(qtbot, rushes_tab, third_path)  # …a new one is analysed
+    _wait_for_state(qtbot, rushes_tab.blocks[2], DONE)
+    _wait_for_voices(qtbot, rushes_tab.blocks[2])
+    assert fake_speech.transcribed_paths == [first_path, third_path]
+
+
+def test_the_tab_and_the_dialog_show_the_same_automatic_analysis_setting(qtbot):
+    rushes_tab = _build_tab(qtbot)
+    assert not rushes_tab.automatic_analysis_action.isChecked()
+    assert rushes_tab.automatic_analysis_action.text() == "Analyse new rushes automatically"
+
+    set_automatic_analysis_enabled(True)  # from Tools > Rush analysis…
+    rushes_tab.show()
+
+    assert rushes_tab.automatic_analysis_action.isChecked()
+    rushes_tab.automatic_analysis_action.trigger()
+    assert not is_automatic_analysis_enabled()
+
+
+def test_a_rush_whose_file_changed_waits_to_be_analysed_again(qtbot, tmp_path, fake_speech):
+    set_automatic_analysis_enabled(False)
+    audio_path = _write_rush(tmp_path / "changed.wav")
+    old_transcript = replace(build_rush_transcript(audio_path, "fr", (FIRST_LINE,)), file_size=1)
+    rushes_tab = _build_tab(qtbot, (str(audio_path),), (old_transcript,))
+
+    rushes_tab.show()
+    qtbot.waitUntil(
+        lambda: rushes_tab.blocks and rushes_tab.blocks[0].transcript_panel.state == NOT_STARTED, timeout=10000
+    )
+
+    panel = rushes_tab.blocks[0].transcript_panel
+    assert panel.status_label.text() == "The audio file changed since it was transcribed"
+    assert panel.action_button.text() == "Analyse again"
+    assert panel.transcript_view.rowCount() == 1  # its lines stay until it is analysed again
+    assert fake_speech.transcribed_paths == []
 
 
 def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):
@@ -953,17 +1001,26 @@ def test_saved_volume_changes_come_back_with_the_rush(qtbot, tmp_path):
 def test_the_block_shows_the_characters_detected_in_the_rush(qtbot, tmp_path, fake_speech):
     rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
     block = rushes_tab.blocks[0]
-    assert block.characters_label.text() == "NELI"
-    assert block.characters_label.toolTip() == "NELI: 1 take"
+    assert block.characters_label.get_plain_text() == "NELI"  # the completeness is analysed on demand
+    assert block.characters_label.toolTip() == "NELI: 1 take\nAnalyse completeness to see the dialogs still to record"
+    assert not block.completeness_button.isHidden()
+    with qtbot.assertNotEmitted(block.characters_label.missing_dialogs_requested):
+        block.characters_label.linkActivated.emit("0")  # nothing to show yet
+
+    block.completeness_button.click()
+
+    assert block.characters_label.get_plain_text() == "NELI 100 %"  # her only dialog has a take
+    assert block.characters_label.toolTip().startswith("NELI: 1 take, 1 of 1 dialogs recorded\n")
+    assert block.completeness_button.isHidden()
 
     _menu_entry(transcript_view.build_row_menu(0), "Unlink").trigger()
-    assert block.characters_label.text() == ""
+    assert block.characters_label.get_speakers() == []
 
     joes_dialog = next(line for line in rushes_tab.dialog_linking.dialog_lines if line.speaker == "JOE")
     block.transcript_panel.link_to(0, joes_dialog)
     block.transcript_panel.link_to(1, joes_dialog)
-    assert block.characters_label.text() == "JOE"
-    assert block.characters_label.toolTip() == "JOE: 2 takes"
+    assert block.characters_label.get_plain_text() == "JOE 100 %"
+    assert block.characters_label.toolTip().startswith("JOE: 2 takes, 1 of 1 dialogs recorded\n")
 
 
 # ----- The voices of a rush, and the outtakes (a fake voice model: the real one is never run in tests) -----
@@ -1007,7 +1064,7 @@ def test_a_voice_set_aside_as_outtakes_is_never_a_take(qtbot, tmp_path, fake_spe
     rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
     block = rushes_tab.blocks[0]
     _wait_for_voices(qtbot, block)
-    assert block.characters_label.text() == "NELI"
+    assert block.characters_label.get_speakers() == ["NELI"]
 
     block.voices_panel.voice_rows[1].choice_buttons.button(1).click()  # Outtakes: the director, say
     qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
@@ -1015,7 +1072,7 @@ def test_a_voice_set_aside_as_outtakes_is_never_a_take(qtbot, tmp_path, fake_spe
     (transcript,) = rushes_tab.get_rush_transcripts()
     assert transcript.outtake_voices == frozenset({1})
     assert transcript.clip_marks[0].link is None
-    assert block.characters_label.text() == ""
+    assert block.characters_label.get_speakers() == []
     assert block.voices_panel.voice_rows[1].choice_buttons.checkedId() == 1
     assert transcript_view.item(0, KIND_COLUMN).text() == "Outtake"  # kept, greyed
     assert (
@@ -1026,7 +1083,7 @@ def test_a_voice_set_aside_as_outtakes_is_never_a_take(qtbot, tmp_path, fake_spe
 
     block.voices_panel.voice_rows[1].choice_buttons.button(0).click()  # Plays again
     qtbot.waitUntil(lambda: transcript_view.item(0, DIALOG_COLUMN).text() == "NELI: Par ici !", timeout=5000)
-    assert block.characters_label.text() == "NELI"
+    assert block.characters_label.get_speakers() == ["NELI"]
 
 
 def test_the_play_button_of_a_voice_plays_its_clips_one_after_the_other(qtbot, tmp_path, fake_speech, fake_voices):
@@ -1059,14 +1116,13 @@ def test_without_the_voice_model_the_voices_wait_for_it(qtbot, tmp_path, fake_sp
     _wait_for_voices(qtbot, rushes_tab.blocks[0])
 
 
-def test_with_the_automatic_analysis_off_find_the_voices_starts_them(qtbot, tmp_path, fake_speech, fake_voices):
-    set_automatic_analysis_enabled(False)
-    rushes_tab = _build_tab(qtbot)
-    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+def test_find_the_voices_looks_for_the_voices_of_a_rush_transcribed_before(qtbot, tmp_path, fake_speech, fake_voices):
+    audio_path = _write_rush(tmp_path / "take.wav")
+    saved_transcript = build_rush_transcript(audio_path, "fr", (FIRST_LINE, SECOND_LINE))
+    rushes_tab = _build_tab(qtbot, (str(audio_path),), (saved_transcript,))
+    rushes_tab.show()
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
     block = rushes_tab.blocks[0]
-    qtbot.waitUntil(lambda: block.transcript_panel.state == NOT_STARTED, timeout=10000)
-    block.transcript_panel.action_button.click()  # Transcribe
-    _wait_for_state(qtbot, block, DONE)
     voices_panel = block.voices_panel
 
     assert voices_panel.state == rush_voices_panel.NOT_FOUND
@@ -1143,7 +1199,7 @@ def test_a_click_on_a_kind_cell_opens_the_kinds_at_once(qtbot, tmp_path, fake_sp
         transcript_view.item(0, TEXT_COLUMN).foreground().color()
         != transcript_view.item(1, TEXT_COLUMN).foreground().color()
     )
-    assert block.characters_label.text() == ""
+    assert block.characters_label.get_speakers() == []
 
 
 def test_a_clip_of_a_voice_set_aside_can_be_kinded_a_take_again(qtbot, tmp_path, fake_speech, fake_voices):
@@ -1164,7 +1220,7 @@ def test_a_clip_of_a_voice_set_aside_can_be_kinded_a_take_again(qtbot, tmp_path,
         transcript_view.item(0, TEXT_COLUMN).foreground().color()
         == transcript_view.item(1, TEXT_COLUMN).foreground().color()
     )
-    assert block.characters_label.text() == "NELI"
+    assert block.characters_label.get_speakers() == ["NELI"]
 
 
 def test_two_voices_found_for_one_actor_are_merged_with_same_voice(qtbot, tmp_path, fake_speech, fake_voices):
@@ -1227,7 +1283,7 @@ def test_a_character_barely_recorded_in_the_rush_is_an_outtake_and_says_why(qtbo
     assert kind_item.font().italic()  # found by the linking
     assert kind_item.toolTip().startswith("Probably not a dialog of NELI: only 1 of their 5 dialogs")
     assert transcript_view.item(0, DIALOG_COLUMN).text() == ""
-    assert rushes_tab.blocks[0].characters_label.text() == ""
+    assert rushes_tab.blocks[0].characters_label.get_speakers() == []
 
 
 def test_a_double_click_on_a_clips_dialog_asks_to_show_it_in_the_script(qtbot, tmp_path, fake_speech):
@@ -1241,3 +1297,51 @@ def test_a_double_click_on_a_clips_dialog_asks_to_show_it_in_the_script(qtbot, t
     assert line_request.args == [nelis_line]
     with qtbot.assertNotEmitted(rushes_tab.script_line_requested):
         transcript_view.itemActivated.emit(transcript_view.item(1, DIALOG_COLUMN))  # "Vite !": not linked
+
+
+def test_a_character_of_a_rush_shows_its_completeness_and_its_missing_dialogs(qtbot, tmp_path, fake_speech):
+    """NELI has two dialogs in the script; the rush has a take of the first one only."""
+    rushes_tab = _build_transcribed_tab(qtbot, tmp_path, fake_speech)
+    script = LINKING_SCRIPT + [
+        ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+        ScriptElement(ScriptElementType.DIALOG, "Tout le monde dehors, maintenant !"),
+    ]
+    rushes_tab.set_script(analyze_script_elements(script, Path("episode.fountain")))
+    rushes_tab.dialog_linking.link_now()
+    characters_label = rushes_tab.blocks[0].characters_label
+    qtbot.waitUntil(lambda: characters_label.get_speakers() == ["NELI"], timeout=5000)
+    rushes_tab.blocks[0].completeness_button.click()
+    assert characters_label.get_plain_text() == "NELI 50 %"
+
+    with qtbot.waitSignal(characters_label.missing_dialogs_requested) as missing_request:
+        characters_label.linkActivated.emit("0")
+    missing_dialogs_dialog = rushes_tab.show_missing_dialogs(missing_request.args[0])
+    qtbot.addWidget(missing_dialogs_dialog)
+
+    assert missing_dialogs_dialog.windowTitle() == "NELI: 1 of 2 dialogs recorded (50 %)"
+    assert missing_dialogs_dialog.dialogs_table.rowCount() == 1
+    assert missing_dialogs_dialog.dialogs_table.item(0, 2).text() == "Tout le monde dehors, maintenant !"
+    missing_line = missing_request.args[0].missing[0].line_index
+    with qtbot.waitSignal(rushes_tab.script_line_requested) as line_request:
+        missing_dialogs_dialog.dialogs_table.cellDoubleClicked.emit(0, 2)
+    assert line_request.args == [missing_line]
+
+    nelis_last_dialog = rushes_tab.dialog_linking.dialog_lines[-1]
+    rushes_tab.blocks[0].transcript_panel.link_to(1, nelis_last_dialog)  # "Vite !" is in fact that dialog
+    assert characters_label.get_plain_text() == "NELI 100 %"
+
+
+def test_with_automatic_completeness_every_rush_shows_it_without_a_click(qtbot, tmp_path, fake_speech):
+    rushes_tab, _transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
+    block = rushes_tab.blocks[0]
+    assert not rushes_tab.automatic_completeness_action.isChecked()  # off by default
+    assert rushes_tab.automatic_completeness_action.text() == "Analyse completeness automatically"
+
+    rushes_tab.automatic_completeness_action.trigger()
+
+    assert is_automatic_completeness_enabled()
+    assert block.characters_label.get_plain_text() == "NELI 100 %"
+    assert block.completeness_button.isHidden()
+    rushes_tab.automatic_completeness_action.trigger()  # off again: the rush was not analysed on demand
+    assert block.characters_label.get_plain_text() == "NELI"
+    assert not block.completeness_button.isHidden()

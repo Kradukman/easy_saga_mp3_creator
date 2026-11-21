@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QStandardPaths
+from PySide6.QtCore import QCoreApplication, QSettings, QStandardPaths
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -37,6 +37,7 @@ SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for t
 VOICE_MODEL_SETTING = "analysis/voice_model"  # key of the VoiceModelChoice that tells the voices of a rush apart
 CPU_THREADS_SETTING = "analysis/cpu_threads"  # processor cores the rush analyses may use
 AUTOMATIC_ANALYSIS_SETTING = "analysis/automatic"  # analyse a rush as soon as it is added
+AUTOMATIC_COMPLETENESS_SETTING = "analysis/automatic_completeness"  # every rush shows its characters' completeness
 MODEL_SPEED_SETTING = "analysis/model_speed/{0}"  # per model key: [audio seconds, seconds it took] of the last rush
 # Lets developers and tests use models stored elsewhere (e.g. a shared folder).
 MODELS_FOLDER_ENVIRONMENT_VARIABLE = "EASY_SAGA_MODELS_FOLDER"
@@ -86,12 +87,45 @@ def set_cpu_thread_count(thread_count: int) -> None:
 
 
 def is_automatic_analysis_enabled() -> bool:
-    """Rushes are analysed as soon as they are added (on by default); off, only when the user asks."""
-    return QSettings().value(AUTOMATIC_ANALYSIS_SETTING, True, type=bool)
+    """New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse."""
+    return QSettings().value(AUTOMATIC_ANALYSIS_SETTING, False, type=bool)
 
 
 def set_automatic_analysis_enabled(is_enabled: bool) -> None:
     QSettings().setValue(AUTOMATIC_ANALYSIS_SETTING, is_enabled)
+
+
+def get_automatic_analysis_text() -> str:
+    """The setting's name, the same in Tools > Rush analysis… and in the Rushes tab."""
+    return QCoreApplication.translate("AutomaticAnalysis", "Analyse new rushes automatically")
+
+
+def is_automatic_completeness_enabled() -> bool:
+    """Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse
+    completeness button is clicked."""
+    return QSettings().value(AUTOMATIC_COMPLETENESS_SETTING, False, type=bool)
+
+
+def set_automatic_completeness_enabled(is_enabled: bool) -> None:
+    QSettings().setValue(AUTOMATIC_COMPLETENESS_SETTING, is_enabled)
+
+
+def get_automatic_completeness_text() -> str:
+    return QCoreApplication.translate("AutomaticAnalysis", "Analyse completeness automatically")
+
+
+def get_automatic_completeness_tooltip() -> str:
+    return QCoreApplication.translate(
+        "AutomaticAnalysis",
+        "On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush",
+    )
+
+
+def get_automatic_analysis_tooltip() -> str:
+    return QCoreApplication.translate(
+        "AutomaticAnalysis",
+        "On: each rush added is transcribed and its voices found. Off: click Analyse on a rush",
+    )
 
 
 @dataclass(frozen=True)

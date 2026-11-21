@@ -1,11 +1,15 @@
-"""The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether rushes are
-analysed as soon as they are added. Saved for this computer (QSettings), not in the project."""
+"""The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether new rushes are
+analysed as soon as they are added (off by default; also in the Rushes tab). Saved for this computer (QSettings),
+not in the project."""
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QCheckBox, QGroupBox, QHBoxLayout, QLabel, QSlider, QVBoxLayout
 
 from easy_saga.ui.common.ai_models import (
     count_processor_cores,
+    get_automatic_analysis_text,
+    get_automatic_analysis_tooltip,
     get_cpu_thread_count,
     is_automatic_analysis_enabled,
     set_automatic_analysis_enabled,
@@ -19,8 +23,6 @@ from easy_saga.ui.common.theme.style_state import set_text_role
 class AnalysisResourcesBox(QGroupBox):
     """A cores slider (fewer: the computer stays usable; more: the analysis ends sooner) and the automatic switch."""
 
-    automatic_analysis_toggled = Signal(bool)
-
     def __init__(self) -> None:
         super().__init__()
         self.cores_label = QLabel()
@@ -33,7 +35,7 @@ class AnalysisResourcesBox(QGroupBox):
         set_text_role(self.cores_hint_label, "muted")
         self.automatic_checkbox = QCheckBox()
         self.automatic_checkbox.setChecked(is_automatic_analysis_enabled())
-        self.automatic_checkbox.toggled.connect(self._on_automatic_toggled)
+        self.automatic_checkbox.toggled.connect(set_automatic_analysis_enabled)
         cores_row = QHBoxLayout()
         cores_row.addWidget(self.cores_label)
         cores_row.addWidget(self.cores_slider, stretch=1)
@@ -53,13 +55,14 @@ class AnalysisResourcesBox(QGroupBox):
         self.cores_hint_label.setText(
             self.tr("Fewer cores keep the computer usable while a rush is analysed; more cores finish sooner.")
         )
-        self.automatic_checkbox.setText(self.tr("Analyse rushes automatically when they are added"))
-        self.automatic_checkbox.setToolTip(self.tr("Off: a rush is analysed only when you click its Transcribe button"))
+        self.automatic_checkbox.setText(get_automatic_analysis_text())
+        self.automatic_checkbox.setToolTip(get_automatic_analysis_tooltip())
+
+    def showEvent(self, event: QShowEvent) -> None:
+        """The setting may have been changed in the Rushes tab meanwhile."""
+        self.automatic_checkbox.setChecked(is_automatic_analysis_enabled())
+        super().showEvent(event)
 
     def _on_cores_changed(self, core_count: int) -> None:
         set_cpu_thread_count(core_count)
         self.retranslate()
-
-    def _on_automatic_toggled(self, is_enabled: bool) -> None:
-        set_automatic_analysis_enabled(is_enabled)
-        self.automatic_analysis_toggled.emit(is_enabled)

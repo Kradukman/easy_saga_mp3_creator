@@ -5,24 +5,14 @@ It opens on the dialog closest to the clip's words, so the usual choice is just 
 
 import difflib
 
-from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QDialog,
-    QDialogButtonBox,
-    QHeaderView,
-    QTableWidget,
-    QTableWidgetItem,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTableWidget, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.dialog_matching import DialogLine, normalize_words
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import set_primary_buttons
-
-SPEAKER_COLUMN, SCENE_COLUMN, TEXT_COLUMN = range(3)
+from easy_saga.ui.episode.rushes.dialogs_table import TEXT_COLUMN, fill_dialogs_table
 
 
 class DialogPickerDialog(QDialog):
@@ -34,7 +24,7 @@ class DialogPickerDialog(QDialog):
         self.search_field = SearchField()
         self.search_field.textChanged.connect(self._filter_rows)
         self.dialogs_table = QTableWidget(len(dialog_lines), 3)
-        self._fill_table()
+        fill_dialogs_table(self.dialogs_table, dialog_lines)
         self.dialogs_table.itemDoubleClicked.connect(lambda _item: self.accept())
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         set_primary_buttons(self.button_box)
@@ -61,22 +51,6 @@ class DialogPickerDialog(QDialog):
         self.setWindowTitle(self.tr("Link to a dialog"))
         self.search_field.setPlaceholderText(self.tr("Search a character, a scene or words of the dialog"))
         self.dialogs_table.setHorizontalHeaderLabels([self.tr("Character"), self.tr("Scene"), self.tr("Dialog")])
-
-    def _fill_table(self) -> None:
-        self.dialogs_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.dialogs_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.dialogs_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.dialogs_table.verticalHeader().setVisible(False)
-        self.dialogs_table.horizontalHeader().setSectionResizeMode(TEXT_COLUMN, QHeaderView.ResizeMode.Stretch)
-        for row, dialog_line in enumerate(self._dialog_lines):
-            row_texts = {
-                SPEAKER_COLUMN: dialog_line.speaker,
-                SCENE_COLUMN: dialog_line.scene_title,
-                TEXT_COLUMN: dialog_line.text,
-            }
-            for column, text in row_texts.items():
-                self.dialogs_table.setItem(row, column, QTableWidgetItem(text))
-        self.dialogs_table.resizeColumnToContents(SPEAKER_COLUMN)
 
     def _filter_rows(self, search_text: str) -> None:
         """Keep the dialogs having every searched word; select the first one kept."""
