@@ -86,6 +86,28 @@ def test_load_pdf(tmp_path: Path, qapp):
         assert line in loaded_text
 
 
+# "CHAPITRE 1", "DUPONT", "Bonjour, c'est l'été !" in RTF: one paragraph per \par, "é" as an escaped byte.
+SAMPLE_RTF = (
+    r"{\rtf1\ansi\ansicpg1252 {\fonttbl\f0 Helvetica;}\f0 CHAPITRE 1\par DUPONT\par Bonjour, c'est l'\'e9t\'e9 !\par}"
+)
+
+
+def test_load_rtf(tmp_path: Path):
+    script_path = tmp_path / "script.rtf"
+    script_path.write_text(SAMPLE_RTF, encoding="ascii")
+
+    assert [line.text for line in load_script(script_path).lines if line.text] == SAMPLE_SCRIPT_LINES
+
+
+def test_load_rtfd_bundle(tmp_path: Path):
+    bundle_path = tmp_path / "script.rtfd"  # macOS TextEdit: a folder holding the text in TXT.rtf
+    bundle_path.mkdir()
+    (bundle_path / "TXT.rtf").write_text(SAMPLE_RTF, encoding="ascii")
+
+    assert is_supported_script_file(bundle_path)
+    assert [line.text for line in load_script(bundle_path).lines if line.text] == SAMPLE_SCRIPT_LINES
+
+
 def test_unsupported_extension_is_rejected(tmp_path: Path):
     script_path = tmp_path / "song.mp3"
     script_path.write_bytes(b"")

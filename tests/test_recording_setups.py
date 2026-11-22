@@ -9,6 +9,7 @@ from easy_saga.core.project.project_characters import (
     sync_project_characters,
     with_characters_merged,
 )
+from easy_saga.core.project.project_actors import with_actor_added, with_character_actor
 from easy_saga.core.project.project_model import Project, build_empty_episode
 from easy_saga.core.project.recording_setups import (
     list_character_lines,
@@ -142,6 +143,8 @@ def test_each_episode_gets_its_own_lines_and_the_saga_wide_suggestions(tmp_path:
     second_episode = replace(project.episodes[0], episode_id="ep_second", title="Episode 2")
     project = replace(project, episodes=(project.episodes[0], second_episode))
     summaries = summarize_episodes(project)
+    project, alice_id = with_actor_added(project, "Alice")
+    project = with_character_actor(project, find_project_character(project.characters, "Jerefa").character_id, alice_id)
     jerefa = find_project_character(project.characters, "Jerefa")
 
     lines_by_character_id = list_lines_of_characters(project, project.characters, summaries)
@@ -152,3 +155,4 @@ def test_each_episode_gets_its_own_lines_and_the_saga_wide_suggestions(tmp_path:
     assert len(second_setups.lines_by_character_id[jerefa.character_id]) == 6
     vo_suggestion = second_setups.suggestions_by_character_id[jerefa.character_id][0]
     assert (vo_suggestion.marker, vo_suggestion.line_count) == ("vo", 6)  # both episodes
+    assert jerefa in second_setups.characters  # with its actor: the rushes' linking reads the casting there

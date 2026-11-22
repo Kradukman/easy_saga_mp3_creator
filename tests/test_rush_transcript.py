@@ -17,7 +17,9 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     resolve_clip_link,
     with_added_segment,
     with_clip_kind,
+    with_clip_linked,
     with_clip_marks,
+    with_clip_unlinked,
     with_clip_voice,
     with_clip_voices,
     with_segment_text,
@@ -159,3 +161,27 @@ def test_a_clip_kinded_outtake_by_the_linking_is_set_aside_too():
     stray = with_clip_marks(_three_clips(), 1, ClipMarks(kind=TakeKind.OUTTAKE))
     assert is_outtake(stray, 1)
     assert not is_outtake(stray, 0)
+
+
+def test_a_link_by_the_user_is_kept_and_an_unlink_drops_only_the_automatic_kind():
+    automatic_marks = ClipMarks(ClipLink(4, "Par ici !"), TakeKind.BAD)
+    user_kind_marks = ClipMarks(ClipLink(4, "Par ici !"), TakeKind.GOOD, is_kind_set_by_user=True)
+    transcript = RushTranscript(
+        "/rushes/take.wav",
+        "fr",
+        1,
+        1,
+        (SubtitleSegment(0.0, 1.0, "Par ici"), SubtitleSegment(2.0, 3.0, "Par ici !")),
+        (automatic_marks, user_kind_marks),
+    )
+
+    linked = with_clip_linked(transcript, 0, ClipLink(8, "Vite, par ici !"))
+    unlinked = with_clip_unlinked(with_clip_unlinked(transcript, 0), 1)
+
+    assert (linked.clip_marks[0].link, linked.clip_marks[0].is_link_set_by_user) == (
+        ClipLink(8, "Vite, par ici !"),
+        True,
+    )
+    assert linked.clip_marks[0].kind == TakeKind.BAD  # the kind stays: only the link changed
+    assert [(marks.link, marks.is_link_set_by_user) for marks in unlinked.clip_marks] == [(None, True), (None, True)]
+    assert [marks.kind for marks in unlinked.clip_marks] == [None, TakeKind.GOOD]  # the user's kind stays

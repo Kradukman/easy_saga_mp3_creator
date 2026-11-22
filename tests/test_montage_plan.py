@@ -218,3 +218,32 @@ def test_a_setup_without_clips_has_no_folder():
     plan = build_montage_plan(DIALOGS, (transcript,), {}, recording_setups)
 
     assert _tree(plan.character_folders[0]) == ("Joe", [("VO", [("Good take", [], ["Good take 1"])], [])], [])
+
+
+def test_a_take_whose_kind_is_not_decided_yet_is_a_good_one_and_its_name_is_the_dialogs_start():
+    long_dialog = DialogLine(8, "JOE", "SCENE 2", "Et maintenant, où allons-nous passer la nuit, mon vieux ?")
+    transcript = _transcript(_clip(0, 2, long_dialog, None))
+
+    plan = build_montage_plan((long_dialog,), (transcript,), {}, EpisodeRecordingSetups())
+
+    assert [_tree(folder) for folder in plan.character_folders] == [("JOE", [("Good take", [], ["Good take 1"])], [])]
+    assert plan.list_tracks()[0].clips[0].name == "Et maintenant, où allons-nous passer la…"  # 40 characters at most
+
+
+def test_without_improvisations_or_good_takes_only_the_other_kinds_are_placed():
+    transcript = _transcript(
+        _clip(0, 2, DIALOGS[0], TakeKind.GOOD),
+        _clip(3, 4, DIALOGS[0], TakeKind.IMPROVISATION),
+        _clip(5, 6, DIALOGS[0], TakeKind.BAD),
+    )
+
+    without_improvisations = build_montage_plan(
+        DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), options=MontageOptions(is_improvisation_included=False)
+    )
+    without_good_takes = build_montage_plan(
+        DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), options=MontageOptions(is_good_included=False)
+    )
+
+    assert [folder.name for folder in without_improvisations.character_folders[0].folders] == ["Good take", "Bad take"]
+    assert [folder.name for folder in without_good_takes.character_folders[0].folders] == ["Bad take", "Improvisation"]
+    assert all(track.is_muted for track in without_good_takes.list_tracks())  # no good take: nothing is heard

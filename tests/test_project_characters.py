@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from easy_saga.core.project.project_characters import (
+    map_actor_ids_by_speaker,
     find_other_character,
     find_project_character,
     find_similar_project_characters,
@@ -17,6 +18,7 @@ from easy_saga.core.project.project_characters import (
     with_characters_merged,
     with_similar_characters_dismissed,
 )
+from easy_saga.core.project.project_actors import with_character_actor
 from easy_saga.core.project.project_model import Project, build_empty_episode
 from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
@@ -205,3 +207,13 @@ def test_a_script_name_no_episode_uses_any_more_is_forgotten():
     without_joe = replace(merged_project, episodes=(_build_episode("Episode 1", [("Neli", "Seule.")]),))
 
     assert find_project_character(sync_project_characters(without_joe).characters, "Joe") is None
+
+
+def test_each_speaker_of_a_script_gets_the_actor_of_its_character():
+    project = sync_project_characters(_build_project())
+    neli = find_project_character(project.characters, "Neli")
+    project = with_character_actor(project, neli.character_id, "pomme")
+
+    casting = map_actor_ids_by_speaker(project.characters, ["NELI", "Joe", "Inconnu"])
+
+    assert casting == {"NELI": "pomme", "Joe": "", "Inconnu": ""}  # by any of its names; not cast; not known

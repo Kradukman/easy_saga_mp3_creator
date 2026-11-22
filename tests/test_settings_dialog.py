@@ -1,0 +1,27 @@
+"""Application ▸ Settings…: its tabs, and the General tab's rows the window does not apply itself."""
+
+from easy_saga.ui.application.settings_dialog import SettingsDialog
+from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
+
+
+def _build_dialog(qtbot) -> SettingsDialog:
+    settings_dialog = SettingsDialog(ShortcutRegistry())
+    qtbot.addWidget(settings_dialog)
+    return settings_dialog
+
+
+def test_the_montage_row_sets_the_clip_margin_and_shows_it_again(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    margin_spin_box = settings_dialog.clip_margin_spin_box
+    assert (settings_dialog.montage_header.text(), settings_dialog.clip_margin_label.text()) == (
+        "Montage",
+        "Clip margin:",
+    )
+    assert (margin_spin_box.minimum(), margin_spin_box.maximum(), margin_spin_box.suffix()) == (0.0, 5.0, " s")
+    assert margin_spin_box.value() == 0.0
+
+    margin_spin_box.setValue(0.5)
+
+    assert read_clip_margin_seconds() == 0.5
+    assert _build_dialog(qtbot).clip_margin_spin_box.value() == 0.5  # read back by the next window

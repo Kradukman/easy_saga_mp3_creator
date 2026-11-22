@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_matching import link_clips_to_dialogs
-from easy_saga.core.episode.rushes.new_clip_linking import find_split_takes, link_new_clip
+from easy_saga.core.episode.rushes.new_clip_linking import find_split_takes, link_new_clip, list_possible_takes
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipMarks,
     RushTranscript,
@@ -79,3 +79,30 @@ def test_a_new_clip_is_linked_to_a_dialog_between_its_neighbours_takes():
     assert link_new_clip(joined, 1, DIALOGS).clip_marks[1].link is None  # reworded: for the user to link
     assert relinked_part.clip_marks[1].link.line_index == 4  # between dialogs 2 and 6, not the far dialog 8
     assert relinked_part.clip_marks[1].kind == TakeKind.BAD
+
+
+def test_a_new_clip_is_never_linked_to_a_character_its_voice_cannot_play():
+    leias_dialogs = DIALOGS[:2] + (DialogLine(5, "LEIA", "SCÈNE 1", "Où va-t'on ?"),) + DIALOGS[2:3]
+    rush = _transcript(
+        (0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+        (5.0, 7.0, "Où va-t'on ?"),  # Leia's whole dialog, and a part of Luc's
+        (13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
+    )
+    (linked,) = link_clips_to_dialogs((rush,), leias_dialogs)
+    as_new = replace(linked, clip_marks=linked.clip_marks[:1] + (ClipMarks(),) + linked.clip_marks[2:])
+
+    assert link_new_clip(as_new, 1, leias_dialogs).clip_marks[1].link.line_index == 5  # Leia's, alike
+    luc_only = link_new_clip(as_new, 1, leias_dialogs, frozenset({"LEIA"}))
+    assert luc_only.clip_marks[1].link.line_index == 4  # Luc's, as a bad take
+
+
+def test_the_possible_takes_of_a_dialog_are_single_clips_and_lines_to_join_best_first():
+    (linked,) = link_clips_to_dialogs((_luc_rush(),), DIALOGS)
+    split_takes = {linked.rush_path: find_split_takes(linked, DIALOGS)}
+    unlinked = replace(linked, clip_marks=linked.clip_marks[:1] + (ClipMarks(), ClipMarks()) + linked.clip_marks[3:])
+
+    possible_takes = list_possible_takes(DIALOGS[1], (unlinked,), split_takes)
+
+    assert [(take.first_row, take.last_row) for take in possible_takes] == [(1, 2), (1, 1)]
+    assert possible_takes[0].similarity > possible_takes[1].similarity
+    assert list_possible_takes(DIALOGS[0], (unlinked,), split_takes) == []  # its take is not offered again

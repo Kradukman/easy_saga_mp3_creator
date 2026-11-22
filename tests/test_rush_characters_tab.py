@@ -20,7 +20,9 @@ from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
     BUTTON_COLUMN,
     LINKED_TO_COLUMN,
+    RUSH_COLUMN,
     SIMILARITY_COLUMN,
+    START_COLUMN,
     TEXT_COLUMN,
 )
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
@@ -277,6 +279,19 @@ def test_the_time_codes_of_a_clip_and_its_playback_can_be_selected(qtbot, tmp_pa
     assert not clip_block.transport_bar.time_code_field.isReadOnly()  # a field: selectable, and a time can be typed
 
 
+def test_a_time_typed_in_a_clip_block_counts_from_the_clips_start(qtbot, tmp_path, monkeypatch):
+    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    clip_block = characters_tab.takes_panel.clip_blocks[0]  # 2.0 to 4.0 s in its rush
+    time_code_field = clip_block.transport_bar.time_code_field
+
+    time_code_field.setText("0.5")
+    time_code_field.returnPressed.emit()
+
+    qtbot.waitUntil(lambda: clip_block.playback.get_position_seconds() == 2.5, timeout=5000)
+
+
 def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot, tmp_path, monkeypatch):
     section = _build_section(qtbot, tmp_path, monkeypatch)
     rushes_tab = section.rushes_tab
@@ -401,3 +416,18 @@ def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, 
     assert joined_transcript.segments[1].text == "Et alors maintenant Où est-ce qu'on va ?"
     assert joined_transcript.clip_marks[1].link.line_text == "Et maintenant ? Où va-t'on ?"
     assert len(takes_panel.clip_blocks) == 1
+
+
+def test_a_similar_clip_says_where_it_is_and_the_dialog_it_is_linked_to(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch)
+    characters_tab = section.characters_tab
+    joes_last_dialog = section.rushes_tab.dialog_linking.dialog_lines[-1]
+    section.rushes_tab.blocks[0].transcript_panel.link_to(2, joes_last_dialog)  # "Par ici, vite": not NELI's now
+    characters_tab.refresh()
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
+    similar_clips_table = characters_tab.takes_panel.similar_clips_table
+
+    assert similar_clips_table.item(0, RUSH_COLUMN).text() == "take.wav"
+    assert similar_clips_table.item(0, START_COLUMN).text() == "00:00:04.500"
+    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "JOE: Attends-moi, je ne vois rien."

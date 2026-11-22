@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -9,7 +10,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.ui.common.montage_settings import save_clip_margin_seconds
 from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, EpisodePage
-from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
+from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import Episode
@@ -67,6 +68,39 @@ def test_an_unchecked_kind_is_left_out_of_the_montage(qtbot, tmp_path):
     reopened_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(reopened_tab)
     assert not reopened_tab.bad_check_box.isChecked()  # remembered
+
+
+def test_each_kind_box_leaves_its_takes_out_and_no_box_leaves_nothing_to_generate(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))  # one good take and one bad take
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+
+    montage_tab.good_check_box.setChecked(False)
+    assert "1 characters, 1 clips on 1 tracks" in montage_tab.status_label.text()  # the bad take left
+    montage_tab.bad_check_box.setChecked(False)
+    assert not montage_tab.generate_button.isEnabled()  # nothing to write
+    montage_tab.improvisation_check_box.setChecked(False)  # no improvisation here: still nothing
+    assert not montage_tab.generate_button.isEnabled()
+
+
+def test_the_project_is_proposed_in_the_last_montage_folder(qtbot, tmp_path, monkeypatch):
+    last_folder = tmp_path / "montages"
+    last_folder.mkdir()
+    QSettings().setValue(LAST_MONTAGE_FOLDER_SETTING, str(last_folder))
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    asked_paths = []
+
+    def cancel_after_noting_the_path(_parent, _caption, proposed_path, _filter):
+        asked_paths.append(proposed_path)
+        return "", ""
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", cancel_after_noting_the_path)
+
+    montage_tab.generate_button.click()
+
+    assert asked_paths == [str(last_folder / "Episode 1.rpp")]
 
 
 def test_the_clip_margin_of_the_settings_widens_the_clips(qtbot, tmp_path):

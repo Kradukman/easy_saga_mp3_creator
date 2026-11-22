@@ -17,7 +17,6 @@ from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatR
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX
-from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
 from easy_saga.ui.common.highlight_colors import load_slot_colors
 from easy_saga.ui.episode.script import layout_saving
 from easy_saga.ui.main_window import MainWindow
@@ -544,6 +543,8 @@ def test_actors_are_cast_and_saved_with_the_project(qtbot, tmp_path: Path, monke
         row for row in range(characters_model.rowCount()) if characters_model.get_character(row).name == "Jerefa"
     )
     assert characters_model.index(jerefa_row, 4).data() == "Alice"
+    rushes_linking = window.episode_pages.get_current_episode_page().rushes_tab.dialog_linking
+    qtbot.waitUntil(lambda: any(rushes_linking.get_casting().values()), timeout=5000)  # the casting reaches the rushes
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
     assert window.save_project_as()
     window.close()
@@ -1177,9 +1178,3 @@ def test_a_clip_dialog_double_clicked_in_rushes_shows_its_line_in_the_script(qtb
 
     assert page.section_pages.currentWidget() is page.script_tab
     assert page.script_tab.views.get_current_script_line() == 4
-
-
-def test_the_clip_margin_of_the_settings_is_remembered_for_the_montage(qtbot):
-    window = _build_window(qtbot)
-    window.settings_dialog.clip_margin_spin_box.setValue(0.5)
-    assert read_clip_margin_seconds() == 0.5

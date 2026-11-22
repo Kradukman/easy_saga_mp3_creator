@@ -1480,3 +1480,18 @@ def test_a_clip_of_a_character_played_by_another_actor_is_an_outtake_that_says_w
     kind_item = panel.transcript_view.item(2, KIND_COLUMN)  # both of Leia's dialogs: the counts would keep them
     assert kind_item.text() == "Outtake"
     assert kind_item.toolTip().startswith("Probably not a dialog of LEIA: LEIA is played by another actor")
+
+
+def test_both_parts_of_a_split_line_are_matched_at_once_without_linking_the_whole_rush_again(qtbot, tmp_path):
+    whole_take = SubtitleSegment(5.0, 10.1, "Et maintenant Où va-t'on ?")
+    rushes_tab, panel = _build_split_take_tab(
+        qtbot, tmp_path, SPLIT_TAKE_LINES[:1] + (whole_take,) + SPLIT_TAKE_LINES[3:]
+    )
+    panel.set_playhead_getter(lambda: 8.4)
+
+    panel.split_at_playhead(1)
+
+    split_transcript = panel.get_shown_transcript()
+    assert [segment.text for segment in split_transcript.segments[1:3]] == ["Et maintenant Où", "va-t'on ?"]
+    assert [marks.link.line_text for marks in split_transcript.clip_marks[1:3]] == ["Et maintenant ? Où va-t'on ?"] * 2
+    assert not rushes_tab.dialog_linking.is_running()

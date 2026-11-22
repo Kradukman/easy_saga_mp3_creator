@@ -3,7 +3,7 @@
   "native_style": true,
   "light": {
     "danger": "#e53935",
-    "warning": "#e0a000",
+    "warning": "#c27c0e",
     "success": "#2e8540",
     "match": "#f8d38a",
     "match_current": "#f59e2c",
