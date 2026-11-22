@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QFileDialog
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_matching import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
+from easy_saga.ui.common.montage_settings import save_clip_margin_seconds
 from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, EpisodePage
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
@@ -58,6 +59,24 @@ def test_the_project_is_written_where_the_user_chose_and_the_tab_says_what_it_ho
     assert 'NAME "JOE"' in written_text and 'NAME "Bad take 1"' in written_text
     assert asked_paths == [str(tmp_path / "Episode 1.rpp")]  # next to the first rush
     assert "1 characters, 2 clips on 2 tracks" in montage_tab.status_label.text()
+
+
+def test_an_unchecked_kind_is_left_out_of_the_montage(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.bad_check_box.setChecked(False)
+    assert "1 characters, 1 clips on 1 tracks" in montage_tab.status_label.text()
+    reopened_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(reopened_tab)
+    assert not reopened_tab.bad_check_box.isChecked()  # remembered
+
+
+def test_the_clip_margin_of_the_settings_widens_the_clips(qtbot, tmp_path):
+    save_clip_margin_seconds(0.5)
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    first_clip = montage_tab.generate_reaper_project(tmp_path / "montage.rpp").list_tracks()[0].clips[0]
+    assert (first_clip.rush_start_seconds, first_clip.length_seconds) == (0.5, 2.0)
 
 
 def test_the_episode_page_shows_the_montage_tab_with_its_script_and_rushes(qtbot):

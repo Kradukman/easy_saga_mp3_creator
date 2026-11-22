@@ -1,13 +1,17 @@
 """The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
 
 One folder per character of the episode (in order of first speech); inside it one folder per recording setup when the
-character uses more than one in the episode; inside that a Good take, a Bad take and an Improvisation folder (left out
-when empty). A tag folder has as many tracks as the largest number of its clips for one dialog: the first clip of
-each dialog goes on track 1, the second on track 2…, so the tracks are re-used from dialog to dialog.
+character uses more than one in the episode; inside that a Good take, a Bad take and an Improvisation folder. A folder
+without clips is left out (a kind the user did not include, a setup or a character without takes). A tag folder has
+as many tracks as the largest number of its clips for one dialog: the first clip of each dialog goes on track 1, the
+second on track 2…, so the tracks are re-used from dialog to dialog. Every track is muted except the first one of each
+Good take folder: the montage plays one take per dialog.
 
 Time: the dialogs follow the script, all characters together. Every clip of a dialog starts at the same time (the
 user picks one in the editor); the next dialog starts `DIALOG_GAP_SECONDS` after the end of the longest one. A dialog
-without any clip takes no time. Outtakes, bloopers, "not a take" and clips linked to no dialog are left out.
+without any clip takes no time. Each clip is widened by the margin of the options on both sides (never before the
+rush's start), its speech staying aligned with the other takes of its dialog. Outtakes, bloopers, "not a take" and
+clips linked to no dialog are left out.
 """
 
 from collections.abc import Mapping
@@ -38,6 +42,29 @@ class MontageNames:
 
 
 @dataclass(frozen=True)
+class MontageOptions:
+    """What the user chose for the montage.
+
+    Attributes:
+        clip_margin_seconds: Added before the start and after the end of every clip.
+        is_good_included, is_bad_included, is_improvisation_included: Which kinds of take are placed.
+    """
+
+    clip_margin_seconds: float = 0.0
+    is_good_included: bool = True
+    is_bad_included: bool = True
+    is_improvisation_included: bool = True
+
+    def is_tag_included(self, tag: str) -> bool:
+        included_by_tag = {
+            _GOOD: self.is_good_included,
+            _BAD: self.is_bad_included,
+            _IMPROVISATION: self.is_improvisation_included,
+        }
+        return included_by_tag[tag]
+
+
+@dataclass(frozen=True)
 class MontageClip:
     """A passage of a rush placed in the montage.
 
@@ -60,10 +87,11 @@ class MontageClip:
 
 @dataclass(frozen=True)
 class MontageTrack:
-    """An audio track and its clips, in time order."""
+    """An audio track and its clips, in time order; a muted track is not heard in the montage."""
 
     name: str
     clips: tuple[MontageClip, ...]
+    is_muted: bool = False
 
 
 @dataclass(frozen=True)
@@ -108,17 +136,20 @@ def build_montage_plan(
     gains_by_path: Mapping[str, RushGain],
     recording_setups: EpisodeRecordingSetups,
     names: MontageNames = MontageNames(),
+    options: MontageOptions = MontageOptions(),
 ) -> MontagePlan:
     """The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips."""
-    clips_by_dialog = _place_clips_of_dialogs(dialog_lines, transcripts, gains_by_path)
+    clips_by_dialog = _place_clips_of_dialogs(dialog_lines, transcripts, gains_by_path, options)
     character_folders = []
     for speaker, speaker_dialogs in _group_dialogs_by_speaker(dialog_lines).items():
         character = find_project_character(recording_setups.characters, speaker)
         setup_ids = _find_dialog_setup_ids(speaker_dialogs, character, recording_setups)
         character_name = character.name if character else speaker
-        character_folders.append(
-            _build_character_folder(character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names)
+        character_folder = _build_character_folder(
+            character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names
         )
+        if character_folder.folders:
+            character_folders.append(character_folder)
     return MontagePlan(tuple(character_folders))
 
 
@@ -126,8 +157,10 @@ def _place_clips_of_dialogs(
     dialog_lines: tuple[DialogLine, ...],
     transcripts: tuple[RushTranscript, ...],
     gains_by_path: Mapping[str, RushGain],
+    options: MontageOptions,
 ) -> dict[int, _DialogClips]:
-    """Every dialog's clips by tag, placed in time: each dialog starts after the longest clip of the one before."""
+    """Every dialog's included clips by tag, placed in time: each dialog starts after the longest clip (its end)
+    of the one before."""
     transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
     takes_by_dialog = list_takes_by_dialog(transcripts, dialog_lines, is_improvisation_included=True)
     clips_by_dialog: dict[int, _DialogClips] = {}
@@ -138,11 +171,19 @@ def _place_clips_of_dialogs(
             continue
         dialog_clips: _DialogClips = {}
         for clip_place in clip_places:
-            tag, clip = _build_clip(clip_place, transcripts_by_path, gains_by_path, position_seconds, dialog_line)
-            dialog_clips.setdefault(tag, []).append(clip)
+            tag, clip = _build_clip(
+                clip_place, transcripts_by_path, gains_by_path, position_seconds, dialog_line, options
+            )
+            if options.is_tag_included(tag):
+                dialog_clips.setdefault(tag, []).append(clip)
+        if not dialog_clips:
+            continue
         clips_by_dialog[dialog_line.line_index] = dialog_clips
-        longest_seconds = max(clip.length_seconds for clips in dialog_clips.values() for clip in clips)
-        position_seconds += longest_seconds + DIALOG_GAP_SECONDS
+        # A clip whose start was cut by the rush's start begins later: the dialog lasts until the latest end.
+        dialog_end_seconds = max(
+            clip.position_seconds + clip.length_seconds for clips in dialog_clips.values() for clip in clips
+        )
+        position_seconds = dialog_end_seconds + DIALOG_GAP_SECONDS
     return clips_by_dialog
 
 
@@ -152,18 +193,24 @@ def _build_clip(
     gains_by_path: Mapping[str, RushGain],
     position_seconds: float,
     dialog_line: DialogLine,
+    options: MontageOptions,
 ) -> tuple[str, MontageClip]:
-    """One take of a dialog as a clip of the montage, with its tag."""
+    """One take of a dialog as a clip of the montage, widened by the margin, with its tag."""
     rush_path, row = clip_place
     transcript = transcripts_by_path[rush_path]
     segment = transcript.segments[row]
     middle_seconds = (segment.start_seconds + segment.end_seconds) / 2
     gain_db = get_gain_db_at(gains_by_path.get(rush_path, RushGain()), middle_seconds)
+    margin_seconds = options.clip_margin_seconds
+    clip_start_seconds = max(0.0, segment.start_seconds - margin_seconds)
+    clip_end_seconds = segment.end_seconds + margin_seconds
+    # The speech of every take starts `margin` after the dialog's position, even when the rush starts too early.
+    cut_margin_seconds = margin_seconds - (segment.start_seconds - clip_start_seconds)
     clip = MontageClip(
         rush_path,
-        segment.start_seconds,
-        segment.end_seconds - segment.start_seconds,
-        position_seconds,
+        clip_start_seconds,
+        clip_end_seconds - clip_start_seconds,
+        position_seconds + cut_margin_seconds,
         gain_db,
         _build_clip_name(dialog_line.text),
     )
@@ -232,7 +279,9 @@ def _build_character_folder(
             if setup_ids[dialog_line.line_index] == setup_id
         ]
         setup_name = setup_names.get(setup_id, names.normal_voice)
-        setup_folders.append(MontageFolder(setup_name, _build_tag_folders(dialog_clips, names)))
+        tag_folders = _build_tag_folders(dialog_clips, names)
+        if tag_folders:
+            setup_folders.append(MontageFolder(setup_name, tag_folders))
     return MontageFolder(character_name, tuple(setup_folders))
 
 
@@ -245,7 +294,8 @@ def _sort_setup_ids(setup_ids: set[str], character: ProjectCharacter | None) -> 
 
 
 def _build_tag_folders(dialog_clips: list[_DialogClips], names: MontageNames) -> tuple[MontageFolder, ...]:
-    """Good take, Bad take, Improvisation: the folders that have clips, each with its re-used tracks."""
+    """Good take, Bad take, Improvisation: the folders that have clips, each with its re-used tracks.
+    Only the first track of Good take is heard."""
     tag_names = {_GOOD: names.good_take, _BAD: names.bad_take, _IMPROVISATION: names.improvisation}
     tag_folders = []
     for tag in _TAGS_IN_ORDER:
@@ -254,7 +304,11 @@ def _build_tag_folders(dialog_clips: list[_DialogClips], names: MontageNames) ->
             continue
         track_count = max(len(clips) for clips in clip_lists)
         tracks = tuple(
-            MontageTrack(f"{tag_names[tag]} {track_number + 1}", _take_clips_at(clip_lists, track_number))
+            MontageTrack(
+                f"{tag_names[tag]} {track_number + 1}",
+                _take_clips_at(clip_lists, track_number),
+                is_muted=not (tag == _GOOD and track_number == 0),
+            )
             for track_number in range(track_count)
         )
         tag_folders.append(MontageFolder(tag_names[tag], tracks=tracks))

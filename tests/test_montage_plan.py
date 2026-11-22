@@ -3,7 +3,12 @@
 import pytest
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.montage.montage_plan import DIALOG_GAP_SECONDS, MontageNames, build_montage_plan
+from easy_saga.core.episode.montage.montage_plan import (
+    DIALOG_GAP_SECONDS,
+    MontageNames,
+    MontageOptions,
+    build_montage_plan,
+)
 from easy_saga.core.episode.rushes.dialog_matching import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
@@ -98,10 +103,9 @@ def test_improvisations_go_in_their_folder_in_the_slot_of_their_dialog_and_outta
 
     plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups())
 
-    joe_folder, neli_folder = plan.character_folders
+    (joe_folder,) = plan.character_folders  # NELI has no clip: no folder
     assert [folder.name for folder in joe_folder.folders] == ["Good take", "Improvisation"]
     assert joe_folder.folders[1].tracks[0].clips[0].position_seconds == 0.0
-    assert neli_folder.folders == ()  # a character without clips keeps its folder, without empty tag folders
 
 
 def test_a_character_with_two_setups_gets_a_folder_per_setup():
@@ -146,3 +150,70 @@ def test_a_clip_takes_the_gain_of_its_rush_at_its_middle():
     clip = plan.list_tracks()[0].clips[0]
     assert clip.gain_db == pytest.approx(-6.0)
     assert (clip.rush_start_seconds, clip.length_seconds, clip.name) == (0, 4, "Hello all.")
+
+
+def test_a_kind_left_out_has_no_folder_and_takes_no_time():
+    transcript = _transcript(
+        _clip(0, 2, DIALOGS[0], TakeKind.GOOD),
+        _clip(3, 9, DIALOGS[0], TakeKind.BAD),  # the longest, but left out
+        _clip(10, 11, DIALOGS[1], TakeKind.BAD),  # NELI's only take: no folder for her
+        _clip(12, 13, DIALOGS[2], TakeKind.GOOD),
+    )
+    options = MontageOptions(is_bad_included=False)
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), options=options)
+
+    assert [_tree(folder) for folder in plan.character_folders] == [
+        ("JOE", [("Good take", [], ["Good take 1"])], []),
+    ]
+    positions = [clip.position_seconds for clip in plan.list_tracks()[0].clips]
+    assert positions == [0.0, 2 + DIALOG_GAP_SECONDS]
+
+
+def test_the_margin_widens_every_clip_and_keeps_the_takes_of_a_dialog_aligned():
+    transcript = _transcript(
+        _clip(0.2, 2, DIALOGS[0], TakeKind.GOOD),  # its start is cut by the rush's start
+        _clip(3, 5, DIALOGS[0], TakeKind.GOOD),
+    )
+    options = MontageOptions(clip_margin_seconds=0.5)
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), options=options)
+
+    first_track, second_track = plan.character_folders[0].folders[0].tracks
+    cut_clip, whole_clip = first_track.clips[0], second_track.clips[0]
+    assert (whole_clip.rush_start_seconds, whole_clip.length_seconds, whole_clip.position_seconds) == (2.5, 3.0, 0.0)
+    assert cut_clip.rush_start_seconds == 0.0
+    assert cut_clip.length_seconds == pytest.approx(2.5)
+    assert cut_clip.position_seconds == pytest.approx(0.3)  # its speech starts at 0.5 s, like the other take's
+
+
+def test_only_the_first_good_take_track_is_heard():
+    transcript = _transcript(
+        _clip(0, 2, DIALOGS[0], TakeKind.GOOD),
+        _clip(3, 5, DIALOGS[0], TakeKind.GOOD),
+        _clip(6, 7, DIALOGS[0], TakeKind.BAD),
+        _clip(8, 9, DIALOGS[0], TakeKind.IMPROVISATION),
+    )
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups())
+
+    assert [(track.name, track.is_muted) for track in plan.list_tracks()] == [
+        ("Good take 1", False),
+        ("Good take 2", True),
+        ("Bad take 1", True),
+        ("Improvisation 1", True),
+    ]
+
+
+def test_a_setup_without_clips_has_no_folder():
+    joe = ProjectCharacter("c1", "Joe", script_names=("JOE",), recording_setups=(RecordingSetup("s1", "VO"),))
+    lines = (
+        CharacterLine("e1", "Episode", 1, 2, "JOE", "Hello all.", (), (), ""),
+        CharacterLine("e1", "Episode", 5, 6, "JOE VO", "Wait for me.", ("vo",), ("VO",), "s1"),
+    )
+    recording_setups = EpisodeRecordingSetups(characters=(joe,), lines_by_character_id={"c1": lines})
+    transcript = _transcript(_clip(3, 5, DIALOGS[2], TakeKind.GOOD))
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, recording_setups)
+
+    assert _tree(plan.character_folders[0]) == ("Joe", [("VO", [("Good take", [], ["Good take 1"])], [])], [])

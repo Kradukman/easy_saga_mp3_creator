@@ -68,3 +68,17 @@ def test_the_project_is_saved_as_a_text_file(tmp_path):
     project_path = tmp_path / "Episode 1.rpp"
     save_reaper_project(_plan(), project_path)
     assert project_path.read_text(encoding="utf-8") == write_reaper_project(_plan())
+
+
+def test_every_item_fades_in_and_out():
+    plan = MontagePlan((MontageFolder("Joe", tracks=(MontageTrack("Good take 1", (_clip(),)),)),))
+    project_text = write_reaper_project(plan)
+    assert "FADEIN 1 0.25 0 1 0 0 0\n" in project_text
+    assert "FADEOUT 1 0.25 0 1 0 0 0\n" in project_text
+
+
+def test_only_the_muted_tracks_are_written_muted():
+    tracks = (MontageTrack("Good take 1", (_clip(),)), MontageTrack("Good take 2", (_clip(),), is_muted=True))
+    project_text = write_reaper_project(MontagePlan((MontageFolder("Joe", tracks=tracks),)))
+    assert project_text.count("MUTESOLO 1 0 0") == 1
+    assert re.search(r'NAME "Good take 2"\n\s*ISBUS 2 -1\n\s*MUTESOLO 1 0 0', project_text)

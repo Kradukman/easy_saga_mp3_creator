@@ -3,7 +3,8 @@
 An `.rpp` file is Reaper's text format: nested chunks (`<TRACK` … `>`) of one setting per line. Folders are not
 nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the folder depth changes after it
 (`ISBUS 1 1` opens a folder, `ISBUS 2 -n` is the last track of n folders, `ISBUS 0 0` changes nothing). Reaper fills
-every setting left out with its defaults. The audio files are referenced, never copied or changed.
+every setting left out with its defaults. Every clip fades in and out over `CLIP_FADE_SECONDS`; a muted track
+has `MUTESOLO 1`. The audio files are referenced, never copied or changed.
 """
 
 from dataclasses import dataclass
@@ -15,15 +16,18 @@ REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
 _SOURCE_TYPES = {"wav": "WAVE", "aiff": "WAVE", "aif": "WAVE", "mp3": "MP3", "flac": "FLAC", "ogg": "VORBIS"}
 _INDENT = "  "
+CLIP_FADE_SECONDS = 0.25
 
 
 @dataclass(frozen=True)
 class _FlatTrack:
-    """A track in Reaper's flat list: its name, its clips, and the folder depth change after it."""
+    """A track in Reaper's flat list: its name, its clips, the folder depth change after it, and whether it is muted
+    (never a folder: it would mute its tracks)."""
 
     name: str
     clips: tuple[MontageClip, ...]
     depth_change: int
+    is_muted: bool = False
 
 
 def write_reaper_project(montage_plan: MontagePlan) -> str:
@@ -45,13 +49,13 @@ def _flatten_folders(folders: tuple[MontageFolder, ...]) -> list[_FlatTrack]:
     flat_tracks: list[_FlatTrack] = []
     for folder in folders:
         children = _flatten_folders(folder.folders) + [
-            _FlatTrack(track.name, track.clips, 0) for track in folder.tracks
+            _FlatTrack(track.name, track.clips, 0, track.is_muted) for track in folder.tracks
         ]
         if not children:  # an empty folder is written as a plain track: a folder must have a last track to close it
             flat_tracks.append(_FlatTrack(folder.name, (), 0))
             continue
         last_child = children[-1]
-        children[-1] = _FlatTrack(last_child.name, last_child.clips, last_child.depth_change - 1)
+        children[-1] = _FlatTrack(last_child.name, last_child.clips, last_child.depth_change - 1, last_child.is_muted)
         flat_tracks.append(_FlatTrack(folder.name, (), 1))
         flat_tracks.extend(children)
     return flat_tracks
@@ -63,6 +67,8 @@ def _write_track(flat_track: _FlatTrack) -> list[str]:
         f"{_INDENT * 2}NAME {_quote(flat_track.name)}",
         f"{_INDENT * 2}{_write_isbus(flat_track)}",
     ]
+    if flat_track.is_muted:
+        lines.append(f"{_INDENT * 2}MUTESOLO 1 0 0")
     for clip in flat_track.clips:
         lines.extend(_write_item(clip))
     lines.append(f"{_INDENT}>")
@@ -78,7 +84,7 @@ def _write_isbus(flat_track: _FlatTrack) -> str:
 
 
 def _write_item(clip: MontageClip) -> list[str]:
-    """A media item: where it is, how long, where it starts in the file, its volume (linear) and its file."""
+    """A media item: where it is, how long, its fades, where it starts in the file, its volume (linear) and its file."""
     item_indent = _INDENT * 3
     volume = 10 ** (clip.gain_db / 20)
     extension = Path(clip.rush_path).suffix.lower().removeprefix(".")
@@ -86,6 +92,8 @@ def _write_item(clip: MontageClip) -> list[str]:
         f"{_INDENT * 2}<ITEM",
         f"{item_indent}POSITION {_format_number(clip.position_seconds)}",
         f"{item_indent}LENGTH {_format_number(clip.length_seconds)}",
+        f"{item_indent}FADEIN 1 {_format_number(CLIP_FADE_SECONDS)} 0 1 0 0 0",
+        f"{item_indent}FADEOUT 1 {_format_number(CLIP_FADE_SECONDS)} 0 1 0 0 0",
         f"{item_indent}SOFFS {_format_number(clip.rush_start_seconds)}",
         f"{item_indent}VOLPAN {_format_number(volume)} 0 1 -1",
         f"{item_indent}NAME {_quote(clip.name)}",

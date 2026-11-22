@@ -1,7 +1,8 @@
 """Application ▸ Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, look: theme, appearance, accent color; AI analysis), Shortcuts, and Highlight (the
-colors of the characters selected in a Script tab). The dialog only emits the choices: the window applies them.
+Tabs: General (language, look: theme, appearance, accent color; AI analysis; montage: the clip margin), Shortcuts,
+and Highlight (the colors of the characters selected in a Script tab). The dialog only emits the choices: the window
+applies them; the montage's clip margin is only a stored value, so the dialog saves it (read when a montage is built).
 """
 
 from PySide6.QtCore import Signal
@@ -9,6 +10,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -26,10 +28,12 @@ from easy_saga.ui.application.shortcuts_page import ShortcutsPage
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.montage_settings import read_clip_margin_seconds, save_clip_margin_seconds
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 
 GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX = range(3)
+_MAX_CLIP_MARGIN_SECONDS = 5.0
 
 
 class SettingsDialog(QDialog):
@@ -54,6 +58,12 @@ class SettingsDialog(QDialog):
         self._build_look_controls()
         self.ai_analysis_button = QPushButton()
         self.ai_analysis_button.clicked.connect(self.ai_analysis_requested)
+        self.clip_margin_spin_box = QDoubleSpinBox()
+        self.clip_margin_spin_box.setRange(0.0, _MAX_CLIP_MARGIN_SECONDS)
+        self.clip_margin_spin_box.setSingleStep(0.1)
+        self.clip_margin_spin_box.setDecimals(2)
+        self.clip_margin_spin_box.setValue(read_clip_margin_seconds())
+        self.clip_margin_spin_box.valueChanged.connect(save_clip_margin_seconds)
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()
@@ -110,6 +120,15 @@ class SettingsDialog(QDialog):
         self.other_header.setText(self.tr("Analysis"))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
+        self.montage_header.setText(self.tr("Montage"))
+        self.clip_margin_label.setText(self.tr("Clip margin:"))
+        self.clip_margin_spin_box.setSuffix(self.tr(" s"))
+        self.clip_margin_spin_box.setToolTip(
+            self.tr(
+                "Every clip of the montage starts this much earlier and ends this much later than its take, "
+                "so no breath or word ending is cut."
+            )
+        )
         tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
@@ -137,8 +156,9 @@ class SettingsDialog(QDialog):
     def _build_general_tab(self) -> QWidget:
         self.language_label, self.theme_label, self.color_theme_label = QLabel(), QLabel(), QLabel()
         self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
-        self.look_header, self.other_header = QLabel(), QLabel()
-        for header_label in (self.look_header, self.other_header):
+        self.look_header, self.other_header, self.montage_header = QLabel(), QLabel(), QLabel()
+        self.clip_margin_label = QLabel()
+        for header_label in (self.look_header, self.other_header, self.montage_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
         general_layout = QFormLayout(general_tab)
@@ -153,6 +173,8 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.accent_label, accent_row)
         general_layout.addRow(self.other_header)
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
+        general_layout.addRow(self.montage_header)
+        general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
         return general_tab
 
     def _show_accent_color(self) -> None:

@@ -48,6 +48,7 @@ def no_last_project():
     QSettings().remove("script/navigator_scenes_visible")
     QSettings().remove("script/check_spelling")
     QSettings().remove("analysis")  # the cores to use, the automatic analysis, the voice model and the speeds
+    QSettings().remove("montage")  # the last folder, the kinds of take included, the clip margin
 
 
 @pytest.fixture(autouse=True)

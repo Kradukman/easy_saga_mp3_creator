@@ -2,7 +2,8 @@
 
 The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
-clicked (the episode page gives it a function for that), so it is never out of date.
+clicked (the episode page gives it a function for that), so it is never out of date. Three check boxes choose which
+kinds of take go in (remembered); the clip margin is an application setting (Settings ▸ General ▸ Montage).
 """
 
 from collections.abc import Callable, Mapping
@@ -11,19 +12,32 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from easy_saga.core.episode.montage.montage_plan import MontageNames, MontagePlan, build_montage_plan
+from easy_saga.core.episode.montage.montage_plan import MontageNames, MontageOptions, MontagePlan, build_montage_plan
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.dialog_matching import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.spacing import apply_page_margins
+from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
+INCLUDE_GOOD_SETTING = "montage/include_good"
+INCLUDE_BAD_SETTING = "montage/include_bad"
+INCLUDE_IMPROVISATION_SETTING = "montage/include_improvisation"
 
 
 @dataclass(frozen=True)
@@ -52,12 +66,21 @@ class MontageTab(QWidget):
         set_style_role(self.generate_button, "primary")
         self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)
         self.generate_button.clicked.connect(self._on_generate_clicked)
+        self.good_check_box = self._build_kind_check_box(INCLUDE_GOOD_SETTING)
+        self.bad_check_box = self._build_kind_check_box(INCLUDE_BAD_SETTING)
+        self.improvisation_check_box = self._build_kind_check_box(INCLUDE_IMPROVISATION_SETTING)
+        kinds_layout = QHBoxLayout()
+        kinds_layout.setSpacing(SPACING_M)
+        for check_box in (self.good_check_box, self.bad_check_box, self.improvisation_check_box):
+            kinds_layout.addWidget(check_box)
+        kinds_layout.addStretch(1)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         tab_layout = QVBoxLayout(self)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(self.title_label)
         tab_layout.addWidget(self.explanation_label)
+        tab_layout.addLayout(kinds_layout)
         tab_layout.addWidget(self.generate_button, alignment=Qt.AlignmentFlag.AlignLeft)
         tab_layout.addWidget(self.status_label)
         tab_layout.addStretch(1)
@@ -103,10 +126,14 @@ class MontageTab(QWidget):
         self.explanation_label.setText(
             self.tr(
                 "A rough montage of the episode for Reaper: a folder per character (and per setup), with its good "
-                "takes, bad takes and improvisations. Every take of a dialog starts at the same time, in the order "
-                "of the script: keep the one you like."
+                "takes, bad takes and improvisations (the kinds checked below). Every take of a dialog starts at the "
+                "same time, in the order of the script; only the first good take track is heard: keep the one you "
+                "like."
             )
         )
+        self.good_check_box.setText(self.tr("Good takes"))
+        self.bad_check_box.setText(self.tr("Bad takes"))
+        self.improvisation_check_box.setText(self.tr("Improvisations"))
         self.generate_button.setText(self.tr("Generate Reaper project…"))
         if self.isVisible():  # else it is read when shown (no work for the tabs never opened)
             self.refresh()
@@ -134,9 +161,26 @@ class MontageTab(QWidget):
             improvisation=self.tr("Improvisation"),
             normal_voice=self.tr("Normal voice"),
         )
-        return build_montage_plan(
-            inputs.dialog_lines, inputs.transcripts, inputs.gains_by_path, self._recording_setups, names
+        options = MontageOptions(
+            clip_margin_seconds=read_clip_margin_seconds(),
+            is_good_included=self.good_check_box.isChecked(),
+            is_bad_included=self.bad_check_box.isChecked(),
+            is_improvisation_included=self.improvisation_check_box.isChecked(),
         )
+        return build_montage_plan(
+            inputs.dialog_lines, inputs.transcripts, inputs.gains_by_path, self._recording_setups, names, options
+        )
+
+    def _build_kind_check_box(self, setting_key: str) -> QCheckBox:
+        """A check box for one kind of take, checked unless the user unchecked it last time."""
+        check_box = QCheckBox()
+        check_box.setChecked(QSettings().value(setting_key, True, bool))
+        check_box.toggled.connect(lambda is_checked: self._on_kind_toggled(setting_key, is_checked))
+        return check_box
+
+    def _on_kind_toggled(self, setting_key: str, is_checked: bool) -> None:
+        QSettings().setValue(setting_key, is_checked)
+        self.refresh()
 
     def _describe_plan(self, montage_plan: MontagePlan) -> str:
         return self.tr("{0} characters, {1} clips on {2} tracks").format(

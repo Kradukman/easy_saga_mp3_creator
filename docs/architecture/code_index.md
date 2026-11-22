@@ -95,8 +95,10 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.project.project_characters, core.project.project_model, core.project.recording_setups
 - used by: core.episode.montage.reaper_project, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
+- class `MontageOptions`: What the user chose for the montage.
+  - methods: is_tag_included
 - class `MontageClip`: A passage of a rush placed in the montage.
-- class `MontageTrack`: An audio track and its clips, in time order.
+- class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage.
 - class `MontageFolder`: A folder track: its folders first, then its tracks.
   - methods: list_tracks
 - class `MontagePlan`: The montage: one folder per character.
@@ -108,9 +110,9 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 A montage plan written as a Reaper project (`.rpp`).
 - uses: core.episode.montage.montage_plan
 - used by: ui.episode.montage.montage_tab
-- class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, and the folder depth change after it.
+- class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, and whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
-- constants: REAPER_PROJECT_EXTENSION
+- constants: REAPER_PROJECT_EXTENSION, CLIP_FADE_SECONDS
 
 ## src/easy_saga/core/episode/rushes/__init__.py
 An episode's rushes: what the project keeps about each audio file (its transcript).
@@ -756,7 +758,7 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Application ▸ Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
@@ -766,6 +768,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 - connects: self.accent_button.clicked → self._on_accent_button_clicked
 - connects: self.accent_reset_button.clicked → self._on_accent_reset_clicked
 - connects: self.ai_analysis_button.clicked → self.ai_analysis_requested
+- connects: self.clip_margin_spin_box.valueChanged → save_clip_margin_seconds
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…
 - connects: self.language_combo.activated → lambda _index: self.language_chosen.emit(self.language_combo.currentD…
 - connects: self.theme_combo.activated → lambda _index: self.theme_chosen.emit(self.theme_combo.currentData())
@@ -889,6 +892,12 @@ Run Python's garbage collector on the GUI thread only.
   - methods: __init__
 - functions: `collect_garbage_if_needed()`: Collect the generations that reached Python's usual thresholds (cheap when nothing is due).
 - connects: self._check_timer.timeout → collect_garbage_if_needed
+
+## src/easy_saga/ui/common/montage_settings.py
+The montage's clip margin: set in Settings ▸ General, read by the Montage tab when it builds a montage.
+- used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`
+- constants: MONTAGE_CLIP_MARGIN_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list).
@@ -1073,12 +1082,13 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
-- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.project.recording_setups, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.project.recording_setups, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.episode_page
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: A button that writes the episode's montage as a Reaper project, and what it wrote.
-  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+4 private)
-- constants: LAST_MONTAGE_FOLDER_SETTING
+  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+6 private)
+- constants: LAST_MONTAGE_FOLDER_SETTING, INCLUDE_GOOD_SETTING, INCLUDE_BAD_SETTING, INCLUDE_IMPROVISATION_SETTING
+- connects: check_box.toggled → lambda is_checked: self._on_kind_toggled(setting_key, is_checked)
 - connects: self.generate_button.clicked → self._on_generate_clicked
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
