@@ -4,6 +4,8 @@ chosen dialog as clip blocks (listen, set the kind, correct the text, unlink).
 Built like Script ▸ Characters: the lists on the left (`character_dialog_lists.py`), a column of folding sections on
 the right (`clip_takes_panel.py`: the takes, the similar clips). It reads and writes the Rushes tab's transcripts:
 an edit made here goes through `RushesTab.set_transcript`, so it is shown there too and saved.
+A dialog without a take shows its possible takes (`new_clip_linking.list_possible_takes`): single clips, and lines
+that seem to be one take once joined; Play plays the passage in its rush, Link here joins the lines and links them.
 """
 
 from collections.abc import Callable
@@ -13,7 +15,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, find_similar_clips, list_takes_by_dialog
+from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
+from easy_saga.core.episode.rushes.new_clip_linking import SplitTake, find_split_takes, list_possible_takes
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import (
@@ -27,11 +30,13 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_clip_unlinked,
     with_segment_text,
     with_segment_times,
+    with_segments_joined,
 )
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import CharacterDialogLists
 from easy_saga.ui.episode.rushes.characters.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.characters.clip_takes_panel import ClipTakesPanel
+from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
@@ -51,10 +56,14 @@ class RushCharactersTab(QWidget):
         self._active_block: ClipBlock | None = None
         self._is_writing = False  # an edit made here: no need to rebuild what shows it already
         self._needs_refresh = True
+        # The split takes of each rush, for the transcripts they were found in (found again when those change).
+        self._split_takes_found_in: tuple[RushTranscript, ...] = ()
+        self._split_takes_by_path: dict[str, list[SplitTake]] = {}
         self.dialog_lists = CharacterDialogLists()
         self.dialog_lists.dialog_chosen.connect(lambda _dialog_line: self._show_chosen_dialog_takes())
         self.takes_panel = ClipTakesPanel()
         self.takes_panel.similar_clips_table.link_here_requested.connect(self._link_here)
+        self.takes_panel.similar_clips_table.play_requested.connect(self._play_passage)
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(self.dialog_lists)
         main_splitter.addWidget(self.takes_panel)
@@ -116,26 +125,55 @@ class RushCharactersTab(QWidget):
         self.takes_panel.show_takes(format_dialog_label(chosen_dialog), shown_blocks)
         self.takes_panel.set_similar_clips(self._list_similar_clips(chosen_dialog))
 
-    def _list_similar_clips(self, dialog_line: DialogLine) -> list[tuple[str, int, float, str, str]]:
-        """The clips close to `dialog_line` but not its takes, with the dialog each one is linked to now."""
+    def _list_similar_clips(self, dialog_line: DialogLine) -> list[SimilarClipRow]:
+        """The possible takes of `dialog_line` (clips close to it, lines to join), with the dialog each is linked to."""
         transcripts = self._rushes_tab.get_rush_transcripts()
         transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
         dialog_texts = {other_line.line_index: other_line.text for other_line in self._dialog_lines}
         dialogs_by_index = {other_line.line_index: other_line for other_line in self._dialog_lines}
         similar_clips = []
-        for rush_path, row, _similarity in find_similar_clips(dialog_line, transcripts):
-            transcript = transcripts_by_path[rush_path]
-            clip_link = transcript.clip_marks[row].link
+        for possible_take in list_possible_takes(dialog_line, transcripts, self._get_split_takes(transcripts)):
+            transcript = transcripts_by_path[possible_take.rush_path]
+            rows = range(possible_take.first_row, possible_take.last_row + 1)
+            clip_link = transcript.clip_marks[possible_take.first_row].link
             linked_index = resolve_clip_link(clip_link, dialog_texts) if clip_link is not None else None
             linked_label = format_dialog_label(dialogs_by_index[linked_index]) if linked_index is not None else ""
-            segment = transcript.segments[row]
-            similar_clips.append((rush_path, row, segment.start_seconds, segment.text, linked_label))
+            similar_clips.append(
+                SimilarClipRow(
+                    possible_take.rush_path,
+                    possible_take.first_row,
+                    possible_take.last_row,
+                    transcript.segments[rows[0]].start_seconds,
+                    transcript.segments[rows[-1]].end_seconds,
+                    " + ".join(transcript.segments[row].text for row in rows),
+                    possible_take.similarity,
+                    linked_label,
+                )
+            )
         return similar_clips
 
-    def _link_here(self, rush_path: str, row: int) -> None:
-        """Link here: the similar clip becomes a take of the chosen dialog."""
+    def _get_split_takes(self, transcripts: tuple[RushTranscript, ...]) -> dict[str, list[SplitTake]]:
+        """The lines of each rush that seem to be one take (found once for these transcripts)."""
+        if transcripts != self._split_takes_found_in:
+            self._split_takes_found_in = transcripts
+            self._split_takes_by_path = {
+                transcript.rush_path: find_split_takes(transcript, self._dialog_lines) for transcript in transcripts
+            }
+        return self._split_takes_by_path
+
+    def _link_here(self, rush_path: str, first_row: int, last_row: int) -> None:
+        """Link here: the similar clip (the lines joined first) becomes a take of the chosen dialog."""
         if self.dialog_lists.chosen_dialog is not None:
-            self._link_clip(Path(rush_path), row, self.dialog_lists.chosen_dialog)
+            self._link_clip(Path(rush_path), first_row, self.dialog_lists.chosen_dialog, last_row)
+
+    def _play_passage(self, rush_path: str, start_seconds: float, end_seconds: float) -> None:
+        """Play a possible take in its rush (the clip blocks of the takes stop)."""
+        rush_block = self._rushes_tab.find_block(Path(rush_path))
+        if rush_block is None:
+            return
+        for clip_block in self.takes_panel.clip_blocks:
+            clip_block.pause()
+        rush_block.play_clip(start_seconds, end_seconds)
 
     def _move_clip(self, clip_block: ClipBlock) -> None:
         """Move to another line…: the picker opens on the dialog closest to the clip's words."""
@@ -144,10 +182,13 @@ class RushCharactersTab(QWidget):
             self._link_clip(clip_block.rush_path, clip_block.row, chosen_dialog)
         dialog_picker.deleteLater()
 
-    def _link_clip(self, rush_path: Path, row: int, dialog_line: DialogLine) -> None:
+    def _link_clip(self, rush_path: Path, row: int, dialog_line: DialogLine, last_row: int | None = None) -> None:
+        """Clip `row` (joined first with the lines up to `last_row`) linked by the user to `dialog_line`."""
         transcript = self._rushes_tab.get_transcript(rush_path)
         if transcript is None:
             return
+        if last_row is not None and last_row > row:
+            transcript = with_segments_joined(transcript, row, last_row)
         clip_link = ClipLink(dialog_line.line_index, dialog_line.text)
         self._is_writing = True
         self._rushes_tab.set_transcript(with_clip_linked(transcript, row, clip_link))

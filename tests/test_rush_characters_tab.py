@@ -7,7 +7,7 @@ import soundfile
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_gain_added
@@ -17,6 +17,12 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common import speech_model_download
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
+    BUTTON_COLUMN,
+    LINKED_TO_COLUMN,
+    SIMILARITY_COLUMN,
+    TEXT_COLUMN,
+)
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
     LINE_TEXT_COLUMN,
     CharacterDialogLists,
@@ -44,17 +50,18 @@ CLIPS = (
 )
 
 
-def _build_section(qtbot, tmp_path, monkeypatch):
+def _build_section(qtbot, tmp_path, monkeypatch, script=SCRIPT, clips=CLIPS):
     monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
     rush_path = tmp_path / "take.wav"
-    soundfile.write(str(rush_path), numpy.zeros(SAMPLE_RATE * 9, dtype="float32"), SAMPLE_RATE)
-    section = RushesSection((str(rush_path),), (build_rush_transcript(rush_path, "fr", CLIPS),))
+    rush_seconds = int(clips[-1].end_seconds) + 2
+    soundfile.write(str(rush_path), numpy.zeros(SAMPLE_RATE * rush_seconds, dtype="float32"), SAMPLE_RATE)
+    section = RushesSection((str(rush_path),), (build_rush_transcript(rush_path, "fr", clips),))
     qtbot.addWidget(section)
     section.resize(1200, 800)
     section.show()
     rushes_tab = section.rushes_tab
     qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
-    rushes_tab.set_script(analyze_script_elements(SCRIPT, Path("episode.fountain")))
+    rushes_tab.set_script(analyze_script_elements(script, Path("episode.fountain")))
     rushes_tab.dialog_linking.link_now()
     qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is not None, timeout=5000)
     section.show_tab(CHARACTERS_TAB_INDEX)
@@ -209,6 +216,12 @@ def test_extending_a_clip_past_the_view_shows_more_of_the_waveform(qtbot, tmp_pa
     assert section.rushes_tab.get_rush_transcripts()[0].segments[1].start_seconds == 0.5
 
 
+def _row_button(similar_clips_table, row, text):
+    """The Play or Link here button of a row of the similar clips."""
+    buttons = similar_clips_table.cellWidget(row, BUTTON_COLUMN).findChildren(QPushButton)
+    return next(button for button in buttons if button.text() == text)
+
+
 def test_a_similar_clip_linked_elsewhere_is_linked_here_in_one_click(qtbot, tmp_path, monkeypatch):
     section = _build_section(qtbot, tmp_path, monkeypatch)
     characters_tab = section.characters_tab
@@ -221,10 +234,12 @@ def test_a_similar_clip_linked_elsewhere_is_linked_here_in_one_click(qtbot, tmp_
     similar_clips_table = characters_tab.takes_panel.similar_clips_table
     assert len(characters_tab.takes_panel.clip_blocks) == 1
     assert similar_clips_table.rowCount() == 1
-    assert similar_clips_table.item(0, 2).text() == "Par ici, vite"
-    assert similar_clips_table.item(0, 3).text() == "not linked"
+    assert similar_clips_table.item(0, TEXT_COLUMN).text() == "Par ici, vite"
+    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "not linked"
+    assert similar_clips_table.item(0, SIMILARITY_COLUMN).text() == "60 %"
+    assert not characters_tab.takes_panel.similar_clips_section.header_button.isChecked()  # it has a take: folded
 
-    similar_clips_table.cellWidget(0, 4).click()  # Link here
+    _row_button(similar_clips_table, 0, "Link here").click()
 
     assert len(characters_tab.takes_panel.clip_blocks) == 2
     assert rushes_tab.get_rush_transcripts()[0].clip_marks[bad_take_row].is_link_set_by_user
@@ -344,3 +359,45 @@ def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(
     assert chosen_texts == ["On y va.", "Attends-moi.", "On y va."]  # back to the first after the last
     dialog_lists.select_character("NELI")
     assert not dialog_lists.next_missing_button.isEnabled()
+
+
+LUC_SCRIPT = [
+    ScriptElement(ScriptElementType.SCENE, "SCÈNE 1"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Tu viens avec moi sur la planète rouge ?"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Et maintenant ? Où va-t'on ?"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Il faut réparer le vaisseau avant demain."),
+]
+LUC_CLIPS = (
+    SubtitleSegment(0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+    SubtitleSegment(5.0, 8.4, "Et alors maintenant"),  # reworded, in two lines: no take of the dialog is found
+    SubtitleSegment(9.1, 10.1, "Où est-ce qu'on va ?"),
+    SubtitleSegment(13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
+)
+
+
+def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch, LUC_SCRIPT, LUC_CLIPS)
+    characters_tab = section.characters_tab
+    characters_tab.select_character("LUC")
+    characters_tab.dialog_lists.next_missing_button.click()  # "Et maintenant ? Où va-t'on ?"
+    takes_panel = characters_tab.takes_panel
+    similar_clips_table = takes_panel.similar_clips_table
+    texts = [similar_clips_table.item(row, TEXT_COLUMN).text() for row in range(similar_clips_table.rowCount())]
+
+    assert takes_panel.similar_clips_section.header_button.isChecked()  # open: the dialog has no take
+    assert takes_panel.similar_clips_section.header_button.text().startswith("Possible takes (")
+    assert texts[0] == "Et alors maintenant + Où est-ce qu'on va ?"  # the best: the two lines together
+    played = []
+    monkeypatch.setattr(section.rushes_tab.blocks[0], "play_clip", lambda start, end: played.append((start, end)))
+    _row_button(similar_clips_table, 0, "Play").click()
+    assert played == [(5.0, 10.1)]
+
+    _row_button(similar_clips_table, 0, "Link here").click()
+
+    joined_transcript = section.rushes_tab.get_rush_transcripts()[0]
+    assert joined_transcript.segments[1].text == "Et alors maintenant Où est-ce qu'on va ?"
+    assert joined_transcript.clip_marks[1].link.line_text == "Et maintenant ? Où va-t'on ?"
+    assert len(takes_panel.clip_blocks) == 1

@@ -211,6 +211,28 @@ def find_similar_clips(
     return sorted(similar_clips, key=lambda similar_clip: -similar_clip[2])
 
 
+@dataclass(frozen=True)
+class ScoredDialog:
+    """A dialog compared with a clip: how alike they are, and the kind of take the clip would be (None: not one)."""
+
+    dialog_line: DialogLine
+    similarity: float
+    take_kind: TakeKind | None
+
+
+def score_clip(clip_text: str, dialog_lines: tuple[DialogLine, ...]) -> ScoredDialog | None:
+    """The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared)."""
+    clip_words = normalize_words(clip_text)
+    if not clip_words or not dialog_lines:
+        return None
+    matches = [
+        _measure_words(clip_words, normalize_words(dialog_line.text), position)
+        for position, dialog_line in enumerate(dialog_lines)
+    ]
+    best_match = max(matches, key=lambda clip_match: clip_match.best_similarity)
+    return ScoredDialog(dialog_lines[best_match.position], best_match.best_similarity, _get_take_kind(best_match))
+
+
 def measure_similarity(clip_text: str, dialog_text: str) -> float:
     """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module)."""
     clip_words = normalize_words(clip_text)

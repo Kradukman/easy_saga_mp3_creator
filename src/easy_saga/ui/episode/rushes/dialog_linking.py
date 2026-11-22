@@ -79,6 +79,10 @@ class DialogLinking(QObject):
         if self._update_casting():
             self.schedule()
 
+    def get_casting(self) -> dict[str, str]:
+        """The actor of each speaker of the script ("" when not cast)."""
+        return dict(self._actor_ids_by_speaker)
+
     def _update_casting(self) -> bool:
         """The actor of each speaker of the script; True when it changed."""
         speakers = dict.fromkeys(dialog_line.speaker for dialog_line in self.dialog_lines)

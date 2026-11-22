@@ -1,0 +1,81 @@
+"""A new clip linked between its neighbours' dialogs, and the lines that seem to be one take."""
+
+from dataclasses import replace
+
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.dialog_matching import link_clips_to_dialogs
+from easy_saga.core.episode.rushes.new_clip_linking import find_split_takes, link_new_clip
+from easy_saga.core.episode.rushes.rush_transcript import (
+    ClipMarks,
+    RushTranscript,
+    TakeKind,
+    with_clip_voices,
+    with_segments_joined,
+)
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+
+DIALOGS = (
+    DialogLine(2, "LUC", "SCÈNE 1", "Tu viens avec moi sur la planète rouge ?"),
+    DialogLine(4, "LUC", "SCÈNE 1", "Et maintenant ? Où va-t'on ?"),
+    DialogLine(6, "LUC", "SCÈNE 1", "Il faut réparer le vaisseau avant demain."),
+    DialogLine(8, "LUC", "SCÈNE 2", "Où va-t'on ?"),  # far away: a better match, outside the window
+)
+
+
+def _transcript(*timed_texts):
+    segments = tuple(SubtitleSegment(start, end, text) for start, end, text in timed_texts)
+    return RushTranscript("/rushes/luc.wav", "fr", 1, 1, segments, ())
+
+
+def _luc_rush():
+    """Luc says his second dialog in two lines, with other words in the second one."""
+    return _transcript(
+        (0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+        (5.0, 8.4, "Et maintenant"),
+        (9.1, 10.1, "Où est-ce qu'on va ?"),
+        (13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
+    )
+
+
+def test_the_lines_of_a_reworded_dialog_seem_to_be_one_take():
+    (linked,) = link_clips_to_dialogs((_luc_rush(),), DIALOGS)
+
+    (split_take,) = find_split_takes(linked, DIALOGS)
+
+    assert (split_take.first_row, split_take.last_row) == (1, 2)
+    assert split_take.dialog_line == DIALOGS[1]
+    assert 0.5 <= split_take.similarity < 0.7
+
+
+def test_lines_of_two_voices_or_far_apart_are_not_one_take():
+    (linked,) = link_clips_to_dialogs((_luc_rush(),), DIALOGS)
+    two_voices = with_clip_voices(linked, (1, 1, 2, 1))
+    assert find_split_takes(two_voices, DIALOGS) == []
+
+    far_apart = _transcript(
+        (0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+        (5.0, 8.4, "Et maintenant"),
+        (12.0, 13.0, "Où est-ce qu'on va ?"),  # 3.6 s later: another take, not the end of this one
+        (16.0, 19.0, "Il faut réparer le vaisseau avant demain."),
+    )
+    (linked_far_apart,) = link_clips_to_dialogs((far_apart,), DIALOGS)
+    assert find_split_takes(linked_far_apart, DIALOGS) == []
+
+
+def test_a_new_clip_is_linked_to_a_dialog_between_its_neighbours_takes():
+    (linked,) = link_clips_to_dialogs((_luc_rush(),), DIALOGS)
+    joined = with_segments_joined(linked, 1, 2)
+    rush_said_alike = _transcript(
+        (0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+        (5.0, 7.0, "Où va-t'on ?"),
+        (13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
+    )
+    (linked_alike,) = link_clips_to_dialogs((rush_said_alike,), DIALOGS)
+    new_marks = linked_alike.clip_marks[:1] + (ClipMarks(),) + linked_alike.clip_marks[2:]
+    unlinked_alike = replace(linked_alike, clip_marks=new_marks)  # the same clip, as a new one (no marks)
+
+    relinked_alike = link_new_clip(unlinked_alike, 1, DIALOGS)
+
+    assert link_new_clip(joined, 1, DIALOGS).clip_marks[1].link is None  # reworded: for the user to link
+    assert relinked_alike.clip_marks[1].link.line_index == 4  # between dialogs 2 and 6, not the far dialog 8
+    assert relinked_alike.clip_marks[1].kind == TakeKind.BAD

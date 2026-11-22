@@ -7,6 +7,8 @@ take, to link it to a script dialog or unlink it, and to put it in another voice
 the kinds at once. Cmd/Ctrl+C copies the current
 cell. A kind or a dialog found automatically is shown in italics; the user's choices in plain text. The Voice column
 shows once the rush's voices are found; the clips of a voice set aside are greyed, their kind "Outtake".
+Consecutive lines that seem to be one take (the speech to text cut a dialog) share a tinted background and a tooltip
+that says which dialog: two such groups side by side alternate two tints.
 """
 
 import bisect
@@ -21,6 +23,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
     SET_ASIDE_KINDS_IN_MENU_ORDER,
     TAKE_KINDS_IN_MENU_ORDER,
@@ -58,6 +61,7 @@ class RushTranscriptView(QTableWidget):
         self._outtake_voices: frozenset[int] = frozenset()
         self.kind_menu: QMenu | None = None  # the last one opened by a click on a Kind cell
         self._highlighted_row = -1
+        self._split_takes: list[tuple[int, int, str]] = []  # (first row, last row, tooltip)
         self._is_filling = False  # rows written by the code are not the user's edits
         self._can_split: Callable[[int], bool] = lambda _row: False  # is the playhead inside this row's clip?
         self._set_up_table()
@@ -66,7 +70,7 @@ class RushTranscriptView(QTableWidget):
         self.itemChanged.connect(self._on_item_changed)
         self.customContextMenuRequested.connect(self._show_row_menu)
         self.retranslate()
-        follow_changes(self, on_language_change=self.retranslate)
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._paint_split_takes)
 
     def set_segments(self, segments: tuple[SubtitleSegment, ...]) -> None:
         self.setRowCount(0)
@@ -76,6 +80,7 @@ class RushTranscriptView(QTableWidget):
         self._row_voices = []
         self._row_is_outtake = []
         self._highlighted_row = -1
+        self._split_takes = []  # the rows are new
         for segment in segments:
             self.add_segment(segment)
 
@@ -96,6 +101,32 @@ class RushTranscriptView(QTableWidget):
         self._row_is_linked.append(False)
         self._row_voices.append(None)
         self._row_is_outtake.append(False)
+
+    def set_split_takes(self, split_takes: list[tuple[int, int, str]]) -> None:
+        """The groups of lines that seem to be one take: (first row, last row, tooltip)."""
+        self._clear_split_takes()
+        self._split_takes = [split_take for split_take in split_takes if split_take[1] < self.rowCount()]
+        self._paint_split_takes()
+
+    def _clear_split_takes(self) -> None:
+        for first_row, last_row, _tooltip in self._split_takes:
+            for row in range(first_row, min(last_row + 1, self.rowCount())):
+                for column in range(_COLUMN_COUNT):
+                    self.item(row, column).setData(Qt.ItemDataRole.BackgroundRole, None)
+                self.item(row, TEXT_COLUMN).setToolTip("")
+
+    def _paint_split_takes(self) -> None:
+        """Each group in a tint of the theme; a group right after another one in the other tint."""
+        theme_tokens = current_tokens()
+        tints = (theme_tokens.color("accent_soft"), theme_tokens.color("surface_alt"))
+        tint_index, previous_last_row = 0, -2
+        for first_row, last_row, tooltip in self._split_takes:
+            tint_index = 1 - tint_index if first_row == previous_last_row + 1 else 0
+            for row in range(first_row, last_row + 1):
+                for column in range(_COLUMN_COUNT):
+                    self.item(row, column).setData(Qt.ItemDataRole.BackgroundRole, tints[tint_index])
+                self.item(row, TEXT_COLUMN).setToolTip(tooltip)
+            previous_last_row = last_row
 
     def set_voices(self, voices: tuple[int, ...], outtake_voices: frozenset[int]) -> None:
         """The rush's voices (none until they are found: the Voice column is hidden) and those set aside."""

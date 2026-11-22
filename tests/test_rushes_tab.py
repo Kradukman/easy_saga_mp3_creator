@@ -1398,3 +1398,68 @@ def test_with_automatic_completeness_every_rush_shows_it_without_a_click(qtbot, 
     rushes_tab.automatic_completeness_action.trigger()  # off again: the rush was not analysed on demand
     assert block.characters_label.get_plain_text() == "NELI"
     assert not block.completeness_button.isHidden()
+
+
+SPLIT_TAKE_SCRIPT = [
+    ScriptElement(ScriptElementType.SCENE, "SCÈNE 1"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Tu viens avec moi sur la planète rouge ?"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Et maintenant ? Où va-t'on ?"),
+    ScriptElement(ScriptElementType.CHARACTER, "LUC"),
+    ScriptElement(ScriptElementType.DIALOG, "Il faut réparer le vaisseau avant demain."),
+]
+SPLIT_TAKE_LINES = (
+    SubtitleSegment(0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
+    SubtitleSegment(5.0, 8.4, "Et maintenant"),
+    SubtitleSegment(9.1, 10.1, "Où est-ce qu'on va ?"),
+    SubtitleSegment(13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
+)
+
+
+def _build_split_take_tab(qtbot, tmp_path, lines=SPLIT_TAKE_LINES):
+    audio_path = _write_rush(tmp_path / "luc.wav", seconds=20.0)
+    rushes_tab = _build_tab(qtbot, (str(audio_path),), (build_rush_transcript(audio_path, "fr", lines),))
+    rushes_tab.show()
+    qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
+    rushes_tab.set_script(analyze_script_elements(SPLIT_TAKE_SCRIPT, Path("episode.fountain")))
+    rushes_tab.dialog_linking.link_now()
+    qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is not None, timeout=5000)
+    qtbot.waitUntil(lambda: not rushes_tab.dialog_linking.is_running(), timeout=5000)
+    return rushes_tab, rushes_tab.blocks[0].transcript_panel
+
+
+def test_lines_that_seem_to_be_one_take_share_a_background_and_say_which_dialog(qtbot, tmp_path):
+    _rushes_tab, panel = _build_split_take_tab(qtbot, tmp_path)
+    transcript_view = panel.transcript_view
+
+    tinted_rows = [
+        row for row in range(4) if transcript_view.item(row, TEXT_COLUMN).background().style() != Qt.BrushStyle.NoBrush
+    ]
+    assert tinted_rows == [1, 2]
+    assert (
+        transcript_view.item(1, TEXT_COLUMN)
+        .toolTip()
+        .startswith("These lines seem to be one take of LUC: Et maintenant ? Où va-t'on ? (")
+    )
+
+
+def test_joined_lines_are_matched_at_once_without_linking_the_whole_rush_again(qtbot, tmp_path):
+    rushes_tab, panel = _build_split_take_tab(qtbot, tmp_path)
+
+    panel.join_with_next(1)
+
+    joined_transcript = panel.get_shown_transcript()
+    assert joined_transcript.segments[1].text == "Et maintenant Où est-ce qu'on va ?"
+    assert joined_transcript.clip_marks[1].link is None  # reworded: the user links it (Link to a dialog…)
+    assert not rushes_tab.dialog_linking.is_running()  # only the new clip was matched
+    assert panel.transcript_view.item(1, TEXT_COLUMN).toolTip() == ""  # one line now: no background
+
+
+def test_a_line_written_by_hand_is_linked_once_its_text_is_typed(qtbot, tmp_path):
+    rushes_tab, panel = _build_split_take_tab(qtbot, tmp_path)
+    row = panel.add_line(17.0, 19.0, rushes_tab.blocks[0].rush_path)
+
+    panel.change_line_text(row, "Il faut réparer le vaisseau avant demain.")
+
+    assert panel.get_shown_transcript().clip_marks[row].link.line_text == "Il faut réparer le vaisseau avant demain."

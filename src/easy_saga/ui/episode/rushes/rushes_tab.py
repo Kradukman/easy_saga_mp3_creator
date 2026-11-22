@@ -316,6 +316,7 @@ class RushesTab(QWidget):
         self.voices.follow_block(block)
         block.transcript_panel.set_dialog_lines(self.dialog_linking.dialog_lines)
         block.transcript_panel.clips_rearranged.connect(self.dialog_linking.schedule)
+        block.transcript_panel.split_takes.set_casting_getter(self.dialog_linking.get_casting)
         block.transcript_panel.script_line_requested.connect(self.script_line_requested)
         block.transcript_panel.speakers_changed.connect(lambda _speakers: self.refresh_completeness())
         block.characters_label.missing_dialogs_requested.connect(self.show_missing_dialogs)

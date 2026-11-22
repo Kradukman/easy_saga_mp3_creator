@@ -144,6 +144,13 @@ in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `list_takes
 `RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
 `with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times / with_segments_joined /
 with_segment_split`, a split clip `is_kept_apart`; saved as `"clips"` next to the SRT).
+New clips (lines joined or split, a line written by hand once typed): `core/episode/rushes/new_clip_linking.py`
+`link_new_clip` matches them at once among the dialogs between the takes around them (`_TakePlaces.list_window`), with
+the voice's excluded characters, through `ui/episode/rushes/rush_split_takes.py` (`RushSplitTakes`, owned by the
+panel; casting from `DialogLinking.get_casting`); `RushTranscriptPanel._rearrange(..., False)` then skips the full
+linking. `find_split_takes` (consecutive lines, same voice, pause ≤ 1.5 s, together more like a dialog than alone,
+≥ `SPLIT_TAKE_SMALLEST_SIMILARITY`) → `RushTranscriptView.set_split_takes`: tinted rows (`accent_soft` / `surface_alt`)
+and a tooltip telling which dialog; the user joins them.
 Set aside: `is_outtake` (`rush_transcript.py`) is the one rule: the user's kind decides (`SET_ASIDE_KINDS`: Outtake,
 Blooper; a kind of take brings a clip of a voice set aside back), else its voice. `RushTranscriptPanel.set_kind` runs the
 linking when it changes; Characters ▸ clip blocks have all the kinds (`ALL_KINDS_IN_MENU_ORDER`).
@@ -207,7 +214,10 @@ italics when it comes from the voice; Voice ▸ → `voice_chosen` →
 orange / green mark — `get_completeness_token`, theme tokens `danger` / `warning` / `success` —, their dialogs with take
 counts, Next missing dialog button), `clip_takes_panel.py` (framed column of folding sections), `clip_block.py` (waveform around
 the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
-`similar_clips_table.py` (Link here).
+`similar_clips_table.py` (Similarity, Play through `RushBlock.play_clip`, Link here; a row can be several lines to join:
+`SimilarClipRow`, joined by `RushCharactersTab._link_clip`). Its rows: `new_clip_linking.list_possible_takes`
+(`find_similar_clips` + the split takes of each rush pointing to the dialog, cached per transcripts); a dialog without
+a take opens the section as "Possible takes (N)" (`ClipTakesPanel.set_similar_clips`).
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
 `get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
 → `RushWaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `rush_volume.py`

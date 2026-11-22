@@ -44,6 +44,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.episode.rushes.rush_split_takes import RushSplitTakes
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
 from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
 
@@ -79,6 +80,7 @@ class RushTranscriptPanel(QWidget):
         self.progress_bar = QProgressBar()
         self.progress_bar.setTextVisible(False)  # the status says the percentage
         self.transcript_view = RushTranscriptView()
+        self.split_takes = RushSplitTakes(self)
         self.transcript_view.text_edited.connect(self.change_line_text)
         self.transcript_view.delete_requested.connect(self.delete_line)
         self.transcript_view.kind_chosen.connect(self.set_kind)
@@ -175,15 +177,18 @@ class RushTranscriptPanel(QWidget):
         self._get_playhead_seconds = get_playhead_seconds
 
     def join_with_next(self, row: int) -> None:
-        """Clip `row` and the next one are one dialog: one clip (the linking marks it again)."""
+        """Clip `row` and the next one are one dialog: one clip, linked at once between its neighbours' dialogs."""
         if self._transcript is None or row + 1 >= len(self._transcript.segments):
             return
-        self._rearrange(with_segments_joined(self._transcript, row, row + 1))
+        joined_transcript = with_segments_joined(self._transcript, row, row + 1)
+        self._rearrange(self.split_takes.link_new_clips(joined_transcript, (row,), self.get_dialog_lines()), False)
 
     def split_at_playhead(self, row: int) -> None:
-        """Clip `row` cut in two at the playhead (the linking keeps the parts apart)."""
+        """Clip `row` cut in two at the playhead (the linking keeps the parts apart); each part linked at once."""
         if self._transcript is not None and self._is_playhead_inside(row):
-            self._rearrange(with_segment_split(self._transcript, row, round(self._get_playhead_seconds(), 3)))
+            split_transcript = with_segment_split(self._transcript, row, round(self._get_playhead_seconds(), 3))
+            new_rows = (row, row + 1)
+            self._rearrange(self.split_takes.link_new_clips(split_transcript, new_rows, self.get_dialog_lines()), False)
 
     def _is_playhead_inside(self, row: int) -> bool:
         if self._transcript is None:
@@ -191,11 +196,13 @@ class RushTranscriptPanel(QWidget):
         segment = self._transcript.segments[row]
         return segment.start_seconds < self._get_playhead_seconds() < segment.end_seconds
 
-    def _rearrange(self, rearranged_transcript: RushTranscript) -> None:
+    def _rearrange(self, rearranged_transcript: RushTranscript, is_linking_needed: bool = True) -> None:
+        """Show the new clips; the whole linking runs again unless they were linked already (`link_new_clips`)."""
         self._transcript = rearranged_transcript
         self.show_transcript(rearranged_transcript)
         self.transcript_edited.emit()
-        self.clips_rearranged.emit()
+        if is_linking_needed:
+            self.clips_rearranged.emit()
 
     def can_add_line(self) -> bool:
         """Not while the rush is (about to be) transcribed: its new transcript would replace the line."""
@@ -210,9 +217,14 @@ class RushTranscriptPanel(QWidget):
         return row
 
     def change_line_text(self, row: int, text: str) -> None:
+        """A corrected text; a line written by hand (it had none) is linked at once between its neighbours'."""
         if self._transcript is None or self._transcript.segments[row].text == text:
             return
+        is_new_clip = not self._transcript.segments[row].text.strip()
         self._transcript = with_segment_text(self._transcript, row, text)
+        if is_new_clip:
+            self._transcript = self.split_takes.link_new_clips(self._transcript, (row,), self.get_dialog_lines())
+            self._show_clip_marks()
         self.transcript_edited.emit()
 
     def delete_line(self, row: int) -> None:
@@ -259,6 +271,7 @@ class RushTranscriptPanel(QWidget):
                 is_outtake=is_outtake(self._transcript, row),
                 kind_reason=self._describe_kind(row, clip_marks, dialog_texts, coverages),
             )
+        self.transcript_view.set_split_takes(self.split_takes.describe_split_takes(self._transcript, dialog_lines))
         self.display_changed.emit()
 
     def _open_dialog_in_script(self, row: int) -> None:

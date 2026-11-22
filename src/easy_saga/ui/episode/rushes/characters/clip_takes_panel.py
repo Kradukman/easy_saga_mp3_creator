@@ -1,6 +1,7 @@
 """The right column of Rushes ▸ Characters, like Script ▸ Characters' review column: folding sections in a framed,
 scrollable column. "Takes of …" holds one clip block per take of the chosen dialog (in recording order);
-"Similar clips not linked here" (folded) the clips close to it that are not its takes."""
+"Similar clips not linked here" (folded) the clips close to it that are not its takes. A dialog without a take opens
+that section as "Possible takes": listen, then Link here."""
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
@@ -10,7 +11,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.characters.clip_block import ClipBlock
-from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipsTable
+from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow, SimilarClipsTable
 
 
 class ClipTakesPanel(QScrollArea):
@@ -53,10 +54,15 @@ class ClipTakesPanel(QScrollArea):
             self.clip_blocks.append(clip_block)
         self.retranslate()
 
-    def set_similar_clips(self, similar_clips: list[tuple[str, int, float, str, str]]) -> None:
-        """The clips close to the dialog that are not its takes (see SimilarClipsTable)."""
+    def set_similar_clips(self, similar_clips: list[SimilarClipRow]) -> None:
+        """The clips close to the dialog that are not its takes (see SimilarClipsTable); open for a dialog without a
+        take (they are its possible takes), folded otherwise."""
         self.similar_clips_table.set_similar_clips(similar_clips)
+        self.similar_clips_section.header_button.setChecked(self._is_take_missing() and bool(similar_clips))
         self.retranslate()
+
+    def _is_take_missing(self) -> bool:
+        return bool(self._dialog_label) and not self.clip_blocks
 
     def clear(self) -> None:
         for clip_block in self.clip_blocks:
@@ -81,4 +87,7 @@ class ClipTakesPanel(QScrollArea):
             self.hint_label.setText(self.tr("No take of this dialog in the rushes"))
         self.hint_label.setVisible(not self.clip_blocks)
         similar_count = self.similar_clips_table.rowCount()
-        self.similar_clips_section.set_title(self.tr("Similar clips not linked here ({0})").format(similar_count))
+        if self._is_take_missing():
+            self.similar_clips_section.set_title(self.tr("Possible takes ({0})").format(similar_count))
+        else:
+            self.similar_clips_section.set_title(self.tr("Similar clips not linked here ({0})").format(similar_count))
