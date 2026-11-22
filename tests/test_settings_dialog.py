@@ -3,6 +3,9 @@
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
+from main_window_fixtures import (
+    _build_window,
+)
 
 
 def _build_dialog(qtbot) -> SettingsDialog:
@@ -25,3 +28,15 @@ def test_the_montage_row_sets_the_clip_margin_and_shows_it_again(qtbot):
 
     assert read_clip_margin_seconds() == 0.5
     assert _build_dialog(qtbot).clip_margin_spin_box.value() == 0.5  # read back by the next window
+
+
+def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):
+    window = _build_window(qtbot)
+
+    settings_tabs = window.settings_dialog.settings_tabs
+
+    assert [settings_tabs.tabText(index) for index in range(settings_tabs.count())] == [
+        "General",
+        "Shortcuts",
+        "Highlight",
+    ]

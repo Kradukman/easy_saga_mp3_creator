@@ -22,13 +22,16 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_clip_unlinked,
     with_clip_voice,
     with_clip_voices,
-    with_segment_text,
     with_segment_split,
+    with_segment_text,
     with_segment_times,
     with_segments_joined,
     with_voice_as_outtakes,
+    with_voices_merged,
+    with_voices_said_different,
     without_segment,
 )
+from voice_merging_fixtures import C3PO, LUKE, _transcript
 
 
 def test_a_transcript_is_current_until_its_file_changes_or_goes_away(tmp_path):
@@ -185,3 +188,16 @@ def test_a_link_by_the_user_is_kept_and_an_unlink_drops_only_the_automatic_kind(
     assert linked.clip_marks[0].kind == TakeKind.BAD  # the kind stays: only the link changed
     assert [(marks.link, marks.is_link_set_by_user) for marks in unlinked.clip_marks] == [(None, True), (None, True)]
     assert [marks.kind for marks in unlinked.clip_marks] == [None, TakeKind.GOOD]  # the user's kind stays
+
+
+def test_merged_voices_follow_the_kept_one():
+    three_voices = with_voices_said_different(
+        _transcript((1, C3PO), (2, C3PO), (3, LUKE), outtake_voices=frozenset({2, 3})), 2, 3
+    )
+
+    merged = with_voices_merged(three_voices, merged_voice=2, kept_voice=1)
+
+    assert [clip_marks.voice for clip_marks in merged.clip_marks] == [1, 1, 3]
+    assert merged.outtake_voices == frozenset({3})  # voice 2's clips follow voice 1: playing
+    assert merged.different_voice_pairs == frozenset()
+    assert with_voices_merged(with_voice_as_outtakes(merged, 1, True), 3, 1).outtake_voices == frozenset({1})

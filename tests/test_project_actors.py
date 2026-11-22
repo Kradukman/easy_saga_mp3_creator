@@ -8,17 +8,8 @@ from easy_saga.core.project.project_actors import (
     with_actor_removed,
     with_character_actor,
 )
-from easy_saga.core.project.project_characters import with_characters_merged
-from easy_saga.core.project.project_model import Actor, ActorContact, Project, ProjectCharacter
-
-
-def _build_project() -> Project:
-    characters = (
-        ProjectCharacter("ch_1", "Jerefa"),
-        ProjectCharacter("ch_2", "Olrich"),
-        ProjectCharacter("ch_3", "Zarbi"),
-    )
-    return Project(name="Saga", characters=characters)
+from easy_saga.core.project.project_model import Actor, ActorContact
+from project_actors_fixtures import _build_project
 
 
 def test_an_actor_plays_several_characters():
@@ -56,12 +47,3 @@ def test_removing_an_actor_uncasts_their_characters():
 
     assert project.actors == ()
     assert all(character.actor_id == "" for character in project.characters)
-
-
-def test_merging_characters_keeps_an_actor():
-    project, alice_id = with_actor_added(_build_project(), "Alice")
-    project = with_character_actor(project, "ch_2", alice_id)
-
-    project = with_characters_merged(project, "ch_1", "ch_2")
-
-    assert project.characters[0].actor_id == alice_id

@@ -1,11 +1,9 @@
-from easy_saga.core.episode.script.character_rename import contains_name, rename_names_in_text
 from easy_saga.core.episode.script.name_matching import (
     add_missing_names,
     build_whole_word_pattern,
     name_key,
     remove_accents,
 )
-from easy_saga.core.episode.script.text_format import episode_formatting_from_json
 
 
 def test_accents_case_and_spaces_never_make_two_names_differ():
@@ -35,17 +33,6 @@ def test_whole_word_pattern_tries_the_longest_name_first():
 
 def test_whole_word_pattern_without_names_finds_nothing():
     assert build_whole_word_pattern(("", "  ")).search("anything") is None
-
-
-def test_rename_and_contains_ignore_accents():
-    assert contains_name("ÉLISE (off)", "Elise")
-    assert rename_names_in_text("ÉLISE (off)", ("Elise",), "Margot") == "MARGOT (off)"
-
-
-def test_character_formats_saved_with_accented_keys_are_found_by_the_new_key():
-    formatting = episode_formatting_from_json({"character_formats": {"élise": {"is_bold": True}}})
-
-    assert name_key("Elise") in formatting.character_formats
 
 
 def test_missing_names_are_added_once_after_the_names():

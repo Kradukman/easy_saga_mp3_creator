@@ -3,7 +3,7 @@
 from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
 from easy_saga.core.episode.script.analysis.paragraph_joining import has_wrapped_lines, join_wrapped_lines
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
-from easy_saga.core.episode.script.script_line import ScriptLine, TextRun
+from easy_saga.core.episode.script.script_line import ScriptLine
 
 INLINE_COLON_PROFILE = ScriptFormatProfile(CharacterCueStyle.INLINE, ":")
 
@@ -80,14 +80,3 @@ def test_dialog_under_a_name_only_cue_is_not_joined_to_the_name():
     lines = (ScriptLine(text="Tyfus :"), _wrapped("Piouf, ça fait du bien."))
 
     assert len(join_wrapped_lines(lines, profile)) == 2
-
-
-def test_joined_line_keeps_the_runs_of_both_parts():
-    first_line = ScriptLine(text="Il dit bonjour ", runs=(TextRun(3, 6, is_bold=True),))
-    second_line = ScriptLine(text="  très fort.", runs=(TextRun(2, 6, is_italic=True),))
-
-    joined_line = first_line.joined_with(second_line)
-
-    assert joined_line.text == "Il dit bonjour très fort."
-    assert [joined_line.text[run.start : run.end] for run in joined_line.runs] == ["dit", "très"]
-    assert joined_line.runs[1].is_italic

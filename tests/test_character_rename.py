@@ -58,3 +58,8 @@ def test_a_merge_is_forgotten_once_no_cue_uses_its_name():
 
     assert without_unused_merges(decisions, ("JOEY", "Joe", "Mike")).merged_names == (("Jo", "Joe"), ("Joey", "Jo"))
     assert without_unused_merges(decisions, ("Joe", "Mike")).merged_names == ()
+
+
+def test_rename_and_contains_ignore_accents():
+    assert contains_name("ÉLISE (off)", "Elise")
+    assert rename_names_in_text("ÉLISE (off)", ("Elise",), "Margot") == "MARGOT (off)"

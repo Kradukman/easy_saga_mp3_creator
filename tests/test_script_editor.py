@@ -3,13 +3,12 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QTextCursor
 
-from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
-from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
-from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 
 
 def _build_editor(qtbot, script_elements: list[ScriptElement]) -> ScriptEditor:
@@ -32,7 +31,7 @@ def _types(script_editor: ScriptEditor) -> list[Type]:
     return [script_element.element_type for script_element in script_editor.get_elements()]
 
 
-def test_return_alternates_character_and_dialog(qtbot):
+def test_return_alternates_character_and_dialog_when_typing(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe")])
     _press(qtbot, script_editor, Qt.Key.Key_Return)
     _type_line(qtbot, script_editor, "Anyone here?")
@@ -219,15 +218,3 @@ def test_cmd_b_asks_the_owner_to_switch_bold(qtbot):
         qtbot.keyClick(script_editor, Qt.Key.Key_B, Qt.KeyboardModifier.ControlModifier)
 
     assert format_signal.args == [TextFormat(is_bold=True)]
-
-
-def test_the_toolbar_emits_one_attribute_and_shows_the_format(qtbot):
-    toolbar = TextFormatToolbar()
-    qtbot.addWidget(toolbar)
-
-    with qtbot.waitSignal(toolbar.text_format_chosen) as format_signal:
-        toolbar.italic_button.click()
-    assert format_signal.args == [TextFormat(is_italic=True)]
-
-    toolbar.show_format(TextFormat(is_bold=True, is_italic=False))
-    assert toolbar.bold_button.isChecked() and not toolbar.italic_button.isChecked()

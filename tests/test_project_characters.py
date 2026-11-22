@@ -3,14 +3,21 @@
 from dataclasses import replace
 from pathlib import Path
 
+from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
+from easy_saga.core.project.project_actors import (
+    with_actor_added,
+    with_character_actor,
+)
 from easy_saga.core.project.project_characters import (
-    map_actor_ids_by_speaker,
     find_other_character,
     find_project_character,
     find_similar_project_characters,
     list_character_appearances,
     list_highlight_colors,
     list_project_name_knowledge,
+    map_actor_ids_by_speaker,
     sync_project_characters,
     with_character_changed,
     with_character_highlight_color,
@@ -18,11 +25,12 @@ from easy_saga.core.project.project_characters import (
     with_characters_merged,
     with_similar_characters_dismissed,
 )
-from easy_saga.core.project.project_actors import with_character_actor
 from easy_saga.core.project.project_model import Project, build_empty_episode
-from easy_saga.core.episode.script.character_suggestions import NameSimilarityVerdict
-from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
-from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
+from easy_saga.core.project.recording_setups import (
+    with_setup_created,
+)
+from project_actors_fixtures import _build_project as _build_cast_project
+from recording_setups_fixtures import _build_project as _build_setups_project
 
 
 def _build_episode(title: str, speeches: list[tuple[str, str]]):
@@ -217,3 +225,23 @@ def test_each_speaker_of_a_script_gets_the_actor_of_its_character():
     casting = map_actor_ids_by_speaker(project.characters, ["NELI", "Joe", "Inconnu"])
 
     assert casting == {"NELI": "pomme", "Joe": "", "Inconnu": ""}  # by any of its names; not cast; not known
+
+
+def test_merging_characters_keeps_an_actor():
+    project, alice_id = with_actor_added(_build_cast_project(), "Alice")
+    project = with_character_actor(project, "ch_2", alice_id)
+
+    project = with_characters_merged(project, "ch_1", "ch_2")
+
+    assert project.characters[0].actor_id == alice_id
+
+
+def test_merging_characters_keeps_their_setups(tmp_path: Path):
+    project = _build_setups_project(tmp_path)
+    jerefa_id = find_project_character(project.characters, "Jerefa").character_id
+    olrich_id = find_project_character(project.characters, "Olrich").character_id
+    project = with_setup_created(project, olrich_id, "radio", "Radio")
+
+    project = with_characters_merged(project, jerefa_id, olrich_id)
+
+    assert [setup.name for setup in find_project_character(project.characters, "Jerefa").recording_setups] == ["Radio"]

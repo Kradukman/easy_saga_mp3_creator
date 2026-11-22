@@ -1,10 +1,14 @@
 """Which characters a voice of a rush cannot be playing: the counts, and the casting when it is known."""
 
+from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _transcript
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_coverage import (
     find_excluded_speakers,
     is_played_by_another_actor,
     measure_dialog_coverage,
+)
+from easy_saga.core.episode.rushes.dialog_matching import (
+    link_clips_to_dialogs,
 )
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -60,3 +64,12 @@ def test_a_character_played_by_another_actor_than_the_voices_main_one():
     assert not is_played_by_another_actor(coverages, None, "LUC", casting)  # the main character itself
     assert not is_played_by_another_actor(coverages, None, "LEIA", {"LEIA": "pomme"})
     assert not is_played_by_another_actor(coverages, 2, "LEIA", casting)  # no clip of hers in voice 2
+
+
+def test_a_character_with_a_single_dialog_is_never_excluded_by_the_counts():
+    single_leia = (DialogLine(4, "LEIA", "SCÈNE 1", "Et maintenant ?"),) + tuple(
+        dialog_line for dialog_line in EXCLUSION_DIALOGS if dialog_line.speaker == "LUC"
+    )
+    rush = _transcript(LUCS_TAKES[0], "Et maintenant ?", LUCS_TAKES[1])
+    (linked,) = link_clips_to_dialogs((rush,), single_leia)
+    assert find_excluded_speakers(linked, single_leia, {}) == {}  # Leia has one dialog only: it may be hers

@@ -4,14 +4,15 @@ import gc
 import os
 
 import pytest
-from PySide6.QtCore import QSettings, QStandardPaths, QThreadPool
-from PySide6.QtGui import QPalette
+from PySide6.QtCore import QSettings, QStandardPaths, Qt, QThreadPool
+from PySide6.QtGui import QGuiApplication, QPalette
 from PySide6.QtWidgets import QMessageBox
 
+from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING
 from easy_saga.ml.model_files import SPEECH_MODEL, are_models_downloaded, get_model_folder, is_model_downloaded
+from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.theme import active_theme
-from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.episode.rushes import rush_transcription
 
 # Run Qt without opening real windows (works on CI and over SSH too).
@@ -39,6 +40,14 @@ def no_last_project():
     """Each test starts like a first launch: no setting left by another test (no last project, default shortcuts,
     tree, colors, panels, montage choices…). The tests' settings are their own (`isolated_qt_settings`)."""
     QSettings().clear()
+
+
+@pytest.fixture(autouse=True)
+def fresh_theme_list():
+    """Each test reads the theme files again (a test may add a user theme)."""
+    active_theme._themes.clear()
+    yield
+    active_theme._themes.clear()
 
 
 @pytest.fixture(autouse=True)
@@ -122,3 +131,22 @@ def real_speech_model_folder(qapp):
     if not is_model_downloaded(SPEECH_MODEL, models_folder):
         pytest.skip("speech model not downloaded (Tools > Speech to text…)")
     return get_model_folder(SPEECH_MODEL, models_folder)
+
+
+class RecordingStyleHints:
+    """Stand-in for QStyleHints that remembers the last requested color scheme."""
+
+    def __init__(self) -> None:
+        self.requested_color_scheme = None
+
+    def setColorScheme(self, color_scheme: Qt.ColorScheme) -> None:
+        self.requested_color_scheme = color_scheme
+
+
+@pytest.fixture
+def recording_style_hints(monkeypatch, qapp):
+    """The color scheme requests of the app, recorded (the offscreen platform ignores them)."""
+    style_hints = RecordingStyleHints()
+    monkeypatch.setattr(QGuiApplication, "styleHints", lambda: style_hints)
+    yield style_hints
+    QSettings().remove(COLOR_THEME_SETTING)

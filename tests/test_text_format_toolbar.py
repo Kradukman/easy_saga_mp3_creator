@@ -29,3 +29,15 @@ def test_the_background_button_gives_its_color_at_once(qtbot):
         toolbar.background_color_button.click()
 
     assert button_signal.args == [TextFormat(background_color="#ffff00")]
+
+
+def test_the_toolbar_emits_one_attribute_and_shows_the_format(qtbot):
+    toolbar = TextFormatToolbar()
+    qtbot.addWidget(toolbar)
+
+    with qtbot.waitSignal(toolbar.text_format_chosen) as format_signal:
+        toolbar.italic_button.click()
+    assert format_signal.args == [TextFormat(is_italic=True)]
+
+    toolbar.show_format(TextFormat(is_bold=True, is_italic=False))
+    assert toolbar.bold_button.isChecked() and not toolbar.italic_button.isChecked()

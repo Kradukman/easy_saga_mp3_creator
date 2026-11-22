@@ -95,7 +95,7 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
 ## 5. Review checklist (before finishing any UI change)
 
 1. Light **and** dark checked (screenshots below).
-2. Contrast ≥ 4.5:1 for text on its background and for `accent_text` on `accent` (`tests/test_theme.py`).
+2. Contrast ≥ 4.5:1 for text on its background and for `accent_text` on `accent` (`tests/test_theme_tokens.py`).
 3. Hover, pressed, disabled and focus states exist and are distinguishable.
 4. French strings (longer) do not truncate: labels have room, no fixed widths on text.
 5. Spacing on the scale, edges aligned, one primary action per dialog.

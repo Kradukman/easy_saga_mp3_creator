@@ -7,8 +7,8 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType 
 from easy_saga.core.episode.script.script_overview import (
     compute_character_stats,
     find_scene_at,
-    list_scenes,
     list_occurrences,
+    list_scenes,
 )
 
 SAMPLE_SCRIPT_TEXT = """Casting : Tyfus = Siridius
@@ -78,8 +78,3 @@ def test_character_stats_count_cues_and_dialog_words(tmp_path: Path):
     assert stats_by_name["Tyfus"].spoken_line_count == 3
     assert stats_by_name["Tyfus"].word_count == len("Bien dormi. On y va ? J'arrive.".split())
     assert stats_by_name["Thuna"].first_scene_title == "SEQUENCE 01"
-
-
-def test_the_old_chapter_type_value_reads_as_a_scene():
-    assert Type("chapter") is Type.SCENE
-    assert Type("scene") is Type.SCENE

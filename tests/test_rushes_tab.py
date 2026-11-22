@@ -3,26 +3,22 @@
 import threading
 import time
 from dataclasses import replace
+from pathlib import Path
 
 import numpy
 import pytest
 import soundfile
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence, QMouseEvent
+from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QFileDialog, QLineEdit, QMessageBox, QPushButton
 
-from pathlib import Path
-
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_gain_added
-from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_transcript
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import ProjectCharacter
-from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
-from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN, TEXT_COLUMN, VOICE_COLUMN
-from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.common.ai_models import (
@@ -32,18 +28,19 @@ from easy_saga.ui.common.ai_models import (
     is_automatic_completeness_enabled,
     set_automatic_analysis_enabled,
 )
-from easy_saga.ui.episode.rushes import rush_transcription, rush_voices, rushes_voices
-from easy_saga.ui.episode.rushes import rush_voices_panel
+from easy_saga.ui.episode.rushes import rush_transcription, rush_voices, rush_voices_panel, rushes_voices
+from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,
-    NOT_STARTED,
     MODEL_NEEDED,
+    NOT_STARTED,
     STOPPED,
     TRANSCRIBING,
     WAITING,
-    RushTranscriptPanel,
 )
+from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN, TEXT_COLUMN, VOICE_COLUMN
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
+from waveform_gestures import _drag_on_waveform, _drag_up_on_waveform, _waveform_point
 
 SAMPLE_RATE = 48000
 
@@ -614,17 +611,6 @@ def test_a_progress_bar_shows_while_transcribing(qtbot, tmp_path, fake_speech):
     assert first_panel.progress_bar.isHidden()
 
 
-def test_the_bar_is_busy_while_the_model_loads(qtbot):
-    panel = RushTranscriptPanel()
-    qtbot.addWidget(panel)
-
-    panel.show_transcribing(None)  # started: no progress known yet
-
-    assert panel.progress_bar.maximum() == 0  # busy, no value
-    assert not panel.progress_bar.isHidden()
-    assert panel.status_label.text() == "Loading the speech model…"
-
-
 def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):
     rushes_tab = _build_tab(qtbot)
     rushes_tab.show()
@@ -681,48 +667,6 @@ def test_delete_line_removes_it_from_the_transcript(qtbot, tmp_path, fake_speech
 
 
 # ----- Select a passage on the waveform and add a transcript line ----------------------------
-
-
-def _waveform_point(waveform_view, seconds):
-    """Where `seconds` is in the waveform's viewport (the middle of its height)."""
-    scene_point = waveform_view.view_box.mapViewToScene(QPointF(seconds, 0))
-    return waveform_view.mapFromScene(scene_point)
-
-
-def _hover(viewport, point):
-    """The mouse comes over `point` before pressing, as a real mouse does (items under it may claim the drag)."""
-    hover_event = QMouseEvent(
-        QEvent.Type.MouseMove,
-        QPointF(point),
-        QPointF(viewport.mapToGlobal(point)),
-        Qt.MouseButton.NoButton,
-        Qt.MouseButton.NoButton,
-        Qt.KeyboardModifier.NoModifier,
-    )
-    QTest.qWait(15)  # pyqtgraph drops mouse moves closer than 10 ms
-    QApplication.sendEvent(viewport, hover_event)
-    QTest.qWait(15)
-
-
-def _drag_on_waveform(waveform_view, from_seconds, to_seconds, modifiers=Qt.KeyboardModifier.NoModifier):
-    """A real mouse drag: press, a few moves with the button held, release."""
-    viewport = waveform_view.viewport()
-    start_point = _waveform_point(waveform_view, from_seconds)
-    end_point = _waveform_point(waveform_view, to_seconds)
-    _hover(viewport, start_point)
-    QTest.mousePress(viewport, Qt.MouseButton.LeftButton, modifiers, start_point)
-    for step in range(1, 6):
-        move_point = start_point + (end_point - start_point) * step / 5
-        move_event = QMouseEvent(
-            QEvent.Type.MouseMove,
-            QPointF(move_point),
-            QPointF(viewport.mapToGlobal(move_point)),
-            Qt.MouseButton.NoButton,
-            Qt.MouseButton.LeftButton,
-            modifiers,
-        )
-        QApplication.sendEvent(viewport, move_event)
-    QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, modifiers, end_point)
 
 
 def _menu_action(block, action_text):
@@ -937,28 +881,6 @@ def test_time_codes_and_lines_are_copied(qtbot, tmp_path, fake_speech):
 
 
 # ----- Volume: drag up or down, reset ---------------------------------------------------------
-
-
-def _drag_up_on_waveform(waveform_view, at_seconds, up_pixels):
-    """A real vertical mouse drag (press, moves with the button held, release)."""
-    viewport = waveform_view.viewport()
-    start_point = _waveform_point(waveform_view, at_seconds)
-    end_point = start_point - QPoint(0, up_pixels)
-    _hover(viewport, start_point)
-    QTest.mousePress(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start_point)
-    for step in range(1, 7):
-        move_point = start_point + (end_point - start_point) * step / 6
-        move_event = QMouseEvent(
-            QEvent.Type.MouseMove,
-            QPointF(move_point),
-            QPointF(viewport.mapToGlobal(move_point)),
-            Qt.MouseButton.NoButton,
-            Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
-        )
-        QTest.qWait(15)  # pyqtgraph drops mouse moves closer than 10 ms (as a hand never sends them)
-        QApplication.sendEvent(viewport, move_event)
-    QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end_point)
 
 
 def _build_loaded_tab(qtbot, tmp_path):

@@ -2,20 +2,15 @@
 
 from pathlib import Path
 
-from easy_saga.core.episode.script.editing.page_layouts import (
-    US_PODCAST_LAYOUT,
-    build_custom_layout,
-    page_layout_from_json,
-    page_layout_to_json,
-    with_type_formats,
-)
 from easy_saga.core.episode.script.editing.script_elements import (
     ScriptElement,
     analyze_script_elements,
     build_script_elements,
 )
+from easy_saga.core.episode.script.name_matching import (
+    name_key,
+)
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
-from easy_saga.core.project.analyzed_script_json import loaded_script_from_json, loaded_script_to_json
 from easy_saga.core.episode.script.text_format import (
     EpisodeFormatting,
     FormatRun,
@@ -26,8 +21,7 @@ from easy_saga.core.episode.script.text_format import (
     text_format_from_json,
     text_format_to_json,
 )
-
-BOLD_RED = TextFormat(is_bold=True, text_color="#ff0000")
+from text_format_fixtures import BOLD_RED
 
 
 def test_a_format_merges_only_what_it_sets():
@@ -67,18 +61,7 @@ def test_format_runs_follow_the_elements_and_back():
     assert clip_format_runs((FormatRun(2, 8, BOLD_RED),), 5, 10) == (FormatRun(0, 3, BOLD_RED),)
 
 
-def test_a_modified_layout_keeps_its_type_formats_as_a_custom_layout():
-    modified_layout = with_type_formats(US_PODCAST_LAYOUT, {Type.SCENE: BOLD_RED})
+def test_character_formats_saved_with_accented_keys_are_found_by_the_new_key():
+    formatting = episode_formatting_from_json({"character_formats": {"élise": {"is_bold": True}}})
 
-    custom_layout = build_custom_layout(modified_layout, (), "Mon format")
-
-    assert custom_layout.text_formats == {Type.SCENE: BOLD_RED}
-    assert page_layout_from_json(page_layout_to_json(custom_layout)) == custom_layout
-    assert US_PODCAST_LAYOUT.text_formats == {}  # the built-in layout does not change
-
-
-def test_the_format_runs_of_a_line_are_saved_with_the_script():
-    elements = [ScriptElement(Type.CHARACTER, "Tyfus", format_runs=(FormatRun(0, 3, BOLD_RED),))]
-    loaded_script = analyze_script_elements(elements, Path("episode.fountain")).loaded_script
-
-    assert loaded_script_from_json(loaded_script_to_json(loaded_script)) == loaded_script
+    assert name_key("Elise") in formatting.character_formats

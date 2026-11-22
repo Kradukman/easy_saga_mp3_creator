@@ -415,7 +415,10 @@ Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QOb
 `easy_saga_fr.ts` → lrelease (`.qm` committed). Contexts are class names.
 
 ## Tests — `tests/`
-Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isolates QSettings and app data).
+Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isolates the app data and clears the
+tests' own QSettings before each test). A test file never imports another one: data and helpers shared by several
+files live in `<source>_fixtures.py` (the fixtures of `test_<source>.py`, e.g. `dialog_matching_fixtures.py`) or in a
+module named after what it does (`waveform_gestures.py`: real mouse drags on a waveform).
 Main integration tests: `test_main_window.py`, `test_script_tab.py`, `test_rushes_tab.py`.
 
 ## Hotspots (to watch)
@@ -423,7 +426,7 @@ Main integration tests: `test_main_window.py`, `test_script_tab.py`, `test_rushe
 - Fragile: never change a QTextDocument while walking its fragments (list them first: `clear_user_format_between`).
 - Fragile: a pyqtgraph item that accepts drags on hover gets the whole drag, and no other item is tried. A band whose
   body must not move (`_EdgesOnlyRegion`: clips, selections) overrides `hoverEvent` too, else a drag inside it reaches
-  nothing. Tests of mouse drags hover first, as a real mouse does (`_hover` in `tests/test_rushes_tab.py`).
+  nothing. Tests of mouse drags hover first, as a real mouse does (`_hover` in `tests/waveform_gestures.py`).
 - Fragile: a QMimeData made in Python must outlive its use by the clipboard (`editor_clipboard._keep_alive`); else the
-  app crashed on quit after a copy (`tests/test_editor_clipboard_exit.py`). Same in tests: keep the QMimeData of a
+  app crashed on quit after a copy (`tests/test_editor_clipboard.py`). Same in tests: keep the QMimeData of a
   built QDragEnterEvent / QDropEvent in a variable, or reading the event crashes.

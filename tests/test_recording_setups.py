@@ -3,14 +3,12 @@
 from dataclasses import replace
 from pathlib import Path
 
+from easy_saga.core.project.project_actors import with_actor_added, with_character_actor
 from easy_saga.core.project.project_characters import (
     find_project_character,
     summarize_episodes,
-    sync_project_characters,
-    with_characters_merged,
 )
-from easy_saga.core.project.project_actors import with_actor_added, with_character_actor
-from easy_saga.core.project.project_model import Project, build_empty_episode
+from easy_saga.core.project.project_model import Project
 from easy_saga.core.project.recording_setups import (
     list_character_lines,
     list_episode_recording_setups,
@@ -22,37 +20,7 @@ from easy_saga.core.project.recording_setups import (
     with_setup_created,
     with_setup_removed,
 )
-from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
-
-# Centered-name convention is not available in plain text: the inline convention carries the qualifiers.
-SCRIPT_TEXT = "\n".join(
-    [
-        "Jerefa VO -- Bienvenue.",
-        "Olrich -- Salut.",
-        "Jerefa -- Bonjour.",
-        "Olrich -- Ca va ?",
-        "Jerefa VO -- Encore moi.",
-        "Olrich -- Ok.",
-        "Jerefa (au téléphone) -- Allo ?",
-        "Olrich -- Oui.",
-        "Jerefa, essoufflée -- J'arrive.",
-        "Olrich -- Bien.",
-        "Jerefa V.O. -- Fin.",
-    ]
-)
-
-
-def _build_project(tmp_path: Path) -> Project:
-    script_path = tmp_path / "episode.txt"
-    script_path.write_text(SCRIPT_TEXT, encoding="utf-8")
-    analyzed_script = analyze_script(script_path)
-    episode = replace(
-        build_empty_episode("Episode 1"),
-        rule_based_script=analyzed_script,
-        automatic_script=analyzed_script,
-        is_text_edited=False,
-    )
-    return sync_project_characters(Project(name="Saga", episodes=(episode,)))
+from recording_setups_fixtures import _build_project
 
 
 def _list_jerefa_lines(project: Project):
@@ -125,17 +93,6 @@ def test_staging_markers_and_extra_markers_of_a_setup(tmp_path: Path):
     project = with_setup_removed(project, jerefa_id, setup_id)
     jerefa, jerefa_lines = _list_jerefa_lines(project)
     assert [suggestion.marker for suggestion in suggest_recording_setups(jerefa, jerefa_lines)] == ["vo"]
-
-
-def test_merging_characters_keeps_their_setups(tmp_path: Path):
-    project = _build_project(tmp_path)
-    jerefa_id = find_project_character(project.characters, "Jerefa").character_id
-    olrich_id = find_project_character(project.characters, "Olrich").character_id
-    project = with_setup_created(project, olrich_id, "radio", "Radio")
-
-    project = with_characters_merged(project, jerefa_id, olrich_id)
-
-    assert [setup.name for setup in find_project_character(project.characters, "Jerefa").recording_setups] == ["Radio"]
 
 
 def test_each_episode_gets_its_own_lines_and_the_saga_wide_suggestions(tmp_path: Path):

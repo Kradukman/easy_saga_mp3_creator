@@ -56,4 +56,4 @@ src = ["src", "tests"]
 select = ["E", "F", "W"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/test_text_runs.py" = ["E501"]  # a script file written as is (one long XML line)
+"tests/test_fdx_reader.py" = ["E501"]  # a script file written as is (one long XML line)

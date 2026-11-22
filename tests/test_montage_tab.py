@@ -1,19 +1,13 @@
 """The Montage tab: waits for linked clips, writes the Reaper project chosen in the save dialog, says what it wrote."""
 
-from pathlib import Path
-
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.montage_settings import save_clip_margin_seconds
-from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, EpisodePage
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
-from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.project.project_model import Episode
 
 DIALOG = DialogLine(2, "JOE", "SCENE 1", "Hello all.")
 
@@ -109,17 +103,3 @@ def test_the_clip_margin_of_the_settings_widens_the_clips(qtbot, tmp_path):
     qtbot.addWidget(montage_tab)
     first_clip = montage_tab.generate_reaper_project(tmp_path / "montage.rpp").list_tracks()[0].clips[0]
     assert (first_clip.rush_start_seconds, first_clip.length_seconds) == (0.5, 2.0)
-
-
-def test_the_episode_page_shows_the_montage_tab_with_its_script_and_rushes(qtbot):
-    script_elements = [
-        ScriptElement(ScriptElementType.CHARACTER, "JOE"),
-        ScriptElement(ScriptElementType.DIALOG, "Hi."),
-    ]
-    analyzed_script = analyze_script_elements(script_elements, Path("Episode 1.fountain"))
-    episode = Episode("e1", "Episode 1", analyzed_script, analyzed_script, is_text_edited=True)
-    episode_page = EpisodePage(episode)
-    qtbot.addWidget(episode_page)
-    episode_page.show_section(MONTAGE_SECTION)
-    assert episode_page.section_pages.currentWidget() is episode_page.montage_tab
-    assert not episode_page.montage_tab.generate_button.isEnabled()  # no rush yet

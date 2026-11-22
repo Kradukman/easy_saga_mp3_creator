@@ -3,18 +3,18 @@
 import time
 from pathlib import Path
 
+from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _dialog_lines, _transcript
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_coverage import find_excluded_speakers, measure_dialog_coverage
+from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
     count_takes_by_speaker,
     find_similar_clips,
+    link_clips_to_dialogs,
     list_take_rows,
     list_takes_by_dialog,
-    link_clips_to_dialogs,
     measure_similarity,
     normalize_words,
 )
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
@@ -25,46 +25,14 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_clip_voices,
     with_voice_as_outtakes,
 )
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-
-SCRIPT = [
-    ScriptElement(ScriptElementType.SCENE, "SCÈNE 1"),
-    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
-    ScriptElement(ScriptElementType.DIALOG, "Hello all."),
-    ScriptElement(ScriptElementType.CHARACTER, "NELI"),
-    ScriptElement(ScriptElementType.DIALOG, "Par ici, vite ! La porte est fermée."),
-    ScriptElement(ScriptElementType.SCENE, "SCÈNE 2"),
-    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
-    ScriptElement(ScriptElementType.DIALOG, "Hello all."),
-    ScriptElement(ScriptElementType.CHARACTER, "NELI"),
-    ScriptElement(ScriptElementType.DIALOG, "Attends-moi, je ne vois rien du tout."),
-    ScriptElement(ScriptElementType.SCENE, "SCÈNE 3"),
-    ScriptElement(ScriptElementType.CHARACTER, "JOE"),
-    ScriptElement(ScriptElementType.DIALOG, "Hello all."),
-    ScriptElement(ScriptElementType.DIALOG, "On y va maintenant."),
-]
-
-
-def _dialog_lines():
-    return list_dialog_lines(analyze_script_elements(SCRIPT, Path("episode.fountain")))
-
-
-def _transcript(*clip_texts, clip_marks=()):
-    segments = tuple(SubtitleSegment(index * 3.0, index * 3.0 + 2.0, text) for index, text in enumerate(clip_texts))
-    return RushTranscript("/rushes/take.wav", "fr", 1, 1, segments, clip_marks)
 
 
 def _linked_texts(transcript, dialog_lines):
     texts_by_line = {dialog_line.line_index: dialog_line.text for dialog_line in dialog_lines}
     return [texts_by_line[marks.link.line_index] if marks.link else None for marks in transcript.clip_marks]
-
-
-def test_a_speech_is_one_dialog_with_its_speaker_and_scene():
-    dialog_lines = _dialog_lines()
-    assert [dialog_line.speaker for dialog_line in dialog_lines] == ["JOE", "NELI", "JOE", "NELI", "JOE"]
-    assert dialog_lines[-1].text == "Hello all. On y va maintenant."
-    assert dialog_lines[1].scene_title == "SCÈNE 1"
 
 
 def test_a_clip_like_its_dialog_is_a_good_take_and_half_of_it_a_bad_take():
@@ -421,17 +389,6 @@ def test_the_similarity_counts_the_letters_only_for_a_clip_said_alike():
     assert measure_similarity("Ouais.", "Oui.") == 0.0  # no common word, letters not alike enough
 
 
-# Luc's rush: Leia's whole dialog "Et maintenant ?" is the start of one of Luc's.
-EXCLUSION_DIALOGS = (
-    DialogLine(2, "LUC", "SCÈNE 1", "Tu viens avec moi sur la planète rouge ?"),
-    DialogLine(4, "LEIA", "SCÈNE 1", "Et maintenant ?"),
-    DialogLine(6, "LUC", "SCÈNE 1", "Et maintenant ? Où va-t'on ce soir ?"),
-    DialogLine(8, "LUC", "SCÈNE 1", "Il faut réparer le vaisseau avant demain."),
-    DialogLine(10, "LEIA", "SCÈNE 1", "Je pilote, tu tires sur les chasseurs."),
-)
-LUCS_TAKES = ("Tu viens avec moi sur la planète rouge ?", "Il faut réparer le vaisseau avant demain.")
-
-
 def _speakers_of(transcript, dialog_lines):
     speakers = {dialog_line.line_index: dialog_line.speaker for dialog_line in dialog_lines}
     return [speakers[marks.link.line_index] if marks.link else None for marks in transcript.clip_marks]
@@ -447,15 +404,6 @@ def test_a_single_dialog_of_another_character_in_a_voice_is_relinked_to_the_voic
     (kind_by_user,) = link_clips_to_dialogs((with_clip_kind(rush, 1, TakeKind.GOOD),), EXCLUSION_DIALOGS)
     assert _speakers_of(kind_by_user, EXCLUSION_DIALOGS)[1] == "LUC"  # the user's kind, the right dialog
     assert kind_by_user.clip_marks[1].kind == TakeKind.GOOD
-
-
-def test_a_character_with_a_single_dialog_is_never_excluded_by_the_counts():
-    single_leia = (DialogLine(4, "LEIA", "SCÈNE 1", "Et maintenant ?"),) + tuple(
-        dialog_line for dialog_line in EXCLUSION_DIALOGS if dialog_line.speaker == "LUC"
-    )
-    rush = _transcript(LUCS_TAKES[0], "Et maintenant ?", LUCS_TAKES[1])
-    (linked,) = link_clips_to_dialogs((rush,), single_leia)
-    assert find_excluded_speakers(linked, single_leia, {}) == {}  # Leia has one dialog only: it may be hers
 
 
 def test_the_casting_keeps_a_character_of_the_same_actor_and_excludes_another_actors():
