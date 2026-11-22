@@ -1,4 +1,5 @@
-"""A transcript stays valid while its audio file is unchanged."""
+"""A rush transcript: valid while its audio file is unchanged, and its edits (lines added, texts, kinds, links,
+voices, joins and splits) as pure functions."""
 
 import os
 

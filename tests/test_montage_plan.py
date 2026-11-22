@@ -128,6 +128,7 @@ def test_a_character_with_two_setups_gets_a_folder_per_setup():
         ],
         [],
     )
+    assert [track.is_muted for track in plan.list_tracks()] == [False, False]  # each setup's Good take 1 is heard
 
 
 def test_a_character_with_one_setup_only_gets_no_setup_folder():

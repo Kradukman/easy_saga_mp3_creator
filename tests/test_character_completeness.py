@@ -34,9 +34,9 @@ def test_takes_of_every_rush_count_and_the_missing_dialogs_are_listed_in_order()
 
 def test_outtakes_are_not_takes():
     set_aside = _rush("/rushes/a.wav", 0, 2, 3, 5, outtake_voices=frozenset({1}))
-    stray = _rush("/rushes/b.wav", 0, kind=TakeKind.OUTTAKE)
+    excluded = _rush("/rushes/b.wav", 0, kind=TakeKind.OUTTAKE)  # a character its voice cannot be playing
 
-    (luc,) = measure_completeness((set_aside, stray), DIALOG_LINES, ["LUC"])
+    (luc,) = measure_completeness((set_aside, excluded), DIALOG_LINES, ["LUC"])
 
     assert luc.percent == 0
 

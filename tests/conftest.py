@@ -10,12 +10,9 @@ from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.ml.model_files import SPEECH_MODEL, are_models_downloaded, get_model_folder, is_model_downloaded
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
-from easy_saga.ui.common.highlight_colors import SLOT_COLORS_SETTING
 from easy_saga.ui.common.theme import active_theme
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.episode.rushes import rush_transcription
-from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING
-from easy_saga.ui.recent_projects import RECENT_PROJECTS_SETTING
 
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.
@@ -39,16 +36,9 @@ def isolated_app_data_folder(monkeypatch, tmp_path):
 
 @pytest.fixture(autouse=True)
 def no_last_project():
-    """Each test starts like a first launch: no project saved by another test, default shortcuts, tree and colors."""
-    QSettings().remove(LAST_PROJECT_FOLDER_SETTING)
-    QSettings().remove(RECENT_PROJECTS_SETTING)
-    QSettings().remove("shortcuts")
-    QSettings().remove("navigation")
-    QSettings().remove(SLOT_COLORS_SETTING)
-    QSettings().remove("script/navigator_scenes_visible")
-    QSettings().remove("script/check_spelling")
-    QSettings().remove("analysis")  # the cores to use, the automatic analysis, the voice model and the speeds
-    QSettings().remove("montage")  # the last folder, the kinds of take included, the clip margin
+    """Each test starts like a first launch: no setting left by another test (no last project, default shortcuts,
+    tree, colors, panels, montage choices…). The tests' settings are their own (`isolated_qt_settings`)."""
+    QSettings().clear()
 
 
 @pytest.fixture(autouse=True)

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFont, QKeySequence, QTextCharFormat, QTextCursor
-from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMenu, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QLabel, QMenu, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
@@ -67,7 +67,7 @@ def test_character_cues_are_colored_and_summarized(qtbot, tmp_path: Path):
     character_format = next(format_range for format_range in first_line_formats if format_range.start == 0)
     assert character_format.length == len("NELI")
     assert character_format.format.fontWeight() == QFont.Weight.Bold
-    assert "2" in script_tab.format_summary_label.text()  # 2 characters
+    assert script_tab.format_summary_label.text() == "Format: “Name -- dialog” on one line · 2 characters"
 
 
 def test_unreadable_script_shows_a_warning(qtbot, tmp_path: Path, monkeypatch):
@@ -673,7 +673,8 @@ def test_selecting_text_in_the_original_text_stays_there(qtbot, tmp_path: Path):
 def test_the_scene_panel_has_no_title(qtbot):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    assert not hasattr(script_tab.scene_panel, "title_label")
+    label_texts = [label.text() for label in script_tab.scene_panel.findChildren(QLabel)]
+    assert label_texts == ["No scenes detected"]  # only the empty-list hint: no title above the scenes
 
 
 def test_right_click_hide_scenes_hides_only_the_scenes_and_show_scenes_brings_them_back(qtbot, tmp_path: Path):
@@ -833,19 +834,24 @@ def test_selected_characters_are_highlighted_in_the_original_text_and_the_editor
 
 def test_the_navigator_toggle_hides_the_scenes_and_the_characters(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    script_tab.show()
     script_tab.set_navigator_shown(True)
+    assert script_tab.navigator.isVisible()
 
     script_tab.character_panel.hide_action.trigger()
 
     assert not script_tab.navigator.isVisible()
     assert not script_tab.navigator_button.isChecked()
-    script_tab.set_navigator_shown(True)  # the choice is an app setting: leave it as the other tests expect
 
 
 def test_clicking_a_character_name_walks_through_its_lines(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)  # original text: block n is line n
-    tyfus_item = script_tab.character_panel.character_list.findItems("Tyfus", Qt.MatchFlag.MatchExactly)[0]
+    script_tab.show()
+    character_list = script_tab.character_panel.character_list
+    tyfus_item = character_list.findItems("Tyfus", Qt.MatchFlag.MatchExactly)[0]
     tyfus_item.setSelected(True)
+    character_list.setFocus()
+    qtbot.waitUntil(character_list.hasFocus, timeout=5000)
 
     visited_lines = []
     for _click in range(3):
@@ -853,7 +859,7 @@ def test_clicking_a_character_name_walks_through_its_lines(qtbot, tmp_path: Path
         visited_lines.append(script_tab.script_text_view.textCursor().blockNumber())
 
     assert visited_lines == [1, 3, 1]
-    assert not script_tab.script_text_view.hasFocus()
+    assert character_list.hasFocus()  # the list keeps the focus: click on and on
 
 
 def _assert_cursor_line_in_the_top_third(text_widget) -> None:

@@ -1,4 +1,7 @@
-"""The Reaper project writer: folder depths, items, source types, quoting."""
+"""The Reaper project writer: folder depths, items (with their fades), muted tracks, source types, quoting.
+
+The plans are built by hand: `_plan()` has an empty track and an empty folder, which `build_montage_plan` no longer
+makes, to check that the writer still closes every folder."""
 
 import re
 

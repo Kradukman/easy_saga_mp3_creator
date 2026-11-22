@@ -110,8 +110,8 @@ def is_transcript_current(transcript: RushTranscript) -> bool:
 
 def is_outtake(transcript: RushTranscript, row: int) -> bool:
     """True when clip `row` is set aside (never a take). Its kind decides first: Outtake or Blooper (the user's, or
-    found by the linking: a character barely recorded in the rush) set it aside, a kind of take the user chose makes
-    it a take, even in a voice set aside; without one, its voice decides."""
+    found by the linking: a character the clip's voice cannot be playing) set it aside, a kind of take the user
+    chose makes it a take, even in a voice set aside; without one, its voice decides."""
     clip_marks = transcript.clip_marks[row]
     if clip_marks.kind in SET_ASIDE_KINDS:
         return True

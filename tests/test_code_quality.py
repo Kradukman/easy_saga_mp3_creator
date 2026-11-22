@@ -1,7 +1,7 @@
 """The code keeps the limits of the coding skills: no god class, short functions, line type logic in one place.
 
-The allow-lists hold what is over a limit today. They may only shrink: when a class is split or type logic moves
-to the line type catalog, lower or remove the entry (the test says which). Never raise them: split first.
+The allow-lists are empty: nothing is over a limit. Keep them so: never add an entry, split first. (They held the
+classes and modules to split; an entry could only go down.)
 """
 
 import importlib.util
@@ -21,7 +21,7 @@ MAX_CLASS_LINES = 400
 MAX_MODULE_LINES = 600
 MAX_FUNCTION_LINES = 50
 
-# Today's god classes, modules and long functions (to split; lines may only go down).
+# God classes, modules and long functions allowed over the limits: none (never add one).
 OVERSIZED_CLASSES = {}
 OVERSIZED_MODULES = {}
 LONG_FUNCTIONS = {}
@@ -35,7 +35,7 @@ LINE_TYPE_HOMES = (
     "core/episode/script/loading/",
     "core/episode/script/editing/page_layouts.py",  # the built-in layouts: a format per line type
 )
-# Today's modules naming line types elsewhere, with how many times (to move to the catalog; may only go down).
+# Modules allowed to name line types outside their homes: none (never add one).
 SCATTERED_LINE_TYPE_LOGIC = {}
 
 

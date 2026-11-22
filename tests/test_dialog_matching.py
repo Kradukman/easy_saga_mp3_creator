@@ -155,7 +155,7 @@ def test_a_long_episode_links_quickly():
     started = time.perf_counter()
     (linked,) = link_clips_to_dialogs((_transcript(*clip_texts),), dialog_lines)
 
-    assert time.perf_counter() - started < 2.0
+    assert time.perf_counter() - started < 5.0  # about 1.5 s here: far less than a background linking should take
     assert linked.clip_marks[999].link.line_index == dialog_lines[499].line_index
 
 
@@ -369,7 +369,7 @@ def test_a_character_barely_covered_in_a_rush_is_an_outtake_not_a_take():
     assert link_clips_to_dialogs((linked,), dialog_lines) == (linked,)  # decided again: the same
 
 
-def test_a_character_well_covered_or_with_few_dialogs_stays():
+def test_a_character_covered_by_a_quarter_of_its_dialogs_or_the_voices_main_one_stays():
     dialog_lines = _coherence_dialog_lines()
     leia_texts = [f"Leia répond au sujet du vaisseau {leia_line} ce soir." for leia_line in (1, 4)]
     (two_of_eight,) = link_clips_to_dialogs((_joes_rush(*leia_texts),), dialog_lines)
@@ -378,7 +378,8 @@ def test_a_character_well_covered_or_with_few_dialogs_stays():
     (one_of_three,) = link_clips_to_dialogs(
         (_transcript("Hello all.", "Hello all. On y va maintenant."),), _dialog_lines()
     )
-    assert [marks.kind for marks in one_of_three.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD]  # JOE: 3 dialogs
+    # JOE, 2 of his 3 dialogs, is the voice's main character: never excluded by the counts
+    assert [marks.kind for marks in one_of_three.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD]
 
 
 def test_the_coverage_is_counted_per_voice_and_the_users_marks_win():

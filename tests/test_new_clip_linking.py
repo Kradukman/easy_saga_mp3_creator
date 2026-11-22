@@ -65,17 +65,17 @@ def test_lines_of_two_voices_or_far_apart_are_not_one_take():
 def test_a_new_clip_is_linked_to_a_dialog_between_its_neighbours_takes():
     (linked,) = link_clips_to_dialogs((_luc_rush(),), DIALOGS)
     joined = with_segments_joined(linked, 1, 2)
-    rush_said_alike = _transcript(
+    rush_with_part_of_a_dialog = _transcript(
         (0.0, 3.0, "Tu viens avec moi sur la planète rouge ?"),
         (5.0, 7.0, "Où va-t'on ?"),
         (13.0, 16.0, "Il faut réparer le vaisseau avant demain."),
     )
-    (linked_alike,) = link_clips_to_dialogs((rush_said_alike,), DIALOGS)
-    new_marks = linked_alike.clip_marks[:1] + (ClipMarks(),) + linked_alike.clip_marks[2:]
-    unlinked_alike = replace(linked_alike, clip_marks=new_marks)  # the same clip, as a new one (no marks)
+    (linked_part,) = link_clips_to_dialogs((rush_with_part_of_a_dialog,), DIALOGS)
+    new_marks = linked_part.clip_marks[:1] + (ClipMarks(),) + linked_part.clip_marks[2:]
+    unlinked_part = replace(linked_part, clip_marks=new_marks)  # the same clip, as a new one (no marks)
 
-    relinked_alike = link_new_clip(unlinked_alike, 1, DIALOGS)
+    relinked_part = link_new_clip(unlinked_part, 1, DIALOGS)
 
     assert link_new_clip(joined, 1, DIALOGS).clip_marks[1].link is None  # reworded: for the user to link
-    assert relinked_alike.clip_marks[1].link.line_index == 4  # between dialogs 2 and 6, not the far dialog 8
-    assert relinked_alike.clip_marks[1].kind == TakeKind.BAD
+    assert relinked_part.clip_marks[1].link.line_index == 4  # between dialogs 2 and 6, not the far dialog 8
+    assert relinked_part.clip_marks[1].kind == TakeKind.BAD

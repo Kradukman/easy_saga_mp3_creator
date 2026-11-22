@@ -1,5 +1,6 @@
 """Has every dialog of a character been recorded? Its dialogs in the script with at least one take, in any rush of
-the episode (a bad take counts; an outtake, or a clip set aside as stray, is not a take)."""
+the episode (a bad take counts; an outtake is not a take: set aside by the user, or a clip of a character its voice
+cannot be playing, see `dialog_coverage`)."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass

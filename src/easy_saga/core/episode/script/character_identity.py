@@ -5,10 +5,9 @@ Three kinds of decisions, all reversible:
 - splits: "Joe + Lala" is a line said by Joe and by Lala -> each gets the line;
 - group lines: a "Tous" line is said, in this scene, by the characters chosen by the user.
 
-Suggestions are computed here too (similar names, shared names, group lines), so the
-UI only displays them and sends back the user's answers. With several episodes, the
-suggestions also use what the other episodes know (`ProjectNameKnowledge`): their names
-and line counts, their merges, and the pairs the user said are different characters.
+The suggestions (similar names, shared names, group lines) are computed in `character_suggestions.py`, so the UI
+only displays them and sends back the user's answers. With several episodes, they also use what the other episodes
+know (`ProjectNameKnowledge`): their names and line counts, their merges, and the pairs said to be different.
 """
 
 from dataclasses import dataclass, replace

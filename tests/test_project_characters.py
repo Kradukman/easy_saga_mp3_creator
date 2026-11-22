@@ -65,12 +65,16 @@ def test_merging_two_characters_keeps_both_names_and_descriptions():
     project = sync_project_characters(_build_project())
     neli = find_project_character(project.characters, "Neli")
     joe = find_project_character(project.characters, "Joe")
+    project = with_character_changed(project, neli.character_id, "Neli", "Jeune sorcière")
     project = with_character_changed(project, joe.character_id, "Joe", "Son frère")
+    project = with_character_highlight_color(project, "Joe", "#123456")
 
     project = with_characters_merged(project, neli.character_id, joe.character_id)
 
     assert [character.name for character in project.characters] == ["Neli"]
-    assert find_project_character(project.characters, "Joe").description == "Son frère"
+    merged_neli = find_project_character(project.characters, "Joe")
+    assert merged_neli.description == "Jeune sorcière\nSon frère"
+    assert merged_neli.highlight_color == "#123456"  # Neli had none: Joe's is kept
     appearances = list_character_appearances(project)[neli.character_id]
     assert [appearance.script_name for appearance in appearances] == ["Joe", "Neli", "NELI"]
 
@@ -101,7 +105,8 @@ def test_each_episode_knows_the_names_of_the_other_episodes_only():
 
     second_knowledge = knowledge_by_episode_id[second_episode.episode_id]
     assert sorted(second_knowledge.line_counts) == [("Coquelicod", 2, "Episode 1"), ("Joe", 2, "Episode 1")]
-    assert ("Joe", 3, "Episode 1") not in knowledge_by_episode_id[first_episode.episode_id].line_counts
+    first_knowledge = knowledge_by_episode_id[first_episode.episode_id]
+    assert sorted(first_knowledge.line_counts) == [("Coquelicot", 1, "Episode 2"), ("Joe", 1, "Episode 2")]
 
 
 def test_similar_global_characters_across_episodes_are_proposed():

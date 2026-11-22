@@ -37,8 +37,8 @@ def test_one_voice_stays_one_voice():
 
 
 def test_short_clips_and_tiny_groups_join_the_nearest_voice():
-    clip_voices = [0] * 10 + [1] * 10 + [2, 2]  # voice 2: two clips (a cough), not a voice
-    durations = [2.0] * 20 + [2.0, 2.0]
+    clip_voices = [0] * 9 + [1] * 9 + [2, 2]  # voice 2: two clips (a cough), not a voice, though 10 % of the clips
+    durations = [2.0] * 20
     durations[3] = 0.3  # too short to form a group, still given a voice
     signatures = _voice_signatures(_directions(3), clip_voices)
 

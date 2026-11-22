@@ -163,13 +163,14 @@ def test_open_recent_lists_the_saved_projects_and_opens_one(qtbot, tmp_path: Pat
 
 def test_a_saved_project_is_saved_again_automatically(qtbot, tmp_path: Path, monkeypatch):
     window = _build_window(qtbot)
+    window.project_controller._autosave_timer.setInterval(100)  # 3 s in the app: no need to wait that long
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga.esaga"), ""))
     assert window.save_project_as()
 
     qtbot.keyClicks(window.episode_pages.get_current_script_tab().script_editor, "Scene 1")
 
     qtbot.waitUntil(window.project_controller.has_unsaved_changes)
-    qtbot.waitUntil(lambda: not window.project_controller.has_unsaved_changes(), timeout=6000)
+    qtbot.waitUntil(lambda: not window.project_controller.has_unsaved_changes(), timeout=5000)
     assert "Scene 1" in next((tmp_path / "saga.esaga" / "episodes").iterdir()).read_text(encoding="utf-8")
 
 
@@ -1078,7 +1079,7 @@ def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custo
     }
 
 
-def test_the_settings_have_no_analysis_word_lists_tab(qtbot):
+def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):
     window = _build_window(qtbot)
 
     settings_tabs = window.settings_dialog.settings_tabs

@@ -128,7 +128,7 @@ def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, mon
     assert good_take.waveform_view.get_clip_band() == (2.0, 4.0)
 
 
-def test_a_clip_plays_alone_and_stops_at_its_end(qtbot, tmp_path, monkeypatch):
+def test_a_clip_playing_past_its_end_goes_back_to_its_start(qtbot, tmp_path, monkeypatch):
     characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
@@ -222,7 +222,7 @@ def _row_button(similar_clips_table, row, text):
     return next(button for button in buttons if button.text() == text)
 
 
-def test_a_similar_clip_linked_elsewhere_is_linked_here_in_one_click(qtbot, tmp_path, monkeypatch):
+def test_a_similar_clip_not_linked_is_linked_here_in_one_click(qtbot, tmp_path, monkeypatch):
     section = _build_section(qtbot, tmp_path, monkeypatch)
     characters_tab = section.characters_tab
     rushes_tab = section.rushes_tab

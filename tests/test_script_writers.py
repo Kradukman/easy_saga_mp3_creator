@@ -1,4 +1,5 @@
-"""Tests for the Word, Final Draft and text exports: reading a written file back gives the same line types."""
+"""Tests for the exports (Word, OpenDocument, Final Draft, RTF, Markdown and plain text): reading a written file back
+gives the same line types."""
 
 from pathlib import Path
 

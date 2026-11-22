@@ -147,7 +147,13 @@ def test_split_gives_the_shared_line_to_each_character(tmp_path: Path):
 
 def test_split_parts_follow_merges(tmp_path: Path):
     decisions = CharacterDecisions().with_merge("Lala", "Lalou").with_split("Joe + Lala", ("Joe", "Lala"))
-    assert "Lalou" in _analyze_sample(tmp_path, decisions).character_names
+    analyzed_script = _analyze_sample(tmp_path, decisions)
+
+    assert "Lala" not in analyzed_script.character_names
+    lalous_lines = [
+        occurrence.text for occurrence in list_occurrences(analyzed_script, {ScriptElementType.DIALOG}, "Lalou")
+    ]
+    assert "Oh no, not that !" in lalous_lines  # the line of "Joe + Lala": Lala's part is Lalou's now
 
 
 def test_group_names_built_in_and_added_by_the_user():
@@ -199,6 +205,8 @@ def test_json_round_trip_and_stale_group_choice_dropped(tmp_path: Path):
 
     assert reloaded_decisions.merged_names == decisions.merged_names
     assert reloaded_decisions.split_names == decisions.split_names
+    assert reloaded_decisions.dismissed_similar_pairs == (("Joe", "Momo"),)
+    assert reloaded_decisions.group_names == ("Les gardes",)
     assert reloaded_decisions.line_speakers == ((6, lines[6].text, ("Joe",)),)
     assert character_decisions_from_json({"merged_names": "oops"}, lines) == CharacterDecisions()
 

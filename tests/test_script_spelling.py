@@ -11,16 +11,21 @@ from easy_saga.i18n import LanguageManager
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_window import MainWindow
 
-SPELLING_SETTING = "script/check_spelling"
 
-
-def _build_tab(qtbot, dialog_text: str) -> ScriptTab:
-    """A Script tab whose editor holds NELI, then this dialog line."""
+def _build_tab(qtbot, dialog_text: str, *other_dialog_texts: str) -> ScriptTab:
+    """A Script tab whose editor holds NELI, then this dialog line (then KERGAN's other dialog lines)."""
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    script_tab.script_editor.set_elements(
-        [ScriptElement(ScriptElementType.CHARACTER, "NELI"), ScriptElement(ScriptElementType.DIALOG, dialog_text)]
-    )
+    elements = [
+        ScriptElement(ScriptElementType.CHARACTER, "NELI"),
+        ScriptElement(ScriptElementType.DIALOG, dialog_text),
+    ]
+    for other_dialog_text in other_dialog_texts:
+        elements += [
+            ScriptElement(ScriptElementType.CHARACTER, "KERGAN"),
+            ScriptElement(ScriptElementType.DIALOG, other_dialog_text),
+        ]
+    script_tab.script_editor.set_elements(elements)
     script_tab._on_editor_elements_changed()
     script_tab.spelling.follow_script(script_tab.script_editor.get_elements())
     return script_tab
@@ -75,15 +80,17 @@ def _find_action(context_menu: QMenu, text_start: str):
 
 
 def test_fix_all_spacing_fixes_every_dialog_in_one_step(qtbot):
-    script_tab = _build_tab(qtbot, "Vite!  Partez.")
+    script_tab = _build_tab(qtbot, "Vite!  Partez.", "Quoi?  Déjà.")
     spelling_menu = _spelling_menu(script_tab, 4)
     assert _action_texts(spelling_menu)[:2] == ["Fix the spacing", "Fix all spacing in the dialogs"]
 
     spelling_menu.actions()[1].trigger()
 
-    assert script_tab.script_editor.get_elements()[1].text == "Vite ! Partez."
-    script_tab.script_editor.undo()
-    assert script_tab.script_editor.get_elements()[1].text == "Vite!  Partez."
+    dialog_texts = [element.text for element in script_tab.script_editor.get_elements()[1::2]]
+    assert dialog_texts == ["Vite ! Partez.", "Quoi ? Déjà."]  # the other dialog too
+    script_tab.script_editor.undo()  # one step
+    dialog_texts = [element.text for element in script_tab.script_editor.get_elements()[1::2]]
+    assert dialog_texts == ["Vite!  Partez.", "Quoi?  Déjà."]
 
 
 def test_the_switch_turns_the_underlines_off_for_every_episode(qtbot):

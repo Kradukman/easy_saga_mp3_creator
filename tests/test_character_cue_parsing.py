@@ -2,7 +2,6 @@
 
 import pytest
 
-from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCueStyle,
     parse_character_cue,
@@ -84,10 +83,6 @@ def test_inline_cues(line_text, separator, expected_name, expected_qualifiers, e
 def test_inline_sentence_with_colon_is_not_a_cue():
     line = ScriptLine(text="Mais je te dis que la porte était ouverte : regarde")
     assert _parse_first_line(line, CharacterCueStyle.INLINE, ":") is None
-
-
-def test_normalized_names_ignore_case_and_spaces():
-    assert name_key("Mike  powel") == name_key("Mike Powel")
 
 
 def test_inline_dash_separators_are_equivalent():

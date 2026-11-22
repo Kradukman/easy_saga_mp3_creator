@@ -153,7 +153,6 @@ def test_a_click_on_a_name_asks_to_jump_unless_turned_off(qtbot):
     with qtbot.assertNotEmitted(panel.character_clicked):
         _click_name(qtbot, panel, 2)
     assert not _build_panel(qtbot).jump_on_click_action.isChecked()  # remembered for the next panels
-    panel.jump_on_click_action.setChecked(True)
 
 
 def test_unselecting_a_name_with_ctrl_click_does_not_jump(qtbot):

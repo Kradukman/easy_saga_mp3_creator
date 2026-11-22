@@ -6,7 +6,6 @@ from easy_saga.ui.common.navigation_element_drag import build_list_key
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
     SCENES_ELEMENT_KEY,
-    CHARACTERS_PAGE_KEY,
     RUSHES_SECTION_KEY,
     SCRIPT_SECTION_KEY,
     NavigationLayout,
@@ -58,7 +57,6 @@ def test_clicking_a_page_requests_it_and_select_page_does_not(qtbot):
     sidebar.setCurrentIndex(actors_index)
 
     assert requested_pages == [ACTORS_PAGE_KEY]
-    assert CHARACTERS_PAGE_KEY not in requested_pages
 
 
 def test_renaming_an_episode_in_place_is_requested(qtbot):

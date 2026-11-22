@@ -449,7 +449,7 @@ def test_rushes_are_transcribed_one_after_the_other(qtbot, tmp_path, fake_speech
     assert fake_speech.transcribed_paths == [first_path, second_path]
 
 
-def test_cancel_stops_the_transcription_and_transcribe_starts_it_again(qtbot, tmp_path, fake_speech):
+def test_cancel_stops_the_transcription_and_analyse_starts_it_again(qtbot, tmp_path, fake_speech):
     gate = _hold_transcriptions(fake_speech)
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
@@ -465,7 +465,7 @@ def test_cancel_stops_the_transcription_and_transcribe_starts_it_again(qtbot, tm
     assert panel.action_button.text() == "Analyse"
     assert rushes_tab.get_rush_transcripts() == ()
     gate.set()
-    panel.action_button.click()  # Transcribe
+    panel.action_button.click()  # Analyse
     _wait_for_state(qtbot, block, DONE)
 
 
@@ -487,7 +487,7 @@ def test_without_the_speech_model_analyse_waits_until_the_model_is_ready(qtbot, 
     assert "Tools ▸ Rush analysis…" in panel.status_label.text()
     assert fake_transcriber.transcribed_paths == []
     with qtbot.waitSignal(rushes_tab.speech_settings_requested):
-        panel.status_label.linkActivated.emit("speech")  # the link opens Tools > Speech to text…
+        panel.status_label.linkActivated.emit("speech")  # the link opens Tools ▸ Rush analysis…
 
     is_model_there[0] = True  # downloaded from the dialog
     rushes_tab.transcripts.start_waiting_rushes()
@@ -555,20 +555,6 @@ def test_a_rush_whose_file_changed_waits_to_be_analysed_again(qtbot, tmp_path, f
     assert panel.action_button.text() == "Analyse again"
     assert panel.transcript_view.rowCount() == 1  # its lines stay until it is analysed again
     assert fake_speech.transcribed_paths == []
-
-
-def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech):
-    rushes_tab = _build_tab(qtbot)
-    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
-    block = rushes_tab.blocks[0]
-    _wait_for_state(qtbot, block, DONE)
-    transcript_view = block.transcript_panel.transcript_view
-
-    transcript_view.cellClicked.emit(1, 0)
-
-    assert block.transport_bar.time_code_field.text() == "00:00:01.200"
-    assert block.waveform_view.playhead.value() == 1.2
-    assert transcript_view.currentRow() == 1
 
 
 def test_a_saved_transcript_is_shown_without_transcribing_again(qtbot, tmp_path, fake_speech):

@@ -135,3 +135,4 @@ def test_pdf_runs_follow_the_fonts_of_the_characters(tmp_path: Path, qapp):
     assert script_line.runs
     assert script_line.runs[0].start == 0 and script_line.runs[-1].end == len(script_line.text)
     assert all(text_run.font_size > 0 for text_run in script_line.runs)
+    assert all(text_run.is_bold for text_run in script_line.runs)

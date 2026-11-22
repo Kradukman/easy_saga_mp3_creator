@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from easy_saga.core.episode.script.loading.script_loader import load_script
 from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
@@ -22,7 +23,9 @@ def test_a_pdf_is_written(qtbot, tmp_path: Path):
         pdf_path, elements, US_PODCAST_LAYOUT, get_default_script_font(), {"tyfus": TextFormat(is_bold=True)}, {}
     )
 
-    assert pdf_path.read_bytes().startswith(b"%PDF")
+    read_lines = [line for line in load_script(pdf_path).lines if line.text.strip()]
+    assert [line.text.strip() for line in read_lines] == ["SEQUENCE 01", "TYFUS", "Bien dormi.", "1"]  # page 1
+    assert all(text_run.is_bold for text_run in read_lines[1].runs)  # the character's format
 
 
 def test_the_page_follows_the_layout_text_width():

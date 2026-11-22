@@ -128,16 +128,21 @@ def test_saving_only_changed_episodes_and_removing_deleted_ones(tmp_path: Path):
     project_folder = tmp_path / "saga.esaga"
     save_project(project_folder, project)
     first_episode, second_episode = project.episodes
-    renamed_project = project.with_episode(replace(second_episode, title="Épisode 2 bis")).without_episode(
-        first_episode.episode_id
-    )
+    first_episode_file = project_folder / EPISODES_FOLDER_NAME / f"{first_episode.episode_id}.json"
+    marked_text = first_episode_file.read_text(encoding="utf-8") + "  "  # still valid JSON; gone if written again
+    first_episode_file.write_text(marked_text, encoding="utf-8")
+    renamed_project = project.with_episode(replace(second_episode, title="Épisode 2 bis"))
 
     save_project(project_folder, renamed_project, changed_episode_ids={second_episode.episode_id})
 
+    assert first_episode_file.read_text(encoding="utf-8") == marked_text  # unchanged episode: not written again
+    assert load_project(project_folder).project == renamed_project
+    without_first = renamed_project.without_episode(first_episode.episode_id)
+    save_project(project_folder, without_first, changed_episode_ids=set())
     assert sorted(path.stem for path in (project_folder / EPISODES_FOLDER_NAME).iterdir()) == [
         second_episode.episode_id
     ]
-    assert load_project(project_folder).project == renamed_project
+    assert load_project(project_folder).project == without_first
 
 
 def test_a_damaged_episode_is_reported_and_the_others_still_open(tmp_path: Path):

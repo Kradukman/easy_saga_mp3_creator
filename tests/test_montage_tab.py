@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -10,7 +9,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.ui.common.montage_settings import save_clip_margin_seconds
 from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, EpisodePage
-from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
+from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import Episode
@@ -43,7 +42,6 @@ def test_the_project_is_written_where_the_user_chose_and_the_tab_says_what_it_ho
     montage_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(montage_tab)
     montage_tab.refresh()
-    QSettings().remove(LAST_MONTAGE_FOLDER_SETTING)  # no montage written yet: the rushes' folder
     chosen_path = tmp_path / "montage"
     asked_paths = []
 
