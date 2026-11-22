@@ -338,6 +338,7 @@ class ProjectController(QObject):
     def _change_characters_and_actors(self, changed_project: Project) -> None:
         self._project = replace(self._project, characters=changed_project.characters, actors=changed_project.actors)
         self._mark_project_changed()
+        self._character_sync_timer.start()  # the casting reaches the episodes (their rushes' linking)
 
     def _on_episode_changed(self, episode_id: str) -> None:
         self._changed_episode_ids.add(episode_id)

@@ -11,6 +11,7 @@ characters (`find_similar_project_characters`). Each episode is summarized once
 (`summarize_episodes`) and the summary is shared by these computations.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
 from easy_saga.core.project.project_model import (
@@ -96,6 +97,16 @@ def find_project_character(characters: tuple[ProjectCharacter, ...], script_name
         if character_key in character_keys:
             return character
     return None
+
+
+def map_actor_ids_by_speaker(characters: tuple[ProjectCharacter, ...], speakers: Iterable[str]) -> dict[str, str]:
+    """The casting of a script's speakers: the actor id of the global character each name is ("" when not cast or
+    not a known character)."""
+    actor_ids_by_speaker = {}
+    for speaker in speakers:
+        character = find_project_character(characters, speaker)
+        actor_ids_by_speaker[speaker] = character.actor_id if character else ""
+    return actor_ids_by_speaker
 
 
 def sync_project_characters(project: Project, summaries: list[EpisodeCharacterSummary] | None = None) -> Project:

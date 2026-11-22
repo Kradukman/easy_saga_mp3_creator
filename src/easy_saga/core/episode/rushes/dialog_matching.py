@@ -22,14 +22,17 @@ The user's links and kinds are never changed (and such clips never joined); the 
 Outtakes (clips of a voice the user made outtakes) are never takes: not linked, not joined, not counted. One that
 matches a dialog (the director reading another part as a cue) still tells where the recording is.
 Clips of two different voices are never joined.
-A character barely covered by a voice of the rush is a mistake of the linking: see `dialog_coverage.py`.
+Each rush is linked twice when needed: once, then again without the characters a voice cannot be playing (another
+actor's, or barely covered by it: `dialog_coverage.find_excluded_speakers`), so their clips find their real dialog
+(Luc's "Et maintenant…" instead of Leia's "Et maintenant ?"). A clip whose only match is such a character keeps that
+link, hidden, as an automatic Outtake.
 """
 
 import difflib
 import re
 import unicodedata
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -43,7 +46,11 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     is_outtake,
     resolve_clip_link,
 )
-from easy_saga.core.episode.rushes.dialog_coverage import set_aside_stray_takes, without_automatic_outtakes
+from easy_saga.core.episode.rushes.dialog_coverage import (
+    ExcludedSpeakers,
+    find_excluded_speakers,
+    without_automatic_outtakes,
+)
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 GOOD_TAKE_SIMILARITY = 0.7
@@ -94,14 +101,38 @@ class _ClipMatch:
 
 
 def link_clips_to_dialogs(
-    transcripts: tuple[RushTranscript, ...], dialog_lines: tuple[DialogLine, ...]
+    transcripts: tuple[RushTranscript, ...],
+    dialog_lines: tuple[DialogLine, ...],
+    actor_ids_by_speaker: Mapping[str, str] | None = None,
 ) -> tuple[RushTranscript, ...]:
-    """The transcripts with every clip's automatic link and kind made again (the user's ones kept)."""
+    """The transcripts with every clip's automatic link and kind made again (the user's ones kept).
+
+    Args:
+        actor_ids_by_speaker: The casting: the actor of each character ("" or missing when not cast).
+    """
     matcher = _DialogMatcher(dialog_lines)
-    return tuple(
-        set_aside_stray_takes(_link_transcript(without_automatic_outtakes(transcript), matcher), dialog_lines)
-        for transcript in transcripts
-    )
+    casting = actor_ids_by_speaker or {}
+    return tuple(_link_rush(transcript, matcher, dialog_lines, casting) for transcript in transcripts)
+
+
+def _link_rush(
+    transcript: RushTranscript,
+    matcher: "_DialogMatcher",
+    dialog_lines: tuple[DialogLine, ...],
+    actor_ids_by_speaker: Mapping[str, str],
+) -> RushTranscript:
+    """Linked once, then again without the characters its voices cannot be playing, if there are any."""
+    cleaned_transcript = without_automatic_outtakes(transcript)
+    start_position = matcher.last_position
+    linked_transcript = _link_transcript(cleaned_transcript, matcher)
+    excluded_speakers = find_excluded_speakers(linked_transcript, dialog_lines, actor_ids_by_speaker)
+    if not excluded_speakers:
+        return linked_transcript
+    matcher.last_position = start_position  # the same rush again, from where it started
+    matcher.excluded_speakers = excluded_speakers
+    relinked_transcript = _link_transcript(cleaned_transcript, matcher)
+    matcher.excluded_speakers = {}
+    return relinked_transcript
 
 
 ClipPlace = tuple[str, int]  # (rush path, row in its transcript)
@@ -215,13 +246,26 @@ class _DialogMatcher:
             dialog_line.line_index: position for position, dialog_line in enumerate(dialog_lines)
         }
         self.last_position = -1  # nothing recorded yet: the first dialog is expected
+        self.excluded_speakers: ExcludedSpeakers = {}  # the characters each voice cannot be playing
 
-    def find_best_match(self, clip_text: str) -> _ClipMatch | None:
+    def find_best_match(
+        self, clip_text: str, voice: int | None, is_exclusion_applied: bool = True
+    ) -> _ClipMatch | None:
+        """The best dialog for the clip, among the dialogs of the characters its voice may be playing."""
         clip_words = normalize_words(clip_text)
         if not clip_words:
             return None
-        matches = [self._measure(clip_words, position) for position in self._list_candidates(clip_words)]
+        excluded = self.excluded_speakers.get(voice, frozenset()) if is_exclusion_applied else frozenset()
+        candidates = [
+            position
+            for position in self._list_candidates(clip_words)
+            if self.dialog_lines[position].speaker not in excluded
+        ]
+        matches = [self._measure(clip_words, position) for position in candidates]
         return max(matches, key=self._score, default=None)
+
+    def is_excluded(self, position: int, voice: int | None) -> bool:
+        return self.dialog_lines[position].speaker in self.excluded_speakers.get(voice, frozenset())
 
     def are_parts_in_order(self, parts: tuple[SubtitleSegment, ...], position: int) -> bool:
         """Each part matches the dialog after the previous part (a retake would start it again)."""
@@ -290,7 +334,7 @@ def _link_transcript(transcript: RushTranscript, matcher: _DialogMatcher) -> Rus
     while row < len(segments):
         clip_marks = all_marks[row]
         if is_outtake(transcript, row):  # never a take; the user's own marks wait in case the voice plays again
-            _follow_cue(segments[row].text, matcher)
+            _follow_cue(segments[row].text, clip_marks.voice, matcher)
             linked_segments.append(segments[row])
             linked_marks.append(_without_automatic_marks(clip_marks))
             row += 1
@@ -321,7 +365,8 @@ def _count_clips_to_join(
     """How many clips from `row` are one dialog said with pauses (1: the clip alone)."""
     if all_marks[row].is_kind_set_by_user:
         return 1
-    alone_match = matcher.find_best_match(segments[row].text)
+    voice = all_marks[row].voice
+    alone_match = matcher.find_best_match(segments[row].text, voice)
     if alone_match is not None and alone_match.coverage >= 1.0 and _get_take_kind(alone_match) == TakeKind.GOOD:
         return 1  # the whole dialog already: nothing to join (and no time spent on it)
     alone_similarity = alone_match.best_similarity if alone_match is not None else 0.0
@@ -335,7 +380,7 @@ def _count_clips_to_join(
         if segments[last_row].start_seconds - segments[last_row - 1].end_seconds > JOIN_LARGEST_PAUSE_SECONDS:
             break
         parts = segments[row : last_row + 1]
-        joined_match = matcher.find_best_match(_join_segments(parts).text)
+        joined_match = matcher.find_best_match(_join_segments(parts).text, voice)
         if joined_match is None or _get_take_kind(joined_match) != TakeKind.GOOD:
             continue
         if joined_match.best_similarity > alone_similarity and matcher.are_parts_in_order(parts, joined_match.position):
@@ -350,9 +395,9 @@ def _join_segments(segments: tuple[SubtitleSegment, ...]) -> SubtitleSegment:
     return SubtitleSegment(segments[0].start_seconds, segments[-1].end_seconds, joined_text)
 
 
-def _follow_cue(clip_text: str, matcher: _DialogMatcher) -> None:
+def _follow_cue(clip_text: str, voice: int | None, matcher: _DialogMatcher) -> None:
     """An outtake that is a dialog read as a cue: the recording is at that dialog now."""
-    clip_match = matcher.find_best_match(clip_text)
+    clip_match = matcher.find_best_match(clip_text, voice)
     if clip_match is not None and _get_take_kind(clip_match) is not None:
         matcher.last_position = clip_match.position
 
@@ -371,10 +416,15 @@ def _is_user_marked(clip_marks: ClipMarks) -> bool:
 
 def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -> ClipMarks:
     """The clip's automatic link and kind (its kind is kept if the user chose it)."""
-    clip_match = matcher.find_best_match(clip_text)
+    clip_match = matcher.find_best_match(clip_text, clip_marks.voice)
     take_kind = _get_take_kind(clip_match) if clip_match is not None else None
     if take_kind is None:
         clip_link = None
+        excluded_match = _find_excluded_take(clip_text, clip_marks.voice, matcher)
+        if excluded_match is not None:  # kept: it says why the clip is an outtake (or the user's kind makes it a take)
+            dialog_line = matcher.dialog_lines[excluded_match.position]
+            kind = clip_marks.kind if clip_marks.is_kind_set_by_user else TakeKind.OUTTAKE
+            return replace(clip_marks, link=ClipLink(dialog_line.line_index, dialog_line.text), kind=kind)
     else:
         dialog_line = matcher.dialog_lines[clip_match.position]
         clip_link = ClipLink(dialog_line.line_index, dialog_line.text)
@@ -384,6 +434,16 @@ def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -
         link=clip_link,
         kind=clip_marks.kind if clip_marks.is_kind_set_by_user else take_kind,
     )
+
+
+def _find_excluded_take(clip_text: str, voice: int | None, matcher: _DialogMatcher) -> _ClipMatch | None:
+    """The clip's best match when it is a take of a character its voice cannot be playing (else None)."""
+    if not matcher.excluded_speakers.get(voice):
+        return None
+    clip_match = matcher.find_best_match(clip_text, voice, is_exclusion_applied=False)
+    if clip_match is None or _get_take_kind(clip_match) is None or not matcher.is_excluded(clip_match.position, voice):
+        return None
+    return clip_match
 
 
 def _get_take_kind(clip_match: _ClipMatch) -> TakeKind | None:

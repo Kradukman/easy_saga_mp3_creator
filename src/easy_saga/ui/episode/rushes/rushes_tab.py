@@ -45,6 +45,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.episode.rushes.dialog_linking import DialogLinking
 from easy_saga.ui.episode.rushes.missing_dialogs_dialog import MissingDialogsDialog
 from easy_saga.ui.episode.rushes.rush_loading import RushLoading
@@ -109,6 +110,10 @@ class RushesTab(QWidget):
     def set_script(self, analyzed_script: AnalyzedScript) -> None:
         """The episode's script: the clips are linked to its dialogs."""
         self.dialog_linking.set_script(analyzed_script)
+
+    def set_project_characters(self, project_characters: tuple[ProjectCharacter, ...]) -> None:
+        """The project's characters and their actors: a voice never takes another actor's character."""
+        self.dialog_linking.set_project_characters(project_characters)
 
     def refresh_completeness(self) -> None:
         """Each rush's characters: how much of them is recorded in the episode (the takes of every rush), for the

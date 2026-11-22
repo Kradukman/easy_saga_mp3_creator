@@ -19,6 +19,7 @@ from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_view import DIALOG_COLUMN, KIND_COLUMN, TEXT_COLUMN, VOICE_COLUMN
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
@@ -840,6 +841,20 @@ def _menu_entry(menu, text):
         if action.menu() is not None and (found_action := _menu_entry(action.menu(), text)) is not None:
             return found_action
     return None
+
+
+def test_a_change_of_casting_links_the_rushes_again(qtbot, tmp_path, fake_speech):
+    rushes_tab, _transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    linking = rushes_tab.dialog_linking
+    qtbot.waitUntil(lambda: not linking.is_running(), timeout=5000)
+    neli = ProjectCharacter("c1", "Neli", script_names=("NELI",), actor_id="pomme")
+
+    rushes_tab.set_project_characters((neli,))
+    assert linking.is_running()  # Neli is cast now: linked again
+    qtbot.waitUntil(lambda: not linking.is_running(), timeout=5000)
+
+    rushes_tab.set_project_characters((neli,))
+    assert not linking.is_running()  # the same casting: nothing to do
 
 
 def test_a_takes_kind_tooltip_says_how_alike_it_is_to_its_dialog(qtbot, tmp_path, fake_speech):

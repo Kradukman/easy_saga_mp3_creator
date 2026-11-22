@@ -151,10 +151,15 @@ Voices: `ClipMarks.voice` (1, 2…, by number of clips) and `RushTranscript.outt
 choice; `with_clip_voices` / `with_voice_as_outtakes` / `with_clip_voice`, `is_outtake`, `list_voices`; saved as
 `"voice"` and `"outtake_voices"`). Outtakes are never linked, joined or counted (`dialog_matching`), but a cue
 read from the script still moves the expected dialog; clips of two voices are never joined.
-Coherence: after linking, a character covered by under 25 % of its dialogs in a voice of the rush (or the rush,
-without voices) is stray (`dialog_coverage.py`: `measure_dialog_coverage`, `DialogCoverage.is_stray`, `STRAY_DIALOG_COVERAGE`): its
-automatic takes get the automatic kind Outtake (link kept, hidden; cleared and decided again at each linking); the
-Kind cell's tooltip says why (`RushTranscriptPanel._get_kind_reason`).
+Coherence: after a first linking, `dialog_coverage.find_excluded_speakers` lists per voice of the rush (the rush,
+without voices) the characters it cannot be playing: with the casting (`ProjectCharacter.actor_id`, from
+`EpisodePage.set_recording_setups` → `RushesTab.set_project_characters` → `DialogLinking`, mapped by
+`project_characters.map_actor_ids_by_speaker`), another actor's character than the voice's main one; else under 25 % of
+its dialogs (`DialogCoverage.is_stray`, `STRAY_DIALOG_COVERAGE`) or 1 dialog of its 2+ while the main one has 2+.
+`dialog_matching._link_rush` then links the rush again with those characters left out for that voice
+(`_DialogMatcher.excluded_speakers`); a clip whose only match is excluded keeps that link hidden as an automatic Outtake
+(`_find_excluded_take`); the Kind cell's tooltip says why (`RushTranscriptPanel._get_kind_reason`). A casting change
+restarts the character sync (`ProjectController._change_characters_and_actors`), so the episodes relink.
 Finding the voices: `ml/voice_embedder.py` (`VoiceEmbedder`: one signature per clip, sherpa-onnx speaker embedding,
 the cores setting) then `core/episode/rushes/voice_grouping.py` (`group_voices`: average linkage on clips ≥ 0.8 s,
 nearest centre, small voices merged, numbered by size). Models: `VOICE_MODEL_CHOICES` in

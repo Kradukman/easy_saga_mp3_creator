@@ -87,9 +87,11 @@ class EpisodePage(QWidget):
         )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
-        """The setups of the episode's characters: the Script tab shows them, the montage gives them folders."""
+        """The episode's characters (with their setups and actors): the Script tab shows the setups, the montage gives
+        them folders, the rushes' linking uses who plays whom."""
         self.script_tab.set_recording_setups(recording_setups)
         self.montage_tab.set_recording_setups(recording_setups)
+        self.rushes_tab.set_project_characters(recording_setups.characters)
 
     def show_script_line(self, line_index: int) -> None:
         """A clip's dialog double-clicked in Rushes: Script ▸ Script, on that line (like the Characters tab does)."""

@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
+from easy_saga.core.episode.rushes.dialog_coverage import find_excluded_speakers, measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
     count_takes_by_speaker,
     find_similar_clips,
@@ -418,3 +418,59 @@ def test_the_similarity_counts_the_letters_only_for_a_clip_said_alike():
     assert measure_similarity("Trois jedi.", "Trois jedis.") > 0.9  # 0.5 in words
     assert measure_similarity("Trois jedis !", "Trois jedis.") == 1.0
     assert measure_similarity("Ouais.", "Oui.") == 0.0  # no common word, letters not alike enough
+
+
+# Luc's rush: Leia's whole dialog "Et maintenant ?" is the start of one of Luc's.
+EXCLUSION_DIALOGS = (
+    DialogLine(2, "LUC", "SCÈNE 1", "Tu viens avec moi sur la planète rouge ?"),
+    DialogLine(4, "LEIA", "SCÈNE 1", "Et maintenant ?"),
+    DialogLine(6, "LUC", "SCÈNE 1", "Et maintenant ? Où va-t'on ce soir ?"),
+    DialogLine(8, "LUC", "SCÈNE 1", "Il faut réparer le vaisseau avant demain."),
+    DialogLine(10, "LEIA", "SCÈNE 1", "Je pilote, tu tires sur les chasseurs."),
+)
+LUCS_TAKES = ("Tu viens avec moi sur la planète rouge ?", "Il faut réparer le vaisseau avant demain.")
+
+
+def _speakers_of(transcript, dialog_lines):
+    speakers = {dialog_line.line_index: dialog_line.speaker for dialog_line in dialog_lines}
+    return [speakers[marks.link.line_index] if marks.link else None for marks in transcript.clip_marks]
+
+
+def test_a_single_dialog_of_another_character_in_a_voice_is_relinked_to_the_voices_character():
+    rush = _transcript(LUCS_TAKES[0], "Et maintenant", LUCS_TAKES[1])
+
+    (linked,) = link_clips_to_dialogs((rush,), EXCLUSION_DIALOGS)
+
+    assert _speakers_of(linked, EXCLUSION_DIALOGS) == ["LUC", "LUC", "LUC"]
+    assert _linked_texts(linked, EXCLUSION_DIALOGS)[1] == "Et maintenant ? Où va-t'on ce soir ?"
+    (kind_by_user,) = link_clips_to_dialogs((with_clip_kind(rush, 1, TakeKind.GOOD),), EXCLUSION_DIALOGS)
+    assert _speakers_of(kind_by_user, EXCLUSION_DIALOGS)[1] == "LUC"  # the user's kind, the right dialog
+    assert kind_by_user.clip_marks[1].kind == TakeKind.GOOD
+
+
+def test_a_character_with_a_single_dialog_is_never_excluded_by_the_counts():
+    single_leia = (DialogLine(4, "LEIA", "SCÈNE 1", "Et maintenant ?"),) + tuple(
+        dialog_line for dialog_line in EXCLUSION_DIALOGS if dialog_line.speaker == "LUC"
+    )
+    rush = _transcript(LUCS_TAKES[0], "Et maintenant ?", LUCS_TAKES[1])
+    (linked,) = link_clips_to_dialogs((rush,), single_leia)
+    assert find_excluded_speakers(linked, single_leia, {}) == {}  # Leia has one dialog only: it may be hers
+
+
+def test_the_casting_keeps_a_character_of_the_same_actor_and_excludes_another_actors():
+    leias_line = "Je pilote, tu tires sur les chasseurs."
+    rush = _transcript(LUCS_TAKES[0], leias_line, LUCS_TAKES[1])
+
+    (by_counts,) = link_clips_to_dialogs((rush,), EXCLUSION_DIALOGS)
+    (same_actor,) = link_clips_to_dialogs((rush,), EXCLUSION_DIALOGS, {"LUC": "francois", "LEIA": "francois"})
+
+    assert by_counts.clip_marks[1].kind == TakeKind.OUTTAKE  # 1 of Leia's 2 dialogs: not hers, its link kept
+    assert _speakers_of(by_counts, EXCLUSION_DIALOGS)[1] == "LEIA"
+    assert same_actor.clip_marks[1].kind == TakeKind.GOOD  # one actor plays both
+
+    both_leias = _transcript(LUCS_TAKES[0], "Et maintenant ?", leias_line, LUCS_TAKES[1])
+    (all_of_leia,) = link_clips_to_dialogs((both_leias,), EXCLUSION_DIALOGS)
+    (other_actor,) = link_clips_to_dialogs((both_leias,), EXCLUSION_DIALOGS, {"LUC": "francois", "LEIA": "pomme"})
+    assert [marks.kind for marks in all_of_leia.clip_marks][1:3] == [TakeKind.GOOD, TakeKind.GOOD]  # 2 of 2: hers
+    assert other_actor.clip_marks[2].kind == TakeKind.OUTTAKE  # Pomme plays Leia, not this voice
+    assert _linked_texts(other_actor, EXCLUSION_DIALOGS)[1] == "Et maintenant ? Où va-t'on ce soir ?"

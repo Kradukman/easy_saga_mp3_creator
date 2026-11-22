@@ -1,19 +1,25 @@
 """Which characters a voice of a rush really plays: the share of each character's dialogs it has takes of.
 
-A rush records almost all the dialogs of its character(s): a character barely covered by a voice of the rush (or the
-rush, before its voices are found) is a mistake of the linking, not a take (e.g. 1 of Han's 21 dialogs in Luc's
-rush). Its clips get the automatic kind Outtake, their link kept (hidden), decided again at each linking.
+A rush records almost all the dialogs of its character(s). For each voice of a rush (the whole rush before its voices
+are found), its main character is the one it has the most dialogs of; a character it cannot be playing is
+"excluded", and the linking runs again without that character's dialogs for the voice (`dialog_matching.py`):
+- with the casting (the project's actor of each character): a character played by another actor than the main one's
+  is excluded; one played by the same actor never is (one actor, two characters);
+- otherwise by the counts: under `STRAY_DIALOG_COVERAGE` of the character's dialogs (1 of Han's 21 in Luc's rush), or a
+  single dialog of a character who has several while the main one has several (Leia's "Et maintenant ?" in Luc's
+  rush): a mistake of the linking, not a take.
+A clip whose only match is an excluded character keeps that link, hidden, with the automatic kind Outtake (the Kind
+cell says why); everything is decided again at each linking.
 """
 
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
     RushTranscript,
     SET_ASIDE_KINDS,
-    TakeKind,
-    is_outtake,
     resolve_clip_link,
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -35,6 +41,7 @@ class DialogCoverage:
 
 
 CoverageKey = tuple[int | None, str]  # (voice, None before the voices are found; character)
+ExcludedSpeakers = dict[int | None, frozenset[str]]  # by voice: the characters it cannot be playing
 
 
 def measure_dialog_coverage(
@@ -79,24 +86,38 @@ def without_automatic_outtakes(transcript: RushTranscript) -> RushTranscript:
     )
 
 
-def set_aside_stray_takes(transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]) -> RushTranscript:
-    """The automatic takes of a character barely covered by their voice become outtakes (the user's marks stay)."""
-    coverages = measure_dialog_coverage(transcript, dialog_lines)
-    stray_keys = {coverage_key for coverage_key, coverage in coverages.items() if coverage.is_stray()}
-    if not stray_keys:
-        return transcript
-    dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
-    dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
-    checked_marks = []
-    for row, clip_marks in enumerate(transcript.clip_marks):
-        is_automatic_take = not (clip_marks.is_link_set_by_user or clip_marks.is_kind_set_by_user)
-        line_index = resolve_clip_link(clip_marks.link, dialog_texts) if clip_marks.link is not None else None
-        is_stray = (
-            line_index is not None
-            and not is_outtake(transcript, row)
-            and (clip_marks.voice, dialogs_by_index[line_index].speaker) in stray_keys
-        )
-        checked_marks.append(
-            replace(clip_marks, kind=TakeKind.OUTTAKE) if is_automatic_take and is_stray else clip_marks
-        )
-    return replace(transcript, clip_marks=tuple(checked_marks))
+def find_excluded_speakers(
+    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...], actor_ids_by_speaker: Mapping[str, str]
+) -> ExcludedSpeakers:
+    """For each voice of the linked rush: the characters it cannot be playing (see the module).
+
+    Args:
+        actor_ids_by_speaker: The actor of each character of the script; "" or missing when not cast.
+    """
+    coverages_by_voice: dict[int | None, dict[str, DialogCoverage]] = {}
+    for (voice, speaker), coverage in measure_dialog_coverage(transcript, dialog_lines).items():
+        coverages_by_voice.setdefault(voice, {})[speaker] = coverage
+    excluded_speakers: ExcludedSpeakers = {}
+    for voice, coverages in coverages_by_voice.items():
+        main_speaker = max(coverages, key=lambda speaker: coverages[speaker].covered)
+        voice_actor_id = actor_ids_by_speaker.get(main_speaker, "")
+        excluded = set()
+        for speaker, coverage in coverages.items():
+            if speaker == main_speaker:
+                is_excluded = coverage.is_stray()  # even its main character: a cue read by the director
+            else:
+                actor_id = actor_ids_by_speaker.get(speaker, "")
+                is_excluded = _is_excluded(coverage, coverages[main_speaker], actor_id, voice_actor_id)
+            if is_excluded:
+                excluded.add(speaker)
+        if excluded:
+            excluded_speakers[voice] = frozenset(excluded)
+    return excluded_speakers
+
+
+def _is_excluded(coverage: DialogCoverage, main_coverage: DialogCoverage, actor_id: str, voice_actor_id: str) -> bool:
+    """A character not played by the voice: another actor's, else barely covered, else one of its dialogs only."""
+    if actor_id and voice_actor_id:
+        return actor_id != voice_actor_id
+    is_single_dialog_of_several = coverage.covered == 1 and coverage.total >= 2 and main_coverage.covered >= 2
+    return coverage.is_stray() or is_single_dialog_of_several
