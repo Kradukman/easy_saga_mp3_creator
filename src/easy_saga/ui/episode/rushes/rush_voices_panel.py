@@ -26,7 +26,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, count_takes_by_speaker
+from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
 from easy_saga.core.episode.rushes.voice_merging import find_similar_voice_pairs
 from easy_saga.ui.common.collapsible_section import CollapsibleSection

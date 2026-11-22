@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QCoreApplication
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 
 TAKE_KINDS_IN_MENU_ORDER = (TakeKind.GOOD, TakeKind.BAD, TakeKind.NOT_A_TAKE, TakeKind.IMPROVISATION)

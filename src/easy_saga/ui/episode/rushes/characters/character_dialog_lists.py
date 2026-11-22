@@ -12,7 +12,8 @@ from PySide6.QtCore import QModelIndex, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QSplitter, QTreeView, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, DialogLine
+from easy_saga.core.episode.rushes.dialog_matching import ClipPlace
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.layout_helpers import configure_list_view, stack_vertically
 from easy_saga.ui.common.retranslation import follow_changes

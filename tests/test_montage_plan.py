@@ -9,7 +9,7 @@ from easy_saga.core.episode.montage.montage_plan import (
     MontageOptions,
     build_montage_plan,
 )
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup

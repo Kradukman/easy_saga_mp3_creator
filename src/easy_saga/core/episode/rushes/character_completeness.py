@@ -4,7 +4,8 @@ the episode (a bad take counts; an outtake, or a clip set aside as stray, is not
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, list_takes_by_dialog
+from easy_saga.core.episode.rushes.dialog_matching import list_takes_by_dialog
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 
 

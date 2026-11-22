@@ -2,7 +2,7 @@
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness, measure_completeness
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 
 DIALOG_LINES = tuple(

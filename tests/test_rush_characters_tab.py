@@ -15,7 +15,7 @@ from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_t
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common import speech_model_download
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
     LINE_TEXT_COLUMN,

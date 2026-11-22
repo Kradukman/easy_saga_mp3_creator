@@ -3,7 +3,7 @@ dialogs of a character."""
 
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 SPEAKER_COLUMN, SCENE_COLUMN, TEXT_COLUMN = range(3)
 

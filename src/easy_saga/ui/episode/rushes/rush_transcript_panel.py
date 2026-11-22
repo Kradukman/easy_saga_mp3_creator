@@ -14,13 +14,9 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import (
-    DialogCoverage,
-    DialogLine,
-    count_takes_by_speaker,
-    measure_dialog_coverage,
-    measure_similarity,
-)
+from easy_saga.core.episode.rushes.dialog_coverage import DialogCoverage, measure_dialog_coverage
+from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker, measure_similarity
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     ClipMarks,

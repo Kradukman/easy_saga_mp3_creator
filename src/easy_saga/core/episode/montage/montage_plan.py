@@ -17,7 +17,8 @@ clips linked to no dialog are left out.
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, DialogLine, list_takes_by_dialog
+from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_db_at
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
 from easy_saga.core.project.project_characters import find_project_character

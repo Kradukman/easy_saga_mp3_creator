@@ -22,9 +22,7 @@ The user's links and kinds are never changed (and such clips never joined); the 
 Outtakes (clips of a voice the user made outtakes) are never takes: not linked, not joined, not counted. One that
 matches a dialog (the director reading another part as a cue) still tells where the recording is.
 Clips of two different voices are never joined.
-A rush records almost all the dialogs of its character(s): a character barely covered by a voice of the rush (or the
-rush, before its voices are found) is a mistake of the linking, not a take (e.g. 1 of Han's 21 dialogs in Luc's
-rush). Its clips get the automatic kind Outtake, their link kept (hidden), decided again at each linking.
+A character barely covered by a voice of the rush is a mistake of the linking: see `dialog_coverage.py`.
 """
 
 import difflib
@@ -41,14 +39,12 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     ClipMarks,
     RushTranscript,
-    SET_ASIDE_KINDS,
     TakeKind,
     is_outtake,
     resolve_clip_link,
 )
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.line_types import list_line_types
-from easy_saga.core.episode.script.script_overview import list_occurrences
+from easy_saga.core.episode.rushes.dialog_coverage import set_aside_stray_takes, without_automatic_outtakes
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 GOOD_TAKE_SIMILARITY = 0.7
 GOOD_TAKE_COVERAGE = 0.8
@@ -68,40 +64,6 @@ _WORD_SHARING_DIALOGS = 10
 # Score lost per dialog of distance from the expected place (capped): the place decides between equal texts.
 _DISTANCE_PENALTY = 0.01
 _LARGEST_DISTANCE_PENALTY = 0.3
-
-# Under this share of a character's dialogs in a voice of a rush: the character is not recorded there (tuned on the
-# example: the characters really recorded cover 43 % or more, the stray ones 17 % or less).
-STRAY_DIALOG_COVERAGE = 0.25
-
-_DIALOG_TYPES = set(list_line_types(lambda line_type: line_type.is_dialog))
-
-
-@dataclass(frozen=True)
-class DialogLine:
-    """One speech of the script: consecutive dialog lines of the same character.
-
-    Attributes:
-        line_index: Its first script line (what a clip's link keeps).
-        speaker: Who says it.
-        scene_title: Its scene ("" before the first one).
-        text: Everything said, the lines joined by a space.
-    """
-
-    line_index: int
-    speaker: str
-    scene_title: str
-    text: str
-
-
-@dataclass(frozen=True)
-class DialogCoverage:
-    """How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script."""
-
-    covered: int
-    total: int
-
-    def is_stray(self) -> bool:
-        return self.covered < STRAY_DIALOG_COVERAGE * self.total
 
 
 @dataclass(frozen=True)
@@ -131,104 +93,15 @@ class _ClipMatch:
         return self.similarity
 
 
-def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]:
-    """The script's speeches, in reading order."""
-    dialog_lines: list[DialogLine] = []
-    last_line_index = -2
-    for occurrence in list_occurrences(analyzed_script, _DIALOG_TYPES):
-        continues_speech = (
-            dialog_lines
-            and occurrence.line_index == last_line_index + 1
-            and occurrence.speaker_name == dialog_lines[-1].speaker
-        )
-        is_same_line = bool(dialog_lines) and occurrence.line_index == last_line_index
-        if continues_speech or is_same_line:
-            dialog_lines[-1] = replace(dialog_lines[-1], text=f"{dialog_lines[-1].text} {occurrence.text}")
-        else:
-            dialog_lines.append(
-                DialogLine(occurrence.line_index, occurrence.speaker_name, occurrence.scene_title, occurrence.text)
-            )
-        last_line_index = occurrence.line_index
-    return tuple(dialog_lines)
-
-
 def link_clips_to_dialogs(
     transcripts: tuple[RushTranscript, ...], dialog_lines: tuple[DialogLine, ...]
 ) -> tuple[RushTranscript, ...]:
     """The transcripts with every clip's automatic link and kind made again (the user's ones kept)."""
     matcher = _DialogMatcher(dialog_lines)
     return tuple(
-        _set_aside_stray_takes(_link_transcript(_without_automatic_outtakes(transcript), matcher), dialog_lines)
+        set_aside_stray_takes(_link_transcript(without_automatic_outtakes(transcript), matcher), dialog_lines)
         for transcript in transcripts
     )
-
-
-CoverageKey = tuple[int | None, str]  # (voice, None before the voices are found; character)
-
-
-def measure_dialog_coverage(
-    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]
-) -> dict[CoverageKey, DialogCoverage]:
-    """For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:
-    the linked clips, the stray ones too, but not those the user set aside (by their kind, or their voice)."""
-    dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
-    dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
-    dialog_totals = Counter(dialog_line.speaker for dialog_line in dialog_lines)
-    covered_dialogs: dict[CoverageKey, set[int]] = {}
-    for clip_marks in transcript.clip_marks:
-        is_set_aside_by_user = clip_marks.is_kind_set_by_user and clip_marks.kind in SET_ASIDE_KINDS
-        is_not_a_take = clip_marks.kind in NOT_TAKE_KINDS
-        if (
-            clip_marks.link is None
-            or is_set_aside_by_user
-            or is_not_a_take
-            or clip_marks.voice in transcript.outtake_voices
-        ):
-            continue
-        line_index = resolve_clip_link(clip_marks.link, dialog_texts)
-        if line_index is not None:
-            coverage_key = (clip_marks.voice, dialogs_by_index[line_index].speaker)
-            covered_dialogs.setdefault(coverage_key, set()).add(line_index)
-    return {
-        coverage_key: DialogCoverage(len(line_indexes), dialog_totals[coverage_key[1]])
-        for coverage_key, line_indexes in covered_dialogs.items()
-    }
-
-
-def _without_automatic_outtakes(transcript: RushTranscript) -> RushTranscript:
-    """The stray clips of the last linking, back to no kind: they are decided again."""
-    return replace(
-        transcript,
-        clip_marks=tuple(
-            replace(clip_marks, kind=None)
-            if clip_marks.kind in SET_ASIDE_KINDS and not clip_marks.is_kind_set_by_user
-            else clip_marks
-            for clip_marks in transcript.clip_marks
-        ),
-    )
-
-
-def _set_aside_stray_takes(transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]) -> RushTranscript:
-    """The automatic takes of a character barely covered by their voice become outtakes (the user's marks stay)."""
-    coverages = measure_dialog_coverage(transcript, dialog_lines)
-    stray_keys = {coverage_key for coverage_key, coverage in coverages.items() if coverage.is_stray()}
-    if not stray_keys:
-        return transcript
-    dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
-    dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
-    checked_marks = []
-    for row, clip_marks in enumerate(transcript.clip_marks):
-        is_automatic_take = not (clip_marks.is_link_set_by_user or clip_marks.is_kind_set_by_user)
-        line_index = resolve_clip_link(clip_marks.link, dialog_texts) if clip_marks.link is not None else None
-        is_stray = (
-            line_index is not None
-            and not is_outtake(transcript, row)
-            and (clip_marks.voice, dialogs_by_index[line_index].speaker) in stray_keys
-        )
-        checked_marks.append(
-            replace(clip_marks, kind=TakeKind.OUTTAKE) if is_automatic_take and is_stray else clip_marks
-        )
-    return replace(transcript, clip_marks=tuple(checked_marks))
 
 
 ClipPlace = tuple[str, int]  # (rush path, row in its transcript)

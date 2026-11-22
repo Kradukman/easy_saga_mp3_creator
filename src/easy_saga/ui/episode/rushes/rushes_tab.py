@@ -41,7 +41,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness, measure_completeness
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript

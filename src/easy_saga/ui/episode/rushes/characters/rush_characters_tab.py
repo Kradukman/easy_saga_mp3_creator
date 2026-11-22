@@ -13,12 +13,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import (
-    ClipPlace,
-    DialogLine,
-    find_similar_clips,
-    list_takes_by_dialog,
-)
+from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, find_similar_clips, list_takes_by_dialog
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,

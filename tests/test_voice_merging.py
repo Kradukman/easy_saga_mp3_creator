@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import list_dialog_lines
+from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     ClipMarks,

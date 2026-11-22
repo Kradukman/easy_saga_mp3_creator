@@ -4,18 +4,17 @@ import time
 from pathlib import Path
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
-    DialogLine,
     count_takes_by_speaker,
-    measure_dialog_coverage,
     find_similar_clips,
     list_take_rows,
     list_takes_by_dialog,
     link_clips_to_dialogs,
-    list_dialog_lines,
     measure_similarity,
     normalize_words,
 )
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,

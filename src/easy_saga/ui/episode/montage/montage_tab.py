@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.core.episode.montage.montage_plan import MontageNames, MontageOptions, MontagePlan, build_montage_plan
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups

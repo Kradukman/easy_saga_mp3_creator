@@ -11,7 +11,8 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, link_clips_to_dialogs, list_dialog_lines
+from easy_saga.core.episode.rushes.dialog_matching import link_clips_to_dialogs
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript

@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidg
 
 from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.rushes.dialog_matching import list_dialog_lines
+from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.navigation_element_drag import (

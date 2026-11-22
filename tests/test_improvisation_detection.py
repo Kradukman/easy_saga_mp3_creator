@@ -3,12 +3,9 @@
 from dataclasses import replace
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import (
-    DialogLine,
-    link_clips_to_dialogs,
-    list_takes_by_dialog,
-    measure_dialog_coverage,
-)
+from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
+from easy_saga.core.episode.rushes.dialog_matching import link_clips_to_dialogs, list_takes_by_dialog
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.improvisation_detection import (
     detect_improvisations,
     has_talk_words,

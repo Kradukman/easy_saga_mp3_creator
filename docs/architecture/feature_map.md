@@ -136,7 +136,8 @@ Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep crie
 each segment cut into its sentences by `ml/transcript_sentences.py`) on samples decoded by `audio/speech_audio.py` (16 kHz
 mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.rush_transcripts` →
 `core/project/transcript_storage.py` (transcripts/*.srt).
-Clips ↔ script: `core/episode/rushes/dialog_matching.py` (`list_dialog_lines`: speeches; `link_clips_to_dialogs`: in
+Clips ↔ script: the speeches (`script_dialogs.py`: `DialogLine`, `list_dialog_lines`), then
+`core/episode/rushes/dialog_matching.py` (`link_clips_to_dialogs`: in
 recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses; compared in
 words and in letters (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "hyperspace"), `measure_similarity` (shown
 in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `list_takes_by_dialog`, `find_similar_clips`) on
@@ -151,7 +152,7 @@ choice; `with_clip_voices` / `with_voice_as_outtakes` / `with_clip_voice`, `is_o
 `"voice"` and `"outtake_voices"`). Outtakes are never linked, joined or counted (`dialog_matching`), but a cue
 read from the script still moves the expected dialog; clips of two voices are never joined.
 Coherence: after linking, a character covered by under 25 % of its dialogs in a voice of the rush (or the rush,
-without voices) is stray (`measure_dialog_coverage`, `DialogCoverage.is_stray`, `STRAY_DIALOG_COVERAGE`): its
+without voices) is stray (`dialog_coverage.py`: `measure_dialog_coverage`, `DialogCoverage.is_stray`, `STRAY_DIALOG_COVERAGE`): its
 automatic takes get the automatic kind Outtake (link kept, hidden; cleared and decided again at each linking); the
 Kind cell's tooltip says why (`RushTranscriptPanel._get_kind_reason`).
 Finding the voices: `ml/voice_embedder.py` (`VoiceEmbedder`: one signature per clip, sherpa-onnx speaker embedding,

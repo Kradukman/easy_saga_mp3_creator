@@ -7,7 +7,8 @@ import difflib
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTableWidget, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, normalize_words
+from easy_saga.core.episode.rushes.dialog_matching import normalize_words
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins

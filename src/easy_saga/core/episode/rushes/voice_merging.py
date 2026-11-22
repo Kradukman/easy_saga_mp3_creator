@@ -11,7 +11,8 @@ import math
 from dataclasses import dataclass
 from itertools import combinations
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, count_takes_by_speaker
+from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
 
 SAME_ACTOR_LIKENESS = 0.7  # from this likeness up: probably one actor (a C3PO split in two: about 1.0)

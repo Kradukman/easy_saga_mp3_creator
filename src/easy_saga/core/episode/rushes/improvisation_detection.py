@@ -25,7 +25,8 @@ import statistics
 from collections.abc import Callable
 from dataclasses import replace
 
-from easy_saga.core.episode.rushes.dialog_matching import DialogLine, normalize_words
+from easy_saga.core.episode.rushes.dialog_matching import normalize_words
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
     ClipLink,
