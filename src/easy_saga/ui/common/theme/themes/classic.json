@@ -4,6 +4,7 @@
   "light": {
     "danger": "#e53935",
     "warning": "#e0a000",
+    "success": "#2e8540",
     "match": "#f8d38a",
     "match_current": "#f59e2c",
     "match_text": "#000000"
@@ -11,6 +12,7 @@
   "dark": {
     "danger": "#ff6b6b",
     "warning": "#e0a000",
+    "success": "#4cc26a",
     "match": "#f8d38a",
     "match_current": "#f59e2c",
     "match_text": "#000000"

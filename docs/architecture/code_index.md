@@ -65,7 +65,7 @@ SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcri
 ## src/easy_saga/audio/time_code.py
 Times shown to the user as hh:mm:ss.mmm.
 - used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_volume, ui.episode.rushes.rush_waveform_view
-- functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).
+- functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).; `parse_time_code()`: Seconds from a time code typed by the user: hh:mm:ss.mmm, mm:ss.mmm or ss.mmm (a comma works as the decimal
 
 ## src/easy_saga/audio/waveform_peaks.py
 The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
@@ -133,10 +133,11 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
 - class `_ClipMatch`
+  - methods: is_good_in_words, is_said_alike, best_similarity
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, are_parts_in_order, follow_link (+3 private)
-- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
-- constants: GOOD_TAKE_SIMILARITY, GOOD_TAKE_COVERAGE, BAD_TAKE_PRECISION, BAD_TAKE_SHORTEST_MATCH, JOIN_LARGEST_PAUSE_SECONDS, JOIN_LARGEST_CLIP_COUNT, JOIN_LARGEST_OVERLAP_WORDS, STRAY_DIALOG_COVERAGE
+- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
+- constants: GOOD_TAKE_SIMILARITY, GOOD_TAKE_COVERAGE, BAD_TAKE_PRECISION, GOOD_TAKE_LETTER_SIMILARITY, GOOD_TAKE_LETTER_COVERAGE, BAD_TAKE_SHORTEST_MATCH, JOIN_LARGEST_PAUSE_SECONDS, JOIN_LARGEST_CLIP_COUNT, JOIN_LARGEST_OVERLAP_WORDS, STRAY_DIALOG_COVERAGE
 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
 Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).
@@ -869,7 +870,7 @@ A layout that wraps: items left to right, on a new line when the next one does n
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `paint_color_swatch()`: A filled square with a thin border, readable on light and dark backgrounds.; `build_color_swatch_icon()`: An icon showing the color square, for buttons and list items.
 - constants: SLOT_COLORS_SETTING
 
@@ -981,7 +982,7 @@ The app's look: themes (JSON color tokens), the one stylesheet built from them, 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
-- used by: app, ui.appearance_controller, ui.episode.rushes.rush_waveform_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
+- used by: app, ui.appearance_controller, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_waveform_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
 - functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `current_theme_id()`
 - constants: THEME_SETTING, ACCENT_COLOR_SETTING
@@ -989,7 +990,7 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
+- used by: ui.application.settings_dialog, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
@@ -1099,17 +1100,19 @@ The Characters tab of the Rushes feature: each character's dialogs and, for the 
 
 ## src/easy_saga/ui/episode/rushes/characters/character_dialog_lists.py
 The left column of Rushes ▸ Characters, like Script ▸ Characters: "Search a character" above the characters
-- uses: core.episode.rushes.dialog_matching, ui.common.layout_helpers, ui.common.retranslation, ui.common.search_field
+- uses: core.episode.rushes.dialog_matching, ui.common.highlight_colors, ui.common.layout_helpers, ui.common.retranslation, ui.common.search_field, ui.common.theme.active_theme, ui.common.theme.spacing
 - used by: ui.episode.rushes.characters.rush_characters_tab
 - class `CharacterDialogLists`: The characters and the chosen one's dialogs, each with its number of takes.
   - signals: dialog_chosen(object)
-  - methods: __init__, set_dialogs, get_chosen_speaker, select_character, choose_dialog_at, retranslate (+5 private)
+  - methods: __init__, set_dialogs, get_chosen_speaker, select_character, choose_dialog_at, retranslate (+9 private)
+- functions: `get_completeness_token()`: The theme color of a character's mark: "danger" (nothing recorded), "warning" (some) or "success" (all).
 - constants: CHARACTER_NAME_COLUMN, CHARACTER_DIALOGS_COLUMN, CHARACTER_TAKES_COLUMN, LINE_SCENE_COLUMN, LINE_TEXT_COLUMN, LINE_TAKES_COLUMN
 - connects: copy_shortcut.activated → lambda: _copy_current_cell(list_view)
 - connects: self.character_search_field.textChanged → self.characters_view.model().setFilterFixedString
 - connects: self.characters_view.selectionModel().currentRowChanged → self._on_character_chosen
 - connects: self.dialog_search_field.textChanged → self.dialogs_view.model().setFilterFixedString
 - connects: self.dialogs_view.clicked → self._on_dialog_clicked
+- connects: self.next_missing_button.clicked → self._on_next_missing_clicked
 
 ## src/easy_saga/ui/episode/rushes/characters/clip_block.py
 One take of a dialog in the Characters tab: a clip of a rush, shown and played on its own.
@@ -1117,7 +1120,7 @@ One take of a dialog in the Characters tab: a clip of a rush, shown and played o
 - used by: ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab
 - class `ClipBlock`: A clip (rush path + row in its transcript) with its waveform, controller, kind and text.
   - signals: kind_chosen(object), unlink_requested(), move_requested(), text_edited(str), times_changed(float, float), gain_changed(object, bool), playback_started(), activated()
-  - methods: __init__, toggle_play_pause, pause, release, get_chosen_kind, retranslate, build_waveform_menu (+11 private)
+  - methods: __init__, toggle_play_pause, pause, release, get_chosen_kind, retranslate, build_waveform_menu (+12 private)
 - constants: CLIP_WAVEFORM_HEIGHT
 - connects: button_signal → self.activated
 - connects: self.kind_buttons.idClicked → self._on_kind_clicked
@@ -1134,6 +1137,7 @@ One take of a dialog in the Characters tab: a clip of a rush, shown and played o
 - connects: transport_bar.fit_clicked → self._show_clip_again
 - connects: transport_bar.play_pause_clicked → self.toggle_play_pause
 - connects: transport_bar.stop_clicked → self._stop_at_clip_start
+- connects: transport_bar.time_code_entered → self._go_to_clip_time
 - connects: transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
 - connects: transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
 
@@ -1242,6 +1246,7 @@ One rush in the Rushes tab: a card with its name, its waveform, its controller, 
 - connects: transport_bar.fit_clicked → self.waveform_view.fit_whole_file
 - connects: transport_bar.play_pause_clicked → self.toggle_play_pause
 - connects: transport_bar.stop_clicked → self.playback.stop
+- connects: transport_bar.time_code_entered → self._go_to_time
 - connects: transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
 - connects: transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
 
@@ -1285,7 +1290,7 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
   - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
-  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+13 private)
+  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+15 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE, NOT_STARTED
 - connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
@@ -1336,13 +1341,16 @@ The controller under a rush's waveform: Play / Pause, Stop, zoom buttons, the ti
 - uses: audio.time_code, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
 - class `RushTransportBar`: Buttons and times only: the rush block connects them to its playback and its waveform.
-  - signals: play_pause_clicked(), stop_clicked(), zoom_in_clicked(), zoom_out_clicked(), fit_clicked()
-  - methods: __init__, set_playing, set_position, set_duration, retranslate (+2 private)
+  - signals: play_pause_clicked(), stop_clicked(), zoom_in_clicked(), zoom_out_clicked(), fit_clicked(), time_code_entered(float)
+  - methods: __init__, set_playing, set_position, set_duration, retranslate (+5 private)
+- connects: escape_shortcut.activated → time_code_field.clearFocus
 - connects: self.fit_button.clicked → self.fit_clicked
 - connects: self.play_pause_button.clicked → self.play_pause_clicked
 - connects: self.stop_button.clicked → self.stop_clicked
 - connects: self.zoom_in_button.clicked → self.zoom_in_clicked
 - connects: self.zoom_out_button.clicked → self.zoom_out_clicked
+- connects: time_code_field.editingFinished → self._show_position
+- connects: time_code_field.returnPressed → self._on_time_code_entered
 
 ## src/easy_saga/ui/episode/rushes/rush_view_box.py
 How the mouse acts on a rush's waveform (pyqtgraph's view box, with the rules of an audio editor).

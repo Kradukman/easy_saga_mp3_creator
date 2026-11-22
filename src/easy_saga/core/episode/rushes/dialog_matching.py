@@ -10,6 +10,11 @@ Texts are compared word by word, lower case, without accents or punctuation. For
     coverage   = part of the dialog's words found in the clip;
     precision  = part of the clip's words found in the dialog.
 A good take is similar and covers the dialog; a bad take is made of the dialog's words but stops short of it.
+The same is measured on the letters (the words joined without spaces), because an actor's diction changes the words
+the speech to text writes, not what is said: "hyperspace" for "hyper espace", "faudrait" for "faudra", "jedi" for
+"jedis". A clip whose letters are almost the dialog's is said alike: a good take too, and its letters' similarity
+is its similarity (`measure_similarity`); otherwise the words decide alone (two lines that differ by one word, or a
+number, must stay apart).
 A dialog said with short pauses comes as several clips: consecutive clips are joined into one when, together, they
 are a good take of a dialog, more alike than the first alone, and each part follows the previous one in the dialog
 (a retake starts the dialog again, so it is never joined to the take before it).
@@ -48,6 +53,10 @@ from easy_saga.core.episode.script.script_overview import list_occurrences
 GOOD_TAKE_SIMILARITY = 0.7
 GOOD_TAKE_COVERAGE = 0.8
 BAD_TAKE_PRECISION = 0.7
+# Letters: "faudrait passer en hyperspace" for "faudra passer en hyper espace" is 0.96 / 0.97, "trois jedi" for
+# "trois jedis" 0.95 / 0.90; short different words stay apart ("oui" / "ouais" 0.75, "non" / "nan" 0.67).
+GOOD_TAKE_LETTER_SIMILARITY = 0.9
+GOOD_TAKE_LETTER_COVERAGE = 0.9
 BAD_TAKE_SHORTEST_MATCH = 2  # words: a single common word ("oui") in a long dialog is not a take of it
 # A dialog said with pauses: clips this close are tried together (a breath, not a new take), a few at most.
 JOIN_LARGEST_PAUSE_SECONDS = 1.5
@@ -102,6 +111,24 @@ class _ClipMatch:
     coverage: float
     precision: float
     matched_word_count: int
+    letter_similarity: float
+    letter_coverage: float
+
+    def is_good_in_words(self) -> bool:
+        return self.similarity >= GOOD_TAKE_SIMILARITY and self.coverage >= GOOD_TAKE_COVERAGE
+
+    def is_said_alike(self) -> bool:
+        """Almost the dialog's letters: the same speech, written otherwise by the speech to text."""
+        return (
+            self.letter_similarity >= GOOD_TAKE_LETTER_SIMILARITY and self.letter_coverage >= GOOD_TAKE_LETTER_COVERAGE
+        )
+
+    @property
+    def best_similarity(self) -> float:
+        """The letters' similarity for a clip said alike but not a good take in words, else the words'."""
+        if self.is_said_alike() and not self.is_good_in_words():
+            return max(self.similarity, self.letter_similarity)
+        return self.similarity
 
 
 def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]:
@@ -267,7 +294,6 @@ def find_similar_clips(
     dialog_line: DialogLine, transcripts: tuple[RushTranscript, ...], smallest_similarity: float = 0.5
 ) -> list[tuple[str, int, float]]:
     """Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first."""
-    dialog_words = normalize_words(dialog_line.text)
     similar_clips = []
     for transcript in transcripts:
         for row, (segment, clip_marks) in enumerate(zip(transcript.segments, transcript.clip_marks)):
@@ -275,10 +301,18 @@ def find_similar_clips(
                 continue
             if is_outtake(transcript, row):
                 continue
-            similarity = difflib.SequenceMatcher(None, normalize_words(segment.text), dialog_words).ratio()
+            similarity = measure_similarity(segment.text, dialog_line.text)
             if similarity >= smallest_similarity:
                 similar_clips.append((transcript.rush_path, row, similarity))
     return sorted(similar_clips, key=lambda similar_clip: -similar_clip[2])
+
+
+def measure_similarity(clip_text: str, dialog_text: str) -> float:
+    """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module)."""
+    clip_words = normalize_words(clip_text)
+    if not clip_words:
+        return 0.0
+    return _measure_words(clip_words, normalize_words(dialog_text), position=0).best_similarity
 
 
 def normalize_words(text: str) -> list[str]:
@@ -287,6 +321,11 @@ def normalize_words(text: str) -> list[str]:
         character for character in unicodedata.normalize("NFKD", text) if not unicodedata.combining(character)
     )
     return re.findall(r"[a-z0-9]+", without_accents.lower())
+
+
+def _join_letters(words: list[str]) -> str:
+    """The words without spaces: "hyper espace" and "hyperspace" are said the same."""
+    return "".join(words)
 
 
 class _DialogMatcher:
@@ -340,16 +379,7 @@ class _DialogMatcher:
         return set(range(nearby_start, nearby_end)) | set(word_sharing)
 
     def _measure(self, clip_words: list[str], position: int) -> _ClipMatch:
-        dialog_words = self._dialog_words[position]
-        sequence_matcher = difflib.SequenceMatcher(None, clip_words, dialog_words, autojunk=False)
-        matched_word_count = sum(block.size for block in sequence_matcher.get_matching_blocks())
-        return _ClipMatch(
-            position=position,
-            similarity=sequence_matcher.ratio(),
-            coverage=matched_word_count / len(dialog_words) if dialog_words else 0.0,
-            precision=matched_word_count / len(clip_words),
-            matched_word_count=matched_word_count,
-        )
+        return _measure_words(clip_words, self._dialog_words[position], position)
 
     def _score(self, clip_match: _ClipMatch) -> float:
         """Similarity, less a little per dialog away from the last one (a retake) or the next one."""
@@ -357,7 +387,25 @@ class _DialogMatcher:
             distance = 0
         else:
             distance = abs(clip_match.position - (self.last_position + 1))
-        return clip_match.similarity - min(distance * _DISTANCE_PENALTY, _LARGEST_DISTANCE_PENALTY)
+        return clip_match.best_similarity - min(distance * _DISTANCE_PENALTY, _LARGEST_DISTANCE_PENALTY)
+
+
+def _measure_words(clip_words: list[str], dialog_words: list[str], position: int) -> _ClipMatch:
+    """How a clip (at least one word) compares with the dialog at `position`, in words and in letters."""
+    sequence_matcher = difflib.SequenceMatcher(None, clip_words, dialog_words, autojunk=False)
+    matched_word_count = sum(block.size for block in sequence_matcher.get_matching_blocks())
+    dialog_letters = _join_letters(dialog_words)
+    letter_matcher = difflib.SequenceMatcher(None, _join_letters(clip_words), dialog_letters, autojunk=False)
+    matched_letter_count = sum(block.size for block in letter_matcher.get_matching_blocks())
+    return _ClipMatch(
+        position=position,
+        similarity=sequence_matcher.ratio(),
+        coverage=matched_word_count / len(dialog_words) if dialog_words else 0.0,
+        precision=matched_word_count / len(clip_words),
+        matched_word_count=matched_word_count,
+        letter_similarity=letter_matcher.ratio(),
+        letter_coverage=matched_letter_count / len(dialog_letters) if dialog_letters else 0.0,
+    )
 
 
 def _link_transcript(transcript: RushTranscript, matcher: _DialogMatcher) -> RushTranscript:
@@ -403,7 +451,7 @@ def _count_clips_to_join(
     alone_match = matcher.find_best_match(segments[row].text)
     if alone_match is not None and alone_match.coverage >= 1.0 and _get_take_kind(alone_match) == TakeKind.GOOD:
         return 1  # the whole dialog already: nothing to join (and no time spent on it)
-    alone_similarity = alone_match.similarity if alone_match is not None else 0.0
+    alone_similarity = alone_match.best_similarity if alone_match is not None else 0.0
     joined_count = 1
     for clip_count in range(2, JOIN_LARGEST_CLIP_COUNT + 1):
         last_row = row + clip_count - 1
@@ -417,7 +465,7 @@ def _count_clips_to_join(
         joined_match = matcher.find_best_match(_join_segments(parts).text)
         if joined_match is None or _get_take_kind(joined_match) != TakeKind.GOOD:
             continue
-        if joined_match.similarity > alone_similarity and matcher.are_parts_in_order(parts, joined_match.position):
+        if joined_match.best_similarity > alone_similarity and matcher.are_parts_in_order(parts, joined_match.position):
             joined_count = clip_count
     return joined_count
 
@@ -467,7 +515,7 @@ def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -
 
 def _get_take_kind(clip_match: _ClipMatch) -> TakeKind | None:
     """Good take, bad take, or None (the clip is not a take of this dialog)."""
-    if clip_match.similarity >= GOOD_TAKE_SIMILARITY and clip_match.coverage >= GOOD_TAKE_COVERAGE:
+    if clip_match.is_good_in_words() or clip_match.is_said_alike():
         return TakeKind.GOOD
     is_made_of_dialog_words = clip_match.precision >= BAD_TAKE_PRECISION
     if is_made_of_dialog_words and clip_match.matched_word_count >= BAD_TAKE_SHORTEST_MATCH:

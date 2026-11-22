@@ -14,6 +14,7 @@
     "accent_soft": "#e4e2fb",
     "danger": "#d93636",
     "warning": "#c27c0e",
+    "success": "#2e8540",
     "match": "#f8d38a",
     "match_current": "#f59e2c",
     "match_text": "#1f1e1c"
@@ -31,6 +32,7 @@
     "accent_soft": "#34325a",
     "danger": "#ff6b6b",
     "warning": "#e0a000",
+    "success": "#4cc26a",
     "match": "#7a5b17",
     "match_current": "#c27c0e",
     "match_text": "#ffffff"

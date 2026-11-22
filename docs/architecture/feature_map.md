@@ -101,7 +101,8 @@ sample rate, × to remove, waveform, controller), in the episode's order. It ref
 sound at a time (`playback_started` pauses the others) and sends Space to the active block (last used).
 Each block owns its `rush_playback.py` (`QMediaPlayer` in seconds), `rush_waveform_view.py` (pyqtgraph peaks, movable
 playhead, click to seek, time-only zoom/pan, follows the playhead while playing; theme colors) and `rush_transport_bar.py`
-(Play/Pause, Stop, zoom buttons, time code / duration).
+(Play/Pause, Stop, zoom buttons, time code field / duration: Return → `audio/time_code.parse_time_code` →
+`time_code_entered` → `RushBlock._go_to_time`, or `ClipBlock._go_to_clip_time` counted from the clip's start).
 `rush_loading.py`: drops (one or more audio files, all supported) and the multi-file dialog → `rush_files_chosen`;
 `open_rush_file` reads header + peaks in the background, several at once, each signal carrying its path.
 Flow: drop → `add_rush_files` (block shown loading) → `rush_loaded(info, peaks)` → `RushBlock.show_rush` →
@@ -136,7 +137,9 @@ each segment cut into its sentences by `ml/transcript_sentences.py`) on samples 
 mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.rush_transcripts` →
 `core/project/transcript_storage.py` (transcripts/*.srt).
 Clips ↔ script: `core/episode/rushes/dialog_matching.py` (`list_dialog_lines`: speeches; `link_clips_to_dialogs`: in
-recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses; `list_takes_by_dialog`, `find_similar_clips`) on
+recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses; compared in
+words and in letters (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "hyperspace"), `measure_similarity` (shown
+in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `list_takes_by_dialog`, `find_similar_clips`) on
 `RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
 `with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times / with_segments_joined /
 with_segment_split`, a split clip `is_kept_apart`; saved as `"clips"` next to the SRT).
@@ -194,8 +197,9 @@ italics when it comes from the voice; Voice ▸ → `voice_chosen` →
 `RushTranscriptPanel.set_voice`, the linking runs again), `dialog_picker_dialog.py`.
 `rushes_section.py`: view buttons Rushes (n) | Characters (n) (`ui/common/view_button_row.py`, shared with Script).
 `characters/`, laid out like Script ▸ Characters: `rush_characters_tab.py` (assembles; edits through
-`RushesTab.set_transcript`), `character_dialog_lists.py` (searchable, sortable tree views: characters, their dialogs
-with take counts), `clip_takes_panel.py` (framed column of folding sections), `clip_block.py` (waveform around
+`RushesTab.set_transcript`), `character_dialog_lists.py` (searchable, sortable tree views: characters with a red /
+orange / green mark — `get_completeness_token`, theme tokens `danger` / `warning` / `success` —, their dialogs with take
+counts, Next missing dialog button), `clip_takes_panel.py` (framed column of folding sections), `clip_block.py` (waveform around
 the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
 `similar_clips_table.py` (Link here).
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,

@@ -184,6 +184,7 @@ class ClipBlock(QFrame):
         transport_bar.zoom_in_clicked.connect(self.waveform_view.zoom_in)
         transport_bar.zoom_out_clicked.connect(self.waveform_view.zoom_out)
         transport_bar.fit_clicked.connect(self._show_clip_again)
+        transport_bar.time_code_entered.connect(self._go_to_clip_time)
         for button_signal in (transport_bar.play_pause_clicked, transport_bar.stop_clicked):
             button_signal.connect(self.activated)
 
@@ -201,6 +202,11 @@ class ClipBlock(QFrame):
     def _stop_at_clip_start(self) -> None:
         self.playback.pause()
         self.playback.seek(self.segment.start_seconds)
+
+    def _go_to_clip_time(self, clip_seconds: float) -> None:
+        """A time typed in the clip's time code: counted from the clip's start, like the one shown."""
+        self.playback.seek(self.segment.start_seconds + clip_seconds)
+        self.activated.emit()
 
     def _show_clip_again(self) -> None:
         """ "Whole file" in a clip block: the whole clip, with its margins."""

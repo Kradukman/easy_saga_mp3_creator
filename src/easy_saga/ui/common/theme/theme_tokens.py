@@ -32,6 +32,7 @@ class ThemeTokens:
     accent_soft: str
     danger: str
     warning: str
+    success: str
     match: str
     match_current: str
     match_text: str

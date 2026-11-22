@@ -19,6 +19,7 @@ from easy_saga.core.episode.rushes.dialog_matching import (
     DialogLine,
     count_takes_by_speaker,
     measure_dialog_coverage,
+    measure_similarity,
 )
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
@@ -260,7 +261,7 @@ class RushTranscriptPanel(QWidget):
                 is_link_automatic=not clip_marks.is_link_set_by_user,
                 voice=clip_marks.voice,
                 is_outtake=is_outtake(self._transcript, row),
-                kind_reason=self._get_kind_reason(clip_marks, dialog_texts, coverages),
+                kind_reason=self._describe_kind(row, clip_marks, dialog_texts, coverages),
             )
         self.display_changed.emit()
 
@@ -273,6 +274,24 @@ class RushTranscriptPanel(QWidget):
         line_index = resolve_clip_link(clip_link, dialog_texts)
         if line_index is not None:
             self.script_line_requested.emit(line_index)
+
+    def _describe_kind(
+        self, row: int, clip_marks: ClipMarks, dialog_texts: dict[int, str], coverages: dict[tuple, DialogCoverage]
+    ) -> str:
+        """The Kind cell's tooltip: why the kind was found, and how alike the clip and its dialog are."""
+        kind_reason = self._get_kind_reason(clip_marks, dialog_texts, coverages)
+        similarity_note = self._get_similarity_note(row, clip_marks, dialog_texts)
+        return "\n".join(note for note in (kind_reason, similarity_note) if note)
+
+    def _get_similarity_note(self, row: int, clip_marks: ClipMarks, dialog_texts: dict[int, str]) -> str:
+        """ "Similarity to its dialog: N %" for a take or an improvisation: what tells one from the other."""
+        if clip_marks.link is None or clip_marks.kind not in (TakeKind.GOOD, TakeKind.BAD, TakeKind.IMPROVISATION):
+            return ""
+        line_index = resolve_clip_link(clip_marks.link, dialog_texts)
+        if line_index is None:
+            return ""
+        similarity = measure_similarity(self._transcript.segments[row].text, dialog_texts[line_index])
+        return self.tr("Similarity to its dialog: {0} %").format(round(similarity * 100))
 
     def _get_kind_reason(
         self, clip_marks: ClipMarks, dialog_texts: dict[int, str], coverages: dict[tuple, DialogCoverage]

@@ -15,7 +15,7 @@ code architecture, translations, performance. This skill adds the visual design 
 - **Hierarchy by size, weight and contrast**, not by boxes and borders. Prefer whitespace to separators;
   use a 1 px `border` line only where two surfaces meet.
 - **One accent color**: primary buttons, selection, focus ring, the current tab. Everything else is neutral.
-  Semantic colors (`danger`, `warning`) only for what they mean.
+  Semantic colors (`danger`, `warning`, `success`) only for what they mean.
 - **Generous, regular spacing** on a 4 px grid (scale below). Aligned edges: labels, fields and buttons of a
   panel line up on the same left edge.
 - **Consistency over novelty**: the same kind of control looks and behaves the same everywhere.
@@ -35,7 +35,7 @@ change: `follow_changes(self, on_palette_change=self.apply_theme_colors)`.
 | `border` | lines between surfaces, input outlines |
 | `text`, `text_muted` | main text; secondary text, placeholders, status bar |
 | `accent`, `accent_text`, `accent_soft` | primary action, selection, focus; text on accent; hover / soft selection |
-| `danger`, `warning` | errors, spelling; "to check" |
+| `danger`, `warning`, `success` | errors, spelling; "to check"; done (a character whose every dialog is recorded) |
 | `match`, `match_current` | find results; the current result |
 
 Spacing: `ui/common/theme/spacing.py` — `SPACING_XS=4`, `SPACING_S=8`, `SPACING_M=12`, `SPACING_L=16`,

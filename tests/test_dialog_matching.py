@@ -13,8 +13,10 @@ from easy_saga.core.episode.rushes.dialog_matching import (
     list_takes_by_dialog,
     link_clips_to_dialogs,
     list_dialog_lines,
+    measure_similarity,
     normalize_words,
 )
+from easy_saga.core.episode.rushes.improvisation_detection import detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     ClipMarks,
@@ -390,3 +392,30 @@ def test_the_coverage_is_counted_per_voice_and_the_users_marks_win():
     (kept,) = link_clips_to_dialogs((with_clip_kind(linked, 8, TakeKind.GOOD),), dialog_lines)
     assert kept.clip_marks[8].kind == TakeKind.GOOD
     assert count_takes_by_speaker(kept, dialog_lines) == [("JOE", 8), ("LEIA", 1)]
+
+
+SOUND_ALIKE_DIALOGS = (
+    DialogLine(2, "LUC", "SCÈNE 1", "C'est loin ça, faudra passer en Hyper espace."),
+    DialogLine(4, "LUC", "SCÈNE 1", "Trois jedis."),
+    DialogLine(6, "LUC", "SCÈNE 1", "Oui."),
+)
+
+
+def test_a_take_said_with_another_diction_is_a_good_take_not_an_improvisation():
+    rush = _transcript("C'est loin ça, faudrait passer en hyperspace.", "Trois jedi.")
+
+    (linked,) = detect_improvisations(link_clips_to_dialogs((rush,), SOUND_ALIKE_DIALOGS), SOUND_ALIKE_DIALOGS)
+
+    assert [marks.kind for marks in linked.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD]
+    assert _linked_texts(linked, SOUND_ALIKE_DIALOGS) == [SOUND_ALIKE_DIALOGS[0].text, SOUND_ALIKE_DIALOGS[1].text]
+
+
+def test_short_different_words_are_not_said_alike():
+    (linked,) = link_clips_to_dialogs((_transcript("Ouais."),), SOUND_ALIKE_DIALOGS[2:])
+    assert linked.clip_marks[0].link is None
+
+
+def test_the_similarity_counts_the_letters_only_for_a_clip_said_alike():
+    assert measure_similarity("Trois jedi.", "Trois jedis.") > 0.9  # 0.5 in words
+    assert measure_similarity("Trois jedis !", "Trois jedis.") == 1.0
+    assert measure_similarity("Ouais.", "Oui.") == 0.0  # no common word, letters not alike enough

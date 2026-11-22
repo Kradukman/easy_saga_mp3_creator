@@ -198,6 +198,39 @@ def test_open_button_adds_every_chosen_file(qtbot, tmp_path, monkeypatch):
     assert _block_names(rushes_tab) == ["take.aiff", "take.mp3"]
 
 
+def test_a_time_code_typed_in_a_block_moves_its_playhead(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "first.wav"))
+    block = rushes_tab.blocks[0]
+    time_code_field = block.transport_bar.time_code_field
+
+    time_code_field.setText("0:01.25")
+    time_code_field.returnPressed.emit()
+    qtbot.waitUntil(lambda: block.waveform_view.playhead.value() == 1.25, timeout=5000)
+    assert time_code_field.text() == "00:00:01.250"
+
+    time_code_field.setText("not a time")
+    time_code_field.returnPressed.emit()
+    assert time_code_field.text() == "00:00:01.250"  # the current time again, nothing moved
+    time_code_field.setText("99")
+    time_code_field.returnPressed.emit()
+    qtbot.waitUntil(lambda: block.waveform_view.playhead.value() == 2.0, timeout=5000)  # the end of the 2 s rush
+
+
+def test_space_typed_in_the_time_code_does_not_play_the_rush(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+    rushes_tab.show()
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "first.wav"))
+    block = rushes_tab.blocks[0]
+    time_code_field = block.transport_bar.time_code_field
+    time_code_field.setFocus()
+    qtbot.waitUntil(time_code_field.hasFocus, timeout=5000)
+
+    QTest.keyClick(time_code_field, Qt.Key.Key_Space)
+
+    assert not block.playback.is_playing()
+
+
 def test_each_block_seeks_stops_and_zooms_on_its_own(qtbot, tmp_path):
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav"))
@@ -206,15 +239,15 @@ def test_each_block_seeks_stops_and_zooms_on_its_own(qtbot, tmp_path):
     first_block.waveform_view.seek_requested.emit(1.5)
     first_block.transport_bar.zoom_in_button.click()
 
-    assert first_block.transport_bar.time_code_label.text() == "00:00:01.500"
+    assert first_block.transport_bar.time_code_field.text() == "00:00:01.500"
     assert first_block.waveform_view.playhead.value() == 1.5
-    assert second_block.transport_bar.time_code_label.text() == "00:00:00.000"
+    assert second_block.transport_bar.time_code_field.text() == "00:00:00.000"
     first_start, first_end = first_block.waveform_view.get_visible_time_range()
     assert first_end - first_start < 1.2
     assert second_block.waveform_view.get_visible_time_range() == (0, 2.0)
 
     first_block.transport_bar.stop_button.click()
-    assert first_block.transport_bar.time_code_label.text() == "00:00:00.000"
+    assert first_block.transport_bar.time_code_field.text() == "00:00:00.000"
     first_block.transport_bar.fit_button.click()
     assert first_block.waveform_view.get_visible_time_range() == (0, 2.0)
 
@@ -308,16 +341,16 @@ def test_the_saturation_button_goes_to_the_next_saturation_and_keeps_the_zoom(qt
 
     block.saturation_button.click()
 
-    assert block.transport_bar.time_code_label.text() == "00:00:00.500"
+    assert block.transport_bar.time_code_field.text() == "00:00:00.500"
     assert waveform_view.playhead.value() == 0.5
     visible_start, visible_end = waveform_view.get_visible_time_range()
     assert visible_end - visible_start == pytest.approx(0.2)
     assert visible_start < 0.5 < visible_end
 
     block.saturation_button.click()
-    assert block.transport_bar.time_code_label.text() == "00:00:01.250"
+    assert block.transport_bar.time_code_field.text() == "00:00:01.250"
     block.saturation_button.click()
-    assert block.transport_bar.time_code_label.text() == "00:00:00.500"  # after the last: the first again
+    assert block.transport_bar.time_code_field.text() == "00:00:00.500"  # after the last: the first again
 
 
 # ----- Speech to text (a fake transcriber: the real model is never run in tests) -------------
@@ -532,7 +565,7 @@ def test_a_click_on_a_line_moves_the_playhead_there(qtbot, tmp_path, fake_speech
 
     transcript_view.cellClicked.emit(1, 0)
 
-    assert block.transport_bar.time_code_label.text() == "00:00:01.200"
+    assert block.transport_bar.time_code_field.text() == "00:00:01.200"
     assert block.waveform_view.playhead.value() == 1.2
     assert transcript_view.currentRow() == 1
 
@@ -618,11 +651,11 @@ def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_pa
         transcript_view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, second_line_center
     )
 
-    assert block.transport_bar.time_code_label.text() == "00:00:01.200"
+    assert block.transport_bar.time_code_field.text() == "00:00:01.200"
     assert block.waveform_view.playhead.value() == 1.2
 
     transcript_view.itemActivated.emit(transcript_view.item(0, 0))  # Enter, or a double-click on the times
-    assert block.transport_bar.time_code_label.text() == "00:00:00.250"
+    assert block.transport_bar.time_code_field.text() == "00:00:00.250"
 
 
 def _build_transcribed_tab(qtbot, tmp_path, fake_speech):
@@ -807,6 +840,11 @@ def _menu_entry(menu, text):
         if action.menu() is not None and (found_action := _menu_entry(action.menu(), text)) is not None:
             return found_action
     return None
+
+
+def test_a_takes_kind_tooltip_says_how_alike_it_is_to_its_dialog(qtbot, tmp_path, fake_speech):
+    _rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)
+    assert transcript_view.item(0, KIND_COLUMN).toolTip() == "Similarity to its dialog: 100 %"
 
 
 def test_clips_are_linked_to_the_script_and_shown_in_italics(qtbot, tmp_path, fake_speech):
@@ -1165,7 +1203,7 @@ def test_a_click_on_a_character_of_a_voice_goes_through_its_clips(qtbot, tmp_pat
     visited = []
     for _click in range(3):
         names_label.linkActivated.emit("0")  # NELI
-        visited.append((transcript_view.currentRow(), block.transport_bar.time_code_label.text()))
+        visited.append((transcript_view.currentRow(), block.transport_bar.time_code_field.text()))
 
     assert visited == [(0, "00:00:00.250"), (2, "00:00:01.850"), (0, "00:00:00.250")]  # back to the first
 

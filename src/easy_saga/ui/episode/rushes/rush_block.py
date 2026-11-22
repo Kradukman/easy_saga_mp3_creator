@@ -233,6 +233,7 @@ class RushBlock(QFrame):
         transport_bar.zoom_in_clicked.connect(self.waveform_view.zoom_in)
         transport_bar.zoom_out_clicked.connect(self.waveform_view.zoom_out)
         transport_bar.fit_clicked.connect(self.waveform_view.fit_whole_file)
+        transport_bar.time_code_entered.connect(self._go_to_time)
         for button_signal in (
             transport_bar.play_pause_clicked,
             transport_bar.stop_clicked,

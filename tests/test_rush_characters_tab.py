@@ -15,7 +15,13 @@ from easy_saga.core.episode.rushes.rush_transcript import TakeKind, build_rush_t
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common import speech_model_download
-from easy_saga.ui.episode.rushes.characters.character_dialog_lists import LINE_TEXT_COLUMN
+from easy_saga.core.episode.rushes.dialog_matching import DialogLine
+from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
+    LINE_TEXT_COLUMN,
+    CharacterDialogLists,
+    get_completeness_token,
+)
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, RushesSection
 from test_rushes_tab import _drag_up_on_waveform
@@ -252,8 +258,8 @@ def test_the_time_codes_of_a_clip_and_its_playback_can_be_selected(qtbot, tmp_pa
     characters_tab.choose_dialog(0)
     clip_block = characters_tab.takes_panel.clip_blocks[0]
 
-    for time_label in (clip_block.times_label, clip_block.transport_bar.time_code_label):
-        assert time_label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByMouse
+    assert clip_block.times_label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByMouse
+    assert not clip_block.transport_bar.time_code_field.isReadOnly()  # a field: selectable, and a time can be typed
 
 
 def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot, tmp_path, monkeypatch):
@@ -296,3 +302,45 @@ def test_a_real_vertical_drag_on_a_clip_changes_its_volume(qtbot, tmp_path, monk
     assert 4.5 <= passage.gain_db <= 7.0
     rush_path = section.rushes_tab.blocks[0].rush_path
     assert section.rushes_tab.get_rush_gain(rush_path) == good_take.volume.rush_gain
+
+
+COMPLETENESS_DIALOGS = (
+    DialogLine(2, "JOE", "SCÈNE 1", "Hello all."),
+    DialogLine(4, "NELI", "SCÈNE 1", "Par ici !"),
+    DialogLine(6, "JOE", "SCÈNE 1", "On y va."),
+    DialogLine(8, "LUC", "SCÈNE 1", "Trois jedis."),
+    DialogLine(10, "JOE", "SCÈNE 1", "Attends-moi."),
+)
+COMPLETENESS_TAKES = {4: [("/take.wav", 1)], 2: [("/take.wav", 0), ("/take.wav", 2)]}  # JOE: 1 of 3, NELI: all
+
+
+def _completeness_lists(qtbot):
+    dialog_lists = CharacterDialogLists()
+    qtbot.addWidget(dialog_lists)
+    dialog_lists.set_dialogs(COMPLETENESS_DIALOGS, COMPLETENESS_TAKES)
+    return dialog_lists
+
+
+def test_a_character_is_red_without_takes_orange_when_some_dialogs_miss_green_when_all_are_recorded(qtbot):
+    assert [get_completeness_token(*counts) for counts in ((0, 2), (1, 3), (2, 2))] == ["danger", "warning", "success"]
+    dialog_lists = _completeness_lists(qtbot)
+
+    name_items = [dialog_lists.characters_model.item(row, 0) for row in range(3)]
+    marks = [name_item.icon().pixmap(16, 16).toImage().pixelColor(8, 8).name() for name_item in name_items]
+    assert marks == [current_tokens().warning, current_tokens().success, current_tokens().danger]  # JOE, NELI, LUC
+    assert name_items[0].toolTip() == "1 of 3 dialogs recorded"
+
+
+def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(qtbot):
+    dialog_lists = _completeness_lists(qtbot)
+    chosen_texts = []
+    dialog_lists.dialog_chosen.connect(lambda dialog_line: dialog_line and chosen_texts.append(dialog_line.text))
+    dialog_lists.select_character("JOE")
+    assert dialog_lists.next_missing_button.text() == "Next missing dialog (2)"
+
+    for _click in range(3):
+        dialog_lists.next_missing_button.click()
+
+    assert chosen_texts == ["On y va.", "Attends-moi.", "On y va."]  # back to the first after the last
+    dialog_lists.select_character("NELI")
+    assert not dialog_lists.next_missing_button.isEnabled()
