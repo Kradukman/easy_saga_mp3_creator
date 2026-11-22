@@ -131,7 +131,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 - used by: core.episode.rushes.dialog_matching, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
-- functions: `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `without_automatic_outtakes()`: The stray clips of the last linking, back to no kind: they are decided again.; `find_excluded_speakers()`: For each voice of the linked rush: the characters it cannot be playing (see the module).
+- functions: `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `without_automatic_outtakes()`: The stray clips of the last linking, back to no kind: they are decided again.; `find_excluded_speakers()`: For each voice of the linked rush: the characters it cannot be playing (see the module).; `is_played_by_another_actor()`: True when `speaker` and the main character of the voice are cast to two different actors (`coverages` as
 - constants: STRAY_DIALOG_COVERAGE
 
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
@@ -1317,7 +1317,7 @@ The rush transcript panel's help with clips the speech to text cut or the user m
 - uses: core.episode.rushes.dialog_coverage, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.rush_transcript_panel
 - class `RushSplitTakes`: Links new clips and finds the split takes of one rush's transcript.
-  - methods: __init__, set_casting_getter, link_new_clips, describe_split_takes
+  - methods: __init__, set_casting_getter, get_casting, link_new_clips, describe_split_takes
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_panel.py
 The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.

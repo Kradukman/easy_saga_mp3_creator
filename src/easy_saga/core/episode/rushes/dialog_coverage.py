@@ -99,7 +99,7 @@ def find_excluded_speakers(
         coverages_by_voice.setdefault(voice, {})[speaker] = coverage
     excluded_speakers: ExcludedSpeakers = {}
     for voice, coverages in coverages_by_voice.items():
-        main_speaker = max(coverages, key=lambda speaker: coverages[speaker].covered)
+        main_speaker = _find_main_speaker(coverages)
         voice_actor_id = actor_ids_by_speaker.get(main_speaker, "")
         excluded = set()
         for speaker, coverage in coverages.items():
@@ -113,6 +113,27 @@ def find_excluded_speakers(
         if excluded:
             excluded_speakers[voice] = frozenset(excluded)
     return excluded_speakers
+
+
+def is_played_by_another_actor(
+    coverages: Mapping[CoverageKey, DialogCoverage],
+    voice: int | None,
+    speaker: str,
+    actor_ids_by_speaker: Mapping[str, str],
+) -> bool:
+    """True when `speaker` and the main character of the voice are cast to two different actors (`coverages` as
+    `measure_dialog_coverage` gives them)."""
+    voice_coverages = {key[1]: coverage for key, coverage in coverages.items() if key[0] == voice}
+    if speaker not in voice_coverages:
+        return False
+    actor_id = actor_ids_by_speaker.get(speaker, "")
+    voice_actor_id = actor_ids_by_speaker.get(_find_main_speaker(voice_coverages), "")
+    return bool(actor_id and voice_actor_id and actor_id != voice_actor_id)
+
+
+def _find_main_speaker(coverages: Mapping[str, DialogCoverage]) -> str:
+    """The character a voice plays the most dialogs of."""
+    return max(coverages, key=lambda speaker: coverages[speaker].covered)
 
 
 def _is_excluded(coverage: DialogCoverage, main_coverage: DialogCoverage, actor_id: str, voice_actor_id: str) -> bool:

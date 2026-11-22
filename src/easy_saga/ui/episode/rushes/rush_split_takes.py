@@ -28,6 +28,10 @@ class RushSplitTakes(QObject):
     def set_casting_getter(self, get_casting: CastingGetter) -> None:
         self._get_casting = get_casting
 
+    def get_casting(self) -> dict[str, str]:
+        """The actor of each speaker of the script ("" when not cast)."""
+        return self._get_casting()
+
     def link_new_clips(
         self, transcript: RushTranscript, rows: tuple[int, ...], dialog_lines: tuple[DialogLine, ...]
     ) -> RushTranscript:

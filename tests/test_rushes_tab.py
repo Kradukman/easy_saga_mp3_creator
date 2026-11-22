@@ -1403,12 +1403,13 @@ SPLIT_TAKE_LINES = (
 )
 
 
-def _build_split_take_tab(qtbot, tmp_path, lines=SPLIT_TAKE_LINES):
+def _build_split_take_tab(qtbot, tmp_path, lines=SPLIT_TAKE_LINES, script=SPLIT_TAKE_SCRIPT, characters=()):
     audio_path = _write_rush(tmp_path / "luc.wav", seconds=20.0)
     rushes_tab = _build_tab(qtbot, (str(audio_path),), (build_rush_transcript(audio_path, "fr", lines),))
     rushes_tab.show()
     qtbot.waitUntil(lambda: rushes_tab.blocks and rushes_tab.blocks[0].is_loaded(), timeout=10000)
-    rushes_tab.set_script(analyze_script_elements(SPLIT_TAKE_SCRIPT, Path("episode.fountain")))
+    rushes_tab.set_project_characters(characters)
+    rushes_tab.set_script(analyze_script_elements(script, Path("episode.fountain")))
     rushes_tab.dialog_linking.link_now()
     qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is not None, timeout=5000)
     qtbot.waitUntil(lambda: not rushes_tab.dialog_linking.is_running(), timeout=5000)
@@ -1449,3 +1450,33 @@ def test_a_line_written_by_hand_is_linked_once_its_text_is_typed(qtbot, tmp_path
     panel.change_line_text(row, "Il faut réparer le vaisseau avant demain.")
 
     assert panel.get_shown_transcript().clip_marks[row].link.line_text == "Il faut réparer le vaisseau avant demain."
+
+
+def test_a_clip_of_a_character_played_by_another_actor_is_an_outtake_that_says_why(qtbot, tmp_path):
+    leias_lines = ("Je pilote, tu tires sur les chasseurs.", "Et maintenant, on rentre à la base.")
+    script = SPLIT_TAKE_SCRIPT + [
+        element
+        for leias_line in leias_lines
+        for element in (
+            ScriptElement(ScriptElementType.CHARACTER, "LEIA"),
+            ScriptElement(ScriptElementType.DIALOG, leias_line),
+        )
+    ]
+    lines = (
+        SPLIT_TAKE_LINES[:1]
+        + SPLIT_TAKE_LINES[3:]
+        + tuple(
+            SubtitleSegment(17.0 + index * 3, 19.0 + index * 3, leias_line)
+            for index, leias_line in enumerate(leias_lines)
+        )
+    )
+    casting = (
+        ProjectCharacter("c1", "Luc", script_names=("LUC",), actor_id="francois"),
+        ProjectCharacter("c2", "Leia", script_names=("LEIA",), actor_id="pomme"),
+    )
+
+    _rushes_tab, panel = _build_split_take_tab(qtbot, tmp_path, lines, script, casting)
+
+    kind_item = panel.transcript_view.item(2, KIND_COLUMN)  # both of Leia's dialogs: the counts would keep them
+    assert kind_item.text() == "Outtake"
+    assert kind_item.toolTip().startswith("Probably not a dialog of LEIA: LEIA is played by another actor")

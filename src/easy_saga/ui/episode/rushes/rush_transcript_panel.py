@@ -14,7 +14,11 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_coverage import DialogCoverage, measure_dialog_coverage
+from easy_saga.core.episode.rushes.dialog_coverage import (
+    is_played_by_another_actor,
+    DialogCoverage,
+    measure_dialog_coverage,
+)
 from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker, measure_similarity
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
@@ -321,6 +325,11 @@ class RushTranscriptPanel(QWidget):
         coverage = coverages.get((clip_marks.voice, speaker))
         if coverage is None:
             return ""
+        casting = self.split_takes.get_casting()
+        if is_played_by_another_actor(coverages, clip_marks.voice, speaker, casting):
+            return self.tr(
+                "Probably not a dialog of {0}: {0} is played by another actor (another kind keeps it)"
+            ).format(speaker)
         return self.tr(
             "Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)"
         ).format(speaker, coverage.covered, coverage.total)
