@@ -1,0 +1,140 @@
+"""What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
+
+On opening, the saved list (`core/.../library_index.py`, app data folder) is shown at once; each folder is then
+scanned again in the background, and the new scan keeps the analysis of the unchanged files. The list is saved after
+each scan and after the analyses (`save_soon`: at most every `_SAVE_DELAY_MS`, so a long analysis is not lost).
+"""
+
+from functools import partial
+from pathlib import Path
+
+from PySide6.QtCore import QCoreApplication, QObject, QStandardPaths, QTimer, Signal
+
+from easy_saga.core.application.sound_library.library_index import (
+    load_library_index,
+    merge_scan,
+    needs_analysis,
+    save_library_index,
+    set_sound_analysis,
+)
+from easy_saga.core.application.sound_library.library_scan import (
+    LibraryFolder,
+    LibrarySound,
+    SoundAnalysis,
+    scan_library_folder,
+)
+from easy_saga.ui.common.background_task import BackgroundTask
+
+LIBRARY_INDEX_FILE_NAME = "sound_library/library_index.json"
+_SAVE_DELAY_MS = 5000
+
+
+class LibraryContent(QObject):
+    folder_listed = Signal(object)  # LibraryFolder: a library folder's list, saved or newly scanned
+    content_changed = Signal()  # folders scanned or forgotten, sounds analysed: the counts changed
+
+    def __init__(self, parent: QObject) -> None:
+        super().__init__(parent)
+        self._listed_folders: dict[Path, LibraryFolder] = {}  # per library folder, its latest list
+        self._latest_scan_numbers: dict[Path, int] = {}  # per library folder: the scan whose result is kept
+        self._running_scans: set[Path] = set()
+        self._saved_folders = {folder.path: folder for folder in load_library_index(get_library_index_path())}
+        self._save_timer = QTimer(self, singleShot=True, interval=_SAVE_DELAY_MS)
+        self._save_timer.timeout.connect(self.save_now)
+        QCoreApplication.instance().aboutToQuit.connect(self._save_if_pending)
+
+    def show_and_scan(self, library_folders: list[Path]) -> None:
+        """Forget the folders not listed; show the saved or known list of the others at once, then scan them."""
+        self._forget_folders_not_in(library_folders)
+        for library_folder in library_folders:
+            known_folder = self._listed_folders.get(library_folder) or self._saved_folders.get(library_folder)
+            if known_folder is not None:
+                self._listed_folders[library_folder] = known_folder
+                self.folder_listed.emit(known_folder)
+            self._start_scan(library_folder)
+        self.content_changed.emit()
+
+    def scan_new_folders(self, library_folders: list[Path], added_folders: list[Path]) -> None:
+        self._forget_folders_not_in(library_folders)
+        for added_folder in added_folders:
+            self._start_scan(added_folder)
+        self.content_changed.emit()
+
+    def forget_folders_not_in(self, library_folders: list[Path]) -> None:
+        self._forget_folders_not_in(library_folders)
+        self.save_soon()
+        self.content_changed.emit()
+
+    def is_scanning(self) -> bool:
+        return bool(self._running_scans)
+
+    def is_listed(self, library_folder: Path) -> bool:
+        return library_folder in self._listed_folders
+
+    def list_folders(self) -> list[LibraryFolder]:
+        return list(self._listed_folders.values())
+
+    def list_sounds_to_analyse(self, folder: LibraryFolder, model_names: tuple[str, ...]) -> list[LibrarySound]:
+        """The sounds of `folder` and of its subfolders not yet analysed with these models."""
+        return [sound for sound in folder.list_all_audio_files() if needs_analysis(sound, model_names)]
+
+    def set_analysis(self, sound: LibrarySound, analysis: SoundAnalysis) -> LibrarySound | None:
+        """Keep the analysis with the sound; the sound as now listed, or None if it changed or left the library."""
+        library_folder = self._find_library_folder(sound.path)
+        if library_folder is None or not set_sound_analysis(library_folder, sound, analysis):
+            return None
+        self.save_soon()
+        return next(listed for listed in library_folder.list_all_audio_files() if listed.path == sound.path)
+
+    def save_soon(self) -> None:
+        if not self._save_timer.isActive():
+            self._save_timer.start()
+
+    def save_now(self) -> None:
+        self._save_timer.stop()
+        save_library_index(get_library_index_path(), self.list_folders())
+
+    def _save_if_pending(self) -> None:
+        """The app quits: the analyses waiting for their save are written now."""
+        if self._save_timer.isActive():
+            self.save_now()
+
+    def _find_library_folder(self, sound_path: Path) -> LibraryFolder | None:
+        return next((f for path, f in self._listed_folders.items() if sound_path.is_relative_to(path)), None)
+
+    def _start_scan(self, library_folder: Path) -> None:
+        """Scan `library_folder` in the background; only the result of its latest scan is kept."""
+        scan_number = self._latest_scan_numbers.get(library_folder, 0) + 1
+        self._latest_scan_numbers[library_folder] = scan_number
+        self._running_scans.add(library_folder)
+        scan_task = BackgroundTask(scan_library_folder, library_folder)
+        scan_task.signals.succeeded.connect(partial(self._on_scan_finished, library_folder, scan_number))
+        scan_task.signals.failed.connect(partial(self._on_scan_failed, library_folder, scan_number))
+        scan_task.start()
+
+    def _on_scan_finished(self, library_folder: Path, scan_number: int, scanned_folder: LibraryFolder) -> None:
+        if self._latest_scan_numbers.get(library_folder) != scan_number:
+            return  # a newer scan was started, or the folder was removed
+        self._running_scans.discard(library_folder)
+        known_folder = self._listed_folders.get(library_folder) or self._saved_folders.get(library_folder)
+        self._listed_folders[library_folder] = merge_scan(scanned_folder, known_folder)
+        self.folder_listed.emit(self._listed_folders[library_folder])
+        self.save_now()
+        self.content_changed.emit()
+
+    def _on_scan_failed(self, library_folder: Path, scan_number: int, _error_message: str) -> None:
+        """A folder that cannot be read shows as empty (the scan itself skips unreadable subfolders)."""
+        self._on_scan_finished(library_folder, scan_number, LibraryFolder(library_folder))
+
+    def _forget_folders_not_in(self, library_folders: list[Path]) -> None:
+        known_folders = set(self._latest_scan_numbers) | set(self._listed_folders)
+        for forgotten_folder in known_folders - set(library_folders):
+            self._latest_scan_numbers.pop(forgotten_folder, None)
+            self._listed_folders.pop(forgotten_folder, None)
+            self._saved_folders.pop(forgotten_folder, None)
+            self._running_scans.discard(forgotten_folder)
+
+
+def get_library_index_path() -> Path:
+    app_data_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
+    return Path(app_data_folder) / LIBRARY_INDEX_FILE_NAME

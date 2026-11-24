@@ -1,0 +1,141 @@
+"""Application ▸ Sound library…: folders added (button or drop), scanned, remembered, listed with their sounds."""
+
+from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import QFileDialog, QWidget
+
+from easy_saga.ui.application.sound_library.library_folders_setting import (
+    add_library_folder,
+    list_library_folders,
+    remove_library_folder,
+)
+from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+
+
+def _write_files(root, *relative_paths):
+    for relative_path in relative_paths:
+        file_path = root / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_bytes(b"1234")
+
+
+def _build_window(qtbot) -> SoundLibraryWindow:
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    window = SoundLibraryWindow(parent)
+    window.test_parent = parent  # kept alive with the window (Qt deletes a window with its parent)
+    window.show_window()
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    return window
+
+
+def _build_file_data(*file_paths):
+    file_data = QMimeData()
+    file_data.setUrls([QUrl.fromLocalFile(str(file_path)) for file_path in file_paths])
+    return file_data
+
+
+def _event_arguments(file_data):
+    return (
+        QPointF(10, 10),
+        Qt.DropAction.CopyAction,
+        file_data,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+
+
+def _select_folder_item(window, *names):
+    """Select the tree item reached by these folder names (the first one is a library folder)."""
+    tree = window.folder_tree
+    item = next(
+        tree.topLevelItem(i) for i in range(tree.topLevelItemCount()) if tree.topLevelItem(i).text(0) == names[0]
+    )
+    for name in names[1:]:
+        item = next(item.child(i) for i in range(item.childCount()) if item.child(i).text(0) == name)
+    tree.setCurrentItem(item)
+
+
+def test_added_folder_is_scanned_listed_and_remembered(qtbot, tmp_path, monkeypatch):
+    _write_files(tmp_path, "Sons/door.wav", "Sons/Impacts/hit.wav", "Sons/Impacts/Metal/clang.flac")
+    window = _build_window(qtbot)
+    assert window.summary_label.text() == "No folder yet: add one, or drop one here."
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *_arguments: str(tmp_path / "Sons"))
+    window.add_folder_button.click()
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    root_item = window.folder_tree.topLevelItem(0)
+    assert (root_item.text(0), root_item.text(1)) == ("Sons", "3")
+    assert window.summary_label.text() == "Folders: 3 · Sounds: 3 · Analysed: 0"
+    assert list_library_folders() == [tmp_path / "Sons"]
+
+    _select_folder_item(window, "Sons", "Impacts")
+    assert window.sound_list.list_shown_names() == ["clang.flac", "hit.wav"]
+    _select_folder_item(window, "Sons", "Impacts", "Metal")
+    assert window.sound_list.list_shown_names() == ["clang.flac"]
+
+    reopened_window = _build_window(qtbot)
+    assert reopened_window.folder_tree.topLevelItem(0).text(1) == "3"
+
+
+def test_drop_of_a_folder_and_of_an_audio_file_adds_their_folders(qtbot, tmp_path):
+    _write_files(tmp_path, "Ambiances/rain.wav", "Foley/steps.mp3")
+    window = _build_window(qtbot)
+    file_data = _build_file_data(tmp_path / "Ambiances", tmp_path / "Foley" / "steps.mp3")  # kept alive for the event
+    drag_enter = QDragEnterEvent(*_event_arguments(file_data))
+    window.drop_watcher.eventFilter(window, drag_enter)
+    assert drag_enter.isAccepted()
+    window.drop_watcher.eventFilter(window.sound_list.viewport(), QDropEvent(*_event_arguments(file_data)))
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    assert list_library_folders() == [tmp_path / "Ambiances", tmp_path / "Foley"]
+    assert window.summary_label.text() == "Folders: 2 · Sounds: 2 · Analysed: 0"
+
+
+def test_drop_of_another_file_is_refused(qtbot, tmp_path):
+    _write_files(tmp_path, "Sons/a.wav", "notes.txt")
+    window = _build_window(qtbot)
+    file_data = _build_file_data(tmp_path / "Sons", tmp_path / "notes.txt")
+    drag_enter = QDragEnterEvent(*_event_arguments(file_data))
+    window.drop_watcher.eventFilter(window, drag_enter)
+    assert not drag_enter.isAccepted()
+    window.drop_watcher.eventFilter(window, QDropEvent(*_event_arguments(file_data)))
+    assert list_library_folders() == []
+
+
+def test_remove_takes_the_selected_folder_out(qtbot, tmp_path):
+    _write_files(tmp_path, "A/a.wav", "B/b.wav")
+    add_library_folder(tmp_path / "A")
+    add_library_folder(tmp_path / "B")
+    window = _build_window(qtbot)
+    assert not window.remove_folder_button.isEnabled()
+    _select_folder_item(window, "A")
+    assert window.remove_folder_button.isEnabled()
+    window.remove_folder_button.click()
+    assert list_library_folders() == [tmp_path / "B"]
+    assert window.folder_tree.topLevelItemCount() == 1
+    assert window.summary_label.text() == "Folders: 1 · Sounds: 1 · Analysed: 0"
+
+
+def test_rescan_finds_new_sounds_and_keeps_the_selection(qtbot, tmp_path):
+    _write_files(tmp_path, "Sons/Sub/a.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select_folder_item(window, "Sons", "Sub")
+    _write_files(tmp_path, "Sons/Sub/b.wav")
+    window.rescan_button.click()
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    assert window.folder_tree.get_selected_path() == tmp_path / "Sons" / "Sub"
+    assert window.sound_list.list_shown_names() == ["a.wav", "b.wav"]
+
+
+def test_library_folders_are_kept_once_and_missing_ones_forgotten(tmp_path):
+    for folder_name in ("Sons/Impacts", "Other"):
+        (tmp_path / folder_name).mkdir(parents=True)
+    assert add_library_folder(tmp_path / "Sons" / "Impacts")
+    assert add_library_folder(tmp_path / "Sons")  # holds the first one: replaces it
+    assert not add_library_folder(tmp_path / "Sons" / "Impacts")  # already inside a library folder
+    assert add_library_folder(tmp_path / "Other")
+    assert list_library_folders() == [tmp_path / "Sons", tmp_path / "Other"]
+    (tmp_path / "Other").rmdir()
+    assert list_library_folders() == [tmp_path / "Sons"]
+    remove_library_folder(tmp_path / "Sons")
+    assert list_library_folders() == []

@@ -9,7 +9,14 @@ from PySide6.QtGui import QGuiApplication, QPalette
 from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING
-from easy_saga.ml.model_files import SPEECH_MODEL, are_models_downloaded, get_model_folder, is_model_downloaded
+from easy_saga.ml.model_files import (
+    SOUND_MODELS,
+    SPEECH_MODEL,
+    are_models_downloaded,
+    get_model_folder,
+    is_model_downloaded,
+)
+from easy_saga.ui.application.sound_library import reaper_export
 from easy_saga.ui.common import speech_model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.theme import active_theme
@@ -77,6 +84,12 @@ def no_real_ai_models(monkeypatch):
     monkeypatch.delenv(MODELS_FOLDER_ENVIRONMENT_VARIABLE, raising=False)
 
 
+@pytest.fixture(autouse=True)
+def no_real_reaper(monkeypatch, tmp_path):
+    """Tests never write to the Reaper of this computer: its resource folder is an empty temporary one."""
+    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: tmp_path / "no_reaper")
+
+
 @pytest.fixture(autouse=True, scope="session")
 def garbage_collected_on_main_thread():
     """As in the app (ui/common/main_thread_garbage_collector.py): a background task must never collect Qt objects."""
@@ -131,6 +144,19 @@ def real_speech_model_folder(qapp):
     if not is_model_downloaded(SPEECH_MODEL, models_folder):
         pytest.skip("speech model not downloaded (Tools > Speech to text…)")
     return get_model_folder(SPEECH_MODEL, models_folder)
+
+
+@pytest.fixture(scope="session")
+def real_sound_models_folder(qapp):
+    """Folder of the sound library's models (Tools > Sound analysis…); skip when missing."""
+    qapp.setOrganizationName("EasySaga")
+    qapp.setApplicationName("Easy Saga MP3 Creator")
+    models_folder = get_models_folder()
+    qapp.setOrganizationName("EasySagaTests")
+    qapp.setApplicationName("Easy Saga MP3 Creator Tests")
+    if not all(is_model_downloaded(model_spec, models_folder) for model_spec in SOUND_MODELS):
+        pytest.skip("sound models not downloaded (Tools > Sound analysis…)")
+    return models_folder
 
 
 class RecordingStyleHints:

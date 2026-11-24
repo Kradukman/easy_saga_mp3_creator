@@ -1,28 +1,265 @@
-"""Application ▸ Sound library…: placeholder of the sound library (application-wide, shared by every project)."""
+"""Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
 
-from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
+The user adds folders (Add folder…, or a drop of folders or audio files anywhere on the window); they are remembered
+(`library_folders_setting.py`). What they hold (`library_content.py`) is shown at once from the saved list, then
+scanned again in the background. Left: the tree of the folders; right: the sounds of the selected folder and of its
+subfolders, with their tags.
 
+Analyze all, or right-click a folder ▸ Analyze: the sounds not analysed yet go through both sound models, one at a
+time (`sound_analysis_queue.py`); each shows its tags when done, and the tags are written to Reaper at the end
+(`reaper_export.py`). Analysis settings… (also Tools ▸ Sound analysis…): the models, how tags are chosen, Reaper.
+"""
+
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
+
+from easy_saga.core.application.sound_library.library_index import needs_analysis
+from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
+from easy_saga.ui.application.sound_library.library_content import LibraryContent
+from easy_saga.ui.application.sound_library.library_folder_drop import LibraryFolderDrop
+from easy_saga.ui.application.sound_library.library_folder_tree import LibraryFolderTree
+from easy_saga.ui.application.sound_library.library_folders_setting import (
+    add_library_folder,
+    list_library_folders,
+    remove_library_folder,
+)
+from easy_saga.ui.application.sound_library.library_sound_list import LibrarySoundList
+from easy_saga.ui.application.sound_library.reaper_export import export_to_reaper
+from easy_saga.ui.application.sound_library.sound_analysis_dialog import SoundAnalysisDialog
+from easy_saga.ui.application.sound_library.sound_analysis_queue import SoundAnalysisQueue
+from easy_saga.ui.application.sound_library.sound_analysis_settings import (
+    get_analysis_model_names,
+    get_fusion_settings,
+    get_sound_tags,
+)
+from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.spacing import apply_dialog_margins
+from easy_saga.ui.common.theme.style_state import build_separator, set_style_role, set_text_role
+from easy_saga.ui.common.window_display import show_in_front
 
-_WINDOW_SIZE = (500, 200)
+_WINDOW_SIZE = (1100, 640)
+_TREE_WIDTH, _SOUND_LIST_WIDTH = 320, 780
 
 
 class SoundLibraryWindow(QDialog):
     def __init__(self, parent: QWidget) -> None:
         super().__init__(parent)
-        self.message_label = QLabel()
-        self.message_label.setWordWrap(True)
-        QVBoxLayout(self).addWidget(self.message_label)
+        self.content = LibraryContent(self)
+        self.analysis_queue = SoundAnalysisQueue(self)
+        self.analysis_dialog = SoundAnalysisDialog(self)
+        self._fusion_settings = get_fusion_settings()
+        self._failed_count = 0
+        self.add_folder_button = QPushButton()
+        self.remove_folder_button = QPushButton()
+        self.rescan_button = QPushButton()
+        self.analyze_all_button = QPushButton()
+        self.stop_button = QPushButton()
+        self.settings_button = QPushButton()
+        self.drop_hint_label = QLabel()
+        self.summary_label = QLabel()
+        self.analysis_progress_bar = QProgressBar()
+        self.folder_tree = LibraryFolderTree()
+        self.sound_list = LibrarySoundList()
+        self._build_layout()
+        self.drop_watcher = LibraryFolderDrop(self, [self.folder_tree.viewport(), self.sound_list.viewport()])
+        self._connect_signals()
         self.resize(*_WINDOW_SIZE)
         self.retranslate()
+        self._show_analysis_availability()
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_window(self) -> None:
-        self.show()
-        self.raise_()
+        """Show the window: the saved list at once, then every library folder scanned again."""
+        show_in_front(self)
+        self.rescan_library()
+
+    def show_analysis_settings(self) -> None:
+        self.analysis_dialog.show_dialog()
+
+    def rescan_library(self) -> None:
+        library_folders = list_library_folders()
+        self.folder_tree.show_library_folders(library_folders)
+        self.content.show_and_scan(library_folders)
+
+    def add_folders(self, folder_paths: list[Path]) -> None:
+        """Add these folders to the library (those already in it are skipped) and scan them."""
+        added_folders = [folder_path for folder_path in folder_paths if add_library_folder(folder_path)]
+        if not added_folders:
+            return
+        library_folders = list_library_folders()
+        self.folder_tree.show_library_folders(library_folders)  # a folder holding listed ones replaced them
+        self.content.scan_new_folders(library_folders, added_folders)
+
+    def analyze_all(self) -> None:
+        for library_folder in self.content.list_folders():
+            self.analyze_folder(library_folder)
+
+    def analyze_folder(self, folder: LibraryFolder) -> None:
+        """Analyse the sounds of `folder` and of its subfolders not analysed yet (nothing without the models)."""
+        if are_sound_models_downloaded():
+            self.analysis_queue.add_sounds(self.content.list_sounds_to_analyse(folder, get_analysis_model_names()))
+
+    def is_scanning(self) -> bool:
+        return self.content.is_scanning()
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Sound library"))
-        self.message_label.setText(
-            self.tr("Coming soon: the sound design and music library, shared by all your projects.")
+        self.add_folder_button.setText(self.tr("Add folder…"))
+        self.add_folder_button.setToolTip(self.tr("Add a folder of sounds; its subfolders are scanned too."))
+        self.remove_folder_button.setText(self.tr("Remove folder"))
+        self.remove_folder_button.setToolTip(
+            self.tr("Take the selected folder out of the library (no file is deleted).")
         )
+        self.rescan_button.setText(self.tr("Rescan"))
+        self.rescan_button.setToolTip(self.tr("Scan every folder again, for the sounds added or removed since."))
+        self.analyze_all_button.setText(self.tr("Analyze all"))
+        self.stop_button.setText(self.tr("Stop"))
+        self.stop_button.setToolTip(self.tr("Stop the analysis after the sound being analysed."))
+        self.settings_button.setText(self.tr("Analysis settings…"))
+        self.settings_button.setToolTip(self.tr("The sound models, how the tags are chosen, and Reaper."))
+        self.drop_hint_label.setText(self.tr("Drop folders or audio files here."))
+        self.folder_tree.retranslate()
+        self.sound_list.retranslate()
+        self._show_analysis_availability()
+        self._update_summary()
+
+    def _build_layout(self) -> None:
+        set_style_role(self.add_folder_button, "primary")
+        self.remove_folder_button.setEnabled(False)  # until a folder is selected
+        self.stop_button.setVisible(False)  # while analysing
+        self.analysis_progress_bar.setVisible(False)
+        set_text_role(self.drop_hint_label, "muted")
+        set_text_role(self.summary_label, "muted")
+        button_row = QHBoxLayout()
+        for button in (self.add_folder_button, self.remove_folder_button, self.rescan_button):
+            button_row.addWidget(button)
+        button_row.addWidget(build_separator())
+        for button in (self.analyze_all_button, self.stop_button, self.settings_button):
+            button_row.addWidget(button)
+        button_row.addWidget(self.drop_hint_label, stretch=1)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.addWidget(self.folder_tree)
+        splitter.addWidget(self.sound_list)
+        splitter.setSizes([_TREE_WIDTH, _SOUND_LIST_WIDTH])
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.summary_label, stretch=1)
+        status_row.addWidget(self.analysis_progress_bar)
+        window_layout = QVBoxLayout(self)
+        apply_dialog_margins(window_layout)
+        window_layout.addLayout(button_row)
+        window_layout.addWidget(splitter, stretch=1)
+        window_layout.addLayout(status_row)
+
+    def _connect_signals(self) -> None:
+        self.add_folder_button.clicked.connect(self._on_add_folder_clicked)
+        self.remove_folder_button.clicked.connect(self._on_remove_folder_clicked)
+        self.rescan_button.clicked.connect(self.rescan_library)
+        self.analyze_all_button.clicked.connect(self.analyze_all)
+        self.stop_button.clicked.connect(self.analysis_queue.stop)
+        self.settings_button.clicked.connect(self.show_analysis_settings)
+        self.drop_watcher.folders_dropped.connect(self.add_folders)
+        self.folder_tree.folder_selected.connect(self._on_folder_selected)
+        self.folder_tree.analysis_requested.connect(self.analyze_folder)
+        self.content.folder_listed.connect(self.folder_tree.show_scanned_folder)
+        self.content.content_changed.connect(self._update_summary)
+        self.analysis_queue.sound_analysed.connect(self._on_sound_analysed)
+        self.analysis_queue.progressed.connect(self._on_analysis_progressed)
+        self.analysis_queue.finished.connect(self._on_analysis_finished)
+        self.analysis_dialog.models_box.models_downloaded.connect(self._show_analysis_availability)
+        self.analysis_dialog.tag_settings_box.tags_changed.connect(self._on_tag_settings_changed)
+        self.analysis_dialog.tag_settings_box.words_changed.connect(self._on_tag_settings_changed)
+        self.analysis_dialog.reaper_export_requested.connect(self._export_to_reaper)
+
+    def _on_add_folder_clicked(self) -> None:
+        library_folders = list_library_folders()
+        start_folder = str(library_folders[-1].parent) if library_folders else ""
+        chosen_folder = QFileDialog.getExistingDirectory(self, self.tr("Add a folder of sounds"), start_folder)
+        if chosen_folder:
+            self.add_folders([Path(chosen_folder)])
+
+    def _on_remove_folder_clicked(self) -> None:
+        library_folder = self.folder_tree.get_selected_library_folder()
+        if library_folder is None:
+            return
+        remove_library_folder(library_folder)
+        library_folders = list_library_folders()
+        self.folder_tree.show_library_folders(library_folders)
+        self.content.forget_folders_not_in(library_folders)
+
+    def _on_folder_selected(self, library_folder: LibraryFolder | None) -> None:
+        self.sound_list.show_folder(library_folder, self._fusion_settings)
+        self.remove_folder_button.setEnabled(self.folder_tree.get_selected_library_folder() is not None)
+
+    def _on_sound_analysed(self, sound: LibrarySound, analysis: SoundAnalysis) -> None:
+        if self.content.set_analysis(sound, analysis) is not None:
+            self.sound_list.show_sound_tags(sound.path, get_sound_tags(analysis, self._fusion_settings))
+
+    def _on_analysis_progressed(self, done_count: int, asked_count: int) -> None:
+        is_analysing = self.analysis_queue.is_running()
+        self.analysis_progress_bar.setVisible(is_analysing)
+        self.stop_button.setVisible(is_analysing)
+        self.analysis_progress_bar.setMaximum(max(1, asked_count))
+        self.analysis_progress_bar.setValue(done_count)
+        self._update_summary()
+
+    def _on_analysis_finished(self, failed_count: int) -> None:
+        self._failed_count = failed_count
+        self.analysis_progress_bar.setVisible(False)
+        self.stop_button.setVisible(False)
+        self.content.save_now()
+        self._export_to_reaper()
+        self._update_summary()
+
+    def _on_tag_settings_changed(self) -> None:
+        """New tag settings: the shown tags are chosen again from the saved scores, and written to Reaper."""
+        self._fusion_settings = get_fusion_settings()
+        self._on_folder_selected(self.folder_tree.get_selected_folder())
+        self._export_to_reaper()
+        self._update_summary()
+
+    def _export_to_reaper(self) -> None:
+        self.analysis_dialog.show_reaper_state(export_to_reaper(self.content.list_folders(), self._fusion_settings))
+
+    def _show_analysis_availability(self) -> None:
+        are_models_ready = are_sound_models_downloaded()
+        self.analyze_all_button.setEnabled(are_models_ready)
+        self.folder_tree.set_analysis_available(are_models_ready)
+        self.analyze_all_button.setToolTip(
+            self.tr("Tag the sounds not analysed yet.")
+            if are_models_ready
+            else self.tr("Download the sound models first: Analysis settings…")
+        )
+
+    def _update_summary(self) -> None:
+        library_folders = self.content.list_folders()
+        if not library_folders and not self.content.is_scanning():
+            self.summary_label.setText(self.tr("No folder yet: add one, or drop one here."))
+            return
+        model_names = get_analysis_model_names()
+        all_sounds = [sound for folder in library_folders for sound in folder.list_all_audio_files()]
+        analysed_count = sum(1 for sound in all_sounds if not needs_analysis(sound, model_names))
+        summary_text = self.tr("Folders: {0} · Sounds: {1} · Analysed: {2}").format(
+            sum(folder.count_folders() for folder in library_folders), len(all_sounds), analysed_count
+        )
+        if self.content.is_scanning():
+            summary_text = self.tr("{0} (scanning…)").format(summary_text)
+        if self.analysis_queue.is_running():
+            summary_text = self.tr("{0} · Analysing {1} / {2}…").format(
+                summary_text, self.analysis_progress_bar.value(), self.analysis_progress_bar.maximum()
+            )
+        elif self._failed_count:
+            summary_text = self.tr("{0} · {1} sounds could not be read").format(summary_text, self._failed_count)
+        self.summary_label.setText(summary_text)

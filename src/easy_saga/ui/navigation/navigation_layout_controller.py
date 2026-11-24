@@ -8,6 +8,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QMenu, QWidget
 
 from easy_saga.ui.common.navigation_element_drag import build_list_key, build_section_key
+from easy_saga.ui.common.window_display import show_in_front
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.navigation.navigation_layout import (
     EPISODE_LEVEL,
@@ -57,9 +58,7 @@ class NavigationLayoutController(QObject):
     def show_layout_dialog(self) -> None:
         """View ▸ Customize tree…: non-modal, changes apply at once."""
         self.layout_dialog.set_layout(self.layout)
-        self.layout_dialog.show()
-        self.layout_dialog.raise_()
-        self.layout_dialog.activateWindow()
+        show_in_front(self.layout_dialog)
 
     def _give_layout_to_pages(self) -> None:
         tab_sections = [get_section(key) for key in self.layout.list_keys_in(Placement.TAB, EPISODE_LEVEL)]

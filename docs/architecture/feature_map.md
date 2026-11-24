@@ -29,7 +29,7 @@ features must talk, the wire is here. Its collaborators:
 - `ui/character_rename_flow.py` (`MainWindow.rename_flow`): rename dialog, merge question, Rename shortcut.
 - `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
   changes), "Move to tree / Hide" menus, Customize tree dialog.
-- `ui/application/sound_library/sound_library_window.py`: the sound library placeholder.
+- `ui/application/sound_library/sound_library_window.py`: Application ▸ Sound library… (see Application level).
 - `ui/appearance_controller.py` (`MainWindow.appearance`): theme, appearance and accent color chosen in View ▸
   Theme / Appearance or Settings ▸ General → applied, saved, shown in both; themes folder and reload.
 
@@ -63,6 +63,26 @@ slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highl
 read by the Montage tab), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
 `ml/`). Language: `i18n/__init__.py` (LanguageManager) + Language menu.
+
+**Sound library** — `ui/application/sound_library/` + `core/application/sound_library/` + `ml/` (shared by every
+project). `sound_library_window.py` assembles: Add folder… / Remove folder / Rescan / Analyze all / Stop / Analysis
+settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_folders`), `library_folders_setting.py` (QSettings
+`sound_library/folders`), `library_folder_tree.py` (folders, sound counts, `folder_selected`, right-click Analyze →
+`analysis_requested`) → `library_sound_list.py` (sounds with their tags, `show_sound_tags` updates a row).
+- State: `library_content.py` (`LibraryContent`): the saved list (`core/.../library_index.py`, app data
+  `sound_library/library_index.json`) shown at once (`folder_listed`), then each folder scanned (`library_scan.py`) and
+  merged (`merge_scan` keeps a sound's analysis while size + mtime are unchanged); saved after scans and analyses.
+- Analysis: `sound_analysis_queue.py` (one sound at a time, `BackgroundTask`) → `sound_models.analyze_library_sound` →
+  `ml/sound_analysis.py` (`ml/sound_tagger.py` CED on sherpa-onnx, 10 s chunks; `ml/clap_model.py` + `clap_audio_features.py`
+  CLAP on onnxruntime; word vectors cached by `CachingTextEmbedder`) → `sound_analysed` → `LibraryContent.set_analysis`.
+  "Already analysed" = `needs_analysis` (model names + a signature of the user's words, `sound_analysis_settings.py`).
+- Tags: chosen from the saved scores at display time (`get_sound_tags` → `core/.../sound_tag_fusion.py`: cascade /
+  weighted / union, its numbers at its top); settings in `tag_settings_box.py` → `tags_changed` → list refreshed.
+- Reaper: `reaper_export.py` after each analysis, a settings change or on demand → `core/.../reaper_file_list.py`
+  (`MediaDB/EasySaga.ReaperFileList`) + `reaper_database.py` (reaper.ini `[reaper_sexplorer]`, only while Reaper is
+  closed). Tests never touch the real Reaper (`conftest.no_real_reaper`).
+- Dialog: `sound_analysis_dialog.py` (Tools ▸ Sound analysis…, also the window's button): `sound_models_box.py`
+  (download via `ui/common/speech_model_download.py`), `tag_settings_box.py`, Reaper state.
 
 ## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` skill)
 - Theme files: `themes/*.json` (built in: `studio` default, `classic` native look) + the user's folder

@@ -1,0 +1,191 @@
+"""Sound library ▸ Analyze: tags shown, kept in the saved list, only new sounds analysed, written to Reaper.
+
+The models are stand-ins: a sound's tags follow its file name ("horse.wav" → "Horse").
+"""
+
+import pytest
+from PySide6.QtWidgets import QWidget
+
+from easy_saga.core.application.sound_library.library_index import load_library_index
+from easy_saga.core.application.sound_library.library_scan import SoundAnalysis
+from easy_saga.core.application.sound_library.reaper_database import DATABASE_FILE_NAME
+from easy_saga.ui.application.sound_library import reaper_export, sound_analysis_queue, sound_library_window
+from easy_saga.ui.application.sound_library.library_content import get_library_index_path
+from easy_saga.ui.application.sound_library.library_folders_setting import add_library_folder
+from easy_saga.ui.application.sound_library.sound_analysis_settings import set_fusion_settings
+from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
+
+
+@pytest.fixture
+def analysed_paths(monkeypatch):
+    """Stand-in models (ready); the paths they analysed, in order."""
+    analysed_paths = []
+
+    def analyze_like_its_name(sound, _sound_models, _own_words, model_names):
+        analysed_paths.append(sound.path)
+        label = sound.path.stem.capitalize()
+        return SoundAnalysis(model_names, {label: 0.9, "Animal": 0.6}, {label: 0.7, "Animal": 0.66}, (0.1,) * 512, 1.5)
+
+    monkeypatch.setattr(sound_analysis_queue, "analyze_library_sound", analyze_like_its_name)
+    monkeypatch.setattr(sound_analysis_queue, "get_shared_sound_models", lambda: None)
+    monkeypatch.setattr(sound_library_window, "are_sound_models_downloaded", lambda: True)
+    return analysed_paths
+
+
+def _write_files(root, *relative_paths):
+    for relative_path in relative_paths:
+        file_path = root / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_bytes(b"1234")
+
+
+def _build_window(qtbot) -> SoundLibraryWindow:
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    window = SoundLibraryWindow(parent)
+    window.test_parent = parent  # kept alive with the window (Qt deletes a window with its parent)
+    window.show_window()
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    return window
+
+
+def _select(window, *names):
+    tree = window.folder_tree
+    item = next(
+        tree.topLevelItem(i) for i in range(tree.topLevelItemCount()) if tree.topLevelItem(i).text(0) == names[0]
+    )
+    for name in names[1:]:
+        item = next(item.child(i) for i in range(item.childCount()) if item.child(i).text(0) == name)
+    tree.setCurrentItem(item)
+    return item
+
+
+def _analyze_all(qtbot, window):
+    window.analyze_all_button.click()
+    qtbot.waitUntil(lambda: not window.analysis_queue.is_running())
+
+
+def test_analyze_all_tags_every_sound_once(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav", "Sons/Water/rain.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    assert window.sound_list.get_shown_tags("horse.wav") == "Not analysed"
+    _analyze_all(qtbot, window)
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse; Animal"
+    assert window.sound_list.get_shown_tags("rain.wav") == "Rain; Animal"
+    assert window.summary_label.text() == "Folders: 2 · Sounds: 2 · Analysed: 2"
+    _analyze_all(qtbot, window)
+    assert len(analysed_paths) == 2  # already analysed: not again
+
+
+def test_analyze_a_folder_from_its_menu(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav", "Sons/Water/rain.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    water_item = _select(window, "Sons", "Water")
+    window.folder_tree.set_analysis_available(True)
+    [analyze_action] = window.folder_tree.build_context_menu(water_item).actions()
+    analyze_action.trigger()
+    qtbot.waitUntil(lambda: not window.analysis_queue.is_running())
+    assert analysed_paths == [tmp_path / "Sons" / "Water" / "rain.wav"]
+
+
+def test_the_analysis_is_saved_and_kept_while_the_file_is_unchanged(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav", "Sons/rain.wav")
+    add_library_folder(tmp_path / "Sons")
+    _analyze_all(qtbot, _build_window(qtbot))
+    [saved_folder] = load_library_index(get_library_index_path())
+    assert all(sound.analysis is not None for sound in saved_folder.audio_files)
+
+    (tmp_path / "Sons" / "rain.wav").write_bytes(b"another rain")
+    reopened_window = _build_window(qtbot)
+    _select(reopened_window, "Sons")
+    assert reopened_window.sound_list.get_shown_tags("horse.wav") == "Horse; Animal"
+    assert reopened_window.sound_list.get_shown_tags("rain.wav") == "Not analysed"
+    _analyze_all(qtbot, reopened_window)
+    assert analysed_paths[2:] == [tmp_path / "Sons" / "rain.wav"]
+
+
+def test_new_tag_settings_show_new_tags_without_analysis(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    window.analysis_dialog.tag_settings_box.max_tags_spin_box.setValue(1)
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse"
+    assert len(analysed_paths) == 1
+
+
+def test_without_the_models_nothing_can_be_analysed(qtbot, tmp_path):
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    assert not window.analyze_all_button.isEnabled()
+    [analyze_action] = window.folder_tree.build_context_menu(_select(window, "Sons")).actions()
+    assert not analyze_action.isEnabled()
+
+
+def test_the_tags_are_written_to_reaper(qtbot, tmp_path, analysed_paths, monkeypatch):
+    reaper_folder = tmp_path / "REAPER"
+    reaper_folder.mkdir()
+    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
+    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: reaper_folder)
+    monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: False)
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _analyze_all(qtbot, window)
+    database_text = (reaper_folder / "MediaDB" / DATABASE_FILE_NAME).read_text()
+    assert '"u:Horse; Animal"' in database_text
+    assert f"Shortcut0={DATABASE_FILE_NAME}" in (reaper_folder / "reaper.ini").read_text()
+    assert "Easy Saga sound library" in window.analysis_dialog.reaper_state_label.text()
+
+
+def test_reaper_open_waits_for_it_to_be_closed(qtbot, tmp_path, analysed_paths, monkeypatch):
+    reaper_folder = tmp_path / "REAPER"
+    reaper_folder.mkdir()
+    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
+    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: reaper_folder)
+    monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: True)
+    window = _build_window(qtbot)
+    window.analysis_dialog.write_reaper_button.click()
+    assert "close Reaper" in window.analysis_dialog.reaper_state_label.text()
+    assert DATABASE_FILE_NAME not in (reaper_folder / "reaper.ini").read_text()
+
+
+def test_weighted_mode_is_a_setting(qtbot, tmp_path, analysed_paths):
+    set_fusion_settings(FusionMode.WEIGHTED, 1.0, 8)
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse; Animal"
+
+
+def test_stop_forgets_the_waiting_sounds(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/a.wav", "Sons/b.wav", "Sons/c.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    window.analyze_all_button.click()
+    assert window.stop_button.isVisible()
+    window.stop_button.click()
+    qtbot.waitUntil(lambda: not window.analysis_queue.is_running())
+    assert analysed_paths == [tmp_path / "Sons" / "a.wav"]
+    assert not window.stop_button.isVisible()
+
+
+def test_new_own_words_make_the_sounds_analysed_again(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _analyze_all(qtbot, window)
+    words_field = window.analysis_dialog.tag_settings_box.own_words_field
+    words_field.setText("hooves, sword")
+    words_field.editingFinished.emit()
+    assert window.summary_label.text() == "Folders: 1 · Sounds: 1 · Analysed: 0"
+    _analyze_all(qtbot, window)
+    assert len(analysed_paths) == 2

@@ -1,4 +1,5 @@
-"""A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples.
+"""A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (or any other rate a model wants:
+the sound library's models read 16 and 48 kHz).
 
 Decoded with PyAV (installed with faster-whisper) so every rush format is read and resampled the same way.
 faster-whisper's own decoder is not used: it passes an argument PyAV 19 removed ("metadata_errors").
@@ -18,7 +19,12 @@ def read_speech_audio(audio_path: Path) -> numpy.ndarray:
     Raises:
         av.FFmpegError: The file is not a readable audio file.
     """
-    resampler = av.audio.resampler.AudioResampler(format="flt", layout="mono", rate=SPEECH_SAMPLE_RATE)
+    return read_mono_audio(audio_path, SPEECH_SAMPLE_RATE)
+
+
+def read_mono_audio(audio_path: Path, sample_rate: int) -> numpy.ndarray:
+    """The whole file as mono float32 samples at `sample_rate` (same errors as `read_speech_audio`)."""
+    resampler = av.audio.resampler.AudioResampler(format="flt", layout="mono", rate=sample_rate)
     sample_parts: list[numpy.ndarray] = []
     with av.open(str(audio_path)) as container:
         for decoded_frame in container.decode(audio=0):

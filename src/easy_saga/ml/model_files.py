@@ -387,3 +387,54 @@ ERES2NET_VOICE_MODEL = ModelSpec(
 CAMPPLUS_VOICES = VoiceModelChoice("campplus", CAMPPLUS_VOICE_MODEL)
 ERES2NET_VOICES = VoiceModelChoice("eres2net", ERES2NET_VOICE_MODEL)
 VOICE_MODEL_CHOICES = (CAMPPLUS_VOICES, ERES2NET_VOICES)
+
+_CED_URL = (
+    "https://huggingface.co/k2-fsa/sherpa-onnx-ced-small-audio-tagging-2024-04-19/resolve/"
+    "afbf166bdf847d68f2adfe0c358be20d704c2289"
+)
+# Sound tagging of the sound library (Apache-2.0 license): CED small, trained on AudioSet (527 labels: "Thump",
+# "Glass", "Rain"…), int8, run by sherpa-onnx. In place of PANNs, which has no ONNX build (it would need PyTorch).
+CED_SOUND_MODEL = ModelSpec(
+    "ced-small-audioset-int8",
+    (
+        ModelFile(
+            "model.int8.onnx",
+            f"{_CED_URL}/model.int8.onnx",
+            "ccb9f661014c047e5878a140eda1d816b5579a9ac32a196f062240872e32f489",
+            22626947,
+        ),
+        ModelFile(
+            "class_labels_indices.csv",
+            f"{_CED_URL}/class_labels_indices.csv",
+            "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429",
+            14675,
+        ),
+    ),
+)
+_CLAP_URL = "https://huggingface.co/Xenova/clap-htsat-unfused/resolve/c28f2883575e590e04d3146ff0713c2448d691ba"
+# Sounds and words in one space (Apache-2.0 license): LAION CLAP (HTSAT, unfused), int8 ONNX. Tells how close a sound
+# is to any word, so the sound library can also be tagged with the user's own words.
+CLAP_SOUND_MODEL = ModelSpec(
+    "clap-htsat-unfused-int8",
+    (
+        ModelFile(
+            "audio_model.onnx",
+            f"{_CLAP_URL}/onnx/audio_model_quantized.onnx",
+            "3fcff2c8824e7bcb83a983f2a49edab3b60cbcf4872ac70efee517355173bd1f",
+            34301667,
+        ),
+        ModelFile(
+            "text_model.onnx",
+            f"{_CLAP_URL}/onnx/text_model_quantized.onnx",
+            "1a3df8b197e249816e08415fd040434c44762b2eea7eb7bf8a48a0f0bf3c14e5",
+            126603263,
+        ),
+        ModelFile(
+            "tokenizer.json",
+            f"{_CLAP_URL}/tokenizer.json",
+            "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5",
+            2108774,
+        ),
+    ),
+)
+SOUND_MODELS = (CED_SOUND_MODEL, CLAP_SOUND_MODEL)  # both are needed to analyse the sound library

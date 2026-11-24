@@ -19,21 +19,22 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter, QStackedWidget
 
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
-from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
 from easy_saga.ui.character_rename_flow import CharacterRenameFlow
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME
 from easy_saga.ui.common.highlight_colors import save_slot_colors
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.window_display import show_in_front
 from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
 from easy_saga.ui.episode.episode_pages import EpisodePages
+from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_menus import MainMenus
@@ -244,6 +245,7 @@ class MainWindow(QMainWindow):
             menus.customize_tree_action: self.navigation.show_layout_dialog,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
             menus.rush_analysis_action: self._show_rush_analysis_dialog,
+            menus.sound_analysis_action: self.sound_library_window.show_analysis_settings,
             menus.reanalyze_with_ai_action: episode_pages.start_ai_type_refinement,
             menus.rename_character_action: self.rename_flow.rename_focused_character,
             menus.undo_rename_action: self.rename_flow.undo_last_rename,
@@ -378,9 +380,7 @@ class MainWindow(QMainWindow):
         self.settings_dialog.show_choices(self._languages.current, current_appearance)
         self.appearance.show_current_choices()
         self.settings_dialog.shortcuts_page.refresh_rows()
-        self.settings_dialog.show()
-        self.settings_dialog.raise_()
-        self.settings_dialog.activateWindow()
+        show_in_front(self.settings_dialog)
 
     def _show_highlight_settings(self) -> None:
         """The navigator's right-click ▸ Highlight colors…: the settings, on the Highlight tab."""
@@ -399,15 +399,11 @@ class MainWindow(QMainWindow):
 
     def _show_ai_analysis_dialog(self) -> None:
         """Tools > AI analysis… (also the link in the Script tab): non-modal, so the user keeps working."""
-        self.ai_analysis_dialog.show()
-        self.ai_analysis_dialog.raise_()
-        self.ai_analysis_dialog.activateWindow()
+        show_in_front(self.ai_analysis_dialog)
 
     def _show_rush_analysis_dialog(self) -> None:
         """Tools > Rush analysis… (also the link in a rush): non-modal, so the user keeps working."""
-        self.rush_analysis_dialog.show()
-        self.rush_analysis_dialog.raise_()
-        self.rush_analysis_dialog.activateWindow()
+        show_in_front(self.rush_analysis_dialog)
 
     def _on_ai_analysis_toggled(self, is_enabled: bool) -> None:
         if is_enabled:

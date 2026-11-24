@@ -12,8 +12,8 @@ from PySide6.QtWidgets import QMainWindow, QMenu
 
 from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, COLOR_THEMES, DEFAULT_COLOR_THEME
+from easy_saga.ui.common.retranslation import follow_changes
 
 # Rename character: F2 is the usual rename key on Windows and Linux; Mac keyboards hide F keys (⌘⇧R).
 _RENAME_CHARACTER_SHORTCUT = QKeySequence("Ctrl+Shift+R") if sys.platform == "darwin" else QKeySequence(Qt.Key.Key_F2)
@@ -132,6 +132,7 @@ class MainMenus(QObject):
         self.tools_menu = self._window.menuBar().addMenu("")
         self.ai_analysis_action = self._add_action(self.tools_menu, "tools.ai_analysis")
         self.rush_analysis_action = self._add_action(self.tools_menu, "tools.rush_analysis")
+        self.sound_analysis_action = self._add_action(self.tools_menu, "tools.sound_analysis")
         self.reanalyze_with_ai_action = self._add_action(self.tools_menu, "tools.reanalyze_with_ai")
         self.tools_menu.addSeparator()
         self.rename_character_action = self._add_action(self.tools_menu, "character.rename", _RENAME_CHARACTER_SHORTCUT)
@@ -185,6 +186,7 @@ class MainMenus(QObject):
             self.tools_menu: self.tr("&Tools"),
             self.ai_analysis_action: self.tr("AI analysis…"),
             self.rush_analysis_action: self.tr("Rush analysis…"),
+            self.sound_analysis_action: self.tr("Sound analysis…"),
             self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
             self.rename_character_action: self.tr("Rename character…"),
             self.undo_rename_action: self.tr("Undo the rename"),
