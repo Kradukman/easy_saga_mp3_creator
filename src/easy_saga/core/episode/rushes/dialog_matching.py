@@ -10,14 +10,19 @@ Texts are compared word by word, lower case, without accents or punctuation. For
     coverage   = part of the dialog's words found in the clip;
     precision  = part of the clip's words found in the dialog.
 A good take is similar and covers the dialog; a bad take is made of the dialog's words but stops short of it.
-The same is measured on the letters (the words joined without spaces), because an actor's diction changes the words
-the speech to text writes, not what is said: "hyperspace" for "hyper espace", "faudrait" for "faudra", "jedi" for
-"jedis". A clip whose letters are almost the dialog's is said alike: a good take too, and its letters' similarity
-is its similarity (`measure_similarity`); otherwise the words decide alone (two lines that differ by one word, or a
-number, must stay apart).
-A dialog said with short pauses comes as several clips: consecutive clips are joined into one when, together, they
-are a good take of a dialog, more alike than the first alone, and each part follows the previous one in the dialog
-(a retake starts the dialog again, so it is never joined to the take before it).
+The same is measured on the letters (the words joined without spaces, each without its silent ending), because an
+actor's diction changes the words the speech to text writes, not what is said: "hyperspace" for "hyper espace",
+"faudrait" for "faudra", "jedi" for "jedis", "eh bien, viens" for "et bien, vient". A clip whose letters are almost
+the dialog's is said alike (`MatchingSettings.said_alike_letter_similarity`, a setting): a good take too, and its
+letters' similarity is its similarity (`measure_similarity`); otherwise the words decide alone (two lines that
+differ by one word, or a number, must stay apart).
+A dialog said with pauses comes as several clips of one voice: they are joined into one (from the first part's start
+to the last part's end) when, together, they are a good take of a dialog and each part follows the previous one in
+the dialog (a retake starts the dialog again, so it is never joined to the take before it). Two cases:
+    a breath: the next clip, at most `JOIN_LARGEST_PAUSE_SECONDS` later, more alike than the first alone;
+    partial takes: the next clips of the same voice (another voice's clips in between, a director's cue, are passed
+    over and stay inside the joined clip), at most `MatchingSettings.partial_take_largest_pause_seconds` apart,
+    none a good take alone, and together more alike than each one alone.
 The user's links and kinds are never changed (and such clips never joined); the automatic ones are made again.
 Outtakes (clips of a voice the user made outtakes) are never takes: not linked, not joined, not counted. One that
 matches a dialog (the director reading another part as a cue) still tells where the recording is.
@@ -56,11 +61,13 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 GOOD_TAKE_SIMILARITY = 0.7
 GOOD_TAKE_COVERAGE = 0.8
 BAD_TAKE_PRECISION = 0.7
-# Letters: "faudrait passer en hyperspace" for "faudra passer en hyper espace" is 0.96 / 0.97, "trois jedi" for
-# "trois jedis" 0.95 / 0.90; short different words stay apart ("oui" / "ouais" 0.75, "non" / "nan" 0.67).
-GOOD_TAKE_LETTER_SIMILARITY = 0.9
+# Letters (silent endings dropped): "faudrait passer en hyperspace" for "faudra passer en hyper espace", "trois jedi"
+# for "trois jedis", "eh bien r2 viens ici" for "et bien r2 vient ici" are 0.96 to 1.0; short different words stay
+# apart ("oui" / "ouais" 0.86, "non" / "nan" 0.67): the setting's default, 0.87, is between.
 GOOD_TAKE_LETTER_COVERAGE = 0.9
 BAD_TAKE_SHORTEST_MATCH = 2  # words: a single common word ("oui") in a long dialog is not a take of it
+# Final letters not heard in French ("vient" / "viens", "et" / "eh", "jedis" / "jedi"): left out of the letters.
+_SILENT_ENDING = re.compile(r"[stxzdh]+$")
 # A dialog said with pauses: clips this close are tried together (a breath, not a new take), a few at most.
 JOIN_LARGEST_PAUSE_SECONDS = 1.5
 JOIN_LARGEST_CLIP_COUNT = 3
@@ -74,6 +81,22 @@ _LARGEST_DISTANCE_PENALTY = 0.3
 
 
 @dataclass(frozen=True)
+class MatchingSettings:
+    """What the user may adjust in the linking (Tools > Rush analysis…).
+
+    Attributes:
+        partial_take_largest_pause_seconds: The longest pause between two partial takes joined into one.
+        said_alike_letter_similarity: The letters' similarity from which a clip is said alike (a good take).
+    """
+
+    partial_take_largest_pause_seconds: float = 15.0
+    said_alike_letter_similarity: float = 0.87
+
+
+DEFAULT_MATCHING_SETTINGS = MatchingSettings()
+
+
+@dataclass(frozen=True)
 class _ClipMatch:
     position: int  # in the list of dialogs
     similarity: float
@@ -82,6 +105,7 @@ class _ClipMatch:
     matched_word_count: int
     letter_similarity: float
     letter_coverage: float
+    said_alike_letter_similarity: float  # the setting, from which the letters say "said alike"
 
     def is_good_in_words(self) -> bool:
         return self.similarity >= GOOD_TAKE_SIMILARITY and self.coverage >= GOOD_TAKE_COVERAGE
@@ -89,7 +113,8 @@ class _ClipMatch:
     def is_said_alike(self) -> bool:
         """Almost the dialog's letters: the same speech, written otherwise by the speech to text."""
         return (
-            self.letter_similarity >= GOOD_TAKE_LETTER_SIMILARITY and self.letter_coverage >= GOOD_TAKE_LETTER_COVERAGE
+            self.letter_similarity >= self.said_alike_letter_similarity
+            and self.letter_coverage >= GOOD_TAKE_LETTER_COVERAGE
         )
 
     @property
@@ -104,13 +129,15 @@ def link_clips_to_dialogs(
     transcripts: tuple[RushTranscript, ...],
     dialog_lines: tuple[DialogLine, ...],
     actor_ids_by_speaker: Mapping[str, str] | None = None,
+    settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS,
 ) -> tuple[RushTranscript, ...]:
     """The transcripts with every clip's automatic link and kind made again (the user's ones kept).
 
     Args:
         actor_ids_by_speaker: The casting: the actor of each character ("" or missing when not cast).
+        settings: The user's pause between partial takes and sound-alike threshold.
     """
-    matcher = _DialogMatcher(dialog_lines)
+    matcher = _DialogMatcher(dialog_lines, settings)
     casting = actor_ids_by_speaker or {}
     return tuple(_link_rush(transcript, matcher, dialog_lines, casting) for transcript in transcripts)
 
@@ -195,7 +222,10 @@ def _iter_takes(
 
 
 def find_similar_clips(
-    dialog_line: DialogLine, transcripts: tuple[RushTranscript, ...], smallest_similarity: float = 0.5
+    dialog_line: DialogLine,
+    transcripts: tuple[RushTranscript, ...],
+    smallest_similarity: float = 0.5,
+    settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS,
 ) -> list[tuple[str, int, float]]:
     """Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first."""
     similar_clips = []
@@ -205,7 +235,7 @@ def find_similar_clips(
                 continue
             if is_outtake(transcript, row):
                 continue
-            similarity = measure_similarity(segment.text, dialog_line.text)
+            similarity = measure_similarity(segment.text, dialog_line.text, settings)
             if similarity >= smallest_similarity:
                 similar_clips.append((transcript.rush_path, row, similarity))
     return sorted(similar_clips, key=lambda similar_clip: -similar_clip[2])
@@ -220,25 +250,29 @@ class ScoredDialog:
     take_kind: TakeKind | None
 
 
-def score_clip(clip_text: str, dialog_lines: tuple[DialogLine, ...]) -> ScoredDialog | None:
+def score_clip(
+    clip_text: str, dialog_lines: tuple[DialogLine, ...], settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS
+) -> ScoredDialog | None:
     """The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared)."""
     clip_words = normalize_words(clip_text)
     if not clip_words or not dialog_lines:
         return None
     matches = [
-        _measure_words(clip_words, normalize_words(dialog_line.text), position)
+        _measure_words(clip_words, normalize_words(dialog_line.text), position, settings)
         for position, dialog_line in enumerate(dialog_lines)
     ]
     best_match = max(matches, key=lambda clip_match: clip_match.best_similarity)
     return ScoredDialog(dialog_lines[best_match.position], best_match.best_similarity, _get_take_kind(best_match))
 
 
-def measure_similarity(clip_text: str, dialog_text: str) -> float:
+def measure_similarity(
+    clip_text: str, dialog_text: str, settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS
+) -> float:
     """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module)."""
     clip_words = normalize_words(clip_text)
     if not clip_words:
         return 0.0
-    return _measure_words(clip_words, normalize_words(dialog_text), position=0).best_similarity
+    return _measure_words(clip_words, normalize_words(dialog_text), 0, settings).best_similarity
 
 
 def normalize_words(text: str) -> list[str]:
@@ -249,16 +283,18 @@ def normalize_words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", without_accents.lower())
 
 
-def _join_letters(words: list[str]) -> str:
-    """The words without spaces: "hyper espace" and "hyperspace" are said the same."""
-    return "".join(words)
+def _join_sounds(words: list[str]) -> str:
+    """The words as said: without spaces ("hyper espace" and "hyperspace" are said the same), each without its
+    silent ending ("vient" and "viens" too); a word that is only such letters ("h") is kept."""
+    return "".join(_SILENT_ENDING.sub("", word) or word for word in words)
 
 
 class _DialogMatcher:
     """The script's dialogs, ready to be compared with clips; remembers where the recording is."""
 
-    def __init__(self, dialog_lines: tuple[DialogLine, ...]) -> None:
+    def __init__(self, dialog_lines: tuple[DialogLine, ...], settings: MatchingSettings) -> None:
         self.dialog_lines = dialog_lines
+        self.settings = settings
         self._dialog_words = [normalize_words(dialog_line.text) for dialog_line in dialog_lines]
         self._positions_by_word: dict[str, list[int]] = {}
         for position, words in enumerate(self._dialog_words):
@@ -318,7 +354,7 @@ class _DialogMatcher:
         return set(range(nearby_start, nearby_end)) | set(word_sharing)
 
     def _measure(self, clip_words: list[str], position: int) -> _ClipMatch:
-        return _measure_words(clip_words, self._dialog_words[position], position)
+        return _measure_words(clip_words, self._dialog_words[position], position, self.settings)
 
     def _score(self, clip_match: _ClipMatch) -> float:
         """Similarity, less a little per dialog away from the last one (a retake) or the next one."""
@@ -329,12 +365,14 @@ class _DialogMatcher:
         return clip_match.best_similarity - min(distance * _DISTANCE_PENALTY, _LARGEST_DISTANCE_PENALTY)
 
 
-def _measure_words(clip_words: list[str], dialog_words: list[str], position: int) -> _ClipMatch:
+def _measure_words(
+    clip_words: list[str], dialog_words: list[str], position: int, settings: MatchingSettings
+) -> _ClipMatch:
     """How a clip (at least one word) compares with the dialog at `position`, in words and in letters."""
     sequence_matcher = difflib.SequenceMatcher(None, clip_words, dialog_words, autojunk=False)
     matched_word_count = sum(block.size for block in sequence_matcher.get_matching_blocks())
-    dialog_letters = _join_letters(dialog_words)
-    letter_matcher = difflib.SequenceMatcher(None, _join_letters(clip_words), dialog_letters, autojunk=False)
+    dialog_letters = _join_sounds(dialog_words)
+    letter_matcher = difflib.SequenceMatcher(None, _join_sounds(clip_words), dialog_letters, autojunk=False)
     matched_letter_count = sum(block.size for block in letter_matcher.get_matching_blocks())
     return _ClipMatch(
         position=position,
@@ -344,70 +382,112 @@ def _measure_words(clip_words: list[str], dialog_words: list[str], position: int
         matched_word_count=matched_word_count,
         letter_similarity=letter_matcher.ratio(),
         letter_coverage=matched_letter_count / len(dialog_letters) if dialog_letters else 0.0,
+        said_alike_letter_similarity=settings.said_alike_letter_similarity,
     )
 
 
 def _link_transcript(transcript: RushTranscript, matcher: _DialogMatcher) -> RushTranscript:
-    """The clips marked in order; the parts of a dialog said with pauses joined first."""
+    """The clips marked in order; the parts of a dialog said with pauses joined first (at the first part's place:
+    another voice's clips between the parts come after it)."""
     segments, all_marks = transcript.segments, transcript.clip_marks
     linked_segments: list[SubtitleSegment] = []
     linked_marks: list[ClipMarks] = []
-    row = 0
-    while row < len(segments):
-        clip_marks = all_marks[row]
+    joined_rows: set[int] = set()
+    for row, clip_marks in enumerate(all_marks):
+        if row in joined_rows:
+            continue
         if is_outtake(transcript, row):  # never a take; the user's own marks wait in case the voice plays again
             _follow_cue(segments[row].text, clip_marks.voice, matcher)
             linked_segments.append(segments[row])
             linked_marks.append(_without_automatic_marks(clip_marks))
-            row += 1
             continue
         if clip_marks.is_link_set_by_user:  # linked, or unlinked, by the user: kept as it is
             if clip_marks.link is not None:
                 matcher.follow_link(clip_marks.link)
             linked_segments.append(segments[row])
             linked_marks.append(clip_marks)
-            row += 1
             continue
-        joined_count = _count_clips_to_join(segments, all_marks, row, matcher)
-        segment = _join_segments(segments[row : row + joined_count])
+        rows_to_join = _find_rows_to_join(transcript, row, matcher)
+        joined_rows.update(rows_to_join)
+        segment = _join_segments(tuple(segments[joined_row] for joined_row in rows_to_join))
         linked_segments.append(segment)
         joined_marks = (
             clip_marks
-            if joined_count == 1
+            if len(rows_to_join) == 1
             else replace(NO_MARKS, is_kept_apart=clip_marks.is_kept_apart, voice=clip_marks.voice)
         )
         linked_marks.append(_mark_clip(segment.text, joined_marks, matcher))
-        row += joined_count
     return replace(transcript, segments=tuple(linked_segments), clip_marks=tuple(linked_marks))
 
 
-def _count_clips_to_join(
-    segments: tuple[SubtitleSegment, ...], all_marks: tuple[ClipMarks, ...], row: int, matcher: _DialogMatcher
-) -> int:
-    """How many clips from `row` are one dialog said with pauses (1: the clip alone)."""
+def _find_rows_to_join(transcript: RushTranscript, row: int, matcher: _DialogMatcher) -> list[int]:
+    """The rows of the clips from `row` that are one dialog said with pauses (only `row`: the clip alone)."""
+    segments, all_marks = transcript.segments, transcript.clip_marks
     if all_marks[row].is_kind_set_by_user:
-        return 1
+        return [row]
     voice = all_marks[row].voice
     alone_match = matcher.find_best_match(segments[row].text, voice)
     if alone_match is not None and alone_match.coverage >= 1.0 and _get_take_kind(alone_match) == TakeKind.GOOD:
-        return 1  # the whole dialog already: nothing to join (and no time spent on it)
-    alone_similarity = alone_match.best_similarity if alone_match is not None else 0.0
-    joined_count = 1
-    for clip_count in range(2, JOIN_LARGEST_CLIP_COUNT + 1):
-        last_row = row + clip_count - 1
-        if last_row >= len(segments) or _is_user_marked(all_marks[last_row]) or all_marks[last_row].is_kept_apart:
-            break
-        if all_marks[last_row].voice != all_marks[row].voice:  # another voice (an outtake, or another actor)
-            break
-        if segments[last_row].start_seconds - segments[last_row - 1].end_seconds > JOIN_LARGEST_PAUSE_SECONDS:
-            break
-        parts = segments[row : last_row + 1]
+        return [row]  # the whole dialog already: nothing to join (and no time spent on it)
+    alone_similarities = [_get_similarity(alone_match)]
+    is_partial_take = _get_take_kind(alone_match) != TakeKind.GOOD if alone_match is not None else True
+    candidate_rows = [row]
+    rows_to_join = [row]
+    for next_row in _list_next_rows_of_voice(transcript, row, matcher.settings):
+        candidate_rows.append(next_row)
+        next_match = matcher.find_best_match(segments[next_row].text, voice)
+        alone_similarities.append(_get_similarity(next_match))
+        is_partial_take = is_partial_take and (next_match is None or _get_take_kind(next_match) != TakeKind.GOOD)
+        parts = tuple(segments[candidate_row] for candidate_row in candidate_rows)
         joined_match = matcher.find_best_match(_join_segments(parts).text, voice)
         if joined_match is None or _get_take_kind(joined_match) != TakeKind.GOOD:
             continue
-        if joined_match.best_similarity > alone_similarity and matcher.are_parts_in_order(parts, joined_match.position):
-            joined_count = clip_count
-    return joined_count
+        if not matcher.are_parts_in_order(parts, joined_match.position):
+            continue
+        is_breath = candidate_rows == list(range(row, next_row + 1)) and _is_breath(segments, candidate_rows)
+        if is_breath and joined_match.best_similarity > alone_similarities[0]:
+            rows_to_join = list(candidate_rows)
+        elif is_partial_take and joined_match.best_similarity > max(alone_similarities):
+            rows_to_join = list(candidate_rows)
+    return rows_to_join
+
+
+def _list_next_rows_of_voice(transcript: RushTranscript, row: int, settings: MatchingSettings) -> list[int]:
+    """The next clips of `row`'s voice that may be joined to it: a few, each at most the partial takes' pause after
+    the previous one, up to a clip the user marked or kept apart (clips of other voices are passed over)."""
+    segments, all_marks = transcript.segments, transcript.clip_marks
+    voice = all_marks[row].voice
+    next_rows: list[int] = []
+    previous_row = row
+    for next_row in range(row + 1, len(segments)):
+        if len(next_rows) == JOIN_LARGEST_CLIP_COUNT - 1:
+            break
+        if all_marks[next_row].voice != voice:  # another voice (an outtake, or another actor): passed over
+            continue
+        if (
+            _is_user_marked(all_marks[next_row])
+            or all_marks[next_row].is_kept_apart
+            or is_outtake(transcript, next_row)
+        ):
+            break
+        pause_seconds = segments[next_row].start_seconds - segments[previous_row].end_seconds
+        if pause_seconds > max(settings.partial_take_largest_pause_seconds, JOIN_LARGEST_PAUSE_SECONDS):
+            break
+        next_rows.append(next_row)
+        previous_row = next_row
+    return next_rows
+
+
+def _is_breath(segments: tuple[SubtitleSegment, ...], rows: list[int]) -> bool:
+    """Every part starts at most a breath after the previous one."""
+    return all(
+        segments[next_row].start_seconds - segments[previous_row].end_seconds <= JOIN_LARGEST_PAUSE_SECONDS
+        for previous_row, next_row in zip(rows, rows[1:])
+    )
+
+
+def _get_similarity(clip_match: _ClipMatch | None) -> float:
+    return clip_match.best_similarity if clip_match is not None else 0.0
 
 
 def _join_segments(segments: tuple[SubtitleSegment, ...]) -> SubtitleSegment:

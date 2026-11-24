@@ -44,6 +44,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_voices_said_different,
     without_segment,
 )
+from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -303,7 +304,8 @@ class RushTranscriptPanel(QWidget):
         line_index = resolve_clip_link(clip_marks.link, dialog_texts)
         if line_index is None:
             return ""
-        similarity = measure_similarity(self._transcript.segments[row].text, dialog_texts[line_index])
+        clip_text = self._transcript.segments[row].text
+        similarity = measure_similarity(clip_text, dialog_texts[line_index], get_matching_settings())
         return self.tr("Similarity to its dialog: {0} %").format(round(similarity * 100))
 
     def _get_kind_reason(

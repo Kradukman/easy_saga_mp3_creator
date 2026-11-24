@@ -12,6 +12,7 @@ from easy_saga.core.episode.rushes.dialog_matching import (
     link_clips_to_dialogs,
     list_take_rows,
     list_takes_by_dialog,
+    MatchingSettings,
     measure_similarity,
     normalize_words,
 )
@@ -197,7 +198,7 @@ def test_a_retake_is_not_joined_to_the_take_before_it():
 
 def test_a_long_pause_or_a_users_mark_keeps_the_clips_apart():
     long_pause = _timed_transcript(
-        (10.0, 11.0, "Non R2, il n'y a pas de télé ici"), (13.0, 14.0, "cesse de draguer la carte mère")
+        (10.0, 11.0, "Non R2, il n'y a pas de télé ici"), (31.0, 32.0, "cesse de draguer la carte mère")
     )
     users_kind = _timed_transcript(
         (10.0, 11.0, "Non R2, il n'y a pas de télé ici"),
@@ -210,6 +211,52 @@ def test_a_long_pause_or_a_users_mark_keeps_the_clips_apart():
     assert len(linked_long_pause.segments) == 2
     assert len(linked_users_kind.segments) == 2
     assert linked_users_kind.clip_marks[1].kind == TakeKind.IMPROVISATION
+
+
+def test_two_partial_takes_a_long_pause_apart_are_joined_up_to_the_settings_pause():
+    def two_halves(pause_seconds):
+        return _timed_transcript(
+            (10.0, 11.0, "Non R2, il n'y a pas de télé ici"),
+            (11.0 + pause_seconds, 12.0 + pause_seconds, "et cesse de draguer la carte mère"),
+        )
+
+    within_pause, beyond_pause = link_clips_to_dialogs((two_halves(9.7), two_halves(20.0)), _c3po_dialog_lines())
+    (with_longer_setting,) = link_clips_to_dialogs(
+        (two_halves(20.0),), _c3po_dialog_lines(), settings=MatchingSettings(partial_take_largest_pause_seconds=30.0)
+    )
+
+    assert [marks.kind for marks in within_pause.clip_marks] == [TakeKind.GOOD]
+    assert len(beyond_pause.segments) == 2
+    assert len(with_longer_setting.segments) == 1
+
+
+def test_partial_takes_are_joined_over_a_director_cue_of_another_voice():
+    recording = _timed_transcript(
+        (10.0, 11.0, "Non R2, il n'y a pas de télé ici"),
+        (12.0, 13.0, "Continue."),
+        (14.0, 15.0, "et cesse de draguer la carte mère"),
+    )
+    director_apart = with_voice_as_outtakes(with_clip_voices(recording, (1, 2, 1)), 2, True)
+
+    (linked,) = link_clips_to_dialogs((director_apart,), _c3po_dialog_lines())
+
+    assert [(segment.start_seconds, segment.end_seconds) for segment in linked.segments] == [(10.0, 15.0), (12.0, 13.0)]
+    assert linked.clip_marks[0].kind == TakeKind.GOOD
+    assert linked.segments[1].text == "Continue."
+
+
+def test_a_good_take_is_never_joined_to_a_part_a_long_pause_after_it():
+    (linked,) = link_clips_to_dialogs(
+        (
+            _timed_transcript(
+                (10.0, 13.0, "Non R2, il n'y a pas de télé ici, et cesse de draguer la carte"),
+                (16.0, 17.0, "mère"),
+            ),
+        ),
+        _c3po_dialog_lines(),
+    )
+    assert len(linked.segments) == 2
+    assert linked.clip_marks[0].kind == TakeKind.GOOD
 
 
 def test_the_characters_of_a_rush_are_the_speakers_of_its_linked_clips():
@@ -376,6 +423,23 @@ def test_a_take_said_with_another_diction_is_a_good_take_not_an_improvisation():
 
     assert [marks.kind for marks in linked.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD]
     assert _linked_texts(linked, SOUND_ALIKE_DIALOGS) == [SOUND_ALIKE_DIALOGS[0].text, SOUND_ALIKE_DIALOGS[1].text]
+
+
+def test_words_said_the_same_but_written_otherwise_are_a_good_take():
+    dialog_lines = (DialogLine(2, "OBIWAN", "SCÈNE 1", "Et bien… R2 ! Vient ici !"),)
+    (linked,) = link_clips_to_dialogs((_transcript("Eh bien, R2, viens ici."),), dialog_lines)
+    assert linked.clip_marks[0].kind == TakeKind.GOOD
+
+
+def test_the_said_alike_threshold_is_a_setting():
+    rush = _transcript("C'est loin ça, faudrait passer en hyperspace.")  # letters 0.97 alike
+    strict = MatchingSettings(said_alike_letter_similarity=0.99)
+
+    (default_linked,) = link_clips_to_dialogs((rush,), SOUND_ALIKE_DIALOGS)
+    (strict_linked,) = link_clips_to_dialogs((rush,), SOUND_ALIKE_DIALOGS, settings=strict)
+
+    assert default_linked.clip_marks[0].kind == TakeKind.GOOD
+    assert strict_linked.clip_marks[0].kind != TakeKind.GOOD
 
 
 def test_short_different_words_are_not_said_alike():

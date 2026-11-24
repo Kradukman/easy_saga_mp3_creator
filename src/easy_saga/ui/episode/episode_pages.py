@@ -217,6 +217,11 @@ class EpisodePages(QStackedWidget):
         for page_index in range(self.count()):
             self.get_episode_page(page_index).rushes_tab.start_waiting_rushes()
 
+    def link_rushes_again(self) -> None:
+        """The linking was adjusted (Tools > Rush analysis…): every episode links its rushes' clips again."""
+        for page_index in range(self.count()):
+            self.get_episode_page(page_index).rushes_tab.dialog_linking.schedule()
+
     def start_ai_type_refinement(self) -> None:
         """Tools > Re-analyze with AI: the current episode."""
         self.get_current_script_tab().start_ai_type_refinement()

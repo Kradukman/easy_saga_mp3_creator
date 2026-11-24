@@ -201,22 +201,22 @@
 <context>
     <name>AutomaticAnalysis</name>
     <message>
-        <location filename="../ui/common/ai_models.py" line="100"/>
+        <location filename="../ui/common/ai_models.py" line="103"/>
         <source>Analyse new rushes automatically</source>
         <translation>Analyser automatiquement les nouveaux rushes</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="114"/>
+        <location filename="../ui/common/ai_models.py" line="136"/>
         <source>Analyse completeness automatically</source>
         <translation>Analyser automatiquement la complétude</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="118"/>
+        <location filename="../ui/common/ai_models.py" line="140"/>
         <source>On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush</source>
         <translation>Activé : chaque rush montre quelle part de ses personnages est enregistrée. Désactivé : cliquez sur Analyser la complétude dans un rush</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="125"/>
+        <location filename="../ui/common/ai_models.py" line="147"/>
         <source>On: each rush added is transcribed and its voices found. Off: click Analyse on a rush</source>
         <translation>Activé : chaque rush ajouté est transcrit et ses voix trouvées. Désactivé : cliquez sur Analyser dans un rush</translation>
     </message>
@@ -659,6 +659,49 @@
     </message>
 </context>
 <context>
+    <name>DialogMatchingBox</name>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="50"/>
+        <source>Dialog matching</source>
+        <translation>Correspondance avec les dialogues</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="51"/>
+        <source>Longest pause between two parts of a take:</source>
+        <translation>Pause la plus longue entre deux parties d’une prise :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="52"/>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="55"/>
+        <source>Two clips of the same voice that are each only part of a dialog are joined into one take when, together, they are the dialog and the pause between them is at most this long.</source>
+        <translation>Deux clips d’une même voix qui ne sont chacun qu’une partie d’un dialogue sont réunis en une seule prise quand, ensemble, ils forment le dialogue et que la pause entre eux ne dépasse pas cette durée.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="59"/>
+        <source>Letters alike for a take said otherwise:</source>
+        <translation>Lettres semblables pour une prise dite autrement :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="60"/>
+        <source> %</source>
+        <translation> %</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="63"/>
+        <source>A clip whose letters are this much like its dialog&apos;s is a good take, even if the speech to text wrote other words (“hyperspace” for “hyper espace”). Lower: more takes found; too low, short different words (“ouais” / “oui”, 86 %) are taken for each other.</source>
+        <translation>Un clip dont les lettres ressemblent à ce point à celles de son dialogue est une bonne prise, même si la transcription a écrit d’autres mots (« hyperspace » pour « hyper espace »). Plus bas : plus de prises trouvées ; trop bas, de petits mots différents (« ouais » / « oui », 86 %) sont pris l’un pour l’autre.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dialog_matching_box.py" line="68"/>
+        <source>A change links the clips of the open episodes&apos; rushes again.</source>
+        <translation>Un changement relie de nouveau les clips des rushes des épisodes ouverts.</translation>
+    </message>
+</context>
+<context>
     <name>DialogPickerDialog</name>
     <message>
         <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="52"/>
@@ -707,18 +750,18 @@
 <context>
     <name>EpisodePages</name>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="240"/>
+        <location filename="../ui/episode/episode_pages.py" line="245"/>
         <source>Remove episode</source>
         <translation>Retirer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="242"/>
+        <location filename="../ui/episode/episode_pages.py" line="247"/>
         <source>Remove “{0}” from the project? Its script and analysis will be deleted at the next save.</source>
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="318"/>
-        <location filename="../ui/episode/episode_pages.py" line="320"/>
+        <location filename="../ui/episode/episode_pages.py" line="323"/>
+        <location filename="../ui/episode/episode_pages.py" line="325"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -1170,22 +1213,22 @@
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="419"/>
+        <location filename="../ui/main_window.py" line="420"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="425"/>
+        <location filename="../ui/main_window.py" line="426"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="426"/>
+        <location filename="../ui/main_window.py" line="427"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="437"/>
+        <location filename="../ui/main_window.py" line="438"/>
         <source>My layout {0}</source>
         <translation>Ma mise en page {0}</translation>
     </message>
@@ -1836,32 +1879,32 @@
 <context>
     <name>RushAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="80"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="86"/>
         <source>Rush analysis</source>
         <translation>Analyse des rushes</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="81"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="87"/>
         <source>Speech to text</source>
         <translation>Transcription de la parole</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="84"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="90"/>
         <source>The rushes are transcribed on this computer only (nothing is sent online), with time codes. Choose the model that fits the language of your saga and what your computer can carry; it is downloaded once.</source>
         <translation>Les rushes sont transcrits sur cet ordinateur uniquement (rien n’est envoyé en ligne), avec les timecodes. Choisissez le modèle qui convient à la langue de votre saga et à ce que votre ordinateur peut supporter ; il est téléchargé une seule fois.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="89"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="95"/>
         <source>Voices</source>
         <translation>Voix</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="92"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="98"/>
         <source>Tells the voices of a rush apart, so that you can set aside the clips of a voice that is not playing (e.g. the director reading the other parts). Small models, quick on any computer.</source>
         <translation>Distingue les voix d’un rush, pour mettre de côté les clips d’une voix qui ne joue pas (par exemple le réalisateur qui lit les autres rôles). Petits modèles, rapides sur tout ordinateur.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="96"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="102"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -2000,107 +2043,107 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="334"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="336"/>
         <source>Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : seulement {1} de ses {2} répliques dans ce rush (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="344"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="346"/>
         <source>(dialog not in the script any more) {0}</source>
         <translation>(dialogue absent du script) {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="403"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="405"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="385"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="387"/>
         <source>Transcribe the rush, then find its voices</source>
         <translation>Transcrire le rush, puis trouver ses voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="307"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="309"/>
         <source>Similarity to its dialog: {0} %</source>
         <translation>Ressemblance avec son dialogue : {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="316"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="318"/>
         <source>Said among the takes of this dialog, in other words: probably an improvisation</source>
         <translation>Dit parmi les prises de cette réplique, avec d’autres mots : sans doute une improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="318"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="320"/>
         <source>Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)</source>
         <translation>Pas une prise : aucune réplique du script, et pas dit parmi les prises (discussion, pause…)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="331"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="333"/>
         <source>Probably not a dialog of {0}: {0} is played by another actor (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : {0} est joué par un autre acteur (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="387"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="389"/>
         <source>Its lines, hand-made ones too, are replaced</source>
         <translation>Ses lignes, même celles faites à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="405"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="407"/>
         <source>The audio file changed since it was transcribed</source>
         <translation>Le fichier audio a changé depuis sa transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="407"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="409"/>
         <source>Not analysed yet</source>
         <translation>Pas encore analysé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="409"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="411"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="411"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="413"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="413"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="415"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="416"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="417"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="419"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="421"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="423"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="422"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="424"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="427"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="429"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="429"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="431"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="431"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="433"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
@@ -3589,98 +3632,98 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>_ModelRow</name>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="222"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="229"/>
         <source>On this computer, last rush: {0} of audio in {1}</source>
         <translation>Sur cet ordinateur, dernier rush : {0} d’audio en {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="229"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="236"/>
         <source>{0} s</source>
         <translation>{0} s</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="230"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="237"/>
         <source>{0} min</source>
         <translation>{0} min</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="236"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="243"/>
         <source>Other: 3D-Speaker ERES2Net ({0} MB)</source>
         <translation>Autre : 3D-Speaker ERES2Net ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="237"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="244"/>
         <source>Another way of hearing voices: try it when the voices of a rush are mixed up.</source>
         <translation>Une autre façon d’entendre les voix : essayez-le quand les voix d’un rush sont mélangées.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="241"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="248"/>
         <source>Recommended: 3D-Speaker CAM++ ({0} MB)</source>
         <translation>Recommandé : 3D-Speaker CAM++ ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="242"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="249"/>
         <source>Told an actor from the director reading the cues best in our tests.</source>
         <translation>Le meilleur dans nos essais pour distinguer un acteur du réalisateur qui lui donne la réplique.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="246"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="253"/>
         <source>Light: Whisper small ({0} MB)</source>
         <translation>Léger : Whisper small ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="247"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="254"/>
         <source>For older or slower computers: several times faster, more mistakes on names and shouts.</source>
         <translation>Pour les ordinateurs anciens ou lents : plusieurs fois plus rapide, plus d’erreurs sur les noms et les cris.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="251"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="258"/>
         <source>English: Distil-Whisper large-v3.5 ({0} MB)</source>
         <translation>Anglais : Distil-Whisper large-v3.5 ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="252"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="259"/>
         <source>Recommended for English: about 1.5× faster, as accurate in English. English only.</source>
         <translation>Recommandé pour l’anglais : environ 1,5× plus rapide, aussi précis en anglais. Anglais uniquement.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="255"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="262"/>
         <source>Multilingual: Whisper large-v3-turbo ({0} MB)</source>
         <translation>Multilingue : Whisper large-v3-turbo ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="256"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="263"/>
         <source>Recommended for French and every other language; the language is detected per rush.</source>
         <translation>Recommandé pour le français et toutes les autres langues ; la langue est détectée pour chaque rush.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="264"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="271"/>
         <source>downloaded</source>
         <translation>téléchargé</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="266"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="273"/>
         <source>download failed: {0}</source>
         <translation>échec du téléchargement : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="268"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="275"/>
         <source>not downloaded</source>
         <translation>non téléchargé</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="270"/>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="281"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="277"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="288"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="270"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="277"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="279"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="286"/>
         <source>{0} / {1} MB</source>
         <translation>{0} / {1} Mo</translation>
     </message>

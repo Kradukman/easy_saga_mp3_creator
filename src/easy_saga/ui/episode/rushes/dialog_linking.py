@@ -12,14 +12,14 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer
 
-from easy_saga.core.episode.rushes.dialog_matching import link_clips_to_dialogs
+from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link_clips_to_dialogs
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
 from easy_saga.core.project.project_model import ProjectCharacter
-from easy_saga.ui.common.ai_models import get_shared_text_embedder
+from easy_saga.ui.common.ai_models import get_matching_settings, get_shared_text_embedder
 from easy_saga.ui.common.background_task import BackgroundTask
 
 _LINKING_DELAY_MS = 800
@@ -34,9 +34,10 @@ def link_and_mark_clips(
     dialog_lines: tuple[DialogLine, ...],
     actor_ids_by_speaker: dict[str, str],
     embed_texts: TextsEmbedder | None,
+    matching_settings: MatchingSettings,
 ) -> tuple[RushTranscript, ...]:
     """Background task: link the clips to the dialogs, then find the improvisations and the talk."""
-    linked_transcripts = link_clips_to_dialogs(transcripts, dialog_lines, actor_ids_by_speaker)
+    linked_transcripts = link_clips_to_dialogs(transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)
     return detect_improvisations(linked_transcripts, dialog_lines, embed_texts)
 
 
@@ -117,6 +118,7 @@ class DialogLinking(QObject):
             self.dialog_lines,
             dict(self._actor_ids_by_speaker),
             get_shared_text_embedder(),
+            get_matching_settings(),
         )
         linking_task.signals.succeeded.connect(lambda linked: self._on_linked(transcripts, linked))
         linking_task.signals.failed.connect(self._on_failed)

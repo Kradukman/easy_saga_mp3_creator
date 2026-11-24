@@ -138,8 +138,12 @@ mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.r
 `core/project/transcript_storage.py` (transcripts/*.srt).
 Clips ↔ script: the speeches (`script_dialogs.py`: `DialogLine`, `list_dialog_lines`), then
 `core/episode/rushes/dialog_matching.py` (`link_clips_to_dialogs`: in
-recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses; compared in
-words and in letters (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "hyperspace"), `measure_similarity` (shown
+recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses (a breath,
+or partial takes of the same voice over other voices' clips: `_find_rows_to_join`); compared in words and in letters
+without silent endings (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "hyperspace", "vient" / "viens");
+`MatchingSettings` (partial takes' pause, said-alike threshold) from `ai_models.get_matching_settings`, set in
+`ui/application/dialog_matching_box.py` (Tools ▸ Rush analysis…: `matching_settings_changed` →
+`EpisodePages.link_rushes_again` → each `DialogLinking.schedule`), `measure_similarity` (shown
 in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `list_takes_by_dialog`, `find_similar_clips`) on
 `RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
 `with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times / with_segments_joined /

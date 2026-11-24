@@ -13,6 +13,7 @@ from easy_saga.ui.common.ai_models import (
     get_chosen_speech_model,
     get_chosen_voice_model,
     get_cpu_thread_count,
+    get_matching_settings,
     is_automatic_analysis_enabled,
     record_model_speed,
 )
@@ -89,6 +90,21 @@ def test_the_cores_and_the_automatic_analysis_are_set_for_this_computer(qtbot, m
     with qtbot.assertNotEmitted(dialog.waiting_rushes_can_start):  # only new rushes are concerned
         resources_box.automatic_checkbox.click()
     assert is_automatic_analysis_enabled()
+
+
+def test_the_dialog_matching_is_set_for_this_computer_and_links_the_rushes_again(qtbot, monkeypatch):
+    dialog = _build_dialog(qtbot, monkeypatch, set())
+    matching_box = dialog.matching_box
+    assert matching_box.pause_spin_box.value() == 15.0
+    assert matching_box.said_alike_spin_box.value() == 87
+
+    with qtbot.waitSignal(dialog.matching_settings_changed):
+        matching_box.pause_spin_box.setValue(30.0)
+    with qtbot.waitSignal(dialog.matching_settings_changed):
+        matching_box.said_alike_spin_box.setValue(92)
+
+    assert get_matching_settings().partial_take_largest_pause_seconds == 30.0
+    assert get_matching_settings().said_alike_letter_similarity == 0.92
 
 
 def test_each_model_shows_the_speed_it_reached_on_this_computer(qtbot, monkeypatch):

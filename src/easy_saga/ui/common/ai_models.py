@@ -11,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings, QStandardPaths
 
+from easy_saga.core.episode.rushes.dialog_matching import DEFAULT_MATCHING_SETTINGS, MatchingSettings
 from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
@@ -38,6 +39,8 @@ VOICE_MODEL_SETTING = "analysis/voice_model"  # key of the VoiceModelChoice that
 CPU_THREADS_SETTING = "analysis/cpu_threads"  # processor cores the rush analyses may use
 AUTOMATIC_ANALYSIS_SETTING = "analysis/automatic"  # analyse a rush as soon as it is added
 AUTOMATIC_COMPLETENESS_SETTING = "analysis/automatic_completeness"  # every rush shows its characters' completeness
+PARTIAL_TAKE_PAUSE_SETTING = "analysis/partial_take_pause"  # seconds between two partial takes joined into one
+SAID_ALIKE_SETTING = "analysis/said_alike_similarity"  # letters' similarity from which a clip is said alike
 MODEL_SPEED_SETTING = "analysis/model_speed/{0}"  # per model key: [audio seconds, seconds it took] of the last rush
 # Lets developers and tests use models stored elsewhere (e.g. a shared folder).
 MODELS_FOLDER_ENVIRONMENT_VARIABLE = "EASY_SAGA_MODELS_FOLDER"
@@ -108,6 +111,25 @@ def is_automatic_completeness_enabled() -> bool:
 
 def set_automatic_completeness_enabled(is_enabled: bool) -> None:
     QSettings().setValue(AUTOMATIC_COMPLETENESS_SETTING, is_enabled)
+
+
+def get_matching_settings() -> MatchingSettings:
+    """What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise)."""
+    settings = QSettings()
+    return MatchingSettings(
+        partial_take_largest_pause_seconds=settings.value(
+            PARTIAL_TAKE_PAUSE_SETTING, DEFAULT_MATCHING_SETTINGS.partial_take_largest_pause_seconds, type=float
+        ),
+        said_alike_letter_similarity=settings.value(
+            SAID_ALIKE_SETTING, DEFAULT_MATCHING_SETTINGS.said_alike_letter_similarity, type=float
+        ),
+    )
+
+
+def set_matching_settings(matching_settings: MatchingSettings) -> None:
+    settings = QSettings()
+    settings.setValue(PARTIAL_TAKE_PAUSE_SETTING, matching_settings.partial_take_largest_pause_seconds)
+    settings.setValue(SAID_ALIKE_SETTING, matching_settings.said_alike_letter_similarity)
 
 
 def get_automatic_completeness_text() -> str:

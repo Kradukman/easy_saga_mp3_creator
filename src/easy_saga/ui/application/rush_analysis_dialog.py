@@ -1,5 +1,6 @@
 """Tools > Rush analysis…: the models that analyse the rushes (speech to text, voices; from light to accurate), their
-download, which one is used for each task, and the resources of this computer the analyses may take.
+download, which one is used for each task, the resources of this computer the analyses may take, and how the clips are
+linked to the dialogs (`dialog_matching_box.py`).
 
 Like Tools > AI analysis…: not modal, a download goes on while the user works (even with the dialog closed).
 Each model has its own row: a choice, what it costs and gives, its state, and Download / Cancel with a progress bar.
@@ -34,6 +35,7 @@ from easy_saga.ml.model_files import (
     is_model_downloaded,
 )
 from easy_saga.ui.application.analysis_resources_box import AnalysisResourcesBox
+from easy_saga.ui.application.dialog_matching_box import DialogMatchingBox
 from easy_saga.ui.common.ai_models import (
     MeasuredSpeed,
     get_chosen_speech_model,
@@ -57,6 +59,8 @@ class RushAnalysisDialog(QDialog):
 
     # The rushes that waited for a model can start: the chosen model was downloaded or chosen.
     waiting_rushes_can_start = Signal()
+    # The linking of the clips to the dialogs was adjusted: the rushes are to be linked again.
+    matching_settings_changed = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -69,6 +73,8 @@ class RushAnalysisDialog(QDialog):
         self.speech_box = QGroupBox()
         self.voices_box = QGroupBox()
         self.resources_box = AnalysisResourcesBox()
+        self.matching_box = DialogMatchingBox()
+        self.matching_box.matching_settings_changed.connect(self.matching_settings_changed)
         self.close_button = QPushButton()
         self.close_button.clicked.connect(self.close)
         self._build_layout()
@@ -116,6 +122,7 @@ class RushAnalysisDialog(QDialog):
         dialog_layout.addWidget(self.speech_box)
         dialog_layout.addWidget(self.voices_box)
         dialog_layout.addWidget(self.resources_box)
+        dialog_layout.addWidget(self.matching_box)
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
         buttons_layout.addWidget(self.close_button)
