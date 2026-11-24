@@ -29,9 +29,9 @@ What is known about an audio file before reading its samples: rate, length, chan
 - functions: `read_audio_file_info()`: Read the header of `file_path`.
 
 ## src/easy_saga/audio/audio_formats.py
-The audio formats a rush can be in, told by the file extension.
+The audio formats a rush or a sound of the library can be in, told by the file extension.
 - used by: ui.episode.rushes.rush_loading
-- functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.
+- functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.; `has_supported_audio_extension()`: True when the extension (any case) is a supported audio format; the disk is not read (fast, for scans).
 - constants: SUPPORTED_AUDIO_EXTENSIONS
 
 ## src/easy_saga/audio/gained_audio_stream.py
@@ -729,7 +729,7 @@ The look chosen by the user: theme, appearance (System / Light / Dark) and accen
 - connects: theme_action.triggered → lambda _checked, chosen_id=theme_action_id: self.change_theme(chosen_…
 
 ## src/easy_saga/ui/application/__init__.py
-Application level: settings of the app itself (shortcuts, AI analysis, later the sound library).
+Application level: settings of the app itself (shortcuts, AI analysis) and the sound library.
 
 ## src/easy_saga/ui/application/ai_analysis_dialog.py
 Tools > AI analysis…: explain the local AI, download its models, turn it on or off.
@@ -832,7 +832,10 @@ Shortcuts page of the settings: change, reset or search the shortcut of every ac
 - connects: self.search_field.textChanged → self._filter_rows
 - connects: sequence_edit.editingFinished → lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edit…
 
-## src/easy_saga/ui/application/sound_library_window.py
+## src/easy_saga/ui/application/sound_library/__init__.py
+Application ▸ Sound library…: its window.
+
+## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: placeholder of the sound library (application-wide, shared by every project).
 - uses: ui.common.retranslation
 - used by: ui.main_window
@@ -970,7 +973,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.sound_library_window, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_waveform_view, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -2157,7 +2160,7 @@ The menu bar of the main window: its menus and actions, their shortcuts and thei
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`
   - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, closeEvent (+30 private)

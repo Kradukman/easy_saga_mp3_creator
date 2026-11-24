@@ -28,7 +28,7 @@ from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
-from easy_saga.ui.application.sound_library_window import SoundLibraryWindow
+from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
 from easy_saga.ui.character_rename_flow import CharacterRenameFlow
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME
 from easy_saga.ui.common.highlight_colors import save_slot_colors

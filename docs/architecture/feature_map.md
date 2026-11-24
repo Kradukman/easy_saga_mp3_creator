@@ -29,7 +29,7 @@ features must talk, the wire is here. Its collaborators:
 - `ui/character_rename_flow.py` (`MainWindow.rename_flow`): rename dialog, merge question, Rename shortcut.
 - `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
   changes), "Move to tree / Hide" menus, Customize tree dialog.
-- `ui/application/sound_library_window.py`: the sound library placeholder.
+- `ui/application/sound_library/sound_library_window.py`: the sound library placeholder.
 - `ui/appearance_controller.py` (`MainWindow.appearance`): theme, appearance and accent color chosen in View ▸
   Theme / Appearance or Settings ▸ General → applied, saved, shown in both; themes folder and reload.
 
