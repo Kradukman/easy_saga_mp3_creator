@@ -93,7 +93,7 @@ An episode's montage: its clips laid out by character, setup and kind of take, a
 ## src/easy_saga/core/episode/montage/montage_plan.py
 The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
 - uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
-- used by: core.episode.montage.reaper_project, ui.episode.montage.montage_tab
+- used by: core.episode.montage.reaper_project, ui.common.montage_settings, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
 - class `MontageOptions`: What the user chose for the montage.
   - methods: is_tag_included
@@ -101,10 +101,10 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage.
 - class `MontageFolder`: A folder track: its folders first, then its tracks.
   - methods: list_tracks
-- class `MontagePlan`: The montage: one folder per character.
+- class `MontagePlan`: The montage: one folder per character; every clip fades in and out over `clip_fade_seconds`.
   - methods: list_tracks, count_clips
 - functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips.
-- constants: DIALOG_GAP_SECONDS
+- constants: DIALOG_GAP_SECONDS, DEFAULT_CLIP_FADE_SECONDS
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
@@ -112,7 +112,7 @@ A montage plan written as a Reaper project (`.rpp`).
 - used by: ui.episode.montage.montage_tab
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, and whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
-- constants: REAPER_PROJECT_EXTENSION, CLIP_FADE_SECONDS
+- constants: REAPER_PROJECT_EXTENSION
 
 ## src/easy_saga/core/episode/rushes/__init__.py
 An episode's rushes: what the project keeps about each audio file (its transcript).
@@ -806,6 +806,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 - connects: self.accent_button.clicked → self._on_accent_button_clicked
 - connects: self.accent_reset_button.clicked → self._on_accent_reset_clicked
 - connects: self.ai_analysis_button.clicked → self.ai_analysis_requested
+- connects: self.clip_fade_spin_box.valueChanged → save_clip_fade_seconds
 - connects: self.clip_margin_spin_box.valueChanged → save_clip_margin_seconds
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…
 - connects: self.language_combo.activated → lambda _index: self.language_chosen.emit(self.language_combo.currentD…
@@ -932,10 +933,11 @@ Run Python's garbage collector on the GUI thread only.
 - connects: self._check_timer.timeout → collect_garbage_if_needed
 
 ## src/easy_saga/ui/common/montage_settings.py
-The montage's clip margin: set in Settings ▸ General, read by the Montage tab when it builds a montage.
+The montage's clip margin and fades: set in Settings ▸ General, read by the Montage tab when it builds a montage.
+- uses: core.episode.montage.montage_plan
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`
-- constants: MONTAGE_CLIP_MARGIN_SETTING
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`
+- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list).

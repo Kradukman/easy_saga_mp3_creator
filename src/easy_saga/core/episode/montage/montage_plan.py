@@ -42,16 +42,21 @@ class MontageNames:
     normal_voice: str = "Normal voice"
 
 
+DEFAULT_CLIP_FADE_SECONDS = 0.25
+
+
 @dataclass(frozen=True)
 class MontageOptions:
     """What the user chose for the montage.
 
     Attributes:
         clip_margin_seconds: Added before the start and after the end of every clip.
+        clip_fade_seconds: The fade in and the fade out of every clip.
         is_good_included, is_bad_included, is_improvisation_included: Which kinds of take are placed.
     """
 
     clip_margin_seconds: float = 0.0
+    clip_fade_seconds: float = DEFAULT_CLIP_FADE_SECONDS
     is_good_included: bool = True
     is_bad_included: bool = True
     is_improvisation_included: bool = True
@@ -113,9 +118,10 @@ class MontageFolder:
 
 @dataclass(frozen=True)
 class MontagePlan:
-    """The montage: one folder per character."""
+    """The montage: one folder per character; every clip fades in and out over `clip_fade_seconds`."""
 
     character_folders: tuple[MontageFolder, ...]
+    clip_fade_seconds: float = DEFAULT_CLIP_FADE_SECONDS
 
     def list_tracks(self) -> list[MontageTrack]:
         tracks: list[MontageTrack] = []
@@ -151,7 +157,7 @@ def build_montage_plan(
         )
         if character_folder.folders:
             character_folders.append(character_folder)
-    return MontagePlan(tuple(character_folders))
+    return MontagePlan(tuple(character_folders), options.clip_fade_seconds)
 
 
 def _place_clips_of_dialogs(

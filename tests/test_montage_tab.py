@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QFileDialog
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.ui.common.montage_settings import save_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import save_clip_fade_seconds, save_clip_margin_seconds
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 
 DIALOG = DialogLine(2, "JOE", "SCENE 1", "Hello all.")
@@ -103,3 +103,13 @@ def test_the_clip_margin_of_the_settings_widens_the_clips(qtbot, tmp_path):
     qtbot.addWidget(montage_tab)
     first_clip = montage_tab.generate_reaper_project(tmp_path / "montage.rpp").list_tracks()[0].clips[0]
     assert (first_clip.rush_start_seconds, first_clip.length_seconds) == (0.5, 2.0)
+
+
+def test_the_fades_of_the_settings_are_written_in_the_project(qtbot, tmp_path):
+    save_clip_fade_seconds(0.4)
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    project_path = tmp_path / "montage.rpp"
+
+    assert montage_tab.generate_reaper_project(project_path).clip_fade_seconds == 0.4
+    assert "FADEIN 1 0.4 0 1 0 0 0" in project_path.read_text(encoding="utf-8")

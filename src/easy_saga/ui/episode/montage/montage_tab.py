@@ -3,7 +3,7 @@
 The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
 clicked (the episode page gives it a function for that), so it is never out of date. Three check boxes choose which
-kinds of take go in (remembered); the clip margin is an application setting (Settings ▸ General ▸ Montage).
+kinds of take go in (remembered); the clip margin and fades are application settings (Settings ▸ General ▸ Montage).
 """
 
 from collections.abc import Callable, Mapping
@@ -29,7 +29,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import read_clip_fade_seconds, read_clip_margin_seconds
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
@@ -163,6 +163,7 @@ class MontageTab(QWidget):
         )
         options = MontageOptions(
             clip_margin_seconds=read_clip_margin_seconds(),
+            clip_fade_seconds=read_clip_fade_seconds(),
             is_good_included=self.good_check_box.isChecked(),
             is_bad_included=self.bad_check_box.isChecked(),
             is_improvisation_included=self.improvisation_check_box.isChecked(),

@@ -59,7 +59,7 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 ## Application level — `ui/application/`
 Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight_colors_page.py`: selection
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
-`EpisodePages.set_highlight_slot_colors`); General ▸ Montage ▸ Clip margin: saved by `ui/common/montage_settings.py`,
+`EpisodePages.set_highlight_slot_colors`); General ▸ Montage ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
 read by the Montage tab), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
 `ml/`). Language: `i18n/__init__.py` (LanguageManager) + Language menu.
@@ -238,7 +238,7 @@ in QSettings, else the first rush's folder) → `reaper_project.save_reaper_proj
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
 `list_dialog_lines` of the corrected script, rush transcripts, gains). Folder names are translated here
 (`MontageNames`) and passed to the core with `MontageOptions` (Good / Bad / Improvisation check boxes, remembered in
-QSettings `montage/include_*`; the clip margin of the settings).
+QSettings `montage/include_*`; the clip margin and fades of the settings).
 Core `core/episode/montage/`: `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
 the kinds left out dropped → one slot per dialog in script order, every clip widened by the margin (start clamped at 0,
 speech kept aligned), all its clips start together, next slot after the latest end + `DIALOG_GAP_SECONDS`;
@@ -246,7 +246,7 @@ folders character → setup (only when it uses more than one: `CharacterLine` ra
 Good / Bad / Improvisation → tracks re-used by every dialog; any folder without clips is left out (character, setup,
 kind); every track `is_muted` except Good take 1; gain = `rush_gain.get_gain_db_at`
 the clip's middle) and `reaper_project.py` (`write_reaper_project`: flat `<TRACK>` list, `ISBUS` opens / closes the
-folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FADEOUT` (`CLIP_FADE_SECONDS`), `SOFFS`,
+folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FADEOUT` (`MontagePlan.clip_fade_seconds`, at most half the clip), `SOFFS`,
 `VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`).
 - Another montage format → a writer next to `reaper_project.py` from the same `MontagePlan`; a new folder rule →
   `montage_plan.py`; what the tab shows → `montage_tab.py`.

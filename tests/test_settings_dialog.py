@@ -2,7 +2,7 @@
 
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
-from easy_saga.ui.common.montage_settings import read_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import read_clip_fade_seconds, read_clip_margin_seconds
 from main_window_fixtures import (
     _build_window,
 )
@@ -28,6 +28,18 @@ def test_the_montage_row_sets_the_clip_margin_and_shows_it_again(qtbot):
 
     assert read_clip_margin_seconds() == 0.5
     assert _build_dialog(qtbot).clip_margin_spin_box.value() == 0.5  # read back by the next window
+
+
+def test_the_montage_row_sets_the_fades_and_shows_them_again(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    fade_spin_box = settings_dialog.clip_fade_spin_box
+    assert settings_dialog.clip_fade_label.text() == "Fades:"
+    assert (fade_spin_box.minimum(), fade_spin_box.maximum(), fade_spin_box.value()) == (0.0, 2.0, 0.25)
+
+    fade_spin_box.setValue(0.6)
+
+    assert read_clip_fade_seconds() == 0.6
+    assert _build_dialog(qtbot).clip_fade_spin_box.value() == 0.6
 
 
 def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):

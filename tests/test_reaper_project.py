@@ -85,3 +85,14 @@ def test_only_the_muted_tracks_are_written_muted():
     project_text = write_reaper_project(MontagePlan((MontageFolder("Joe", tracks=tracks),)))
     assert project_text.count("MUTESOLO 1 0 0") == 1
     assert re.search(r'NAME "Good take 2"\n\s*ISBUS 2 -1\n\s*MUTESOLO 1 0 0', project_text)
+
+
+def test_the_fades_last_the_plans_time_and_at_most_half_of_the_clip():
+    def fade_lines(fade_seconds, clip):
+        plan = MontagePlan((MontageFolder("Joe", tracks=(MontageTrack("t", (clip,)),)),), fade_seconds)
+        return [line.strip() for line in write_reaper_project(plan).splitlines() if line.strip().startswith("FADE")]
+
+    assert fade_lines(0.5, _clip()) == ["FADEIN 1 0.5 0 1 0 0 0", "FADEOUT 1 0.5 0 1 0 0 0"]
+    assert fade_lines(0.0, _clip()) == ["FADEIN 1 0 0 1 0 0 0", "FADEOUT 1 0 0 1 0 0 0"]
+    short_clip = MontageClip("/rushes/day1.wav", 12.5, 0.4, 3.0, 0.0, "Oui.")
+    assert fade_lines(1.0, short_clip) == ["FADEIN 1 0.2 0 1 0 0 0", "FADEOUT 1 0.2 0 1 0 0 0"]
