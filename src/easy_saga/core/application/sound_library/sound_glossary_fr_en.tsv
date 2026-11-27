@@ -1,0 +1,1598 @@
+# Several words
+machine a cafe	coffee machine
+salle op	operating room
+salle d operation	operating room
+bloc operatoire	operating room
+salle de bain	bathroom
+salle a manger	dining room
+salle de classe	classroom
+salle d attente	waiting room
+salle de reunion	meeting room
+salle reunion	meeting room
+salle etude	study room
+salle de sport	gym
+chambre froide	cold room
+lave vaisselle	dishwasher
+lave linge	washing machine
+seche cheveux	hair dryer
+grille pain	toaster
+porte fenetre	french window
+coup de feu	gunshot
+coup de poing	punch
+coup de pied	kick
+coup de tonnerre	thunderclap
+feu d artifice	fireworks
+feux d artifice	fireworks
+chasse d eau	toilet flush
+bruit blanc	white noise
+bruit de fond	background noise
+pas de course	running footsteps
+train arrive	train arriving
+train depart	train departing
+en dedans	inside
+tic tac	tick tock
+toc toc	knock
+coups de feu	gunshots
+coup de vent	gust of wind
+coup de fouet	whip crack
+coup de sifflet	whistle blow
+coup de klaxon	horn honk
+coup de frein	braking
+coup de marteau	hammer hit
+coup d epee	sword strike
+coup de sabre	sabre strike
+coup de canon	cannon shot
+bruit de pas	footsteps
+bruits de pas	footsteps
+pas dans la neige	footsteps in snow
+pas sur gravier	footsteps on gravel
+porte qui grince	creaking door
+porte qui claque	door slam
+claquement de porte	door slam
+fermeture de porte	door closing
+ouverture de porte	door opening
+porte automatique	automatic door
+porte coulissante	sliding door
+porte blindee	armoured door
+porte d entree	front door
+sonnette de porte	doorbell
+bris de verre	glass shatter
+verre brise	broken glass
+verre casse	broken glass
+chute d eau	waterfall
+goutte d eau	water drop
+gouttes d eau	water drops
+feu de camp	campfire
+feu de cheminee	fireplace
+moteur qui demarre	engine start
+moteur au ralenti	engine idle
+passage de voiture	car pass by
+passage d avion	plane flyby
+salle des machines	engine room
+salle de controle	control room
+salle de commande	control room
+salle de bal	ballroom
+salle de bains	bathroom
+salle de cinema	cinema
+salle de concert	concert hall
+salle d interrogatoire	interrogation room
+centre commercial	shopping centre
+place publique	public square
+fond marin	underwater
+sous l eau	underwater
+en fond	in the background
+au loin	distant
+de loin	distant
+au lointain	distant
+de pres	close
+gros plan	close up
+plan large	wide shot
+hors champ	off screen
+voix lointaine	distant voice
+foule qui applaudit	crowd applause
+foule en colere	angry crowd
+brouhaha de foule	crowd walla
+bruit rose	pink noise
+champ de bataille	battlefield
+combat a l epee	sword fight
+combat au sabre	sabre fight
+sabre laser	lightsaber
+sabres laser	lightsabers
+pistolet laser	laser pistol
+fusil laser	laser rifle
+tir laser	laser shot
+tirs laser	laser shots
+tir de blaster	blaster shot
+vaisseau spatial	spaceship
+vaisseaux spatiaux	spaceships
+navette spatiale	space shuttle
+station spatiale	space station
+saut dans l hyperespace	hyperspace jump
+passage en hyperespace	hyperspace jump
+champ de force	force field
+bouclier d energie	energy shield
+porte de sas	airlock door
+sas	airlock
+salle de pilotage	cockpit
+poste de pilotage	cockpit
+tableau de bord	dashboard
+ecran tactile	touchscreen
+alarme incendie	fire alarm
+alarme de voiture	car alarm
+sirene de police	police siren
+sirene d ambulance	ambulance siren
+sirene de pompiers	fire engine siren
+klaxon de voiture	car horn
+corne de brume	foghorn
+cloche d eglise	church bell
+cloches d eglise	church bells
+chant d oiseaux	birdsong
+chants d oiseaux	birdsong
+cri d oiseau	bird call
+battement de coeur	heartbeat
+battements de coeur	heartbeat
+battement d ailes	wing flaps
+battements d ailes	wing flaps
+claquement de doigts	finger snap
+claquement de mains	hand clap
+bruit de bouche	mouth noise
+raclement de gorge	throat clearing
+grincement de dents	teeth grinding
+bruit de papier	paper rustle
+froissement de papier	paper crumple
+page qui tourne	page turn
+pages qui tournent	page turns
+stylo qui ecrit	pen writing
+frappe au clavier	keyboard typing
+frappe clavier	keyboard typing
+clic de souris	mouse click
+telephone qui sonne	phone ringing
+sonnerie de telephone	phone ring
+tonalite de telephone	dial tone
+reveil qui sonne	alarm clock ringing
+eau qui coule	running water
+robinet qui coule	running tap
+bouilloire qui siffle	whistling kettle
+cafe qui coule	coffee pouring
+verser a boire	pouring drink
+trinquer	glasses clink
+bouchon qui saute	cork pop
+canette qui s ouvre	can opening
+machine a laver	washing machine
+seche linge	tumble dryer
+four a micro ondes	microwave
+
+# Ambiences and places
+amb	ambience
+ambiance	ambience
+ambiances	ambience
+atmos	ambience
+appartement	apartment
+maison	house
+chambre	bedroom
+cuisine	kitchen
+salon	living room
+couloir	corridor
+escalier	stairs
+escaliers	stairs
+cave	cellar
+grenier	attic
+salle	room
+piece	room
+hall	hall
+bureau	office
+bureaux	office
+hopital	hospital
+clinique	clinic
+ecole	school
+classe	classroom
+eglise	church
+cathedrale	cathedral
+gare	train station
+quai	platform
+aeroport	airport
+port	harbour
+marche	walking
+marches	steps
+magasin	shop
+boutique	shop
+supermarche	supermarket
+restaurant	restaurant
+bar	bar
+cafeteria	cafeteria
+usine	factory
+atelier	workshop
+chantier	construction site
+parking	car park
+rue	street
+ville	city
+village	village
+campagne	countryside
+foret	forest
+bois	wood
+jardin	garden
+parc	park
+plage	beach
+mer	sea
+ocean	ocean
+riviere	river
+fleuve	river
+lac	lake
+montagne	mountain
+grotte	cave
+desert	desert
+champ	field
+prison	prison
+chateau	castle
+tunnel	tunnel
+metro	subway
+foule	crowd
+public	audience
+interieur	interior
+exterieur	exterior
+int	interior
+ext	exterior
+nuit	night
+jour	day
+matin	morning
+soir	evening
+loin	distant
+lointain	distant
+proche	close
+calme	quiet
+silence	silence
+
+# Movement and the body
+pas	footsteps
+marcher	walking
+course	running
+courir	running
+saut	jump
+sauter	jump
+chute	fall
+tomber	fall
+glissade	slide
+glisser	slide
+respiration	breathing
+souffle	breath
+soupir	sigh
+cri	scream
+cris	screams
+hurlement	howl
+rire	laughter
+rires	laughter
+pleurs	crying
+pleurer	crying
+toux	cough
+tousser	cough
+eternuement	sneeze
+baiser	kiss
+bisou	kiss
+applaudissements	applause
+voix	voice
+voix off	voice over
+chuchotement	whisper
+murmure	murmur
+parole	speech
+dialogue	dialogue
+battement	heartbeat
+coeur	heart
+auscultation	stethoscope heartbeat
+estomac	stomach
+manger	eating
+boire	drinking
+mastication	chewing
+deglutition	swallow
+vetements	clothes
+habits	clothes
+tissu	cloth
+froissement	rustle
+frottement	rubbing
+mains	hands
+main	hand
+doigts	fingers
+claquement	snap
+gifle	slap
+coup	hit
+coups	hits
+frapper	hit
+bagarre	fight
+combat	fight
+
+# Actions
+ouvrir	open
+ouvre	open
+ouverture	opening
+fermer	close
+ferme	closed
+fermeture	closing
+fermee	closed
+ouvert	open
+ouverte	open
+cassee	broken
+brise	broken
+brisee	broken
+tombe	fall
+tombee	fall
+lance	throw
+claquer	slam
+claque	slap
+toquer	knock
+frappe	hit
+casser	break
+casse	break
+bris	shatter
+briser	shatter
+eclat	shatter
+tirer	shoot
+pousser	push
+trainer	drag
+rouler	roll
+gratter	scratch
+grattement	scratch
+secouer	shake
+verser	pour
+remplir	fill
+vider	empty
+deposer	put down
+poser	put down
+prendre	pick up
+ramasser	pick up
+lancer	throw
+jeter	throw
+dechirer	tear
+dechirure	tear
+couper	cut
+decouper	cut
+taper	type
+ecrire	writing
+allumer	switch on
+eteindre	switch off
+demarrer	start
+demarrage	start
+arret	stop
+arriver	arriving
+arrive	arriving
+arrivee	arrival
+depart	departure
+passage	pass by
+passe	pass by
+approche	approach
+explosion	explosion
+exploser	explode
+impact	impact
+choc	impact
+tir	shot
+tirs	shots
+grincement	creak
+grincer	creak
+grince	creak
+craquement	crack
+craquer	crack
+crissement	screech
+sifflement	whistle
+siffler	whistle
+bourdonnement	buzz
+ronronnement	purr
+vrombissement	roar
+grondement	rumble
+cliquetis	rattle
+tintement	jingle
+sonnerie	ring
+sonner	ring
+bip	beep
+bips	beeps
+clic	click
+clics	clicks
+goutte	drip
+gouttes	drips
+egouttement	drip
+eclaboussure	splash
+plouf	splash
+bulles	bubbles
+ecoulement	flow
+verrouiller	lock
+deverrouiller	unlock
+toc	knock
+frapper a la porte	knock on door
+traine	drag
+attraper	catch
+saisir	grab
+soulever	lift
+porter	carry
+agiter	shake
+remuer	stir
+melanger	stir
+renverser	spill
+eclabousser	splash
+trancher	slice
+hacher	chop
+froisser	crumple
+plier	fold
+ecraser	crush
+broyer	grind
+percer	drill
+visser	screw
+devisser	unscrew
+clouer	nail
+tapoter	tap
+cogner	bang
+heurter	bump
+percuter	collide
+collision	collision
+s effondrer	collapse
+effondrement	collapse
+ecroulement	collapse
+demolir	demolish
+demolition	demolition
+construire	building
+construction	construction
+reparer	repair
+bricoler	tinkering
+nettoyer	cleaning
+balayer	sweeping
+aspirer	vacuuming
+laver	washing
+essuyer	wiping
+ranger	tidying
+fouiller	rummaging
+chercher	searching
+dessiner	drawing
+taper au clavier	typing
+feuilleter	leafing through
+tourner les pages	page turns
+compter	counting
+peser	weighing
+arreter	stop
+s arreter	stop
+s approcher	approach
+s eloigner	moving away
+eloignement	moving away
+partir	leaving
+passer	pass by
+entrer	entering
+entree	entrance
+sortir	exit
+sortie	exit
+fuir	fleeing
+fuite	escape
+poursuite	chase
+poursuivre	chase
+attaque	attack
+attaquer	attack
+
+# Objects
+porte	door
+portes	door
+portail	gate
+fenetre	window
+fenetres	window
+volet	shutter
+volets	shutter
+rideau	curtain
+tiroir	drawer
+placard	cupboard
+armoire	wardrobe
+couvercle	lid
+boite	box
+carton	cardboard
+sac	bag
+valise	suitcase
+cle	key
+cles	keys
+serrure	lock
+verrou	bolt
+poignee	handle
+chaise	chair
+table	table
+lit	bed
+canape	sofa
+verre	glass
+verres	glasses
+bouteille	bottle
+tasse	cup
+assiette	plate
+vaisselle	dishes
+couverts	cutlery
+couteau	knife
+fourchette	fork
+cuillere	spoon
+casserole	saucepan
+poele	frying pan
+four	oven
+frigo	fridge
+refrigerateur	fridge
+micro ondes	microwave
+evier	sink
+robinet	tap
+douche	shower
+baignoire	bathtub
+toilettes	toilet
+papier	paper
+livre	book
+page	page
+pages	pages
+stylo	pen
+crayon	pencil
+clavier	keyboard
+souris	mouse
+ordinateur	computer
+telephone	phone
+portable	mobile phone
+television	television
+radio	radio
+horloge	clock
+montre	watch
+reveil	alarm clock
+sonnette	doorbell
+cloche	bell
+cloches	bells
+alarme	alarm
+sirene	siren
+machine	machine
+moteur	engine
+ventilateur	fan
+climatisation	air conditioning
+clim	air conditioning
+chauffage	heating
+aspirateur	vacuum cleaner
+imprimante	printer
+photocopieuse	photocopier
+ascenseur	lift
+escalator	escalator
+interrupteur	switch
+lampe	lamp
+ampoule	light bulb
+neon	neon light
+bougie	candle
+allumette	match
+briquet	lighter
+cigarette	cigarette
+pieces	coins
+monnaie	coins
+argent	money
+caisse	crate
+outil	tool
+outils	tools
+marteau	hammer
+scie	saw
+perceuse	drill
+tournevis	screwdriver
+clou	nail
+chaine	chain
+chaines	chains
+corde	rope
+epee	sword
+epees	swords
+arme	weapon
+pistolet	pistol
+fusil	rifle
+fleche	arrow
+arc	bow
+bouclier	shield
+armure	armour
+jouet	toy
+ballon	ball
+balle	bullet
+sifflet	whistle
+tambour	drum
+piano	piano
+guitare	guitar
+violon	violin
+trompette	trumpet
+musique	music
+medical	medical
+moniteur	monitor
+stethoscope	stethoscope
+seringue	syringe
+brancard	stretcher
+fauteuil roulant	wheelchair
+
+# Materials
+metal	metal
+metallique	metal
+fer	iron
+acier	steel
+plastique	plastic
+pierre	stone
+cailloux	pebbles
+gravier	gravel
+sable	sand
+terre	earth
+boue	mud
+herbe	grass
+feuilles	leaves
+feuille	leaf
+branche	branch
+branches	branches
+beton	concrete
+bitume	asphalt
+carrelage	tiles
+parquet	wooden floor
+moquette	carpet
+tapis	rug
+cuir	leather
+laine	wool
+vitre	window pane
+porcelaine	porcelain
+ceramique	ceramic
+eau	water
+glace	ice
+neige	snow
+huile	oil
+liquide	liquid
+tole	sheet metal
+cuivre	copper
+laiton	brass
+bronze	bronze
+aluminium	aluminium
+planche	plank
+planches	planks
+plancher	floor
+caoutchouc	rubber
+cristal	crystal
+marbre	marble
+brique	brick
+briques	bricks
+tuile	tile
+ardoise	slate
+toile	canvas
+soie	silk
+coton	cotton
+ficelle	string
+paille	straw
+foin	hay
+gelee	jelly
+gluant	slimy
+visqueux	viscous
+
+# Nature and weather
+pluie	rain
+orage	thunderstorm
+tonnerre	thunder
+eclair	lightning
+vent	wind
+tempete	storm
+grele	hail
+brouillard	fog
+vague	wave
+vagues	waves
+ressac	surf
+cascade	waterfall
+ruisseau	stream
+source	spring
+feu	fire
+flammes	flames
+braises	embers
+crepitement	crackle
+insectes	insects
+insecte	insect
+grillon	cricket
+grillons	crickets
+cigale	cicada
+cigales	cicadas
+abeille	bee
+mouche	fly
+moustique	mosquito
+grenouille	frog
+grenouilles	frogs
+pluie fine	light rain
+pluie battante	heavy rain
+averse	downpour
+bruine	drizzle
+foudre	lightning strike
+neige qui crisse	crunching snow
+tempete de neige	snowstorm
+blizzard	blizzard
+ouragan	hurricane
+tornade	tornado
+cyclone	cyclone
+vent fort	strong wind
+bourrasque	gust of wind
+rafale de vent	gust of wind
+sifflement du vent	wind whistle
+brume	mist
+givre	frost
+degel	thaw
+gel	frost
+craquement de glace	ice crack
+flaque	puddle
+flaques	puddles
+goutter	dripping
+ruissellement	trickle
+clapotis	lapping water
+maree	tide
+ecume	foam
+torrent	torrent
+remous	swirl
+bouillonnement	bubbling
+incendie	fire
+flamme	flame
+brasier	blaze
+crepiter	crackle
+fumee	smoke
+cendres	ashes
+seisme	earthquake
+tremblement de terre	earthquake
+eboulement	rockfall
+avalanche	avalanche
+glissement de terrain	landslide
+eruption	eruption
+lave	lava
+geyser	geyser
+feuillage	foliage
+brindilles	twigs
+hautes herbes	tall grass
+arbre	tree
+arbres	trees
+arbre qui tombe	falling tree
+bois qui craque	creaking wood
+roseaux	reeds
+buisson	bush
+pierres	stones
+rocher	rock
+rochers	rocks
+poussiere	dust
+
+# Animals
+oiseau	bird
+oiseaux	birds
+chant	song
+corbeau	crow
+pigeon	pigeon
+mouette	seagull
+hibou	owl
+chouette	owl
+coq	rooster
+poule	hen
+poules	hens
+canard	duck
+chien	dog
+chiens	dogs
+aboiement	bark
+aboiements	barking
+chat	cat
+chats	cats
+miaulement	meow
+cheval	horse
+chevaux	horses
+sabots	hooves
+galop	gallop
+vache	cow
+vaches	cows
+mouton	sheep
+cochon	pig
+chevre	goat
+loup	wolf
+loups	wolves
+lion	lion
+ours	bear
+serpent	snake
+rat	rat
+chameau	camel
+elephant	elephant
+baleine	whale
+dauphin	dolphin
+singe	monkey
+animal	animal
+animaux	animals
+pepiement	chirping
+gazouillis	twittering
+gazouiller	twittering
+piaillement	chirping
+corneille	crow
+pie	magpie
+moineau	sparrow
+merle	blackbird
+rossignol	nightingale
+goeland	gull
+colombe	dove
+aigle	eagle
+faucon	falcon
+vautour	vulture
+perroquet	parrot
+poussin	chick
+oie	goose
+cygne	swan
+dinde	turkey
+paon	peacock
+chiot	puppy
+aboyer	barking
+jappement	yap
+chaton	kitten
+miauler	meow
+ronronner	purr
+feulement	hiss
+poney	pony
+ane	donkey
+mule	mule
+hennissement	neigh
+hennir	neigh
+galoper	gallop
+trot	trot
+taureau	bull
+meuglement	moo
+moutons	sheep
+belement	bleat
+grouinement	oink
+lapin	rabbit
+rats	rats
+ecureuil	squirrel
+herisson	hedgehog
+renard	fox
+lionne	lioness
+tigre	tiger
+panthere	panther
+rugissement	roar
+rugir	roar
+barrissement	trumpeting
+singes	monkeys
+gorille	gorilla
+dromadaire	dromedary
+girafe	giraffe
+zebre	zebra
+cerf	deer
+biche	doe
+brame	deer bellow
+sanglier	wild boar
+sifflement de serpent	snake hiss
+crocodile	crocodile
+crapaud	toad
+coassement	croak
+mouches	flies
+abeilles	bees
+guepe	wasp
+bourdon	bumblebee
+criquet	grasshopper
+papillon	butterfly
+araignee	spider
+phoque	seal
+poisson	fish
+dragon	dragon
+monstre	monster
+creature	creature
+bete	beast
+
+# Vehicles
+voiture	car
+voitures	cars
+auto	car
+camion	truck
+bus	bus
+moto	motorbike
+velo	bicycle
+train	train
+trains	trains
+tramway	tram
+tram	tram
+avion	plane
+avions	planes
+helicoptere	helicopter
+bateau	boat
+bateaux	boats
+navire	ship
+barque	rowing boat
+voilier	sailing boat
+klaxon	horn
+frein	brake
+freins	brakes
+freinage	braking
+pneus	tyres
+circulation	traffic
+trafic	traffic
+charrette	cart
+carrosse	carriage
+char	chariot
+
+# Qualities
+fort	loud
+forte	loud
+faible	quiet
+doux	soft
+douce	soft
+lent	slow
+lente	slow
+rapide	fast
+grave	low pitched
+aigu	high pitched
+long	long
+longue	long
+court	short
+courte	short
+lourd	heavy
+lourde	heavy
+leger	light
+legere	light
+grand	big
+grande	big
+petit	small
+petite	small
+vieux	old
+vieille	old
+electrique	electric
+mecanique	mechanical
+humide	wet
+mouille	wet
+sec	dry
+seche	dry
+vide	empty
+plein	full
+boucle	loop
+continu	continuous
+
+# Words that say nothing alone (dropped)
+bruit	
+bruits	
+son	
+sons	
+sonore	
+sonores	
+effet sonore	
+ambiance sonore	ambience
+fond sonore	background ambience
+
+# Vehicles and aviation
+decollage	takeoff
+decoller	takeoff
+atterrissage	landing
+atterrir	landing
+amerrissage	water landing
+alunissage	moon landing
+crash	crash
+ecrasement	crash
+survol	flyby
+vol	flight
+vrombissement de moteur	engine roar
+reacteur	jet engine
+reacteurs	jet engines
+propulseur	thruster
+propulseurs	thrusters
+turbine	turbine
+helice	propeller
+helices	propellers
+rotor	rotor
+cockpit	cockpit
+carlingue	fuselage
+fuselage	fuselage
+aile	wing
+ailes	wings
+train d atterrissage	landing gear
+piste	runway
+tour de controle	control tower
+pilote	pilot
+copilote	copilot
+avion de chasse	fighter jet
+chasseur	fighter
+bombardier	bomber
+jet	jet
+fusee	rocket
+fusees	rockets
+missile	missile
+missiles	missiles
+torpille	torpedo
+navette	shuttle
+vaisseau	ship
+vaisseaux	ships
+soucoupe	flying saucer
+capsule	capsule
+satellite	satellite
+sonde	probe
+module	module
+mobylette	moped
+scooter	scooter
+voiture de course	race car
+course de voitures	car race
+camionnette	van
+fourgon	van
+tracteur	tractor
+pelleteuse	excavator
+grue	crane
+bulldozer	bulldozer
+ambulance	ambulance
+camion de pompiers	fire engine
+voiture de police	police car
+taxi	taxi
+autobus	bus
+autocar	coach
+rame	train carriage
+wagon	railway carriage
+locomotive	locomotive
+train a vapeur	steam train
+sifflet de train	train whistle
+passage a niveau	level crossing
+sous marin	submarine
+paquebot	liner
+cargo	cargo ship
+peniche	barge
+canot	small boat
+kayak	kayak
+radeau	raft
+jet ski	jet ski
+hors bord	speedboat
+voile	sail
+voiles	sails
+ancre	anchor
+amarres	mooring ropes
+caleche	horse carriage
+diligence	stagecoach
+bicyclette	bicycle
+sonnette de velo	bicycle bell
+skate	skateboard
+trottinette	scooter
+roller	roller skates
+pneu	tyre
+crissement de pneus	tyre screech
+derapage	skid
+klaxonner	honk
+embrayage	clutch
+boite de vitesses	gearbox
+demarreur	starter motor
+echappement	exhaust
+pot d echappement	exhaust pipe
+essuie glace	windscreen wiper
+portiere	car door
+coffre	car boot
+clignotant	indicator
+ceinture	seat belt
+moteurs	engines
+ralenti	idle
+acceleration	acceleration
+accelerer	accelerate
+freiner	brake
+
+# Weapons and combat
+armes	weapons
+arme a feu	firearm
+revolver	revolver
+fusil a pompe	shotgun
+carabine	carbine
+mitraillette	submachine gun
+mitrailleuse	machine gun
+canon	cannon
+canons	cannons
+blaster	blaster
+blasters	blasters
+laser	laser
+lasers	lasers
+rayon	ray
+rayon laser	laser beam
+fusillade	gunfire
+rafale	burst of gunfire
+balles	bullets
+douille	shell casing
+douilles	shell casings
+chargeur	magazine
+recharger	reload
+rechargement	reload
+armer	cock the gun
+gachette	trigger
+cran de surete	safety catch
+silencieux	silent
+ricochet	ricochet
+ricochets	ricochets
+impact de balle	bullet impact
+grenade	grenade
+grenades	grenades
+bombe	bomb
+bombes	bombs
+mine	mine
+dynamite	dynamite
+detonation	detonation
+deflagration	blast
+explosions	explosions
+explose	explode
+deflagrations	blasts
+sabre	sabre
+sabres	sabres
+dague	dagger
+poignard	dagger
+hache	axe
+massue	club
+fleches	arrows
+arbalete	crossbow
+casque	helmet
+cotte de mailles	chain mail
+degainer	draw a sword
+rengainer	sheathe a sword
+parade	parry
+parer	parry
+chocs	impacts
+impacts	impacts
+bataille	battle
+guerre	war
+lutte	struggle
+coup de boule	headbutt
+uppercut	uppercut
+chute de corps	body fall
+corps qui tombe	body fall
+
+# Machines, electricity and science fiction
+electricite	electricity
+courant	electric current
+court circuit	short circuit
+etincelle	spark
+etincelles	sparks
+arc electrique	electric arc
+decharge	electric discharge
+decharge electrique	electric shock
+electrocution	electrocution
+gresillement	crackle
+gresiller	crackle
+ronflement	hum
+vibration	vibration
+vibrations	vibrations
+bouton	button
+boutons	buttons
+levier	lever
+manette	lever
+debrancher	unplug
+debranche	unplugged
+brancher	plug in
+prise electrique	power socket
+cable	cable
+cables	cables
+fil	wire
+fils	wires
+generateur	generator
+transformateur	transformer
+batterie	battery
+pile	battery
+chargeur electrique	charger
+allumage	power on
+extinction	power off
+mise en marche	power on
+redemarrage	reboot
+panne	breakdown
+panne de courant	power cut
+ordinateurs	computers
+ecran	screen
+ecrans	screens
+console	console
+terminal	terminal
+scanner	scanner
+serveur	server
+disque dur	hard drive
+radar	radar
+sonar	sonar
+talkie walkie	walkie talkie
+emetteur	transmitter
+recepteur	receiver
+antenne	antenna
+signal	signal
+transmission	transmission
+interference	interference
+interferences	interference
+parasites	static
+friture	static
+gresillements	static
+modem	modem
+robot	robot
+robots	robots
+droide	droid
+droides	droids
+androide	android
+cyborg	cyborg
+machines	machines
+mecanisme	mechanism
+mecanismes	mechanisms
+engrenage	gears
+engrenages	gears
+rouage	gear
+rouages	gears
+piston	piston
+pistons	pistons
+servomoteur	servo motor
+hydraulique	hydraulic
+pneumatique	pneumatic
+vapeur	steam
+jet de vapeur	steam burst
+compresseur	compressor
+pompe	pump
+foreuse	drill
+scie circulaire	circular saw
+tronconneuse	chainsaw
+meuleuse	grinder
+marteau piqueur	jackhammer
+soudure	welding
+chalumeau	blowtorch
+laboratoire	laboratory
+labo	laboratory
+hologramme	hologram
+holographique	holographic
+teleportation	teleportation
+teleporteur	teleporter
+hyperespace	hyperspace
+champ magnetique	magnetic field
+energie	energy
+plasma	plasma
+reacteur nucleaire	nuclear reactor
+alarmes	alarms
+alerte	alert
+sirenes	sirens
+biper	beep
+signal sonore	beep
+ordinateur de bord	onboard computer
+voix robotique	robotic voice
+voix synthetique	synthetic voice
+scanner corporel	body scanner
+tapis roulant	conveyor belt
+
+# Movement, body and voice
+pas lourds	heavy footsteps
+pas legers	light footsteps
+pas rapides	fast footsteps
+pas presses	hurried footsteps
+demarche	gait
+sprint	sprint
+trotter	trotting
+bondir	leap
+bond	leap
+grimper	climbing
+escalade	climbing
+escalader	climbing
+monter	going up
+descendre	going down
+ramper	crawling
+trebucher	stumble
+s asseoir	sit down
+se lever	stand up
+se coucher	lie down
+s allonger	lie down
+danser	dancing
+danse	dance
+nager	swimming
+nage	swimming
+plonger	diving
+plongeon	dive
+respirer	breathing
+essoufflement	out of breath
+haleter	panting
+haletement	panting
+soupirer	sigh
+bailler	yawn
+baillement	yawn
+ronfler	snoring
+ronflements	snoring
+eternuer	sneeze
+renifler	sniff
+reniflement	sniff
+hoquet	hiccup
+roter	burp
+rot	burp
+avaler	swallow
+deglutir	swallow
+macher	chewing
+croquer	crunch
+siroter	sipping
+lecher	licking
+embrasser	kiss
+ricaner	snicker
+ricanement	snicker
+glousser	giggle
+gloussement	giggle
+sangloter	sobbing
+sanglots	sobbing
+gemir	moan
+gemissement	moan
+gemissements	moans
+grogner	grunt
+grognement	grunt
+grognements	grunts
+crier	scream
+hurler	yell
+hurlements	howls
+chuchoter	whisper
+chuchotements	whispers
+murmurer	murmur
+murmures	murmurs
+parler	talking
+voix grave	deep voice
+chanter	singing
+fredonner	humming
+applaudir	applause
+acclamations	cheering
+huees	booing
+claquer des doigts	finger snap
+frapper dans les mains	hand clap
+taper du pied	foot stomp
+c ur	heart
+pouls	pulse
+gargouillement	stomach rumble
+os qui craquent	bone crack
+craquement d os	bone crack
+gifler	slap
+pincer	pinch
+se gratter	scratching
+frotter	rubbing
+caresser	stroking
+froissement de vetements	clothes rustle
+manteau	coat
+blouson	jacket
+fermeture eclair	zipper
+zip	zipper
+chaussures	shoes
+bottes	boots
+talons	high heels
+talons hauts	high heels
+pieds nus	barefoot
+sandales	sandals
+baskets	sneakers
+
+# Objects of the house and the office
+porte de garage	garage door
+grille	gate
+barriere	barrier
+store	blind
+rideaux	curtains
+clef	key
+clefs	keys
+trousseau de cles	bunch of keys
+loquet	latch
+trappe	trapdoor
+trappes	trapdoors
+hublot	porthole
+gond	hinge
+gonds	hinges
+charniere	hinge
+tiroirs	drawers
+coffre fort	safe
+malle	trunk
+bocal	jar
+pot	pot
+marmite	cooking pot
+cocotte	casserole dish
+bouilloire	kettle
+cafetiere	coffee maker
+theiere	teapot
+tasses	cups
+bouteilles	bottles
+canette	can
+bouchon	cork
+assiettes	plates
+couteau de cuisine	kitchen knife
+planche a decouper	chopping board
+cuisiniere	cooker
+plaque	hob
+gresillement de friture	sizzling
+mixeur	blender
+batteur	whisk
+congelateur	freezer
+glacons	ice cubes
+poubelle	bin
+sac poubelle	bin bag
+sac plastique	plastic bag
+parapluie	umbrella
+chaises	chairs
+fauteuil	armchair
+matelas	mattress
+oreiller	pillow
+couette	duvet
+pipe	pipe
+cendrier	ashtray
+pendule	clock
+coucou	cuckoo clock
+smartphone	smartphone
+vibreur	phone vibration
+tele	television
+telecommande	remote control
+tourne disque	record player
+platine	turntable
+cassette	cassette
+magnetophone	tape recorder
+appareil photo	camera
+declencheur	camera shutter
+flash	flash
+livres	books
+journal	newspaper
+papiers	papers
+enveloppe	envelope
+lettre	letter
+craie	chalk
+tableau	board
+agrafeuse	stapler
+ciseaux	scissors
+scotch	sticky tape
+ruban adhesif	sticky tape
+tampon	stamp
+machine a ecrire	typewriter
+caisse enregistreuse	cash register
+billets	banknotes
+porte monnaie	purse
+portefeuille	wallet
+interphone	intercom
+boite aux lettres	letterbox
+jouets	toys
+balle de tennis	tennis ball
+des	dice
+cartes	cards
+jeu de cartes	deck of cards
+echiquier	chessboard
+cle a molette	spanner
+pince	pliers
+clous	nails
+vis	screw
+boulon	bolt
+ecrou	nut
+cordes	ropes
+echelle	ladder
+escabeau	stepladder
+seau	bucket
+balai	broom
+serpilliere	mop
+tuyau	pipe
+tuyau d arrosage	garden hose
+arrosoir	watering can
+tondeuse	lawnmower
+brouette	wheelbarrow
+pelle	shovel
+pioche	pickaxe
+rateau	rake
+
+# Places and ambiences
+etude	study
+flic	cop
+flics	cops
+atmosphere	atmosphere
+atmo	ambience
+roomtone	room tone
+room tone	room tone
+aube	dawn
+crepuscule	dusk
+appart	apartment
+couloirs	corridors
+corridor	corridor
+vestibule	hallway
+cage d escalier	stairwell
+sous sol	basement
+garage	garage
+cour	courtyard
+terrasse	terrace
+balcon	balcony
+toit	roof
+open space	open plan office
+entrepot	warehouse
+urgences	emergency room
+cantine	canteen
+gymnase	gym
+piscine	swimming pool
+bibliotheque	library
+musee	museum
+temple	temple
+cimetiere	cemetery
+mairie	town hall
+tribunal	courthouse
+cellule	cell
+commissariat	police station
+caserne	barracks
+quai de gare	train platform
+cafe	cafe
+brasserie	brasserie
+boite de nuit	nightclub
+discotheque	nightclub
+hotel	hotel
+theatre	theatre
+cinema	cinema
+stade	stadium
+centre ville	city centre
+ruelle	alley
+avenue	avenue
+boulevard	boulevard
+carrefour	crossroads
+place	square
+trottoir	pavement
+autoroute	motorway
+route	road
+pont	bridge
+grange	barn
+ecurie	stable
+etable	cowshed
+jungle	jungle
+caverne	cavern
+marais	swamp
+lande	moor
+prairie	meadow
+vallee	valley
+falaise	cliff
+volcan	volcano
+glacier	glacier
+banquise	ice floe
+espace	space
+cosmos	space
+planete	planet
+lune	moon
+asteroide	asteroid
+base	base
+base spatiale	space base
+station	station
+manifestation	protest
+fete	party
+mariage	wedding
+enterrement	funeral
+recreation	playground
+cour de recreation	playground
+
+# Qualities of a sound
+sourd	muffled
+etouffe	muffled
+etouffee	muffled
+lointaine	distant
+aigue	high pitched
+bref	short
+breve	short
+continue	continuous
+intermittent	intermittent
+regulier	regular
+irregulier	irregular
+repetitif	repetitive
+strident	shrill
+stridente	shrill
+percant	piercing
+grincant	creaky
+grincante	creaky
+crissant	crunchy
+croustillant	crunchy
+sinistre	eerie
+inquietant	eerie
+angoissant	tense
+mysterieux	mysterious
+paisible	peaceful
+agite	busy
+anime	busy
+bruyant	noisy
+resonant	resonant
+reverbere	reverberant
+echo	echo
+echos	echoes
+reverberation	reverb
+enorme	huge
+gigantesque	huge
+minuscule	tiny
+ancien	old
+neuf	new
+rouille	rusty
+rouillee	rusty
+electronique	electronic
+numerique	digital
+analogique	analogue
+naturel	natural
+artificiel	artificial
+futuriste	futuristic
+magique	magical
+
+# Music and cues
+musique de fond	background music
+generique	theme tune
+generique de fin	end credits music
+jingle	jingle
+virgule sonore	sting
+transition	transition
+fondu	fade
+fondu enchaine	crossfade
+montee	rise
+descente	drop
+whoosh	whoosh
+swoosh	whoosh
+woosh	whoosh
+impact sonore	impact hit
+coup de cymbale	cymbal crash
+cymbale	cymbal
+tambours	drums
+batterie musicale	drum kit
+percussion	percussion
+percussions	percussion
+orgue	organ
+violoncelle	cello
+harpe	harp
+flute	flute
+cor	horn
+clairon	bugle
+fanfare	brass band
+orchestre	orchestra
+chorale	choir
+ch ur	choir
+choeur	choir
+boite a musique	music box
+carillon	chime
+gong	gong
+clochette	small bell
+grelot	jingle bell

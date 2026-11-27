@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         self.menus = MainMenus(self, self.shortcut_registry, languages.current)
         self.settings_dialog = SettingsDialog(self.shortcut_registry, self)
         self.appearance = AppearanceController(self.menus, self.settings_dialog)
-        self.sound_library_window = SoundLibraryWindow(self)
+        self.sound_library_window = SoundLibraryWindow(self, self.episode_pages.list_sound_design_texts)
         self.navigation = NavigationLayoutController(self, self.sidebar, self.episode_pages)
         self._connect_menus()
         self._connect_dialogs()

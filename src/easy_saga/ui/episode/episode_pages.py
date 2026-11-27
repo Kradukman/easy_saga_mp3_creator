@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMessageBox, QStackedWidget
 
+from easy_saga.core.episode.script.script_overview import list_sound_design_texts
 from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
@@ -101,6 +102,13 @@ class EpisodePages(QStackedWidget):
             self.get_script_tab(page_index).get_episode().episode_id: self.get_script_tab(page_index).list_scenes()
             for page_index in range(self.count())
         }
+
+    def list_sound_design_texts(self) -> tuple[list[str], frozenset[str]]:
+        """The sound-design lines of every episode, and the characters' names (words that are no sound)."""
+        scripts = [self.get_script_tab(page_index).state.corrected_script for page_index in range(self.count())]
+        texts = [text for script in scripts for text in list_sound_design_texts(script)]
+        names = frozenset(name for script in scripts for name in script.character_names)
+        return texts, names
 
     def list_episode_titles(self) -> list[tuple[str, str]]:
         """(episode id, title) of each episode, in order (for the sidebar)."""

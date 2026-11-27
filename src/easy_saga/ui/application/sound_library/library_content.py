@@ -84,6 +84,14 @@ class LibraryContent(QObject):
         """The sounds of `folder` and of its subfolders not yet analysed with these models."""
         return [sound for sound in folder.list_all_audio_files() if needs_analysis(sound, model_names)]
 
+    def list_name_texts(self) -> list[str]:
+        """Each sound's file name, and the folder names below its library folder (the words of the library)."""
+        texts = []
+        for library_folder in self._listed_folders.values():
+            for sound in library_folder.list_all_audio_files():
+                texts += [sound.path.stem, *sound.path.parent.relative_to(library_folder.path).parts]
+        return texts
+
     def find_sounds(self, sound_paths: list[Path]) -> list[LibrarySound]:
         """The listed sounds at these paths (those no longer listed are left out)."""
         wanted_paths = set(sound_paths)

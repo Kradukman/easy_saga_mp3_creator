@@ -82,6 +82,7 @@ class CachingLabelReranker:
 
     def __init__(self, reranker: LabelRerankerModel, cache: ModelResultCache) -> None:
         self.model_name = reranker.model_name
+        self.model = reranker  # for what is not cached (e.g. `answer_briefly`)
         self._reranker = reranker
         self._cache = cache
 

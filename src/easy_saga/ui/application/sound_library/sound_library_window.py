@@ -15,6 +15,7 @@ time (`sound_analysis_queue.py`); each shows its tags when done, and the tags ar
 it. Analysis settings… (also Tools ▸ Sound analysis…): the models, how tags are chosen, Reaper.
 """
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -35,6 +36,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
+from easy_saga.core.application.sound_library.file_name_words import cut_pieces
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, make_correction
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
@@ -67,12 +69,15 @@ from easy_saga.ui.common.window_display import show_in_front
 _WINDOW_SIZE = (1100, 780)
 _TREE_WIDTH, _SOUND_LIST_WIDTH = 320, 780
 AUTO_PLAY_SETTING = "sound_library/auto_play"
+ScriptTextsGetter = Callable[[], tuple[list[str], frozenset[str]]]
 _TAGS_EDITOR_WIDTH = 260
 
 
 class SoundLibraryWindow(QDialog):
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, get_script_texts: ScriptTextsGetter = lambda: ([], frozenset())) -> None:
+        """`get_script_texts`: the open project's sound-design lines and characters' names (for Words to check)."""
         super().__init__(parent)
+        self._get_script_texts = get_script_texts
         self.content = LibraryContent(self)
         self.analysis_queue = SoundAnalysisQueue(self)
         self.analysis_dialog = SoundAnalysisDialog(self)
@@ -241,6 +246,7 @@ class SoundLibraryWindow(QDialog):
         self.analysis_dialog.tag_settings_box.tags_changed.connect(self._on_tag_settings_changed)
         self.analysis_dialog.tag_settings_box.words_changed.connect(self._on_tag_settings_changed)
         self.analysis_dialog.reaper_export_requested.connect(self._export_to_reaper)
+        self.analysis_dialog.unknown_words_box.set_texts_getter(self._list_texts_to_check)
 
     def _on_add_folder_clicked(self) -> None:
         library_folders = list_library_folders()
@@ -335,6 +341,12 @@ class SoundLibraryWindow(QDialog):
         tagging = self.content.build_tagging(get_fusion_settings())
         self.content.set_corrections(build_corrections(sounds, tagging, removed_tags, added_tags))
         self._show_new_tags()
+
+    def _list_texts_to_check(self) -> tuple[list[str], frozenset[str]]:
+        """The library's file and folder names, and the project's sound-design lines (Words to check)."""
+        script_texts, character_names = self._get_script_texts()
+        ignored_words = frozenset(piece for name in character_names for piece in cut_pieces(name))
+        return [*self.content.list_name_texts(), *script_texts], ignored_words
 
     def _export_to_reaper(self) -> None:
         tagging = self.content.build_tagging(get_fusion_settings())

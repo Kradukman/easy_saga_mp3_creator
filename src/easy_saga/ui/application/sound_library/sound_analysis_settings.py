@@ -8,10 +8,11 @@ with each sound.
 """
 
 import hashlib
+from functools import lru_cache
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.application.sound_library.sound_glossary import parse_user_glossary
+from easy_saga.core.application.sound_library.sound_glossary import load_built_in_glossary, parse_user_glossary
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
     DEFAULT_MAX_TAGS,
     DEFAULT_TAGGER_WEIGHT,
@@ -71,9 +72,9 @@ def get_user_glossary() -> dict[str, str]:
 
 
 def get_analysis_model_names() -> tuple[str, ...]:
-    """What an analysis was made with: both models, what an analysis holds, and the user's words and glossary
-    (other ones: analyse again)."""
-    model_names = (SoundTagger.model_name, ClapModel.model_name, _ANALYSIS_VERSION)
+    """What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words
+    and glossary (other ones: analyse again, as the names' words come from them)."""
+    model_names = (SoundTagger.model_name, ClapModel.model_name, _ANALYSIS_VERSION, _sign_built_in_glossary())
     own_words = get_own_words()
     if own_words:
         model_names += (f"words-{_sign(chr(10).join(own_words))}",)
@@ -81,6 +82,11 @@ def get_analysis_model_names() -> tuple[str, ...]:
     if user_glossary:
         model_names += (f"glossary-{_sign(repr(sorted(user_glossary.items())))}",)
     return model_names
+
+
+@lru_cache(maxsize=1)
+def _sign_built_in_glossary() -> str:
+    return f"built-in-{_sign(repr(sorted(load_built_in_glossary().items())))}"
 
 
 def _sign(text: str) -> str:

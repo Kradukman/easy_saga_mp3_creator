@@ -26,6 +26,7 @@ class LineTypeSpec:
         is_note: A writer's note, not part of the play.
         is_direction: Indication, sound design or music: inside a speech or between speeches.
         is_indication: An acting or stage direction (it can target a speaker).
+        is_sound_design: A sound effect or an ambience the sound library can be asked for.
         spans_lines: A cue (sound, music) that can last until a later line.
         separates_turns: Between two speeches, it makes the second one not a direct reply.
         holds_inline_directions: Its text can hold typed words of other types ("(whispering)" in a dialog).
@@ -49,6 +50,7 @@ class LineTypeSpec:
     is_note: bool = False
     is_direction: bool = False
     is_indication: bool = False
+    is_sound_design: bool = False
     spans_lines: bool = False
     separates_turns: bool = False
     holds_inline_directions: bool = False
@@ -120,6 +122,7 @@ _LINE_TYPES = (
     LineTypeSpec(
         ScriptElementType.SOUND_DESIGN,
         is_direction=True,
+        is_sound_design=True,
         spans_lines=True,
         separates_turns=True,
         editable_order=4,
@@ -183,6 +186,11 @@ def list_line_types(
 def list_editable_types() -> tuple[ScriptElementType, ...]:
     """The types the user chooses from (Change type menu, layouts, list tabs), in their usual order."""
     return list_line_types(lambda line_type: line_type.editable_order is not None)
+
+
+def list_sound_design_types() -> tuple[ScriptElementType, ...]:
+    """The sound effects and ambiences of a script (what the sound library is asked for)."""
+    return list_line_types(lambda line_type: line_type.is_sound_design)
 
 
 def list_direction_types() -> tuple[ScriptElementType, ...]:

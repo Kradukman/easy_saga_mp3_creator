@@ -76,8 +76,13 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   `ml/sound_analysis.py` (`ml/sound_tagger.py` CED on sherpa-onnx, 10 s chunks; `ml/clap_model.py` + `clap_audio_features.py`
   CLAP on onnxruntime; word vectors cached by `CachingTextEmbedder`) → `sound_analysed` → `LibraryContent.set_analysis`.
   "Already analysed" = `needs_analysis` (model names + a signature of the user's words, `sound_analysis_settings.py`).
-- File names: `core/.../file_name_words.py` (name + folders → English words; French via `sound_glossary.py` + the
-  user's glossary) → `LibraryContent.add_name_words` → queued with the sound → CLAP scores each kept label against the
+- File names: `core/.../file_name_words.py` (name + folders → English words; French via `sound_glossary.py`, data in
+  `sound_glossary_fr_en.tsv` (~1,500 entries, French forms, one-letter typos), + the user's glossary;
+  `get_text_words` reads a script direction as French)
+- Words to check (Tools ▸ Sound analysis…): `unknown_words_box.py` ← texts from `LibraryContent.list_name_texts` and
+  `EpisodePages.list_sound_design_texts` (given to `SoundLibraryWindow` by `MainWindow`; `script_overview.
+  list_sound_design_texts`, `line_types.list_sound_design_types`) → `core/.../unknown_words.py` → proposals by
+  `ml/word_translation.py` (Qwen, `LabelReranker.answer_briefly`) → `words_added` → `TagSettingsBox.add_glossary_lines`. → `LibraryContent.add_name_words` → queued with the sound → CLAP scores each kept label against the
   name (`SoundAnalysis.name_words`, `name_label_scores`).
 - Tags: one place, `core/.../sound_tagging.py` (`SoundTagging.get_tags`, built by `LibraryContent.build_tagging`):
   `sound_tag_fusion.py` (cascade / weighted / union, then the name's words and agreement; numbers at its top) →

@@ -8,7 +8,13 @@ from bisect import bisect_right
 from dataclasses import dataclass
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type, list_line_types
+from easy_saga.core.episode.script.line_types import (
+    is_cue_type,
+    is_dialog_type,
+    is_scene_heading_type,
+    list_line_types,
+    list_sound_design_types,
+)
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -125,6 +131,11 @@ def list_occurrences(
                 )
             )
     return occurrences
+
+
+def list_sound_design_texts(analyzed_script: AnalyzedScript) -> list[str]:
+    """The text of each sound-design direction, in reading order ("bruit : pas, échelle", "porte")."""
+    return [occurrence.text for occurrence in list_occurrences(analyzed_script, set(list_sound_design_types()))]
 
 
 def compute_character_stats(analyzed_script: AnalyzedScript) -> list[CharacterStats]:

@@ -160,6 +160,12 @@ class TagSettingsBox(QGroupBox):
         set_own_words(self.own_words_field.text())
         self.words_changed.emit()
 
+    def add_glossary_lines(self, word_pairs: list[tuple[str, str]]) -> None:
+        """Append "word = english" lines to "Your glossary" (saved a moment later, as if typed)."""
+        current_text = self.glossary_field.toPlainText().rstrip("\n")
+        added_lines = [f"{word} = {english}" for word, english in word_pairs]
+        self.glossary_field.setPlainText("\n".join(line for line in (current_text, *added_lines) if line))
+
     def _save_glossary(self) -> None:
         if self.glossary_field.toPlainText() != get_glossary_text():
             set_glossary_text(self.glossary_field.toPlainText())

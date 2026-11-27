@@ -4,6 +4,8 @@ Re-ranking, not free generation: the model reads the question, and we compare th
 probabilities it gives to the first token of each allowed label. The answer is
 therefore always one of the labels, with a confidence, in a single forward pass
 (~0.3 s on a laptop CPU with Qwen2.5-0.5B-Instruct int8).
+It can also answer a few words freely (`answer_briefly`: one forward pass per word piece, ~0.1 s each), used to
+propose the English of a word, which the user then checks.
 The model is loaded on the first call, not when the app starts.
 """
 
@@ -35,6 +37,22 @@ class LabelReranker:
         self._loading_lock = threading.Lock()
         self._session: onnxruntime.InferenceSession | None = None
         self._tokenizer: Tokenizer | None = None
+
+    def answer_briefly(self, system_message: str, question: str, largest_token_count: int = 8) -> str:
+        """The model's short answer (greedy, up to `largest_token_count` tokens, stopped at a line end or a full
+        stop)."""
+        self._load_model_once()
+        prompt_text = _CHAT_PROMPT_TEMPLATE.format(system_message=system_message, question=question)
+        prompt_token_ids = self._tokenizer.encode(prompt_text).ids[-_MAX_PROMPT_TOKENS:]
+        end_token_id = self._tokenizer.token_to_id("<|im_end|>")
+        answer_token_ids: list[int] = []
+        for _ in range(largest_token_count):
+            next_token_id = int(self._compute_next_token_logits(prompt_token_ids + answer_token_ids).argmax())
+            next_text = self._tokenizer.decode([next_token_id])
+            if next_token_id == end_token_id or "\n" in next_text or next_text.strip() == ".":
+                break
+            answer_token_ids.append(next_token_id)
+        return self._tokenizer.decode(answer_token_ids).strip()
 
     def rank_labels(self, question: str, labels: list[str]) -> list[float]:
         """Probability of each label as the answer to `question` (same order, summing to 1).
