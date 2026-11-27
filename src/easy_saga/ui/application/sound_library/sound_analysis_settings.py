@@ -1,8 +1,10 @@
 """The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
-are combined into tags, how many tags at most, and the user's own words (CLAP may tag a sound with any of them).
+are combined into tags, how many tags at most, the user's own words (CLAP may tag a sound with any of them) and the
+user's glossary (their file names' words in English, added to the built-in one).
 
 Changing the mode, the weight or the number of tags only recomputes the tags from the saved scores; changing the
-words makes the sounds to be analysed again (`get_analysis_model_names`), as CLAP must compare them with each sound.
+words or the glossary makes the sounds to be analysed again (`get_analysis_model_names`), as CLAP must compare them
+with each sound.
 """
 
 import hashlib
@@ -10,11 +12,13 @@ import hashlib
 from PySide6.QtCore import QSettings
 
 from easy_saga.core.application.sound_library.library_scan import SoundAnalysis
+from easy_saga.core.application.sound_library.sound_glossary import parse_user_glossary
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
     DEFAULT_MAX_TAGS,
     DEFAULT_TAGGER_WEIGHT,
     FusionMode,
     FusionSettings,
+    NameEvidence,
     choose_tags,
 )
 from easy_saga.ml.clap_model import ClapModel
@@ -24,6 +28,9 @@ FUSION_MODE_SETTING = "sound_library/fusion_mode"
 TAGGER_WEIGHT_SETTING = "sound_library/tagger_weight"
 MAX_TAGS_SETTING = "sound_library/max_tags"
 OWN_WORDS_SETTING = "sound_library/own_words"  # comma-separated words
+GLOSSARY_SETTING = "sound_library/glossary"  # lines "word = english words"
+# Bumped when what an analysis holds changes: every sound is analysed again once.
+_ANALYSIS_VERSION = "names-v1"
 _WORDS_SIGNATURE_LENGTH = 8
 
 
@@ -54,18 +61,38 @@ def set_own_words(words_text: str) -> None:
     QSettings().setValue(OWN_WORDS_SETTING, words_text)
 
 
+def get_glossary_text() -> str:
+    return QSettings().value(GLOSSARY_SETTING, "")
+
+
+def set_glossary_text(glossary_text: str) -> None:
+    QSettings().setValue(GLOSSARY_SETTING, glossary_text)
+
+
+def get_user_glossary() -> dict[str, str]:
+    return parse_user_glossary(get_glossary_text())
+
+
 def get_analysis_model_names() -> tuple[str, ...]:
-    """What an analysis was made with: both models, and the user's words (other words: analyse again)."""
-    model_names = (SoundTagger.model_name, ClapModel.model_name)
+    """What an analysis was made with: both models, what an analysis holds, and the user's words and glossary
+    (other ones: analyse again)."""
+    model_names = (SoundTagger.model_name, ClapModel.model_name, _ANALYSIS_VERSION)
     own_words = get_own_words()
-    if not own_words:
-        return model_names
-    words_signature = hashlib.sha1("\n".join(own_words).encode("utf-8")).hexdigest()[:_WORDS_SIGNATURE_LENGTH]
-    return (*model_names, f"words-{words_signature}")
+    if own_words:
+        model_names += (f"words-{_sign(chr(10).join(own_words))}",)
+    user_glossary = get_user_glossary()
+    if user_glossary:
+        model_names += (f"glossary-{_sign(repr(sorted(user_glossary.items())))}",)
+    return model_names
 
 
 def get_sound_tags(analysis: SoundAnalysis | None, fusion_settings: FusionSettings) -> list[str]:
-    """The tags of an analysed sound ([] when not analysed)."""
+    """The tags of an analysed sound ([] when not analysed): its name's words, then what both models heard."""
     if analysis is None:
         return []
-    return choose_tags(analysis.tagger_scores, analysis.clap_scores, fusion_settings)
+    name_evidence = NameEvidence(analysis.name_words, analysis.name_label_scores)
+    return choose_tags(analysis.tagger_scores, analysis.clap_scores, fusion_settings, name_evidence)
+
+
+def _sign(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:_WORDS_SIGNATURE_LENGTH]

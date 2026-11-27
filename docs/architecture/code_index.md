@@ -85,6 +85,14 @@ Application level: what belongs to the app itself, shared by every project (the 
 ## src/easy_saga/core/application/sound_library/__init__.py
 The sound library: the folders of sounds given by the user, scanned with their subfolders.
 
+## src/easy_saga/core/application/sound_library/file_name_words.py
+What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
+- uses: core.application.sound_library.sound_glossary
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_models
+- class `NameWords`: The English words of a sound's name.
+  - methods: is_meaningful
+- functions: `get_name_words()`: The English words of the file name and of its folders below `library_folder`.
+
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
 - uses: core.application.sound_library.library_scan
@@ -115,13 +123,20 @@ The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text 
 - functions: `write_reaper_file_list()`: Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file.; `build_reaper_file_list()`
 - constants: DESCRIPTION_TAG_COUNT, SOUND_GENRE
 
+## src/easy_saga/core/application/sound_library/sound_glossary.py
+French words of sound-design file names, in English (the language CLAP and AudioSet understand).
+- used by: core.application.sound_library.file_name_words, ui.application.sound_library.sound_analysis_settings
+- functions: `fold_accents()`: "Fenêtre" → "Fenetre": file names are written with or without accents.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
+- constants: BUILT_IN_GLOSSARY, GENERIC_WORDS
+
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
 - used by: core.application.sound_library.reaper_file_list, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.tag_settings_box
 - class `FusionMode`
 - class `FusionSettings`
-- functions: `choose_tags()`: The sound's tags, best first.; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0.
-- constants: CLAP_SPREAD, CLAP_THRESHOLD, UNION_TAGGER_THRESHOLD, WEIGHTED_THRESHOLD, CASCADE_CANDIDATE_THRESHOLD, CASCADE_CANDIDATE_COUNT, CASCADE_CLAP_AGREEMENT, CASCADE_TAGGER_SURE, TAG_SEPARATOR, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
+- class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
+- functions: `choose_tags()`: The sound's tags, best first: the name's words, then the audio tags (those agreeing with the name first).; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0.
+- constants: CLAP_SPREAD, CLAP_THRESHOLD, UNION_TAGGER_THRESHOLD, WEIGHTED_THRESHOLD, CASCADE_CANDIDATE_THRESHOLD, CASCADE_CANDIDATE_COUNT, CASCADE_CLAP_AGREEMENT, CASCADE_TAGGER_SURE, TAG_SEPARATOR, NAME_AGREEMENT, NAME_RESCUE_AGREEMENT, NAME_RESCUE_TAGGER, NAME_RESCUE_CLAP, UNSUPPORTED_TAGGER_SURE, UNSUPPORTED_CLAP_SURE, IGNORED_LABELS, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
 
 ## src/easy_saga/core/episode/__init__.py
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
@@ -912,11 +927,11 @@ Application ▸ Sound library…: the window, its folder tree, its list of sound
 
 ## src/easy_saga/ui/application/sound_library/library_content.py
 What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
-- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, ui.common.background_task
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, ui.common.background_task
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryContent`
   - signals: folder_listed(object), content_changed()
-  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, set_analysis, save_soon, save_now (+6 private)
+  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, add_name_words, set_analysis, save_soon, save_now (+6 private)
 - functions: `get_library_index_path()`
 - constants: LIBRARY_INDEX_FILE_NAME
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
@@ -980,7 +995,7 @@ Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_queue.py
 Analyse sounds of the library one after the other in the background (Analyze, Analyze all), and stop on demand.
-- uses: core.application.sound_library.library_scan, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.common.background_task
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.common.background_task
 - used by: ui.application.sound_library.sound_library_window
 - class `SoundAnalysisQueue`
   - signals: sound_analysed(object, object), progressed(int, int), finished(int)
@@ -990,10 +1005,10 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_settings.py
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
 - used by: ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box
-- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_analysis_model_names()`: What an analysis was made with: both models, and the user's words (other words: analyse again).; `get_sound_tags()`: The tags of an analysed sound ([] when not analysed).
-- constants: FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING
+- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, and the user's words and glossary; `get_sound_tags()`: The tags of an analysed sound ([] when not analysed): its name's words, then what both models heard.
+- constants: FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
@@ -1023,10 +1038,10 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 
 ## src/easy_saga/ui/application/sound_library/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
-- uses: core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
 - used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box
 - class `SoundModels`
-- functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library (the word vectors are saved when new).
+- functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
 
 ## src/easy_saga/ui/application/sound_library/sound_models_box.py
 The sound models in Tools ▸ Sound analysis…: their size, whether they are downloaded, Download / Cancel and the

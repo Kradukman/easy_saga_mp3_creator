@@ -43,6 +43,7 @@ from easy_saga.ui.application.sound_library.sound_analysis_settings import (
     get_analysis_model_names,
     get_fusion_settings,
     get_sound_tags,
+    get_user_glossary,
 )
 from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
 from easy_saga.ui.common.retranslation import follow_changes
@@ -110,12 +111,14 @@ class SoundLibraryWindow(QDialog):
     def analyze_folder(self, folder: LibraryFolder) -> None:
         """Analyse the sounds of `folder` and of its subfolders not analysed yet (nothing without the models)."""
         if are_sound_models_downloaded():
-            self.analysis_queue.add_sounds(self.content.list_sounds_to_analyse(folder, get_analysis_model_names()))
+            sounds = self.content.list_sounds_to_analyse(folder, get_analysis_model_names())
+            self.analysis_queue.add_sounds(self.content.add_name_words(sounds, get_user_glossary()))
 
     def analyze_sounds(self, sound_paths: list[Path]) -> None:
         """Analyse these sounds, even if they already were (right-click a sound ▸ Analyze)."""
         if are_sound_models_downloaded():
-            self.analysis_queue.add_sounds(self.content.find_sounds(sound_paths))
+            sounds = self.content.find_sounds(sound_paths)
+            self.analysis_queue.add_sounds(self.content.add_name_words(sounds, get_user_glossary()))
 
     def is_scanning(self) -> bool:
         return self.content.is_scanning()

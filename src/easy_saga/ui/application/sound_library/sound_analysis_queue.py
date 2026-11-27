@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
+from easy_saga.core.application.sound_library.file_name_words import NameWords
 from easy_saga.core.application.sound_library.library_scan import LibrarySound
 from easy_saga.ui.application.sound_library.sound_analysis_settings import get_analysis_model_names, get_own_words
 from easy_saga.ui.application.sound_library.sound_models import analyze_library_sound, get_shared_sound_models
@@ -23,7 +24,7 @@ class SoundAnalysisQueue(QObject):
 
     def __init__(self, parent: QObject) -> None:
         super().__init__(parent)
-        self._waiting_sounds: list[LibrarySound] = []
+        self._waiting_sounds: list[tuple[LibrarySound, NameWords]] = []
         self._running_sound: LibrarySound | None = None
         self._done_count = 0
         self._asked_count = 0
@@ -32,12 +33,12 @@ class SoundAnalysisQueue(QObject):
     def is_running(self) -> bool:
         return self._running_sound is not None
 
-    def add_sounds(self, sounds: list[LibrarySound]) -> None:
-        """Queue the sounds not already waiting or running; starts if idle."""
-        queued_paths = {sound.path for sound in self._waiting_sounds}
+    def add_sounds(self, sounds: list[tuple[LibrarySound, NameWords]]) -> None:
+        """Queue the sounds (each with its name's words) not already waiting or running; starts if idle."""
+        queued_paths = {sound.path for sound, _name_words in self._waiting_sounds}
         if self._running_sound is not None:
             queued_paths.add(self._running_sound.path)
-        new_sounds = [sound for sound in sounds if sound.path not in queued_paths]
+        new_sounds = [(sound, name_words) for sound, name_words in sounds if sound.path not in queued_paths]
         self._waiting_sounds.extend(new_sounds)
         self._asked_count += len(new_sounds)
         if new_sounds and self._running_sound is None:
@@ -54,10 +55,11 @@ class SoundAnalysisQueue(QObject):
         if not self._waiting_sounds:
             self._end()
             return
-        self._running_sound = self._waiting_sounds.pop(0)
+        self._running_sound, name_words = self._waiting_sounds.pop(0)
         analysis_task = BackgroundTask(
             analyze_library_sound,
             self._running_sound,
+            name_words,
             get_shared_sound_models(),
             get_own_words(),
             get_analysis_model_names(),

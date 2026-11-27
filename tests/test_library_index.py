@@ -79,3 +79,21 @@ def test_needs_analysis_when_never_analysed_or_by_other_models(tmp_path):
     assert not needs_analysis(analysed_sound, MODELS)
     assert needs_analysis(analysed_sound, ("ced-v2", "clap"))
     assert needs_analysis(other_sound, MODELS)
+
+
+def test_the_names_words_are_saved_and_old_analyses_read_without_them(tmp_path):
+    _write_files(tmp_path, "Sons/pas_neige.wav")
+    library_folder = scan_library_folder(tmp_path / "Sons")
+    named_analysis = SoundAnalysis(MODELS, {}, {}, (0.0,) * 512, 1.0, ("footsteps", "snow"), {"Run": 0.66})
+    set_sound_analysis(library_folder, library_folder.audio_files[0], named_analysis)
+    index_path = tmp_path / "library_index.json"
+    save_library_index(index_path, [library_folder])
+    loaded_analysis = load_library_index(index_path)[0].audio_files[0].analysis
+    assert (loaded_analysis.name_words, loaded_analysis.name_label_scores) == (("footsteps", "snow"), {"Run": 0.66})
+
+    index_text = index_path.read_text().replace(
+        ', "name_words": ["footsteps", "snow"], "name_labels": {"Run": 0.66}', ""
+    )
+    index_path.write_text(index_text)
+    old_analysis = load_library_index(index_path)[0].audio_files[0].analysis
+    assert (old_analysis.name_words, old_analysis.name_label_scores) == ((), {})

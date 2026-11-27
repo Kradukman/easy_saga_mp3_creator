@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths
 
+from easy_saga.core.application.sound_library.file_name_words import NameWords
 from easy_saga.core.application.sound_library.library_scan import LibrarySound, SoundAnalysis
 from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.model_files import (
@@ -58,12 +59,18 @@ def get_shared_sound_models() -> SoundModels:
 
 
 def analyze_library_sound(
-    sound: LibrarySound, sound_models: SoundModels, own_words: tuple[str, ...], model_names: tuple[str, ...]
+    sound: LibrarySound,
+    name_words: NameWords,
+    sound_models: SoundModels,
+    own_words: tuple[str, ...],
+    model_names: tuple[str, ...],
 ) -> SoundAnalysis:
-    """Background task: both models on one sound of the library (the word vectors are saved when new)."""
+    """Background task: both models on one sound of the library, checked against its name (the word vectors are
+    saved when new)."""
     vocabulary = [*sound_models.tagger.get_labels(), *own_words]
+    name_texts = list(dict.fromkeys([*name_words.words, name_words.phrase] if name_words.phrase else name_words.words))
     model_scores = analyze_sound(
-        sound.path, sound_models.tagger, sound_models.clap_model, sound_models.word_embedder, vocabulary
+        sound.path, sound_models.tagger, sound_models.clap_model, sound_models.word_embedder, vocabulary, name_texts
     )
     sound_models.word_cache.save()
     return SoundAnalysis(
@@ -72,6 +79,8 @@ def analyze_library_sound(
         clap_scores=model_scores.clap_scores,
         clap_vector=tuple(model_scores.clap_vector),
         duration_seconds=model_scores.duration_seconds,
+        name_words=name_words.words,
+        name_label_scores=model_scores.name_label_scores,
     )
 
 

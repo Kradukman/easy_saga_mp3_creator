@@ -22,7 +22,7 @@ def analysed_paths(monkeypatch):
     """Stand-in models (ready); the paths they analysed, in order."""
     analysed_paths = []
 
-    def analyze_like_its_name(sound, _sound_models, _own_words, model_names):
+    def analyze_like_its_name(sound, _name_words, _sound_models, _own_words, model_names):
         analysed_paths.append(sound.path)
         label = sound.path.stem.capitalize()
         return SoundAnalysis(model_names, {label: 0.9, "Animal": 0.6}, {label: 0.7, "Animal": 0.66}, (0.1,) * 512, 1.5)

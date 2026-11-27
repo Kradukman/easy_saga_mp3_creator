@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QObject, QStandardPaths, QTimer, Signal
 
+from easy_saga.core.application.sound_library.file_name_words import NameWords, get_name_words
 from easy_saga.core.application.sound_library.library_index import (
     load_library_index,
     merge_scan,
@@ -87,6 +88,17 @@ class LibraryContent(QObject):
             for sound in library_folder.list_all_audio_files()
             if sound.path in wanted_paths
         ]
+
+    def add_name_words(
+        self, sounds: list[LibrarySound], user_glossary: dict[str, str]
+    ) -> list[tuple[LibrarySound, NameWords]]:
+        """Each sound with the English words of its name (`file_name_words.py`), for its analysis."""
+        sounds_with_names: list[tuple[LibrarySound, NameWords]] = []
+        for sound in sounds:
+            library_folder = self._find_library_folder(sound.path)
+            library_path = library_folder.path if library_folder is not None else sound.path.parent
+            sounds_with_names.append((sound, get_name_words(sound.path, library_path, user_glossary)))
+        return sounds_with_names
 
     def set_analysis(self, sound: LibrarySound, analysis: SoundAnalysis) -> LibrarySound | None:
         """Keep the analysis with the sound; the sound as now listed, or None if it changed or left the library."""

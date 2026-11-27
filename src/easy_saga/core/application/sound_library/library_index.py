@@ -127,6 +127,8 @@ def _analysis_to_json(analysis: SoundAnalysis) -> dict:
         "clap": {word: round(score, _SCORE_DECIMALS) for word, score in analysis.clap_scores.items()},
         "vector": base64.b64encode(vector_bytes).decode("ascii"),
         "duration": round(analysis.duration_seconds, 3),
+        "name_words": list(analysis.name_words),
+        "name_labels": {label: round(score, _SCORE_DECIMALS) for label, score in analysis.name_label_scores.items()},
     }
 
 
@@ -138,4 +140,6 @@ def _analysis_from_json(analysis_json: dict) -> SoundAnalysis:
         clap_scores=dict(analysis_json["clap"]),
         clap_vector=tuple(float(value) for value in vector_values),
         duration_seconds=analysis_json["duration"],
+        name_words=tuple(analysis_json.get("name_words", ())),  # absent in the analyses made before names counted
+        name_label_scores=dict(analysis_json.get("name_labels", {})),
     )

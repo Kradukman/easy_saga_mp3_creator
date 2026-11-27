@@ -26,6 +26,8 @@ class SoundAnalysis:
         clap_scores: CLAP's best words and their similarity, best first.
         clap_vector: The sound's CLAP vector (512 values), to compare it later with any text.
         duration_seconds: Length of the sound.
+        name_words: The English words of its file name (`file_name_words.py`; empty: the name means nothing).
+        name_label_scores: How close each kept label is to the name, for CLAP (text to text, about 0.1–0.9).
     """
 
     model_names: tuple[str, ...]
@@ -33,6 +35,8 @@ class SoundAnalysis:
     clap_scores: dict[str, float]
     clap_vector: tuple[float, ...]
     duration_seconds: float
+    name_words: tuple[str, ...] = ()
+    name_label_scores: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

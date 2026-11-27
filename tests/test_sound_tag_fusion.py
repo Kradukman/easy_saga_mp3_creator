@@ -5,6 +5,7 @@ import pytest
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
     FusionMode,
     FusionSettings,
+    NameEvidence,
     choose_tags,
     get_clap_relative_scores,
 )
@@ -45,3 +46,40 @@ def test_weighted_mixes_both_scores():
 def test_at_most_max_tags_are_kept():
     settings = FusionSettings(FusionMode.UNION, max_tags=2)
     assert choose_tags(TAGGER_SCORES, CLAP_SCORES, settings) == ["Horse", "Clip-clop"]
+
+
+# Footsteps in snow named "pas_neige": CLAP prefers "Run", CED hears the footsteps; "Zipper" is noise.
+SNOW_TAGGER = {"Walk, footsteps": 0.77, "Run": 0.02, "Zipper (clothing)": 0.04, "Sound effect": 0.3}
+SNOW_CLAP = {"Run": 0.70, "Walk, footsteps": 0.69, "Crunch": 0.60, "Zipper (clothing)": 0.40}
+SNOW_NAME = NameEvidence(
+    ("footsteps", "snow"),
+    {"Walk, footsteps": 0.76, "Run": 0.66, "Crunch": 0.62, "Zipper (clothing)": 0.72, "Sound effect": 0.3},
+)
+
+
+def test_the_names_words_come_first_unless_a_tag_says_them():
+    assert choose_tags(SNOW_TAGGER, SNOW_CLAP, FusionSettings(), SNOW_NAME) == ["snow", "Walk, footsteps", "Run"]
+
+
+def test_the_name_rescues_a_label_the_sound_supports():
+    name = NameEvidence(("glass", "break"), {"Smash, crash": 0.81, "Glass": 0.53})
+    tags = choose_tags({"Glass": 0.57, "Smash, crash": 0.16}, {"Glass": 0.7}, FusionSettings(), name)
+    assert tags == ["break", "Smash, crash", "Glass"]  # Glass: not close to the name, but CED is sure
+
+
+def test_a_tag_the_name_does_not_support_needs_sure_models():
+    name = NameEvidence(("corridor", "ambience"), {"Inside, small room": 0.84, "Ship": 0.3})
+    tagger = {"Inside, small room": 0.12, "Ship": 0.05}
+    clap = {"Inside, small room": 0.62, "Ship": 0.55}  # Ship: CLAP relative 0.53, under 0.6
+    assert choose_tags(tagger, clap, FusionSettings(), name) == ["corridor", "ambience", "Inside, small room"]
+
+
+def test_a_name_unrelated_to_the_sound_leaves_the_audio_tags():
+    name = NameEvidence(("icon",), {"Flap": 0.3, "Clatter": 0.2})
+    tagger, clap = {"Flap": 0.2, "Clatter": 0.1}, {"Flap": 0.6, "Clatter": 0.58}
+    assert choose_tags(tagger, clap, FusionSettings(), name) == ["icon", "Flap", "Clatter"]
+
+
+def test_a_plural_name_word_said_by_a_label_is_not_repeated():
+    name = NameEvidence(("birds",), {"Bird": 0.9})
+    assert choose_tags({"Bird": 0.8}, {"Bird": 0.7}, FusionSettings(), name) == ["Bird"]
