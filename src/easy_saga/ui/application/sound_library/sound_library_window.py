@@ -112,6 +112,11 @@ class SoundLibraryWindow(QDialog):
         if are_sound_models_downloaded():
             self.analysis_queue.add_sounds(self.content.list_sounds_to_analyse(folder, get_analysis_model_names()))
 
+    def analyze_sounds(self, sound_paths: list[Path]) -> None:
+        """Analyse these sounds, even if they already were (right-click a sound ▸ Analyze)."""
+        if are_sound_models_downloaded():
+            self.analysis_queue.add_sounds(self.content.find_sounds(sound_paths))
+
     def is_scanning(self) -> bool:
         return self.content.is_scanning()
 
@@ -173,6 +178,7 @@ class SoundLibraryWindow(QDialog):
         self.drop_watcher.folders_dropped.connect(self.add_folders)
         self.folder_tree.folder_selected.connect(self._on_folder_selected)
         self.folder_tree.analysis_requested.connect(self.analyze_folder)
+        self.sound_list.sounds_analysis_requested.connect(self.analyze_sounds)
         self.content.folder_listed.connect(self.folder_tree.show_scanned_folder)
         self.content.content_changed.connect(self._update_summary)
         self.analysis_queue.sound_analysed.connect(self._on_sound_analysed)
@@ -237,6 +243,7 @@ class SoundLibraryWindow(QDialog):
         are_models_ready = are_sound_models_downloaded()
         self.analyze_all_button.setEnabled(are_models_ready)
         self.folder_tree.set_analysis_available(are_models_ready)
+        self.sound_list.set_analysis_available(are_models_ready)
         self.analyze_all_button.setToolTip(
             self.tr("Tag the sounds not analysed yet.")
             if are_models_ready

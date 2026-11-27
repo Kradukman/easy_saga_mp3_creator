@@ -189,3 +189,17 @@ def test_new_own_words_make_the_sounds_analysed_again(qtbot, tmp_path, analysed_
     assert window.summary_label.text() == "Folders: 1 · Sounds: 1 · Analysed: 0"
     _analyze_all(qtbot, window)
     assert len(analysed_paths) == 2
+
+
+def test_analyze_selected_sounds_again_from_their_menu(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav", "Sons/rain.wav", "Sons/wind.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    for name in ("horse.wav", "wind.wav"):
+        window.sound_list._items_by_path[tmp_path / "Sons" / name].setSelected(True)
+    [analyze_action] = window.sound_list.build_context_menu().actions()
+    analyze_action.trigger()
+    qtbot.waitUntil(lambda: not window.analysis_queue.is_running())
+    assert analysed_paths[3:] == [tmp_path / "Sons" / "horse.wav", tmp_path / "Sons" / "wind.wav"]

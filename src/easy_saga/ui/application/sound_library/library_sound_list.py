@@ -3,12 +3,13 @@
 Columns: name, tags (or "Not analysed" in the muted color), format, size, and the subfolder it is in (empty when in
 the selected folder itself). Sortable by any column; the size sorts by bytes, not by its text. A sound's tags are
 updated in place as soon as it is analysed (`show_sound_tags`), without rebuilding the list.
+Several sounds can be selected; right-click ▸ Analyze analyses them (again, if they already were).
 """
 
 from pathlib import Path
 
-from PySide6.QtCore import QLocale, Qt
-from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem, QWidget
+from PySide6.QtCore import QLocale, QPoint, Qt, Signal
+from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR, FusionSettings
@@ -23,13 +24,19 @@ _TAGS_COLUMN_WIDTH = 320
 
 
 class LibrarySoundList(QTreeWidget):
+    sounds_analysis_requested = Signal(list)  # list[Path]: analyse these sounds, even if already analysed
+
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._items_by_path: dict[Path, QTreeWidgetItem] = {}
+        self._is_analysis_available = False
         self.setColumnCount(5)
         self.setRootIsDecorated(False)
         self.setUniformRowHeights(True)  # fast with many sounds
         configure_list_view(self)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)  # several sounds at once
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._on_context_menu_requested)
         self.header().setStretchLastSection(False)
         self.header().setSectionResizeMode(_TAGS_COLUMN, self.header().ResizeMode.Interactive)
         self.setColumnWidth(_TAGS_COLUMN, _TAGS_COLUMN_WIDTH)
@@ -66,6 +73,25 @@ class LibrarySoundList(QTreeWidget):
         if sound_item is not None:
             self._show_tags(sound_item, sound_tags, is_analysed=True)
 
+    def set_analysis_available(self, is_available: bool) -> None:
+        """Whether Analyze is offered (the sound models are downloaded)."""
+        self._is_analysis_available = is_available
+
+    def get_selected_paths(self) -> list[Path]:
+        return [path for path, item in self._items_by_path.items() if item.isSelected()]
+
+    def build_context_menu(self) -> QMenu:
+        """The right-click menu of the selected sounds (built apart so tests can trigger its actions)."""
+        context_menu = QMenu(self)
+        context_menu.setToolTipsVisible(True)
+        selected_paths = self.get_selected_paths()
+        analyze_action = context_menu.addAction(self.tr("Analyze"))
+        analyze_action.setEnabled(self._is_analysis_available and bool(selected_paths))
+        if not self._is_analysis_available:
+            analyze_action.setToolTip(self.tr("Download the sound models first (Tools ▸ Sound analysis…)."))
+        analyze_action.triggered.connect(lambda: self.sounds_analysis_requested.emit(selected_paths))
+        return context_menu
+
     def list_shown_names(self) -> list[str]:
         """The file names shown, in the shown order."""
         return [self.topLevelItem(index).text(_NAME_COLUMN) for index in range(self.topLevelItemCount())]
@@ -82,6 +108,13 @@ class LibrarySoundList(QTreeWidget):
         else:
             sound_item.setText(_TAGS_COLUMN, self.tr("Not analysed"))
             sound_item.setForeground(_TAGS_COLUMN, current_tokens().color("text_muted"))
+
+    def _on_context_menu_requested(self, position: QPoint) -> None:
+        if self.itemAt(position) is None:
+            return
+        context_menu = self.build_context_menu()
+        context_menu.exec(self.viewport().mapToGlobal(position))
+        context_menu.deleteLater()
 
     def _color_not_analysed(self) -> None:
         for sound_item in self._items_by_path.values():

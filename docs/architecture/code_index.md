@@ -916,7 +916,7 @@ What the sound library holds: each library folder's latest list (saved or scanne
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryContent`
   - signals: folder_listed(object), content_changed()
-  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, set_analysis, save_soon, save_now (+6 private)
+  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, set_analysis, save_soon, save_now (+6 private)
 - functions: `get_library_index_path()`
 - constants: LIBRARY_INDEX_FILE_NAME
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
@@ -955,8 +955,11 @@ The sounds of the folder selected in the library tree: its own audio files and t
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, ui.application.sound_library.sound_analysis_settings, ui.common.layout_helpers, ui.common.retranslation, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
 - class `LibrarySoundList`
-  - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_names, get_shown_tags (+2 private)
+  - signals: sounds_analysis_requested(list)
+  - methods: __init__, retranslate, show_folder, show_sound_tags, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+3 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
+- connects: analyze_action.triggered → lambda: self.sounds_analysis_requested.emit(selected_paths)
+- connects: self.customContextMenuRequested → self._on_context_menu_requested
 
 ## src/easy_saga/ui/application/sound_library/reaper_export.py
 Write the sound library with its tags as Reaper's "Easy Saga sound library" database, and add it to Reaper's
@@ -997,7 +1000,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
-  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, is_scanning, retranslate (+12 private)
+  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, is_scanning, retranslate (+12 private)
 - connects: self.add_folder_button.clicked → self._on_add_folder_clicked
 - connects: self.analysis_dialog.models_box.models_downloaded → self._show_analysis_availability
 - connects: self.analysis_dialog.reaper_export_requested → self._export_to_reaper
@@ -1015,6 +1018,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.remove_folder_button.clicked → self._on_remove_folder_clicked
 - connects: self.rescan_button.clicked → self.rescan_library
 - connects: self.settings_button.clicked → self.show_analysis_settings
+- connects: self.sound_list.sounds_analysis_requested → self.analyze_sounds
 - connects: self.stop_button.clicked → self.analysis_queue.stop
 
 ## src/easy_saga/ui/application/sound_library/sound_models.py
