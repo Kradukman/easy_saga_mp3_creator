@@ -1,5 +1,5 @@
-"""The volume changes of a rush, in a block: drawn on its waveform, heard through its playback, listed in a note,
-reset from the waveform's right-click menu. Never written into the audio file.
+"""The volume changes of an audio file (a rush, a clip, a library sound): drawn on its waveform, heard through its
+playback, listed in a note, reset from the waveform's right-click menu. Never written into the audio file.
 
 The waveform view asks for a change (a drag up or down); this collaborator applies it to the rush's gain (core
 functions), shows and plays it, and tells the owner (`gain_changed`) so it is saved.
@@ -22,7 +22,7 @@ from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.waveform_view import WaveformView
 
 
-class RushVolume(QObject):
+class AudioVolume(QObject):
     """The gain of one rush as one block shows and plays it."""
 
     gain_changed = Signal(object, bool)  # (the new RushGain, is the change finished: a drag let go, a reset)

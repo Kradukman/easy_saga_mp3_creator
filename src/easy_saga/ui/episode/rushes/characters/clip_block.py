@@ -26,7 +26,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.transport_bar import TransportBar
-from easy_saga.ui.episode.rushes.rush_volume import RushVolume
+from easy_saga.ui.common.audio_volume import AudioVolume
 from easy_saga.ui.common.waveform_view import WaveformView
 from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER, get_take_kind_name
 
@@ -70,7 +70,7 @@ class ClipBlock(QFrame):
         self.playback = AudioPlayback(self)
         self.volume_note_label = QLabel()
         set_text_role(self.volume_note_label, "muted")
-        self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
+        self.volume = AudioVolume(self.waveform_view, self.playback, self.volume_note_label)
         self.volume.set_gain(rush_gain)
         self.volume.gain_changed.connect(self.gain_changed)
         self._is_loaded = waveform_peaks is not None

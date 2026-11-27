@@ -25,7 +25,7 @@ from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.episode.rushes.rush_transcript_panel import RushTranscriptPanel
 from easy_saga.ui.episode.rushes.rush_voices_panel import RushVoicesPanel
 from easy_saga.ui.common.transport_bar import TransportBar
-from easy_saga.ui.episode.rushes.rush_volume import RushVolume
+from easy_saga.ui.common.audio_volume import AudioVolume
 from easy_saga.ui.common.waveform_view import WaveformView
 
 WAVEFORM_HEIGHT = 160
@@ -55,7 +55,7 @@ class RushBlock(QFrame):
         self._build_widgets()
         self._build_layout()
         self.playback = AudioPlayback(self)
-        self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
+        self.volume = AudioVolume(self.waveform_view, self.playback, self.volume_note_label)
         self.volume.gain_changed.connect(lambda _rush_gain, is_finished: is_finished and self.gain_changed.emit())
         self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
         self.transcript_panel.speakers_changed.connect(self.characters_label.show_speakers)

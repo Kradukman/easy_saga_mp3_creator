@@ -217,6 +217,29 @@
     </message>
 </context>
 <context>
+    <name>AudioVolume</name>
+    <message>
+        <location filename="../ui/common/audio_volume.py" line="51"/>
+        <source>Reset volume of the clip</source>
+        <translation>Réinitialiser le volume du clip</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/audio_volume.py" line="53"/>
+        <source>Reset volume of the selection</source>
+        <translation>Réinitialiser le volume de la sélection</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/audio_volume.py" line="60"/>
+        <source>Reset volume of the rush</source>
+        <translation>Réinitialiser le volume du rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/audio_volume.py" line="81"/>
+        <source>Volume changed</source>
+        <translation>Volume modifié</translation>
+    </message>
+</context>
+<context>
     <name>AutomaticAnalysis</name>
     <message>
         <location filename="../ui/common/ai_models.py" line="103"/>
@@ -2415,29 +2438,6 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
         <location filename="../ui/episode/rushes/rush_voices_panel.py" line="193"/>
         <source>Find again</source>
         <translation>Rechercher à nouveau</translation>
-    </message>
-</context>
-<context>
-    <name>RushVolume</name>
-    <message>
-        <location filename="../ui/episode/rushes/rush_volume.py" line="51"/>
-        <source>Reset volume of the clip</source>
-        <translation>Réinitialiser le volume du clip</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_volume.py" line="53"/>
-        <source>Reset volume of the selection</source>
-        <translation>Réinitialiser le volume de la sélection</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_volume.py" line="60"/>
-        <source>Reset volume of the rush</source>
-        <translation>Réinitialiser le volume du rush</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_volume.py" line="81"/>
-        <source>Volume changed</source>
-        <translation>Volume modifié</translation>
     </message>
 </context>
 <context>

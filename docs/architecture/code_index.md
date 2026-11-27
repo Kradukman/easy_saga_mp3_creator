@@ -64,7 +64,7 @@ SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcri
 
 ## src/easy_saga/audio/time_code.py
 Times shown to the user as hh:mm:ss.mmm.
-- used by: ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_volume
+- used by: ui.common.audio_volume, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view
 - functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).; `parse_time_code()`: Seconds from a time code typed by the user: hh:mm:ss.mmm, mm:ss.mmm or ss.mmm (a comma works as the decimal
 
 ## src/easy_saga/audio/waveform_peaks.py
@@ -246,7 +246,7 @@ A new clip linked at once, and the lines that seem to be one take, without readi
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
-- used by: core.episode.montage.montage_plan, core.project.project_model, core.project.project_storage, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rush_volume, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
+- used by: core.episode.montage.montage_plan, core.project.project_model, core.project.project_storage, ui.common.audio_volume, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
 - class `GainPassage`
 - class `RushGain`: The passages of a rush whose volume was changed, in time order (0 dB elsewhere).
   - methods: is_changed
@@ -1145,7 +1145,7 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 ## src/easy_saga/ui/common/audio_playback.py
 Play an audio file (a rush, a sound of the library): play / pause / stop / seek, with its volume changes heard.
 - uses: audio.gained_audio_stream
-- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
+- used by: ui.common.audio_player_block, ui.common.audio_volume, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
 - class `_ReaderDevice`: What the audio sink pulls its samples from: the reader's next frames.
   - methods: __init__, isSequential, readData, writeData, bytesAvailable
 - class `AudioPlayback`: One audio file at a time; tells where the playback is and whether it plays.
@@ -1172,6 +1172,17 @@ A small player for one audio file at a time: its name, its waveform and the cont
 - connects: self.transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
 - connects: self.transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
 - connects: self.waveform_view.seek_requested → self.playback.seek
+
+## src/easy_saga/ui/common/audio_volume.py
+The volume changes of an audio file (a rush, a clip, a library sound): drawn on its waveform, heard through its
+- uses: audio.time_code, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.waveform_view
+- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
+- class `AudioVolume`: The gain of one rush as one block shows and plays it.
+  - signals: gain_changed(object, bool)
+  - methods: __init__, set_gain, add_reset_entries, retranslate (+3 private)
+- connects: reset_rush_action.triggered → lambda: self._change(RushGain(), True)
+- connects: reset_selection_action.triggered → lambda: self._change(with_gain_reset(self.rush_gain, *selection), Tru…
+- connects: waveform_view.gain_change_requested → self._on_gain_change_requested
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
@@ -1406,7 +1417,7 @@ The tabs of a feature as a row of buttons (Script feature: Script, Scenes, Chara
 ## src/easy_saga/ui/common/waveform_view.py
 The waveform of an audio file (a rush, a sound of the library), its playhead, and the zoom in time (pyqtgraph).
 - uses: audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.retranslation, ui.common.theme.active_theme, ui.common.waveform_view_box
-- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
+- used by: ui.common.audio_player_block, ui.common.audio_volume, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
 - class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
   - methods: tickStrings
 - class `_EdgesOnlyRegion`: A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
@@ -1516,7 +1527,7 @@ The left column of Rushes ▸ Characters, like Script ▸ Characters: "Search a 
 
 ## src/easy_saga/ui/episode/rushes/characters/clip_block.py
 One take of a dialog in the Characters tab: a clip of a rush, shown and played on its own.
-- uses: audio.srt_file, audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, ui.common.audio_playback, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.rush_volume, ui.episode.rushes.take_kind_presentation
+- uses: audio.srt_file, audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, ui.common.audio_playback, ui.common.audio_volume, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab
 - class `ClipBlock`: A clip (rush path + row in its transcript) with its waveform, controller, kind and text.
   - signals: kind_chosen(object), unlink_requested(), move_requested(), text_edited(str), times_changed(float, float), gain_changed(object, bool), playback_started(), activated()
@@ -1622,7 +1633,7 @@ The dialogs of a character still to record: none of the episode's rushes has a t
 
 ## src/easy_saga/ui/episode/rushes/rush_block.py
 One rush in the Rushes tab: a card with its name, its waveform, its controller, its transcript, its voices, and
-- uses: audio.audio_file_info, audio.saturation_detection, audio.time_code, audio.waveform_peaks, core.episode.cycling, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.audio_playback, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rush_volume
+- uses: audio.audio_file_info, audio.saturation_detection, audio.time_code, audio.waveform_peaks, core.episode.cycling, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, ui.common.audio_playback, ui.common.audio_volume, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - used by: ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - class `RushBlock`: A card for one audio file: loading, missing, or loaded (waveform + controller).
   - signals: remove_requested(), gain_changed(), playback_started(), activated(), completeness_requested()
@@ -1764,17 +1775,6 @@ The voices of a rush, in its block: where their search stands, and one row per v
 - connects: self.similar_voices_panel.voices_merge_requested → self.voices_merge_requested
 - connects: self.similar_voices_panel.voices_said_different → self.voices_said_different
 - connects: self.status_label.linkActivated → lambda _link: self.settings_requested.emit()
-
-## src/easy_saga/ui/episode/rushes/rush_volume.py
-The volume changes of a rush, in a block: drawn on its waveform, heard through its playback, listed in a note,
-- uses: audio.time_code, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.waveform_view
-- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
-- class `RushVolume`: The gain of one rush as one block shows and plays it.
-  - signals: gain_changed(object, bool)
-  - methods: __init__, set_gain, add_reset_entries, retranslate (+3 private)
-- connects: reset_rush_action.triggered → lambda: self._change(RushGain(), True)
-- connects: reset_selection_action.triggered → lambda: self._change(with_gain_reset(self.rush_gain, *selection), Tru…
-- connects: waveform_view.gain_change_requested → self._on_gain_change_requested
 
 ## src/easy_saga/ui/episode/rushes/rushes_section.py
 The Rushes feature of an episode: its tabs, Rushes (the audio files) and Characters (the takes of each dialog),

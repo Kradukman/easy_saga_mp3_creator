@@ -256,8 +256,8 @@ the clip with a band whose edges trim it, Play plays the clip only, kind buttons
 a take opens the section as "Possible takes (N)" (`ClipTakesPanel.set_similar_clips`).
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
 `get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
-→ `WaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `rush_volume.py`
-(`RushVolume`, owned by a rush block or a clip block: redraws the peaks, gives the gain to the playback, "Volume
+→ `WaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `ui/common/audio_volume.py`
+(`AudioVolume`, owned by a rush block or a clip block: redraws the peaks, gives the gain to the playback, "Volume
 changed" note, reset entries of the right-click menu) → `RushesTab.rushes_changed` (saved). Playback:
 `audio_playback.py` plays through `QAudioSink` from `audio/gained_audio_stream.py` (`GainedAudioReader`: blocks read with
 soundfile, gain applied, clipped), since Qt's media player cannot raise the volume.
