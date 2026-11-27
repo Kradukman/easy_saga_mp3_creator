@@ -199,6 +199,24 @@
     </message>
 </context>
 <context>
+    <name>AudioPlayerBlock</name>
+    <message>
+        <location filename="../ui/common/audio_player_block.py" line="92"/>
+        <source>No sound selected</source>
+        <translation>Aucun son sélectionné</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/audio_player_block.py" line="98"/>
+        <source>Cannot read this file.</source>
+        <translation>Impossible de lire ce fichier.</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/audio_player_block.py" line="100"/>
+        <source>Loading…</source>
+        <translation>Chargement…</translation>
+    </message>
+</context>
+<context>
     <name>AutomaticAnalysis</name>
     <message>
         <location filename="../ui/common/ai_models.py" line="103"/>
@@ -944,48 +962,48 @@
 <context>
     <name>LibrarySoundList</name>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="56"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="56"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="56"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="56"/>
         <source>Subfolder</source>
         <translation>Sous-dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="56"/>
         <source>Tags</source>
         <translation>Étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="115"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="60"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="123"/>
         <source>Not analysed</source>
         <translation>Non analysé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="91"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="99"/>
         <source>Analyze</source>
         <translation>Analyser</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="94"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="102"/>
         <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
         <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="96"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="104"/>
         <source>Edit tags…</source>
         <translation>Modifier les étiquettes…</translation>
     </message>
@@ -3607,107 +3625,117 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundLibraryWindow</name>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="142"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="154"/>
         <source>Sound library</source>
         <translation>Sonothèque</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="143"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="155"/>
         <source>Add folder…</source>
         <translation>Ajouter un dossier…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="144"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="156"/>
         <source>Add a folder of sounds; its subfolders are scanned too.</source>
         <translation>Ajouter un dossier de sons ; ses sous-dossiers sont parcourus aussi.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="145"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="157"/>
         <source>Remove folder</source>
         <translation>Retirer le dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="147"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="159"/>
         <source>Take the selected folder out of the library (no file is deleted).</source>
         <translation>Retirer le dossier sélectionné de la sonothèque (aucun fichier n’est supprimé).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="149"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="161"/>
         <source>Rescan</source>
         <translation>Actualiser</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="150"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="162"/>
         <source>Scan every folder again, for the sounds added or removed since.</source>
         <translation>Parcourir à nouveau chaque dossier, pour les sons ajoutés ou retirés depuis.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="151"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="163"/>
         <source>Analyze all</source>
         <translation>Tout analyser</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="152"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="164"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="153"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="165"/>
         <source>Stop the analysis after the sound being analysed.</source>
         <translation>Arrêter l’analyse après le son en cours.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="154"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="166"/>
         <source>Analysis settings…</source>
         <translation>Réglages de l’analyse…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="155"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="167"/>
         <source>The sound models, how the tags are chosen, and Reaper.</source>
         <translation>Les modèles de sons, le choix des étiquettes, et Reaper.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="156"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="168"/>
         <source>Drop folders or audio files here.</source>
         <translation>Déposez ici des dossiers ou des fichiers audio.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="285"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="169"/>
+        <source>Auto play</source>
+        <translation>Lecture automatique</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="171"/>
+        <source>Play each sound as soon as it is clicked or reached with the arrows.</source>
+        <translation>Lire chaque son dès qu’il est cliqué ou atteint avec les flèches.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="345"/>
         <source>Folders: {0} · Sounds: {1} · Analysed: {2}</source>
         <translation>Dossiers : {0} · Sons : {1} · Analysés : {2}</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="291"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="351"/>
         <source>{0} · Analysing {1} / {2}…</source>
         <translation>{0} · Analyse {1} / {2}…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="295"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="355"/>
         <source>{0} · {1} sounds could not be read</source>
         <translation>{0} · {1} sons n’ont pas pu être lus</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="214"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="244"/>
         <source>Add a folder of sounds</source>
         <translation>Ajouter un dossier de sons</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="272"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="332"/>
         <source>Tag the sounds not analysed yet.</source>
         <translation>Étiqueter les sons pas encore analysés.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="274"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="334"/>
         <source>Download the sound models first: Analysis settings…</source>
         <translation>Téléchargez d’abord les modèles de sons : Réglages de l’analyse…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="280"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="340"/>
         <source>No folder yet: add one, or drop one here.</source>
         <translation>Aucun dossier pour l’instant : ajoutez-en un, ou déposez-le ici.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_library_window.py" line="289"/>
+        <location filename="../ui/application/sound_library/sound_library_window.py" line="349"/>
         <source>{0} (scanning…)</source>
         <translation>{0} (recherche des sons…)</translation>
     </message>
@@ -3766,26 +3794,54 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
 </context>
 <context>
+    <name>SoundTagsEditor</name>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="84"/>
+        <source>Tags</source>
+        <translation>Étiquettes</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="85"/>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="86"/>
+        <source>Type a new tag</source>
+        <translation>Taper une nouvelle étiquette</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="87"/>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="88"/>
+        <source>Remove the selected tags (Delete key)</source>
+        <translation>Retirer les étiquettes sélectionnées (touche Suppr)</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/sound_tags_editor.py" line="89"/>
+        <source>Double-click a tag to change it.</source>
+        <translation>Double-cliquez sur une étiquette pour la modifier.</translation>
+    </message>
+</context>
+<context>
     <name>TagEditDialog</name>
     <message>
-        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="29"/>
+        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="22"/>
         <source>Edit tags</source>
         <translation>Modifier les étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="31"/>
-        <source>Uncheck the wrong tags, add the missing ones. Sounds that sound alike learn from it.</source>
-        <translation>Décochez les étiquettes fausses, ajoutez celles qui manquent. Les sons qui se ressemblent en tiennent compte.</translation>
+        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="24"/>
+        <source>Double-click a tag to change it; Add, Delete. Sounds that sound alike learn from it.</source>
+        <translation>Double-cliquez sur une étiquette pour la modifier ; Ajouter, Supprimer. Les sons qui se ressemblent en tiennent compte.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="33"/>
-        <source>{0} sounds: an unchecked tag is removed from all, an added tag added to all.</source>
-        <translation>{0} sons : une étiquette décochée est retirée de tous, une étiquette ajoutée est ajoutée à tous.</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="46"/>
-        <source>Tags to add, separated by commas (e.g. snow, crunchy)</source>
-        <translation>Étiquettes à ajouter, séparées par des virgules (ex. snow, crunchy)</translation>
+        <location filename="../ui/application/sound_library/tag_edit_dialog.py" line="26"/>
+        <source>{0} sounds: a deleted tag is removed from all, an added tag added to all.</source>
+        <translation>{0} sons : une étiquette supprimée est retirée de tous, une étiquette ajoutée est ajoutée à tous.</translation>
     </message>
 </context>
 <context>

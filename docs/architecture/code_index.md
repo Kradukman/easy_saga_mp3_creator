@@ -23,7 +23,7 @@ Audio files without Qt: supported formats, file information, waveform peaks, tim
 
 ## src/easy_saga/audio/audio_file_info.py
 What is known about an audio file before reading its samples: rate, length, channels.
-- used by: ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rushes_tab
+- used by: ui.common.audio_player_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rushes_tab
 - class `AudioFileInfo`: The header of an audio file.
   - methods: duration_seconds
 - functions: `read_audio_file_info()`: Read the header of `file_path`.
@@ -70,7 +70,7 @@ Times shown to the user as hh:mm:ss.mmm.
 ## src/easy_saga/audio/waveform_peaks.py
 The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
 - uses: audio.saturation_detection
-- used by: ui.common.waveform_view, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab
+- used by: ui.common.audio_player_block, ui.common.waveform_view, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab
 - class `WaveformPeaks`: Lowest and highest sample of each block of `samples_per_peak` samples (channels mixed to mono).
   - methods: peak_count, get_peak_times
 - functions: `compute_waveform_peaks()`: Read `file_path` block by block: keep the min/max of every SAMPLES_PER_PEAK samples and find the saturations.
@@ -988,12 +988,14 @@ The sounds of the folder selected in the library tree: its own audio files and t
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.common.layout_helpers, ui.common.retranslation, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
 - class `LibrarySoundList`
-  - signals: sounds_analysis_requested(list), tags_edit_requested(list)
-  - methods: __init__, retranslate, show_folder, show_sound_tags, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+3 private)
+  - signals: sounds_analysis_requested(list), tags_edit_requested(list), current_sound_changed(object), sound_double_clicked(object)
+  - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_paths, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+4 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
 - connects: analyze_action.triggered → lambda: self.sounds_analysis_requested.emit(selected_paths)
 - connects: edit_action.triggered → lambda: self.tags_edit_requested.emit(selected_paths)
+- connects: self.currentItemChanged → self._on_current_item_changed
 - connects: self.customContextMenuRequested → self._on_context_menu_requested
+- connects: self.itemDoubleClicked → lambda item, _column: self.sound_double_clicked.emit(item.data(0, _PA…
 
 ## src/easy_saga/ui/application/sound_library/reaper_export.py
 Write the sound library with its tags as Reaper's "Easy Saga sound library" database, and add it to Reaper's
@@ -1031,11 +1033,12 @@ The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound ana
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.tag_edit_dialog, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
-  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate (+13 private)
+  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate, hideEvent (+17 private)
 - functions: `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
+- constants: AUTO_PLAY_SETTING
 - connects: self.add_folder_button.clicked → self._on_add_folder_clicked
 - connects: self.analysis_dialog.models_box.models_downloaded → self._show_analysis_availability
 - connects: self.analysis_dialog.reaper_export_requested → self._export_to_reaper
@@ -1045,6 +1048,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.analysis_queue.progressed → self._on_analysis_progressed
 - connects: self.analysis_queue.sound_analysed → self._on_sound_analysed
 - connects: self.analyze_all_button.clicked → self.analyze_all
+- connects: self.auto_play_checkbox.toggled → lambda is_checked: QSettings().setValue(AUTO_PLAY_SETTING, is_checked)
 - connects: self.content.content_changed → self._update_summary
 - connects: self.content.folder_listed → self.folder_tree.show_scanned_folder
 - connects: self.drop_watcher.folders_dropped → self.add_folders
@@ -1053,9 +1057,13 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.remove_folder_button.clicked → self._on_remove_folder_clicked
 - connects: self.rescan_button.clicked → self.rescan_library
 - connects: self.settings_button.clicked → self.show_analysis_settings
+- connects: self.sound_list.current_sound_changed → self._on_current_sound_changed
+- connects: self.sound_list.itemSelectionChanged → self._show_selected_tags
+- connects: self.sound_list.sound_double_clicked → lambda sound_path: self.player.load(sound_path, play=True)
 - connects: self.sound_list.sounds_analysis_requested → self.analyze_sounds
 - connects: self.sound_list.tags_edit_requested → self.edit_tags
 - connects: self.stop_button.clicked → self.analysis_queue.stop
+- connects: self.tags_editor.tags_edited → self._on_tags_edited
 
 ## src/easy_saga/ui/application/sound_library/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
@@ -1076,9 +1084,22 @@ The sound models in Tools ▸ Sound analysis…: their size, whether they are do
 - connects: self._model_download.progressed → self._on_download_progressed
 - connects: self.download_button.clicked → self._on_download_clicked
 
+## src/easy_saga/ui/application/sound_library/sound_tags_editor.py
+The tags of the selected sounds, editable in place: double-click (or F2) a tag to change its text, Add types a new
+- uses: ui.common.retranslation, ui.common.theme.style_state
+- used by: ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog
+- class `SoundTagsEditor`
+  - signals: tags_edited(list, list)
+  - methods: __init__, show_tags, get_tags, add_tag, delete_selected_tags, retranslate (+5 private)
+- connects: self.add_button.clicked → self.add_tag
+- connects: self.delete_button.clicked → self.delete_selected_tags
+- connects: self.tag_list.itemChanged → self._on_item_changed
+- connects: self.tag_list.itemDelegate().closeEditor → self._drop_empty_new_tags
+- connects: self.tag_list.itemSelectionChanged → self._show_buttons_state
+
 ## src/easy_saga/ui/application/sound_library/tag_edit_dialog.py
-Right-click sounds ▸ Edit tags…: uncheck the wrong tags, type the missing ones. Short and modal (OK / Cancel).
-- uses: ui.common.theme.spacing, ui.common.theme.style_state
+Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound_tags_editor.py`): double-click a tag
+- uses: ui.application.sound_library.sound_tags_editor, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window
 - class `TagEditDialog`
   - methods: __init__, get_removed_tags, get_added_tags
@@ -1124,7 +1145,7 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 ## src/easy_saga/ui/common/audio_playback.py
 Play an audio file (a rush, a sound of the library): play / pause / stop / seek, with its volume changes heard.
 - uses: audio.gained_audio_stream
-- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
+- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
 - class `_ReaderDevice`: What the audio sink pulls its samples from: the reader's next frames.
   - methods: __init__, isSequential, readData, writeData, bytesAvailable
 - class `AudioPlayback`: One audio file at a time; tells where the playback is and whether it plays.
@@ -1133,9 +1154,28 @@ Play an audio file (a rush, a sound of the library): play / pause / stop / seek,
 - connects: audio_sink.stateChanged → self._on_sink_state_changed
 - connects: self._position_timer.timeout → self._on_position_timer
 
+## src/easy_saga/ui/common/audio_player_block.py
+A small player for one audio file at a time: its name, its waveform and the controller, as in a rush's block.
+- uses: audio.audio_file_info, audio.waveform_peaks, ui.common.audio_playback, ui.common.background_task, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
+- used by: ui.application.sound_library.sound_library_window
+- class `AudioPlayerBlock`
+  - methods: __init__, load, clear, is_loaded, get_audio_path, toggle_play_pause, release, retranslate (+7 private)
+- constants: PLAYER_WAVEFORM_HEIGHT
+- connects: load_task.signals.failed → partial(self._on_load_failed, audio_path)
+- connects: load_task.signals.succeeded → partial(self._on_loaded, audio_path)
+- connects: self.playback.playing_changed → self.transport_bar.set_playing
+- connects: self.playback.position_changed → self._on_position_changed
+- connects: self.transport_bar.fit_clicked → self.waveform_view.fit_whole_file
+- connects: self.transport_bar.play_pause_clicked → self.toggle_play_pause
+- connects: self.transport_bar.stop_clicked → self.playback.stop
+- connects: self.transport_bar.time_code_entered → self._go_to_time
+- connects: self.transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
+- connects: self.transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
+- connects: self.waveform_view.seek_requested → self.playback.seek
+
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
+- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.common.audio_player_block, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -1242,7 +1282,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.common.audio_player_block, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1301,13 +1341,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.transport_bar, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.common.transport_bar, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1335,7 +1375,7 @@ Themes as data: the color tokens of a theme file, and every theme the app can us
 ## src/easy_saga/ui/common/transport_bar.py
 The controller under a waveform (rush, clip, library sound): Play / Pause, Stop, zoom, time code, duration.
 - uses: audio.time_code, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
-- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
+- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
 - class `TransportBar`: Buttons and times only: the rush block connects them to its playback and its waveform.
   - signals: play_pause_clicked(), stop_clicked(), zoom_in_clicked(), zoom_out_clicked(), fit_clicked(), time_code_entered(float)
   - methods: __init__, set_playing, set_position, set_duration, retranslate (+5 private)
@@ -1366,7 +1406,7 @@ The tabs of a feature as a row of buttons (Script feature: Script, Scenes, Chara
 ## src/easy_saga/ui/common/waveform_view.py
 The waveform of an audio file (a rush, a sound of the library), its playhead, and the zoom in time (pyqtgraph).
 - uses: audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.retranslation, ui.common.theme.active_theme, ui.common.waveform_view_box
-- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
+- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_volume
 - class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
   - methods: tickStrings
 - class `_EdgesOnlyRegion`: A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,

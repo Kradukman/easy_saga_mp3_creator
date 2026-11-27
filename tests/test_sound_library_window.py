@@ -1,6 +1,10 @@
 """Application ▸ Sound library…: folders added (button or drop), scanned, remembered, listed with their sounds."""
 
+import numpy
+import pytest
+import soundfile
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+from PySide6.QtMultimedia import QMediaDevices
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QFileDialog, QWidget
 
@@ -10,6 +14,8 @@ from easy_saga.ui.application.sound_library.library_folders_setting import (
     remove_library_folder,
 )
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+
+needs_sound_output = pytest.mark.skipif(not QMediaDevices.audioOutputs(), reason="no sound output on this machine")
 
 
 def _write_files(root, *relative_paths):
@@ -139,3 +145,52 @@ def test_library_folders_are_kept_once_and_missing_ones_forgotten(tmp_path):
     assert list_library_folders() == [tmp_path / "Sons"]
     remove_library_folder(tmp_path / "Sons")
     assert list_library_folders() == []
+
+
+def _write_sound(path, seconds=1.0):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    soundfile.write(str(path), numpy.zeros(int(48000 * seconds), dtype="float32"), 48000)
+
+
+def _click_sound(window, name):
+    item = next(
+        window.sound_list.topLevelItem(i)
+        for i in range(window.sound_list.topLevelItemCount())
+        if window.sound_list.topLevelItem(i).text(0) == name
+    )
+    window.sound_list.setCurrentItem(item)
+    return item
+
+
+def test_a_clicked_sound_is_loaded_in_the_player(qtbot, tmp_path):
+    _write_sound(tmp_path / "Sons" / "door.wav", 2.0)
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    assert window.player.file_name_label.text() == "No sound selected"
+    _select_folder_item(window, "Sons")
+    _click_sound(window, "door.wav")
+    qtbot.waitUntil(window.player.is_loaded)
+    assert window.player.get_audio_path() == tmp_path / "Sons" / "door.wav"
+    assert not window.player.playback.is_playing()  # auto play is off by default
+
+
+@needs_sound_output
+def test_double_click_auto_play_and_space_play(qtbot, tmp_path):
+    for name in ("door.wav", "rain.wav"):
+        _write_sound(tmp_path / "Sons" / name, 3.0)
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select_folder_item(window, "Sons")
+    door_item = _click_sound(window, "door.wav")
+    window.sound_list.itemDoubleClicked.emit(door_item, 0)
+    qtbot.waitUntil(window.player.playback.is_playing)
+    qtbot.keyClick(window.sound_list, Qt.Key.Key_Space)
+    assert not window.player.playback.is_playing()
+
+    window.auto_play_checkbox.setChecked(True)
+    _click_sound(window, "rain.wav")
+    qtbot.waitUntil(window.player.playback.is_playing)
+    assert window.player.get_audio_path().name == "rain.wav"
+    window.hide()
+    assert not window.player.playback.is_playing()
+    assert _build_window(qtbot).auto_play_checkbox.isChecked()  # remembered

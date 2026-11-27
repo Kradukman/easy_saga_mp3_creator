@@ -3,7 +3,10 @@
 The user adds folders (Add folder…, or a drop of folders or audio files anywhere on the window); they are remembered
 (`library_folders_setting.py`). What they hold (`library_content.py`) is shown at once from the saved list, then
 scanned again in the background. Left: the tree of the folders; right: the sounds of the selected folder and of its
-subfolders, with their tags.
+subfolders, with their tags; below, a player (`ui/common/audio_player_block.py`, the Rushes tab's) for the sound
+clicked: Space or Play plays it, a double-click plays it at once, "Auto play" (remembered) plays each sound clicked or
+reached with the arrow keys. Hiding the window pauses it. Beside the player, the selected sounds' tags, editable
+(`sound_tags_editor.py`): each change is kept as the sounds' correction at once.
 
 Analyze all, or right-click a folder ▸ Analyze: the sounds not analysed yet go through both sound models, one at a
 time (`sound_analysis_queue.py`); each shows its tags when done, and the tags are written to Reaper at the end
@@ -13,8 +16,10 @@ it. Analysis settings… (also Tools ▸ Sound analysis…): the models, how tag
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
@@ -47,15 +52,19 @@ from easy_saga.ui.application.sound_library.sound_analysis_settings import (
     get_fusion_settings,
     get_user_glossary,
 )
+from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
+from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import build_separator, set_style_role, set_text_role
 from easy_saga.ui.common.window_display import show_in_front
 
-_WINDOW_SIZE = (1100, 640)
+_WINDOW_SIZE = (1100, 780)
 _TREE_WIDTH, _SOUND_LIST_WIDTH = 320, 780
+AUTO_PLAY_SETTING = "sound_library/auto_play"
+_TAGS_EDITOR_WIDTH = 260
 
 
 class SoundLibraryWindow(QDialog):
@@ -76,6 +85,12 @@ class SoundLibraryWindow(QDialog):
         self.analysis_progress_bar = QProgressBar()
         self.folder_tree = LibraryFolderTree()
         self.sound_list = LibrarySoundList()
+        self.player = AudioPlayerBlock()
+        self.tags_editor = SoundTagsEditor()
+        self.auto_play_checkbox = QCheckBox()
+        self.auto_play_checkbox.setChecked(QSettings().value(AUTO_PLAY_SETTING, False, type=bool))
+        self.player.header_layout.addWidget(self.auto_play_checkbox)
+        QShortcut(QKeySequence(Qt.Key.Key_Space), self, self.player.toggle_play_pause)
         self._build_layout()
         self.drop_watcher = LibraryFolderDrop(self, [self.folder_tree.viewport(), self.sound_list.viewport()])
         self._connect_signals()
@@ -129,10 +144,7 @@ class SoundLibraryWindow(QDialog):
         shown_tags = list(dict.fromkeys(tag for sound in sounds for tag in tagging.get_tags(sound)))
         tag_dialog = TagEditDialog(shown_tags, len(sounds), self)
         if sounds and tag_dialog.exec() == QDialog.DialogCode.Accepted:
-            self.content.set_corrections(
-                build_corrections(sounds, tagging, tag_dialog.get_removed_tags(), tag_dialog.get_added_tags())
-            )
-            self._show_new_tags()
+            self._correct_tags(sounds, tag_dialog.get_removed_tags(), tag_dialog.get_added_tags())
         tag_dialog.deleteLater()
 
     def is_scanning(self) -> bool:
@@ -154,6 +166,10 @@ class SoundLibraryWindow(QDialog):
         self.settings_button.setText(self.tr("Analysis settings…"))
         self.settings_button.setToolTip(self.tr("The sound models, how the tags are chosen, and Reaper."))
         self.drop_hint_label.setText(self.tr("Drop folders or audio files here."))
+        self.auto_play_checkbox.setText(self.tr("Auto play"))
+        self.auto_play_checkbox.setToolTip(
+            self.tr("Play each sound as soon as it is clicked or reached with the arrows.")
+        )
         self.folder_tree.retranslate()
         self.sound_list.retranslate()
         self._show_analysis_availability()
@@ -175,7 +191,16 @@ class SoundLibraryWindow(QDialog):
         button_row.addWidget(self.drop_hint_label, stretch=1)
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(self.folder_tree)
-        splitter.addWidget(self.sound_list)
+        sound_side = QWidget()
+        sound_side_layout = QVBoxLayout(sound_side)
+        sound_side_layout.setContentsMargins(0, 0, 0, 0)
+        sound_side_layout.addWidget(self.sound_list, stretch=1)
+        player_row = QHBoxLayout()
+        player_row.addWidget(self.player, stretch=1)
+        self.tags_editor.setFixedWidth(_TAGS_EDITOR_WIDTH)
+        player_row.addWidget(self.tags_editor)
+        sound_side_layout.addLayout(player_row)
+        splitter.addWidget(sound_side)
         splitter.setSizes([_TREE_WIDTH, _SOUND_LIST_WIDTH])
         status_row = QHBoxLayout()
         status_row.addWidget(self.summary_label, stretch=1)
@@ -198,6 +223,11 @@ class SoundLibraryWindow(QDialog):
         self.folder_tree.analysis_requested.connect(self.analyze_folder)
         self.sound_list.sounds_analysis_requested.connect(self.analyze_sounds)
         self.sound_list.tags_edit_requested.connect(self.edit_tags)
+        self.sound_list.current_sound_changed.connect(self._on_current_sound_changed)
+        self.sound_list.itemSelectionChanged.connect(self._show_selected_tags)
+        self.tags_editor.tags_edited.connect(self._on_tags_edited)
+        self.sound_list.sound_double_clicked.connect(lambda sound_path: self.player.load(sound_path, play=True))
+        self.auto_play_checkbox.toggled.connect(lambda is_checked: QSettings().setValue(AUTO_PLAY_SETTING, is_checked))
         self.content.folder_listed.connect(self.folder_tree.show_scanned_folder)
         self.content.content_changed.connect(self._update_summary)
         self.analysis_queue.sound_analysed.connect(self._on_sound_analysed)
@@ -214,6 +244,14 @@ class SoundLibraryWindow(QDialog):
         chosen_folder = QFileDialog.getExistingDirectory(self, self.tr("Add a folder of sounds"), start_folder)
         if chosen_folder:
             self.add_folders([Path(chosen_folder)])
+
+    def _on_current_sound_changed(self, sound_path: Path) -> None:
+        self.player.load(sound_path, play=self.auto_play_checkbox.isChecked())
+
+    def hideEvent(self, event: QHideEvent) -> None:
+        """Closed or hidden: nothing keeps playing."""
+        self.player.playback.pause()
+        super().hideEvent(event)
 
     def _on_remove_folder_clicked(self) -> None:
         library_folder = self.folder_tree.get_selected_library_folder()
@@ -256,8 +294,30 @@ class SoundLibraryWindow(QDialog):
         self._update_summary()
 
     def _show_new_tags(self) -> None:
-        self._on_folder_selected(self.folder_tree.get_selected_folder())
+        """The tags may have changed anywhere (settings, corrections that sounds alike learn from): shown again in
+        place, the selection kept; written to Reaper."""
+        tagging = self.content.build_tagging(get_fusion_settings())
+        for sound in self.content.find_sounds(self.sound_list.list_shown_paths()):
+            is_tagged = sound.analysis is not None or sound.correction is not None
+            self.sound_list.show_sound_tags(sound.path, tagging.get_tags(sound), is_tagged)
+        # Next pass: the change may come from the tags editor, still inside the signal of the item it edits.
+        QTimer.singleShot(0, self._show_selected_tags)
         self._export_to_reaper()
+
+    def _show_selected_tags(self) -> None:
+        sounds = self.content.find_sounds(self.sound_list.get_selected_paths())
+        tagging = self.content.build_tagging(get_fusion_settings())
+        shown_tags = list(dict.fromkeys(tag for sound in sounds for tag in tagging.get_tags(sound)))
+        self.tags_editor.show_tags(shown_tags, is_enabled=bool(sounds))
+
+    def _on_tags_edited(self, removed_tags: list[str], added_tags: list[str]) -> None:
+        self._correct_tags(self.content.find_sounds(self.sound_list.get_selected_paths()), removed_tags, added_tags)
+
+    def _correct_tags(self, sounds: list[LibrarySound], removed_tags: list[str], added_tags: list[str]) -> None:
+        """Keep the change as each sound's correction, then show the tags again (sounds alike learn from it)."""
+        tagging = self.content.build_tagging(get_fusion_settings())
+        self.content.set_corrections(build_corrections(sounds, tagging, removed_tags, added_tags))
+        self._show_new_tags()
 
     def _export_to_reaper(self) -> None:
         tagging = self.content.build_tagging(get_fusion_settings())

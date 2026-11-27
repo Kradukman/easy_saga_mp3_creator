@@ -21,12 +21,15 @@ from easy_saga.ui.common.theme.active_theme import current_tokens
 
 _NAME_COLUMN, _TAGS_COLUMN, _FORMAT_COLUMN, _SIZE_COLUMN, _SUBFOLDER_COLUMN = range(5)
 _SORT_ROLE = Qt.ItemDataRole.UserRole  # the value a column sorts by when its text would sort wrong
+_PATH_ROLE = Qt.ItemDataRole.UserRole + 1  # the sound's path, on the name column
 _TAGS_COLUMN_WIDTH = 320
 
 
 class LibrarySoundList(QTreeWidget):
     sounds_analysis_requested = Signal(list)  # list[Path]: analyse these sounds, even if already analysed
     tags_edit_requested = Signal(list)  # list[Path]: correct the tags of these sounds
+    current_sound_changed = Signal(object)  # Path: the sound clicked or reached with the arrow keys
+    sound_double_clicked = Signal(object)  # Path
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -39,6 +42,8 @@ class LibrarySoundList(QTreeWidget):
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)  # several sounds at once
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._on_context_menu_requested)
+        self.currentItemChanged.connect(self._on_current_item_changed)
+        self.itemDoubleClicked.connect(lambda item, _column: self.sound_double_clicked.emit(item.data(0, _PATH_ROLE)))
         self.header().setStretchLastSection(False)
         self.header().setSectionResizeMode(_TAGS_COLUMN, self.header().ResizeMode.Interactive)
         self.setColumnWidth(_TAGS_COLUMN, _TAGS_COLUMN_WIDTH)
@@ -70,11 +75,14 @@ class LibrarySoundList(QTreeWidget):
         self.setSortingEnabled(True)
         self.setUpdatesEnabled(True)
 
-    def show_sound_tags(self, sound_path: Path, sound_tags: list[str]) -> None:
-        """The sound was analysed: show its tags (nothing if it is not listed)."""
+    def show_sound_tags(self, sound_path: Path, sound_tags: list[str], is_tagged: bool = True) -> None:
+        """The sound's tags changed (analysed, corrected): show them in place (nothing if it is not listed)."""
         sound_item = self._items_by_path.get(sound_path)
         if sound_item is not None:
-            self._show_tags(sound_item, sound_tags, is_analysed=True)
+            self._show_tags(sound_item, sound_tags, is_tagged)
+
+    def list_shown_paths(self) -> list[Path]:
+        return list(self._items_by_path)
 
     def set_analysis_available(self, is_available: bool) -> None:
         """Whether Analyze is offered (the sound models are downloaded)."""
@@ -122,6 +130,10 @@ class LibrarySoundList(QTreeWidget):
         context_menu.exec(self.viewport().mapToGlobal(position))
         context_menu.deleteLater()
 
+    def _on_current_item_changed(self, current_item: QTreeWidgetItem | None, _previous_item: object) -> None:
+        if current_item is not None:
+            self.current_sound_changed.emit(current_item.data(_NAME_COLUMN, _PATH_ROLE))
+
     def _color_not_analysed(self) -> None:
         for sound_item in self._items_by_path.values():
             if not sound_item.data(_TAGS_COLUMN, _SORT_ROLE):
@@ -152,4 +164,5 @@ def _build_sound_item(sound: LibrarySound, selected_folder: Path) -> QTreeWidget
     sound_item.setData(_SIZE_COLUMN, _SORT_ROLE, sound.size_bytes)
     sound_item.setTextAlignment(_SIZE_COLUMN, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     sound_item.setToolTip(_NAME_COLUMN, str(sound.path))
+    sound_item.setData(_NAME_COLUMN, _PATH_ROLE, sound.path)
     return sound_item

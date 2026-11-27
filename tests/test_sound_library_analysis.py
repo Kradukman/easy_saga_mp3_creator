@@ -4,7 +4,6 @@ The models are stand-ins: a sound's tags follow its file name ("horse.wav" → "
 """
 
 import pytest
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QWidget
 
 from easy_saga.core.application.sound_library.library_index import load_library_index
@@ -15,6 +14,7 @@ from easy_saga.ui.application.sound_library.library_content import get_library_i
 from easy_saga.ui.application.sound_library.library_folders_setting import add_library_folder
 from easy_saga.ui.application.sound_library.sound_analysis_settings import get_user_glossary, set_fusion_settings
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
 
@@ -207,14 +207,16 @@ def test_analyze_selected_sounds_again_from_their_menu(qtbot, tmp_path, analysed
     assert analysed_paths[3:] == [tmp_path / "Sons" / "horse.wav", tmp_path / "Sons" / "wind.wav"]
 
 
-def _answer_tag_dialog(monkeypatch, unchecked_tags, added_text):
-    """The tag dialog, answered at once as the user would: uncheck these tags, type these, OK."""
+def _answer_tag_dialog(monkeypatch, deleted_tags, added_text):
+    """The tag dialog, answered at once as the user would: delete these tags, add these, OK."""
 
     def answer(dialog):
-        for index in range(dialog.tag_list.count()):
-            if dialog.tag_list.item(index).text() in unchecked_tags:
-                dialog.tag_list.item(index).setCheckState(Qt.CheckState.Unchecked)
-        dialog.added_tags_field.setText(added_text)
+        tag_list = dialog.tags_editor.tag_list
+        for index in reversed(range(tag_list.count())):
+            if tag_list.item(index).text() in deleted_tags:
+                tag_list.takeItem(index)
+        for tag in added_text.split(", "):
+            tag_list.addItem(tag)
         return QDialog.DialogCode.Accepted
 
     monkeypatch.setattr(TagEditDialog, "exec", answer)
@@ -259,3 +261,67 @@ def test_the_users_glossary_makes_the_sounds_analysed_again(qtbot, tmp_path, ana
     assert len(analysed_paths) == 2
     [sound] = window.content.list_folders()[0].audio_files
     assert window.content.add_name_words([sound], get_user_glossary())[0][1].words == ("gadget",)
+
+
+def _select_sounds(window, folder_path, *names):
+    window.sound_list.clearSelection()
+    for name in names:
+        window.sound_list._items_by_path[folder_path / name].setSelected(True)
+
+
+def _editor_item(window, tag):
+    tag_list = window.tags_editor.tag_list
+    return next(tag_list.item(i) for i in range(tag_list.count()) if tag_list.item(i).text() == tag)
+
+
+def test_the_tags_editor_edits_adds_and_deletes(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/horse.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    _select_sounds(window, tmp_path / "Sons", "horse.wav")
+    assert window.tags_editor.get_tags() == ["Horse", "Animal"]
+
+    _editor_item(window, "Animal").setText("Mammal")  # what a double-click and typing end with
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse; Mammal"
+
+    window.tags_editor.add_tag()
+    tag_list = window.tags_editor.tag_list
+    tag_list.item(tag_list.count() - 1).setText("hooves")
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse; Mammal; hooves"
+
+    qtbot.wait(10)  # the editor shows the sound's tags again on the next pass
+    _editor_item(window, "Horse").setSelected(True)
+    window.tags_editor.delete_selected_tags()
+    assert window.sound_list.get_shown_tags("horse.wav") == "Mammal; hooves"
+    window.content.save_now()
+    [saved_folder] = load_library_index(get_library_index_path())
+    correction = saved_folder.audio_files[0].correction
+    assert (set(correction.added), set(correction.removed)) == ({"Mammal", "hooves"}, {"Horse", "Animal"})
+
+
+def test_the_tags_editor_changes_every_selected_sound(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/a.wav", "Sons/b.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    _select_sounds(window, tmp_path / "Sons", "a.wav", "b.wav")
+    assert window.tags_editor.get_tags() == ["A", "Animal", "B"]
+    _editor_item(window, "Animal").setSelected(True)
+    window.tags_editor.delete_selected_tags()
+    assert (window.sound_list.get_shown_tags("a.wav"), window.sound_list.get_shown_tags("b.wav")) == ("A", "B")
+
+
+def test_an_empty_new_tag_goes_away(qtbot):
+    editor = SoundTagsEditor()
+    qtbot.addWidget(editor)
+    edits = []
+    editor.tags_edited.connect(lambda removed, added: edits.append((removed, added)))
+    editor.show_tags(["Door"])
+    editor.add_tag()
+    editor.tag_list.closePersistentEditor(editor.tag_list.item(1))
+    editor.tag_list.itemDelegate().closeEditor.emit(editor.tag_list, editor.tag_list.itemDelegate().EndEditHint.NoHint)
+    assert editor.get_tags() == ["Door"] and editor.tag_list.count() == 1
+    assert edits == []
