@@ -2332,64 +2332,6 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
     </message>
 </context>
 <context>
-    <name>RushTransportBar</name>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="66"/>
-        <source>Pause</source>
-        <translation>Pause</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="66"/>
-        <source>Play</source>
-        <translation>Lecture</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="67"/>
-        <source>Play or pause (Space)</source>
-        <translation>Lecture ou pause (Espace)</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="68"/>
-        <source>Stop</source>
-        <translation>Stop</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="69"/>
-        <source>Stop and go back to the start</source>
-        <translation>Arrêter et revenir au début</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="70"/>
-        <source>Zoom in</source>
-        <translation>Zoom avant</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="71"/>
-        <source>Zoom out</source>
-        <translation>Zoom arrière</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="72"/>
-        <source>Whole file</source>
-        <translation>Fichier entier</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="73"/>
-        <source>Show the whole file (the mouse wheel zooms too)</source>
-        <translation>Afficher tout le fichier (la molette de la souris zoome aussi)</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="74"/>
-        <source>/ {0}</source>
-        <translation>/ {0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_transport_bar.py" line="76"/>
-        <source>Type a time code (hh:mm:ss.mmm, mm:ss or seconds), then Return to go there</source>
-        <translation>Tapez un time code (hh:mm:ss.mmm, mm:ss ou secondes), puis Entrée pour y aller</translation>
-    </message>
-</context>
-<context>
     <name>RushVoicesPanel</name>
     <message>
         <location filename="../ui/episode/rushes/rush_voices_panel.py" line="133"/>
@@ -4020,6 +3962,64 @@ grincement = creak</translation>
         <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="107"/>
         <source>Clear the formatting of the selected letters</source>
         <translation>Effacer la mise en forme des lettres sélectionnées</translation>
+    </message>
+</context>
+<context>
+    <name>TransportBar</name>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="66"/>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="66"/>
+        <source>Play</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="67"/>
+        <source>Play or pause (Space)</source>
+        <translation>Lecture ou pause (Espace)</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="68"/>
+        <source>Stop</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="69"/>
+        <source>Stop and go back to the start</source>
+        <translation>Arrêter et revenir au début</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="70"/>
+        <source>Zoom in</source>
+        <translation>Zoom avant</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="71"/>
+        <source>Zoom out</source>
+        <translation>Zoom arrière</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="72"/>
+        <source>Whole file</source>
+        <translation>Fichier entier</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="73"/>
+        <source>Show the whole file (the mouse wheel zooms too)</source>
+        <translation>Afficher tout le fichier (la molette de la souris zoome aussi)</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="74"/>
+        <source>/ {0}</source>
+        <translation>/ {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/transport_bar.py" line="76"/>
+        <source>Type a time code (hh:mm:ss.mmm, mm:ss or seconds), then Return to go there</source>
+        <translation>Tapez un time code (hh:mm:ss.mmm, mm:ss ou secondes), puis Entrée pour y aller</translation>
     </message>
 </context>
 <context>

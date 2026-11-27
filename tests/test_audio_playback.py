@@ -8,7 +8,7 @@ import soundfile
 from PySide6.QtMultimedia import QMediaDevices
 
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_factors, with_gain_added
-from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
+from easy_saga.ui.common.audio_playback import AudioPlayback
 
 needs_sound_output = pytest.mark.skipif(not QMediaDevices.audioOutputs(), reason="no sound output on this machine")
 
@@ -20,7 +20,7 @@ def _write_rush(tmp_path, seconds):
 
 
 def test_a_seek_before_playing_is_where_the_playback_starts(qtbot, tmp_path):
-    playback = RushPlayback()
+    playback = AudioPlayback()
     reported_positions = []
     playback.position_changed.connect(reported_positions.append)
 
@@ -34,7 +34,7 @@ def test_a_seek_before_playing_is_where_the_playback_starts(qtbot, tmp_path):
 
 
 def test_the_gain_reaches_the_reader(qtbot, tmp_path):
-    playback = RushPlayback()
+    playback = AudioPlayback()
     playback.load(_write_rush(tmp_path, 1))
     louder = partial(get_gain_factors, with_gain_added(RushGain(), 0.0, 1.0, 6.0))
 
@@ -47,7 +47,7 @@ def test_the_gain_reaches_the_reader(qtbot, tmp_path):
 
 @needs_sound_output
 def test_it_plays_moves_on_and_stops_at_the_end_of_the_file(qtbot, tmp_path):
-    playback = RushPlayback()
+    playback = AudioPlayback()
     playback.load(_write_rush(tmp_path, 0.4))
     playing_states = []
     playback.playing_changed.connect(playing_states.append)

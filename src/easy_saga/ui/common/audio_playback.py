@@ -1,4 +1,4 @@
-"""Play the rush: play / pause / stop / seek in seconds, with its volume changes heard.
+"""Play an audio file (a rush, a sound of the library): play / pause / stop / seek, with its volume changes heard.
 
 Qt's media player cannot make a passage louder (its volume stops at 1.0, for the whole file), so the app plays the
 rush itself: `GainedAudioReader` reads the file block by block and applies the gain, and Qt's `QAudioSink` pulls
@@ -37,7 +37,7 @@ class _ReaderDevice(QIODevice):
         return remaining_frames * self._reader.bytes_per_frame + super().bytesAvailable()
 
 
-class RushPlayback(QObject):
+class AudioPlayback(QObject):
     """One audio file at a time; tells where the playback is and whether it plays."""
 
     position_changed = Signal(float)  # seconds from the start

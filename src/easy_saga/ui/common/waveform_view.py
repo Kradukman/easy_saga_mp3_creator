@@ -1,10 +1,10 @@
-"""The waveform of the rush, its playhead, and the zoom in time (pyqtgraph).
+"""The waveform of an audio file (a rush, a sound of the library), its playhead, and the zoom in time (pyqtgraph).
 
 The peaks (min/max per 256 samples) are drawn as two filled curves; pyqtgraph draws only what is in view
 and reduces it to the screen's width (`clipToView`, peak downsampling), so zooming a long rush stays smooth.
 Only the time axis zooms (mouse wheel, around the pointer) and pans (Shift-drag, middle-drag, horizontal swipe);
 the view never leaves the file. A left-drag selects a passage (`get_selection`); the mouse rules are in
-`rush_view_box.py`.
+`waveform_view_box.py`.
 The peaks are drawn as heard: with the rush's volume changes (`set_gain`); a drag up or down asks to change the
 volume of the clip, the selection or the whole rush (`gain_change_requested`), a label showing the dB.
 The saturated peaks (and those the gain makes clip) are drawn again on top in the danger (red) color: 0 elsewhere
@@ -21,7 +21,7 @@ from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain, apply_gain_to_peaks
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
-from easy_saga.ui.episode.rushes.rush_view_box import RushViewBox
+from easy_saga.ui.common.waveform_view_box import WaveformViewBox
 
 _ZOOM_STEP = 2.0
 _SHORTEST_VIEW_SECONDS = 0.05
@@ -53,7 +53,7 @@ class _EdgesOnlyRegion(pyqtgraph.LinearRegionItem):
         event.ignore()
 
 
-class RushWaveformView(pyqtgraph.PlotWidget):
+class WaveformView(pyqtgraph.PlotWidget):
     """Shows the peaks of one file; a click or a drag of the playhead asks to seek there."""
 
     seek_requested = Signal(float)  # seconds
@@ -62,7 +62,7 @@ class RushWaveformView(pyqtgraph.PlotWidget):
     gain_change_requested = Signal(float, float, float, bool)  # (start, end, dB added, is the drag finished)
 
     def __init__(self) -> None:
-        super().__init__(viewBox=RushViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
+        super().__init__(viewBox=WaveformViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
         self._duration_seconds = 0.0
         self._clip_band: _EdgesOnlyRegion | None = None
         self._peaks: WaveformPeaks | None = None

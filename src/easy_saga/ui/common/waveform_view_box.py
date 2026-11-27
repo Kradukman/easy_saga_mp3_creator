@@ -1,4 +1,4 @@
-"""How the mouse acts on a rush's waveform (pyqtgraph's view box, with the rules of an audio editor).
+"""How the mouse acts on a waveform (pyqtgraph's view box, with the rules of an audio editor).
 
 - left-drag sideways: selects a passage (`selection_dragged`); a simple click is left to the waveform (it seeks);
 - left-drag up or down: changes the volume (`gain_dragged`, about 1 dB per 4 pixels); the drag's first move decides;
@@ -16,7 +16,7 @@ _WHEEL_STEP = 120
 PIXELS_PER_DB = 4.0
 
 
-class RushViewBox(pyqtgraph.ViewBox):
+class WaveformViewBox(pyqtgraph.ViewBox):
     """The waveform's view box: only time zooms and pans; a drag selects."""
 
     selection_dragged = Signal(float, float, bool)  # (seconds where the drag started, seconds now, is finished)

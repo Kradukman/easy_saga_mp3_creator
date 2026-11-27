@@ -24,10 +24,10 @@ from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
-from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
-from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
+from easy_saga.ui.common.audio_playback import AudioPlayback
+from easy_saga.ui.common.transport_bar import TransportBar
 from easy_saga.ui.episode.rushes.rush_volume import RushVolume
-from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
+from easy_saga.ui.common.waveform_view import WaveformView
 from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER, get_take_kind_name
 
 CLIP_WAVEFORM_HEIGHT = 110
@@ -62,12 +62,12 @@ class ClipBlock(QFrame):
         self.row = row
         self.segment = segment
         self._build_header(clip_marks.kind)
-        self.waveform_view = RushWaveformView()
+        self.waveform_view = WaveformView()
         self.waveform_view.setFixedHeight(CLIP_WAVEFORM_HEIGHT)
-        self.transport_bar = RushTransportBar()
+        self.transport_bar = TransportBar()
         self.text_field = QLineEdit(segment.text)
         self.text_field.editingFinished.connect(self._on_text_edited)
-        self.playback = RushPlayback(self)
+        self.playback = AudioPlayback(self)
         self.volume_note_label = QLabel()
         set_text_role(self.volume_note_label, "muted")
         self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)

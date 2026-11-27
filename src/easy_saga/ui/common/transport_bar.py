@@ -1,4 +1,4 @@
-"""The controller under a rush's waveform: Play / Pause, Stop, zoom buttons, the time code and the duration.
+"""The controller under a waveform (rush, clip, library sound): Play / Pause, Stop, zoom, time code, duration.
 
 The time code is a field: type one (hh:mm:ss.mmm, mm:ss or seconds) and press Return to move the playhead there.
 While it is being typed, the playback does not overwrite it; Escape or leaving it shows the current time again.
@@ -15,7 +15,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 
 
-class RushTransportBar(QFrame):
+class TransportBar(QFrame):
     """Buttons and times only: the rush block connects them to its playback and its waveform."""
 
     play_pause_clicked = Signal()

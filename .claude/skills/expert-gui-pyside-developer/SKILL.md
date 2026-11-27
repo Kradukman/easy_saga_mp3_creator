@@ -65,7 +65,7 @@ src/easy_saga/ui/
 - Prefer Qt built-ins over custom widgets: `QTableView`, `QListWidget`, `QFileDialog`, `QMessageBox`,
   `QProgressDialog`, `QSettings`, `QUndoStack`. Use `pyqtgraph` for the waveform and markers.
 - Audio: read and analyze it in `audio/` (no Qt; soundfile, block by block, with a progress callback), play it with
-  `QMediaPlayer` + `QAudioOutput` (see `ui/episode/rushes/rush_playback.py`), draw it from min/max peaks with
+  `QMediaPlayer` + `QAudioOutput` (see `ui/common/audio_playback.py`), draw it from min/max peaks with
   pyqtgraph (`setClipToView(True)`, `setDownsampling(auto=True, mode="peak")`, zoom and pan on time only).
 - Reuse the language system as it is: `easy_saga.i18n.LanguageManager`, `self.tr(...)`, and a
   `retranslate()` method, called on a language change through
@@ -126,9 +126,9 @@ src/easy_saga/ui/
 
 - Every action gives immediate visible feedback (busy cursor, status bar message, progress, highlighted result).
 - Show partial results as they arrive (e.g. transcribed lines, tagged sounds) instead of waiting for the whole task.
-- Waveforms behave like an audio editor (`ui/episode/rushes/rush_view_box.py`): left-drag selects a passage, a click
+- Waveforms behave like an audio editor (`ui/common/waveform_view_box.py`): left-drag selects a passage, a click
   moves the playhead, Shift-drag / middle-drag / horizontal swipe pans, the wheel zooms, right-click opens its menu;
-  a vertical drag changes the volume. A rush is played through `rush_playback.py` (QAudioSink fed by
+  a vertical drag changes the volume. A rush is played through `audio_playback.py` (QAudioSink fed by
   `audio/gained_audio_stream.py`), never QMediaPlayer: its volume cannot go above 1.0. Audio files are only read.
 - Let the user listen, select and correct directly: click a dialog line to play it, drag markers on the waveform,
   keyboard shortcuts for play/pause and marking (space, arrows, M).

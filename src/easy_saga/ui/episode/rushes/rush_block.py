@@ -21,12 +21,12 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.rushes.rush_characters_label import RushCharactersLabel
-from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
+from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.episode.rushes.rush_transcript_panel import RushTranscriptPanel
 from easy_saga.ui.episode.rushes.rush_voices_panel import RushVoicesPanel
-from easy_saga.ui.episode.rushes.rush_transport_bar import RushTransportBar
+from easy_saga.ui.common.transport_bar import TransportBar
 from easy_saga.ui.episode.rushes.rush_volume import RushVolume
-from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
+from easy_saga.ui.common.waveform_view import WaveformView
 
 WAVEFORM_HEIGHT = 160
 _LISTED_SATURATIONS = 20  # time codes in the tooltip of the saturation button
@@ -54,7 +54,7 @@ class RushBlock(QFrame):
         self._heard_clip_counts: dict[int, int] = {}  # per voice: how many of its clips were played
         self._build_widgets()
         self._build_layout()
-        self.playback = RushPlayback(self)
+        self.playback = AudioPlayback(self)
         self.volume = RushVolume(self.waveform_view, self.playback, self.volume_note_label)
         self.volume.gain_changed.connect(lambda _rush_gain, is_finished: is_finished and self.gain_changed.emit())
         self.transcript_panel.set_playhead_getter(self.playback.get_position_seconds)
@@ -193,9 +193,9 @@ class RushBlock(QFrame):
         self.remove_button = QToolButton()
         self.remove_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
         self.remove_button.setAutoRaise(True)
-        self.waveform_view = RushWaveformView()
+        self.waveform_view = WaveformView()
         self.waveform_view.setFixedHeight(WAVEFORM_HEIGHT)
-        self.transport_bar = RushTransportBar()
+        self.transport_bar = TransportBar()
         self.transcript_panel = RushTranscriptPanel()
         self.voices_panel = RushVoicesPanel()
 

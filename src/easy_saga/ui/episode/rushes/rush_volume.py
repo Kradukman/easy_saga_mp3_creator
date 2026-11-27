@@ -18,8 +18,8 @@ from easy_saga.core.episode.rushes.rush_gain import (
     with_gain_added,
     with_gain_reset,
 )
-from easy_saga.ui.episode.rushes.rush_playback import RushPlayback
-from easy_saga.ui.episode.rushes.rush_waveform_view import RushWaveformView
+from easy_saga.ui.common.audio_playback import AudioPlayback
+from easy_saga.ui.common.waveform_view import WaveformView
 
 
 class RushVolume(QObject):
@@ -27,7 +27,7 @@ class RushVolume(QObject):
 
     gain_changed = Signal(object, bool)  # (the new RushGain, is the change finished: a drag let go, a reset)
 
-    def __init__(self, waveform_view: RushWaveformView, playback: RushPlayback, note_label: QLabel) -> None:
+    def __init__(self, waveform_view: WaveformView, playback: AudioPlayback, note_label: QLabel) -> None:
         super().__init__(waveform_view)
         self._waveform_view = waveform_view
         self._playback = playback

@@ -126,8 +126,8 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 `rushes_tab.py` (`RushesTab`) is the list: a scroll area of `RushBlock`s (`rush_block.py`, a `role="card"` frame: name,
 sample rate, × to remove, waveform, controller), in the episode's order. It refuses a file already open, lets one rush
 sound at a time (`playback_started` pauses the others) and sends Space to the active block (last used).
-Each block owns its `rush_playback.py` (`QMediaPlayer` in seconds), `rush_waveform_view.py` (pyqtgraph peaks, movable
-playhead, click to seek, time-only zoom/pan, follows the playhead while playing; theme colors) and `rush_transport_bar.py`
+Each block owns its `ui/common/audio_playback.py` (`QMediaPlayer` in seconds), `waveform_view.py` (`ui/common/`, pyqtgraph peaks, movable
+playhead, click to seek, time-only zoom/pan, follows the playhead while playing; theme colors) and `transport_bar.py`
 (Play/Pause, Stop, zoom buttons, time code field / duration: Return → `audio/time_code.parse_time_code` →
 `time_code_entered` → `RushBlock._go_to_time`, or `ClipBlock._go_to_clip_time` counted from the clip's start).
 `rush_loading.py`: drops (one or more audio files, all supported) and the multi-file dialog → `rush_files_chosen`;
@@ -137,7 +137,7 @@ Flow: drop → `add_rush_files` (block shown loading) → `rush_loaded(info, pea
 their blocks on the tab's first show (a missing file: a "Missing" block to remove); everything pauses when hidden.
 Saturation (clipping) is found on load, in the same read as the peaks: `audio/saturation_detection.py`
 (`SaturationDetector`, per channel, before the mono mix) → `WaveformPeaks.saturations` / `saturated_peaks` →
-red curve in `rush_waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to
+red curve in `waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to
 the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
 transcript (none, or its file changed: `is_transcript_current`), queues it on the app-wide `rush_transcription.py`
@@ -146,7 +146,7 @@ transcript (none, or its file changed: `is_transcript_current`), queues it on th
 Transcribe; automatic analysis off: `NOT_STARTED`, Transcribe starts it) and `rush_transcript_view.py` (table Start | End | Text; click → seek, current row highlighted; F2 / double-click edits
 the text, right-click: Edit text / Delete line). Edits are pure functions of `core/episode/rushes/rush_transcript.py`
 (`with_added_segment`, `with_segment_text`, `without_segment`); the panel emits `transcript_edited` (autosave).
-Waveform mouse: `rush_view_box.py` (left-drag selects, Shift / middle-drag / horizontal swipe pans, wheel zooms,
+Waveform mouse: `ui/common/waveform_view_box.py` (left-drag selects, Shift / middle-drag / horizontal swipe pans, wheel zooms,
 right-click → `RushBlock.build_waveform_menu`: Add a transcript line for the selection). The models are downloaded
 from `ui/application/rush_analysis_dialog.py` (Tools ▸ Rush analysis…, `ui/common/speech_model_download.py`), which
 also saves the chosen model (`ai_models.get_chosen_speech_model`: light Whisper small, multilingual large-v3-turbo or
@@ -251,12 +251,12 @@ the clip with a band whose edges trim it, Play plays the clip only, kind buttons
 a take opens the section as "Possible takes (N)" (`ClipTakesPanel.set_similar_clips`).
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
 `get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
-→ `RushWaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `rush_volume.py`
+→ `WaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `rush_volume.py`
 (`RushVolume`, owned by a rush block or a clip block: redraws the peaks, gives the gain to the playback, "Volume
 changed" note, reset entries of the right-click menu) → `RushesTab.rushes_changed` (saved). Playback:
-`rush_playback.py` plays through `QAudioSink` from `audio/gained_audio_stream.py` (`GainedAudioReader`: blocks read with
+`audio_playback.py` plays through `QAudioSink` from `audio/gained_audio_stream.py` (`GainedAudioReader`: blocks read with
 soundfile, gain applied, clipped), since Qt's media player cannot raise the volume.
-- Change the waveform look → `rush_waveform_view.apply_theme_colors`; a control → `rush_transport_bar.py`;
+- Change the waveform look → `ui/common/waveform_view.apply_theme_colors`; a control → `transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
 ## Montage tab — `ui/episode/montage/`
