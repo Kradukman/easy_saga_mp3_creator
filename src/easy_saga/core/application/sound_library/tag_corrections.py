@@ -1,0 +1,75 @@
+"""The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
+
+A correction is the tags the user added and removed on a sound (right-click ▸ Edit tags…). It always applies to its
+own sound. It also applies to the sounds that sound alike (CLAP vectors, cosine similarity): a removed tag from
+`SIMILAR_FOR_REMOVAL`, an added tag only from `SIMILAR_FOR_ADDITION`, closer, because different room tones are close
+to each other (0.80–0.86 on the user's recordings) and "corridor" must not tag every room. Footsteps in snow are
+0.85–0.89 from each other, two door creaks 0.84, unrelated sounds about 0.25. At most `LARGEST_EXAMPLE_COUNT` close
+corrected sounds count, the closest applied last (it wins over farther ones); the sound's own correction applies
+after them all, so it always wins.
+Tags are compared ignoring case.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy
+
+SIMILAR_FOR_REMOVAL = 0.85
+SIMILAR_FOR_ADDITION = 0.88
+LARGEST_EXAMPLE_COUNT = 5
+
+
+@dataclass(frozen=True)
+class TagCorrection:
+    added: tuple[str, ...] = ()
+    removed: tuple[str, ...] = ()
+
+    def is_empty(self) -> bool:
+        return not self.added and not self.removed
+
+
+class CorrectionExamples:
+    """The corrected sounds of the library with their CLAP vectors, to find the ones close to a sound at once."""
+
+    def __init__(self, corrected_sounds: list[tuple[Path, tuple[float, ...], TagCorrection]]) -> None:
+        self._paths = [path for path, _vector, _correction in corrected_sounds]
+        self._corrections = [correction for _path, _vector, correction in corrected_sounds]
+        vectors = numpy.array([vector for _path, vector, _correction in corrected_sounds], dtype=numpy.float32)
+        if len(vectors):
+            vectors /= numpy.maximum(numpy.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
+        self._vectors = vectors
+
+    def find_close(self, sound_path: Path, sound_vector: tuple[float, ...]) -> list[tuple[float, TagCorrection]]:
+        """(similarity, correction) of the other corrected sounds close enough to remove a tag, closest first."""
+        if not len(self._vectors) or not sound_vector:
+            return []
+        vector = numpy.asarray(sound_vector, dtype=numpy.float32)
+        similarities = self._vectors @ (vector / max(float(numpy.linalg.norm(vector)), 1e-9))
+        close_examples = [
+            (float(similarity), self._corrections[index])
+            for index, similarity in enumerate(similarities)
+            if similarity >= SIMILAR_FOR_REMOVAL and self._paths[index] != sound_path
+        ]
+        return sorted(close_examples, key=lambda example: example[0], reverse=True)[:LARGEST_EXAMPLE_COUNT]
+
+
+def apply_corrections(
+    tags: list[str], own_correction: TagCorrection | None, close_examples: list[tuple[float, TagCorrection]]
+) -> list[str]:
+    """The tags with the close sounds' corrections (`close_examples`: closest first), then the sound's own."""
+    corrected_tags = list(tags)
+    for similarity, correction in reversed(close_examples):
+        corrected_tags = _apply(corrected_tags, correction, may_add=similarity >= SIMILAR_FOR_ADDITION)
+    if own_correction is not None:
+        corrected_tags = _apply(corrected_tags, own_correction, may_add=True)
+    return corrected_tags
+
+
+def _apply(tags: list[str], correction: TagCorrection, may_add: bool) -> list[str]:
+    removed_keys = {tag.casefold() for tag in correction.removed}
+    kept_tags = [tag for tag in tags if tag.casefold() not in removed_keys]
+    if may_add:
+        kept_keys = {tag.casefold() for tag in kept_tags}
+        kept_tags += [tag for tag in correction.added if tag.casefold() not in kept_keys]
+    return kept_tags

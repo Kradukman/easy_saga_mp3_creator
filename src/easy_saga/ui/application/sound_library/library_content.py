@@ -17,7 +17,11 @@ from easy_saga.core.application.sound_library.library_index import (
     needs_analysis,
     save_library_index,
     set_sound_analysis,
+    set_sound_correction,
 )
+from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
+from easy_saga.core.application.sound_library.tag_corrections import CorrectionExamples, TagCorrection
 from easy_saga.core.application.sound_library.library_scan import (
     LibraryFolder,
     LibrarySound,
@@ -107,6 +111,24 @@ class LibraryContent(QObject):
             return None
         self.save_soon()
         return next(listed for listed in library_folder.list_all_audio_files() if listed.path == sound.path)
+
+    def set_corrections(self, corrections: dict[Path, TagCorrection | None]) -> None:
+        """Keep the user's tag corrections with their sounds (None: the sound's tags as the models give them)."""
+        for sound_path, correction in corrections.items():
+            library_folder = self._find_library_folder(sound_path)
+            if library_folder is not None:
+                set_sound_correction(library_folder, sound_path, correction)
+        self.save_soon()
+
+    def build_tagging(self, fusion_settings: FusionSettings) -> SoundTagging:
+        """What gives each sound its tags now: the settings, and the corrected sounds the others learn from."""
+        corrected_sounds = [
+            (sound.path, sound.analysis.clap_vector, sound.correction)
+            for library_folder in self._listed_folders.values()
+            for sound in library_folder.list_all_audio_files()
+            if sound.correction is not None and sound.analysis is not None
+        ]
+        return SoundTagging(fusion_settings, CorrectionExamples(corrected_sounds))
 
     def save_soon(self) -> None:
         if not self._save_timer.isActive():

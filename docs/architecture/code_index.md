@@ -95,14 +95,14 @@ What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" 
 
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
-- uses: core.application.sound_library.library_scan
+- uses: core.application.sound_library.library_scan, core.application.sound_library.tag_corrections
 - used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
-- functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
+- functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_correction()`: Store the user's correction in the sound's entry (None: forget it); False if the sound is not listed.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
 
 ## src/easy_saga/core/application/sound_library/library_scan.py
 Scan a folder of the sound library and its subfolders for audio files (no Qt; run in the background).
-- uses: audio.audio_formats
-- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
+- uses: audio.audio_formats, core.application.sound_library.tag_corrections
+- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
 - class `SoundAnalysis`: What the sound models heard in a sound (`ml/sound_analysis.py`), kept with the sound in the library list.
 - class `LibrarySound`: An audio file of the library, with its size and modification time read during the scan (listing it needs no
   - methods: is_same_file_as
@@ -131,12 +131,30 @@ French words of sound-design file names, in English (the language CLAP and Audio
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
-- used by: core.application.sound_library.reaper_file_list, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.tag_settings_box
+- used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.tag_settings_box
 - class `FusionMode`
 - class `FusionSettings`
 - class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
 - functions: `choose_tags()`: The sound's tags, best first: the name's words, then the audio tags (those agreeing with the name first).; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0.
 - constants: CLAP_SPREAD, CLAP_THRESHOLD, UNION_TAGGER_THRESHOLD, WEIGHTED_THRESHOLD, CASCADE_CANDIDATE_THRESHOLD, CASCADE_CANDIDATE_COUNT, CASCADE_CLAP_AGREEMENT, CASCADE_TAGGER_SURE, TAG_SEPARATOR, NAME_AGREEMENT, NAME_RESCUE_AGREEMENT, NAME_RESCUE_TAGGER, NAME_RESCUE_CLAP, UNSUPPORTED_TAGGER_SURE, UNSUPPORTED_CLAP_SURE, IGNORED_LABELS, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
+
+## src/easy_saga/core/application/sound_library/sound_tagging.py
+A sound's final tags: what both models heard checked against its name (`sound_tag_fusion.py`), then the user's
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.tag_corrections
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_library_window
+- class `SoundTagging`: The tag settings and the corrected sounds of the library, as they are now.
+  - methods: __init__, get_tags, get_tags_before_own_correction
+- functions: `make_correction()`: The correction turning `tags_before` into `wanted_tags` (None when they are the same, ignoring case).
+
+## src/easy_saga/core/application/sound_library/tag_corrections.py
+The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
+- used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
+- class `TagCorrection`
+  - methods: is_empty
+- class `CorrectionExamples`: The corrected sounds of the library with their CLAP vectors, to find the ones close to a sound at once.
+  - methods: __init__, find_close
+- functions: `apply_corrections()`: The tags with the close sounds' corrections (`close_examples`: closest first), then the sound's own.
+- constants: SIMILAR_FOR_REMOVAL, SIMILAR_FOR_ADDITION, LARGEST_EXAMPLE_COUNT
 
 ## src/easy_saga/core/episode/__init__.py
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
@@ -927,11 +945,11 @@ Application ▸ Sound library…: the window, its folder tree, its list of sound
 
 ## src/easy_saga/ui/application/sound_library/library_content.py
 What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, ui.common.background_task
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.common.background_task
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryContent`
   - signals: folder_listed(object), content_changed()
-  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, add_name_words, set_analysis, save_soon, save_now (+6 private)
+  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, add_name_words, set_analysis, set_corrections, build_tagging, save_soon, save_now (+6 private)
 - functions: `get_library_index_path()`
 - constants: LIBRARY_INDEX_FILE_NAME
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
@@ -967,18 +985,19 @@ The folders of the sound library, kept per computer in QSettings (shared by ever
 
 ## src/easy_saga/ui/application/sound_library/library_sound_list.py
 The sounds of the folder selected in the library tree: its own audio files and those of its subfolders.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, ui.application.sound_library.sound_analysis_settings, ui.common.layout_helpers, ui.common.retranslation, ui.common.theme.active_theme
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.common.layout_helpers, ui.common.retranslation, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
 - class `LibrarySoundList`
-  - signals: sounds_analysis_requested(list)
+  - signals: sounds_analysis_requested(list), tags_edit_requested(list)
   - methods: __init__, retranslate, show_folder, show_sound_tags, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+3 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
 - connects: analyze_action.triggered → lambda: self.sounds_analysis_requested.emit(selected_paths)
+- connects: edit_action.triggered → lambda: self.tags_edit_requested.emit(selected_paths)
 - connects: self.customContextMenuRequested → self._on_context_menu_requested
 
 ## src/easy_saga/ui/application/sound_library/reaper_export.py
 Write the sound library with its tags as Reaper's "Easy Saga sound library" database, and add it to Reaper's
-- uses: core.application.sound_library.library_scan, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tag_fusion, ui.application.sound_library.sound_analysis_settings
+- uses: core.application.sound_library.library_scan, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging
 - used by: ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window
 - class `ReaperExportState`
 - functions: `export_to_reaper()`: Write the database (every sound, with its tags) and list it in Reaper if possible.
@@ -1005,17 +1024,18 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_settings.py
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
-- used by: ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box
-- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, and the user's words and glossary; `get_sound_tags()`: The tags of an analysed sound ([] when not analysed): its name's words, then what both models heard.
+- uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
+- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box
+- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, and the user's words and glossary
 - constants: FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.tag_edit_dialog, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
-  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, is_scanning, retranslate (+12 private)
+  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate (+13 private)
+- functions: `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
 - connects: self.add_folder_button.clicked → self._on_add_folder_clicked
 - connects: self.analysis_dialog.models_box.models_downloaded → self._show_analysis_availability
 - connects: self.analysis_dialog.reaper_export_requested → self._export_to_reaper
@@ -1034,6 +1054,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.rescan_button.clicked → self.rescan_library
 - connects: self.settings_button.clicked → self.show_analysis_settings
 - connects: self.sound_list.sounds_analysis_requested → self.analyze_sounds
+- connects: self.sound_list.tags_edit_requested → self.edit_tags
 - connects: self.stop_button.clicked → self.analysis_queue.stop
 
 ## src/easy_saga/ui/application/sound_library/sound_models.py
@@ -1055,14 +1076,25 @@ The sound models in Tools ▸ Sound analysis…: their size, whether they are do
 - connects: self._model_download.progressed → self._on_download_progressed
 - connects: self.download_button.clicked → self._on_download_clicked
 
+## src/easy_saga/ui/application/sound_library/tag_edit_dialog.py
+Right-click sounds ▸ Edit tags…: uncheck the wrong tags, type the missing ones. Short and modal (OK / Cancel).
+- uses: ui.common.theme.spacing, ui.common.theme.style_state
+- used by: ui.application.sound_library.sound_library_window
+- class `TagEditDialog`
+  - methods: __init__, get_removed_tags, get_added_tags
+- connects: button_box.accepted → self.accept
+- connects: button_box.rejected → self.reject
+
 ## src/easy_saga/ui/application/sound_library/tag_settings_box.py
 How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' answers are combined (cascade, weighted,
 - uses: core.application.sound_library.sound_tag_fusion, ui.application.sound_library.sound_analysis_settings, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `TagSettingsBox`
   - signals: tags_changed(), words_changed()
-  - methods: __init__, retranslate (+6 private)
+  - methods: __init__, retranslate (+7 private)
+- connects: self._glossary_save_timer.timeout → self._save_glossary
 - connects: self._mode_group.buttonToggled → self._on_mode_toggled
+- connects: self.glossary_field.textChanged → self._glossary_save_timer.start
 - connects: self.max_tags_spin_box.valueChanged → self._on_tag_setting_changed
 - connects: self.own_words_field.editingFinished → self._on_own_words_edited
 - connects: self.weight_slider.valueChanged → self._on_tag_setting_changed
@@ -1257,13 +1289,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transport_bar, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 

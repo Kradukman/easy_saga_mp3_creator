@@ -4,7 +4,8 @@ The models are stand-ins: a sound's tags follow its file name ("horse.wav" → "
 """
 
 import pytest
-from PySide6.QtWidgets import QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QDialog, QWidget
 
 from easy_saga.core.application.sound_library.library_index import load_library_index
 from easy_saga.core.application.sound_library.library_scan import SoundAnalysis
@@ -12,8 +13,9 @@ from easy_saga.core.application.sound_library.reaper_database import DATABASE_FI
 from easy_saga.ui.application.sound_library import reaper_export, sound_analysis_queue, sound_library_window
 from easy_saga.ui.application.sound_library.library_content import get_library_index_path
 from easy_saga.ui.application.sound_library.library_folders_setting import add_library_folder
-from easy_saga.ui.application.sound_library.sound_analysis_settings import set_fusion_settings
+from easy_saga.ui.application.sound_library.sound_analysis_settings import get_user_glossary, set_fusion_settings
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
 
 
@@ -199,7 +201,61 @@ def test_analyze_selected_sounds_again_from_their_menu(qtbot, tmp_path, analysed
     _analyze_all(qtbot, window)
     for name in ("horse.wav", "wind.wav"):
         window.sound_list._items_by_path[tmp_path / "Sons" / name].setSelected(True)
-    [analyze_action] = window.sound_list.build_context_menu().actions()
+    analyze_action, _edit_action = window.sound_list.build_context_menu().actions()
     analyze_action.trigger()
     qtbot.waitUntil(lambda: not window.analysis_queue.is_running())
     assert analysed_paths[3:] == [tmp_path / "Sons" / "horse.wav", tmp_path / "Sons" / "wind.wav"]
+
+
+def _answer_tag_dialog(monkeypatch, unchecked_tags, added_text):
+    """The tag dialog, answered at once as the user would: uncheck these tags, type these, OK."""
+
+    def answer(dialog):
+        for index in range(dialog.tag_list.count()):
+            if dialog.tag_list.item(index).text() in unchecked_tags:
+                dialog.tag_list.item(index).setCheckState(Qt.CheckState.Unchecked)
+        dialog.added_tags_field.setText(added_text)
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(TagEditDialog, "exec", answer)
+
+
+def test_edit_tags_corrects_a_sound_and_teaches_the_sounds_alike(qtbot, tmp_path, analysed_paths, monkeypatch):
+    _write_files(tmp_path, "Sons/horse.wav", "Sons/horse2.wav")  # same stand-in vector: they sound alike
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    _answer_tag_dialog(monkeypatch, ["Animal"], "hooves, cobbles")
+    window.edit_tags([tmp_path / "Sons" / "horse.wav"])
+    assert window.sound_list.get_shown_tags("horse.wav") == "Horse; hooves; cobbles"
+    assert window.sound_list.get_shown_tags("horse2.wav") == "Horse2; hooves; cobbles"  # learnt from horse.wav
+    window.content.save_now()  # saved within 5 s otherwise
+    [saved_folder] = load_library_index(get_library_index_path())
+    assert saved_folder.audio_files[0].correction.added == ("hooves", "cobbles")
+
+
+def test_edit_tags_of_several_sounds_at_once(qtbot, tmp_path, analysed_paths, monkeypatch):
+    _write_files(tmp_path, "Sons/a.wav", "Sons/b.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select(window, "Sons")
+    _analyze_all(qtbot, window)
+    _answer_tag_dialog(monkeypatch, ["Animal"], "door")
+    window.edit_tags([tmp_path / "Sons" / "a.wav", tmp_path / "Sons" / "b.wav"])
+    assert window.sound_list.get_shown_tags("a.wav") == "A; door"
+    assert window.sound_list.get_shown_tags("b.wav") == "B; door"
+
+
+def test_the_users_glossary_makes_the_sounds_analysed_again(qtbot, tmp_path, analysed_paths):
+    _write_files(tmp_path, "Sons/bidule_01.wav")
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _analyze_all(qtbot, window)
+    glossary_box = window.analysis_dialog.tag_settings_box
+    glossary_box.glossary_field.setPlainText("bidule = gadget")
+    qtbot.waitUntil(lambda: window.summary_label.text().endswith("Analysed: 0"))
+    _analyze_all(qtbot, window)
+    assert len(analysed_paths) == 2
+    [sound] = window.content.list_folders()[0].audio_files
+    assert window.content.add_name_words([sound], get_user_glossary())[0][1].words == ("gadget",)

@@ -1,13 +1,15 @@
 """How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' answers are combined (cascade, weighted,
-union), CED's weight (weighted only), the most tags per sound, and the user's own words for CLAP.
+union), CED's weight (weighted only), the most tags per sound, the user's own words for CLAP, and the user's glossary
+(their file names' words in English, "couvercle = lid", one per line; saved a moment after typing stops).
 
 A change is saved at once and announced (`tags_changed`, or `words_changed` once the words field is left), so the
 library shows the new tags without a new analysis; new words need the sounds to be analysed again.
 """
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QPlainTextEdit,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -22,8 +24,10 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
 from easy_saga.ui.application.sound_library.sound_analysis_settings import (
     get_fusion_settings,
+    get_glossary_text,
     get_own_words,
     set_fusion_settings,
+    set_glossary_text,
     set_own_words,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -32,6 +36,8 @@ from easy_saga.ui.common.theme.style_state import set_text_role
 
 _PERCENT = 100
 _LARGEST_TAG_COUNT = 20
+_GLOSSARY_FIELD_HEIGHT = 90
+_GLOSSARY_SAVE_DELAY_MS = 800
 
 
 class TagSettingsBox(QGroupBox):
@@ -57,6 +63,14 @@ class TagSettingsBox(QGroupBox):
         self.max_tags_spin_box.setRange(1, _LARGEST_TAG_COUNT)
         self.max_tags_spin_box.setValue(fusion_settings.max_tags)
         self.own_words_field = QLineEdit(", ".join(get_own_words()))
+        self.glossary_field = QPlainTextEdit(get_glossary_text())
+        self.glossary_field.setMaximumHeight(_GLOSSARY_FIELD_HEIGHT)
+        self.glossary_label = QLabel()
+        self.glossary_hint_label = QLabel()
+        self.glossary_hint_label.setWordWrap(True)
+        set_text_role(self.glossary_hint_label, "muted")
+        self._glossary_save_timer = QTimer(self, singleShot=True, interval=_GLOSSARY_SAVE_DELAY_MS)
+        self._glossary_save_timer.timeout.connect(self._save_glossary)
         self.own_words_hint_label = QLabel()
         self.own_words_hint_label.setWordWrap(True)
         set_text_role(self.own_words_hint_label, "muted")
@@ -86,6 +100,14 @@ class TagSettingsBox(QGroupBox):
         self.max_tags_row_label.setText(self.tr("Tags per sound, at most:"))
         self.own_words_row_label.setText(self.tr("Your words:"))
         self.own_words_field.setPlaceholderText(self.tr("e.g. sword, creaky door, horse hooves"))
+        self.glossary_label.setText(self.tr("Your glossary:"))
+        self.glossary_field.setPlaceholderText(self.tr("e.g. couvercle = lid\ngrincement = creak"))
+        self.glossary_hint_label.setText(
+            self.tr(
+                "The words of your file names, in English, one per line. Many French words are known already "
+                "(pas, neige, porte, couloir…). A change: analyse the sounds again."
+            )
+        )
         self.own_words_hint_label.setText(
             self.tr("Separated by commas, in English (CLAP knows English). New words: analyse the sounds again.")
         )
@@ -111,12 +133,16 @@ class TagSettingsBox(QGroupBox):
         form_layout.addRow(self.own_words_row_label, self.own_words_field)
         box_layout.addLayout(form_layout)
         box_layout.addWidget(self.own_words_hint_label)  # outside the form: a wrapped label there overlaps the rows
+        box_layout.addWidget(self.glossary_label)
+        box_layout.addWidget(self.glossary_field)
+        box_layout.addWidget(self.glossary_hint_label)
 
     def _connect_signals(self) -> None:
         self._mode_group.buttonToggled.connect(self._on_mode_toggled)
         self.weight_slider.valueChanged.connect(self._on_tag_setting_changed)
         self.max_tags_spin_box.valueChanged.connect(self._on_tag_setting_changed)
         self.own_words_field.editingFinished.connect(self._on_own_words_edited)
+        self.glossary_field.textChanged.connect(self._glossary_save_timer.start)
 
     def _on_mode_toggled(self, _mode_button: QRadioButton, is_checked: bool) -> None:
         if is_checked:  # the button left unchecked also toggles: one change, not two
@@ -133,6 +159,11 @@ class TagSettingsBox(QGroupBox):
             return
         set_own_words(self.own_words_field.text())
         self.words_changed.emit()
+
+    def _save_glossary(self) -> None:
+        if self.glossary_field.toPlainText() != get_glossary_text():
+            set_glossary_text(self.glossary_field.toPlainText())
+            self.words_changed.emit()
 
     def _show_weight(self) -> None:
         self.weight_value_label.setText(self.tr("{0} %").format(self.weight_slider.value()))

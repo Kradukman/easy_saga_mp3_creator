@@ -15,8 +15,7 @@ from easy_saga.core.application.sound_library.reaper_database import (
     register_database,
 )
 from easy_saga.core.application.sound_library.reaper_file_list import write_reaper_file_list
-from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
-from easy_saga.ui.application.sound_library.sound_analysis_settings import get_sound_tags
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
 
 
 class ReaperExportState(Enum):
@@ -25,13 +24,13 @@ class ReaperExportState(Enum):
     CLOSE_REAPER = "close_reaper"  # written, but Reaper runs: it will be listed once Reaper is closed
 
 
-def export_to_reaper(library_folders: list[LibraryFolder], fusion_settings: FusionSettings) -> ReaperExportState:
+def export_to_reaper(library_folders: list[LibraryFolder], tagging: SoundTagging) -> ReaperExportState:
     """Write the database (every sound, with its tags) and list it in Reaper if possible."""
     resource_folder = get_reaper_resource_folder()
     if not is_reaper_installed(resource_folder):
         return ReaperExportState.NOT_INSTALLED
     tags_by_path = {
-        sound.path: get_sound_tags(sound.analysis, fusion_settings)
+        sound.path: tagging.get_tags(sound)
         for library_folder in library_folders
         for sound in library_folder.list_all_audio_files()
     }

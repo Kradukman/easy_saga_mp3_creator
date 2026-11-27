@@ -76,8 +76,15 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   `ml/sound_analysis.py` (`ml/sound_tagger.py` CED on sherpa-onnx, 10 s chunks; `ml/clap_model.py` + `clap_audio_features.py`
   CLAP on onnxruntime; word vectors cached by `CachingTextEmbedder`) → `sound_analysed` → `LibraryContent.set_analysis`.
   "Already analysed" = `needs_analysis` (model names + a signature of the user's words, `sound_analysis_settings.py`).
-- Tags: chosen from the saved scores at display time (`get_sound_tags` → `core/.../sound_tag_fusion.py`: cascade /
-  weighted / union, its numbers at its top); settings in `tag_settings_box.py` → `tags_changed` → list refreshed.
+- File names: `core/.../file_name_words.py` (name + folders → English words; French via `sound_glossary.py` + the
+  user's glossary) → `LibraryContent.add_name_words` → queued with the sound → CLAP scores each kept label against the
+  name (`SoundAnalysis.name_words`, `name_label_scores`).
+- Tags: one place, `core/.../sound_tagging.py` (`SoundTagging.get_tags`, built by `LibraryContent.build_tagging`):
+  `sound_tag_fusion.py` (cascade / weighted / union, then the name's words and agreement; numbers at its top) →
+  `tag_corrections.py` (close sounds' corrections by CLAP vector, then the sound's own). Used by the list, the Reaper
+  export and Edit tags… (`tag_edit_dialog.py` → `build_corrections` → `LibraryContent.set_corrections`). Settings in
+  `tag_settings_box.py` (mode, tags, words, glossary) → `tags_changed` / `words_changed` → list refreshed.
+- Sound list right-click: Analyze (`sounds_analysis_requested`, even if analysed) / Edit tags… (`tags_edit_requested`).
 - Reaper: `reaper_export.py` after each analysis, a settings change or on demand → `core/.../reaper_file_list.py`
   (`MediaDB/EasySaga.ReaperFileList`) + `reaper_database.py` (reaper.ini `[reaper_sexplorer]`, only while Reaper is
   closed). Tests never touch the real Reaper (`conftest.no_real_reaper`).

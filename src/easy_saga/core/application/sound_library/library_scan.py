@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from easy_saga.audio.audio_formats import has_supported_audio_extension
+from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class LibrarySound:
     size_bytes: int
     modified_seconds: int = 0
     analysis: SoundAnalysis | None = None
+    correction: TagCorrection | None = None  # the user's added / removed tags (kept even if the file changes)
 
     def is_same_file_as(self, other_sound: "LibrarySound") -> bool:
         """Same path, size and modification time: an analysis of one is valid for the other."""

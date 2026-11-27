@@ -7,7 +7,8 @@ subfolders, with their tags.
 
 Analyze all, or right-click a folder ▸ Analyze: the sounds not analysed yet go through both sound models, one at a
 time (`sound_analysis_queue.py`); each shows its tags when done, and the tags are written to Reaper at the end
-(`reaper_export.py`). Analysis settings… (also Tools ▸ Sound analysis…): the models, how tags are chosen, Reaper.
+(`reaper_export.py`). Right-click sounds ▸ Edit tags… corrects them (`tag_edit_dialog.py`); close sounds learn from
+it. Analysis settings… (also Tools ▸ Sound analysis…): the models, how tags are chosen, Reaper.
 """
 
 from pathlib import Path
@@ -27,6 +28,8 @@ from PySide6.QtWidgets import (
 
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, make_correction
+from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.ui.application.sound_library.library_content import LibraryContent
 from easy_saga.ui.application.sound_library.library_folder_drop import LibraryFolderDrop
 from easy_saga.ui.application.sound_library.library_folder_tree import LibraryFolderTree
@@ -42,9 +45,9 @@ from easy_saga.ui.application.sound_library.sound_analysis_queue import SoundAna
 from easy_saga.ui.application.sound_library.sound_analysis_settings import (
     get_analysis_model_names,
     get_fusion_settings,
-    get_sound_tags,
     get_user_glossary,
 )
+from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
@@ -61,7 +64,6 @@ class SoundLibraryWindow(QDialog):
         self.content = LibraryContent(self)
         self.analysis_queue = SoundAnalysisQueue(self)
         self.analysis_dialog = SoundAnalysisDialog(self)
-        self._fusion_settings = get_fusion_settings()
         self._failed_count = 0
         self.add_folder_button = QPushButton()
         self.remove_folder_button = QPushButton()
@@ -119,6 +121,19 @@ class SoundLibraryWindow(QDialog):
         if are_sound_models_downloaded():
             sounds = self.content.find_sounds(sound_paths)
             self.analysis_queue.add_sounds(self.content.add_name_words(sounds, get_user_glossary()))
+
+    def edit_tags(self, sound_paths: list[Path]) -> None:
+        """Right-click sounds ▸ Edit tags…: the user's answer becomes each sound's correction."""
+        sounds = self.content.find_sounds(sound_paths)
+        tagging = self.content.build_tagging(get_fusion_settings())
+        shown_tags = list(dict.fromkeys(tag for sound in sounds for tag in tagging.get_tags(sound)))
+        tag_dialog = TagEditDialog(shown_tags, len(sounds), self)
+        if sounds and tag_dialog.exec() == QDialog.DialogCode.Accepted:
+            self.content.set_corrections(
+                build_corrections(sounds, tagging, tag_dialog.get_removed_tags(), tag_dialog.get_added_tags())
+            )
+            self._show_new_tags()
+        tag_dialog.deleteLater()
 
     def is_scanning(self) -> bool:
         return self.content.is_scanning()
@@ -182,6 +197,7 @@ class SoundLibraryWindow(QDialog):
         self.folder_tree.folder_selected.connect(self._on_folder_selected)
         self.folder_tree.analysis_requested.connect(self.analyze_folder)
         self.sound_list.sounds_analysis_requested.connect(self.analyze_sounds)
+        self.sound_list.tags_edit_requested.connect(self.edit_tags)
         self.content.folder_listed.connect(self.folder_tree.show_scanned_folder)
         self.content.content_changed.connect(self._update_summary)
         self.analysis_queue.sound_analysed.connect(self._on_sound_analysed)
@@ -209,12 +225,14 @@ class SoundLibraryWindow(QDialog):
         self.content.forget_folders_not_in(library_folders)
 
     def _on_folder_selected(self, library_folder: LibraryFolder | None) -> None:
-        self.sound_list.show_folder(library_folder, self._fusion_settings)
+        self.sound_list.show_folder(library_folder, self.content.build_tagging(get_fusion_settings()))
         self.remove_folder_button.setEnabled(self.folder_tree.get_selected_library_folder() is not None)
 
     def _on_sound_analysed(self, sound: LibrarySound, analysis: SoundAnalysis) -> None:
-        if self.content.set_analysis(sound, analysis) is not None:
-            self.sound_list.show_sound_tags(sound.path, get_sound_tags(analysis, self._fusion_settings))
+        listed_sound = self.content.set_analysis(sound, analysis)
+        if listed_sound is not None:
+            tagging = self.content.build_tagging(get_fusion_settings())
+            self.sound_list.show_sound_tags(sound.path, tagging.get_tags(listed_sound))
 
     def _on_analysis_progressed(self, done_count: int, asked_count: int) -> None:
         is_analysing = self.analysis_queue.is_running()
@@ -234,13 +252,16 @@ class SoundLibraryWindow(QDialog):
 
     def _on_tag_settings_changed(self) -> None:
         """New tag settings: the shown tags are chosen again from the saved scores, and written to Reaper."""
-        self._fusion_settings = get_fusion_settings()
-        self._on_folder_selected(self.folder_tree.get_selected_folder())
-        self._export_to_reaper()
+        self._show_new_tags()
         self._update_summary()
 
+    def _show_new_tags(self) -> None:
+        self._on_folder_selected(self.folder_tree.get_selected_folder())
+        self._export_to_reaper()
+
     def _export_to_reaper(self) -> None:
-        self.analysis_dialog.show_reaper_state(export_to_reaper(self.content.list_folders(), self._fusion_settings))
+        tagging = self.content.build_tagging(get_fusion_settings())
+        self.analysis_dialog.show_reaper_state(export_to_reaper(self.content.list_folders(), tagging))
 
     def _show_analysis_availability(self) -> None:
         are_models_ready = are_sound_models_downloaded()
@@ -273,3 +294,16 @@ class SoundLibraryWindow(QDialog):
         elif self._failed_count:
             summary_text = self.tr("{0} · {1} sounds could not be read").format(summary_text, self._failed_count)
         self.summary_label.setText(summary_text)
+
+
+def build_corrections(
+    sounds: list[LibrarySound], tagging: SoundTagging, removed_tags: list[str], added_tags: list[str]
+) -> dict[Path, TagCorrection | None]:
+    """Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
+    the name and the close sounds give it."""
+    removed_keys = {tag.casefold() for tag in removed_tags}
+    corrections = {}
+    for sound in sounds:
+        wanted_tags = [tag for tag in tagging.get_tags(sound) if tag.casefold() not in removed_keys] + added_tags
+        corrections[sound.path] = make_correction(tagging.get_tags_before_own_correction(sound), wanted_tags)
+    return corrections

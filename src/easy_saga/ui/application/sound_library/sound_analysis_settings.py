@@ -11,15 +11,12 @@ import hashlib
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.application.sound_library.library_scan import SoundAnalysis
 from easy_saga.core.application.sound_library.sound_glossary import parse_user_glossary
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
     DEFAULT_MAX_TAGS,
     DEFAULT_TAGGER_WEIGHT,
     FusionMode,
     FusionSettings,
-    NameEvidence,
-    choose_tags,
 )
 from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.sound_tagger import SoundTagger
@@ -84,14 +81,6 @@ def get_analysis_model_names() -> tuple[str, ...]:
     if user_glossary:
         model_names += (f"glossary-{_sign(repr(sorted(user_glossary.items())))}",)
     return model_names
-
-
-def get_sound_tags(analysis: SoundAnalysis | None, fusion_settings: FusionSettings) -> list[str]:
-    """The tags of an analysed sound ([] when not analysed): its name's words, then what both models heard."""
-    if analysis is None:
-        return []
-    name_evidence = NameEvidence(analysis.name_words, analysis.name_label_scores)
-    return choose_tags(analysis.tagger_scores, analysis.clap_scores, fusion_settings, name_evidence)
 
 
 def _sign(text: str) -> str:

@@ -3,7 +3,8 @@
 Columns: name, tags (or "Not analysed" in the muted color), format, size, and the subfolder it is in (empty when in
 the selected folder itself). Sortable by any column; the size sorts by bytes, not by its text. A sound's tags are
 updated in place as soon as it is analysed (`show_sound_tags`), without rebuilding the list.
-Several sounds can be selected; right-click ▸ Analyze analyses them (again, if they already were).
+Several sounds can be selected; right-click ▸ Analyze analyses them (again, if they already were), ▸ Edit tags…
+corrects their tags (`tag_edit_dialog.py`).
 """
 
 from pathlib import Path
@@ -12,8 +13,8 @@ from PySide6.QtCore import QLocale, QPoint, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
-from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR, FusionSettings
-from easy_saga.ui.application.sound_library.sound_analysis_settings import get_sound_tags
+from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
 from easy_saga.ui.common.layout_helpers import configure_list_view
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
@@ -25,6 +26,7 @@ _TAGS_COLUMN_WIDTH = 320
 
 class LibrarySoundList(QTreeWidget):
     sounds_analysis_requested = Signal(list)  # list[Path]: analyse these sounds, even if already analysed
+    tags_edit_requested = Signal(list)  # list[Path]: correct the tags of these sounds
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -52,7 +54,7 @@ class LibrarySoundList(QTreeWidget):
             if not sound_item.data(_TAGS_COLUMN, _SORT_ROLE):
                 sound_item.setText(_TAGS_COLUMN, self.tr("Not analysed"))
 
-    def show_folder(self, library_folder: LibraryFolder | None, fusion_settings: FusionSettings) -> None:
+    def show_folder(self, library_folder: LibraryFolder | None, tagging: SoundTagging) -> None:
         """List the sounds of `library_folder` and of its subfolders, with their tags; nothing for None."""
         self.setUpdatesEnabled(False)
         self.setSortingEnabled(False)  # one sort at the end, not one per row
@@ -62,7 +64,8 @@ class LibrarySoundList(QTreeWidget):
             for sound in library_folder.list_all_audio_files():
                 sound_item = _build_sound_item(sound, library_folder.path)
                 self._items_by_path[sound.path] = sound_item
-                self._show_tags(sound_item, get_sound_tags(sound.analysis, fusion_settings), sound.analysis is not None)
+                is_tagged = sound.analysis is not None or sound.correction is not None
+                self._show_tags(sound_item, tagging.get_tags(sound), is_tagged)
             self.addTopLevelItems(list(self._items_by_path.values()))
         self.setSortingEnabled(True)
         self.setUpdatesEnabled(True)
@@ -90,6 +93,9 @@ class LibrarySoundList(QTreeWidget):
         if not self._is_analysis_available:
             analyze_action.setToolTip(self.tr("Download the sound models first (Tools ▸ Sound analysis…)."))
         analyze_action.triggered.connect(lambda: self.sounds_analysis_requested.emit(selected_paths))
+        edit_action = context_menu.addAction(self.tr("Edit tags…"))
+        edit_action.setEnabled(bool(selected_paths))
+        edit_action.triggered.connect(lambda: self.tags_edit_requested.emit(selected_paths))
         return context_menu
 
     def list_shown_names(self) -> list[str]:
