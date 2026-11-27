@@ -778,17 +778,17 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="171"/>
+        <location filename="../ui/episode/episode_page.py" line="176"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="172"/>
+        <location filename="../ui/episode/episode_page.py" line="177"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="173"/>
+        <location filename="../ui/episode/episode_page.py" line="178"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -806,10 +806,23 @@
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="323"/>
-        <location filename="../ui/episode/episode_pages.py" line="325"/>
+        <location filename="../ui/episode/episode_pages.py" line="324"/>
+        <location filename="../ui/episode/episode_pages.py" line="326"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
+    </message>
+</context>
+<context>
+    <name>EpisodePreparation</name>
+    <message>
+        <location filename="../ui/episode/episode_preparation.py" line="79"/>
+        <source>Preparing the episode: linking the clips to the dialogs…</source>
+        <translation>Préparation de l’épisode : liaison des clips aux dialogues…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/episode_preparation.py" line="82"/>
+        <source>Preparing the episode: reading the rushes {0} / {1}…</source>
+        <translation>Préparation de l’épisode : lecture des rushes {0} / {1}…</translation>
     </message>
 </context>
 <context>
@@ -2461,27 +2474,27 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushesTab</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="235"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="258"/>
         <source>Automatic analysis</source>
         <translation>Analyse automatique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="236"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="259"/>
         <source>What is analysed without a click on the rush</source>
         <translation>Ce qui est analysé sans cliquer sur le rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="241"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="264"/>
         <source>Open rushes…</source>
         <translation>Ouvrir des rushs…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="242"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="265"/>
         <source>Choose audio files (or drop them on this tab)</source>
         <translation>Choisir des fichiers audio (ou les déposer sur cet onglet)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="243"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="266"/>
         <source>Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)</source>
         <translation>Déposez des fichiers audio ici (WAV, AIFF, MP3, FLAC, OGG)</translation>
     </message>

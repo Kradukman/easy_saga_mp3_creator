@@ -264,6 +264,7 @@ class EpisodePages(QStackedWidget):
 
     def _on_current_page_changed(self, page_index: int) -> None:
         if page_index >= 0:
+            self.get_episode_page(page_index).preparation.start()  # once: then its tabs switch at once
             self.current_episode_changed.emit(self.get_script_tab(page_index).get_episode().episode_id)
 
     def _add_episode_page(self, episode: Episode) -> EpisodePage:

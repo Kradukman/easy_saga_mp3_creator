@@ -128,6 +128,10 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 - `episode_page.py`: sections Script | Rushes | Montage, tab bar of the sections shown as tabs, tab drag
   out / section drop back. `EpisodePage.get_episode()` = the script tab's episode + the rush paths (what is saved).
   `EpisodePage.set_recording_setups` (from `EpisodePages`, sent by `ProjectController`) feeds Script and Montage.
+- `episode_preparation.py` (`EpisodePage.preparation`): started once by `EpisodePages._on_current_page_changed` (the
+  episode opened, the project's first one at opening) → `RushesTab.prepare` (saved blocks built, files read, clips
+  linked: `preparation_changed` / `is_preparing`, `DialogLinking.linking_finished`) → Characters and Montage tabs
+  refreshed; a bar at the top of the page meanwhile. Afterwards tab switches do no heavy work.
 
 ## Rushes tab — `ui/episode/rushes/`
 `rushes_tab.py` (`RushesTab`) is the list: a scroll area of `RushBlock`s (`rush_block.py`, a `role="card"` frame: name,
@@ -141,7 +145,8 @@ playhead, click to seek, time-only zoom/pan, follows the playhead while playing;
 `open_rush_file` reads header + peaks in the background, several at once, each signal carrying its path.
 Flow: drop → `add_rush_files` (block shown loading) → `rush_loaded(info, peaks)` → `RushBlock.show_rush` →
 `rushes_changed` → `EpisodePages` marks the episode changed (autosave of `Episode.rush_paths`). The saved rushes get
-their blocks on the tab's first show (a missing file: a "Missing" block to remove); everything pauses when hidden.
+their blocks when the episode is first opened (`episode_preparation.py`; or on the tab's show if earlier) (a missing
+file: a "Missing" block to remove); everything pauses when hidden.
 Saturation (clipping) is found on load, in the same read as the peaks: `audio/saturation_detection.py`
 (`SaturationDetector`, per channel, before the mono mix) → `WaveformPeaks.saturations` / `saturated_peaks` →
 red curve in `waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to

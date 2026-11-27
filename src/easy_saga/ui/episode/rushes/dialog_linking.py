@@ -10,7 +10,7 @@ never takes the dialogs of a character played by another actor.
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link_clips_to_dialogs
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
@@ -43,6 +43,8 @@ def link_and_mark_clips(
 
 class DialogLinking(QObject):
     """Links the clips of one episode's rushes to its script's dialogs."""
+
+    linking_finished = Signal()  # nothing left to link (a run ended, or there was nothing to link)
 
     def __init__(
         self,
@@ -110,6 +112,7 @@ class DialogLinking(QObject):
             self.schedule()  # the running one may be stale: try again after it
             return
         if not self.dialog_lines or not transcripts:
+            self.linking_finished.emit()
             return
         self._is_running = True
         linking_task = BackgroundTask(
@@ -134,6 +137,10 @@ class DialogLinking(QObject):
         for original_transcript, linked_transcript in zip(linked_from, linked_transcripts):
             if linked_transcript != original_transcript:
                 self._set_transcript(linked_transcript)
+        if not self.is_running():
+            self.linking_finished.emit()
 
     def _on_failed(self, _error_message: str) -> None:
         self._is_running = False
+        if not self.is_running():
+            self.linking_finished.emit()

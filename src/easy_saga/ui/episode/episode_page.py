@@ -24,6 +24,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     read_dragged_element,
     start_element_drag,
 )
+from easy_saga.ui.episode.episode_preparation import EpisodePreparation
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
@@ -56,6 +57,9 @@ class EpisodePage(QWidget):
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
         self.montage_tab = MontageTab(self._read_montage_inputs)
+        self.preparation = EpisodePreparation(
+            self, self.rushes_tab, self.rushes_section.characters_tab, self.montage_tab
+        )
         self.section_pages = QStackedWidget()
         for section_widget in (self.script_tab, self.rushes_section, self.montage_tab):
             self.section_pages.addWidget(section_widget)
@@ -71,6 +75,7 @@ class EpisodePage(QWidget):
         page_layout = QVBoxLayout(self)
         page_layout.setContentsMargins(0, 0, 0, 0)
         page_layout.setSpacing(0)
+        page_layout.addWidget(self.preparation.bar)
         page_layout.addWidget(self.section_tab_bar)
         page_layout.addWidget(self.section_pages, stretch=1)
         self.set_tab_sections(list(SECTIONS))

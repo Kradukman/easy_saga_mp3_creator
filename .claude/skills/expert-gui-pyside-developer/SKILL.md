@@ -118,8 +118,11 @@ src/easy_saga/ui/
   `ui/episode/rushes/rush_transcription.py`, an app-wide queue); the others say they wait. A model is downloaded
   only on the user's click, from its Tools dialog (Tools ▸ AI analysis…, Tools ▸ Rush analysis…), never from a feature
   view: there, a link to the dialog and the action disabled until the model is ready.
-- Read what a tab shows when it is first shown, not when the project opens (e.g. a saved rush:
-  `RushesTab.showEvent`); stop what plays when its tab is hidden.
+- Prepare an episode's tabs when the episode is first opened, not when a tab is clicked nor when the project opens
+  (`ui/episode/episode_preparation.py`: the saved rushes' blocks, their files read, the clips linked, then the
+  Characters and Montage tabs refreshed, with a progress bar): the user waits once, then every tab switches at once
+  (measured 15–110 ms). Heavy pure-Python work in the background still slows the window (it shares the interpreter):
+  never let it run behind a click if it can run at opening. Stop what plays when its tab is hidden.
 - Never touch widgets from a worker thread; only emit signals.
 
 ## 5. Interactivity is key

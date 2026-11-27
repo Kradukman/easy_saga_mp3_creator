@@ -60,6 +60,7 @@ class RushesTab(QWidget):
     speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
     script_line_requested = Signal(int)  # a clip's dialog double-clicked: show this analysis line in the script
     dialog_lines_changed = Signal()  # the script's dialogs changed (the Characters tab lists them)
+    preparation_changed = Signal()  # a saved rush was read, or the linking ended (`is_preparing` may have changed)
 
     def __init__(
         self,
@@ -73,7 +74,7 @@ class RushesTab(QWidget):
         self.blocks: list[RushBlock] = []
         self._active_block: RushBlock | None = None
         self._saved_gains = dict(rush_gains)  # until the saved rushes have their blocks
-        # The saved rushes get their blocks when the tab is first shown, not when the project opens.
+        # The saved rushes get their blocks when the episode is first opened (`prepare`), or when this tab is shown.
         self._waiting_saved_paths: tuple[str, ...] | None = rush_paths or None
         self._build_widgets()
         self._build_layout()
@@ -89,6 +90,7 @@ class RushesTab(QWidget):
         self.voices = RushesVoices(self, self.find_block, lambda: self.blocks)
         self.voices.settings_requested.connect(self.speech_settings_requested)
         self.transcripts.transcript_finished.connect(lambda _rush_path, _is_asked: self.dialog_linking.schedule())
+        self.dialog_linking.linking_finished.connect(self.preparation_changed)
         self.transcripts.transcript_finished.connect(self.voices.on_transcribed)
         play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
         play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -114,6 +116,27 @@ class RushesTab(QWidget):
     def set_project_characters(self, project_characters: tuple[ProjectCharacter, ...]) -> None:
         """The project's characters and their actors: a voice never takes another actor's character."""
         self.dialog_linking.set_project_characters(project_characters)
+
+    def prepare(self) -> None:
+        """The episode is opened: build the saved rushes' blocks now, so the tab is ready when clicked (their files are
+        read in the background, then the clips are linked: `is_preparing` until then)."""
+        self._create_saved_blocks()
+        self.preparation_changed.emit()
+
+    def is_preparing(self) -> bool:
+        """Saved rushes still to build or to read, or the linking of the clips going on."""
+        return (
+            self._waiting_saved_paths is not None
+            or any(self.loading.is_loading(block.rush_path) for block in self.blocks)
+            or self.dialog_linking.is_running()
+        )
+
+    def count_rushes_read(self) -> tuple[int, int]:
+        """(rushes read or missing, rushes) of the episode."""
+        if self._waiting_saved_paths is not None:
+            return 0, len(self._waiting_saved_paths)
+        read_count = sum(1 for block in self.blocks if not self.loading.is_loading(block.rush_path))
+        return read_count, len(self.blocks)
 
     def refresh_completeness(self) -> None:
         """Each rush's characters: how much of them is recorded in the episode (the takes of every rush), for the
@@ -366,6 +389,7 @@ class RushesTab(QWidget):
         if block is not None:
             block.show_rush(audio_info, waveform_peaks)
             self.transcripts.on_rush_loaded(block)
+        self.preparation_changed.emit()
 
     def _on_load_failed(self, rush_path: Path) -> None:
         """The file could not be read (the user was told): its block goes away."""
@@ -373,3 +397,4 @@ class RushesTab(QWidget):
         if block is not None:
             self._discard_block(block)
             self.rushes_changed.emit()
+        self.preparation_changed.emit()
