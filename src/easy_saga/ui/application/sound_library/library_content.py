@@ -18,6 +18,7 @@ from easy_saga.core.application.sound_library.library_index import (
     save_library_index,
     set_sound_analysis,
     set_sound_correction,
+    set_sound_gain,
 )
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
@@ -119,6 +120,12 @@ class LibraryContent(QObject):
             if library_folder is not None:
                 set_sound_correction(library_folder, sound_path, correction)
         self.save_soon()
+
+    def set_gain(self, sound_path: Path, gain_passages: tuple[tuple[float, float, float], ...]) -> None:
+        """Keep the volume changes made in the player with the sound."""
+        library_folder = self._find_library_folder(sound_path)
+        if library_folder is not None and set_sound_gain(library_folder, sound_path, gain_passages):
+            self.save_soon()
 
     def build_tagging(self, fusion_settings: FusionSettings) -> SoundTagging:
         """What gives each sound its tags now: the settings, and the corrected sounds the others learn from."""

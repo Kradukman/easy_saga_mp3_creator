@@ -87,7 +87,9 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 - Sound list right-click: Analyze (`sounds_analysis_requested`, even if analysed) / Edit tags… (`tags_edit_requested`).
 - Under the list: `ui/common/audio_player_block.py` (`AudioPlayerBlock`: the Rushes tab's `WaveformView` +
   `AudioPlayback` + `TransportBar`, file read in the background, latest wins) ← `current_sound_changed` (Auto play,
-  QSettings `sound_library/auto_play`) / `sound_double_clicked`; Space toggles. Beside it `sound_tags_editor.py`
+  QSettings `sound_library/auto_play`) / `sound_double_clicked`; Space toggles. Its volume drag: `ui/common/audio_volume.py`
+  (`AudioVolume`, as in a rush) → `AudioPlayerBlock.gain_changed` → `LibraryContent.set_gain` (`LibrarySound.gain_passages`,
+  saved in the index, given back by `_load_in_player`). Beside it `sound_tags_editor.py`
   (selected sounds' tags: double-click edits, Add, Delete → `tags_edited` → `_correct_tags`; also inside
   `tag_edit_dialog.py`). Tags shown again in place (`_show_new_tags`), the selection kept.
 - Reaper: `reaper_export.py` after each analysis, a settings change or on demand → `core/.../reaper_file_list.py`

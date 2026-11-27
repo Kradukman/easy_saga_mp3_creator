@@ -97,7 +97,7 @@ What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" 
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
 - uses: core.application.sound_library.library_scan, core.application.sound_library.tag_corrections
 - used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
-- functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_correction()`: Store the user's correction in the sound's entry (None: forget it); False if the sound is not listed.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
+- functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_gain()`: Store the volume changes made in the player in the sound's entry; False if the sound is not listed.; `set_sound_correction()`: Store the user's correction in the sound's entry (None: forget it); False if the sound is not listed.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
 
 ## src/easy_saga/core/application/sound_library/library_scan.py
 Scan a folder of the sound library and its subfolders for audio files (no Qt; run in the background).
@@ -246,7 +246,7 @@ A new clip linked at once, and the lines that seem to be one take, without readi
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
-- used by: core.episode.montage.montage_plan, core.project.project_model, core.project.project_storage, ui.common.audio_volume, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
+- used by: core.episode.montage.montage_plan, core.project.project_model, core.project.project_storage, ui.application.sound_library.sound_library_window, ui.common.audio_player_block, ui.common.audio_volume, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
 - class `GainPassage`
 - class `RushGain`: The passages of a rush whose volume was changed, in time order (0 dB elsewhere).
   - methods: is_changed
@@ -949,7 +949,7 @@ What the sound library holds: each library folder's latest list (saved or scanne
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryContent`
   - signals: folder_listed(object), content_changed()
-  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, add_name_words, set_analysis, set_corrections, build_tagging, save_soon, save_now (+6 private)
+  - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, find_sounds, add_name_words, set_analysis, set_corrections, set_gain, build_tagging, save_soon, save_now (+6 private)
 - functions: `get_library_index_path()`
 - constants: LIBRARY_INDEX_FILE_NAME
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
@@ -1033,10 +1033,10 @@ The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound ana
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
-  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate, hideEvent (+17 private)
+  - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate, hideEvent (+19 private)
 - functions: `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
 - constants: AUTO_PLAY_SETTING
 - connects: self.add_folder_button.clicked → self._on_add_folder_clicked
@@ -1054,12 +1054,13 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.drop_watcher.folders_dropped → self.add_folders
 - connects: self.folder_tree.analysis_requested → self.analyze_folder
 - connects: self.folder_tree.folder_selected → self._on_folder_selected
+- connects: self.player.gain_changed → self._on_player_gain_changed
 - connects: self.remove_folder_button.clicked → self._on_remove_folder_clicked
 - connects: self.rescan_button.clicked → self.rescan_library
 - connects: self.settings_button.clicked → self.show_analysis_settings
 - connects: self.sound_list.current_sound_changed → self._on_current_sound_changed
 - connects: self.sound_list.itemSelectionChanged → self._show_selected_tags
-- connects: self.sound_list.sound_double_clicked → lambda sound_path: self.player.load(sound_path, play=True)
+- connects: self.sound_list.sound_double_clicked → partial(self._load_in_player, play=True)
 - connects: self.sound_list.sounds_analysis_requested → self.analyze_sounds
 - connects: self.sound_list.tags_edit_requested → self.edit_tags
 - connects: self.stop_button.clicked → self.analysis_queue.stop
@@ -1156,10 +1157,11 @@ Play an audio file (a rush, a sound of the library): play / pause / stop / seek,
 
 ## src/easy_saga/ui/common/audio_player_block.py
 A small player for one audio file at a time: its name, its waveform and the controller, as in a rush's block.
-- uses: audio.audio_file_info, audio.waveform_peaks, ui.common.audio_playback, ui.common.background_task, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
+- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.audio_volume, ui.common.background_task, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
 - used by: ui.application.sound_library.sound_library_window
 - class `AudioPlayerBlock`
-  - methods: __init__, load, clear, is_loaded, get_audio_path, toggle_play_pause, release, retranslate (+7 private)
+  - signals: gain_changed(object, object)
+  - methods: __init__, load, clear, is_loaded, get_audio_path, toggle_play_pause, release, build_waveform_menu, retranslate (+9 private)
 - constants: PLAYER_WAVEFORM_HEIGHT
 - connects: load_task.signals.failed → partial(self._on_load_failed, audio_path)
 - connects: load_task.signals.succeeded → partial(self._on_loaded, audio_path)
@@ -1171,12 +1173,14 @@ A small player for one audio file at a time: its name, its waveform and the cont
 - connects: self.transport_bar.time_code_entered → self._go_to_time
 - connects: self.transport_bar.zoom_in_clicked → self.waveform_view.zoom_in
 - connects: self.transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
+- connects: self.volume.gain_changed → self._on_gain_changed
+- connects: self.waveform_view.context_menu_requested → self._show_waveform_menu
 - connects: self.waveform_view.seek_requested → self.playback.seek
 
 ## src/easy_saga/ui/common/audio_volume.py
 The volume changes of an audio file (a rush, a clip, a library sound): drawn on its waveform, heard through its
 - uses: audio.time_code, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.waveform_view
-- used by: ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
+- used by: ui.common.audio_player_block, ui.episode.rushes.characters.clip_block, ui.episode.rushes.rush_block
 - class `AudioVolume`: The gain of one rush as one block shows and plays it.
   - signals: gain_changed(object, bool)
   - methods: __init__, set_gain, add_reset_entries, retranslate (+3 private)

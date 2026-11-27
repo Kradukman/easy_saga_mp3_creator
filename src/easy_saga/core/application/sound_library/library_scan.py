@@ -50,6 +50,9 @@ class LibrarySound:
     modified_seconds: int = 0
     analysis: SoundAnalysis | None = None
     correction: TagCorrection | None = None  # the user's added / removed tags (kept even if the file changes)
+    # The volume changes made in the player: (start seconds, end seconds, dB) passages, in time order (kept like the
+    # correction). Plain numbers: what they mean is the rushes' gain model (`core/episode/rushes/rush_gain.py`).
+    gain_passages: tuple[tuple[float, float, float], ...] = ()
 
     def is_same_file_as(self, other_sound: "LibrarySound") -> bool:
         """Same path, size and modification time: an analysis of one is valid for the other."""

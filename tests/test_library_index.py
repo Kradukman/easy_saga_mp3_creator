@@ -10,6 +10,7 @@ from easy_saga.core.application.sound_library.library_index import (
     needs_analysis,
     save_library_index,
     set_sound_analysis,
+    set_sound_gain,
 )
 from easy_saga.core.application.sound_library.library_scan import SoundAnalysis, scan_library_folder
 
@@ -97,3 +98,17 @@ def test_the_names_words_are_saved_and_old_analyses_read_without_them(tmp_path):
     index_path.write_text(index_text)
     old_analysis = load_library_index(index_path)[0].audio_files[0].analysis
     assert (old_analysis.name_words, old_analysis.name_label_scores) == ((), {})
+
+
+def test_the_volume_changes_are_saved_and_kept_when_the_file_changes(tmp_path):
+    _write_files(tmp_path, "Sons/door.wav")
+    library_folder = scan_library_folder(tmp_path / "Sons")
+    assert set_sound_gain(library_folder, tmp_path / "Sons" / "door.wav", ((0.0, 1.5, -6.0),))
+    index_path = tmp_path / "library_index.json"
+    save_library_index(index_path, [library_folder])
+    [loaded_folder] = load_library_index(index_path)
+    assert loaded_folder.audio_files[0].gain_passages == ((0.0, 1.5, -6.0),)
+
+    (tmp_path / "Sons" / "door.wav").write_bytes(b"another door")
+    merged_folder = merge_scan(scan_library_folder(tmp_path / "Sons"), loaded_folder)
+    assert merged_folder.audio_files[0].gain_passages == ((0.0, 1.5, -6.0),)

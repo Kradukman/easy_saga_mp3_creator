@@ -5,8 +5,9 @@ The user adds folders (Add folder…, or a drop of folders or audio files anywhe
 scanned again in the background. Left: the tree of the folders; right: the sounds of the selected folder and of its
 subfolders, with their tags; below, a player (`ui/common/audio_player_block.py`, the Rushes tab's) for the sound
 clicked: Space or Play plays it, a double-click plays it at once, "Auto play" (remembered) plays each sound clicked or
-reached with the arrow keys. Hiding the window pauses it. Beside the player, the selected sounds' tags, editable
-(`sound_tags_editor.py`): each change is kept as the sounds' correction at once.
+reached with the arrow keys. Hiding the window pauses it. A drag up or down on its waveform changes the sound's
+volume, remembered with the sound (`LibraryContent.set_gain`; the file is never changed). Beside the player, the
+selected sounds' tags, editable (`sound_tags_editor.py`): each change is kept as the sounds' correction at once.
 
 Analyze all, or right-click a folder ▸ Analyze: the sounds not analysed yet go through both sound models, one at a
 time (`sound_analysis_queue.py`); each shows its tags when done, and the tags are written to Reaper at the end
@@ -14,6 +15,7 @@ time (`sound_analysis_queue.py`); each shows its tags when done, and the tags ar
 it. Analysis settings… (also Tools ▸ Sound analysis…): the models, how tags are chosen, Reaper.
 """
 
+from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
@@ -34,6 +36,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, make_correction
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.ui.application.sound_library.library_content import LibraryContent
 from easy_saga.ui.application.sound_library.library_folder_drop import LibraryFolderDrop
@@ -226,7 +229,8 @@ class SoundLibraryWindow(QDialog):
         self.sound_list.current_sound_changed.connect(self._on_current_sound_changed)
         self.sound_list.itemSelectionChanged.connect(self._show_selected_tags)
         self.tags_editor.tags_edited.connect(self._on_tags_edited)
-        self.sound_list.sound_double_clicked.connect(lambda sound_path: self.player.load(sound_path, play=True))
+        self.sound_list.sound_double_clicked.connect(partial(self._load_in_player, play=True))
+        self.player.gain_changed.connect(self._on_player_gain_changed)
         self.auto_play_checkbox.toggled.connect(lambda is_checked: QSettings().setValue(AUTO_PLAY_SETTING, is_checked))
         self.content.folder_listed.connect(self.folder_tree.show_scanned_folder)
         self.content.content_changed.connect(self._update_summary)
@@ -246,7 +250,20 @@ class SoundLibraryWindow(QDialog):
             self.add_folders([Path(chosen_folder)])
 
     def _on_current_sound_changed(self, sound_path: Path) -> None:
-        self.player.load(sound_path, play=self.auto_play_checkbox.isChecked())
+        self._load_in_player(sound_path, play=self.auto_play_checkbox.isChecked())
+
+    def _load_in_player(self, sound_path: Path, play: bool) -> None:
+        """The sound in the player, with the volume changes kept for it."""
+        sounds = self.content.find_sounds([sound_path])
+        gain_passages = sounds[0].gain_passages if sounds else ()
+        gain = RushGain(tuple(GainPassage(*passage) for passage in gain_passages))
+        self.player.load(sound_path, play=play, gain=gain)
+
+    def _on_player_gain_changed(self, sound_path: Path, rush_gain: RushGain) -> None:
+        passages = tuple(
+            (passage.start_seconds, passage.end_seconds, passage.gain_db) for passage in rush_gain.passages
+        )
+        self.content.set_gain(sound_path, passages)
 
     def hideEvent(self, event: QHideEvent) -> None:
         """Closed or hidden: nothing keeps playing."""

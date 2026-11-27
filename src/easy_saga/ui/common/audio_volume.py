@@ -44,9 +44,14 @@ class AudioVolume(QObject):
         self._show_note()
 
     def add_reset_entries(
-        self, waveform_menu: QMenu, selection: tuple[float, float] | None, is_clip: bool = False
+        self,
+        waveform_menu: QMenu,
+        selection: tuple[float, float] | None,
+        is_clip: bool = False,
+        whole_file_text: str | None = None,
     ) -> None:
-        """Reset volume of the selection (of the clip, in a clip block) and of the rush, when there is one to reset."""
+        """Reset volume of the selection (of the clip, in a clip block) and of the whole file ("Reset volume of the
+        rush" unless `whole_file_text` says otherwise), when there is one to reset."""
         if is_clip:
             reset_selection_text = self.tr("Reset volume of the clip")
         else:
@@ -57,7 +62,7 @@ class AudioVolume(QObject):
             reset_selection_action.triggered.connect(
                 lambda: self._change(with_gain_reset(self.rush_gain, *selection), True)
             )
-        reset_rush_action = waveform_menu.addAction(self.tr("Reset volume of the rush"))
+        reset_rush_action = waveform_menu.addAction(whole_file_text or self.tr("Reset volume of the rush"))
         reset_rush_action.setEnabled(self.rush_gain.is_changed())
         reset_rush_action.triggered.connect(lambda: self._change(RushGain(), True))
 

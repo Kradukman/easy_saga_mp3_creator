@@ -194,3 +194,28 @@ def test_double_click_auto_play_and_space_play(qtbot, tmp_path):
     window.hide()
     assert not window.player.playback.is_playing()
     assert _build_window(qtbot).auto_play_checkbox.isChecked()  # remembered
+
+
+def test_the_players_volume_changes_are_kept_with_the_sound(qtbot, tmp_path):
+    _write_sound(tmp_path / "Sons" / "door.wav", 2.0)
+    _write_sound(tmp_path / "Sons" / "rain.wav", 2.0)
+    add_library_folder(tmp_path / "Sons")
+    window = _build_window(qtbot)
+    _select_folder_item(window, "Sons")
+    _click_sound(window, "door.wav")
+    qtbot.waitUntil(window.player.is_loaded)
+    window.player.waveform_view.gain_change_requested.emit(0.0, 2.0, -6.0, True)
+
+    _click_sound(window, "rain.wav")
+    qtbot.waitUntil(lambda: window.player.is_loaded() and window.player.get_audio_path().name == "rain.wav")
+    assert not window.player.volume.rush_gain.is_changed()
+    _click_sound(window, "door.wav")
+    qtbot.waitUntil(lambda: window.player.is_loaded() and window.player.get_audio_path().name == "door.wav")
+    assert window.player.volume.rush_gain.passages[0].gain_db == -6.0
+
+    window.content.save_now()
+    reopened_window = _build_window(qtbot)
+    _select_folder_item(reopened_window, "Sons")
+    _click_sound(reopened_window, "door.wav")
+    qtbot.waitUntil(reopened_window.player.is_loaded)
+    assert reopened_window.player.volume.rush_gain.passages[0].gain_db == -6.0
