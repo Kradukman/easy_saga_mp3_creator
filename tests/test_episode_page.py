@@ -38,7 +38,7 @@ def test_dragging_a_tab_starts_an_element_drag(qtbot, monkeypatch):
         )
         episode_page.eventFilter(tab_bar, mouse_event)
 
-    assert started_drags == [build_section_key("montage")]
+    assert started_drags == [build_section_key("sound_design")]  # the third tab
 
 
 def test_a_clip_dialog_double_clicked_in_rushes_shows_its_line_in_the_script(qtbot, tmp_path: Path):
@@ -126,3 +126,19 @@ def test_an_episode_without_rushes_shows_no_preparation_bar(qtbot, tmp_path: Pat
 def test_the_current_episode_of_a_window_is_prepared(qtbot):
     window = _build_window(qtbot)
     assert window.episode_pages.get_current_episode_page().preparation._is_started
+
+
+def test_the_sound_design_tab_is_between_rushes_and_montage(qtbot):
+    window = _build_window(qtbot)
+    episode_page = window.episode_pages.get_current_episode_page()
+    tab_bar = episode_page.section_tab_bar
+    assert [tab_bar.tabText(index) for index in range(tab_bar.count())] == [
+        "Script",
+        "Rushes",
+        "Sound design",
+        "Montage",
+    ]
+    window.menus.go_sound_design_action.trigger()
+    assert episode_page.section_pages.currentWidget() is episode_page.sound_design_tab
+    assert window.menus.go_sound_design_action.shortcut().toString() == "Ctrl+5"
+    assert window.menus.go_montage_action.shortcut().toString() == "Ctrl+6"

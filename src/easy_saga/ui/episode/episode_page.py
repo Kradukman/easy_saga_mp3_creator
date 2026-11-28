@@ -28,11 +28,12 @@ from easy_saga.ui.episode.episode_preparation import EpisodePreparation
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
+from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
 
-SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION = "script", "rushes", "montage"
-SECTIONS = (SCRIPT_SECTION, RUSHES_SECTION, MONTAGE_SECTION)
-# Go ▸ Script / Rushes / Montage use these indexes (in SECTIONS order).
-SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, MONTAGE_TAB_INDEX = range(3)
+SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION = "script", "rushes", "sound_design", "montage"
+SECTIONS = (SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION)
+# Go ▸ Script / Rushes / Sound design / Montage use these indexes (in SECTIONS order).
+SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, SOUND_DESIGN_TAB_INDEX, MONTAGE_TAB_INDEX = range(4)
 # Called with the right-click menu of a tab and its section, to add actions (e.g. Move to tree).
 TabMenuExtender = Callable[[QMenu, str], None]
 
@@ -56,12 +57,15 @@ class EpisodePage(QWidget):
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
+        self.sound_design_tab = SoundDesignTab()
+        self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
+        self.sound_design_tab.script_line_requested.connect(self.show_script_line)
         self.montage_tab = MontageTab(self._read_montage_inputs)
         self.preparation = EpisodePreparation(
-            self, self.rushes_tab, self.rushes_section.characters_tab, self.montage_tab
+            self, self.rushes_tab, self.rushes_section.characters_tab, self.montage_tab, self.sound_design_tab
         )
         self.section_pages = QStackedWidget()
-        for section_widget in (self.script_tab, self.rushes_section, self.montage_tab):
+        for section_widget in (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_tab):
             self.section_pages.addWidget(section_widget)
         self.section_tab_bar = QTabBar()
         self.section_tab_bar.setDocumentMode(True)
@@ -114,8 +118,10 @@ class EpisodePage(QWidget):
         )
 
     def _on_script_changed(self) -> None:
-        """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops)."""
+        """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops); the Sound
+        design tab lists its sounds again."""
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
+        self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""
@@ -162,7 +168,7 @@ class EpisodePage(QWidget):
             self.show_section(self._tab_sections[0])
 
     def show_tab(self, tab_index: int) -> None:
-        """Go ▸ Script / Rushes / Montage (SCRIPT_TAB_INDEX…)."""
+        """Go ▸ Script / Rushes / Sound design / Montage (SCRIPT_TAB_INDEX…)."""
         self.show_section(SECTIONS[tab_index])
 
     def get_current_section(self) -> str:
@@ -175,6 +181,7 @@ class EpisodePage(QWidget):
         section_titles = {
             SCRIPT_SECTION: self.tr("Script"),
             RUSHES_SECTION: self.tr("Rushes"),
+            SOUND_DESIGN_SECTION: self.tr("Sound design"),
             MONTAGE_SECTION: self.tr("Montage"),
         }
         for tab_index, section in enumerate(self._tab_sections):

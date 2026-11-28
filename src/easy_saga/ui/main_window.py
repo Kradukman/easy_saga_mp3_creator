@@ -32,7 +32,13 @@ from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_T
 from easy_saga.ui.common.highlight_colors import save_slot_colors
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.window_display import show_in_front
-from easy_saga.ui.episode.episode_page import MONTAGE_TAB_INDEX, RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
+from easy_saga.ui.episode.episode_page import (
+    MONTAGE_TAB_INDEX,
+    RUSHES_TAB_INDEX,
+    SCRIPT_SECTION,
+    SCRIPT_TAB_INDEX,
+    SOUND_DESIGN_TAB_INDEX,
+)
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
 from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
@@ -232,6 +238,7 @@ class MainWindow(QMainWindow):
             menus.go_actors_action: lambda: self.show_page(ACTORS_PAGE_KEY),
             menus.go_script_action: lambda: self.show_episode_tab(SCRIPT_TAB_INDEX),
             menus.go_rushes_action: lambda: self.show_episode_tab(RUSHES_TAB_INDEX),
+            menus.go_sound_design_action: lambda: self.show_episode_tab(SOUND_DESIGN_TAB_INDEX),
             menus.go_montage_action: lambda: self.show_episode_tab(MONTAGE_TAB_INDEX),
             menus.go_previous_episode_action: lambda: self._show_neighbor_episode(-1),
             menus.go_next_episode_action: lambda: self._show_neighbor_episode(1),

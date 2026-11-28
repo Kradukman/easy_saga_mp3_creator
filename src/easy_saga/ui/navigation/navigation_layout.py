@@ -22,7 +22,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     build_list_key,
     build_section_key,
 )
-from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, RUSHES_SECTION, SCRIPT_SECTION
+from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, RUSHES_SECTION, SCRIPT_SECTION, SOUND_DESIGN_SECTION
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, VIEW_KEYS
 
 
@@ -37,8 +37,9 @@ CHARACTERS_PAGE_KEY = "project_characters"
 ACTORS_PAGE_KEY = "project_actors"
 SCRIPT_SECTION_KEY = build_section_key(SCRIPT_SECTION)
 RUSHES_SECTION_KEY = build_section_key(RUSHES_SECTION)
+SOUND_DESIGN_SECTION_KEY = build_section_key(SOUND_DESIGN_SECTION)
 MONTAGE_SECTION_KEY = build_section_key(MONTAGE_SECTION)
-SECTION_KEYS = (SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, MONTAGE_SECTION_KEY)
+SECTION_KEYS = (SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, SOUND_DESIGN_SECTION_KEY, MONTAGE_SECTION_KEY)
 SCENES_ELEMENT_KEY = "scenes"
 EPISODE_KEY_PREFIX = "episode:"
 _SCENE_KEY_PREFIX = "scene:"
@@ -75,6 +76,7 @@ NAVIGATION_ELEMENTS = (
     # The script is the heart of an episode: it can move, not disappear.
     NavigationElement(SCRIPT_SECTION_KEY, EPISODE_LEVEL, (Placement.TAB, Placement.TREE), Placement.TAB),
     NavigationElement(RUSHES_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
+    NavigationElement(SOUND_DESIGN_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(MONTAGE_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(SCENES_ELEMENT_KEY, SCRIPT_LEVEL, _TREE_OR_HIDDEN, Placement.HIDDEN),
     *(
@@ -97,6 +99,7 @@ def get_element_title(element_key: str) -> str:
         ACTORS_PAGE_KEY: QCoreApplication.translate("NavigationLayout", "Actors"),
         SCRIPT_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Script"),
         RUSHES_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Rushes"),
+        SOUND_DESIGN_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Sound design"),
         MONTAGE_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Montage"),
         SCENES_ELEMENT_KEY: QCoreApplication.translate("NavigationLayout", "Scenes"),
         build_list_key("scene"): QCoreApplication.translate("NavigationLayout", "Scene list"),
@@ -105,6 +108,7 @@ def get_element_title(element_key: str) -> str:
         build_list_key("indication"): QCoreApplication.translate("NavigationLayout", "Indications"),
         build_list_key("sound_design"): QCoreApplication.translate("NavigationLayout", "Sound design"),
         build_list_key("music"): QCoreApplication.translate("NavigationLayout", "Music"),
+        build_list_key("place"): QCoreApplication.translate("NavigationLayout", "Places"),
         build_list_key("note"): QCoreApplication.translate("NavigationLayout", "Notes"),
         build_list_key("to_check"): QCoreApplication.translate("NavigationLayout", "To check"),
     }

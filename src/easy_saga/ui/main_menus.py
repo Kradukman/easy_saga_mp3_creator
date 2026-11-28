@@ -78,7 +78,8 @@ class MainMenus(QObject):
         menu.addSeparator()
         self.go_script_action = self._add_action(menu, "go.script", QKeySequence("Ctrl+3"))
         self.go_rushes_action = self._add_action(menu, "go.rushes", QKeySequence("Ctrl+4"))
-        self.go_montage_action = self._add_action(menu, "go.montage", QKeySequence("Ctrl+5"))
+        self.go_sound_design_action = self._add_action(menu, "go.sound_design", QKeySequence("Ctrl+5"))
+        self.go_montage_action = self._add_action(menu, "go.montage", QKeySequence("Ctrl+6"))
         menu.addSeparator()
         self.go_previous_episode_action = self._add_action(menu, "go.previous_episode", QKeySequence("Ctrl+PgUp"))
         self.go_next_episode_action = self._add_action(menu, "go.next_episode", QKeySequence("Ctrl+PgDown"))
@@ -165,6 +166,7 @@ class MainMenus(QObject):
             self.go_actors_action: self.tr("Actors"),
             self.go_script_action: self.tr("Script of the episode"),
             self.go_rushes_action: self.tr("Rushes of the episode"),
+            self.go_sound_design_action: self.tr("Sound design of the episode"),
             self.go_montage_action: self.tr("Montage of the episode"),
             self.go_previous_episode_action: self.tr("Previous episode"),
             self.go_next_episode_action: self.tr("Next episode"),

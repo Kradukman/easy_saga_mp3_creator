@@ -17,15 +17,22 @@ from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_tab import MontageTab
 from easy_saga.ui.episode.rushes.characters.rush_characters_tab import RushCharactersTab
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
+from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
 
 _BAR_WIDTH = 220
 
 
 class EpisodePreparation(QObject):
     def __init__(
-        self, parent: QWidget, rushes_tab: RushesTab, characters_tab: RushCharactersTab, montage_tab: MontageTab
+        self,
+        parent: QWidget,
+        rushes_tab: RushesTab,
+        characters_tab: RushCharactersTab,
+        montage_tab: MontageTab,
+        sound_design_tab: SoundDesignTab,
     ) -> None:
         super().__init__(parent)
+        self._sound_design_tab = sound_design_tab
         self._rushes_tab = rushes_tab
         self._characters_tab = characters_tab
         self._montage_tab = montage_tab
@@ -56,6 +63,7 @@ class EpisodePreparation(QObject):
             self.bar.setVisible(True)
             self._show_progress()
         QTimer.singleShot(0, self._rushes_tab.prepare)
+        QTimer.singleShot(0, self._sound_design_tab.refresh)  # its sounds listed now, not at the first click
 
     def is_done(self) -> bool:
         return self._is_done

@@ -276,6 +276,15 @@ soundfile, gain applied, clipped), since Qt's media player cannot raise the volu
 - Change the waveform look → `ui/common/waveform_view.apply_theme_colors`; a control → `transport_bar.py`;
   what a block shows → `rush_block.py`; adding / removing / order → `rushes_tab.py`.
 
+## Sound design tab — `ui/episode/sound_design/` + `core/episode/sound_design/`
+The fourth feature tab (Script | Rushes | Sound design | Montage; Go ▸ Ctrl+5). `sound_design_tab.py` assembles:
+`sound_cue_tree.py` (Scene ▸ Ambiance ▸ sound, recursive search, `sound_chosen`, double-click →
+`script_line_requested` → `EpisodePage.show_script_line`) and `sound_cue_details.py` (scene, ambiance, English words,
+Show in script; where the library's recommendations will go). Data: `core/.../sound_cues.list_scene_sounds` (the
+script's sound-design and place lines, `line_types.list_sound_design_types` / `list_place_types`; the ambiance in
+force = the last place line of the scene; English words by `file_name_words.get_text_words`). Fed by
+`EpisodePage._on_script_changed` (`set_script`: rebuilt when shown) and filled at opening by `EpisodePreparation`.
+
 ## Montage tab — `ui/episode/montage/`
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
