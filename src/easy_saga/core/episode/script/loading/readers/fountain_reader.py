@@ -6,7 +6,8 @@ are read, not guessed, and stored in `source_element_type` like Final Draft type
 - characters: a line in capitals (or forced "@Name") after a blank line, with text under it;
 - under a character: "(parentheticals)" and dialog, until a blank line;
 - notes "[[...]]", synopses "= ...", the title page "Key: value" at the top;
-- "!text" forced action; "SFX: ..." / "MUSIC: ..." lines (this app's convention) for sound and music;
+- "!text" forced action; "SFX: ..." / "MUSIC: ..." / "AMB: ..." lines (this app's convention) for sound, music and a
+  place's ambience;
 - anything else is action, typed later from its keywords.
 Emphasis is kept as runs and removed from the text: *italic*, **bold**, ***bold italic***,
 _underline_ ("\\*" is a real star).
@@ -27,11 +28,13 @@ ACTION_TYPE = "Action"
 INDICATION_TYPE = "Indication"
 SOUND_DESIGN_TYPE = "Sound Design"
 MUSIC_TYPE = "Music"
+PLACE_TYPE = "Place"
+_TYPES_BY_PREFIX = {"sfx": SOUND_DESIGN_TYPE, "music": MUSIC_TYPE, "amb": PLACE_TYPE}
 NOTE_TYPE = "Note"
 
 _SCENE_HEADING_PATTERN = re.compile(r"^(int|ext|est|int\.?/ext|i/e)[. ]", re.IGNORECASE)
 _TITLE_PAGE_KEY_PATTERN = re.compile(r"^[A-Za-z][A-Za-z ]*:")
-_DIRECTION_PREFIX_PATTERN = re.compile(r"^(sfx|music)\s*:\s*", re.IGNORECASE)
+_DIRECTION_PREFIX_PATTERN = re.compile(r"^(sfx|music|amb)\s*:\s*", re.IGNORECASE)
 _NOTE_PATTERN = re.compile(r"^\[\[(.*)\]\]$")
 # Emphasis markers, longest first, with the formatting they switch on and off.
 _EMPHASIS_MARKERS = {
@@ -161,7 +164,7 @@ def _read_speech_line(line_text: str) -> ScriptLine:
         inner_text = line_text[1:-1].strip()
         prefix_match = _DIRECTION_PREFIX_PATTERN.match(inner_text)
         if prefix_match:
-            direction_type = SOUND_DESIGN_TYPE if prefix_match.group(1).lower() == "sfx" else MUSIC_TYPE
+            direction_type = _TYPES_BY_PREFIX[prefix_match.group(1).lower()]
             return ScriptLine(text=f"({inner_text[prefix_match.end() :]})", source_element_type=direction_type)
         return ScriptLine(text=line_text, source_element_type=PARENTHETICAL_TYPE)
     return ScriptLine(text=line_text, source_element_type=DIALOGUE_TYPE)
@@ -184,6 +187,6 @@ def _read_paragraph_line(line_text: str) -> ScriptLine:
     action_text = line_text[1:].strip() if is_forced_action else line_text
     prefix_match = _DIRECTION_PREFIX_PATTERN.match(action_text)
     if prefix_match:
-        direction_type = SOUND_DESIGN_TYPE if prefix_match.group(1).lower() == "sfx" else MUSIC_TYPE
+        direction_type = _TYPES_BY_PREFIX[prefix_match.group(1).lower()]
         return ScriptLine(text=action_text[prefix_match.end() :], source_element_type=direction_type)
     return ScriptLine(text=action_text, source_element_type=INDICATION_TYPE if is_forced_action else ACTION_TYPE)

@@ -11,6 +11,10 @@ words (what an actor does: "(baille)", "(grogne)", "(s'asseyent dans le canapé)
 for the user to confirm;
 music words alone make it music, doubtful. Only short directions (`_LONGEST_GLOSSARY_DIRECTION` words) are read
 this way: a long one is a scene description or a dialog line taken for a direction, where a sound word proves little.
+
+A direction found to be sound design that names a place of the glossary ("Ambiance taverne", "Bruitage de bar",
+"Ambiance gare, train qui arrive", "[cours de récréation]") is a place and its ambience, with the same certainty.
+Nothing else is typed a place: the user does it.
 """
 
 import re
@@ -49,14 +53,21 @@ def classify_direction_text(direction_text: str, is_standalone: bool = True) -> 
     music_position = music_match.start() if music_match else None
     has_both_kinds = sound_design_position is not None and music_position is not None
     if sound_design_position is not None and (music_position is None or sound_design_position <= music_position):
-        return ScriptElementType.SOUND_DESIGN, has_both_kinds
+        return _place_if_named(ScriptElementType.SOUND_DESIGN, inner_text), has_both_kinds
     if music_position is not None:
         return ScriptElementType.MUSIC, has_both_kinds
     glossary_type = _classify_by_glossary(inner_text)
     if glossary_type is not None:
-        return glossary_type, True  # no keyword: the user confirms
+        return _place_if_named(glossary_type, inner_text), True  # no keyword: the user confirms
     is_short_direction = len(inner_text.split()) <= _MAX_WORDS_OF_SHORT_DIRECTION
     return ScriptElementType.INDICATION, is_standalone and is_short_direction
+
+
+def _place_if_named(element_type: ScriptElementType, inner_text: str) -> ScriptElementType:
+    """A sound-design direction naming a place is that place's ambience."""
+    if element_type == ScriptElementType.SOUND_DESIGN and WordKind.PLACE in find_word_kinds(inner_text):
+        return ScriptElementType.PLACE
+    return element_type
 
 
 def _classify_by_glossary(inner_text: str) -> ScriptElementType | None:
@@ -65,7 +76,7 @@ def _classify_by_glossary(inner_text: str) -> ScriptElementType | None:
     if len(inner_text.split()) > _LONGEST_GLOSSARY_DIRECTION:
         return None
     word_kinds = find_word_kinds(inner_text)
-    sound_count = word_kinds.count(WordKind.SOUND)
+    sound_count = word_kinds.count(WordKind.SOUND) + word_kinds.count(WordKind.AMBIENCE)
     acting_count = word_kinds.count(WordKind.VOICE) + word_kinds.count(WordKind.MOVEMENT)
     if sound_count and sound_count > acting_count:
         return ScriptElementType.SOUND_DESIGN

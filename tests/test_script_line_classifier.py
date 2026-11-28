@@ -179,3 +179,13 @@ def test_direction_over_several_paragraphs_holds_no_cue():
         assert [segment.element_type for segment in direction_line.segments] == [Type.INDICATION]
         assert direction_line.speaker_names == ()
     assert "Bandeau titre" not in character_names
+
+
+def test_a_native_place_paragraph_is_a_place():
+    lines = [
+        ScriptLine(text="DUPONT", source_element_type="Character"),
+        ScriptLine(text="Viens ici.", source_element_type="Dialogue"),
+        ScriptLine(text="Taverne bondée", source_element_type="Place"),
+    ]
+    _profile, classified_lines, _character_names = _classify(lines)
+    assert classified_lines[2].segments[0].element_type == Type.PLACE

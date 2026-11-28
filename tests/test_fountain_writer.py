@@ -59,3 +59,17 @@ def test_formatted_words_survive_a_fountain_round_trip(tmp_path: Path):
     assert read_back_elements[1].text == formatted_elements[1].text
     assert read_back_elements[1].runs == formatted_elements[1].runs
     assert read_back_elements[1].inline_segments == formatted_elements[1].inline_segments
+
+
+def test_a_place_is_written_with_its_prefix_and_read_back(tmp_path):
+    place_elements = [
+        ScriptElement(Type.SCENE, "Scène 2 - La taverne"),
+        ScriptElement(Type.PLACE, "Taverne pleine, le soir"),  # no keyword: only the "AMB:" prefix tells it
+        ScriptElement(Type.CHARACTER, "Neli"),
+        ScriptElement(Type.PLACE, "la salle se tait", is_in_speech=True),
+        ScriptElement(Type.DIALOG, "Bonsoir."),
+    ]
+    fountain_path = tmp_path / "taverne.fountain"
+    save_fountain_file(fountain_path, place_elements)
+    assert "AMB: Taverne pleine, le soir" in fountain_path.read_text(encoding="utf-8")
+    assert build_script_elements(analyze_script(fountain_path)) == place_elements

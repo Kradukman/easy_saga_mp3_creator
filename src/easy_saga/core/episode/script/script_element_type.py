@@ -12,6 +12,7 @@ class ScriptElementType(Enum):
     INDICATION = "indication"  # acting or stage direction: (whispering), [the door opens]
     SOUND_DESIGN = "sound_design"  # sound effect or ambience: [Bruitage de porte]
     MUSIC = "music"  # music cue: Générique, Musique de fin
+    PLACE = "place"  # a place and its ambience: [Ambiance taverne], [Bar, la nuit]
     NOTE = "note"  # writer's comment, not part of the play: // idea for later
     FRONT_MATTER = "front_matter"  # title, credits, casting before the script body
     OTHER = "other"  # anything not recognized

@@ -35,7 +35,7 @@ def test_the_sample_shows_a_layout_s_text_formats(qtbot):
     dialog = PageLayoutDialog(layout, can_delete=False)
     qtbot.addWidget(dialog)
 
-    _put_cursor_on_sample_line(dialog, 9)  # the note
+    _put_cursor_on_sample_line(dialog, 10)  # the note
 
     assert dialog.preview_editor.get_shown_format_at_cursor().text_color == "#00ff00"
     assert dialog.get_page_layout().text_formats == {Type.NOTE: TextFormat(text_color="#00ff00")}

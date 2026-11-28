@@ -17,8 +17,9 @@ The kind says what the word is about (`WordKind`), so a script's direction can b
 (`direction_classification.py`): `sound` (a sound effect: objects, weapons, vehicles, machines, nature, animals, sound
 actions, foley like footsteps), `voice` (what an actor does with the voice: rire, crier, bâiller, chuchoter), `action`
 (an act that is no sound by itself: fermer, porter, attraper; acts that are sounds are `sound`: claquer, toquer,
-casser), `movement` (acting moves: courir, arriver, s'asseoir), `place` (taverne, couloir, bar: a place and its
-ambience), `quality` (loin, fort, métal), `music`, `generic` (says nothing about a sound: gros plan, bruit).
+casser), `movement` (acting moves: courir, arriver, s'asseoir), `ambience` (ambiance, atmo, foule, bruit de fond: a
+sound that fills a place), `place` (taverne, couloir, bar: a place), `quality` (loin, fort, métal), `music`,
+`generic` (says nothing about a sound: gros plan, bruit).
 
 `GENERIC_WORDS` are words of file and folder names that say nothing about the sound (bruitages, sfx, take, final…).
 """
@@ -31,6 +32,7 @@ from pathlib import Path
 
 class WordKind(Enum):
     SOUND = "sound"
+    AMBIENCE = "ambience"
     VOICE = "voice"
     ACTION = "action"
     MOVEMENT = "movement"

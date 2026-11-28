@@ -281,7 +281,9 @@ def _is_uncertain_direction(segment: ClassifiedSegment) -> bool:
     """Indications have no keyword by definition; sound or music only when the rule hesitated."""
     if segment.element_type == ScriptElementType.INDICATION:
         return True
-    return is_direction_type(segment.element_type) and segment.is_doubtful
+    # A place is typed by the user or the rules only: the AI knows sound, music and indications.
+    is_refined_type = segment.element_type in {example.element_type for example in DIRECTION_TYPE_EXAMPLES}
+    return is_direction_type(segment.element_type) and segment.is_doubtful and is_refined_type
 
 
 def _build_direction_to_refine(

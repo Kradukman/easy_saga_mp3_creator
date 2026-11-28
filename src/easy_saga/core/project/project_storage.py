@@ -44,7 +44,10 @@ from easy_saga.core.project.transcript_storage import (
 from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
 from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
 from easy_saga.core.episode.script.text_format import episode_formatting_from_json, episode_formatting_to_json
+from easy_saga.core.episode.script.analysis.script_analyzer import RULES_VERSION, classify_again
 from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.editing.page_layouts import (
     DEFAULT_LAYOUT_KEY,
     page_layout_from_json,
@@ -160,6 +163,7 @@ def episode_to_json(episode: Episode) -> dict:
     is_automatic_same = episode.automatic_script == episode.rule_based_script
     return {
         "format_version": FORMAT_VERSION,
+        "rules_version": RULES_VERSION,
         "episode_id": episode.episode_id,
         "title": episode.title,
         "source": _source_to_json(episode.source),
@@ -191,13 +195,7 @@ def episode_from_json(json_episode: dict) -> Episode:
     _check_format_version(json_episode)
     try:
         loaded_script = loaded_script_from_json(json_episode["script"])
-        rule_based_script = analysis_from_json(json_episode["rule_based_analysis"], loaded_script)
-        json_automatic_analysis = json_episode.get("automatic_analysis")
-        automatic_script = (
-            rule_based_script
-            if json_automatic_analysis is None
-            else analysis_from_json(json_automatic_analysis, loaded_script)
-        )
+        rule_based_script, automatic_script = _read_analyses(json_episode, loaded_script)
         script_lines = loaded_script.lines
         return Episode(
             episode_id=str(json_episode["episode_id"]),
@@ -221,6 +219,21 @@ def episode_from_json(json_episode: dict) -> Episode:
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error
+
+
+def _read_analyses(json_episode: dict, loaded_script: LoadedScript) -> tuple[AnalyzedScript, AnalyzedScript]:
+    """The rule-based and the automatic (AI) analyses as saved; classified again by the current rules when they were
+    saved with older ones and the text was not edited (an edited text holds the user's own types). The AI analysis is
+    then left to be refined again (its answers are cached)."""
+    rule_based_script = analysis_from_json(json_episode["rule_based_analysis"], loaded_script)
+    is_text_edited = bool(json_episode.get("is_text_edited", False))
+    if json_episode.get("rules_version", 1) < RULES_VERSION and not is_text_edited:
+        rule_based_script = classify_again(rule_based_script)
+        return rule_based_script, rule_based_script
+    json_automatic_analysis = json_episode.get("automatic_analysis")
+    if json_automatic_analysis is None:
+        return rule_based_script, rule_based_script
+    return rule_based_script, analysis_from_json(json_automatic_analysis, loaded_script)
 
 
 def _rush_paths_from_json(json_episode: dict) -> tuple[str, ...]:

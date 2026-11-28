@@ -24,9 +24,11 @@ class LineTypeSpec:
         is_cue: The character line: says who speaks next.
         is_dialog: Words said by the character.
         is_note: A writer's note, not part of the play.
-        is_direction: Indication, sound design or music: inside a speech or between speeches.
+        is_direction: Indication, sound design, music or place: inside a speech or between speeches.
         is_indication: An acting or stage direction (it can target a speaker).
         is_sound_design: A sound effect or an ambience the sound library can be asked for.
+        is_place: A place and its ambience ("Ambiance taverne"); typed by the user, or found in a sound-design line
+            that names a place.
         spans_lines: A cue (sound, music) that can last until a later line.
         separates_turns: Between two speeches, it makes the second one not a direct reply.
         holds_inline_directions: Its text can hold typed words of other types ("(whispering)" in a dialog).
@@ -51,6 +53,7 @@ class LineTypeSpec:
     is_direction: bool = False
     is_indication: bool = False
     is_sound_design: bool = False
+    is_place: bool = False
     spans_lines: bool = False
     separates_turns: bool = False
     holds_inline_directions: bool = False
@@ -81,7 +84,7 @@ _LINE_TYPES = (
         is_scene_heading=True,
         separates_turns=True,
         editable_order=0,
-        selection_cycle_order=5,
+        selection_cycle_order=6,
         type_after_return=ScriptElementType.INDICATION,
         default_tag="SC",
         starts_fountain_paragraph=True,
@@ -92,7 +95,7 @@ _LINE_TYPES = (
         ScriptElementType.CHARACTER,
         is_cue=True,
         editable_order=1,
-        selection_cycle_order=3,
+        selection_cycle_order=4,
         type_after_return=ScriptElementType.DIALOG,
         default_tag="CHAR",
         starts_fountain_paragraph=True,
@@ -104,7 +107,7 @@ _LINE_TYPES = (
         is_dialog=True,
         holds_inline_directions=True,
         editable_order=2,
-        selection_cycle_order=4,
+        selection_cycle_order=5,
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="DIAL",
         fdx_paragraph_type="Dialogue",
@@ -143,10 +146,22 @@ _LINE_TYPES = (
         fdx_speech_paragraph_type="Music",
     ),
     LineTypeSpec(
+        ScriptElementType.PLACE,
+        is_direction=True,
+        is_place=True,
+        spans_lines=True,
+        separates_turns=True,
+        editable_order=6,
+        selection_cycle_order=3,
+        default_tag="AMB",
+        fountain_prefix="AMB: ",
+        fdx_speech_paragraph_type="Place",
+    ),
+    LineTypeSpec(
         ScriptElementType.NOTE,
         is_note=True,
-        editable_order=6,
-        selection_cycle_order=6,
+        editable_order=7,
+        selection_cycle_order=7,
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="NOTE",
         starts_fountain_paragraph=True,
@@ -193,8 +208,13 @@ def list_sound_design_types() -> tuple[ScriptElementType, ...]:
     return list_line_types(lambda line_type: line_type.is_sound_design)
 
 
+def list_place_types() -> tuple[ScriptElementType, ...]:
+    """The places and their ambiences of a script."""
+    return list_line_types(lambda line_type: line_type.is_place)
+
+
 def list_direction_types() -> tuple[ScriptElementType, ...]:
-    """Indication, sound design, music: what can be inside a speech or between speeches."""
+    """Indication, sound design, music, place: what can be inside a speech or between speeches."""
     return list_line_types(lambda line_type: line_type.is_direction)
 
 

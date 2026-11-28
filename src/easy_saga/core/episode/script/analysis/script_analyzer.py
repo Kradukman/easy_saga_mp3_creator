@@ -9,6 +9,10 @@ from easy_saga.core.episode.script.analysis.script_format_profile import detect_
 from easy_saga.core.episode.script.analysis.script_line_classifier import classify_script_lines
 from easy_saga.core.episode.script.loading.script_loader import load_script
 
+# Bumped when the rules type lines differently: an episode saved with older rules is classified again when opened
+# (2: the glossary recognises sound design and places).
+RULES_VERSION = 2
+
 
 def analyze_script(path: Path) -> AnalyzedScript:
     """Load a script, detect its writer's conventions, join its wrapped lines and classify every line.
@@ -31,3 +35,11 @@ def analyze_script(path: Path) -> AnalyzedScript:
         classified_lines=classified_lines,
         character_names=character_names,
     )
+
+
+def classify_again(analyzed_script: AnalyzedScript) -> AnalyzedScript:
+    """The same lines and conventions, typed by the current rules (a saved episode analysed with older ones)."""
+    classified_lines, character_names = classify_script_lines(
+        analyzed_script.loaded_script.lines, analyzed_script.format_profile
+    )
+    return replace(analyzed_script, classified_lines=classified_lines, character_names=character_names)

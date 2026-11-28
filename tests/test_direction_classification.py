@@ -73,3 +73,19 @@ def test_acting_directions_stay_indications(direction):
 
 def test_keywords_stay_sure():
     assert classify_direction_text("(bruitage de porte)") == (ScriptElementType.SOUND_DESIGN, False)
+
+
+@pytest.mark.parametrize(
+    ("direction", "expected"),
+    [
+        ("Ambiance taverne", (ScriptElementType.PLACE, False)),  # a keyword and a place: sure
+        ("Bruitage de bar", (ScriptElementType.PLACE, False)),
+        ("Ambiance gare, train qui arrive", (ScriptElementType.PLACE, False)),
+        ("Bruitage de chambre d'hôpital", (ScriptElementType.PLACE, False)),
+        ("Ambiance.", (ScriptElementType.SOUND_DESIGN, False)),  # no place named
+        ("(Bruit de pont qui s'abaisse)", (ScriptElementType.SOUND_DESIGN, False)),  # a drawbridge, not a place
+        ("(Tyfus descend les escaliers de la taverne)", (ScriptElementType.INDICATION, False)),  # no sound design
+    ],
+)
+def test_a_sound_design_line_naming_a_place_is_a_place(direction, expected):
+    assert classify_direction_text(direction) == expected

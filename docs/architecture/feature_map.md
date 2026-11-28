@@ -428,6 +428,14 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
   text and decisions; edited scripts' structure decisions follow via `renamed_line_texts` + `with_current_line_texts`).
 
 ## Script core — `core/episode/script/`
+- **Directions typed** — `analysis/direction_classification.py`: keywords (sure), else the sound library's glossary
+  (`core/application/sound_library/sound_glossary_fr_en.tsv`, a kind per word: sound / voice / action / movement /
+  ambience / place…; `file_name_words.find_word_kinds`): more sound than acting words → sound design to check; a
+  sound-design line naming a place → `PLACE` ("Place and ambience"). `script_analyzer.RULES_VERSION`: a saved episode
+  with older rules (text not edited) is classified again on load (`project_storage._read_analyses`).
+- New line type recipe: `script_element_type.py` + a `LineTypeSpec` (high); `line_type_presentation.py` color / names
+  (high); `page_layouts.py` built-in formats and sample (high); Fountain prefix in `fountain_reader.py`, a native name
+  in `script_line_classifier._NATIVE_TYPES_BY_FDX_TYPE` (mid); tests listing the catalog's order and Tab cycles (mid).
 - **Line types** — `line_types.py`: the catalog (`LineTypeSpec` per type: direction, cue, dialog, spoken, Return/Tab
   rules, editor type, default tag, Fountain prefix…). Logic that depends on the type asks it; `ClassifiedLine` gives
   `cue_segment`, `is_cue_line`, `is_scene_heading_line`, `dialog_segments`. `tests/test_code_quality.py` keeps type names

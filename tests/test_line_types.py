@@ -5,6 +5,7 @@ from easy_saga.core.episode.script.line_types import (
     is_direction_type,
     list_direction_types,
     list_editable_types,
+    list_place_types,
 )
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 
@@ -21,9 +22,11 @@ def test_the_lists_follow_the_catalog_order():
         Type.INDICATION,
         Type.SOUND_DESIGN,
         Type.MUSIC,
+        Type.PLACE,
         Type.NOTE,
     )
-    assert list_direction_types() == (Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC)
+    assert list_direction_types() == (Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.PLACE)
+    assert list_place_types() == (Type.PLACE,)
     assert not is_direction_type(None)
 
 

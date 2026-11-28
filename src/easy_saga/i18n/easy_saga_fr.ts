@@ -1052,88 +1052,99 @@
 <context>
     <name>LineTypePresentation</name>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="43"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="44"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="44"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="45"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="45"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="46"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="46"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="47"/>
         <source>Indication</source>
         <translation>Indication</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="47"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="48"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="48"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="49"/>
         <source>Music</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="49"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="50"/>
+        <source>Place and ambience</source>
+        <translation>Lieu et ambiance</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="51"/>
         <source>Note</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="50"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="52"/>
         <source>Front matter</source>
         <translation>Page de garde</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="51"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="53"/>
         <source>Other</source>
         <translation>Autre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="59"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="61"/>
         <source>Scenes</source>
         <comment>list tab</comment>
         <translation>Scènes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="60"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="62"/>
         <source>Characters</source>
         <comment>list tab</comment>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="61"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="63"/>
         <source>Dialog</source>
         <comment>list tab</comment>
         <translation>Dialogues</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="62"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="64"/>
         <source>Indications</source>
         <comment>list tab</comment>
         <translation>Indications</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="63"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="65"/>
         <source>Sound design</source>
         <comment>list tab</comment>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="64"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="66"/>
         <source>Music</source>
         <comment>list tab</comment>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="65"/>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="67"/>
+        <source>Places</source>
+        <comment>list tab</comment>
+        <translation>Lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/line_type_presentation.py" line="68"/>
         <source>Notes</source>
         <comment>list tab</comment>
         <translation>Notes</translation>

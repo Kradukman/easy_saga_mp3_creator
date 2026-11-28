@@ -83,6 +83,7 @@ US_PODCAST_LAYOUT = ScriptPageLayout(
             space_above=1, is_all_caps=True, is_bold=True, is_underlined=True
         ),
         ScriptElementType.MUSIC: ElementPageFormat(space_above=1, is_all_caps=True, is_bold=True, is_underlined=True),
+        ScriptElementType.PLACE: ElementPageFormat(space_above=1, is_all_caps=True, is_bold=True, is_underlined=True),
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(left_indent=1.5, right_indent=2.0, is_italic=True),
@@ -105,10 +106,18 @@ BBC_RADIO_LAYOUT = ScriptPageLayout(
         ScriptElementType.MUSIC: ElementPageFormat(
             left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True
         ),
+        ScriptElementType.PLACE: ElementPageFormat(
+            left_indent=1.5, space_above=1, is_all_caps=True, is_underlined=True
+        ),
         ScriptElementType.NOTE: ElementPageFormat(space_above=1, is_italic=True, is_dimmed=True),
     },
     speech_direction_format=ElementPageFormat(left_indent=1.5, right_indent=0.5, is_italic=True),
-    tags={**_DEFAULT_TAGS, ScriptElementType.SOUND_DESIGN: "F/X", ScriptElementType.MUSIC: "GRAMS"},
+    tags={
+        **_DEFAULT_TAGS,
+        ScriptElementType.SOUND_DESIGN: "F/X",
+        ScriptElementType.MUSIC: "GRAMS",
+        ScriptElementType.PLACE: "ATMOS",
+    },
 )
 
 # The lines as written in the source file: no indent or style from a layout, one blank line
@@ -276,6 +285,7 @@ LAYOUT_SAMPLE_ELEMENTS = [
     ScriptElement(ScriptElementType.SCENE, "Scène 1 - Le hangar"),
     ScriptElement(ScriptElementType.SOUND_DESIGN, "Explosions en fond"),
     ScriptElement(ScriptElementType.MUSIC, "Thème de l'évasion"),
+    ScriptElement(ScriptElementType.PLACE, "Ambiance hangar"),
     ScriptElement(ScriptElementType.CHARACTER, "Neli"),
     ScriptElement(ScriptElementType.INDICATION, "essoufflée", is_in_speech=True),
     ScriptElement(

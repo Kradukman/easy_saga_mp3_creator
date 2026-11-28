@@ -25,7 +25,7 @@ feu d artifice	fireworks	sound
 feux d artifice	fireworks	sound
 chasse d eau	toilet flush	sound
 bruit blanc	white noise	sound
-bruit de fond	background noise	sound
+bruit de fond	background noise	ambience
 pas de course	running footsteps	sound
 train arrive	train arriving	sound
 train depart	train departing	sound
@@ -91,7 +91,7 @@ hors champ	off screen	generic
 voix lointaine	distant voice	voice
 foule qui applaudit	crowd applause	sound
 foule en colere	angry crowd	sound
-brouhaha de foule	crowd walla	sound
+brouhaha de foule	crowd walla	ambience
 bruit rose	pink noise	sound
 champ de bataille	battlefield	place
 combat a l epee	sword fight	sound
@@ -163,10 +163,10 @@ seche linge	tumble dryer	sound
 four a micro ondes	microwave	sound
 
 # Ambiences and places
-amb	ambience	sound
-ambiance	ambience	sound
-ambiances	ambience	sound
-atmos	ambience	sound
+amb	ambience	ambience
+ambiance	ambience	ambience
+ambiances	ambience	ambience
+atmos	ambience	ambience
 appartement	apartment	place
 maison	house	place
 chambre	bedroom	place
@@ -226,8 +226,8 @@ prison	prison	place
 chateau	castle	place
 tunnel	tunnel	place
 metro	subway	place
-foule	crowd	sound
-public	audience	sound
+foule	crowd	ambience
+public	audience	ambience
 interieur	interior	quality
 exterieur	exterior	quality
 int	interior	quality
@@ -1512,10 +1512,10 @@ ile	island	place
 etude	study	generic
 flic	cop	generic
 flics	cops	generic
-atmosphere	atmosphere	sound
-atmo	ambience	sound
-roomtone	room tone	sound
-room tone	room tone	sound
+atmosphere	atmosphere	ambience
+atmo	ambience	ambience
+roomtone	room tone	ambience
+room tone	room tone	ambience
 aube	dawn	quality
 crepuscule	dusk	quality
 appart	apartment	place
@@ -1562,7 +1562,7 @@ place	square	place
 trottoir	pavement	place
 autoroute	motorway	place
 route	road	place
-pont	bridge	place
+pont	bridge	sound
 grange	barn	place
 ecurie	stable	place
 etable	cowshed	place
@@ -1588,8 +1588,8 @@ manifestation	protest	sound
 fete	party	sound
 mariage	wedding	sound
 enterrement	funeral	sound
-recreation	playground	sound
-cour de recreation	playground	sound
+recreation	playground	place
+cour de recreation	playground	place
 
 # Qualities of a sound
 sourd	muffled	quality

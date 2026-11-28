@@ -34,16 +34,17 @@ def test_loaded_directions_return_to_dialog_only_inside_a_speech():
 
 def test_tab_cycles_through_the_directions_and_back():
     visited_types = [Type.DIALOG]
-    for _step in range(4):
+    for _step in range(5):
         visited_types.append(get_next_type_in_cycle(visited_types[-1], Type.DIALOG, False, 1)[0])
-    assert visited_types == [Type.DIALOG, Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.DIALOG]
-    assert get_next_type_in_cycle(Type.DIALOG, Type.DIALOG, False, -1)[0] == Type.MUSIC
+    assert visited_types == [Type.DIALOG, Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.PLACE, Type.DIALOG]
+    assert get_next_type_in_cycle(Type.DIALOG, Type.DIALOG, False, -1)[0] == Type.PLACE
 
 
 def test_tab_on_a_selection():
     assert get_next_inline_type(None, 1) == Type.INDICATION
-    assert get_next_inline_type(Type.MUSIC, 1) is None
-    assert get_next_inline_type(None, -1) == Type.MUSIC
+    assert get_next_inline_type(Type.MUSIC, 1) == Type.PLACE
+    assert get_next_inline_type(Type.PLACE, 1) is None
+    assert get_next_inline_type(None, -1) == Type.PLACE
     assert get_next_selection_type(Type.DIALOG, 1) == Type.SCENE
     assert get_next_selection_type(Type.NOTE, 1) == Type.INDICATION
 

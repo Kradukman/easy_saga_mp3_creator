@@ -74,12 +74,12 @@ def test_direction_between_speeches_returns_to_character(qtbot):
 def test_tab_cycles_the_line_type_and_shift_tab_goes_back(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Boom")])
     visited_types = []
-    for _step in range(4):
+    for _step in range(5):
         _press(qtbot, script_editor, Qt.Key.Key_Tab)
         visited_types.append(_types(script_editor)[1])
-    assert visited_types == [Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.DIALOG]
+    assert visited_types == [Type.INDICATION, Type.SOUND_DESIGN, Type.MUSIC, Type.PLACE, Type.DIALOG]
     _press(qtbot, script_editor, Qt.Key.Key_Backtab)
-    assert _types(script_editor)[1] == Type.MUSIC
+    assert _types(script_editor)[1] == Type.PLACE
 
 
 def test_tab_on_selected_words_types_them_and_undo_reverts(qtbot):

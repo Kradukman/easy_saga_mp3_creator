@@ -31,6 +31,7 @@ _STYLES = {
     ScriptElementType.INDICATION: LineTypeStyle("#6b6b6b", "#a8a8a8", is_italic=True),
     ScriptElementType.SOUND_DESIGN: LineTypeStyle("#c25e00", "#ffa657"),
     ScriptElementType.MUSIC: LineTypeStyle("#8a3ab9", "#d2a8ff"),
+    ScriptElementType.PLACE: LineTypeStyle("#0e7c86", "#6fd6dd"),
     ScriptElementType.NOTE: LineTypeStyle("#9a9a9a", "#7a7a7a", is_italic=True),
     ScriptElementType.FRONT_MATTER: LineTypeStyle("#9a9a9a", "#7a7a7a"),
     ScriptElementType.OTHER: LineTypeStyle(),
@@ -46,6 +47,7 @@ def get_type_name(element_type: ScriptElementType) -> str:
         ScriptElementType.INDICATION: QCoreApplication.translate("LineTypePresentation", "Indication"),
         ScriptElementType.SOUND_DESIGN: QCoreApplication.translate("LineTypePresentation", "Sound design"),
         ScriptElementType.MUSIC: QCoreApplication.translate("LineTypePresentation", "Music"),
+        ScriptElementType.PLACE: QCoreApplication.translate("LineTypePresentation", "Place and ambience"),
         ScriptElementType.NOTE: QCoreApplication.translate("LineTypePresentation", "Note"),
         ScriptElementType.FRONT_MATTER: QCoreApplication.translate("LineTypePresentation", "Front matter"),
         ScriptElementType.OTHER: QCoreApplication.translate("LineTypePresentation", "Other"),
@@ -62,6 +64,7 @@ def get_type_plural_name(element_type: ScriptElementType) -> str:
         ScriptElementType.INDICATION: QCoreApplication.translate("LineTypePresentation", "Indications", "list tab"),
         ScriptElementType.SOUND_DESIGN: QCoreApplication.translate("LineTypePresentation", "Sound design", "list tab"),
         ScriptElementType.MUSIC: QCoreApplication.translate("LineTypePresentation", "Music", "list tab"),
+        ScriptElementType.PLACE: QCoreApplication.translate("LineTypePresentation", "Places", "list tab"),
         ScriptElementType.NOTE: QCoreApplication.translate("LineTypePresentation", "Notes", "list tab"),
     }
     return plural_names.get(element_type, get_type_name(element_type))

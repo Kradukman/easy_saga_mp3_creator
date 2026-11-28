@@ -340,8 +340,9 @@ Join back the lines a file wrapped out of one paragraph (PDF, hard-wrapped text)
 ## src/easy_saga/core/episode/script/analysis/script_analyzer.py
 Read a script file and classify its content in one call.
 - uses: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.loading.script_loader
-- used by: ui.episode.script.script_loading
-- functions: `analyze_script()`: Load a script, detect its writer's conventions, join its wrapped lines and classify every line.
+- used by: core.project.project_storage, ui.episode.script.script_loading
+- functions: `analyze_script()`: Load a script, detect its writer's conventions, join its wrapped lines and classify every line.; `classify_again()`: The same lines and conventions, typed by the current rules (a saved episode analysed with older ones).
+- constants: RULES_VERSION
 
 ## src/easy_saga/core/episode/script/analysis/script_format_profile.py
 Detect the writer's conventions of a script before classifying its lines.
@@ -409,7 +410,7 @@ Suggestions about character names, computed from the analysis: the user only ans
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
 - uses: core.episode.script.analysis.script_format_profile, core.episode.script.line_types, core.episode.script.loaded_script, core.episode.script.script_element_type
-- used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ClassifiedSegment`: A part of a line with one type, e.g. "(whispering)" inside a dialog line.
 - class `ClassifiedLine`: Typed segments of one script line, in reading order.
   - methods: cue_segment, is_cue_line, is_scene_heading_line, dialog_segments
@@ -526,13 +527,13 @@ The line types of a script and what each one is and does: the one place for logi
 - used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.script_overview, core.episode.script.script_structure, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
-- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_direction_types()`: Indication, sound design, music: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
+- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
 - constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
 ## src/easy_saga/core/episode/script/loaded_script.py
 Data object describing a script file once it has been read.
 - uses: core.episode.script.script_line
-- used by: core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.project.analyzed_script_json
+- used by: core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.loading.script_loader, core.project.analyzed_script_json, core.project.project_storage
 - class `LoadedScript`: Content of a script file, independent of its original format.
   - methods: text
 
@@ -559,7 +560,7 @@ Reader for Fountain scripts (.fountain), keeping the element type of each line.
 - uses: core.episode.script.loading.readers.plain_text_reader, core.episode.script.script_line
 - used by: core.episode.script.loading.script_loader
 - functions: `read_fountain_file()`: Return the lines of a Fountain file, each with its Fountain element type ("" for blank lines).
-- constants: SCENE_HEADING_TYPE, CHARACTER_TYPE, DIALOGUE_TYPE, PARENTHETICAL_TYPE, ACTION_TYPE, INDICATION_TYPE, SOUND_DESIGN_TYPE, MUSIC_TYPE, NOTE_TYPE
+- constants: SCENE_HEADING_TYPE, CHARACTER_TYPE, DIALOGUE_TYPE, PARENTHETICAL_TYPE, ACTION_TYPE, INDICATION_TYPE, SOUND_DESIGN_TYPE, MUSIC_TYPE, PLACE_TYPE, NOTE_TYPE
 
 ## src/easy_saga/core/episode/script/loading/readers/odt_reader.py
 Reader for OpenDocument / LibreOffice scripts (.odt), keeping alignment, bold, italic, indent, style and runs.
@@ -705,7 +706,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
-- uses: core.episode.rushes.rush_gain, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.page_layouts, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
+- uses: core.episode.rushes.rush_gain, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.loaded_script, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
 - used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions, ui.recent_projects
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.

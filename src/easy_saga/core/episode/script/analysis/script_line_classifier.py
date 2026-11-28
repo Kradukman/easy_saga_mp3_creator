@@ -46,10 +46,11 @@ _NATIVE_TYPES_BY_FDX_TYPE = {
     "Indication": ScriptElementType.INDICATION,
     "Sound Design": ScriptElementType.SOUND_DESIGN,
     "Music": ScriptElementType.MUSIC,
+    "Place": ScriptElementType.PLACE,
     "Note": ScriptElementType.NOTE,
 }
 # Native types that can be part of a speech (under a character); the others end it.
-_NATIVE_SPEECH_TYPES = {"Parenthetical", "Indication", "Sound Design", "Music"}
+_NATIVE_SPEECH_TYPES = {"Parenthetical", "Indication", "Sound Design", "Music", "Place"}
 # Native types that only say "a paragraph of text": headings and notes are still recognized in them.
 _UNTYPED_NATIVE_TYPES = {"", "Action", "General"}
 

@@ -255,3 +255,12 @@ def test_real_models_type_directions_well(tmp_path, real_models):
     assert right_count / len(LABELED_DIRECTIONS) >= MIN_RIGHT_RATE
     assert right_or_to_check_count / len(LABELED_DIRECTIONS) >= MIN_RIGHT_OR_TO_CHECK_RATE
     assert elapsed_seconds / len(LABELED_DIRECTIONS) <= MAX_SECONDS_PER_DIRECTION
+
+
+def test_a_place_is_never_retyped_by_the_ai(tmp_path):
+    script_path = tmp_path / "taverne.txt"
+    script_path.write_text(SAMPLE_SCRIPT_TEXT.replace(SOUND_LINE, "(Ambiance taverne, au loin)"), encoding="utf-8")
+    analyzed_script = analyze_script(script_path)
+    assert _line_type(analyzed_script, "(Ambiance taverne, au loin)")[0] == Type.PLACE
+    refined_script = refine_direction_types(analyzed_script, FakeTextEmbedder({}), None)
+    assert _line_type(refined_script, "(Ambiance taverne, au loin)")[0] == Type.PLACE
