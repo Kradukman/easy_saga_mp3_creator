@@ -6,7 +6,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout
 
 from easy_saga.ml.model_files import CED_SOUND_MODEL, SOUND_MODELS, ModelSpec, is_model_downloaded
-from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
+from easy_saga.ui.common.sound_models import are_sound_models_downloaded
 from easy_saga.ui.common.ai_models import get_models_folder
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.speech_model_download import get_speech_model_download

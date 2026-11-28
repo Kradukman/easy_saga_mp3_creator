@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
-from easy_saga.ui.application.sound_library.sound_analysis_settings import (
+from easy_saga.ui.common.sound_analysis_settings import (
     get_fusion_settings,
     get_glossary_text,
     get_own_words,

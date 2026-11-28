@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.unknown_words import find_unknown_words
 from easy_saga.ml.model_files import LABEL_MODEL, is_model_downloaded
 from easy_saga.ml.word_translation import propose_english_words
-from easy_saga.ui.application.sound_library.sound_analysis_settings import get_user_glossary
+from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.ai_models import get_models_folder, get_shared_ai_models
 from easy_saga.ui.common.background_task import BackgroundTask
 from easy_saga.ui.common.retranslation import follow_changes

@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 
 from easy_saga.ui.application.sound_library import unknown_words_box
 from easy_saga.ui.application.sound_library.sound_analysis_dialog import SoundAnalysisDialog
-from easy_saga.ui.application.sound_library.sound_analysis_settings import get_glossary_text
+from easy_saga.ui.common.sound_analysis_settings import get_glossary_text
 
 
 def _build_dialog(qtbot, texts, monkeypatch, has_model):

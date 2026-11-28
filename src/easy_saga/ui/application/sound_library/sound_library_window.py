@@ -52,14 +52,14 @@ from easy_saga.ui.application.sound_library.library_sound_list import LibrarySou
 from easy_saga.ui.application.sound_library.reaper_export import export_to_reaper
 from easy_saga.ui.application.sound_library.sound_analysis_dialog import SoundAnalysisDialog
 from easy_saga.ui.application.sound_library.sound_analysis_queue import SoundAnalysisQueue
-from easy_saga.ui.application.sound_library.sound_analysis_settings import (
+from easy_saga.ui.common.sound_analysis_settings import (
     get_analysis_model_names,
     get_fusion_settings,
     get_user_glossary,
 )
 from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
-from easy_saga.ui.application.sound_library.sound_models import are_sound_models_downloaded
+from easy_saga.ui.common.sound_models import are_sound_models_downloaded
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins

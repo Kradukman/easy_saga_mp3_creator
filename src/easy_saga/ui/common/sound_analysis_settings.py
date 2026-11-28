@@ -1,6 +1,7 @@
 """The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
 are combined into tags, how many tags at most, the user's own words (CLAP may tag a sound with any of them) and the
-user's glossary (their file names' words in English, added to the built-in one).
+user's glossary (their file names' words in English, added to the built-in one); and where the library's index
+is saved (`get_library_index_path`).
 
 Changing the mode, the weight or the number of tags only recomputes the tags from the saved scores; changing the
 words or the glossary makes the sounds to be analysed again (`get_analysis_model_names`), as CLAP must compare them
@@ -9,8 +10,9 @@ with each sound.
 
 import hashlib
 from functools import lru_cache
+from pathlib import Path
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, QStandardPaths
 
 from easy_saga.core.application.sound_library.sound_glossary import load_built_in_glossary, parse_user_glossary
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
@@ -22,6 +24,7 @@ from easy_saga.core.application.sound_library.sound_tag_fusion import (
 from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.sound_tagger import SoundTagger
 
+LIBRARY_INDEX_FILE_NAME = "sound_library/library_index.json"  # in the app's data folder
 FUSION_MODE_SETTING = "sound_library/fusion_mode"
 TAGGER_WEIGHT_SETTING = "sound_library/tagger_weight"
 MAX_TAGS_SETTING = "sound_library/max_tags"
@@ -91,3 +94,9 @@ def _sign_built_in_glossary() -> str:
 
 def _sign(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:_WORDS_SIGNATURE_LENGTH]
+
+
+def get_library_index_path() -> Path:
+    """The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab."""
+    app_data_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
+    return Path(app_data_folder) / LIBRARY_INDEX_FILE_NAME

@@ -8,7 +8,7 @@ each scan and after the analyses (`save_soon`: at most every `_SAVE_DELAY_MS`, s
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QObject, QStandardPaths, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
 from easy_saga.core.application.sound_library.file_name_words import NameWords, get_name_words
 from easy_saga.core.application.sound_library.library_index import (
@@ -30,8 +30,8 @@ from easy_saga.core.application.sound_library.library_scan import (
     scan_library_folder,
 )
 from easy_saga.ui.common.background_task import BackgroundTask
+from easy_saga.ui.common.sound_analysis_settings import get_library_index_path
 
-LIBRARY_INDEX_FILE_NAME = "sound_library/library_index.json"
 _SAVE_DELAY_MS = 5000
 
 
@@ -192,8 +192,3 @@ class LibraryContent(QObject):
             self._listed_folders.pop(forgotten_folder, None)
             self._saved_folders.pop(forgotten_folder, None)
             self._running_scans.discard(forgotten_folder)
-
-
-def get_library_index_path() -> Path:
-    app_data_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
-    return Path(app_data_folder) / LIBRARY_INDEX_FILE_NAME

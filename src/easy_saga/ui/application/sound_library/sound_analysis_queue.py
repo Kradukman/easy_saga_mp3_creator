@@ -12,8 +12,8 @@ from PySide6.QtCore import QObject, Signal
 
 from easy_saga.core.application.sound_library.file_name_words import NameWords
 from easy_saga.core.application.sound_library.library_scan import LibrarySound
-from easy_saga.ui.application.sound_library.sound_analysis_settings import get_analysis_model_names, get_own_words
-from easy_saga.ui.application.sound_library.sound_models import analyze_library_sound, get_shared_sound_models
+from easy_saga.ui.common.sound_analysis_settings import get_analysis_model_names, get_own_words
+from easy_saga.ui.common.sound_models import analyze_library_sound, get_shared_sound_models
 from easy_saga.ui.common.background_task import BackgroundTask
 
 

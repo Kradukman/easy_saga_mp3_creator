@@ -88,7 +88,7 @@ The sound library: the folders of sounds given by the user, scanned with their s
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
 - uses: core.application.sound_library.sound_glossary
-- used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
+- used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
 - class `_Glossary`: The built-in glossary with the user's words, and how many words its longest key has.
@@ -103,7 +103,7 @@ The saved list of the sound library: its folders, their subfolders and sounds, a
 ## src/easy_saga/core/application/sound_library/library_scan.py
 Scan a folder of the sound library and its subfolders for audio files (no Qt; run in the background).
 - uses: audio.audio_formats, core.application.sound_library.tag_corrections
-- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
+- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `SoundAnalysis`: What the sound models heard in a sound (`ml/sound_analysis.py`), kept with the sound in the library list.
 - class `LibrarySound`: An audio file of the library, with its size and modification time read during the scan (listing it needs no
   - methods: is_same_file_as
@@ -126,14 +126,14 @@ The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text 
 
 ## src/easy_saga/core/application/sound_library/sound_glossary.py
 French words of sound design (file names, the script's sound-design lines), in English: the language CLAP and
-- used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.application.sound_library.sound_analysis_settings
+- used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.common.sound_analysis_settings
 - class `WordKind`
 - functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `fold_accents()`: "Fenêtre" → "Fenetre", "cœur" → "coeur": file names are written with or without accents.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
 - constants: BUILT_IN_GLOSSARY_PATH, GENERIC_WORDS
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
-- used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.tag_settings_box
+- used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
 - class `FusionMode`
 - class `FusionSettings`
 - class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
@@ -761,7 +761,7 @@ What CLAP's audio model reads: a 10 s log-mel spectrogram of 48 kHz mono samples
 ## src/easy_saga/ml/clap_model.py
 Sounds and words in one space: LAION CLAP (ONNX, int8) gives a vector per sound and per word, and the closer two
 - uses: ml.clap_audio_features
-- used by: ml.sound_analysis, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models
+- used by: ml.sound_analysis, ui.common.sound_analysis_settings, ui.common.sound_models
 - class `ClapModel`: The CLAP model of `model_folder`; thread-safe for loading, one sound at a time.
   - methods: __init__, embed_audio, embed (+2 private)
 
@@ -773,7 +773,7 @@ Ask a small local LLM which of a few labels fits a text best.
 
 ## src/easy_saga/ml/model_files.py
 The AI model files: where they come from, where they are stored, and their download.
-- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.ai_models, ui.common.speech_model_download
+- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.ai_models, ui.common.sound_models, ui.common.speech_model_download
 - class `ModelFile`: One file of a model.
 - class `ModelSpec`: A model: the name of its folder and its files.
   - methods: size_bytes
@@ -785,7 +785,7 @@ The AI model files: where they come from, where they are stored, and their downl
 
 ## src/easy_saga/ml/model_result_cache.py
 Remember what the models answered, so reopening a script never runs them again.
-- used by: ui.application.sound_library.sound_models, ui.common.ai_models
+- used by: ui.common.ai_models, ui.common.sound_models
 - class `TextEmbedderModel`
   - methods: embed
 - class `LabelRerankerModel`
@@ -800,7 +800,7 @@ Remember what the models answered, so reopening a script never runs them again.
 ## src/easy_saga/ml/sound_analysis.py
 Analyse one sound of the library with both models: CED's AudioSet labels and CLAP's closeness to every word of
 - uses: audio.speech_audio, ml.clap_audio_features, ml.clap_model, ml.sound_tagger
-- used by: ui.application.sound_library.sound_models
+- used by: ui.common.sound_models
 - class `WordEmbedder`
   - methods: embed
 - class `SoundModelScores`: What both models heard in a sound.
@@ -810,7 +810,7 @@ Analyse one sound of the library with both models: CED's AudioSet labels and CLA
 ## src/easy_saga/ml/sound_tagger.py
 What a sound is, in AudioSet's 527 labels ("Thump, thud", "Stream", "Crowd"…): CED run by sherpa-onnx on the CPU.
 - uses: audio.speech_audio
-- used by: ml.sound_analysis, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models
+- used by: ml.sound_analysis, ui.common.sound_analysis_settings, ui.common.sound_models
 - class `SoundTagger`: The CED model of `model_folder`, loaded once (thread-safe for loading; one sound at a time).
   - methods: __init__, get_labels, score (+2 private)
 - constants: TAGGER_SAMPLE_RATE, CHUNK_SAMPLES
@@ -975,13 +975,11 @@ Application ▸ Sound library…: the window, its folder tree, its list of sound
 
 ## src/easy_saga/ui/application/sound_library/library_content.py
 What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.common.background_task
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.common.background_task, ui.common.sound_analysis_settings
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryContent`
   - signals: folder_listed(object), content_changed()
   - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, list_name_texts, find_sounds, add_name_words, set_analysis, set_corrections, set_gain, build_tagging, save_soon, save_now (+6 private)
-- functions: `get_library_index_path()`
-- constants: LIBRARY_INDEX_FILE_NAME
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
 - connects: scan_task.signals.failed → partial(self._on_scan_failed, library_folder, scan_number)
 - connects: scan_task.signals.succeeded → partial(self._on_scan_finished, library_folder, scan_number)
@@ -1047,7 +1045,7 @@ Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_queue.py
 Analyse sounds of the library one after the other in the background (Analyze, Analyze all), and stop on demand.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.common.background_task
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models
 - used by: ui.application.sound_library.sound_library_window
 - class `SoundAnalysisQueue`
   - signals: sound_analysed(object, object), progressed(int, int), finished(int)
@@ -1055,16 +1053,9 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 - connects: analysis_task.signals.failed → partial(self._on_failed, self._running_sound.path)
 - connects: analysis_task.signals.succeeded → partial(self._on_analysed, self._running_sound)
 
-## src/easy_saga/ui/application/sound_library/sound_analysis_settings.py
-The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
-- uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
-- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box
-- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words
-- constants: FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
-
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_analysis_settings, ui.application.sound_library.sound_models, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
   - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate, hideEvent (+20 private)
@@ -1097,16 +1088,9 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.stop_button.clicked → self.analysis_queue.stop
 - connects: self.tags_editor.tags_edited → self._on_tags_edited
 
-## src/easy_saga/ui/application/sound_library/sound_models.py
-The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
-- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box
-- class `SoundModels`
-- functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
-
 ## src/easy_saga/ui/application/sound_library/sound_models_box.py
 The sound models in Tools ▸ Sound analysis…: their size, whether they are downloaded, Download / Cancel and the
-- uses: ml.model_files, ui.application.sound_library.sound_models, ui.common.ai_models, ui.common.retranslation, ui.common.speech_model_download, ui.common.theme.style_state
+- uses: ml.model_files, ui.common.ai_models, ui.common.retranslation, ui.common.sound_models, ui.common.speech_model_download, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `SoundModelsBox`
   - signals: models_downloaded()
@@ -1140,7 +1124,7 @@ Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound
 
 ## src/easy_saga/ui/application/sound_library/tag_settings_box.py
 How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' answers are combined (cascade, weighted,
-- uses: core.application.sound_library.sound_tag_fusion, ui.application.sound_library.sound_analysis_settings, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
+- uses: core.application.sound_library.sound_tag_fusion, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `TagSettingsBox`
   - signals: tags_changed(), words_changed()
@@ -1154,7 +1138,7 @@ How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' an
 
 ## src/easy_saga/ui/application/sound_library/unknown_words_box.py
 Words to check, in Tools ▸ Sound analysis…: the words of the library's file names and of the open project's
-- uses: core.application.sound_library.unknown_words, ml.model_files, ml.word_translation, ui.application.sound_library.sound_analysis_settings, ui.common.ai_models, ui.common.background_task, ui.common.retranslation, ui.common.theme.style_state
+- uses: core.application.sound_library.unknown_words, ml.model_files, ml.word_translation, ui.common.ai_models, ui.common.background_task, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `_ProposalSignals`: Made on the GUI thread: each proposal reaches the table there.
   - signals: word_proposed(str, str)
@@ -1183,7 +1167,7 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.sound_models, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
@@ -1363,6 +1347,20 @@ Similar character names: ask the user whether it is a typo (same character) or t
   - methods: __init__, set_similar_pairs, get_similar_pairs, get_texts, describe_pair (+2 private)
 - connects: self.different_requested → lambda first_name, second_name: self.pair_dismissed.emit(first_name, …
 - connects: self.same_requested → lambda variant_name, kept_name: self.merge_requested.emit(variant_nam…
+
+## src/easy_saga/ui/common/sound_analysis_settings.py
+The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
+- uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box
+- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
+- constants: LIBRARY_INDEX_FILE_NAME, FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
+
+## src/easy_saga/ui/common/sound_models.py
+The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
+- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box
+- class `SoundModels`
+- functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
 
 ## src/easy_saga/ui/common/speech_model_download.py
 The downloads of the rush analysis models (speech to text, voices), shared by the whole app (Tools > Rush
