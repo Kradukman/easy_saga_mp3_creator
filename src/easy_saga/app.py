@@ -1,3 +1,4 @@
+import multiprocessing
 import sys
 
 from PySide6.QtCore import QSettings
@@ -10,6 +11,7 @@ from easy_saga.ui.main_window import MainWindow
 
 
 def main() -> int:
+    multiprocessing.freeze_support()  # a packaged app's linking process (`dialog_linking.py`) starts here
     app = QApplication(sys.argv)
     app.setOrganizationName("EasySaga")
     app.setApplicationName("Easy Saga MP3 Creator")

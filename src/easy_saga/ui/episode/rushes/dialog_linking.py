@@ -6,9 +6,15 @@ so it never undoes an edit. The user's links and kinds are kept by the linking i
 The improvisations and the talk between takes are found after it (`improvisation_detection.py`), with the text model
 of the AI analysis when it is downloaded. The project's characters give the casting (who plays each speaker): a voice
 never takes the dialogs of a character played by another actor.
+
+The linking itself is pure Python and long (seconds on a big episode): run in a thread, it would hold Python's
+lock and the window would freeze in between; it runs in a separate process instead (`_get_linking_process`).
 """
 
+import multiprocessing
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
@@ -28,6 +34,8 @@ TranscriptsGetter = Callable[[], tuple[RushTranscript, ...]]
 TranscriptSetter = Callable[[RushTranscript], None]
 DialogLinesSetter = Callable[[tuple[DialogLine, ...]], None]
 
+_linking_process: ProcessPoolExecutor | None = None  # started at the first linking, kept for the next ones
+
 
 def link_and_mark_clips(
     transcripts: tuple[RushTranscript, ...],
@@ -36,9 +44,30 @@ def link_and_mark_clips(
     embed_texts: TextsEmbedder | None,
     matching_settings: MatchingSettings,
 ) -> tuple[RushTranscript, ...]:
-    """Background task: link the clips to the dialogs, then find the improvisations and the talk."""
-    linked_transcripts = link_clips_to_dialogs(transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)
+    """Background task: link the clips to the dialogs (in the linking process), then find the improvisations and the
+    talk (here: the text model is loaded in this process, and runs outside Python's lock)."""
+    linking_arguments = (transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)
+    try:
+        linked_transcripts = _get_linking_process().submit(link_clips_to_dialogs, *linking_arguments).result()
+    except BrokenProcessPool:  # the process died (killed, out of memory): link here this time, a new one next time
+        _forget_linking_process()
+        linked_transcripts = link_clips_to_dialogs(*linking_arguments)
     return detect_improvisations(linked_transcripts, dialog_lines, embed_texts)
+
+
+def _get_linking_process() -> ProcessPoolExecutor:
+    global _linking_process
+    if _linking_process is None:
+        # "spawn": a fresh Python that imports only what the linking needs (forking a Qt app is unsafe).
+        _linking_process = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
+    return _linking_process
+
+
+def _forget_linking_process() -> None:
+    global _linking_process
+    if _linking_process is not None:
+        _linking_process.shutdown(wait=False, cancel_futures=True)
+    _linking_process = None
 
 
 class DialogLinking(QObject):

@@ -37,6 +37,7 @@ from easy_saga.ui.common.ai_models import (
     set_automatic_completeness_enabled,
 )
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.spread_calls import SpreadCalls
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
@@ -84,6 +85,7 @@ class RushesTab(QWidget):
         self.transcripts = RushesTranscripts(self, self.find_block, lambda: self.blocks, rush_transcripts)
         self.transcripts.transcripts_changed.connect(self.rushes_changed)
         self.transcripts.speech_settings_requested.connect(self.speech_settings_requested)
+        self.marks_drawing = SpreadCalls(self)  # the rushes' marks, drawn again one at a time
         self.dialog_linking = DialogLinking(
             self, self.get_rush_transcripts, self.set_transcript, self._set_dialog_lines
         )
@@ -352,11 +354,14 @@ class RushesTab(QWidget):
         return block
 
     def _set_dialog_lines(self, dialog_lines: tuple[DialogLine, ...]) -> None:
+        """Kept at once; the rushes' marks are drawn again one per event-loop pass (typing never waits for them)."""
         for block in self.blocks:
-            block.transcript_panel.set_dialog_lines(dialog_lines)
-        self.dialog_lines_changed.emit()
+            block.transcript_panel.set_dialog_lines(dialog_lines, is_drawn_later=True)
+            self.marks_drawing.add(block, block.transcript_panel.draw_clip_marks)
+        self.marks_drawing.add(self, self.dialog_lines_changed.emit)
 
     def _discard_block(self, block: RushBlock) -> None:
+        self.marks_drawing.discard(block)
         block.release()
         self.loading.stop_watching(block.waveform_view.viewport())
         self.blocks.remove(block)

@@ -19,7 +19,11 @@ from easy_saga.core.episode.rushes.dialog_coverage import (
     DialogCoverage,
     measure_dialog_coverage,
 )
-from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker, measure_similarity
+from easy_saga.core.episode.rushes.dialog_matching import (
+    DEFAULT_MATCHING_SETTINGS,
+    count_takes_by_speaker,
+    measure_similarity,
+)
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
@@ -76,6 +80,7 @@ class RushTranscriptPanel(QWidget):
         self._error_message = ""
         self._transcript: RushTranscript | None = None
         self._dialog_lines_by_index: dict[int, DialogLine] = {}
+        self._matching_settings = DEFAULT_MATCHING_SETTINGS  # the user's, read at each drawing of the marks
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         set_text_role(self.status_label, "muted")
@@ -110,9 +115,14 @@ class RushTranscriptPanel(QWidget):
         self._show_clip_marks()
         self._show_state(DONE)
 
-    def set_dialog_lines(self, dialog_lines: tuple[DialogLine, ...]) -> None:
-        """The script's dialogs (to show the linked ones and to choose one)."""
+    def set_dialog_lines(self, dialog_lines: tuple[DialogLine, ...], is_drawn_later: bool = False) -> None:
+        """The script's dialogs (to show the linked ones, to choose one); `is_drawn_later`: by `draw_clip_marks`."""
         self._dialog_lines_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
+        if not is_drawn_later:
+            self.draw_clip_marks()
+
+    def draw_clip_marks(self) -> None:
+        """Draw the clips' kinds, dialogs and voices again (once transcribed)."""
         if self.state == DONE:
             self._show_clip_marks()
 
@@ -265,6 +275,7 @@ class RushTranscriptPanel(QWidget):
         self.speakers_changed.emit(count_takes_by_speaker(self._transcript, dialog_lines))
         self.transcript_view.set_voices(list_voices(self._transcript), self._transcript.outtake_voices)
         coverages = measure_dialog_coverage(self._transcript, dialog_lines)
+        self._matching_settings = get_matching_settings()  # read once for all the clips: slow to read
         for row, clip_marks in enumerate(self._transcript.clip_marks):
             self.transcript_view.set_row_marks(
                 row,
@@ -305,7 +316,7 @@ class RushTranscriptPanel(QWidget):
         if line_index is None:
             return ""
         clip_text = self._transcript.segments[row].text
-        similarity = measure_similarity(clip_text, dialog_texts[line_index], get_matching_settings())
+        similarity = measure_similarity(clip_text, dialog_texts[line_index], self._matching_settings)
         return self.tr("Similarity to its dialog: {0} %").format(round(similarity * 100))
 
     def _get_kind_reason(

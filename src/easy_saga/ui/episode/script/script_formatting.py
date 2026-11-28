@@ -52,6 +52,7 @@ class ScriptFormatting(QObject):
         self._setup_ids_by_cue_key: dict[str, str] = {}
         self._setup_names_by_id: dict[str, str] = {}
         self.chosen_target = THIS_LINE  # the user's choice in the "Apply to" list
+        self._drawn_name_formats: tuple[dict[str, TextFormat], dict[str, TextFormat]] | None = None
 
     # ----- State --------------------------------------------------------------
 
@@ -200,8 +201,14 @@ class ScriptFormatting(QObject):
         return character_formats, cue_formats
 
     def _draw_rules(self) -> None:
-        """The editor draws the characters' names and the setups' cues with their formats (layout's, then episode's)."""
-        self._script_editor.set_name_formats(*self.get_drawn_name_formats())
+        """The editor draws the characters' names and the setups' cues with their formats (layout's, then episode's).
+
+        Unchanged formats are not drawn again: drawing the whole script takes tens of milliseconds, and the
+        recording setups are given again at each key typed."""
+        name_formats = self.get_drawn_name_formats()
+        if name_formats != self._drawn_name_formats:
+            self._drawn_name_formats = name_formats
+            self._script_editor.set_name_formats(*name_formats)
 
 
 def _layer_formats(

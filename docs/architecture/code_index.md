@@ -1376,6 +1376,13 @@ The downloads of the rush analysis models (speech to text, voices), shared by th
 - connects: download_task.signals.succeeded → partial(self._on_succeeded, model_spec)
 - connects: progress_signals.progress_changed → partial(self.progressed.emit, model_spec)
 
+## src/easy_saga/ui/common/spread_calls.py
+Run a series of GUI updates one per event-loop pass, so the window stays responsive in between.
+- used by: ui.episode.rushes.rushes_tab
+- class `SpreadCalls`: Calls waiting their turn, by key: a new call for a key replaces the one still waiting.
+  - methods: __init__, add, discard, is_waiting, run_all (+1 private)
+- connects: self._timer.timeout → self._run_next
+
 ## src/easy_saga/ui/common/text_scrolling.py
 Scrolling helpers shared by the text views (QTextEdit scrolls in pixels, QPlainTextEdit in lines).
 - used by: ui.episode.script.script_views
@@ -1658,7 +1665,7 @@ Keep the rushes' clips linked to the script's dialogs: the automatic linking, ru
 - class `DialogLinking`: Links the clips of one episode's rushes to its script's dialogs.
   - signals: linking_finished()
   - methods: __init__, set_script, set_project_characters, get_casting, schedule, link_now, is_running (+4 private)
-- functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs, then find the improvisations and the talk.
+- functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs (in the linking process), then find the improvisations and the
 - connects: linking_task.signals.failed → self._on_failed
 - connects: linking_task.signals.succeeded → lambda linked: self._on_linked(transcripts, linked)
 - connects: self._delay_timer.timeout → self._start_linking
@@ -1759,7 +1766,7 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
   - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
-  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+15 private)
+  - methods: __init__, get_transcript, show_transcript, set_dialog_lines, draw_clip_marks, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+15 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE, NOT_STARTED
 - connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
@@ -1849,7 +1856,7 @@ The Rushes feature of an episode: its tabs, Rushes (the audio files) and Charact
 
 ## src/easy_saga/ui/episode/rushes/rushes_tab.py
 The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
-- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.character_completeness, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_model, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
+- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.character_completeness, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_model, ui.common.ai_models, ui.common.retranslation, ui.common.spread_calls, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - used by: ui.episode.episode_preparation, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section
 - class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
   - signals: rushes_changed(), speech_settings_requested(), script_line_requested(int), dialog_lines_changed(), preparation_changed()

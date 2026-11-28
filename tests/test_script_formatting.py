@@ -139,3 +139,18 @@ def test_letters_inside_a_line_are_only_those_letters(qtbot):
 
     assert script_editor.get_elements()[4].format_runs == (FormatRun(0, 3, BOLD),)
     assert script_formatting.formatting.type_formats == {}
+
+
+def test_the_same_recording_setups_again_do_not_draw_the_script_again(qtbot, monkeypatch):
+    """Given again at each key typed: drawing the whole script each time froze the typing."""
+    script_editor, script_formatting = _build(qtbot)
+    drawings = []
+    monkeypatch.setattr(script_editor, "set_name_formats", lambda *formats: drawings.append(formats))
+    jerefa = ProjectCharacter("ch_1", "Jerefa", recording_setups=(RecordingSetup("su_1", "VO", ("vo",)),))
+    vo_line = CharacterLine("ep_1", "Episode 1", 1, 2, "Jerefa VO", "Bienvenue.", ("vo",), ("VO",), "su_1")
+
+    script_formatting.set_recording_setups(EpisodeRecordingSetups((jerefa,), {"ch_1": (vo_line,)}))
+    assert drawings == []
+
+    script_formatting.change_formatting(replace(script_formatting.formatting, setup_formats={"su_1": ITALIC}))
+    assert len(drawings) == 1
