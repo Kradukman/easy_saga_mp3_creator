@@ -3,6 +3,10 @@
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
+from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
+from easy_saga.ui.episode.sound_design.library_recommender import LibraryRecommender
+from easy_saga.ui.episode.sound_design.sound_cue_tree import COUNT_COLUMN
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
 from sound_cues_fixtures import SCRIPT_TEXT
 
@@ -73,3 +77,94 @@ def test_a_hidden_tab_refreshes_when_shown(qtbot, tmp_path):
     assert "[Bruitage de pluie]" not in tab.cue_tree.list_shown_texts()  # not rebuilt while hidden
     tab.show()
     assert tab.cue_tree.list_shown_texts() == ["SEQUENCE 01", "No ambiance", "[Bruitage de pluie]"]
+
+
+# ----- Recommendations ----------------------------------------------------------
+
+_LIBRARY = [(f"/sfx/hammer_{number}.wav", 0.9 - number / 100) for number in range(1, 6)]
+
+
+def _search_stand_in(query_words, excluded_paths):
+    """The library's search, without models: five hammer sounds, best first."""
+    found = [(path, score) for path, score in _LIBRARY if path not in excluded_paths][:3]
+    return LibrarySearch(found, analysed_count=len(_LIBRARY))
+
+
+def _build_recommending_tab(qtbot, tmp_path, saved=(), search=_search_stand_in, are_models_ready=lambda: True):
+    tab = SoundDesignTab(saved, LibraryRecommender(None, search, are_models_ready))
+    qtbot.addWidget(tab)
+    tab.set_script(_analyze(tmp_path, SCRIPT_TEXT))
+    tab.show()
+    return tab
+
+
+def _shown_paths(tab):
+    return [block.recommended_sound.path for block in tab.recommendation_panel.blocks]
+
+
+def _hammer_count(tab):
+    return tab.cue_tree.cue_model.item(1).child(1).child(0, COUNT_COLUMN).text()  # SEQUENCE 01 ▸ taverne ▸ marteau
+
+
+def test_a_cue_chosen_the_first_time_is_suggested_three_sounds_to_use_and_saved(qtbot, tmp_path):
+    tab = _build_recommending_tab(qtbot, tmp_path)
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.cue_tree.choose_sound_at_line(6)
+        assert tab.recommendation_panel.status_label.text() == "Searching your library…"  # the window does not wait
+    assert _shown_paths(tab) == ["/sfx/hammer_1.wav", "/sfx/hammer_2.wav", "/sfx/hammer_3.wav"]
+    assert all(block.to_use_check_box.isChecked() for block in tab.recommendation_panel.blocks)
+    [saved] = tab.get_sound_recommendations()
+    assert (saved.line_index, saved.line_text, saved.count_to_use()) == (6, "(coup de marteau)", 3)
+    assert _hammer_count(tab) == "3/3"
+
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.recommendation_panel.blocks[1].to_use_check_box.setChecked(False)
+    assert tab.get_sound_recommendations()[0].sounds[1].to_use is False
+    assert _hammer_count(tab) == "2/3"
+
+
+def test_suggest_others_adds_the_next_ones_then_says_when_none_is_close(qtbot, tmp_path):
+    tab = _build_recommending_tab(qtbot, tmp_path)
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.cue_tree.choose_sound_at_line(6)
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.recommendation_panel.suggest_others_button.click()
+    assert len(_shown_paths(tab)) == 5
+
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.recommendation_panel.suggest_others_button.click()
+    assert len(_shown_paths(tab)) == 5
+    assert tab.recommendation_panel.status_label.text() == "No other sound of your library is close to “hammer hit”."
+
+
+def test_a_removed_sound_is_not_proposed_again_and_a_dropped_file_is_added(qtbot, tmp_path):
+    tab = _build_recommending_tab(qtbot, tmp_path)
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.cue_tree.choose_sound_at_line(6)
+    tab.recommendation_panel.blocks[0].remove_button.click()
+    tab.recommendation_panel.files_dropped.emit([Path("/my/own_hammer.wav")])
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.recommendation_panel.suggest_button.click()
+
+    assert _shown_paths(tab) == ["/my/own_hammer.wav", "/sfx/hammer_2.wav", "/sfx/hammer_3.wav", "/sfx/hammer_4.wav"]
+    assert tab.recommendation_panel.blocks[0].score_label.text() == "Added by you"
+
+
+def test_saved_recommendations_are_shown_without_searching_again(qtbot, tmp_path):
+    def no_search(_words, _excluded):
+        raise AssertionError("searched again")
+
+    saved = (CueRecommendations(6, "(coup de marteau)", (RecommendedSound("/sfx/hammer_1.wav", 0.8, False),)),)
+    tab = _build_recommending_tab(qtbot, tmp_path, saved, search=no_search)
+    assert _hammer_count(tab) == "0/1"
+    tab.cue_tree.choose_sound_at_line(6)
+    assert _shown_paths(tab) == ["/sfx/hammer_1.wav"]
+    assert not tab.recommendation_panel.blocks[0].to_use_check_box.isChecked()
+    assert not tab.recommender.is_searching()
+
+
+def test_without_the_sound_models_the_panel_says_where_to_get_them(qtbot, tmp_path):
+    tab = _build_recommending_tab(qtbot, tmp_path, are_models_ready=lambda: False)
+    tab.cue_tree.choose_sound_at_line(6)
+    assert "Tools ▸ Sound analysis…" in tab.recommendation_panel.status_label.text()
+    assert tab.get_sound_recommendations() == ()

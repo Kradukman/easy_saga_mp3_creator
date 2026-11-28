@@ -1,5 +1,6 @@
-"""The right column of the Sound design tab: the chosen sound cue, its scene and ambiance, its English words (what
-the sound library is searched with), "Show in script", and where the library's recommendations will be shown."""
+"""The top of the Sound design tab's right column: the chosen sound cue, its scene and ambiance, its English words
+(what the sound library is searched with) and "Show in script". The proposed sounds are under it
+(`recommendation_panel.py`)."""
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
@@ -27,9 +28,6 @@ class SoundCueDetails(QWidget):
         self.scene_row_label, self.ambiance_row_label, self.words_row_label = QLabel(), QLabel(), QLabel()
         self.show_in_script_button = QPushButton()
         self.show_in_script_button.clicked.connect(self._on_show_in_script_clicked)
-        self.recommendations_label = QLabel()
-        self.recommendations_label.setWordWrap(True)
-        set_text_role(self.recommendations_label, "muted")
         self._build_layout()
         self.show_sound(None)
         follow_changes(self, on_language_change=self.retranslate)
@@ -44,7 +42,6 @@ class SoundCueDetails(QWidget):
         self.ambiance_row_label.setText(self.tr("Ambiance:"))
         self.words_row_label.setText(self.tr("Searched as:"))
         self.show_in_script_button.setText(self.tr("Show in script"))
-        self.recommendations_label.setText(self.tr("The sounds of your library that fit will be proposed here."))
         sound_cue = self._sound_cue
         self.show_in_script_button.setEnabled(sound_cue is not None)
         if sound_cue is None:
@@ -66,11 +63,10 @@ class SoundCueDetails(QWidget):
         form_layout.addRow(self.ambiance_row_label, self.ambiance_label)
         form_layout.addRow(self.words_row_label, self.words_label)
         details_layout = QVBoxLayout(self)
+        details_layout.setContentsMargins(0, 0, 0, 0)  # aligned with the proposed sounds under it
         details_layout.addWidget(self.title_label)
         details_layout.addLayout(form_layout)
         details_layout.addWidget(self.show_in_script_button, alignment=Qt.AlignmentFlag.AlignLeft)
-        details_layout.addWidget(self.recommendations_label)
-        details_layout.addStretch()
 
     def _on_show_in_script_clicked(self) -> None:
         if self._sound_cue is not None:

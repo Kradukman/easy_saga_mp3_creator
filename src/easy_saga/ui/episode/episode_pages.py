@@ -283,6 +283,9 @@ class EpisodePages(QStackedWidget):
         script_tab.spelling.dictionary_word_added.connect(self.dictionary_word_added)
         script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.rushes_tab.rushes_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
+        episode_page.sound_design_tab.recommendations_changed.connect(
+            lambda page=episode_page: self._on_episode_page_changed(page)
+        )
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         episode_page.rushes_tab.speech_settings_requested.connect(self.speech_settings_requested)

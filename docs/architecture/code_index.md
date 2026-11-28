@@ -30,7 +30,7 @@ What is known about an audio file before reading its samples: rate, length, chan
 
 ## src/easy_saga/audio/audio_formats.py
 The audio formats a rush or a sound of the library can be in, told by the file extension.
-- used by: core.application.sound_library.library_scan, ui.application.sound_library.library_folder_drop, ui.episode.rushes.rush_loading
+- used by: core.application.sound_library.library_scan, ui.application.sound_library.library_folder_drop, ui.common.audio_file_drop, ui.episode.rushes.rush_loading
 - functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.; `has_supported_audio_extension()`: True when the extension (any case) is a supported audio format; the disk is not read (fast, for scans).
 - constants: SUPPORTED_AUDIO_EXTENSIONS
 
@@ -97,13 +97,13 @@ What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" 
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
 - uses: core.application.sound_library.library_scan, core.application.sound_library.tag_corrections
-- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window, ui.episode.sound_design.library_recommender
 - functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_gain()`: Store the volume changes made in the player in the sound's entry; False if the sound is not listed.; `set_sound_correction()`: Store the user's correction in the sound's entry (None: forget it); False if the sound is not listed.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
 
 ## src/easy_saga/core/application/sound_library/library_scan.py
 Scan a folder of the sound library and its subfolders for audio files (no Qt; run in the background).
 - uses: audio.audio_formats, core.application.sound_library.tag_corrections
-- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
+- used by: core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `SoundAnalysis`: What the sound models heard in a sound (`ml/sound_analysis.py`), kept with the sound in the library list.
 - class `LibrarySound`: An audio file of the library, with its size and modification time read during the scan (listing it needs no
   - methods: is_same_file_as
@@ -133,7 +133,7 @@ French words of sound design (file names, the script's sound-design lines), in E
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
-- used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
+- used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
 - class `FusionMode`
 - class `FusionSettings`
 - class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
@@ -143,10 +143,10 @@ Choose the tags of a sound from what both models heard (no model here: their sco
 ## src/easy_saga/core/application/sound_library/sound_tagging.py
 A sound's final tags: what both models heard checked against its name (`sound_tag_fusion.py`), then the user's
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.tag_corrections
-- used by: ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_library_window
+- used by: core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_library_window
 - class `SoundTagging`: The tag settings and the corrected sounds of the library, as they are now.
   - methods: __init__, get_tags, get_tags_before_own_correction
-- functions: `make_correction()`: The correction turning `tags_before` into `wanted_tags` (None when they are the same, ignoring case).
+- functions: `build_library_tagging()`: What gives each sound of these folders its tags now: the settings, and the corrected sounds others learn from.; `make_correction()`: The correction turning `tags_before` into `wanted_tags` (None when they are the same, ignoring case).
 
 ## src/easy_saga/core/application/sound_library/tag_corrections.py
 The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
@@ -660,15 +660,33 @@ The user's formatting of the script: letters, a character's name, a setup's cues
 ## src/easy_saga/core/episode/sound_design/__init__.py
 The sound design of an episode: its sound cues by scene and ambiance (the library recommends sounds).
 
+## src/easy_saga/core/episode/sound_design/library_sound_ranking.py
+Which sounds of the library fit a sound cue: CLAP compares the cue's words with each analysed sound.
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging
+- used by: ui.episode.sound_design.library_recommender, ui.episode.sound_design.sound_design_tab
+- class `CandidateSound`: An analysed sound of the library, as the ranking reads it.
+- class `LibrarySearch`: What a search of the library found (path, score), and how many sounds it could compare (0: none analysed).
+- functions: `search_library()`: Background task: the best sounds of the library for the cue's English words (`SUGGESTED_COUNT`, at least one; `rank_library_sounds()`: The `count` best sounds (path, score) close enough to the cue's words (one vector per word), the excluded ones
+- constants: SIMILAR_ENOUGH, SUGGESTED_COUNT
+
 ## src/easy_saga/core/episode/sound_design/sound_cues.py
 The sound-design lines of an episode, grouped by scene, then by the ambiance they happen in.
 - uses: core.application.sound_library.file_name_words, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
+- used by: ui.episode.sound_design.library_recommender, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
 - class `SoundCue`: A sound-design line: where it is, what it says, and its English words ("[porte]" → door).
 - class `AmbianceSounds`: An ambiance of a scene (None: before any place line of the scene) and the sounds heard in it.
 - class `SceneSounds`: A scene ("" before the first heading) and its ambiances, in reading order.
   - methods: count_sounds
 - functions: `list_scene_sounds()`: The scenes holding sounds or ambiances, each with its ambiances and their sounds, in reading order.
+
+## src/easy_saga/core/episode/sound_design/sound_recommendations.py
+The sounds proposed for each sound cue of an episode, and the user's choices: saved with the episode.
+- used by: core.project.project_model, core.project.project_storage, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_design_tab
+- class `RecommendedSound`: A sound of the library (or a file the user dropped) for a cue.
+  - methods: is_added_by_user
+- class `CueRecommendations`: The recommendations of one cue (its line when last saved), and the sounds the user removed from them.
+  - methods: count_to_use, list_paths, with_suggestions, with_more, with_added, with_to_use, without
+- functions: `find_cue_recommendations()`: The recommendations of the cue on this line: same index and text, else the nearest saved line with this text.; `put_cue_recommendations()`: Save a cue's recommendations, at its line now (in place of the ones found for it).; `sound_recommendations_to_json()`; `sound_recommendations_from_json()`: The saved recommendations (an episode saved before them has none).
 
 ## src/easy_saga/core/project/__init__.py
 Project: several episodes (scripts and their analysis), the global characters and the layouts, saved in a folder.
@@ -704,7 +722,7 @@ The saga's characters across episodes: link the names found in each script to on
 
 ## src/easy_saga/core/project/project_model.py
 What a project holds: its episodes (script, analysis, user's decisions), global characters and layouts.
-- uses: core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format
+- uses: core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations
 - used by: core.episode.montage.montage_plan, core.project.episode_state, core.project.project_actors, core.project.project_characters, core.project.project_storage, core.project.recording_setups, core.project.transcript_storage, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `EpisodeSource`: The file an episode was imported from (kept for reference: it is never read again).
 - class `Episode`: One script of the project, with its analysis and everything the user decided.
@@ -719,7 +737,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
-- uses: core.episode.rushes.rush_gain, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.loaded_script, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
+- uses: core.episode.rushes.rush_gain, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.loaded_script, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
 - used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions, ui.recent_projects
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.
@@ -1173,6 +1191,15 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, PARTIAL_TAKE_PAUSE_SETTING, SAID_ALIKE_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
+## src/easy_saga/ui/common/audio_file_drop.py
+Drops of audio files on a widget (the Rushes tab, the Sound design tab's recommendations).
+- uses: audio.audio_formats, ui.common.theme.style_state
+- used by: ui.episode.rushes.rush_loading, ui.episode.sound_design.recommendation_panel
+- class `AudioFileDrop`: Watches the drops on a target and on widgets inside it (a scroll area's viewport takes drag events first).
+  - signals: files_dropped(list)
+  - methods: __init__, eventFilter
+- functions: `get_dropped_audio_paths()`: The dragged audio files, or [] if any dragged item is not a local file in a supported format.
+
 ## src/easy_saga/ui/common/audio_playback.py
 Play an audio file (a rush, a sound of the library): play / pause / stop / seek, with its volume changes heard.
 - uses: audio.gained_audio_stream
@@ -1188,7 +1215,7 @@ Play an audio file (a rush, a sound of the library): play / pause / stop / seek,
 ## src/easy_saga/ui/common/audio_player_block.py
 A small player for one audio file at a time: its name, its waveform and the controller, as in a rush's block.
 - uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.audio_volume, ui.common.background_task, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
-- used by: ui.application.sound_library.sound_library_window
+- used by: ui.application.sound_library.sound_library_window, ui.episode.sound_design.recommendation_block
 - class `AudioPlayerBlock`
   - signals: gain_changed(object, object)
   - methods: __init__, load, clear, is_loaded, get_audio_path, toggle_play_pause, release, build_waveform_menu, retranslate (+9 private)
@@ -1220,7 +1247,7 @@ The volume changes of an audio file (a rush, a clip, a library sound): drawn on 
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading
+- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -1327,7 +1354,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1351,14 +1378,14 @@ Similar character names: ask the user whether it is a typo (same character) or t
 ## src/easy_saga/ui/common/sound_analysis_settings.py
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
 - uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
-- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.episode.sound_design.library_recommender
 - functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
 - constants: LIBRARY_INDEX_FILE_NAME, FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
 ## src/easy_saga/ui/common/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
-- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box
+- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.episode.sound_design.library_recommender
 - class `SoundModels`
 - functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
 
@@ -1407,13 +1434,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_file_drop, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_block, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1532,6 +1559,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - connects: episode_page.rushes_tab.rushes_changed → lambda page=episode_page: self._on_episode_page_changed(page)
 - connects: episode_page.rushes_tab.speech_settings_requested → self.speech_settings_requested
 - connects: episode_page.section_dropped → self.element_dropped_as_tab
+- connects: episode_page.sound_design_tab.recommendations_changed → lambda page=episode_page: self._on_episode_page_changed(page)
 - connects: script_tab.ai_analysis_requested → self.ai_analysis_requested
 - connects: script_tab.character_color_chosen → self.character_color_chosen
 - connects: script_tab.character_rename_requested → self.character_rename_requested
@@ -1741,7 +1769,7 @@ The characters of a rush, in its block's header: "Luc 93 % · MIKE POWEL 71 % +2
 
 ## src/easy_saga/ui/episode/rushes/rush_loading.py
 Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
-- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, ui.common.background_task, ui.common.theme.style_state
+- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, ui.common.audio_file_drop, ui.common.background_task, ui.common.theme.style_state
 - used by: ui.episode.rushes.rushes_tab
 - class `RushLoading`: Reads rushes in the background; watches the drops on the tab (audio files, all in a supported format).
   - signals: rush_files_chosen(list), loading_progressed(object, int), rush_loaded(object, object), load_failed(object)
@@ -2522,8 +2550,45 @@ What the Script tab shows: the full script in one of its display modes, the Char
 ## src/easy_saga/ui/episode/sound_design/__init__.py
 The Sound design feature tab: the episode's sound cues by scene and ambiance, and the chosen one's details.
 
+## src/easy_saga/ui/episode/sound_design/library_recommender.py
+Search the sound library for a sound cue, in the background (the window never waits).
+- uses: core.application.sound_library.library_index, core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models
+- used by: ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_design_tab
+- class `LibraryRecommender`
+  - signals: search_finished(object, str, object), search_failed(object, str)
+  - methods: __init__, is_searching, search (+2 private)
+- functions: `search_user_library()`: Background task: the user's library, with the tag settings and the CLAP model of this computer.
+- constants: SUGGEST, SUGGEST_OTHERS
+- connects: search_task.signals.failed → lambda error_message: self._on_failed(sound_cue, error_message)
+- connects: search_task.signals.succeeded → lambda found: self._on_found(sound_cue, mode, found)
+
+## src/easy_saga/ui/episode/sound_design/recommendation_block.py
+One proposed sound of a cue: the shared audio player (name, waveform, play) with "To use" (on by default), how
+- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_player_block, ui.common.retranslation, ui.common.theme.style_state
+- used by: ui.episode.sound_design.recommendation_panel
+- class `RecommendationBlock`
+  - signals: to_use_toggled(str, bool), remove_requested(str), playback_started()
+  - methods: __init__, pause, retranslate_block
+- connects: self.playback.playing_changed → lambda is_playing: is_playing and self.playback_started.emit()
+- connects: self.remove_button.clicked → lambda: self.remove_requested.emit(recommended_sound.path)
+- connects: self.to_use_check_box.toggled → lambda to_use: self.to_use_toggled.emit(recommended_sound.path, to_us…
+
+## src/easy_saga/ui/episode/sound_design/recommendation_panel.py
+The proposed sounds of the chosen cue, under its details in the Sound design tab.
+- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block
+- used by: ui.episode.sound_design.sound_design_tab
+- class `RecommendationPanel`
+  - signals: suggest_requested(str), files_dropped(list), to_use_toggled(str, bool), remove_requested(str)
+  - methods: __init__, show_recommendations, set_status, release, retranslate (+5 private)
+- connects: block.playback_started → lambda: self._pause_other_blocks(block)
+- connects: block.remove_requested → self.remove_requested
+- connects: block.to_use_toggled → self.to_use_toggled
+- connects: self.drop.files_dropped → self._on_files_dropped
+- connects: self.suggest_button.clicked → lambda: self.suggest_requested.emit(SUGGEST)
+- connects: self.suggest_others_button.clicked → lambda: self.suggest_requested.emit(SUGGEST_OTHERS)
+
 ## src/easy_saga/ui/episode/sound_design/sound_cue_details.py
-The right column of the Sound design tab: the chosen sound cue, its scene and ambiance, its English words (what
+The top of the Sound design tab's right column: the chosen sound cue, its scene and ambiance, its English words
 - uses: core.episode.sound_design.sound_cues, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.sound_design.sound_design_tab
 - class `SoundCueDetails`
@@ -2537,7 +2602,7 @@ The left column of the Sound design tab: the episode's sound cues as a tree, Sce
 - used by: ui.episode.sound_design.sound_design_tab
 - class `SoundCueTree`
   - signals: sound_chosen(object), script_line_requested(int)
-  - methods: __init__, show_scene_sounds, list_shown_texts, choose_sound_at_line, retranslate (+9 private)
+  - methods: __init__, show_scene_sounds, set_sound_counts, list_shown_texts, choose_sound_at_line, retranslate (+9 private)
 - constants: TEXT_COLUMN, COUNT_COLUMN
 - connects: copy_shortcut.activated → self._copy_current_cell
 - connects: self.cue_view.doubleClicked → self._on_row_double_clicked
@@ -2546,14 +2611,20 @@ The left column of the Sound design tab: the episode's sound cues as a tree, Sce
 
 ## src/easy_saga/ui/episode/sound_design/sound_design_tab.py
 The Sound design feature tab of an episode (between Rushes and Montage): its sound cues by scene and ambiance on
-- uses: core.episode.script.classified_script, core.episode.sound_design.sound_cues, ui.common.theme.spacing, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree
+- uses: core.episode.script.classified_script, core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `SoundDesignTab`
-  - signals: script_line_requested(int)
-  - methods: __init__, set_script, refresh, showEvent (+1 private)
+  - signals: script_line_requested(int), recommendations_changed()
+  - methods: __init__, get_sound_recommendations, find_recommendations, set_script, refresh, suggest, showEvent, hideEvent (+11 private)
 - connects: self.cue_tree.script_line_requested → self.script_line_requested
 - connects: self.cue_tree.sound_chosen → self._on_sound_chosen
 - connects: self.details.script_line_requested → self.script_line_requested
+- connects: self.recommendation_panel.files_dropped → self._on_files_dropped
+- connects: self.recommendation_panel.remove_requested → lambda path: self._change_chosen(lambda cue: cue.without(path))
+- connects: self.recommendation_panel.suggest_requested → self.suggest
+- connects: self.recommendation_panel.to_use_toggled → lambda path, to_use: self._change_chosen(lambda cue: cue.with_to_use(…
+- connects: self.recommender.search_failed → self._on_search_failed
+- connects: self.recommender.search_finished → self._on_search_finished
 
 ## src/easy_saga/ui/main_menus.py
 The menu bar of the main window: its menus and actions, their shortcuts and their texts.

@@ -6,6 +6,7 @@ from pathlib import Path
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
+from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
@@ -59,6 +60,9 @@ def _build_project(tmp_path: Path) -> Project:
         page_layout_key="original",
         rush_paths=("/rushes/ep1_take2.wav", "/rushes/ep1_take3.flac"),
         rush_gains=(("/rushes/ep1_take2.wav", RushGain((GainPassage(1.0, 2.5, 6.0),))),),
+        sound_recommendations=(
+            CueRecommendations(3, script_lines[3].text, (RecommendedSound("/sfx/door.wav", 0.72, to_use=False),)),
+        ),
         rush_transcripts=(
             RushTranscript(
                 "/rushes/ep1_take2.wav",

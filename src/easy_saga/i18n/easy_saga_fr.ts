@@ -778,22 +778,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="182"/>
+        <location filename="../ui/episode/episode_page.py" line="184"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="183"/>
+        <location filename="../ui/episode/episode_page.py" line="185"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="184"/>
+        <location filename="../ui/episode/episode_page.py" line="186"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="185"/>
+        <location filename="../ui/episode/episode_page.py" line="187"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -811,8 +811,8 @@
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="332"/>
-        <location filename="../ui/episode/episode_pages.py" line="334"/>
+        <location filename="../ui/episode/episode_pages.py" line="335"/>
+        <location filename="../ui/episode/episode_pages.py" line="337"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -2003,6 +2003,62 @@
     </message>
 </context>
 <context>
+    <name>RecommendationBlock</name>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_block.py" line="44"/>
+        <source>To use</source>
+        <translation>À utiliser</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_block.py" line="45"/>
+        <source>The montage will place the sounds to use</source>
+        <translation>Le montage placera les sons à utiliser</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_block.py" line="46"/>
+        <source>Remove this sound (never proposed again for this sound cue)</source>
+        <translation>Retirer ce son (il ne sera plus proposé pour ce bruitage)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_block.py" line="49"/>
+        <source>Added by you</source>
+        <translation>Ajouté par vous</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_block.py" line="49"/>
+        <source>Match: {0} %</source>
+        <translation>Correspondance : {0} %</translation>
+    </message>
+</context>
+<context>
+    <name>RecommendationPanel</name>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="87"/>
+        <source>Suggest</source>
+        <translation>Suggérer</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="88"/>
+        <source>Look again in your sound library (e.g. after adding sounds)</source>
+        <translation>Chercher à nouveau dans votre sonothèque (par ex. après avoir ajouté des sons)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="89"/>
+        <source>Suggest others</source>
+        <translation>Suggérer d’autres sons</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="90"/>
+        <source>Other sounds of your library close to this one</source>
+        <translation>D’autres sons de votre sonothèque proches de celui-ci</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="91"/>
+        <source>Drop sound files here to add them to this sound.</source>
+        <translation>Déposez des fichiers son ici pour les ajouter à ce bruitage.</translation>
+    </message>
+</context>
+<context>
     <name>RecordingSetupPanel</name>
     <message>
         <location filename="../ui/common/recording_setup_panel.py" line="60"/>
@@ -2177,22 +2233,22 @@
 <context>
     <name>RushLoading</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="65"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="66"/>
         <source>Open rushes</source>
         <translation>Ouvrir des rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="67"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="68"/>
         <source>Audio files ({0})</source>
         <translation>Fichiers audio ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="133"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="134"/>
         <source>Cannot open rush</source>
         <translation>Impossible d’ouvrir le rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="134"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="135"/>
         <source>{0} could not be read:
 {1}</source>
         <translation>{0} n’a pas pu être lu :
@@ -2212,107 +2268,107 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="336"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="347"/>
         <source>Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : seulement {1} de ses {2} répliques dans ce rush (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="346"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="357"/>
         <source>(dialog not in the script any more) {0}</source>
         <translation>(dialogue absent du script) {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="405"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="416"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="387"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="398"/>
         <source>Transcribe the rush, then find its voices</source>
         <translation>Transcrire le rush, puis trouver ses voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="309"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="320"/>
         <source>Similarity to its dialog: {0} %</source>
         <translation>Ressemblance avec son dialogue : {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="318"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="329"/>
         <source>Said among the takes of this dialog, in other words: probably an improvisation</source>
         <translation>Dit parmi les prises de cette réplique, avec d’autres mots : sans doute une improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="320"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="331"/>
         <source>Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)</source>
         <translation>Pas une prise : aucune réplique du script, et pas dit parmi les prises (discussion, pause…)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="333"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="344"/>
         <source>Probably not a dialog of {0}: {0} is played by another actor (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : {0} est joué par un autre acteur (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="389"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="400"/>
         <source>Its lines, hand-made ones too, are replaced</source>
         <translation>Ses lignes, même celles faites à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="407"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
         <source>The audio file changed since it was transcribed</source>
         <translation>Le fichier audio a changé depuis sa transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="409"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="420"/>
         <source>Not analysed yet</source>
         <translation>Pas encore analysé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="411"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="422"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="413"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="424"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="415"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="426"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="429"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="419"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="430"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="423"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="434"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="424"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="435"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="429"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="440"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="431"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="442"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="433"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="444"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
@@ -2501,27 +2557,27 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushesTab</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="258"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="260"/>
         <source>Automatic analysis</source>
         <translation>Analyse automatique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="259"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="261"/>
         <source>What is analysed without a click on the rush</source>
         <translation>Ce qui est analysé sans cliquer sur le rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="264"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="266"/>
         <source>Open rushes…</source>
         <translation>Ouvrir des rushs…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="265"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="267"/>
         <source>Choose audio files (or drop them on this tab)</source>
         <translation>Choisir des fichiers audio (ou les déposer sur cet onglet)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="266"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="268"/>
         <source>Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)</source>
         <translation>Déposez des fichiers audio ici (WAV, AIFF, MP3, FLAC, OGG)</translation>
     </message>
@@ -2894,18 +2950,18 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptFormatting</name>
     <message>
-        <location filename="../ui/episode/script/script_formatting.py" line="142"/>
+        <location filename="../ui/episode/script/script_formatting.py" line="143"/>
         <source>This line only</source>
         <translation>Cette ligne seulement</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_formatting.py" line="145"/>
+        <location filename="../ui/episode/script/script_formatting.py" line="146"/>
         <source>All {0} lines</source>
         <translation>Toutes les lignes de type {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_formatting.py" line="156"/>
-        <location filename="../ui/episode/script/script_formatting.py" line="162"/>
+        <location filename="../ui/episode/script/script_formatting.py" line="157"/>
+        <location filename="../ui/episode/script/script_formatting.py" line="163"/>
         <source>All lines of {0}</source>
         <translation>Toutes les lignes de {0}</translation>
     </message>
@@ -3670,47 +3726,42 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundCueDetails</name>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="43"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="41"/>
         <source>Scene:</source>
         <translation>Scène :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="44"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="42"/>
         <source>Ambiance:</source>
         <translation>Ambiance :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="45"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="43"/>
         <source>Searched as:</source>
         <translation>Cherché comme :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="46"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="44"/>
         <source>Show in script</source>
         <translation>Voir dans le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="47"/>
-        <source>The sounds of your library that fit will be proposed here.</source>
-        <translation>Les sons de votre sonothèque qui conviennent seront proposés ici.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="51"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="48"/>
         <source>Choose a sound on the left.</source>
         <translation>Choisissez un son à gauche.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="56"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="53"/>
         <source>Before the first scene</source>
         <translation>Avant la première scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="57"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="54"/>
         <source>No ambiance</source>
         <translation>Sans ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="59"/>
+        <location filename="../ui/episode/sound_design/sound_cue_details.py" line="56"/>
         <source>No word the glossary knows (Tools ▸ Sound analysis…)</source>
         <translation>Aucun mot connu du glossaire (Outils ▸ Analyse des sons…)</translation>
     </message>
@@ -3718,29 +3769,72 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundCueTree</name>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="83"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="96"/>
         <source>Search scene, ambiance or sound</source>
         <translation>Chercher une scène, une ambiance ou un son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="84"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="97"/>
         <source>Scene, ambiance, sound</source>
         <translation>Scène, ambiance, son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="84"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="97"/>
         <source>Sounds</source>
         <translation>Sons</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="89"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="102"/>
         <source>Before the first scene</source>
         <translation>Avant la première scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="96"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="109"/>
         <source>No ambiance</source>
         <translation>Sans ambiance</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="119"/>
+        <source>Sounds to use / sounds proposed</source>
+        <translation>Sons à utiliser / sons proposés</translation>
+    </message>
+</context>
+<context>
+    <name>SoundDesignTab</name>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="147"/>
+        <source>The sound models are not downloaded yet: Tools ▸ Sound analysis…, then come back here.</source>
+        <translation>Les modèles de sons ne sont pas encore téléchargés : Outils ▸ Analyse des sons…, puis revenez ici.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="151"/>
+        <source>Nothing to search with: the glossary knows no word of this line (Tools ▸ Sound analysis…).</source>
+        <translation>Rien à chercher : le glossaire ne connaît aucun mot de cette ligne (Outils ▸ Analyse des sons…).</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="166"/>
+        <source>Your sound library has no analysed sound yet: Application ▸ Sound library…, then Analyze.</source>
+        <translation>Votre sonothèque n’a encore aucun son analysé : Application ▸ Sonothèque…, puis Analyser.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="170"/>
+        <source>No other sound of your library is close to “{0}”.</source>
+        <translation>Aucun autre son de votre sonothèque n’est proche de « {0} ».</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="172"/>
+        <source>No sound of your library is close to “{0}”.</source>
+        <translation>Aucun son de votre sonothèque n’est proche de « {0} ».</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="181"/>
+        <source>The search failed: {0}</source>
+        <translation>La recherche a échoué : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="213"/>
+        <source>Searching your library…</source>
+        <translation>Recherche dans votre sonothèque…</translation>
     </message>
 </context>
 <context>

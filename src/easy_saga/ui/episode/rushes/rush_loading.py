@@ -12,8 +12,9 @@ from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
 from easy_saga.audio.audio_file_info import AudioFileInfo, read_audio_file_info
-from easy_saga.audio.audio_formats import SUPPORTED_AUDIO_EXTENSIONS, is_supported_audio_file
+from easy_saga.audio.audio_formats import SUPPORTED_AUDIO_EXTENSIONS
 from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks, compute_waveform_peaks
+from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 from easy_saga.ui.common.theme.style_state import set_style_state
 
@@ -92,7 +93,7 @@ class RushLoading(QObject):
         return super().eventFilter(watched, event)
 
     def _on_drag_entered(self, event: QDragEnterEvent) -> bool:
-        if not _get_dropped_rush_paths(event):
+        if not get_dropped_audio_paths(event):
             event.ignore()
             return True
         set_style_state(self._drop_target, "dropTarget", True)
@@ -101,7 +102,7 @@ class RushLoading(QObject):
 
     def _on_dropped(self, event: QDropEvent) -> bool:
         set_style_state(self._drop_target, "dropTarget", False)
-        dropped_rush_paths = _get_dropped_rush_paths(event)
+        dropped_rush_paths = get_dropped_audio_paths(event)
         if dropped_rush_paths:
             event.acceptProposedAction()
             self.rush_files_chosen.emit(dropped_rush_paths)
@@ -133,17 +134,6 @@ class RushLoading(QObject):
             self.tr("Cannot open rush"),
             self.tr("{0} could not be read:\n{1}").format(rush_path.name, error_message),
         )
-
-
-def _get_dropped_rush_paths(event: QDragEnterEvent | QDropEvent) -> list[Path]:
-    """The dragged audio files, or [] if any dragged item is not a local file in a supported format."""
-    dragged_urls = event.mimeData().urls()
-    if not dragged_urls or not all(dragged_url.isLocalFile() for dragged_url in dragged_urls):
-        return []
-    dragged_paths = [Path(dragged_url.toLocalFile()) for dragged_url in dragged_urls]
-    if not all(is_supported_audio_file(dragged_path) for dragged_path in dragged_paths):
-        return []
-    return dragged_paths
 
 
 def _read_rush_file(rush_path: Path, report_progress: ProgressCallback) -> tuple[AudioFileInfo, WaveformPeaks]:

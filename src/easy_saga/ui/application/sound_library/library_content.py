@@ -21,8 +21,8 @@ from easy_saga.core.application.sound_library.library_index import (
     set_sound_gain,
 )
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
-from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
-from easy_saga.core.application.sound_library.tag_corrections import CorrectionExamples, TagCorrection
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, build_library_tagging
+from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.core.application.sound_library.library_scan import (
     LibraryFolder,
     LibrarySound,
@@ -137,13 +137,7 @@ class LibraryContent(QObject):
 
     def build_tagging(self, fusion_settings: FusionSettings) -> SoundTagging:
         """What gives each sound its tags now: the settings, and the corrected sounds the others learn from."""
-        corrected_sounds = [
-            (sound.path, sound.analysis.clap_vector, sound.correction)
-            for library_folder in self._listed_folders.values()
-            for sound in library_folder.list_all_audio_files()
-            if sound.correction is not None and sound.analysis is not None
-        ]
-        return SoundTagging(fusion_settings, CorrectionExamples(corrected_sounds))
+        return build_library_tagging(self._listed_folders.values(), fusion_settings)
 
     def save_soon(self) -> None:
         if not self._save_timer.isActive():

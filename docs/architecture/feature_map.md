@@ -280,10 +280,17 @@ soundfile, gain applied, clipped), since Qt's media player cannot raise the volu
 The fourth feature tab (Script | Rushes | Sound design | Montage; Go ▸ Ctrl+5). `sound_design_tab.py` assembles:
 `sound_cue_tree.py` (Scene ▸ Ambiance ▸ sound, recursive search, `sound_chosen`, double-click →
 `script_line_requested` → `EpisodePage.show_script_line`) and `sound_cue_details.py` (scene, ambiance, English words,
-Show in script; where the library's recommendations will go). Data: `core/.../sound_cues.list_scene_sounds` (the
+Show in script) over `recommendation_panel.py` (Suggest / Suggest others, one `recommendation_block.py` per sound:
+`AudioPlayerBlock` + To use + remove; audio files dropped via `ui/common/audio_file_drop.py`). Data: `core/.../sound_cues.list_scene_sounds` (the
 script's sound-design and place lines, `line_types.list_sound_design_types` / `list_place_types`; the ambiance in
 force = the last place line of the scene; English words by `file_name_words.get_text_words`). Fed by
 `EpisodePage._on_script_changed` (`set_script`: rebuilt when shown) and filled at opening by `EpisodePreparation`.
+- Recommendations: the tab keeps `Episode.sound_recommendations` (`core/.../sound_recommendations.py`:
+  `CueRecommendations` per line, found again by text; `recommendations_changed` → `EpisodePages` saves) and searches
+  through `library_recommender.py` (`BackgroundTask` → `search_user_library`: the library index
+  `ui/common/sound_analysis_settings.get_library_index_path`, `sound_tagging.build_library_tagging`, CLAP text vectors
+  of `ui/common/sound_models`) → `core/.../library_sound_ranking.py` (`SIMILAR_ENOUGH`, words take turns).
+  First choice of a cue searches at once; tune the ranking / threshold there.
 
 ## Montage tab — `ui/episode/montage/`
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder

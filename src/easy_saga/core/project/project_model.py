@@ -10,6 +10,7 @@ from pathlib import Path
 
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.script_elements import analyze_script_elements
@@ -60,6 +61,7 @@ class Episode:
         rush_paths: The audio files of the Rushes tab, in order (the files are not copied).
         rush_transcripts: The transcripts (speech to text) of those rushes that have one.
         rush_gains: The volume changes of the rushes that have some (rush path, gain); never in the audio files.
+        sound_recommendations: The library's sounds proposed for the sound cues, and which are to use.
     """
 
     episode_id: str
@@ -77,6 +79,7 @@ class Episode:
     rush_paths: tuple[str, ...] = ()
     rush_transcripts: tuple[RushTranscript, ...] = ()
     rush_gains: tuple[tuple[str, RushGain], ...] = ()
+    sound_recommendations: tuple[CueRecommendations, ...] = ()
 
 
 @dataclass(frozen=True)

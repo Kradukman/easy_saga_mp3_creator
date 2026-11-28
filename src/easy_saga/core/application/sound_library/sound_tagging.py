@@ -3,7 +3,9 @@ corrections, its own and those of the sounds that sound alike (`tag_corrections.
 and the tag editing all ask here, so they always agree.
 """
 
-from easy_saga.core.application.sound_library.library_scan import LibrarySound
+from collections.abc import Iterable
+
+from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings, NameEvidence, choose_tags
 from easy_saga.core.application.sound_library.tag_corrections import (
     CorrectionExamples,
@@ -33,6 +35,17 @@ class SoundTagging:
         tags = choose_tags(analysis.tagger_scores, analysis.clap_scores, self.fusion_settings, name_evidence)
         close_examples = self._correction_examples.find_close(sound.path, analysis.clap_vector)
         return apply_corrections(tags, None, close_examples)
+
+
+def build_library_tagging(library_folders: Iterable[LibraryFolder], fusion_settings: FusionSettings) -> SoundTagging:
+    """What gives each sound of these folders its tags now: the settings, and the corrected sounds others learn from."""
+    corrected_sounds = [
+        (sound.path, sound.analysis.clap_vector, sound.correction)
+        for library_folder in library_folders
+        for sound in library_folder.list_all_audio_files()
+        if sound.correction is not None and sound.analysis is not None
+    ]
+    return SoundTagging(fusion_settings, CorrectionExamples(corrected_sounds))
 
 
 def make_correction(tags_before: list[str], wanted_tags: list[str]) -> TagCorrection | None:

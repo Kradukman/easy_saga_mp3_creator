@@ -57,7 +57,7 @@ class EpisodePage(QWidget):
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
-        self.sound_design_tab = SoundDesignTab()
+        self.sound_design_tab = SoundDesignTab(episode.sound_recommendations)
         self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
         self.sound_design_tab.script_line_requested.connect(self.show_script_line)
         self.montage_tab = MontageTab(self._read_montage_inputs)
@@ -87,12 +87,14 @@ class EpisodePage(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_episode(self) -> Episode:
-        """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts."""
+        """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts,
+        the sounds proposed for its sound cues."""
         return replace(
             self.script_tab.get_episode(),
             rush_paths=self.rushes_tab.get_rush_paths(),
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
             rush_gains=self.rushes_tab.get_rush_gains(),
+            sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
         )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
