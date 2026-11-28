@@ -203,13 +203,13 @@ EMBARQUEMENT_SCRIPT_TEXT = "\n".join(
     [
         "NELI -- Par ici! Il y a une navette prete a partir!",
         "",
-        "(Explosions en fond, fuites partout)",
+        "(Ils se regardent, essoufflés, au bord du quai)",
         "",
         "KERGAN -- Putain mais tout est bouche!",
         "NELI -- Ok! Une nouvelle passerelle!",
         "KERGAN -- Super, Go! Go!",
         "NELI -- Partez en premier!",
-        "(Explosions)",
+        "(Silence)",
     ]
 )
 
@@ -257,18 +257,18 @@ def test_change_type_of_selected_text_to_sound_design(qtbot, tmp_path: Path):
     script_tab = _open_embarquement_script(qtbot, tmp_path)
     view_buttons = script_tab.view_selector.view_buttons
     assert view_buttons["sound_design"].text() == "Sound design (0)"
-    assert view_buttons["to_check"].text() == "To check (1)"  # the short "(Explosions)"
+    assert view_buttons["to_check"].text() == "To check (1)"  # the short "(Silence)"
 
-    _select_text(script_tab, "Explosions en fond, fuites partout")
+    _select_text(script_tab, "Ils se regardent, essoufflés, au bord du quai")
     target_line_ranges = script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0))
     script_tab.script_text_view.type_change_requested.emit(target_line_ranges, ScriptElementType.SOUND_DESIGN)
 
-    assert target_line_ranges == [(2, 0, len("(Explosions en fond, fuites partout)"))]  # brackets included
+    assert target_line_ranges == [(2, 0, len("(Ils se regardent, essoufflés, au bord du quai)"))]  # brackets included
     assert view_buttons["sound_design"].text() == "Sound design (1)"
     sound_design_format = _block_format_at(script_tab, 2, 5)
     assert sound_design_format.foreground().color() == get_type_color(ScriptElementType.SOUND_DESIGN, False)
 
-    _select_text(script_tab, "(Explosions)")
+    _select_text(script_tab, "(Silence)")
     script_tab.script_text_view.type_change_requested.emit(
         script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0)), ScriptElementType.SOUND_DESIGN
     )
@@ -292,7 +292,7 @@ def test_right_click_without_selection_retypes_the_segment_under_the_mouse(qtbot
 
     target_line_ranges = text_view.get_target_line_ranges(mouse_position)
 
-    assert target_line_ranges == [(8, 0, len("(Explosions)"))]
+    assert target_line_ranges == [(8, 0, len("(Silence)"))]
 
 
 def test_jumping_to_a_line_in_the_editor_finds_its_element(qtbot, tmp_path: Path):
@@ -304,12 +304,12 @@ def test_jumping_to_a_line_in_the_editor_finds_its_element(qtbot, tmp_path: Path
     occurrence_table.activated.emit(occurrence_table.model().index(0, 0))
 
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
-    assert script_tab.script_editor.textCursor().block().text() == "Explosions en fond, fuites partout"
+    assert script_tab.script_editor.textCursor().block().text() == "Ils se regardent, essoufflés, au bord du quai"
 
 
 def test_corrections_are_kept_when_the_episode_is_reloaded(qtbot, tmp_path: Path):
     script_tab = _open_embarquement_script(qtbot, tmp_path)
-    _select_text(script_tab, "(Explosions en fond, fuites partout)")
+    _select_text(script_tab, "(Ils se regardent, essoufflés, au bord du quai)")
     script_tab.script_text_view.type_change_requested.emit(
         script_tab.script_text_view.get_target_line_ranges(QPoint(0, 0)), ScriptElementType.MUSIC
     )
@@ -509,7 +509,7 @@ def test_clicking_the_original_text_edits_at_that_line(qtbot, tmp_path: Path):
     _click_read_view(qtbot, script_tab, line_index=2)
     assert script_tab.view_pages.currentWidget() is script_tab.script_editor
     assert not script_tab.script_editor.isReadOnly()
-    assert script_tab.script_editor.textCursor().block().text() == "Explosions en fond, fuites partout"
+    assert script_tab.script_editor.textCursor().block().text() == "Ils se regardent, essoufflés, au bord du quai"
 
 
 def test_selecting_text_in_the_original_text_stays_there(qtbot, tmp_path: Path):

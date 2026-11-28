@@ -26,9 +26,11 @@ from spellchecker import SpellChecker
 
 from easy_saga.core.application.sound_library.sound_glossary import (
     GENERIC_WORDS,
+    WordKind,
     fold_accents,
     french_word_forms,
     load_built_in_glossary,
+    load_glossary_kinds,
 )
 
 _SHORTEST_ENGLISH_WORD = 3
@@ -70,6 +72,22 @@ def get_text_words(french_text: str, user_glossary: dict[str, str]) -> tuple[str
     ladder): read as French, so a word that is also English takes its French meaning ("porte" → door)."""
     glossary = _merge_glossaries(tuple(sorted(user_glossary.items())))
     return tuple(dict.fromkeys(_translate_pieces(_cut_pieces(french_text), glossary, is_french=True)))
+
+
+def find_word_kinds(french_text: str) -> list[WordKind]:
+    """The kind of each built-in glossary word of a French text, in order ("la porte claque" → sound, sound). Words the
+    glossary does not know count for nothing: no English reading here ("que", "dis" are no words in a script)."""
+    glossary = _merge_glossaries(())
+    word_kinds = load_glossary_kinds()
+    pieces = _cut_pieces(french_text)
+    kinds = []
+    piece_index = 0
+    while piece_index < len(pieces):
+        key, piece_count = _find_glossary_key(pieces, piece_index, glossary)
+        if key is not None:
+            kinds.append(word_kinds[key])
+        piece_index += piece_count
+    return kinds
 
 
 def is_known_word(piece: str, user_glossary: dict[str, str]) -> bool:

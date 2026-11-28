@@ -33,7 +33,7 @@ def test_imported_cue_lines_become_character_direction_and_dialog(tmp_path):
     script_elements = build_script_elements(analyzed_script)
     assert script_elements[:6] == [
         ScriptElement(Type.SCENE, "SEQUENCE 01"),
-        ScriptElement(Type.INDICATION, "Explosions en fond"),  # no keyword: the rules say indication
+        ScriptElement(Type.SOUND_DESIGN, "Explosions en fond"),  # no keyword: the glossary hears explosions
         ScriptElement(Type.CHARACTER, "NELI"),
         ScriptElement(
             Type.DIALOG, "Par ici ! (hurlant) Vite !", inline_segments=(InlineSegment(10, 19, Type.INDICATION),)

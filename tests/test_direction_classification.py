@@ -32,5 +32,44 @@ def test_sound_and_music_together_is_doubtful():
 
 
 def test_short_standalone_direction_without_keyword_is_doubtful():
-    assert classify_direction_text("[porte]") == (ScriptElementType.INDICATION, True)
+    assert classify_direction_text("[Un temps]") == (ScriptElementType.INDICATION, True)
     assert classify_direction_text("(hurlant)", is_standalone=False) == (ScriptElementType.INDICATION, False)
+
+
+@pytest.mark.parametrize(
+    "direction",
+    [  # real lines of the example scripts, without a sound keyword
+        "(Frifritte tire)",
+        "(la foule applaudit)",
+        "Synergisation. Silence. La porte s’ouvre.",
+        "(coup de marteau)",
+        "[porte]",
+        "[Crash métal]",
+        "(Explosions)",
+        "[Téléphone qui sonne]",
+        "Raccroche.",
+    ],
+)
+def test_a_sound_found_by_the_glossary_is_sound_design_to_check(direction):
+    assert classify_direction_text(direction) == (ScriptElementType.SOUND_DESIGN, True)
+
+
+@pytest.mark.parametrize(
+    "direction",
+    [
+        "(baille)",  # what an actor does with the voice
+        "(grogne)",
+        "(hurlant)",
+        "(court)",
+        "(au loin au téléphone)",  # speaking on the phone
+        "(Thuna lui attrape le poignet et commence à le tordre)",  # long: a description, not read by the glossary
+        "(se retourne vers Thuna)",
+        "(S’asseyent dans le canapé)",  # an act, no sound by itself
+    ],
+)
+def test_acting_directions_stay_indications(direction):
+    assert classify_direction_text(direction, is_standalone=False)[0] == ScriptElementType.INDICATION
+
+
+def test_keywords_stay_sure():
+    assert classify_direction_text("(bruitage de porte)") == (ScriptElementType.SOUND_DESIGN, False)

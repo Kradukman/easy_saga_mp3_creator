@@ -53,6 +53,7 @@ def test_occurrences_have_scene_and_speaker(tmp_path: Path):
     assert [(occurrence.element_type, occurrence.text, occurrence.scene_title) for occurrence in sound_and_music] == [
         (Type.SOUND_DESIGN, "[Bruitage de porte]", "SEQUENCE 02"),
         (Type.MUSIC, "[Générique]", "SEQUENCE 02"),
+        (Type.SOUND_DESIGN, "[porte]", "SEQUENCE 02"),  # no keyword: the glossary hears a door (to check)
     ]
     assert sound_and_music[1].speaker_name == "Tyfus"
 

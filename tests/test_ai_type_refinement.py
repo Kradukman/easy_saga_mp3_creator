@@ -23,7 +23,7 @@ from easy_saga.ml.model_files import EMBEDDING_MODEL, LABEL_MODEL, get_model_fol
 from easy_saga.ml.text_embedder import TextEmbedder
 
 SOUND_LINE = "(Des voix crient au loin)"
-AMBIGUOUS_LINE = "(Le vieux poste grésille)"
+AMBIGUOUS_LINE = "(Le vieux poste reste là)"
 KEYWORD_SOUND_LINE = "(Bruit de porte)"
 SAMPLE_SCRIPT_TEXT = "\n".join(
     [
@@ -95,7 +95,7 @@ def test_only_keyword_less_direction_lines_are_reviewed(tmp_path):
     analyzed_script = _analyze_sample(tmp_path)
     reviewed_texts = [direction.text for direction in find_directions_to_refine(analyzed_script)]
     # "(Bruit de porte)" has a keyword; "(essoufflé)" is inside dialog.
-    assert reviewed_texts == ["Des voix crient au loin", "Le vieux poste grésille"]
+    assert reviewed_texts == ["Des voix crient au loin", "Le vieux poste reste là"]
 
 
 def test_clear_similarity_changes_the_type_without_the_llm(tmp_path):
@@ -110,7 +110,7 @@ def test_clear_similarity_changes_the_type_without_the_llm(tmp_path):
 def test_close_call_asks_the_llm_in_both_orders(tmp_path):
     analyzed_script = _analyze_sample(tmp_path)
     # Slightly closer to sound than to indication (the rules' type): a close call.
-    fake_embedder = FakeTextEmbedder({"Le vieux poste grésille": (1.0, 0.0, 0.995)})
+    fake_embedder = FakeTextEmbedder({"Le vieux poste reste là": (1.0, 0.0, 0.995)})
     fake_reranker = FakeLabelReranker({"sound": 0.9, "indication": 0.1})
     refined_script = refine_direction_types(analyzed_script, fake_embedder, fake_reranker)
     assert fake_reranker.asked_labels == [["indication", "sound"], ["sound", "indication"]]
@@ -119,7 +119,7 @@ def test_close_call_asks_the_llm_in_both_orders(tmp_path):
 
 def test_unsure_llm_keeps_the_rules_type_to_check(tmp_path):
     analyzed_script = _analyze_sample(tmp_path)
-    fake_embedder = FakeTextEmbedder({"Le vieux poste grésille": (1.0, 0.0, 0.995)})
+    fake_embedder = FakeTextEmbedder({"Le vieux poste reste là": (1.0, 0.0, 0.995)})
     fake_reranker = FakeLabelReranker({"sound": 0.6, "indication": 0.4})
     refined_script = refine_direction_types(analyzed_script, fake_embedder, fake_reranker)
     assert _line_type(refined_script, AMBIGUOUS_LINE) == (Type.INDICATION, AI_RERANKING_RULE_NAME, True)
@@ -127,7 +127,7 @@ def test_unsure_llm_keeps_the_rules_type_to_check(tmp_path):
 
 def test_without_llm_a_close_call_keeps_the_rules_type_to_check(tmp_path):
     analyzed_script = _analyze_sample(tmp_path)
-    fake_embedder = FakeTextEmbedder({"Le vieux poste grésille": (1.0, 0.0, 0.995)})
+    fake_embedder = FakeTextEmbedder({"Le vieux poste reste là": (1.0, 0.0, 0.995)})
     refined_script = refine_direction_types(analyzed_script, fake_embedder, None)
     assert _line_type(refined_script, AMBIGUOUS_LINE) == (Type.INDICATION, AI_SIMILARITY_RULE_NAME, True)
 
@@ -161,9 +161,9 @@ def test_user_corrections_become_examples(tmp_path):
     line_index = [line.text for line in analyzed_script.loaded_script.lines].index(AMBIGUOUS_LINE)
     user_correction = TypeCorrection(line_index, 0, len(AMBIGUOUS_LINE), Type.MUSIC, AMBIGUOUS_LINE)
     user_examples = build_user_type_examples([user_correction])
-    assert user_examples == (TypeExample("Le vieux poste grésille", Type.MUSIC),)
+    assert user_examples == (TypeExample("Le vieux poste reste là", Type.MUSIC),)
     # A line close to the user's music example becomes music.
-    fake_embedder = FakeTextEmbedder({"Le vieux poste grésille": (0.0, 1.0, 0.0)})
+    fake_embedder = FakeTextEmbedder({"Le vieux poste reste là": (0.0, 1.0, 0.0)})
     refined_script = refine_direction_types(analyzed_script, fake_embedder, None, user_examples)
     assert _line_type(refined_script, AMBIGUOUS_LINE)[0] == Type.MUSIC
 

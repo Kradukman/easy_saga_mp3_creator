@@ -35,7 +35,7 @@ def _show_original(qtbot, script_tab: ScriptTab) -> None:
 
 
 EDIT_SCRIPT_TEXT = "\n".join(
-    ["NELI -- Par ici !", "(Explosions)", "KERGAN -- Vite !"] + ["NELI -- Go.", "KERGAN -- Ok."] * 2
+    ["NELI -- Par ici !", "(Silence)", "KERGAN -- Vite !"] + ["NELI -- Go.", "KERGAN -- Ok."] * 2
 )
 
 

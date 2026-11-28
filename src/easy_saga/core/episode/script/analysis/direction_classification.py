@@ -3,10 +3,20 @@
 Only direction text is checked here (standalone direction lines, or the inside of
 "(…)" / "[…]"), never dialog: "Je remets le son" spoken by a character is dialog.
 Keywords are French and English, as seen in real audio fiction scripts.
+
+Without a keyword, the sound library's glossary (`core/application/sound_library/sound_glossary.py`: application-wide
+data the script analysis reads) says what the direction's words are about: more sound words (objects, weapons,
+vehicles, animals, sound actions: "(Frifritte tire)", "La porte s'ouvre", "(coup de marteau)") than voice and movement
+words (what an actor does: "(baille)", "(grogne)", "(s'asseyent dans le canapé)") make it sound design, flagged doubtful
+for the user to confirm;
+music words alone make it music, doubtful. Only short directions (`_LONGEST_GLOSSARY_DIRECTION` words) are read
+this way: a long one is a scene description or a dialog line taken for a direction, where a sound word proves little.
 """
 
 import re
 
+from easy_saga.core.application.sound_library.file_name_words import find_word_kinds
+from easy_saga.core.application.sound_library.sound_glossary import WordKind
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 # Keywords recognized anywhere in the direction text.
@@ -21,6 +31,7 @@ _SOUND_DESIGN_START_PATTERN = re.compile(r"^\W*sons?\b", re.IGNORECASE)
 # A short direction without keyword ("(Explosions)", "(Téléphone)") may well be a sound: flag it.
 _MAX_WORDS_OF_SHORT_DIRECTION = 3
 _ENCLOSING_CHARACTERS = "()[]{} \t"
+_LONGEST_GLOSSARY_DIRECTION = 6  # words
 
 
 def classify_direction_text(direction_text: str, is_standalone: bool = True) -> tuple[ScriptElementType, bool]:
@@ -41,8 +52,26 @@ def classify_direction_text(direction_text: str, is_standalone: bool = True) -> 
         return ScriptElementType.SOUND_DESIGN, has_both_kinds
     if music_position is not None:
         return ScriptElementType.MUSIC, has_both_kinds
+    glossary_type = _classify_by_glossary(inner_text)
+    if glossary_type is not None:
+        return glossary_type, True  # no keyword: the user confirms
     is_short_direction = len(inner_text.split()) <= _MAX_WORDS_OF_SHORT_DIRECTION
     return ScriptElementType.INDICATION, is_standalone and is_short_direction
+
+
+def _classify_by_glossary(inner_text: str) -> ScriptElementType | None:
+    """Sound design when the glossary finds more sound words than voice and movement words, music when only music
+    words; else None (an indication)."""
+    if len(inner_text.split()) > _LONGEST_GLOSSARY_DIRECTION:
+        return None
+    word_kinds = find_word_kinds(inner_text)
+    sound_count = word_kinds.count(WordKind.SOUND)
+    acting_count = word_kinds.count(WordKind.VOICE) + word_kinds.count(WordKind.MOVEMENT)
+    if sound_count and sound_count > acting_count:
+        return ScriptElementType.SOUND_DESIGN
+    if WordKind.MUSIC in word_kinds and not sound_count:
+        return ScriptElementType.MUSIC
+    return None
 
 
 def _find_sound_design_keyword(inner_text: str) -> int | None:

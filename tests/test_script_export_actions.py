@@ -21,7 +21,7 @@ def test_export_writes_fountain_and_importing_it_keeps_the_types(qtbot, tmp_path
     script_tab = _open_edit_script(qtbot, tmp_path)
     script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Start)
     script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Down)
-    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Down)  # "(Explosions)" line
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Down)  # "(Silence)" line
     qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Tab)  # Indication -> Sound design
     edited_elements = script_tab.script_editor.get_elements()
     fountain_path = tmp_path / "hangar.fountain"

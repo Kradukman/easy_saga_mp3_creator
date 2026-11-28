@@ -88,11 +88,11 @@ The sound library: the folders of sounds given by the user, scanned with their s
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
 - uses: core.application.sound_library.sound_glossary
-- used by: core.application.sound_library.unknown_words, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
+- used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
 - class `_Glossary`: The built-in glossary with the user's words, and how many words its longest key has.
-- functions: `get_name_words()`: The English words of the file name and of its folders below `library_folder`.; `get_text_words()`: The English words of a French text, e.g. a sound-design line of the script ("bruit : pas, échelle" → footsteps,; `is_known_word()`: Whether a piece of a name or a direction gives an English word: in the glossary (through its forms and typos),; `cut_pieces()`: A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase).
+- functions: `get_name_words()`: The English words of the file name and of its folders below `library_folder`.; `get_text_words()`: The English words of a French text, e.g. a sound-design line of the script ("bruit : pas, échelle" → footsteps,; `find_word_kinds()`: The kind of each built-in glossary word of a French text, in order ("la porte claque" → sound, sound). Words the; `is_known_word()`: Whether a piece of a name or a direction gives an English word: in the glossary (through its forms and typos),; `cut_pieces()`: A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase).
 
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
@@ -126,8 +126,9 @@ The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text 
 
 ## src/easy_saga/core/application/sound_library/sound_glossary.py
 French words of sound design (file names, the script's sound-design lines), in English: the language CLAP and
-- used by: core.application.sound_library.file_name_words, ui.application.sound_library.sound_analysis_settings
-- functions: `load_built_in_glossary()`: The built-in glossary (read once from its data file).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `fold_accents()`: "Fenêtre" → "Fenetre": file names are written with or without accents.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
+- used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.application.sound_library.sound_analysis_settings
+- class `WordKind`
+- functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `fold_accents()`: "Fenêtre" → "Fenetre", "cœur" → "coeur": file names are written with or without accents.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
 - constants: BUILT_IN_GLOSSARY_PATH, GENERIC_WORDS
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
@@ -326,7 +327,7 @@ Find the character cue (who speaks) in a script line, for each writing conventio
 
 ## src/easy_saga/core/episode/script/analysis/direction_classification.py
 Decide whether a direction is sound design, music or an acting/stage indication.
-- uses: core.episode.script.script_element_type
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.episode.script.script_element_type
 - used by: core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.editing.fountain_writer
 - functions: `classify_direction_text()`: Return the type of a direction and whether the decision is doubtful.
 

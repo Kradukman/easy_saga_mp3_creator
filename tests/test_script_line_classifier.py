@@ -125,7 +125,7 @@ def test_native_fdx_types_are_used():
         Type.CHARACTER,
         Type.INDICATION,
         Type.DIALOG,
-        Type.INDICATION,
+        Type.SOUND_DESIGN,  # an untyped Final Draft action: the glossary hears a door creak
     ]
     assert classified_lines[2].speaker_name == "DUPONT"
     assert classified_lines[3].speaker_name == ""  # an action ends the speech
