@@ -14,7 +14,8 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
-from easy_saga.ui.common.audio_file_drop import AudioFileDrop
+from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
+from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -51,7 +52,8 @@ class RecommendationPanel(QWidget):
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
         self._build_layout()
-        self.drop = AudioFileDrop(self, [self.scroll_area.viewport()])
+        self.drop = FileDrop(self, get_dropped_audio_paths)
+        self.drop.watch(self.scroll_area.viewport())
         self.drop.files_dropped.connect(self._on_files_dropped)
         self.show_recommendations(None, has_cue=False)
         self.retranslate()

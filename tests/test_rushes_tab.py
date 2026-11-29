@@ -72,7 +72,7 @@ def _build_drop(file_data):
 def _drop_rushes(qtbot, rushes_tab, *audio_paths, drop_widget=None):
     """Drop the files and wait until every block is read."""
     file_data = _build_file_data(*audio_paths)  # kept alive: the event only points to it
-    rushes_tab.loading.eventFilter(drop_widget or rushes_tab, _build_drop(file_data))
+    rushes_tab.loading.drop.eventFilter(drop_widget or rushes_tab, _build_drop(file_data))
     qtbot.waitUntil(lambda: all(block.is_loaded() for block in rushes_tab.blocks), timeout=10000)
 
 
@@ -103,13 +103,13 @@ def test_drag_of_audio_files_is_accepted_others_are_refused(qtbot, tmp_path):
 
     audio_data = _build_file_data(wav_path, flac_path)
     audio_drag = _build_drag_enter(audio_data)
-    rushes_tab.loading.eventFilter(rushes_tab, audio_drag)
+    rushes_tab.loading.drop.eventFilter(rushes_tab, audio_drag)
     assert audio_drag.isAccepted()
     assert rushes_tab.property("dropTarget")
 
     mixed_data = _build_file_data(wav_path, text_path)
     mixed_drag = _build_drag_enter(mixed_data)
-    rushes_tab.loading.eventFilter(rushes_tab, mixed_drag)
+    rushes_tab.loading.drop.eventFilter(rushes_tab, mixed_drag)
     assert not mixed_drag.isAccepted()
 
 

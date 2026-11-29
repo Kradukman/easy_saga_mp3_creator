@@ -255,3 +255,16 @@ def test_every_search_is_a_search_field():
     ]
 
     assert not plain_searches, "Use SearchField / SearchProxyModel: " + ", ".join(plain_searches)
+
+
+def test_file_drops_are_watched_one_way():
+    """A drop of files is a FileDrop (ui/common/file_drop.py): no other drag-enter / drop event filter for files."""
+    hand_made_drops = [
+        str(module_path.relative_to(SOURCE_ROOT))
+        for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
+        if str(module_path.relative_to(SOURCE_ROOT)) != "ui/common/file_drop.py"
+        and "QEvent.Type.Drop" in (text := module_path.read_text(encoding="utf-8"))
+        and ".urls()" in text
+    ]
+
+    assert not hand_made_drops, "Use FileDrop: " + ", ".join(hand_made_drops)

@@ -1042,12 +1042,9 @@ What the sound library holds: each library folder's latest list (saved or scanne
 - connects: self._save_timer.timeout → self.save_now
 
 ## src/easy_saga/ui/application/sound_library/library_folder_drop.py
-Drops on the sound library window: folders, or audio files (their folder is added).
-- uses: audio.audio_formats, ui.common.theme.style_state
+Drops on the sound library window: folders, or audio files (their folder is added), read by a `FileDrop`
+- uses: audio.audio_formats
 - used by: ui.application.sound_library.sound_library_window
-- class `LibraryFolderDrop`: Watches the drops on the window and on the lists inside it (their viewports take drag events first).
-  - signals: folders_dropped(list)
-  - methods: __init__, eventFilter (+2 private)
 - functions: `get_dropped_library_folders()`: The folders to add (an audio file gives its folder), or [] if any dragged item is something else.
 
 ## src/easy_saga/ui/application/sound_library/library_folder_tree.py
@@ -1111,7 +1108,7 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.main_window
 - class `SoundLibraryWindow`
   - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate, hideEvent (+20 private)
@@ -1129,7 +1126,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.auto_play_checkbox.toggled → lambda is_checked: QSettings().setValue(AUTO_PLAY_SETTING, is_checked)
 - connects: self.content.content_changed → self._update_summary
 - connects: self.content.folder_listed → self.folder_tree.show_scanned_folder
-- connects: self.drop_watcher.folders_dropped → self.add_folders
+- connects: self.drop_watcher.files_dropped → self.add_folders
 - connects: self.folder_tree.analysis_requested → self.analyze_folder
 - connects: self.folder_tree.folder_selected → self._on_folder_selected
 - connects: self.player.gain_changed → self._on_player_gain_changed
@@ -1253,12 +1250,9 @@ The parent of every audio block of the app: a card that shows and plays one audi
 - connects: transport_bar.zoom_out_clicked → self.waveform_view.zoom_out
 
 ## src/easy_saga/ui/common/audio_file_drop.py
-Drops of audio files on a widget (the Rushes tab, the Sound design tab's recommendations).
-- uses: audio.audio_formats, ui.common.theme.style_state
+Audio files dragged onto the app (the Rushes tab, the Sound design tab's recommendations): what a drop brings,
+- uses: audio.audio_formats, ui.common.file_drop
 - used by: ui.episode.rushes.rush_loading, ui.episode.sound_design.recommendation_panel
-- class `AudioFileDrop`: Watches the drops on a target and on widgets inside it (a scroll area's viewport takes drag events first).
-  - signals: files_dropped(list)
-  - methods: __init__, eventFilter
 - functions: `get_dropped_audio_paths()`: The dragged audio files, or [] if any dragged item is not a local file in a supported format.
 
 ## src/easy_saga/ui/common/audio_playback.py
@@ -1344,6 +1338,15 @@ Light / dark appearance: follow the OS or force one, using Qt's built-in color s
 - used by: ui.appearance_controller, ui.application.settings_dialog, ui.common.theme.active_theme, ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window
 - functions: `apply_color_theme()`: Switch the whole app to `theme_code` ("system", "light" or "dark"), live.; `is_dark_palette()`: True when the window background is dark (dark mode).
 - constants: COLOR_THEMES, DEFAULT_COLOR_THEME, COLOR_THEME_SETTING
+
+## src/easy_saga/ui/common/file_drop.py
+Drops of files on a widget, watched one way for the whole app (scripts, rushes, sounds, library folders).
+- uses: ui.common.theme.style_state
+- used by: ui.application.sound_library.sound_library_window, ui.common.audio_file_drop, ui.episode.rushes.rush_loading, ui.episode.script.script_loading, ui.episode.sound_design.recommendation_panel, ui.navigation.navigation_sidebar
+- class `FileDrop`
+  - signals: files_dropped(list)
+  - methods: __init__, watch, stop_watching, eventFilter
+- functions: `list_local_dropped_paths()`: The dragged files when every one is a local file `accepts` takes, else [].
 
 ## src/easy_saga/ui/common/flow_layout.py
 A layout that wraps: items left to right, on a new line when the next one does not fit.
@@ -1553,7 +1556,7 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.library_folder_drop, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_file_drop, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_loading, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.transport_bar, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1865,15 +1868,16 @@ The characters of a rush, in its block's header: "Luc 93 % · MIKE POWEL 71 % +2
 
 ## src/easy_saga/ui/episode/rushes/rush_loading.py
 Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
-- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, audio.waveform_peaks_cache, ui.common.audio_block, ui.common.audio_file_drop, ui.common.background_task, ui.common.theme.style_state
+- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, audio.waveform_peaks_cache, ui.common.audio_block, ui.common.audio_file_drop, ui.common.background_task, ui.common.file_drop
 - used by: ui.episode.rushes.rushes_tab
 - class `RushLoading`: Reads rushes in the background; watches the drops on the tab (audio files, all in a supported format).
   - signals: rush_files_chosen(list), loading_progressed(object, int), rush_loaded(object, object), load_failed(object)
-  - methods: __init__, watch_drops_on, stop_watching, is_loading, forget, choose_rush_files, open_rush_file, eventFilter (+6 private)
+  - methods: __init__, watch_drops_on, stop_watching, is_loading, forget, choose_rush_files, open_rush_file (+4 private)
 - constants: LAST_RUSH_FOLDER_SETTING
 - connects: load_task.signals.failed → partial(self._on_load_failed, rush_path)
 - connects: load_task.signals.succeeded → partial(self._on_loaded, rush_path)
 - connects: progress_signals.progress_changed → partial(self._on_progress, rush_path)
+- connects: self.drop.files_dropped → self.rush_files_chosen
 
 ## src/easy_saga/ui/episode/rushes/rush_split_takes.py
 The rush transcript panel's help with clips the speech to text cut or the user made: a new clip (lines joined, a
@@ -2504,13 +2508,14 @@ Dragging script lines (rows of a list) onto a character: what the drag carries.
 
 ## src/easy_saga/ui/episode/script/script_loading.py
 Bring script files into an episode: the file dialog, the drag and drop, the analysis in the background.
-- uses: core.episode.script.analysis.script_analyzer, core.episode.script.classified_script, core.episode.script.loading.script_loader, core.project.project_model, core.project.project_storage, ui.common.background_task, ui.common.theme.style_state, ui.episode.script.script_export_actions
+- uses: core.episode.script.analysis.script_analyzer, core.episode.script.classified_script, core.episode.script.loading.script_loader, core.project.project_model, core.project.project_storage, ui.common.background_task, ui.common.file_drop, ui.episode.script.script_export_actions
 - used by: ui.episode.script.script_tab
 - class `ScriptLoading`: Loads one script at a time (the latest asked wins); watches the drops on the tab.
   - signals: script_imported(object, object), load_failed(), script_files_chosen(list)
-  - methods: __init__, watch_drops_on, is_loading, forget_loading, choose_script_files, open_script_file, eventFilter (+4 private)
+  - methods: __init__, watch_drops_on, is_loading, forget_loading, choose_script_files, open_script_file (+2 private)
 - connects: load_task.signals.failed → partial(self._on_load_failed, script_path)
 - connects: load_task.signals.succeeded → partial(self._on_loaded, script_path)
+- connects: self.drop.files_dropped → self.script_files_chosen
 
 ## src/easy_saga/ui/episode/script/script_navigator.py
 Left side of the Script tab: the scenes on top, the characters to highlight below.
@@ -2701,7 +2706,7 @@ One proposed sound of a cue: the library's player (an audio block, `audio_block.
 
 ## src/easy_saga/ui/episode/sound_design/recommendation_panel.py
 The proposed sounds of the chosen cue, under its details in the Sound design tab.
-- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block
+- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.file_drop, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block
 - used by: ui.episode.sound_design.sound_design_tab
 - class `RecommendationPanel`
   - signals: suggest_requested(str), files_dropped(list), to_use_toggled(str, bool), remove_requested(str)
@@ -2854,7 +2859,7 @@ View ▸ Customize tree…: where each element goes (tree, tab or hidden), all i
 
 ## src/easy_saga/ui/navigation/navigation_sidebar.py
 Navigation sidebar: the project's pages and its episodes, in a tree.
-- uses: core.episode.script.loading.script_loader, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.navigation.navigation_layout
+- uses: core.episode.script.loading.script_loader, ui.common.file_drop, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.navigation.navigation_layout
 - used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller
 - class `NavigationSidebar`: The project tree: project pages, then the episodes.
   - signals: page_requested(str), episode_renamed(str, str), episodes_reordered(list), new_episode_requested(), import_requested(), episode_removal_requested(str), script_files_dropped(list), layout_change_requested(object), customize_requested()

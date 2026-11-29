@@ -121,7 +121,7 @@ def test_dropped_scripts_are_passed_on_to_the_episode_pages(qtbot, tmp_path: Pat
     )
 
     with qtbot.waitSignal(script_tab.script_files_chosen) as chosen_signal:
-        script_tab.loading.eventFilter(script_tab, drop_event)  # Qt only delivers drops of a real drag
+        script_tab.loading.drop.eventFilter(script_tab, drop_event)  # Qt only delivers drops of a real drag
 
     assert chosen_signal.args == [script_paths]
 
@@ -138,7 +138,7 @@ def test_a_script_file_dropped_on_the_editor_is_imported_and_text_drops_stay_in_
     )
 
     with qtbot.waitSignal(script_tab.script_files_chosen) as chosen_signal:
-        script_tab.loading.eventFilter(editor_viewport, file_drop)  # Qt only delivers drops of a real drag
+        script_tab.loading.drop.eventFilter(editor_viewport, file_drop)  # Qt only delivers drops of a real drag
     assert chosen_signal.args == [[script_path]]
 
     text_data = QMimeData()
@@ -146,7 +146,7 @@ def test_a_script_file_dropped_on_the_editor_is_imported_and_text_drops_stay_in_
     text_drop = QDropEvent(
         QPointF(10, 10), Qt.DropAction.CopyAction, text_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
     )
-    assert not script_tab.loading.eventFilter(editor_viewport, text_drop)  # left to the editor
+    assert not script_tab.loading.drop.eventFilter(editor_viewport, text_drop)  # left to the editor
 
 
 def test_script_tab_is_translated_to_french(qtbot):

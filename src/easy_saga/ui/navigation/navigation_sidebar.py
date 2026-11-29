@@ -31,6 +31,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
+from easy_saga.ui.common.file_drop import list_local_dropped_paths
 from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.loading.script_loader import is_supported_script_file
@@ -367,8 +368,4 @@ def _build_item(text: str, page_key: str, is_selectable: bool = True) -> QStanda
 
 def _list_dropped_script_paths(event: QDragEnterEvent | QDragMoveEvent | QDropEvent) -> list[Path]:
     """The dragged script files, or [] (an episode being moved is not a file)."""
-    dragged_urls = event.mimeData().urls()
-    if not dragged_urls or not all(dragged_url.isLocalFile() for dragged_url in dragged_urls):
-        return []
-    dragged_paths = [Path(dragged_url.toLocalFile()) for dragged_url in dragged_urls]
-    return dragged_paths if all(is_supported_script_file(dragged_path) for dragged_path in dragged_paths) else []
+    return list_local_dropped_paths(event, is_supported_script_file)

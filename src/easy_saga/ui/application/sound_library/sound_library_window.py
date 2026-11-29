@@ -41,7 +41,8 @@ from easy_saga.core.application.sound_library.sound_tagging import SoundTagging,
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.ui.application.sound_library.library_content import LibraryContent
-from easy_saga.ui.application.sound_library.library_folder_drop import LibraryFolderDrop
+from easy_saga.ui.application.sound_library.library_folder_drop import get_dropped_library_folders
+from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.application.sound_library.library_folder_tree import LibraryFolderTree
 from easy_saga.ui.application.sound_library.library_folders_setting import (
     add_library_folder,
@@ -101,7 +102,9 @@ class SoundLibraryWindow(QDialog):
         self.player.header_layout.addWidget(self.auto_play_checkbox)
         install_space_to_play(self)  # Space: the player
         self._build_layout()
-        self.drop_watcher = LibraryFolderDrop(self, [self.folder_tree.viewport(), self.sound_list.viewport()])
+        self.drop_watcher = FileDrop(self, get_dropped_library_folders)
+        for list_viewport in (self.folder_tree.viewport(), self.sound_list.viewport()):
+            self.drop_watcher.watch(list_viewport)
         self._connect_signals()
         self.resize(*_WINDOW_SIZE)
         self.retranslate()
@@ -227,7 +230,7 @@ class SoundLibraryWindow(QDialog):
         self.analyze_all_button.clicked.connect(self.analyze_all)
         self.stop_button.clicked.connect(self.analysis_queue.stop)
         self.settings_button.clicked.connect(self.show_analysis_settings)
-        self.drop_watcher.folders_dropped.connect(self.add_folders)
+        self.drop_watcher.files_dropped.connect(self.add_folders)
         self.folder_tree.folder_selected.connect(self._on_folder_selected)
         self.folder_tree.analysis_requested.connect(self.analyze_folder)
         self.sound_list.sounds_analysis_requested.connect(self.analyze_sounds)

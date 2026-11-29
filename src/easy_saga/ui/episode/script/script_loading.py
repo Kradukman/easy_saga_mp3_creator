@@ -8,17 +8,17 @@ tabs decide which episode receives them.
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Qt, Signal
+from PySide6.QtCore import QObject, QSettings, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox, QWidget
 
-from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS, is_supported_script_file
 from easy_saga.core.project.project_model import EpisodeSource
 from easy_saga.core.project.project_storage import build_episode_source
 from easy_saga.ui.common.background_task import BackgroundTask
+from easy_saga.ui.common.file_drop import FileDrop, list_local_dropped_paths
 from easy_saga.ui.episode.script.script_export_actions import LAST_SCRIPT_FOLDER_SETTING
 
 
@@ -34,15 +34,13 @@ class ScriptLoading(QObject):
         self._drop_target = drop_target
         self._file_name_label = file_name_label
         self._latest_requested_path: Path | None = None
-        self._watched_widgets: list[QWidget] = [drop_target]
-        drop_target.setAcceptDrops(True)
-        drop_target.installEventFilter(self)
+        self.drop = FileDrop(drop_target, _get_dropped_script_paths)
+        self.drop.files_dropped.connect(self.script_files_chosen)
 
     def watch_drops_on(self, *text_viewports: QWidget) -> None:
         """Script files dropped on these too (the texts' viewports, which would insert them as text)."""
         for text_viewport in text_viewports:
-            text_viewport.installEventFilter(self)
-            self._watched_widgets.append(text_viewport)
+            self.drop.watch(text_viewport, is_pass_through=True)  # copied lines dropped there go to the text
 
     def is_loading(self) -> bool:
         return self._latest_requested_path is not None
@@ -74,39 +72,6 @@ class ScriptLoading(QObject):
         load_task.signals.failed.connect(partial(self._on_load_failed, script_path))
         load_task.start()
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        """Drops on the tab or its texts: only local files that are all in a supported format (over a text, any
-        other drop, e.g. copied lines, goes on to the text)."""
-        if watched in self._watched_widgets:
-            is_over_text = watched is not self._drop_target
-            if event.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
-                if is_over_text and not _get_dropped_script_paths(event):
-                    return False
-                return self._on_drag_entered(event)
-            if event.type() == QEvent.Type.DragLeave:
-                set_style_state(self._drop_target, "dropTarget", False)
-            elif event.type() == QEvent.Type.Drop:
-                if is_over_text and not _get_dropped_script_paths(event):
-                    return False
-                return self._on_dropped(event)
-        return super().eventFilter(watched, event)
-
-    def _on_drag_entered(self, event: QDragEnterEvent) -> bool:
-        if not _get_dropped_script_paths(event):
-            event.ignore()
-            return True
-        set_style_state(self._drop_target, "dropTarget", True)
-        event.acceptProposedAction()
-        return True
-
-    def _on_dropped(self, event: QDropEvent) -> bool:
-        set_style_state(self._drop_target, "dropTarget", False)
-        dropped_script_paths = _get_dropped_script_paths(event)
-        if dropped_script_paths:
-            event.acceptProposedAction()
-            self.script_files_chosen.emit(dropped_script_paths)
-        return True
-
     def _on_loaded(self, script_path: Path, import_result: tuple[AnalyzedScript, EpisodeSource]) -> None:
         QApplication.restoreOverrideCursor()
         if script_path != self._latest_requested_path:
@@ -130,13 +95,7 @@ class ScriptLoading(QObject):
 
 def _get_dropped_script_paths(event: QDragEnterEvent | QDropEvent) -> list[Path]:
     """The dragged script files, or [] if any dragged item is not a local script file."""
-    dragged_urls = event.mimeData().urls()
-    if not dragged_urls or not all(dragged_url.isLocalFile() for dragged_url in dragged_urls):
-        return []
-    dragged_paths = [Path(dragged_url.toLocalFile()) for dragged_url in dragged_urls]
-    if not all(is_supported_script_file(dragged_path) for dragged_path in dragged_paths):
-        return []
-    return dragged_paths
+    return list_local_dropped_paths(event, is_supported_script_file)
 
 
 def _import_script_file(script_path: Path) -> tuple[AnalyzedScript, EpisodeSource]:

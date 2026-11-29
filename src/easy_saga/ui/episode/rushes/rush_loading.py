@@ -7,8 +7,7 @@ then read off the GUI thread (header and waveform peaks); several can be read at
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
 from easy_saga.audio.audio_file_info import AudioFileInfo, read_audio_file_info
@@ -17,8 +16,8 @@ from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks
 from easy_saga.audio.waveform_peaks_cache import get_waveform_peaks
 from easy_saga.ui.common.audio_block import get_waveform_cache_folder
 from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
+from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
-from easy_saga.ui.common.theme.style_state import set_style_state
 
 LAST_RUSH_FOLDER_SETTING = "rushes/last_folder"
 
@@ -37,21 +36,16 @@ class RushLoading(QObject):
         self._pending_paths: set[Path] = set()
         # Kept until the read ends: the progress of a read reaches the GUI thread through them.
         self._progress_signals: dict[Path, ProgressSignals] = {}
-        self._watched_widgets: list[QWidget] = [drop_target]
-        drop_target.setAcceptDrops(True)
-        drop_target.installEventFilter(self)
+        self.drop = FileDrop(drop_target, get_dropped_audio_paths)
+        self.drop.files_dropped.connect(self.rush_files_chosen)
 
     def watch_drops_on(self, child_widget: QWidget) -> None:
         """Audio files dropped on this widget too (e.g. a waveform's viewport, which takes drag events first)."""
-        child_widget.setAcceptDrops(True)
-        child_widget.installEventFilter(self)
-        self._watched_widgets.append(child_widget)
+        self.drop.watch(child_widget)
 
     def stop_watching(self, child_widget: QWidget) -> None:
         """The widget is going away (its rush was removed)."""
-        child_widget.removeEventFilter(self)
-        if child_widget in self._watched_widgets:
-            self._watched_widgets.remove(child_widget)
+        self.drop.stop_watching(child_widget)
 
     def is_loading(self, rush_path: Path) -> bool:
         return rush_path in self._pending_paths
@@ -85,32 +79,6 @@ class RushLoading(QObject):
         load_task.signals.succeeded.connect(partial(self._on_loaded, rush_path))
         load_task.signals.failed.connect(partial(self._on_load_failed, rush_path))
         load_task.start()
-
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        if watched in self._watched_widgets:
-            if event.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
-                return self._on_drag_entered(event)
-            if event.type() == QEvent.Type.DragLeave:
-                set_style_state(self._drop_target, "dropTarget", False)
-            elif event.type() == QEvent.Type.Drop:
-                return self._on_dropped(event)
-        return super().eventFilter(watched, event)
-
-    def _on_drag_entered(self, event: QDragEnterEvent) -> bool:
-        if not get_dropped_audio_paths(event):
-            event.ignore()
-            return True
-        set_style_state(self._drop_target, "dropTarget", True)
-        event.acceptProposedAction()
-        return True
-
-    def _on_dropped(self, event: QDropEvent) -> bool:
-        set_style_state(self._drop_target, "dropTarget", False)
-        dropped_rush_paths = get_dropped_audio_paths(event)
-        if dropped_rush_paths:
-            event.acceptProposedAction()
-            self.rush_files_chosen.emit(dropped_rush_paths)
-        return True
 
     def _on_progress(self, rush_path: Path, frames_read: int, total_frames: int) -> None:
         if rush_path in self._pending_paths and total_frames > 0:
