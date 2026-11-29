@@ -5,7 +5,7 @@ It opens on the dialog closest to the clip's words, so the usual choice is just 
 
 import difflib
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTableWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -13,7 +13,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import set_primary_buttons
-from easy_saga.ui.episode.rushes.dialogs_table import TEXT_COLUMN, fill_dialogs_table
+from easy_saga.ui.episode.rushes.dialogs_table import build_dialogs_table
 
 
 class DialogPickerDialog(QDialog):
@@ -24,9 +24,8 @@ class DialogPickerDialog(QDialog):
         self._dialog_lines = dialog_lines
         self.search_field = SearchField()
         self.search_field.textChanged.connect(self._filter_rows)
-        self.dialogs_table = QTableWidget(len(dialog_lines), 3)
-        fill_dialogs_table(self.dialogs_table, dialog_lines)
-        self.dialogs_table.itemDoubleClicked.connect(lambda _item: self.accept())
+        self.dialogs_table = build_dialogs_table(dialog_lines)
+        self.dialogs_table.row_activated.connect(lambda _dialog_line: self.accept())
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         set_primary_buttons(self.button_box)
         self.button_box.accepted.connect(self.accept)
@@ -43,31 +42,23 @@ class DialogPickerDialog(QDialog):
 
     def get_chosen_dialog(self) -> DialogLine | None:
         """The selected dialog (after OK), or None."""
-        row = self.dialogs_table.currentRow()
-        if row < 0 or self.dialogs_table.isRowHidden(row):
-            return None
-        return self._dialog_lines[row]
+        return self.dialogs_table.chosen_row
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Link to a dialog"))
         self.search_field.setPlaceholderText(self.tr("Search a character, a scene or words of the dialog"))
-        self.dialogs_table.setHorizontalHeaderLabels([self.tr("Character"), self.tr("Scene"), self.tr("Dialog")])
 
     def _filter_rows(self, search_text: str) -> None:
-        """Keep the dialogs having every searched word; select the first one kept."""
+        """Keep the dialogs having every searched word; choose the first one kept."""
         searched_words = set(normalize_words(search_text))
-        first_kept_row = -1
-        for row, dialog_line in enumerate(self._dialog_lines):
-            dialog_words = set(normalize_words(f"{dialog_line.speaker} {dialog_line.scene_title} {dialog_line.text}"))
-            is_kept = searched_words <= dialog_words
-            self.dialogs_table.setRowHidden(row, not is_kept)
-            if is_kept and first_kept_row < 0:
-                first_kept_row = row
-        if first_kept_row < 0:
-            self.dialogs_table.clearSelection()
-            return
-        self.dialogs_table.selectRow(first_kept_row)
-        self.dialogs_table.scrollToItem(self.dialogs_table.item(first_kept_row, TEXT_COLUMN))
+
+        def has_searched_words(dialog_line: DialogLine) -> bool:
+            dialog_words = normalize_words(f"{dialog_line.speaker} {dialog_line.scene_title} {dialog_line.text}")
+            return searched_words <= set(dialog_words)
+
+        self.dialogs_table.set_row_filter(has_searched_words)
+        first_kept = next((dialog_line for dialog_line in self._dialog_lines if has_searched_words(dialog_line)), None)
+        self._choose(first_kept)
 
     def _select_closest_dialog(self, clip_text: str) -> None:
         """Select (and show) the dialog whose words are the most like the clip's."""
@@ -80,5 +71,9 @@ class DialogPickerDialog(QDialog):
                 None, clip_words, normalize_words(self._dialog_lines[row].text)
             ).ratio(),
         )
-        self.dialogs_table.selectRow(closest_row)
-        self.dialogs_table.scrollToItem(self.dialogs_table.item(closest_row, TEXT_COLUMN))
+        self._choose(self._dialog_lines[closest_row])
+
+    def _choose(self, dialog_line: DialogLine | None) -> None:
+        """Choose (and show) this dialog; None: none."""
+        self.dialogs_table.choose_row_by_key(dialog_line.line_index if dialog_line is not None else None)
+        self.dialogs_table.view.scrollTo(self.dialogs_table.view.currentIndex())

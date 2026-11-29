@@ -314,8 +314,7 @@ class RushBlock(QFrame):
         next_row = find_next_wrapping(take_rows, transcript_view.currentRow())
         if next_row is None:
             return
-        transcript_view.selectRow(next_row)
-        transcript_view.scrollToItem(transcript_view.item(next_row, 0))
+        transcript_view.select_row(next_row)
         self._go_to_time(transcript.segments[next_row].start_seconds)
 
     def _on_position_changed(self, seconds: float) -> None:

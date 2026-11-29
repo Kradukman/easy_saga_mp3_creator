@@ -71,7 +71,7 @@ def test_a_click_on_a_take_shows_it_below_and_its_kind_is_changed_in_the_table(q
 
     assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER  # saved
     kind_index = table.proxy_model.index(1, KIND_COLUMN)
-    assert kind_index.data() == "Blooper" and not kind_index.data(Qt.ItemDataRole.FontRole).italic()  # the user's
+    assert kind_index.data() == "Blooper" and not _is_italic(kind_index)  # the user's
     assert takes_tab.clip_block.get_chosen_kind() == TakeKind.BLOOPER  # the block too
 
 
@@ -147,33 +147,54 @@ def test_the_kinds_menu_selects_or_deselects_all_and_stays_open(qtbot, tmp_path,
     assert len(takes_tab.takes_table.list_shown_rows()) == 4 and button.text() == "Kinds: All"
 
 
-def test_each_row_has_a_kind_list_and_a_kind_picked_in_it_is_saved(qtbot, tmp_path, monkeypatch):
+def test_a_click_on_the_kind_cell_or_a_right_click_lists_the_kinds_and_saves_the_pick(qtbot, tmp_path, monkeypatch):
     section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
     takes_tab.select_character("NELI")
     table = takes_tab.takes_table
     table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
-    qtbot.waitUntil(lambda: _kind_list(table, 1) is not None)
-    assert [_kind_list(table, row).currentText() for row in range(2)] == ["Good take", "Bad take"]
-    assert not _kind_list(table, 0).itemIcon(_kind_list(table, 0).currentIndex()).isNull()  # its colored dot
-    kind_check_boxes = takes_tab.kind_filter_button.kind_check_boxes
-    assert all(not check_box.icon().isNull() for kind, check_box in kind_check_boxes.items() if kind is not None)
+    bad_take = table.chosen_take
 
-    kind_list = _kind_list(table, 1)
-    kind_list.setCurrentIndex(kind_list.findText("Blooper"))
-    kind_list.activated.emit(kind_list.currentIndex())  # what a pick in the list sends
+    table.takes_view.clicked.emit(table.proxy_model.index(1, KIND_COLUMN))  # a click on the Kind cell
+    kind_menu = table.data_table.choice_menu
+    kind_texts = [action.text() for action in kind_menu.actions()]
+    assert kind_texts == [
+        "Good take",
+        "Bad take",
+        "Not a take",
+        "Improvisation",
+        "",
+        "Outtake",
+        "Blooper",
+        "",
+        "No kind",
+    ]
+    assert kind_menu.actions()[1].font().bold() and not kind_menu.actions()[1].icon().isNull()  # current, its dot
 
-    transcript = section.rushes_tab.get_rush_transcripts()[0]
-    qtbot.waitUntil(lambda: section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER)
-    assert transcript is not section.rushes_tab.get_rush_transcripts()[0]  # saved through the Rushes tab
+    row_menu = table.data_table.build_row_menu(bad_take)
+    assert [action.text() for action in row_menu.actions()] == ["Kind", "", "Move to another line…", "Unlink"]
+    assert [action.text() for action in row_menu.actions()[0].menu().actions()] == kind_texts  # the same list
+
+    next(action for action in kind_menu.actions() if action.text() == "Blooper").trigger()
+
+    assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER  # saved
     assert table.list_shown_rows()[1][2] == "Blooper"
+    assert not _is_italic(table.proxy_model.index(1, KIND_COLUMN))  # the user's
     assert table.chosen_take.row == 2 and takes_tab.clip_block.get_chosen_kind() == TakeKind.BLOOPER
-    qtbot.waitUntil(lambda: _kind_list(table, 1) is not None)
-    assert _kind_list(table, 1).currentText() == "Blooper" and not _kind_list(table, 1).font().italic()
 
 
-def _kind_list(table, row):
-    return table.takes_view.indexWidget(table.proxy_model.index(row, KIND_COLUMN))
+def test_a_right_click_unlinks_a_take(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    table = takes_tab.takes_table
+    row_menu = table.data_table.build_row_menu(table.data_table.get_row_at(table.proxy_model.index(1, 0)))
+    next(action for action in row_menu.actions() if action.text() == "Unlink").trigger()
+    assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link is None
+
+
+def _is_italic(cell_index):
+    cell_font = cell_index.data(Qt.ItemDataRole.FontRole)
+    return cell_font is not None and cell_font.italic()
 
 
 def _first_take(takes_tab):
-    return takes_tab.takes_table.proxy_model.index(0, DIALOG_COLUMN).data(Qt.ItemDataRole.UserRole + 1)
+    return takes_tab.takes_table.data_table.get_row_at(takes_tab.takes_table.proxy_model.index(0, DIALOG_COLUMN))

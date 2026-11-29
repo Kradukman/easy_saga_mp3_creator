@@ -68,12 +68,6 @@ class CharacterRenaming(QObject):
             }
         )
 
-    def on_speaker_edited(self, line_index: int, new_name: str) -> None:
-        """A name typed in the Character cell of a list row: only that line's cue gets it."""
-        cue_line_index = self._tab.state.get_line_lookup().find_cue_line_of(line_index)
-        if cue_line_index is not None:
-            self.reassign_cue_lines([cue_line_index], new_name)
-
     def get_focused_character_name(self) -> str:
         """The character the keyboard focus is on ("" if none), for the Rename character shortcut."""
         tab = self._tab

@@ -86,7 +86,7 @@ class ClipTakesPanel(QScrollArea):
         elif not self.clip_blocks:
             self.hint_label.setText(self.tr("No take of this dialog in the rushes"))
         self.hint_label.setVisible(not self.clip_blocks)
-        similar_count = self.similar_clips_table.rowCount()
+        similar_count = self.similar_clips_table.count_shown()
         if self._is_take_missing():
             self.similar_clips_section.set_title(self.tr("Possible takes ({0})").format(similar_count))
         else:

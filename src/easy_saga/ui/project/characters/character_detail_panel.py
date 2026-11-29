@@ -5,11 +5,12 @@ in the tree shows only its lines. Double-click a line to open its episode on it.
 """
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
-from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QLabel, QTableView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QLabel, QTableView, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
@@ -147,12 +148,8 @@ def _build_lines_table(lines_model: CharacterLinesTableModel) -> QTableView:
     lines_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     lines_table.verticalHeader().hide()
     lines_table.setWordWrap(False)
-    header = lines_table.horizontalHeader()
-    for column in (_SETUP_COLUMN, _MARKERS_COLUMN):
-        header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
     # Long episode titles are cut ("Code Lyok Ouil…", full title in the tooltip): the line text needs the room.
-    header.setSectionResizeMode(_EPISODE_COLUMN, QHeaderView.ResizeMode.Interactive)
-    lines_table.setColumnWidth(_EPISODE_COLUMN, _EPISODE_COLUMN_WIDTH)
     lines_table.setTextElideMode(Qt.TextElideMode.ElideRight)
-    header.setSectionResizeMode(_LINE_COLUMN, QHeaderView.ResizeMode.Stretch)
+    attach_table_behavior(lines_table, width_caps={_EPISODE_COLUMN: _EPISODE_COLUMN_WIDTH})
+    lines_table.setSortingEnabled(False)  # in the episodes' order
     return lines_table

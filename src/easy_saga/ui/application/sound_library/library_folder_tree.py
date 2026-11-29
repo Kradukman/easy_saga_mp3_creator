@@ -5,9 +5,10 @@ Right-click a folder: Analyze (its sounds and those of its subfolders not analys
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtWidgets import QHeaderView, QMenu, QTreeWidget, QTreeWidgetItem, QWidget
+from PySide6.QtWidgets import QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 
 _NAME_COLUMN, _COUNT_COLUMN = 0, 1
 _FOLDER_ROLE = Qt.ItemDataRole.UserRole  # the LibraryFolder of a scanned item; None while its library folder scans
@@ -21,11 +22,9 @@ class LibraryFolderTree(QTreeWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setColumnCount(2)
-        self.setAlternatingRowColors(True)
         self.setUniformRowHeights(True)  # fast with many folders
-        self.header().setStretchLastSection(False)
-        self.header().setSectionResizeMode(_NAME_COLUMN, QHeaderView.ResizeMode.Stretch)
-        self.header().setSectionResizeMode(_COUNT_COLUMN, QHeaderView.ResizeMode.ResizeToContents)
+        attach_table_behavior(self, width_caps={_NAME_COLUMN: 420}, has_row_menu=False)  # its own Analyze menu
+        self.setSortingEnabled(False)  # the folders' order
         self.itemSelectionChanged.connect(self._on_selection_changed)
         self._is_analysis_available = False
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

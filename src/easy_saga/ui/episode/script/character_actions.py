@@ -68,6 +68,19 @@ class CharacterActions(QObject):
         if cue_line_indexes:
             self.reassign_requested.emit(cue_line_indexes, new_name)
 
+    def list_proposed_names(self) -> list[str]:
+        """The names "Re-assign to" offers (the episode's, then the other episodes')."""
+        return list(self._list_proposed_names())
+
+    def reassign_rows_or_ask(self, line_indexes: list[int], new_name: str | None) -> None:
+        """A list's Character cell: these rows' speeches go to `new_name`; None (New character…): the name is asked."""
+        if new_name is not None:
+            self.reassign_rows(line_indexes, new_name)
+            return
+        cue_line_indexes = self._list_cue_lines_of_rows(line_indexes)
+        if cue_line_indexes:
+            self._ask_cue_lines_name(cue_line_indexes)
+
     def _list_cue_lines_of_rows(self, line_indexes: list[int]) -> list[int]:
         line_lookup = self._get_line_lookup()
         return sorted(

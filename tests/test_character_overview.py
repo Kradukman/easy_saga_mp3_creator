@@ -199,7 +199,7 @@ def test_a_name_typed_in_the_characters_table_asks_to_rename_the_character(qtbot
     assert rename_signal.args == ["Tyfus", "Tyfius"]
 
 
-def test_a_name_typed_in_a_dialog_row_re_assigns_only_that_line(qtbot, tmp_path: Path):
+def test_a_click_on_a_dialog_rows_character_re_assigns_only_that_line(qtbot, tmp_path: Path):
     script_tab = _open_script_with_scenes(qtbot, tmp_path)
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()
     dialog_table = script_tab.occurrence_table
@@ -214,10 +214,14 @@ def test_a_name_typed_in_a_dialog_row_re_assigns_only_that_line(qtbot, tmp_path:
     script_tab.view_selector.view_buttons[ScriptElementType.DIALOG.value].click()  # the rows are built again
     character_index = find_second_tyfus_cell(1)
     with qtbot.assertNotEmitted(dialog_table.line_activated):
-        dialog_table.activated.emit(character_index)  # double-click on the name: edit it
-    table_model.setData(character_index, "Lala")
+        dialog_table.activated.emit(character_index)  # on the name: its list, not the script
+    dialog_table.clicked.emit(character_index)  # a click on the name: Re-assign to ▸ the characters
+    reassign_list = dialog_table.behavior.choice_menu
+    reassign_texts = [action.text() for action in reassign_list.actions()]
+    assert "Thuna" in reassign_texts and reassign_texts[-1] == "New character…"
+    next(action for action in reassign_list.actions() if action.text() == "Thuna").trigger()
 
-    assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Lala"]
+    assert _list_cue_texts(script_tab)[:3] == ["Tyfus", "Thuna", "Thuna"]
 
 
 def test_the_characters_tab_searches_characters_and_lines_apart(qtbot, tmp_path: Path):

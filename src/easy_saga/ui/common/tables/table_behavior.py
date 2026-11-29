@@ -1,0 +1,178 @@
+"""How every table of the app behaves, whatever builds its rows: given to its view once.
+
+`DataTable` uses it; a table with its own model (drag and drop of lines, several rows selected…) uses it too, so
+all tables act alike:
+- every column can be resized: those the user has not dragged are fitted to their content (each capped) after the
+  rows change; a width the user dragged is kept; the last column stretches;
+- re-assign: a click on a cell of a column that has a list (`choice_columns`) opens that list under the cell, and the
+  row's right-click menu holds the same lists as submenus, then the owner's actions;
+- Cmd/Ctrl+C copies the current cell.
+"""
+
+from collections.abc import Callable
+
+from PySide6.QtCore import QModelIndex, QObject, QPoint, Qt, QTimer
+from PySide6.QtGui import QFont, QKeySequence, QShortcut
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QTableView, QTreeView, QWidget
+
+from easy_saga.ui.common.tables.table_column import SEPARATOR, ColumnChoices, Row
+
+RowMenuExtender = Callable[[QMenu, Row], None]  # adds the owner's actions to a row's right-click menu
+DEFAULT_WIDTH_CAP = 360
+
+
+class TableBehavior(QObject):
+    def __init__(
+        self,
+        view: QTableView | QTreeView,
+        get_row_at: Callable[[QModelIndex], Row | None],
+        choice_columns: dict[int, ColumnChoices] | None = None,
+        width_caps: dict[int, int] | None = None,
+        add_row_actions: RowMenuExtender | None = None,
+        copy_host: QWidget | None = None,
+        has_row_menu: bool = True,
+    ) -> None:
+        """`get_row_at`: the row of a view index; `choice_columns`: the re-assign list of each column that has one;
+        `copy_host`: the widget whose Cmd/Ctrl+C copies the current cell (default: the view); `has_row_menu`: False
+        when the table shows its own right-click menu (holding the same re-assign lists, e.g. for several rows)."""
+        super().__init__(view)
+        self.view = view
+        self._get_row_at = get_row_at
+        self.choice_columns = dict(choice_columns or {})
+        self._width_caps = dict(width_caps or {})
+        self.add_row_actions = add_row_actions
+        self.choice_menu: QMenu | None = None  # the last list opened by a click on a cell
+        self.row_menu: QMenu | None = None
+        self._is_fitting = False
+        self._user_sized_columns: set[int] = set()
+        header = self.get_header()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)  # the user resizes every column
+        header.setStretchLastSection(True)
+        header.sectionResized.connect(self._on_section_resized)
+        self._fit_timer = QTimer(self)  # fitted once after a batch of changes, not at each row
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.setInterval(0)
+        self._fit_timer.timeout.connect(self.fit_columns)
+        view.clicked.connect(self._open_choice_list)
+        if has_row_menu:
+            view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            view.customContextMenuRequested.connect(self._show_row_menu)
+        copy_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Copy), copy_host or view)
+        copy_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        copy_shortcut.activated.connect(self.copy_current_cell)
+        self.follow_model()
+
+    def follow_model(self) -> None:
+        """Fit the columns again when the view's model changes its rows (call after a new model is set)."""
+        model = self.view.model()
+        if model is None:
+            return
+        for rows_signal in (model.modelReset, model.rowsInserted, model.layoutChanged, model.dataChanged):
+            rows_signal.connect(self.schedule_fit)
+
+    def schedule_fit(self, *_arguments: object) -> None:
+        self._fit_timer.start()
+
+    def fit_columns(self) -> None:
+        """The columns the user has not resized, fitted to their content (each capped)."""
+        header = self.get_header()
+        self._is_fitting = True
+        for column_number in range(header.count()):
+            if column_number in self._user_sized_columns or self.view.isColumnHidden(column_number):
+                continue
+            self.view.resizeColumnToContents(column_number)
+            width_cap = self._width_caps.get(column_number, DEFAULT_WIDTH_CAP)
+            header.resizeSection(column_number, min(header.sectionSize(column_number), width_cap))
+        self._is_fitting = False
+
+    def get_header(self) -> QHeaderView:
+        return self.view.header() if isinstance(self.view, QTreeView) else self.view.horizontalHeader()
+
+    def build_choice_menu(self, choices: ColumnChoices, row: Row, parent: QWidget | None = None) -> QMenu:
+        """A column's re-assign list for this row: picking an entry calls `choices.choose(row, value)`."""
+        choice_menu = QMenu(choices.title(), parent or self.view)
+        choice_menu.setToolTipsVisible(True)
+        for choice in choices.list_choices(row):
+            if choice is SEPARATOR:
+                choice_menu.addSeparator()
+                continue
+            choice_action = choice_menu.addAction(choice.text)
+            if choice.icon is not None and not choice.icon.isNull():
+                choice_action.setIcon(choice.icon)
+                if choice.is_current:  # a menu draws the icon in place of the check mark: bold instead
+                    bold_font = QFont(choice_action.font())
+                    bold_font.setBold(True)
+                    choice_action.setFont(bold_font)
+            else:
+                choice_action.setCheckable(True)
+                choice_action.setChecked(choice.is_current)
+            choice_action.setEnabled(choice.is_enabled)
+            choice_action.setToolTip(choice.tooltip)
+            choice_action.triggered.connect(lambda _checked, value=choice.value: choices.choose(row, value))
+        return choice_menu
+
+    def build_row_menu(self, row: Row) -> QMenu:
+        """A row's right-click menu: each re-assign list (in column order), then the owner's actions."""
+        row_menu = QMenu(self.view)
+        row_menu.setToolTipsVisible(True)
+        for column_number in sorted(self.choice_columns):
+            choice_menu = self.build_choice_menu(self.choice_columns[column_number], row, row_menu)
+            if not self.view.isColumnHidden(column_number) and choice_menu.actions():
+                row_menu.addMenu(choice_menu)
+        if self.add_row_actions is not None:
+            if row_menu.actions():
+                row_menu.addSeparator()
+            self.add_row_actions(row_menu, row)
+        return row_menu
+
+    def copy_current_cell(self) -> None:
+        if self.view.currentIndex().isValid():
+            QApplication.clipboard().setText(str(self.view.currentIndex().data() or ""))
+
+    def _open_choice_list(self, index: QModelIndex) -> None:
+        """A click on a re-assign cell opens its list under the cell."""
+        choices = self.choice_columns.get(index.column())
+        row = self._get_row_at(index)
+        if choices is None or row is None:
+            return
+        self.choice_menu = self.build_choice_menu(choices, row)
+        if not self.choice_menu.actions():  # nothing to pick for this row (e.g. a line nobody says)
+            self.choice_menu.deleteLater()
+            self.choice_menu = None
+            return
+        self.choice_menu.aboutToHide.connect(self.choice_menu.deleteLater)
+        cell_rect = self.view.visualRect(index)
+        self.choice_menu.popup(self.view.viewport().mapToGlobal(cell_rect.bottomLeft()))
+
+    def _show_row_menu(self, position: QPoint) -> None:
+        row = self._get_row_at(self.view.indexAt(position))
+        if row is None:
+            return
+        self.row_menu = self.build_row_menu(row)
+        self.row_menu.aboutToHide.connect(self.row_menu.deleteLater)
+        if self.row_menu.actions():
+            self.row_menu.popup(self.view.viewport().mapToGlobal(position))
+
+    def _on_section_resized(self, column_number: int, _old_size: int, _new_size: int) -> None:
+        """A width the user dragged is kept (the last column only stretches: not a choice of the user)."""
+        if not self._is_fitting and column_number < self.get_header().count() - 1:
+            self._user_sized_columns.add(column_number)
+
+
+def configure_table_view(view: QAbstractItemView) -> None:
+    """The common look of a table's view: whole rows, alternating colors, sortable by its headers."""
+    view.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+    view.setAlternatingRowColors(True)
+    view.setSortingEnabled(True)
+
+
+def attach_table_behavior(
+    view: QTableView | QTreeView, get_row_at: Callable[[QModelIndex], Row | None] | None = None, **options: object
+) -> TableBehavior:
+    """The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
+    colors, sortable, resizable columns, Cmd/Ctrl+C, and the re-assign lists given in `options`
+    (`choice_columns`, `width_caps`, `add_row_actions`, `has_row_menu`)."""
+    configure_table_view(view)
+    if "has_row_menu" not in options and not options.get("choice_columns") and not options.get("add_row_actions"):
+        options["has_row_menu"] = False  # nothing to put in it: the view keeps its own menu, if any
+    return TableBehavior(view, get_row_at or (lambda _index: None), **options)

@@ -8,11 +8,12 @@ Cmd/Ctrl+C copies the current cell.
 """
 
 from PySide6.QtCore import QModelIndex, QSortFilterProxyModel, Qt, Signal
-from PySide6.QtGui import QFont, QKeySequence, QShortcut, QStandardItem, QStandardItemModel
-from PySide6.QtWidgets import QApplication, QTreeView, QVBoxLayout, QWidget
+from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
+from PySide6.QtWidgets import QTreeView, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.sound_design.sound_cues import AmbianceSounds, SceneSounds, SoundCue
-from easy_saga.ui.common.layout_helpers import configure_list_view, stack_vertically
+from easy_saga.ui.common.layout_helpers import stack_vertically
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 
@@ -40,15 +41,12 @@ class SoundCueTree(QWidget):
         self.cue_view = QTreeView()
         self.cue_view.setModel(self.proxy_model)
         self.cue_view.setEditTriggers(QTreeView.EditTrigger.NoEditTriggers)
-        configure_list_view(self.cue_view)
+        attach_table_behavior(self.cue_view)
         self.cue_view.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # the script's order
         self.cue_view.setSortingEnabled(False)
         self.search_field.textChanged.connect(self._on_search_changed)
         self.cue_view.selectionModel().currentRowChanged.connect(self._on_current_row_changed)
         self.cue_view.doubleClicked.connect(self._on_row_double_clicked)
-        copy_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Copy), self.cue_view)
-        copy_shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
-        copy_shortcut.activated.connect(self._copy_current_cell)
         tree_layout = QVBoxLayout(self)
         tree_layout.setContentsMargins(0, 0, 0, 0)
         tree_layout.addWidget(stack_vertically(self.search_field, self.cue_view))
@@ -152,10 +150,6 @@ class SoundCueTree(QWidget):
     def _on_search_changed(self, search_text: str) -> None:
         self.proxy_model.setFilterFixedString(search_text)
         self.cue_view.expandAll()
-
-    def _copy_current_cell(self) -> None:
-        if self.cue_view.currentIndex().isValid():
-            QApplication.clipboard().setText(str(self.cue_view.currentIndex().data()))
 
 
 def _build_item(text: str, line_index: int | None, is_bold: bool = False) -> QStandardItem:

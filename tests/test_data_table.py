@@ -1,0 +1,126 @@
+"""The table of the app: resizable columns, kept choice, re-assign by a click or a right-click, text in place."""
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QHeaderView
+
+from easy_saga.ui.common.tables.data_table import DataTable, DataTree
+from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices, TableColumn
+
+
+@dataclass(frozen=True)
+class Fruit:
+    name: str
+    color: str
+    weight: float
+
+
+FRUITS = [Fruit("pear", "green", 180.0), Fruit("apple", "red", 95.5), Fruit("banana", "yellow", 120.0)]
+
+
+def _build(qtbot, chosen=None, renamed=None):
+    def choose_color(fruit, color):
+        chosen.append((fruit.name, color))
+
+    color_choices = ColumnChoices(
+        title=lambda: "Color",
+        list_choices=lambda fruit: (
+            [Choice(color, color, is_current=color == fruit.color) for color in ("green", "red")]
+            + [SEPARATOR, Choice("yellow", "yellow", is_current=fruit.color == "yellow", is_enabled=False)]
+        ),
+        choose=choose_color,
+    )
+    columns = [
+        TableColumn(
+            lambda: "Name",
+            lambda fruit: fruit.name,
+            edit_text=(lambda fruit, text: renamed.append((fruit.name, text))) if renamed is not None else None,
+        ),
+        TableColumn(lambda: "Color", lambda fruit: fruit.color, choices=color_choices if chosen is not None else None),
+        TableColumn(lambda: "Weight", lambda fruit: f"{fruit.weight:g} g", sort_value=lambda fruit: fruit.weight),
+    ]
+    table = DataTable(columns, lambda fruit: fruit.name)
+    qtbot.addWidget(table)
+    table.resize(500, 300)
+    table.show()
+    table.set_rows(FRUITS)
+    return table
+
+
+def test_rows_in_their_order_then_sorted_by_a_header_click_with_numbers_as_numbers(qtbot):
+    table = _build(qtbot)
+    assert [row[0] for row in table.list_shown_rows()] == ["pear", "apple", "banana"]
+    table.view.sortByColumn(2, Qt.SortOrder.AscendingOrder)
+    assert [row[2] for row in table.list_shown_rows()] == ["95.5 g", "120 g", "180 g"]
+
+
+def test_every_column_can_be_resized_and_keeps_the_width_the_user_gave(qtbot):
+    table = _build(qtbot)
+    header = table.view.horizontalHeader()
+    assert all(header.sectionResizeMode(column) == QHeaderView.ResizeMode.Interactive for column in range(3))
+    header.resizeSection(0, 222)  # as the user drags it
+    table.set_rows(FRUITS[:2])
+    qtbot.wait(10)  # the columns are fitted on the next pass
+    assert header.sectionSize(0) == 222
+
+
+def test_the_chosen_row_stays_chosen_and_filters_keep_it_when_shown(qtbot):
+    table = _build(qtbot)
+    chosen_rows = []
+    table.row_chosen.connect(chosen_rows.append)
+    table.choose_row_by_key("apple")
+    table.set_rows(list(FRUITS))
+    assert table.chosen_row.name == "apple" and len(chosen_rows) == 1  # not chosen again
+    table.set_search_text("ELL")  # yellow
+    assert [row[0] for row in table.list_shown_rows()] == ["banana"] and table.chosen_row is None
+    table.set_search_text("")
+    table.set_row_filter(lambda fruit: fruit.weight > 100)
+    assert table.count_shown() == 2
+
+
+def test_a_click_on_a_choice_cell_and_the_right_click_menu_give_the_same_list(qtbot):
+    chosen = []
+    table = _build(qtbot, chosen=chosen)
+    color_choices = table.columns[1].choices
+    choice_menu = table.build_choice_menu(color_choices, FRUITS[0])
+    assert [(action.text(), action.isChecked(), action.isEnabled()) for action in choice_menu.actions()] == [
+        ("green", True, True),
+        ("red", False, True),
+        ("", False, True),
+        ("yellow", False, False),
+    ]
+    row_menu = table.build_row_menu(FRUITS[0])
+    color_submenu = row_menu.actions()[0].menu()
+    assert row_menu.actions()[0].text() == "Color"
+    assert [action.text() for action in color_submenu.actions()] == [action.text() for action in choice_menu.actions()]
+    color_submenu.actions()[1].trigger()
+    assert chosen == [("pear", "red")]
+
+    table.view.clicked.emit(table.proxy_model.index(1, 1))  # a click on apple's Color cell
+    assert table.choice_menu.title() == "Color"
+
+
+def test_the_owners_actions_follow_the_lists_and_double_click_activates(qtbot):
+    table = _build(qtbot, chosen=[])
+    table.add_row_actions = lambda menu, fruit: menu.addAction(f"Eat the {fruit.name}")
+    assert [action.text() for action in table.build_row_menu(FRUITS[1]).actions()][-1] == "Eat the apple"
+    with qtbot.waitSignal(table.row_activated) as activated:
+        table.view.doubleClicked.emit(table.proxy_model.index(1, 2))
+    assert activated.args[0].name == "apple"
+
+
+def test_text_typed_in_place_goes_to_its_column(qtbot):
+    renamed = []
+    table = _build(qtbot, renamed=renamed)
+    table.model.item(0, 0).setText("nashi")
+    assert renamed == [("pear", "nashi")]
+
+
+def test_a_tree_keeps_a_parent_whose_child_matches_the_search(qtbot):
+    columns = [TableColumn(lambda: "Name", lambda node: node[0])]
+    tree = DataTree(columns, lambda node: node[0], lambda node: [(child, []) for child in node[1]])
+    qtbot.addWidget(tree)
+    tree.set_rows([("fruits", ["pear", "apple"]), ("vegetables", ["leek"])])
+    tree.set_search_text("lee")
+    assert tree.list_shown_rows() == [["vegetables"], ["leek"]]

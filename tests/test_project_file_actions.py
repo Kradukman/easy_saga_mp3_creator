@@ -236,3 +236,38 @@ def test_the_formatting_is_saved_with_the_project(qtbot, tmp_path: Path, monkeyp
     reopened_tab = _build_window(qtbot).episode_pages.get_script_tab(0)
 
     assert reopened_tab.get_episode().formatting.character_formats == {"neli": TextFormat(is_bold=True)}
+
+
+def test_an_actor_and_a_contact_kind_are_picked_from_lists_like_in_every_table(qtbot, tmp_path: Path, monkeypatch):
+    window = _build_window(qtbot)
+    script_path = tmp_path / "Episode 1.txt"
+    script_path.write_text(SETUP_SCRIPT_TEXT, encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    qtbot.waitUntil(lambda: window.characters_tab.characters_model.rowCount() == 2)
+    window.show_page(ACTORS_PAGE_KEY)
+    window.actors_page.actor_add_requested.emit()
+    actors_page = window.actors_page
+    actors_page.name_field.setText("Alice")
+    actors_page._send_actor_card()
+
+    actors_page._add_contact_row()
+    contacts_table = actors_page.contacts_table
+    contacts_table.clicked.emit(contacts_table.model().index(0, 0))  # a click on the Kind cell: its list
+    behavior_menu = next(child for child in contacts_table.children() if hasattr(child, "choice_menu")).choice_menu
+    kind_texts = [action.text() for action in behavior_menu.actions() if not action.isSeparator()]
+    assert kind_texts[-1] == "Other…"
+    next(action for action in behavior_menu.actions() if action.text() == kind_texts[1]).trigger()
+    assert actors_page._read_contacts()[0].kind == kind_texts[1]
+
+    characters_tab = window.characters_tab
+    characters_tree = characters_tab.characters_tree
+    jerefa_index = next(
+        characters_tree.model().index(row, 4)
+        for row in range(characters_tree.model().rowCount())
+        if characters_tree.model().index(row, 0).data() == "Jerefa"
+    )
+    characters_tree.clicked.emit(jerefa_index)  # a click on the Actor cell: the actors
+    actor_menu = characters_tab.table_behavior.choice_menu
+    assert [action.text() for action in actor_menu.actions() if not action.isSeparator()] == ["(no actor)", "Alice"]
+    next(action for action in actor_menu.actions() if action.text() == "Alice").trigger()
+    qtbot.waitUntil(lambda: jerefa_index.data() == "Alice")

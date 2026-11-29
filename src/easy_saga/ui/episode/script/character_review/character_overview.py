@@ -29,7 +29,8 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
-from easy_saga.ui.common.layout_helpers import configure_list_view, stack_vertically
+from easy_saga.ui.common.layout_helpers import stack_vertically
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_stats_model import (
@@ -413,7 +414,7 @@ def _build_setup_row(setup_id: str, setup_name: str, character_lines: tuple[Char
 
 def _configure_characters_tree(characters_tree: QTreeView) -> None:
     """Whole-row selection, sortable headers, compact columns, right-click menu, drag a character onto another."""
-    configure_list_view(characters_tree)
+    attach_table_behavior(characters_tree)
     # Double-click a name to rename the character (Enter renames it everywhere); the setups are always shown.
     characters_tree.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
     characters_tree.setExpandsOnDoubleClick(False)

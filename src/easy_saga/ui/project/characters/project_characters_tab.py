@@ -9,19 +9,15 @@ Below the tree, "Similar names" proposes the characters that may be one written
 differently across episodes (arrows + Return, or a click, to answer).
 """
 
-from PySide6.QtCore import QAbstractItemModel, QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QComboBox,
-    QHeaderView,
     QLabel,
     QLineEdit,
     QMenu,
     QMessageBox,
     QSplitter,
-    QStyledItemDelegate,
-    QStyleOptionViewItem,
     QTreeView,
     QVBoxLayout,
     QWidget,
@@ -30,6 +26,8 @@ from PySide6.QtWidgets import (
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
+from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
@@ -37,11 +35,8 @@ from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.ui.project.characters.character_detail_panel import CharacterDetailPanel
 from easy_saga.ui.project.characters.project_characters_model import (
     ACTOR_COLUMN,
-    DESCRIPTION_COLUMN,
     EDITABLE_COLUMNS,
-    EPISODES_COLUMN,
     LINES_COLUMN,
-    NAME_COLUMN,
     ProjectCharactersModel,
 )
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
@@ -151,7 +146,6 @@ class ProjectCharactersTab(QWidget):
             self.tr("Lines"),
             self.tr("Actor"),
         ]
-        self.actor_delegate.no_actor_text = self.tr("(no actor)")
         self.characters_model.normal_voice_title = self.tr("(normal voice)")
         self.characters_model.headerDataChanged.emit(
             Qt.Orientation.Horizontal, 0, len(self.characters_model.header_titles) - 1
@@ -184,13 +178,14 @@ class ProjectCharactersTab(QWidget):
         characters_tree.setEditTriggers(
             QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
         )
-        characters_tree.setAlternatingRowColors(True)
-        header = characters_tree.header()
-        header.setSectionResizeMode(DESCRIPTION_COLUMN, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(EPISODES_COLUMN, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(NAME_COLUMN, QHeaderView.ResizeMode.ResizeToContents)  # setup names stay readable
-        self.actor_delegate = ActorComboDelegate(self.characters_model, characters_tree)
-        characters_tree.setItemDelegateForColumn(ACTOR_COLUMN, self.actor_delegate)
+        # Like every table: resizable columns, Cmd/Ctrl+C; the actor is re-assigned by a list (a click on the cell,
+        # or Actor ▸ in the right-click menu), the name and description are typed in place.
+        self.table_behavior = attach_table_behavior(
+            characters_tree,
+            self._get_character_row_at,
+            choice_columns={ACTOR_COLUMN: self._build_actor_choices()},
+            has_row_menu=False,  # its own menu (episodes, rename, merge), which holds the Actor ▸ list too
+        )
         characters_tree.doubleClicked.connect(self._on_cell_double_clicked)
         characters_tree.selectionModel().selectionChanged.connect(self._on_selection_changed)
         characters_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -255,12 +250,17 @@ class ProjectCharactersTab(QWidget):
         if setup_id:
             self._show_setup_menu(menu_position, character, setup_id)
             return
+        character_row = self._get_character_row_at(proxy_index)
         character_menu = self._build_episodes_menu(self.characters_model.get_appearances(source_index.row()))
         rename_action = QAction(self.tr("Rename…"), character_menu)
         rename_action.triggered.connect(lambda: self.character_rename_requested.emit(character.name))
         first_action = character_menu.actions()[0] if character_menu.actions() else None
         character_menu.insertAction(first_action, rename_action)
         character_menu.insertSeparator(first_action)
+        actor_menu = self.table_behavior.build_choice_menu(
+            self.table_behavior.choice_columns[ACTOR_COLUMN], character_row
+        )
+        character_menu.addMenu(actor_menu)
         merge_menu = character_menu.addMenu(self.tr("Same character as"))
         for other_row in range(self.characters_model.rowCount()):
             other_character = self.characters_model.get_character(other_row)
@@ -273,6 +273,31 @@ class ProjectCharactersTab(QWidget):
                 )
         character_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
         character_menu.deleteLater()
+
+    def _get_character_row_at(self, proxy_index: QModelIndex) -> ProjectCharacter | None:
+        """The character of a top row (a setup row has no actor of its own: None)."""
+        if not proxy_index.isValid():
+            return None
+        source_index = self.filter_model.mapToSource(proxy_index)
+        if self.characters_model.get_setup_id_at(source_index) is not None:
+            return None
+        return self.characters_model.get_character_at(source_index)
+
+    def _build_actor_choices(self) -> ColumnChoices:
+        return ColumnChoices(
+            title=lambda: self.tr("Actor"),
+            list_choices=self._list_actor_choices,
+            choose=lambda character, actor_id: self.actor_assigned.emit(character.character_id, actor_id),
+        )
+
+    def _list_actor_choices(self, character: ProjectCharacter) -> list[Choice]:
+        """No actor, then the project's actors by name; the character's own one checked."""
+        actors = sorted(self.characters_model.get_actors(), key=lambda actor: actor.name.casefold())
+        actor_choices = [
+            Choice(actor.name, actor.actor_id, is_current=actor.actor_id == character.actor_id) for actor in actors
+        ]
+        no_actor = Choice(self.tr("(no actor)"), "", is_current=not character.actor_id)
+        return [no_actor, SEPARATOR, *actor_choices] if actor_choices else [no_actor]
 
     def _show_setup_menu(self, menu_position: QPoint, character: ProjectCharacter, setup_id: str) -> None:
         setup_menu = QMenu(self)
@@ -307,27 +332,3 @@ class ProjectCharactersTab(QWidget):
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.characters_merge_requested.emit(kept_character_id, merged_character_id)
-
-
-class ActorComboDelegate(QStyledItemDelegate):
-    """The Actor cell is edited with a list of the project's actors ("(no actor)" first)."""
-
-    def __init__(self, characters_model: ProjectCharactersModel, parent: QWidget) -> None:
-        super().__init__(parent)
-        self._characters_model = characters_model
-        self.no_actor_text = ""
-
-    def createEditor(self, parent: QWidget, option: QStyleOptionViewItem, index: QModelIndex) -> QWidget:
-        actor_combo = QComboBox(parent)
-        actor_combo.addItem(self.no_actor_text, "")
-        for actor in sorted(self._characters_model.get_actors(), key=lambda listed_actor: listed_actor.name.casefold()):
-            actor_combo.addItem(actor.name, actor.actor_id)
-        # The choice is applied as soon as it is made.
-        actor_combo.activated.connect(lambda _index: self.commitData.emit(actor_combo))
-        return actor_combo
-
-    def setEditorData(self, editor: QWidget, index: QModelIndex) -> None:
-        editor.setCurrentIndex(max(editor.findData(index.data(Qt.ItemDataRole.EditRole) or ""), 0))
-
-    def setModelData(self, editor: QWidget, model: QAbstractItemModel, index: QModelIndex) -> None:
-        model.setData(index, editor.currentData(), Qt.ItemDataRole.EditRole)

@@ -336,10 +336,12 @@ class ScriptTab(QWidget):
         self.character_overview.character_lines_table.set_lines_menu_extender(
             self.character_actions.add_actions_for_rows
         )
-        self.character_overview.character_lines_table.speaker_edited.connect(self.renaming.on_speaker_edited)
+        for lines_table in (self.character_overview.character_lines_table, self.occurrence_table):
+            lines_table.set_character_choices(
+                self.character_actions.list_proposed_names, self.character_actions.reassign_rows_or_ask
+            )
         self.occurrence_table.line_activated.connect(self.views.go_to_script_line)
         self.occurrence_table.set_lines_menu_extender(self.context_menus.add_list_row_actions)
-        self.occurrence_table.speaker_edited.connect(self.renaming.on_speaker_edited)
         self.list_search_field.textChanged.connect(self.views.on_list_search_changed)
 
     # ----- Events and translations -------------------------------------------------

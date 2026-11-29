@@ -1,7 +1,7 @@
-"""Small helpers for laying out lists: widgets whose rows are rebuilt from data, a search field above its list, and
-the look shared by the characters lists of the Script and Rushes features."""
+"""Small helpers for laying out lists: widgets whose rows are rebuilt from data, a search field above its list.
+(How a table behaves — resizable columns, re-assign lists, copy — is `ui/common/tables/`.)"""
 
-from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QLayout, QTableView, QTreeView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLayout, QVBoxLayout, QWidget
 
 
 def remove_all_widgets(layout: QLayout) -> None:
@@ -22,14 +22,3 @@ def stack_vertically(top_widget: QWidget, main_widget: QWidget) -> QWidget:
     stacked_layout.addWidget(top_widget)
     stacked_layout.addWidget(main_widget, stretch=1)
     return stacked_widget
-
-
-def configure_list_view(list_view: QTreeView | QTableView) -> None:
-    """Whole-row single selection, sortable headers, alternating rows, compact columns (the last one stretches)."""
-    list_view.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    list_view.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-    list_view.setSortingEnabled(True)
-    list_view.setAlternatingRowColors(True)
-    header = list_view.header() if isinstance(list_view, QTreeView) else list_view.horizontalHeader()
-    header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-    header.setStretchLastSection(True)

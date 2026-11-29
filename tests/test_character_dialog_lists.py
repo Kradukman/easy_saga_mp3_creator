@@ -30,7 +30,7 @@ def test_a_character_is_red_without_takes_orange_when_some_dialogs_miss_green_wh
     assert [get_completeness_token(*counts) for counts in ((0, 2), (1, 3), (2, 2))] == ["danger", "warning", "success"]
     dialog_lists = _completeness_lists(qtbot)
 
-    name_items = [dialog_lists.characters_model.item(row, 0) for row in range(3)]
+    name_items = [dialog_lists.characters_table.model.item(row, 0) for row in range(3)]
     marks = [name_item.icon().pixmap(16, 16).toImage().pixelColor(8, 8).name() for name_item in name_items]
     assert marks == [current_tokens().warning, current_tokens().success, current_tokens().danger]  # JOE, NELI, LUC
     assert name_items[0].toolTip() == "1 of 3 dialogs recorded"

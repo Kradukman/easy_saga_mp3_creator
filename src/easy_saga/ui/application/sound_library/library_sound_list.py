@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidget
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
-from easy_saga.ui.common.layout_helpers import configure_list_view
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
 
@@ -38,15 +38,12 @@ class LibrarySoundList(QTreeWidget):
         self.setColumnCount(5)
         self.setRootIsDecorated(False)
         self.setUniformRowHeights(True)  # fast with many sounds
-        configure_list_view(self)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)  # several sounds at once
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._on_context_menu_requested)
         self.currentItemChanged.connect(self._on_current_item_changed)
         self.itemDoubleClicked.connect(lambda item, _column: self.sound_double_clicked.emit(item.data(0, _PATH_ROLE)))
-        self.header().setStretchLastSection(False)
-        self.header().setSectionResizeMode(_TAGS_COLUMN, self.header().ResizeMode.Interactive)
-        self.setColumnWidth(_TAGS_COLUMN, _TAGS_COLUMN_WIDTH)
+        attach_table_behavior(self, width_caps={_TAGS_COLUMN: _TAGS_COLUMN_WIDTH}, has_row_menu=False)
         self.sortByColumn(_NAME_COLUMN, Qt.SortOrder.AscendingOrder)
         self.retranslate()
         follow_changes(self, on_palette_change=self._color_not_analysed)

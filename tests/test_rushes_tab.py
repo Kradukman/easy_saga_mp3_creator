@@ -618,16 +618,16 @@ def test_a_mouse_click_or_enter_on_a_line_moves_the_playhead_there(qtbot, tmp_pa
     block = rushes_tab.blocks[0]
     _wait_for_state(qtbot, block, DONE)
     transcript_view = block.transcript_panel.transcript_view
-    second_line_center = transcript_view.visualItemRect(transcript_view.item(1, 0)).center()
+    second_line_center = transcript_view.view.visualRect(transcript_view.get_cell_index(1, 0)).center()
 
     QTest.mouseClick(
-        transcript_view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, second_line_center
+        transcript_view.view.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, second_line_center
     )
 
     assert block.transport_bar.time_code_field.text() == "00:00:01.200"
     assert block.waveform_view.playhead.value() == 1.2
 
-    transcript_view.itemActivated.emit(transcript_view.item(0, 0))  # Enter, or a double-click on the times
+    transcript_view.view.activated.emit(transcript_view.get_cell_index(0, 0))  # Enter, or a double-click on the times
     assert block.transport_bar.time_code_field.text() == "00:00:00.250"
 
 
@@ -645,9 +645,9 @@ def test_a_line_text_is_corrected_with_f2_and_saved(qtbot, tmp_path, fake_speech
     saved_changes = []
     rushes_tab.rushes_changed.connect(lambda: saved_changes.append("changed"))
 
-    transcript_view.setCurrentCell(0, 2)
+    transcript_view.view.setCurrentIndex(transcript_view.get_cell_index(0, 2))
     QTest.keyClick(transcript_view, Qt.Key.Key_F2)
-    editor = transcript_view.viewport().findChild(QLineEdit)  # the cell's editor
+    editor = transcript_view.view.viewport().findChild(QLineEdit)  # the cell's editor
     assert editor is not None
     editor.setText("Par là !")  # QTest cannot type accented letters
     QTest.keyClick(editor, Qt.Key.Key_Return)
@@ -692,7 +692,7 @@ def test_a_drag_selects_a_passage_and_a_line_is_added_for_it(qtbot, tmp_path, fa
     transcript_view = block.transcript_panel.transcript_view
     assert transcript_view.rowCount() == 3
     assert transcript_view.item(1, 0).text().startswith("00:00:00.9")
-    assert transcript_view.state() == QAbstractItemView.State.EditingState  # its text is open for typing
+    assert transcript_view.view.state() == QAbstractItemView.State.EditingState  # its text is open for typing
     assert waveform_view.get_selection() is None
     new_line = rushes_tab.get_rush_transcripts()[0].segments[1]
     assert (new_line.start_seconds, new_line.text) == (pytest.approx(0.95, abs=0.02), "")
@@ -826,7 +826,7 @@ def test_link_to_a_dialog_uses_the_dialog_chosen_in_the_picker(qtbot, tmp_path, 
 
     def choose_joes_dialog(picker):
         chosen_dialogs.append(picker.get_chosen_dialog())  # opens on the closest dialog
-        picker.dialogs_table.selectRow(1)
+        picker.dialogs_table.choose_row_by_key(picker.dialogs_table.rows[1].line_index)
         return True
 
     monkeypatch.setattr(DialogPickerDialog, "exec", choose_joes_dialog)
@@ -875,7 +875,7 @@ def test_time_codes_and_lines_are_copied(qtbot, tmp_path, fake_speech):
     _menu_entry(transcript_view.build_row_menu(1), "Copy line").trigger()
     assert clipboard.text() == "00:00:01.200 – 00:00:01.800  Vite !"
 
-    transcript_view.setCurrentCell(1, 0)
+    transcript_view.view.setCurrentIndex(transcript_view.get_cell_index(1, 0))
     QTest.keySequence(transcript_view, QKeySequence(QKeySequence.StandardKey.Copy))
     assert clipboard.text() == "00:00:01.200"
 
@@ -1135,7 +1135,7 @@ def test_a_click_on_a_kind_cell_opens_the_kinds_at_once(qtbot, tmp_path, fake_sp
     rushes_tab, transcript_view = _build_linked_tab(qtbot, tmp_path, fake_speech)  # "Par ici !" linked to NELI
     block = rushes_tab.blocks[0]
 
-    transcript_view.cellClicked.emit(0, KIND_COLUMN)
+    transcript_view.view.clicked.emit(transcript_view.get_cell_index(0, KIND_COLUMN))
     kind_menu = transcript_view.kind_menu
     assert [action.text() for action in kind_menu.actions() if not action.isSeparator()] == [
         "Good take",
@@ -1146,7 +1146,7 @@ def test_a_click_on_a_kind_cell_opens_the_kinds_at_once(qtbot, tmp_path, fake_sp
         "Blooper",
         "No kind",
     ]
-    assert _menu_entry(kind_menu, "Good take").isChecked()
+    assert _menu_entry(kind_menu, "Good take").font().bold()  # the current kind (its color dot hides a tick)
 
     _menu_entry(kind_menu, "Blooper").trigger()  # set aside, kept for the bloopers
     qtbot.waitUntil(lambda: rushes_tab.get_rush_transcripts()[0].clip_marks[0].link is None, timeout=5000)
@@ -1172,7 +1172,7 @@ def test_a_clip_of_a_voice_set_aside_can_be_kinded_a_take_again(qtbot, tmp_path,
     assert transcript_view.item(0, KIND_COLUMN).text() == "Outtake"
     assert transcript_view.item(0, KIND_COLUMN).font().italic()  # from its voice
 
-    transcript_view.cellClicked.emit(0, KIND_COLUMN)
+    transcript_view.view.clicked.emit(transcript_view.get_cell_index(0, KIND_COLUMN))
     _menu_entry(transcript_view.kind_menu, "Good take").trigger()  # this one is really played
     qtbot.waitUntil(lambda: transcript_view.item(0, DIALOG_COLUMN).text() == "NELI: Par ici !", timeout=5000)
 
@@ -1253,11 +1253,11 @@ def test_a_double_click_on_a_clips_dialog_asks_to_show_it_in_the_script(qtbot, t
     assert transcript_view.item(0, DIALOG_COLUMN).toolTip().endswith("Double-click: show it in the script")
 
     with qtbot.waitSignal(rushes_tab.script_line_requested) as line_request:
-        transcript_view.itemActivated.emit(transcript_view.item(0, DIALOG_COLUMN))
+        transcript_view.view.activated.emit(transcript_view.get_cell_index(0, DIALOG_COLUMN))
 
     assert line_request.args == [nelis_line]
     with qtbot.assertNotEmitted(rushes_tab.script_line_requested):
-        transcript_view.itemActivated.emit(transcript_view.item(1, DIALOG_COLUMN))  # "Vite !": not linked
+        transcript_view.view.activated.emit(transcript_view.get_cell_index(1, DIALOG_COLUMN))  # "Vite !": not linked
 
 
 def test_a_character_of_a_rush_shows_its_completeness_and_its_missing_dialogs(qtbot, tmp_path, fake_speech):
@@ -1280,11 +1280,13 @@ def test_a_character_of_a_rush_shows_its_completeness_and_its_missing_dialogs(qt
     qtbot.addWidget(missing_dialogs_dialog)
 
     assert missing_dialogs_dialog.windowTitle() == "NELI: 1 of 2 dialogs recorded (50 %)"
-    assert missing_dialogs_dialog.dialogs_table.rowCount() == 1
-    assert missing_dialogs_dialog.dialogs_table.item(0, 2).text() == "Tout le monde dehors, maintenant !"
+    assert missing_dialogs_dialog.dialogs_table.count_shown() == 1
+    assert missing_dialogs_dialog.dialogs_table.list_shown_rows()[0][2] == "Tout le monde dehors, maintenant !"
     missing_line = missing_request.args[0].missing[0].line_index
     with qtbot.waitSignal(rushes_tab.script_line_requested) as line_request:
-        missing_dialogs_dialog.dialogs_table.cellDoubleClicked.emit(0, 2)
+        missing_dialogs_dialog.dialogs_table.view.doubleClicked.emit(
+            missing_dialogs_dialog.dialogs_table.proxy_model.index(0, 2)
+        )
     assert line_request.args == [missing_line]
 
     nelis_last_dialog = rushes_tab.dialog_linking.dialog_lines[-1]

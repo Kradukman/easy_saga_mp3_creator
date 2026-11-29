@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QGroupBox,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QPushButton,
     QTableWidget,
@@ -29,6 +28,7 @@ from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.ai_models import get_models_folder, get_shared_ai_models
 from easy_saga.ui.common.background_task import BackgroundTask
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.theme.style_state import set_text_role
 
 # What the words come from: (texts, words to ignore such as the characters' names).
@@ -58,8 +58,9 @@ class UnknownWordsBox(QGroupBox):
         self.word_table = QTableWidget(0, 3)
         self.word_table.setFixedHeight(_TABLE_HEIGHT)
         self.word_table.verticalHeader().setVisible(False)
+        attach_table_behavior(self.word_table)
         self.word_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self.word_table.horizontalHeader().setSectionResizeMode(_ENGLISH_COLUMN, QHeaderView.ResizeMode.Stretch)
+        self.word_table.setSortingEnabled(False)  # most frequent first
         self.find_button = QPushButton()
         self.find_button.clicked.connect(self.find_words)
         self.add_button = QPushButton()

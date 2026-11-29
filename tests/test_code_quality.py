@@ -174,3 +174,37 @@ def test_only_the_theme_writes_stylesheets():
     ]
 
     assert not styled_modules, "\n".join(styled_modules)
+
+
+# Every table is built on ui/common/tables/ (DataTable, or TableBehavior for a view with its own model).
+_TABLE_WIDGET_NAMES = ("QTableView", "QTableWidget", "QTreeView", "QTreeWidget")
+_SHARED_TABLE_NAMES = ("DataTable", "DataTree", "attach_table_behavior", "TableBehavior")
+_TABLE_EXCEPTIONS = (
+    "ui/navigation/navigation_sidebar.py",  # one column, no header: a navigation tree, not a table
+)
+# What only ui/common/tables/ may do to a table: the user resizes every column; values are re-assigned from lists.
+_TABLE_HOME_ONLY = ("setSectionResizeMode", "openPersistentEditor", "setItemDelegateForColumn", "configure_list_view")
+
+
+def test_every_table_is_built_on_the_shared_table():
+    """Resizable columns, re-assign by a list (a click on the cell, or the right-click menu), Cmd/Ctrl+C: alike."""
+    table_modules = [
+        module_path
+        for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
+        if not str(module_path.relative_to(SOURCE_ROOT)).startswith(("ui/common/tables/", *_TABLE_EXCEPTIONS))
+    ]
+    hand_made_tables = [
+        str(module_path.relative_to(SOURCE_ROOT))
+        for module_path in table_modules
+        if any(name in (text := module_path.read_text(encoding="utf-8")) for name in _TABLE_WIDGET_NAMES)
+        and not any(name in text for name in _SHARED_TABLE_NAMES)
+    ]
+    home_only_uses = [
+        f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text}"
+        for module_path in table_modules
+        for written_text in _TABLE_HOME_ONLY
+        if written_text in module_path.read_text(encoding="utf-8")
+    ]
+
+    assert not hand_made_tables, "Build these tables on ui/common/tables/: " + ", ".join(hand_made_tables)
+    assert not home_only_uses, "\n".join(home_only_uses)

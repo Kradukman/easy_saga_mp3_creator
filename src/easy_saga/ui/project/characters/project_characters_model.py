@@ -152,7 +152,7 @@ class ProjectCharactersModel(TwoLevelTreeModel):
             is_named_setup = bool(self.get_setup_id_at(index)) and index.column() == NAME_COLUMN
             return item_flags | Qt.ItemFlag.ItemIsEditable if is_named_setup else item_flags
         item_flags |= Qt.ItemFlag.ItemIsDragEnabled | Qt.ItemFlag.ItemIsDropEnabled
-        if index.column() in (*EDITABLE_COLUMNS, ACTOR_COLUMN):
+        if index.column() in EDITABLE_COLUMNS:  # the actor is picked from a list, not typed
             item_flags |= Qt.ItemFlag.ItemIsEditable
         return item_flags
 

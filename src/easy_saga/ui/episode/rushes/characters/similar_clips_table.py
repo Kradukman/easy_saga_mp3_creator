@@ -1,22 +1,16 @@
 """Clips whose text is close to the chosen dialog but which are not its takes: where they are, what they say, how
-alike they are, which dialog they are linked to now, and Play / Link here buttons (the quick fix of a wrong or
-missing link). Lines that seem to be one take once joined are one row: Link here joins them first."""
+alike they are, which dialog they are linked to now, and Play / Link here (the quick fix of a wrong or missing link),
+as buttons on each row and in its right-click menu. Lines that seem to be one take once joined are one row: Link
+here joins them first. A `DataTable` (`ui/common/tables/`): resizable columns, sortable, Cmd/Ctrl+C."""
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QHBoxLayout,
-    QHeaderView,
-    QPushButton,
-    QTableWidget,
-    QTableWidgetItem,
-    QWidget,
-)
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QHBoxLayout, QMenu, QPushButton, QWidget
 
 from easy_saga.audio.time_code import format_time_code
-from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.data_table import DataTable
+from easy_saga.ui.common.tables.table_column import TableColumn
 from easy_saga.ui.common.theme.spacing import SPACING_S
 
 RUSH_COLUMN, START_COLUMN, TEXT_COLUMN, SIMILARITY_COLUMN, LINKED_TO_COLUMN, BUTTON_COLUMN = range(6)
@@ -36,56 +30,57 @@ class SimilarClipRow:
     linked_label: str  # the dialog it is linked to now, "" if none
 
 
-class SimilarClipsTable(QTableWidget):
+class SimilarClipsTable(DataTable):
     """One row per similar clip; Link here makes it a take of the chosen dialog."""
 
     link_here_requested = Signal(str, int, int)  # (rush path, first row, last row in its transcript)
     play_requested = Signal(str, float, float)  # (rush path, start, end seconds)
 
     def __init__(self) -> None:
-        super().__init__(0, 6)
-        self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.verticalHeader().setVisible(False)
-        header = self.horizontalHeader()
-        for column in (RUSH_COLUMN, START_COLUMN, SIMILARITY_COLUMN, LINKED_TO_COLUMN, BUTTON_COLUMN):
-            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(TEXT_COLUMN, QHeaderView.ResizeMode.Stretch)
-        self.retranslate()
-        follow_changes(self, on_language_change=self.retranslate)
+        super().__init__(self._build_columns(), lambda clip: (clip.rush_path, clip.first_row, clip.last_row))
+        self.add_row_actions = self._add_clip_actions
 
     def set_similar_clips(self, similar_clips: list[SimilarClipRow]) -> None:
-        self.setRowCount(0)
-        for similar_clip in similar_clips:
-            table_row = self.rowCount()
-            self.insertRow(table_row)
-            self.setItem(table_row, RUSH_COLUMN, QTableWidgetItem(similar_clip.rush_path.rsplit("/", 1)[-1]))
-            self.setItem(table_row, START_COLUMN, QTableWidgetItem(format_time_code(similar_clip.start_seconds)))
-            self.setItem(table_row, TEXT_COLUMN, QTableWidgetItem(similar_clip.text))
-            self.setItem(table_row, SIMILARITY_COLUMN, QTableWidgetItem(f"{round(similar_clip.similarity * 100)} %"))
-            linked_label = similar_clip.linked_label or self.tr("not linked")
-            self.setItem(table_row, LINKED_TO_COLUMN, QTableWidgetItem(linked_label))
-            self.setCellWidget(table_row, BUTTON_COLUMN, self._build_buttons(similar_clip))
+        self.set_rows(similar_clips)
+        for row in range(self.proxy_model.rowCount()):  # the buttons: the visible way to Play / Link here
+            button_index = self.proxy_model.index(row, BUTTON_COLUMN)
+            self.view.setIndexWidget(button_index, self._build_buttons(self.get_row_at(button_index)))
 
-    def retranslate(self) -> None:
-        self.setHorizontalHeaderLabels(
-            [self.tr("Rush"), self.tr("Start"), self.tr("Text"), self.tr("Similarity"), self.tr("Linked to"), ""]
-        )
+    def get_row_buttons(self, row: int) -> QWidget | None:
+        """The Play / Link here buttons of a shown row."""
+        return self.view.indexWidget(self.proxy_model.index(row, BUTTON_COLUMN))
 
-    def _build_buttons(self, similar_clip: SimilarClipRow) -> QWidget:
+    def _build_columns(self) -> list[TableColumn]:
+        return [
+            TableColumn(lambda: self.tr("Rush"), lambda clip: clip.rush_path.rsplit("/", 1)[-1]),
+            TableColumn(
+                lambda: self.tr("Start"),
+                lambda clip: format_time_code(clip.start_seconds),
+                sort_value=lambda clip: clip.start_seconds,
+            ),
+            TableColumn(lambda: self.tr("Text"), lambda clip: clip.text, width_cap=420),
+            TableColumn(
+                lambda: self.tr("Similarity"),
+                lambda clip: f"{round(clip.similarity * 100)} %",
+                sort_value=lambda clip: clip.similarity,
+                alignment=Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+            ),
+            TableColumn(lambda: self.tr("Linked to"), lambda clip: clip.linked_label or self.tr("not linked")),
+            TableColumn(lambda: "", lambda clip: "", sort_value=lambda clip: 0, width_cap=220),
+        ]
+
+    def _add_clip_actions(self, clip_menu: QMenu, clip: SimilarClipRow) -> None:
+        clip_menu.addAction(self.tr("Play"), lambda: self._play(clip))
+        link_here_action = clip_menu.addAction(self.tr("Link here"), lambda: self._link_here(clip))
+        link_here_action.setToolTip(self._describe_link_here(clip))
+
+    def _build_buttons(self, clip: SimilarClipRow) -> QWidget:
         """Play (the passage) and Link here (joins the lines first when there are several)."""
         play_button = QPushButton(self.tr("Play"))
-        play_button.clicked.connect(
-            lambda: self.play_requested.emit(
-                similar_clip.rush_path, similar_clip.start_seconds, similar_clip.end_seconds
-            )
-        )
+        play_button.clicked.connect(lambda: self._play(clip))
         link_here_button = QPushButton(self.tr("Link here"))
-        if similar_clip.last_row > similar_clip.first_row:
-            link_here_button.setToolTip(self.tr("Join these lines into one, then make it a take of this dialog"))
-        link_here_button.clicked.connect(
-            lambda: self.link_here_requested.emit(similar_clip.rush_path, similar_clip.first_row, similar_clip.last_row)
-        )
+        link_here_button.setToolTip(self._describe_link_here(clip))
+        link_here_button.clicked.connect(lambda: self._link_here(clip))
         buttons = QWidget()
         buttons_layout = QHBoxLayout(buttons)
         buttons_layout.setContentsMargins(0, 0, 0, 0)
@@ -93,3 +88,14 @@ class SimilarClipsTable(QTableWidget):
         buttons_layout.addWidget(play_button)
         buttons_layout.addWidget(link_here_button)
         return buttons
+
+    def _describe_link_here(self, clip: SimilarClipRow) -> str:
+        if clip.last_row > clip.first_row:
+            return self.tr("Join these lines into one, then make it a take of this dialog")
+        return ""
+
+    def _play(self, clip: SimilarClipRow) -> None:
+        self.play_requested.emit(clip.rush_path, clip.start_seconds, clip.end_seconds)
+
+    def _link_here(self, clip: SimilarClipRow) -> None:
+        self.link_here_requested.emit(clip.rush_path, clip.first_row, clip.last_row)

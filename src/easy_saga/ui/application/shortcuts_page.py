@@ -8,7 +8,6 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
-    QHeaderView,
     QKeySequenceEdit,
     QLineEdit,
     QMessageBox,
@@ -21,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 
 _ACTION_COLUMN, _SHORTCUT_COLUMN, _DEFAULT_COLUMN, _RESET_COLUMN = range(4)
@@ -39,8 +39,8 @@ class ShortcutsPage(QWidget):
         self.shortcuts_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.shortcuts_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.shortcuts_table.verticalHeader().hide()
-        self.shortcuts_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.shortcuts_table.horizontalHeader().setSectionResizeMode(_ACTION_COLUMN, QHeaderView.ResizeMode.Stretch)
+        attach_table_behavior(self.shortcuts_table)
+        self.shortcuts_table.setSortingEnabled(False)  # the menus' order
         self.reset_all_button = QPushButton()
         self.reset_all_button.clicked.connect(self._reset_all)
         buttons_layout = QHBoxLayout()

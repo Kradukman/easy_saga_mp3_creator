@@ -5,9 +5,10 @@ On top, the Rush list ("All rushes (612)", then each rush with its number of cli
 characters", the characters of the chosen rush with their count, then "Not linked to a character": its clips linked
 to no dialog) and the Kinds menu (`kind_filter_button.py`: several at once, Select all / Deselect all; "No kind" for
 the clips not decided yet; "Not a take" unticked at first), with how many takes are shown.
-The table (`takes_table.py`): Dialog, Character, Kind (changed in place), Score (the linking's similarity), Rush,
-Start. A click on a row shows the take under the table in its block (`clip_block.py`, the Characters tab's): listen,
-change its kind, text, times or volume. Every edit goes through `clip_editing.py`, like in the Characters tab: shown
+The table (`takes_table.py`): Dialog, Character, Kind (a click on the cell or a right-click: the list of the kinds),
+Score (the linking's similarity), Rush, Start; a right-click also moves or unlinks the take. A click on a row shows the
+take under the table in its block (`clip_block.py`, the Characters tab's): listen, change its kind, text, times or
+volume. Every edit goes through `clip_editing.py`, like in the Characters tab: shown
 in the Rushes tab, saved.
 
 It reads the Rushes tab's transcripts when shown, again when they change (else when next shown). The takes are listed
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_takes import CharacterTake, list_rush_clips
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
@@ -59,6 +60,7 @@ class RushTakesTab(QWidget):
         self.takes_table = TakesTable()
         self.takes_table.take_chosen.connect(lambda _take: self._show_chosen_take())
         self.takes_table.kind_chosen.connect(self._on_kind_chosen_in_table)
+        self.takes_table.set_row_actions(self._add_take_actions)
         self.takes_table.set_shown_kinds(set(FILTER_KINDS) - HIDDEN_AT_FIRST)
         self.block_area = QWidget()
         self.block_layout = QVBoxLayout(self.block_area)
@@ -187,6 +189,15 @@ class RushTakesTab(QWidget):
         chosen = self.takes_table.chosen_take
         if chosen is not None and (chosen.rush_path, chosen.row) == (take.rush_path, take.row):
             self._show_chosen_take()  # the block shows the new kind
+
+    def _add_take_actions(self, take_menu: QMenu, take: CharacterTake) -> None:
+        """A take's right-click menu, after its Kind list: link it elsewhere or unlink it, as in its player."""
+        rush_path = Path(take.rush_path)
+        move_action = take_menu.addAction(self.tr("Move to another line…"))
+        move_action.triggered.connect(lambda: self.clip_editing.move_clip(rush_path, take.row, take.text))
+        unlink_action = take_menu.addAction(self.tr("Unlink"))
+        unlink_action.setEnabled(take.dialog_line is not None)
+        unlink_action.triggered.connect(lambda: self.clip_editing.unlink_clip(rush_path, take.row))
 
     def _build_layout(self) -> None:
         top_layout = QHBoxLayout()

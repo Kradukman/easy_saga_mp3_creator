@@ -7,11 +7,9 @@ project at once (and saved with it); the page is refreshed from the project.
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QComboBox,
+    QInputDialog,
     QFormLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -28,6 +26,8 @@ from PySide6.QtWidgets import (
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
+from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
 from easy_saga.core.project.project_model import Actor, ActorContact, ProjectCharacter
 
@@ -131,11 +131,7 @@ class ActorsPage(QWidget):
         )
         self.name_field = QLineEdit()
         self.name_field.editingFinished.connect(self._send_actor_card)
-        self.contacts_table = QTableWidget(0, 2)
-        self.contacts_table.verticalHeader().hide()
-        self.contacts_table.horizontalHeader().setSectionResizeMode(_VALUE_COLUMN, QHeaderView.ResizeMode.Stretch)
-        self.contacts_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.contacts_table.itemChanged.connect(self._on_contacts_edited)
+        self.contacts_table = self._build_contacts_table()
         self.add_contact_button = QPushButton()
         self.add_contact_button.clicked.connect(self._add_contact_row)
         self.remove_contact_button = QPushButton()
@@ -206,13 +202,46 @@ class ActorsPage(QWidget):
     def _append_contact_row(self, contact: ActorContact) -> None:
         row = self.contacts_table.rowCount()
         self.contacts_table.insertRow(row)
-        kind_combo = QComboBox()
-        kind_combo.setEditable(True)
-        kind_combo.addItems(SUGGESTED_CONTACT_KINDS)
-        kind_combo.setCurrentText(contact.kind)
-        kind_combo.currentTextChanged.connect(lambda _text: self._on_contacts_edited())
-        self.contacts_table.setCellWidget(row, _KIND_COLUMN, kind_combo)
+        kind_item = QTableWidgetItem(contact.kind)
+        kind_item.setFlags(kind_item.flags() & ~Qt.ItemFlag.ItemIsEditable)  # picked from its list
+        kind_item.setToolTip(self.tr("Click to choose the kind of contact"))
+        self.contacts_table.setItem(row, _KIND_COLUMN, kind_item)
         self.contacts_table.setItem(row, _VALUE_COLUMN, QTableWidgetItem(contact.value))
+
+    def _build_contacts_table(self) -> QTableWidget:
+        """Like every table: the kind is picked from a list (a click on the cell, or Kind ▸ in the right-click menu),
+        the contact itself is typed in place."""
+        contacts_table = QTableWidget(0, 2)
+        contacts_table.verticalHeader().hide()
+        attach_table_behavior(
+            contacts_table,
+            lambda index: index.row() if index.isValid() else None,
+            choice_columns={_KIND_COLUMN: self._build_contact_kind_choices()},
+        )
+        contacts_table.setSortingEnabled(False)  # the order the user gave
+        contacts_table.itemChanged.connect(self._on_contacts_edited)
+        return contacts_table
+
+    def _build_contact_kind_choices(self) -> ColumnChoices:
+        return ColumnChoices(
+            title=lambda: self.tr("Kind"),
+            list_choices=self._list_contact_kind_choices,
+            choose=self._set_contact_kind,
+        )
+
+    def _list_contact_kind_choices(self, row: int) -> list[Choice]:
+        """The usual kinds (and this row's own one), then Other… to type another."""
+        current_kind = self.contacts_table.item(row, _KIND_COLUMN).text()
+        kinds = list(dict.fromkeys([*SUGGESTED_CONTACT_KINDS, *([current_kind] if current_kind else [])]))
+        kind_choices = [Choice(kind, kind, is_current=kind == current_kind) for kind in kinds]
+        return [*kind_choices, SEPARATOR, Choice(self.tr("Other…"), None)]
+
+    def _set_contact_kind(self, row: int, kind: str | None) -> None:
+        if kind is None:  # Other…: typed
+            kind, is_accepted = QInputDialog.getText(self, self.tr("Kind of contact"), self.tr("Kind of contact:"))
+            if not is_accepted or not kind.strip():
+                return
+        self.contacts_table.item(row, _KIND_COLUMN).setText(kind.strip())  # itemChanged: the card is sent
 
     def _fill_characters_list(self, actor_id: str) -> None:
         """Every character, ticked when this actor plays them; another actor's name is shown."""
@@ -296,9 +325,9 @@ class ActorsPage(QWidget):
     def _read_contacts(self) -> tuple[ActorContact, ...]:
         contacts = []
         for row in range(self.contacts_table.rowCount()):
-            kind_combo = self.contacts_table.cellWidget(row, _KIND_COLUMN)
+            kind_item = self.contacts_table.item(row, _KIND_COLUMN)
             value_item = self.contacts_table.item(row, _VALUE_COLUMN)
-            kind = kind_combo.currentText().strip() if kind_combo is not None else ""
+            kind = kind_item.text().strip() if kind_item is not None else ""
             value = value_item.text().strip() if value_item is not None else ""
             if kind or value:
                 contacts.append(ActorContact(kind, value))

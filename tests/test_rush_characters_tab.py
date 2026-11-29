@@ -14,7 +14,6 @@ from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
     LINE_TEXT_COLUMN,
 )
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
-    BUTTON_COLUMN,
     LINKED_TO_COLUMN,
     RUSH_COLUMN,
     SIMILARITY_COLUMN,
@@ -39,13 +38,13 @@ def test_characters_are_listed_with_their_dialogs_and_takes(qtbot, tmp_path, mon
     section = _build_section(qtbot, tmp_path, monkeypatch)
     dialog_lists = section.characters_tab.dialog_lists
 
-    assert _view_rows(dialog_lists.characters_view) == [("JOE", 2, 2), ("NELI", 1, 2)]
+    assert _view_rows(dialog_lists.characters_view) == [("JOE", "2", "2"), ("NELI", "1", "2")]
     assert section.view_selector.view_buttons["characters"].text() == "Characters (2)"
     assert section.view_selector.view_buttons["rushes"].text() == "Rushes (1)"
 
     section.characters_tab.select_character("NELI")
 
-    assert _view_rows(dialog_lists.dialogs_view) == [("SCÈNE 1", "Par ici, vite ! La porte est fermée.", 2)]
+    assert _view_rows(dialog_lists.dialogs_view) == [("SCÈNE 1", "Par ici, vite ! La porte est fermée.", "2")]
 
 
 def test_the_lists_look_and_search_like_script_characters(qtbot, tmp_path, monkeypatch):
@@ -54,7 +53,7 @@ def test_the_lists_look_and_search_like_script_characters(qtbot, tmp_path, monke
     assert characters_view.alternatingRowColors() and characters_view.isSortingEnabled()
 
     dialog_lists.character_search_field.setText("ne")
-    assert _view_rows(characters_view) == [("NELI", 1, 2)]
+    assert _view_rows(characters_view) == [("NELI", "1", "2")]
 
     dialog_lists.character_search_field.setText("")
     dialog_lists.select_character("JOE")
@@ -176,7 +175,7 @@ def test_extending_a_clip_past_the_view_shows_more_of_the_waveform(qtbot, tmp_pa
 
 def _row_button(similar_clips_table, row, text):
     """The Play or Link here button of a row of the similar clips."""
-    buttons = similar_clips_table.cellWidget(row, BUTTON_COLUMN).findChildren(QPushButton)
+    buttons = similar_clips_table.get_row_buttons(row).findChildren(QPushButton)
     return next(button for button in buttons if button.text() == text)
 
 
@@ -191,10 +190,10 @@ def test_a_similar_clip_not_linked_is_linked_here_in_one_click(qtbot, tmp_path, 
     characters_tab.choose_dialog(0)
     similar_clips_table = characters_tab.takes_panel.similar_clips_table
     assert len(characters_tab.takes_panel.clip_blocks) == 1
-    assert similar_clips_table.rowCount() == 1
-    assert similar_clips_table.item(0, TEXT_COLUMN).text() == "Par ici, vite"
-    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "not linked"
-    assert similar_clips_table.item(0, SIMILARITY_COLUMN).text() == "60 %"
+    assert similar_clips_table.count_shown() == 1
+    assert similar_clips_table.list_shown_rows()[0][TEXT_COLUMN] == "Par ici, vite"
+    assert similar_clips_table.list_shown_rows()[0][LINKED_TO_COLUMN] == "not linked"
+    assert similar_clips_table.list_shown_rows()[0][SIMILARITY_COLUMN] == "60 %"
     assert not characters_tab.takes_panel.similar_clips_section.header_button.isChecked()  # it has a take: folded
 
     _row_button(similar_clips_table, 0, "Link here").click()
@@ -211,7 +210,7 @@ def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_pat
     bad_take = characters_tab.takes_panel.clip_blocks[1]
 
     def choose_joes_last_dialog(picker):
-        picker.dialogs_table.selectRow(2)  # JOE: Attends-moi, je ne vois rien.
+        picker.dialogs_table.choose_row_by_key(picker.dialogs_table.rows[2].line_index)  # JOE: Attends-moi…
         return True
 
     monkeypatch.setattr(DialogPickerDialog, "exec", choose_joes_last_dialog)
@@ -314,7 +313,7 @@ def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, 
     characters_tab.dialog_lists.next_missing_button.click()  # "Et maintenant ? Où va-t'on ?"
     takes_panel = characters_tab.takes_panel
     similar_clips_table = takes_panel.similar_clips_table
-    texts = [similar_clips_table.item(row, TEXT_COLUMN).text() for row in range(similar_clips_table.rowCount())]
+    texts = [row[TEXT_COLUMN] for row in similar_clips_table.list_shown_rows()]
 
     assert takes_panel.similar_clips_section.header_button.isChecked()  # open: the dialog has no take
     assert takes_panel.similar_clips_section.header_button.text().startswith("Possible takes (")
@@ -342,13 +341,13 @@ def test_a_clip_linked_to_another_character_is_not_a_similar_clip_until_unlinked
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
     similar_clips_table = characters_tab.takes_panel.similar_clips_table
-    assert similar_clips_table.rowCount() == 0
+    assert similar_clips_table.count_shown() == 0
 
     panel.unlink(2)  # the user takes it back from JOE
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
 
-    assert similar_clips_table.item(0, RUSH_COLUMN).text() == "take.wav"
-    assert similar_clips_table.item(0, START_COLUMN).text() == "00:00:04.500"
-    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "not linked"
+    assert similar_clips_table.list_shown_rows()[0][RUSH_COLUMN] == "take.wav"
+    assert similar_clips_table.list_shown_rows()[0][START_COLUMN] == "00:00:04.500"
+    assert similar_clips_table.list_shown_rows()[0][LINKED_TO_COLUMN] == "not linked"

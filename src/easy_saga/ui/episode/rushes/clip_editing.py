@@ -59,8 +59,10 @@ class ClipEditing(QObject):
             self._rushes_tab.get_rush_gain(rush_path),
         )
         clip_block.kind_chosen.connect(lambda take_kind: self.set_kind(clip_block.rush_path, clip_block.row, take_kind))
-        clip_block.unlink_requested.connect(lambda: self._unlink(clip_block))
-        clip_block.move_requested.connect(lambda: self._move_clip(clip_block))
+        clip_block.unlink_requested.connect(lambda: self.unlink_clip(clip_block.rush_path, clip_block.row))
+        clip_block.move_requested.connect(
+            lambda: self.move_clip(clip_block.rush_path, clip_block.row, clip_block.segment.text)
+        )
         clip_block.text_edited.connect(lambda text: self._set_text(clip_block, text))
         clip_block.gain_changed.connect(
             lambda rush_gain, is_finished: self._set_rush_gain(clip_block, rush_gain, is_finished)
@@ -85,12 +87,12 @@ class ClipEditing(QObject):
         self._write(with_clip_linked(transcript, row, clip_link))
         self.clips_changed.emit()
 
-    def _move_clip(self, clip_block: ClipBlock) -> None:
+    def move_clip(self, rush_path: Path, row: int, clip_text: str) -> None:
         """Move to another line…: the picker opens on the dialog closest to the clip's words."""
         dialog_lines = self._rushes_tab.dialog_linking.dialog_lines
-        dialog_picker = DialogPickerDialog(dialog_lines, clip_block.segment.text, self._dialog_parent)
+        dialog_picker = DialogPickerDialog(dialog_lines, clip_text, self._dialog_parent)
         if dialog_picker.exec() and (chosen_dialog := dialog_picker.get_chosen_dialog()) is not None:
-            self.link_clip(clip_block.rush_path, clip_block.row, chosen_dialog)
+            self.link_clip(rush_path, row, chosen_dialog)
         dialog_picker.deleteLater()
 
     def _set_text(self, clip_block: ClipBlock, text: str) -> None:
@@ -112,9 +114,9 @@ class ClipEditing(QObject):
         self._rushes_tab.set_rush_gain(changed_block.rush_path, rush_gain, is_finished)
         self.is_writing = False
 
-    def _unlink(self, clip_block: ClipBlock) -> None:
+    def unlink_clip(self, rush_path: Path, row: int) -> None:
         """The clip is not a take of its dialog: it leaves the lists."""
-        self._edit(clip_block.rush_path, lambda transcript: with_clip_unlinked(transcript, clip_block.row))
+        self._edit(rush_path, lambda transcript: with_clip_unlinked(transcript, row))
         self.clips_changed.emit()
 
     def _edit(self, rush_path: Path, edit_transcript: Callable[[RushTranscript], RushTranscript]) -> None:
