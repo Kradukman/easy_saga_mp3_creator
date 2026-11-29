@@ -971,7 +971,7 @@ Tools > AI analysis…: explain the local AI, download its models, turn it on or
 
 ## src/easy_saga/ui/application/analysis_resources_box.py
 The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether new rushes are
-- uses: ui.common.ai_models, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
+- uses: ui.common.ai_models, ui.common.hint_label, ui.common.retranslation, ui.common.theme
 - used by: ui.application.rush_analysis_dialog
 - class `AnalysisResourcesBox`: A cores slider (fewer: the computer stays usable; more: the analysis ends sooner) and the automatic switch.
   - methods: __init__, retranslate, showEvent (+1 private)
@@ -980,7 +980,7 @@ The resources the rush analyses may use, in Tools > Rush analysis…: processor 
 
 ## src/easy_saga/ui/application/dialog_matching_box.py
 How the rushes' clips are linked to the script's dialogs, in Tools > Rush analysis…: the longest pause between two
-- uses: ui.common.ai_models, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
+- uses: ui.common.ai_models, ui.common.hint_label, ui.common.retranslation, ui.common.theme
 - used by: ui.application.rush_analysis_dialog
 - class `DialogMatchingBox`: Two spin boxes: the pause between partial takes (seconds) and the sound-alike threshold (percent).
   - signals: matching_settings_changed()
@@ -1116,7 +1116,7 @@ Write the sound library with its tags as Reaper's "Easy Saga sound library" data
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_dialog.py
 Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound library): the sound models and their
-- uses: ui.application.sound_library.reaper_export, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state, ui.common.window_display
+- uses: ui.application.sound_library.reaper_export, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.hint_label, ui.common.retranslation, ui.common.theme, ui.common.window_display
 - used by: ui.application.sound_library.sound_library_window
 - class `SoundAnalysisDialog`
   - signals: reaper_export_requested()
@@ -1172,7 +1172,7 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 
 ## src/easy_saga/ui/application/sound_library/sound_models_box.py
 The sound models in Tools ▸ Sound analysis…: what they do, then their download shown like in every Tools dialog
-- uses: ml.model_files, ui.common.model_download_box, ui.common.retranslation, ui.common.theme.style_state
+- uses: ml.model_files, ui.common.hint_label, ui.common.model_download_box, ui.common.retranslation
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `SoundModelsBox`
   - signals: models_downloaded()
@@ -1203,7 +1203,7 @@ Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound
 
 ## src/easy_saga/ui/application/sound_library/tag_settings_box.py
 How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' answers are combined (cascade, weighted,
-- uses: core.application.sound_library.sound_tag_fusion, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.theme, ui.common.theme.style_state
+- uses: core.application.sound_library.sound_tag_fusion, ui.common.hint_label, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `TagSettingsBox`
   - signals: tags_changed(), words_changed()
@@ -1217,7 +1217,7 @@ How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' an
 
 ## src/easy_saga/ui/application/sound_library/unknown_words_box.py
 Words to check, in Tools ▸ Sound analysis…: the words of the library's file names and of the open project's
-- uses: core.application.sound_library.unknown_words, ml.model_files, ml.word_translation, ui.common.ai_models, ui.common.background_task, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.tables.table_behavior, ui.common.theme.style_state
+- uses: core.application.sound_library.unknown_words, ml.model_files, ml.word_translation, ui.common.ai_models, ui.common.background_task, ui.common.hint_label, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.tables.table_behavior, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `_ProposalSignals`: Made on the GUI thread: each proposal reaches the table there.
   - signals: word_proposed(str, str)
@@ -1409,6 +1409,12 @@ The character highlight colors of the application settings, and their small colo
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
+## src/easy_saga/ui/common/hint_label.py
+The app's secondary text one way: a muted label that wraps (a hint, an explanation, a status).
+- uses: ui.common.theme.style_state
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.model_download_box, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.recommendation_panel, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
+- functions: `build_hint_label()`: `is_centered`: an empty list's hint, in the middle of its space.
+
 ## src/easy_saga/ui/common/keyboard_row.py
 A row of a review list that can be answered with the keyboard.
 - used by: ui.common.pair_suggestions_panel, ui.common.recording_setup_panel
@@ -1443,7 +1449,7 @@ The downloads of the AI models, shared by the whole app (Tools ▸ AI analysis�
 
 ## src/easy_saga/ui/common/model_download_box.py
 How a group of models is shown in a Tools dialog, the same everywhere (AI analysis, Sound analysis; a rush
-- uses: ml.model_files, ui.common.ai_models, ui.common.model_download, ui.common.retranslation, ui.common.theme.style_state
+- uses: ml.model_files, ui.common.ai_models, ui.common.hint_label, ui.common.model_download, ui.common.retranslation, ui.common.theme.style_state
 - used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box
 - class `ModelDownloadBox`
   - signals: models_ready()
@@ -1623,7 +1629,7 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.hint_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1772,7 +1778,7 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
-- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: A button that writes the episode's montage as a Reaper project, and what it wrote.
@@ -1786,7 +1792,7 @@ The Rushes tab of an episode: drop an audio file, see its waveform, play it, see
 
 ## src/easy_saga/ui/episode/rushes/analysis_status_bar.py
 The status row of a rush analysis (its transcript, its voices), one way: what it is doing, a link to the settings
-- uses: ui.common.theme.spacing, ui.common.theme.style_state
+- uses: ui.common.hint_label, ui.common.theme.spacing
 - used by: ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - class `AnalysisStatusBar`
   - signals: settings_requested(), action_clicked()
@@ -1816,7 +1822,7 @@ The left column of Rushes ▸ Characters, like Script ▸ Characters: "Search a 
 
 ## src/easy_saga/ui/episode/rushes/characters/clip_takes_panel.py
 The right column of Rushes ▸ Characters, like Script ▸ Characters' review column: folding sections in a framed,
-- uses: ui.common.collapsible_section, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block
+- uses: ui.common.collapsible_section, ui.common.hint_label, ui.common.retranslation, ui.common.theme.spacing, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block
 - used by: ui.episode.rushes.characters.rush_characters_tab
 - class `ClipTakesPanel`: Lays the clip blocks out (the tab builds them); says when no dialog is chosen or it has no take.
   - methods: __init__, show_takes, set_similar_clips, clear, retranslate (+1 private)
@@ -1907,7 +1913,7 @@ A read-only table of script dialogs, one per row (character, scene, text): the d
 
 ## src/easy_saga/ui/episode/rushes/missing_dialogs_dialog.py
 The dialogs of a character still to record: none of the episode's rushes has a take of them.
-- uses: core.episode.rushes.character_completeness, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialogs_table
+- uses: core.episode.rushes.character_completeness, ui.common.hint_label, ui.common.retranslation, ui.common.theme.spacing, ui.episode.rushes.dialogs_table
 - used by: ui.episode.rushes.rushes_tab
 - class `MissingDialogsDialog`: One character's missing dialogs (scene, text), in script order.
   - signals: script_line_requested(int)
@@ -2055,7 +2061,7 @@ The Rushes feature of an episode: its tabs, Rushes (the audio files), Characters
 
 ## src/easy_saga/ui/episode/rushes/rushes_tab.py
 The Rushes tab of an episode: its audio files, one block each (waveform + controller), in a scrolling list.
-- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.character_completeness, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_model, ui.common.ai_models, ui.common.audio_block, ui.common.retranslation, ui.common.spread_calls, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_linking, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
+- uses: audio.audio_file_info, audio.waveform_peaks, core.episode.rushes.character_completeness, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_model, ui.common.ai_models, ui.common.audio_block, ui.common.hint_label, ui.common.retranslation, ui.common.spread_calls, ui.common.theme.spacing, ui.episode.rushes.dialog_linking, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices
 - used by: ui.episode.episode_preparation, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_section, ui.episode.rushes.takes.rush_takes_tab
 - class `RushesTab`: The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one.
   - signals: rushes_changed(), speech_settings_requested(), script_line_requested(int), dialog_lines_changed(), preparation_changed()
@@ -2781,7 +2787,7 @@ One proposed sound of a cue: the library's player (an audio block, `audio_block.
 
 ## src/easy_saga/ui/episode/sound_design/recommendation_panel.py
 The proposed sounds of the chosen cue, under its details in the Sound design tab.
-- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.file_drop, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block
+- uses: core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.file_drop, ui.common.hint_label, ui.common.retranslation, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block
 - used by: ui.episode.sound_design.sound_design_tab
 - class `RecommendationPanel`
   - signals: suggest_requested(str), files_dropped(list), to_use_toggled(str, bool), remove_requested(str)
@@ -2923,7 +2929,7 @@ What the project tree shows and where (tree, tab, hidden): the one place where t
 
 ## src/easy_saga/ui/navigation/navigation_layout_dialog.py
 View ▸ Customize tree…: where each element goes (tree, tab or hidden), all in one window.
-- uses: ui.common.retranslation, ui.common.theme, ui.navigation.navigation_layout
+- uses: ui.common.hint_label, ui.common.retranslation, ui.common.theme, ui.navigation.navigation_layout
 - used by: ui.navigation.navigation_layout_controller
 - class `NavigationLayoutDialog`: One combo per element, grouped by level (project, episode, script), and a Reset button.
   - signals: layout_chosen(object)
@@ -2994,7 +3000,7 @@ The saga's characters as a two-level tree: each character, then its recording se
 
 ## src/easy_saga/ui/project/characters/project_characters_tab.py
 Characters tab: the saga's characters across all episodes, with their recording setups.
-- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.context_menu, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
+- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.context_menu, ui.common.hint_label, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
 - used by: ui.character_rename_flow, ui.main_window
 - class `ProjectCharactersTab`: The global characters tree with a search field, and the detail of the selected character.
   - signals: character_changed(str, str, str), characters_merge_requested(str, str), episode_character_requested(str, str), similar_characters_merge_requested(str, str), similar_characters_dismissed(str, str), character_selected(str), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), setup_renamed(str, str, str), setup_removed(str, str), episode_line_requested(str, int), actor_assigned(str, str), character_rename_requested(str)

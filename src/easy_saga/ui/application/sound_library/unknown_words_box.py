@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.unknown_words import find_unknown_words
 from easy_saga.ml.model_files import LABEL_MODEL, is_model_downloaded
 from easy_saga.ml.word_translation import propose_english_words
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.ai_models import get_models_folder, get_shared_ai_models
 from easy_saga.ui.common.background_task import BackgroundTask
@@ -52,9 +53,7 @@ class UnknownWordsBox(QGroupBox):
         self._proposal_signals = _ProposalSignals(self)
         self._proposal_signals.word_proposed.connect(self._show_proposal)
         self._rows_by_word: dict[str, int] = {}
-        self.explanation_label = QLabel()
-        self.explanation_label.setWordWrap(True)
-        set_text_role(self.explanation_label, "muted")
+        self.explanation_label = build_hint_label()
         self.word_table = QTableWidget(0, 3)
         self.word_table.setFixedHeight(_TABLE_HEIGHT)
         self.word_table.verticalHeader().setVisible(False)

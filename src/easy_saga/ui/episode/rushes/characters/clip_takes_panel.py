@@ -4,12 +4,12 @@ scrollable column. "Takes of …" holds one clip block per take of the chosen di
 that section as "Possible takes": listen, then Link here."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow, SimilarClipsTable
 
@@ -21,9 +21,7 @@ class ClipTakesPanel(QScrollArea):
         super().__init__()
         self.clip_blocks: list[ClipBlock] = []
         self._dialog_label = ""
-        self.hint_label = QLabel()
-        self.hint_label.setWordWrap(True)
-        set_text_role(self.hint_label, "muted")
+        self.hint_label = build_hint_label()
         takes_content = QWidget()
         self.blocks_layout = QVBoxLayout(takes_content)
         self.blocks_layout.setContentsMargins(0, 0, 0, 0)

@@ -8,9 +8,9 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QVBoxLayout
 
 from easy_saga.ui.common.ai_models import get_matching_settings, set_matching_settings
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.theme.style_state import set_text_role
 
 _PAUSE_RANGE_SECONDS = (1.5, 60.0)
 _SAID_ALIKE_RANGE_PERCENT = (75, 100)
@@ -35,9 +35,7 @@ class DialogMatchingBox(QGroupBox):
         self.said_alike_spin_box.setRange(*_SAID_ALIKE_RANGE_PERCENT)
         self.said_alike_spin_box.setDecimals(0)
         self.said_alike_spin_box.setValue(round(matching_settings.said_alike_letter_similarity * 100))
-        self.hint_label = QLabel()
-        self.hint_label.setWordWrap(True)
-        set_text_role(self.hint_label, "muted")
+        self.hint_label = build_hint_label()
         for spin_box in (self.pause_spin_box, self.said_alike_spin_box):
             spin_box.setKeyboardTracking(False)  # a typed value counts once finished, not at each key
         self.pause_spin_box.valueChanged.connect(self._on_pause_edited)

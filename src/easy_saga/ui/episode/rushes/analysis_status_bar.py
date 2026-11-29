@@ -5,10 +5,10 @@ The panel decides the texts from its state; the bar shows them.
 """
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.theme.spacing import SPACING_S
-from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class AnalysisStatusBar(QWidget):
@@ -17,9 +17,7 @@ class AnalysisStatusBar(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self.status_label = QLabel()
-        self.status_label.setWordWrap(True)
-        set_text_role(self.status_label, "muted")
+        self.status_label = build_hint_label()
         self.status_label.linkActivated.connect(lambda _link: self.settings_requested.emit())
         self.action_button = QPushButton()
         self.action_button.clicked.connect(self.action_clicked)

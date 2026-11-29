@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.navigation.navigation_layout import (
@@ -39,8 +40,7 @@ class NavigationLayoutDialog(QDialog):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._layout = NavigationLayout()
-        self.hint_label = QLabel()
-        self.hint_label.setWordWrap(True)
+        self.hint_label = build_hint_label()
         self.level_labels = {level: QLabel() for level in _LEVELS}
         self.element_labels: dict[str, QLabel] = {}
         self.placement_combos: dict[str, QComboBox] = {}

@@ -12,9 +12,10 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QV
 
 from easy_saga.ml.model_files import ModelSpec, is_model_downloaded
 from easy_saga.ui.common.ai_models import get_models_folder
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.model_download import get_model_download
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
+from easy_saga.ui.common.theme.style_state import set_style_role
 
 BYTES_PER_MEGABYTE = 1024 * 1024
 
@@ -51,9 +52,7 @@ class ModelDownloadBox(QWidget):
         set_style_role(self.download_button, "primary")
         self.download_button.clicked.connect(self._on_download_clicked)
         self.progress_bar = QProgressBar()
-        self.status_label = QLabel()
-        self.status_label.setWordWrap(True)
-        set_text_role(self.status_label, "muted")
+        self.status_label = build_hint_label()
         button_row = QHBoxLayout()
         button_row.addWidget(self.download_button)
         button_row.addWidget(self.progress_bar, stretch=1)

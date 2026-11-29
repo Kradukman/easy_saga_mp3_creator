@@ -29,6 +29,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_settings import read_clip_fade_seconds, read_clip_margin_seconds
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
@@ -59,9 +60,7 @@ class MontageTab(QWidget):
         self._recording_setups = EpisodeRecordingSetups()
         self.title_label = QLabel()
         set_text_role(self.title_label, "title")
-        self.explanation_label = QLabel()
-        self.explanation_label.setWordWrap(True)
-        set_text_role(self.explanation_label, "muted")
+        self.explanation_label = build_hint_label()
         self.generate_button = QPushButton()
         set_style_role(self.generate_button, "primary")
         self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)

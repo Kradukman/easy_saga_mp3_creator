@@ -12,7 +12,6 @@ differently across episodes (arrows + Return, or a click, to answer).
 from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QLabel,
     QMenu,
     QMessageBox,
     QSplitter,
@@ -22,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
@@ -77,8 +77,7 @@ class ProjectCharactersTab(QWidget):
         self.filter_model.setSourceModel(self.characters_model)
         self.search_field = SearchField()
         self.search_field.textChanged.connect(self.filter_model.set_search_text)
-        self.hint_label = QLabel()
-        self.hint_label.setWordWrap(True)
+        self.hint_label = build_hint_label()
         self.characters_tree = self._build_characters_tree()
         self.detail_panel = self._build_detail_panel()
         self.similar_names_panel = SimilarNamesPanel()

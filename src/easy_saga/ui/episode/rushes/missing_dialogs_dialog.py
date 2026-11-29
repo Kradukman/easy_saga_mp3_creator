@@ -4,12 +4,12 @@ Not modal: the user can keep it open while working. A double-click on a dialog s
 """
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.dialogs_table import build_dialogs_table
 
 
@@ -21,9 +21,7 @@ class MissingDialogsDialog(QDialog):
     def __init__(self, completeness: CharacterCompleteness, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.completeness = completeness
-        self.summary_label = QLabel()
-        self.summary_label.setWordWrap(True)
-        set_text_role(self.summary_label, "muted")
+        self.summary_label = build_hint_label()
         self.dialogs_table = build_dialogs_table(completeness.missing, is_speaker_shown=False)  # one character
         self.dialogs_table.setVisible(bool(completeness.missing))
         self.dialogs_table.row_activated.connect(

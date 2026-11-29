@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.sound_analysis_settings import (
     get_fusion_settings,
     get_glossary_text,
@@ -66,14 +67,10 @@ class TagSettingsBox(QGroupBox):
         self.glossary_field = QPlainTextEdit(get_glossary_text())
         self.glossary_field.setMaximumHeight(_GLOSSARY_FIELD_HEIGHT)
         self.glossary_label = QLabel()
-        self.glossary_hint_label = QLabel()
-        self.glossary_hint_label.setWordWrap(True)
-        set_text_role(self.glossary_hint_label, "muted")
+        self.glossary_hint_label = build_hint_label()
         self._glossary_save_timer = QTimer(self, singleShot=True, interval=_GLOSSARY_SAVE_DELAY_MS)
         self._glossary_save_timer.timeout.connect(self._save_glossary)
-        self.own_words_hint_label = QLabel()
-        self.own_words_hint_label.setWordWrap(True)
-        set_text_role(self.own_words_hint_label, "muted")
+        self.own_words_hint_label = build_hint_label()
         self._build_layout()
         self._connect_signals()
         self._show_weight()

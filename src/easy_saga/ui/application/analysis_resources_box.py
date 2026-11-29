@@ -15,9 +15,9 @@ from easy_saga.ui.common.ai_models import (
     set_automatic_analysis_enabled,
     set_cpu_thread_count,
 )
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class AnalysisResourcesBox(QGroupBox):
@@ -30,9 +30,7 @@ class AnalysisResourcesBox(QGroupBox):
         self.cores_slider.setRange(1, count_processor_cores())
         self.cores_slider.setValue(get_cpu_thread_count())
         self.cores_slider.valueChanged.connect(self._on_cores_changed)
-        self.cores_hint_label = QLabel()
-        self.cores_hint_label.setWordWrap(True)
-        set_text_role(self.cores_hint_label, "muted")
+        self.cores_hint_label = build_hint_label()
         self.automatic_checkbox = QCheckBox()
         self.automatic_checkbox.setChecked(is_automatic_analysis_enabled())
         self.automatic_checkbox.toggled.connect(set_automatic_analysis_enabled)

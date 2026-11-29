@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QGroupBox,
-    QLabel,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -21,9 +20,9 @@ from easy_saga.ui.application.sound_library.reaper_export import ReaperExportSta
 from easy_saga.ui.application.sound_library.sound_models_box import SoundModelsBox
 from easy_saga.ui.application.sound_library.tag_settings_box import TagSettingsBox
 from easy_saga.ui.application.sound_library.unknown_words_box import UnknownWordsBox
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.common.window_display import show_in_front
 
 _MINIMUM_WIDTH = 560
@@ -42,9 +41,7 @@ class SoundAnalysisDialog(QDialog):
         self.unknown_words_box = UnknownWordsBox()
         self.unknown_words_box.words_added.connect(self.tag_settings_box.add_glossary_lines)
         self.reaper_box = QGroupBox()
-        self.reaper_state_label = QLabel()
-        self.reaper_state_label.setWordWrap(True)
-        set_text_role(self.reaper_state_label, "muted")
+        self.reaper_state_label = build_hint_label()
         self.write_reaper_button = QPushButton()
         self.write_reaper_button.clicked.connect(self.reaper_export_requested)
         self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog

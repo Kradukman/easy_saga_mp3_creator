@@ -11,14 +11,14 @@ The panel only shows and asks: the Sound design tab keeps the recommendations, s
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
 from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
 from easy_saga.ui.common.file_drop import FileDrop
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.sound_design.library_recommender import SUGGEST, SUGGEST_OTHERS
 from easy_saga.ui.episode.sound_design.recommendation_block import RecommendationBlock
 
@@ -39,13 +39,8 @@ class RecommendationPanel(QWidget):
         self.suggest_button.clicked.connect(lambda: self.suggest_requested.emit(SUGGEST))
         self.suggest_others_button = QPushButton()
         self.suggest_others_button.clicked.connect(lambda: self.suggest_requested.emit(SUGGEST_OTHERS))
-        self.status_label = QLabel()
-        self.status_label.setWordWrap(True)
-        set_text_role(self.status_label, "muted")
-        self.drop_hint_label = QLabel()
-        self.drop_hint_label.setWordWrap(True)
-        self.drop_hint_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        set_text_role(self.drop_hint_label, "muted")
+        self.status_label = build_hint_label()
+        self.drop_hint_label = build_hint_label(is_centered=True)
         self.blocks_layout = QVBoxLayout()
         self.blocks_layout.setSpacing(SPACING_S)
         self.scroll_area = QScrollArea()

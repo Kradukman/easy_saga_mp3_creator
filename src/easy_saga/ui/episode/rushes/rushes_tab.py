@@ -15,7 +15,6 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
-    QLabel,
     QMenu,
     QPushButton,
     QScrollArea,
@@ -37,10 +36,10 @@ from easy_saga.ui.common.ai_models import (
     set_automatic_completeness_enabled,
 )
 from easy_saga.ui.common.audio_block import find_block_to_play, install_space_to_play
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.spread_calls import SpreadCalls
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness, measure_completeness
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -282,10 +281,7 @@ class RushesTab(QWidget):
         self.automatic_button.setMenu(automatic_menu)
         self.automatic_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.open_button = QPushButton()
-        self.hint_label = QLabel()
-        self.hint_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.hint_label.setWordWrap(True)
-        set_text_role(self.hint_label, "muted")
+        self.hint_label = build_hint_label(is_centered=True)
         self.blocks_container = QWidget()
         self.blocks_layout = QVBoxLayout(self.blocks_container)
         self.blocks_layout.setContentsMargins(0, 0, 0, 0)

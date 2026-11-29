@@ -3,12 +3,12 @@
 background, even when the dialog is closed."""
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QGroupBox, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QGroupBox, QVBoxLayout
 
 from easy_saga.ml.model_files import CED_SOUND_MODEL, SOUND_MODELS, ModelSpec
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.model_download_box import ModelDownloadBox
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class SoundModelsBox(QGroupBox):
@@ -16,9 +16,7 @@ class SoundModelsBox(QGroupBox):
 
     def __init__(self) -> None:
         super().__init__()
-        self.explanation_label = QLabel()
-        self.explanation_label.setWordWrap(True)
-        set_text_role(self.explanation_label, "muted")
+        self.explanation_label = build_hint_label()
         self.download_box = ModelDownloadBox(SOUND_MODELS, self._name_model)
         self.download_box.models_ready.connect(self.models_downloaded)
         box_layout = QVBoxLayout(self)
