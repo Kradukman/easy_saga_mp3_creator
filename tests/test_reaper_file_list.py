@@ -22,7 +22,7 @@ def test_every_sound_is_listed_with_its_tags():
         'PATH "/Sons"',
         'FILE "/Sons/horse.wav" 14936 0 905863770 0',
         'DATA "d:Horse; Clip-clop; hooves" "g:SFX" "u:Horse; Clip-clop; hooves; Animal" "l:1:05.432"',
-        "FILE \"/Sons/Water/rain 'heavy'.wav\" 705032704 1 1 0",
+        "FILE '/Sons/Water/rain \"heavy\".wav' 705032704 1 1 0",  # Reaper has no escape: other quotes
     ]
 
 

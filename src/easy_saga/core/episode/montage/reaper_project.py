@@ -10,6 +10,7 @@ half the clip); a muted track has `MUTESOLO 1`. The audio files are referenced, 
 from dataclasses import dataclass
 from pathlib import Path
 
+from easy_saga.core.common.reaper_text import quote_for_reaper
 from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan
 
 REAPER_PROJECT_EXTENSION = "rpp"
@@ -63,7 +64,7 @@ def _flatten_folders(folders: tuple[MontageFolder, ...]) -> list[_FlatTrack]:
 def _write_track(flat_track: _FlatTrack, fade_seconds: float) -> list[str]:
     lines = [
         f"{_INDENT}<TRACK",
-        f"{_INDENT * 2}NAME {_quote(flat_track.name)}",
+        f"{_INDENT * 2}NAME {quote_for_reaper(flat_track.name)}",
         f"{_INDENT * 2}{_write_isbus(flat_track)}",
     ]
     if flat_track.is_muted:
@@ -97,9 +98,9 @@ def _write_item(clip: MontageClip, fade_seconds: float) -> list[str]:
         f"{item_indent}FADEOUT 1 {item_fade_seconds} 0 1 0 0 0",
         f"{item_indent}SOFFS {_format_number(clip.rush_start_seconds)}",
         f"{item_indent}VOLPAN {_format_number(volume)} 0 1 -1",
-        f"{item_indent}NAME {_quote(clip.name)}",
+        f"{item_indent}NAME {quote_for_reaper(clip.name)}",
         f"{item_indent}<SOURCE {_SOURCE_TYPES.get(extension, 'WAVE')}",
-        f"{item_indent}{_INDENT}FILE {_quote(clip.rush_path)}",
+        f"{item_indent}{_INDENT}FILE {quote_for_reaper(clip.rush_path)}",
         f"{item_indent}>",
         f"{_INDENT * 2}>",
     ]
@@ -108,12 +109,3 @@ def _write_item(clip: MontageClip, fade_seconds: float) -> list[str]:
 def _format_number(value: float) -> str:
     """Seconds and factors to the microsecond, without useless zeros ("1.5", "0")."""
     return f"{value:.6f}".rstrip("0").rstrip(".")
-
-
-def _quote(text: str) -> str:
-    """A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.
-    Reaper has no escape character, so a text holding all three loses its backticks (turned into single quotes)."""
-    for quote in ('"', "'", "`"):
-        if quote not in text:
-            return f"{quote}{text}{quote}"
-    return "`" + text.replace("`", "'") + "`"

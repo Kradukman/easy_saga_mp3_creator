@@ -125,7 +125,7 @@ Make the sound library's file list a database of Reaper's Media Explorer.
 
 ## src/easy_saga/core/application/sound_library/reaper_file_list.py
 The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text file), with the tags.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.common.file_writing
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.common.file_writing, core.common.reaper_text
 - used by: ui.application.sound_library.reaper_export
 - functions: `write_reaper_file_list()`: Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file.; `build_reaper_file_list()`
 - constants: DESCRIPTION_TAG_COUNT, SOUND_GENRE
@@ -183,6 +183,11 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").
 - constants: TEMPORARY_SUFFIX
 
+## src/easy_saga/core/common/reaper_text.py
+Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way.
+- used by: core.application.sound_library.reaper_file_list, core.episode.montage.reaper_project
+- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.
+
 ## src/easy_saga/core/common/spelling_dictionaries.py
 The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
 - used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling
@@ -228,7 +233,7 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
-- uses: core.episode.montage.montage_plan
+- uses: core.common.reaper_text, core.episode.montage.montage_plan
 - used by: ui.episode.montage.montage_tab
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, and whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
