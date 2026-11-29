@@ -35,13 +35,13 @@ link, hidden, as an automatic Outtake.
 
 import difflib
 import re
-import unicodedata
 from functools import lru_cache
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.rushes.rush_transcript import (
     NO_MARKS,
     NOT_TAKE_KINDS,
@@ -281,11 +281,9 @@ def measure_similarity(
 
 
 def normalize_words(text: str) -> list[str]:
-    """Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"])."""
-    without_accents = "".join(
-        character for character in unicodedata.normalize("NFKD", text) if not unicodedata.combining(character)
-    )
-    return re.findall(r"[a-z0-9]+", without_accents.lower())
+    """Lower-case words without accents, ligatures or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"], "cœur"
+    → ["coeur"])."""
+    return split_words(text)
 
 
 def _join_sounds(words: list[str]) -> str:

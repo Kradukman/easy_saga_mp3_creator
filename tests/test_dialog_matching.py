@@ -487,3 +487,10 @@ def test_the_casting_keeps_a_character_of_the_same_actor_and_excludes_another_ac
     assert [marks.kind for marks in all_of_leia.clip_marks][1:3] == [TakeKind.GOOD, TakeKind.GOOD]  # 2 of 2: hers
     assert other_actor.clip_marks[2].kind == TakeKind.OUTTAKE  # Pomme plays Leia, not this voice
     assert _linked_texts(other_actor, EXCLUSION_DIALOGS)[1] == "Et maintenant ? Où va-t'on ce soir ?"
+
+
+def test_a_word_with_a_ligature_is_one_word_and_matches_its_spelled_out_form():
+    from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+
+    assert normalize_words("Mon cœur, ma sœur !") == ["mon", "coeur", "ma", "soeur"]
+    assert measure_similarity("mon coeur", "Mon cœur") == 1.0

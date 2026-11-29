@@ -31,9 +31,10 @@ The numbers were tuned on two folders: game sound effects (impacts, animals, cro
 recordings (footsteps in snow, doors, room tones): see the comments next to them.
 """
 
-import re
 from dataclasses import dataclass, field
 from enum import Enum
+
+from easy_saga.core.common.text_folding import split_words
 
 
 class FusionMode(Enum):
@@ -148,7 +149,7 @@ def _is_said_by(word: str, tags: list[str]) -> bool:
 
 
 def _get_singular_parts(text: str) -> set[str]:
-    return {part.removesuffix("s") for part in re.findall(r"[a-z]+", text.casefold())}
+    return {part.removesuffix("s") for part in split_words(text, r"[a-z]+")}
 
 
 def get_clap_relative_scores(clap_scores: dict[str, float]) -> dict[str, float]:

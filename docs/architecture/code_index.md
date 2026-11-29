@@ -93,7 +93,7 @@ The sound library: the folders of sounds given by the user, scanned with their s
 
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
-- uses: core.application.sound_library.sound_glossary
+- uses: core.application.sound_library.sound_glossary, core.common.text_folding
 - used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
@@ -132,13 +132,15 @@ The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text 
 
 ## src/easy_saga/core/application/sound_library/sound_glossary.py
 French words of sound design (file names, the script's sound-design lines), in English: the language CLAP and
+- uses: core.common.text_folding
 - used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.common.sound_analysis_settings
 - class `WordKind`
-- functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `fold_accents()`: "Fenêtre" → "Fenetre", "cœur" → "coeur": file names are written with or without accents.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
+- functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
 - constants: BUILT_IN_GLOSSARY_PATH, GENERIC_WORDS
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
+- uses: core.common.text_folding
 - used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
 - class `FusionMode`
 - class `FusionSettings`
@@ -170,6 +172,14 @@ The words of the user's file names and sound-design lines that the glossary does
 - used by: ui.application.sound_library.unknown_words_box
 - functions: `find_unknown_words()`: (word, how many times it was found) of the texts' unknown words, most frequent first, then alphabetically.
 - constants: SHORTEST_WORD, FRENCH_LITTLE_WORDS
+
+## src/easy_saga/core/common/__init__.py
+What every level and feature of the core shares (like ui/common): text folding, and more to come.
+
+## src/easy_saga/core/common/text_folding.py
+Text compared without its accents, ligatures or case: the one place that folds text in the core.
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.rushes.dialog_matching, core.episode.script.name_matching, core.project.recording_setups
+- functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):
 
 ## src/easy_saga/core/episode/__init__.py
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
@@ -236,7 +246,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
-- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: audio.srt_file, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
@@ -244,7 +254,7 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 - class `ScoredDialog`: A dialog compared with a clip: how alike they are, and the kind of take the clip would be (None: not one).
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, is_excluded, are_parts_in_order, follow_link (+3 private)
-- functions: `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `score_clip()`: The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared).; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).; `normalize_words()`: Lower-case words without accents or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"]).
+- functions: `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first.; `score_clip()`: The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared).; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).; `normalize_words()`: Lower-case words without accents, ligatures or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"], "cœur"
 - constants: GOOD_TAKE_SIMILARITY, GOOD_TAKE_COVERAGE, BAD_TAKE_PRECISION, GOOD_TAKE_LETTER_COVERAGE, BAD_TAKE_SHORTEST_MATCH, JOIN_LARGEST_PAUSE_SECONDS, JOIN_LARGEST_CLIP_COUNT, JOIN_LARGEST_OVERLAP_WORDS, DEFAULT_MATCHING_SETTINGS
 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
@@ -617,8 +627,9 @@ Entry point to read a script file of any supported format.
 
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
-- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, core.project.recording_setups, ui.character_rename_flow, ui.episode.script.character_rename_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
-- functions: `remove_accents()`: The text with its accents removed: "Élève" -> "Eleve".; `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
+- uses: core.common.text_folding
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.episode.script.character_rename_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
+- functions: `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
@@ -766,7 +777,7 @@ Save and load a project folder.
 
 ## src/easy_saga/core/project/recording_setups.py
 Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, recorded two ways.
-- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_structure, core.project.project_characters, core.project.project_model
+- uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_structure, core.project.project_characters, core.project.project_model
 - used by: core.episode.montage.montage_plan, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_tab, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterLine`: One speech of a character, in one episode.
 - class `SetupSuggestion`: A marker that may be a recording setup of the character.

@@ -6,23 +6,18 @@ finds names as whole words in a text with the same tolerance ("AL" is not in "AL
 """
 
 import re
-import unicodedata
 from collections.abc import Iterable
 from functools import lru_cache
+
+from easy_saga.core.common.text_folding import fold_accents, fold_text
 
 _COMBINING_MARKS = "[̀-ͯ]*"  # accents written as separate marks after a letter
 _ACCENTED_LETTERS_RANGE = range(0x00C0, 0x0250)  # Latin-1 supplement and Latin extended A / B
 
 
-def remove_accents(text: str) -> str:
-    """The text with its accents removed: "Élève" -> "Eleve"."""
-    decomposed_text = unicodedata.normalize("NFKD", text)
-    return "".join(character for character in decomposed_text if not unicodedata.combining(character))
-
-
 def name_key(name: str) -> str:
     """The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1"."""
-    return " ".join(remove_accents(name).casefold().split())
+    return " ".join(fold_text(name).split())
 
 
 def build_whole_word_pattern(names: Iterable[str]) -> re.Pattern:
@@ -62,7 +57,7 @@ def _list_accented_letters() -> dict[str, str]:
     accented_letters_by_letter: dict[str, str] = {}
     for code_point in _ACCENTED_LETTERS_RANGE:
         accented_letter = chr(code_point).lower()
-        base_letter = remove_accents(accented_letter)
+        base_letter = fold_accents(accented_letter)
         if len(base_letter) == 1 and base_letter != accented_letter and base_letter.isalpha():
             if accented_letter not in accented_letters_by_letter.get(base_letter, ""):
                 accented_letters_by_letter[base_letter] = (

@@ -24,10 +24,11 @@ sound that fills a place), `place` (taverne, couloir, bar: a place), `quality` (
 `GENERIC_WORDS` are words of file and folder names that say nothing about the sound (bruitages, sfx, take, final…).
 """
 
-import unicodedata
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
+
+from easy_saga.core.common.text_folding import fold_accents
 
 
 class WordKind(Enum):
@@ -117,14 +118,6 @@ GENERIC_WORDS = frozenset(
         "wavs", "soundfx", "sounds", "samples", "sample",
     }
 )  # fmt: skip
-
-
-def fold_accents(text: str) -> str:
-    """ "Fenêtre" → "Fenetre", "cœur" → "coeur": file names are written with or without accents."""
-    text = text.replace("œ", "oe").replace("Œ", "Oe").replace("æ", "ae").replace("Æ", "Ae")
-    return "".join(
-        character for character in unicodedata.normalize("NFD", text) if unicodedata.category(character) != "Mn"
-    )
 
 
 def parse_user_glossary(glossary_text: str) -> dict[str, str]:

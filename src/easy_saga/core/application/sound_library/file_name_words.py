@@ -24,10 +24,10 @@ from pathlib import Path
 
 from spellchecker import SpellChecker
 
+from easy_saga.core.common.text_folding import fold_accents
 from easy_saga.core.application.sound_library.sound_glossary import (
     GENERIC_WORDS,
     WordKind,
-    fold_accents,
     french_word_forms,
     load_built_in_glossary,
     load_glossary_kinds,
