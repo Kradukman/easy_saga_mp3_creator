@@ -108,6 +108,28 @@ All tables look and act alike; `tests/test_code_quality.py` checks that every ta
   (`TableColumn.edit_text`).
 - Cmd/Ctrl+C copies the current cell in every table (the behavior gives it).
 
+## 1c. Every audio block inherits `AudioBlock` (`ui/common/audio_block.py`)
+
+An audio block is a card that shows and plays one audio file: `RushBlock` (a rush, Rushes tab), `ClipBlock` (a clip of a
+rush, Rushes ▸ Characters and Takes), `AudioPlayerBlock` (a sound, the sound library) and `RecommendationBlock`
+(inherits `AudioPlayerBlock`, Sound design). `tests/test_code_quality.py` checks that the waveform, the playback, the
+controller and the volume are created only in `AudioBlock`.
+- **The parent holds what every block has**: its parts (`waveform_view`, `transport_bar`, `playback`, `volume` and the
+  "Volume changed" note), the layout (a `header_layout` the block fills, wrapping or not; `add_below` for its own
+  parts), the wiring (playhead, seek, Play / Stop / Zoom / Whole file / time code, `activated` for Space,
+  `playback_started`), `show_audio` / `show_waveform` / `forget_audio`, **one block plays at a time in the whole app**,
+  and `get_waveform_cache_folder` (the waveforms are cached).
+- **A block changes what differs through the hooks**: `on_position`, `on_playing_changed`, `toggle_play_pause`, `stop`,
+  `show_whole`, `go_to_time`, `build_waveform_menu`, `retranslate` (each calls `super()` when it adds to the usual).
+  Its own parts go in its header or below (a transcript, a clip's kinds, a text field, a score).
+- **Adding a feature to an audio block: first decide where it goes, and say it in the plan.**
+  - Every block would want it → `AudioBlock` (e.g. a loop button, a playback speed, a keyboard shortcut on the
+    waveform, a new way to change the volume, a marker on the waveform, the cache). It then appears in every block.
+  - Only one kind of audio needs it → that block (e.g. a transcript line from a selection: rushes; trimming the clip's
+    edges or its kind: clips; tags, "To use": library and recommendations). Two blocks out of four → the closest
+    common parent, or `AudioBlock` with a switch only if the others would never be harmed by it.
+  - Never copy a part or a wiring of `AudioBlock` into a block: override its hook instead.
+
 ## 2. No over-engineering
 
 - Build the simplest thing that meets the feature spec in `features_txt/`. No speculative options or settings.

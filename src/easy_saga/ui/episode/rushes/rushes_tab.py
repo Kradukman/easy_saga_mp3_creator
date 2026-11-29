@@ -335,7 +335,6 @@ class RushesTab(QWidget):
     def _add_block(self, rush_path: Path) -> RushBlock:
         block = RushBlock(rush_path)
         block.remove_requested.connect(lambda: self.remove_block(block))
-        block.playback_started.connect(lambda: self._pause_other_blocks(block))
         block.activated.connect(lambda: self._set_active_block(block))
         self.loading.watch_drops_on(block.waveform_view.viewport())
         self.transcripts.follow_block(block)
@@ -379,11 +378,6 @@ class RushesTab(QWidget):
 
     def _set_active_block(self, block: RushBlock) -> None:
         self._active_block = block
-
-    def _pause_other_blocks(self, playing_block: RushBlock) -> None:
-        for block in self.blocks:
-            if block is not playing_block:
-                block.pause()
 
     def _on_loading_progressed(self, rush_path: Path, percent_read: int) -> None:
         block = self.find_block(rush_path)

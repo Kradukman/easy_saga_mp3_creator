@@ -170,14 +170,8 @@ class RushCharactersTab(QWidget):
     def _build_clip_block(self, rush_path: Path, row: int) -> ClipBlock | None:
         clip_block = self.clip_editing.build_clip_block(rush_path, row)
         if clip_block is not None:
-            clip_block.playback_started.connect(lambda: self._pause_other_blocks(clip_block))
             clip_block.activated.connect(lambda: setattr(self, "_active_block", clip_block))
         return clip_block
-
-    def _pause_other_blocks(self, playing_block: ClipBlock) -> None:
-        for clip_block in self.takes_panel.clip_blocks:
-            if clip_block is not playing_block:
-                clip_block.pause()
 
     def _toggle_active_clip(self) -> None:
         target_block = self._active_block or next(iter(self.takes_panel.clip_blocks), None)

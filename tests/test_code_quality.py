@@ -208,3 +208,20 @@ def test_every_table_is_built_on_the_shared_table():
 
     assert not hand_made_tables, "Build these tables on ui/common/tables/: " + ", ".join(hand_made_tables)
     assert not home_only_uses, "\n".join(home_only_uses)
+
+
+# Every audio block inherits ui/common/audio_block.py: its parts are created there only.
+_AUDIO_BLOCK_PARTS = ("AudioPlayback", "WaveformView", "TransportBar", "AudioVolume")
+
+
+def test_every_audio_block_inherits_the_shared_audio_block():
+    """A new audio block inherits AudioBlock; a feature every block wants goes to AudioBlock, not to one block."""
+    hand_made_parts = [
+        f"{module_path.relative_to(SOURCE_ROOT)} creates {part}"
+        for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
+        if str(module_path.relative_to(SOURCE_ROOT)) != "ui/common/audio_block.py"
+        for part in _AUDIO_BLOCK_PARTS
+        if re.search(rf"(?<!class )\b{part}\(", module_path.read_text(encoding="utf-8"))
+    ]
+
+    assert not hand_made_parts, "\n".join(hand_made_parts)

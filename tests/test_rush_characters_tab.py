@@ -92,7 +92,7 @@ def test_a_clip_playing_past_its_end_goes_back_to_its_start(qtbot, tmp_path, mon
     clip_block = characters_tab.takes_panel.clip_blocks[0]
     monkeypatch.setattr(clip_block.playback, "is_playing", lambda: True)
 
-    clip_block._on_position_changed(4.02)  # just past the clip's end, while playing
+    clip_block.on_position(4.02)  # just past the clip's end, while playing
 
     assert clip_block.playback.get_position_seconds() == 2.0  # back to its start
 

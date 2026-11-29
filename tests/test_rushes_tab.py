@@ -260,8 +260,8 @@ def test_one_rush_sounds_at_a_time_and_space_goes_to_the_last_one_used(qtbot, tm
     toggled_blocks = []
     second_block.toggle_play_pause = lambda: toggled_blocks.append(second_block)
 
-    second_block.playback_started.emit()
-    assert paused_blocks == [first_block]
+    second_block.on_playing_changed(True)  # it starts playing: every other audio block of the app pauses
+    assert first_block in paused_blocks and second_block not in paused_blocks
 
     second_block.transport_bar.stop_button.click()  # using a block makes it the active one
     rushes_tab.toggle_active_rush()

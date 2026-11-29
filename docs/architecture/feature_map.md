@@ -53,6 +53,12 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
+- **Audio blocks** — `ui/common/audio_block.py` (`AudioBlock`: card, waveform, controller, playback, volume, header
+  row + `add_below`, hooks `on_position` / `on_playing_changed` / `toggle_play_pause` / `stop` / `show_whole` /
+  `go_to_time` / `build_waveform_menu`, one block plays at a time app-wide, `get_waveform_cache_folder`). Children:
+  `rushes/rush_block.py` (`RushBlock`), `rushes/clip_block.py` (`ClipBlock`), `common/audio_player_block.py`
+  (`AudioPlayerBlock`) → `sound_design/recommendation_block.py` (`RecommendationBlock`). A feature for every block →
+  `AudioBlock`; for one kind of audio → that block (`expert-gui-pyside-developer` § 1c).
 - **Tables** — `ui/common/tables/`: `table_column.py` (`TableColumn`, `ColumnChoices`, `Choice`, `SEPARATOR`),
   `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`),
   `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a

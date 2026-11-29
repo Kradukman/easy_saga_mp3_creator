@@ -96,6 +96,9 @@ which ones were updated.
 - **Consistency is a rule, not a wish**: a behavior the user sees in two places is built once and reused (every table
   on `ui/common/tables/`, every re-assign by a list); when the user asks for it, the rule goes into the skills and,
   when it can, into `tests/test_code_quality.py`.
+- **Shared parents for repeated widgets**: the tables (`ui/common/tables/`) and the audio blocks
+  (`ui/common/audio_block.py`). A feature request touching one of them starts with the question "parent or this one
+  only?" (see `expert-gui-pyside-developer` § 1b and § 1c), answered in the plan.
 - **Where pre-saved work lives**: caches derived from the user's files in the app's cache folder
   (`QStandardPaths.CacheLocation`, e.g. `waveforms/`), signatures of a result's inputs in the project's episode file
   (e.g. `linking_signature`). Never a cache inside the user's audio folders.

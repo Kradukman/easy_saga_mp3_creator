@@ -103,6 +103,7 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
 4. French strings (longer) do not truncate: labels have room, no fixed widths on text.
 5. Spacing on the scale, edges aligned, one primary action per dialog.
 6. No hex color or `setStyleSheet` added in a feature file.
+6c. A new audio block inherits `AudioBlock` (same card, waveform, controller and volume as the others).
 6b. A new table is a `DataTable` (or has `attach_table_behavior`): its columns can be dragged, its lists open the same
     way as the others.
 7. Scrolling a long script and switching tabs are still instant.

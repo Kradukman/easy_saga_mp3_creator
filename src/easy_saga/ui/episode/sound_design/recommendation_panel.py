@@ -3,7 +3,7 @@
 On top, "Suggest" (look again: the library may have new sounds) and "Suggest others" (the next best ones), with a
 line saying what happens ("Searching your library…", nothing close enough, the library not analysed yet); below, one
 block per sound (`recommendation_block.py`), to pre-listen to it and to choose it. Audio files dropped on the panel
-are added to the cue. Only one block plays at a time.
+are added to the cue. Only one block plays at a time (every audio block of the app: `audio_block.py`).
 
 The panel only shows and asks: the Sound design tab keeps the recommendations, searches and saves them.
 """
@@ -109,13 +109,7 @@ class RecommendationPanel(QWidget):
         block = RecommendationBlock(recommended_sound)
         block.to_use_toggled.connect(self.to_use_toggled)
         block.remove_requested.connect(self.remove_requested)
-        block.playback_started.connect(lambda: self._pause_other_blocks(block))
         return block
-
-    def _pause_other_blocks(self, playing_block: RecommendationBlock) -> None:
-        for block in self.blocks:
-            if block is not playing_block:
-                block.pause()
 
     def _build_layout(self) -> None:
         buttons_layout = QHBoxLayout()

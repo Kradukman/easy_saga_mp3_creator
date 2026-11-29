@@ -1,33 +1,28 @@
 """One take of a dialog in Rushes ▸ Characters and Rushes ▸ Takes: a clip of a rush, shown and played on its own.
 
-A card like the rush block, with the same waveform, playback and controller, but limited to the clip: the waveform
-shows the clip (a band) with a margin on each side, and Play plays the clip only. Dragging an edge of the band
-trims or extends the clip (`times_changed`); a drag up or down changes the volume of the clip's passage (the rush's
-gain, shared with its block in the Rushes tab: `gain_changed`), reset from the right-click menu. The header has the
-rush, the clip's times, its kind (a button per kind, a second click clears it; Outtake and Blooper set it aside:
-it leaves the dialog's takes) and Unlink; under the controller, its text.
+An audio block (`ui/common/audio_block.py`: waveform, playback, controller, volume, one plays at a time) limited to the
+clip: the waveform shows the clip (a band) with a margin on each side, and Play plays the clip only (the hooks
+`toggle_play_pause`, `stop`, `show_whole`, `go_to_time`, `on_position` say so). Dragging an edge of the band trims or
+extends the clip (`times_changed`); a drag up or down changes the volume of the clip's passage (the rush's gain,
+shared with its block in the Rushes tab: `gain_changed`), reset from the right-click menu. The header has the rush,
+the clip's times, its kind (a button per kind with its color dot, a second click clears it; Outtake and Blooper set it
+aside: it leaves the dialog's takes), Unlink and Move…; under the controller, its text.
 The block only shows and asks: the tab applies the changes to the rush's transcript.
 """
 
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QLineEdit, QMenu, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QButtonGroup, QLabel, QLineEdit, QMenu, QToolButton
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, TakeKind
-from easy_saga.ui.common.flow_layout import FlowLayout
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
-from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
-from easy_saga.ui.common.audio_playback import AudioPlayback
-from easy_saga.ui.common.transport_bar import TransportBar
-from easy_saga.ui.common.audio_volume import AudioVolume
-from easy_saga.ui.common.waveform_view import WaveformView
+from easy_saga.ui.common.audio_block import AudioBlock
+from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
     get_take_kind_icon,
@@ -38,7 +33,7 @@ CLIP_WAVEFORM_HEIGHT = 110
 _END_TOLERANCE_SECONDS = 0.05  # a play from just before the end starts the clip again
 
 
-class ClipBlock(QFrame):
+class ClipBlock(AudioBlock):
     """A clip (rush path + row in its transcript) with its waveform, controller, kind and text."""
 
     kind_chosen = Signal(object)  # TakeKind or None
@@ -47,8 +42,6 @@ class ClipBlock(QFrame):
     text_edited = Signal(str)
     times_changed = Signal(float, float)  # the clip trimmed or extended: (start, end) in seconds
     gain_changed = Signal(object, bool)  # (the rush's new RushGain, is the change finished)
-    playback_started = Signal()  # the tab pauses the other clips
-    activated = Signal()  # the user acted on this clip: Space now plays / pauses it
 
     def __init__(
         self,
@@ -60,53 +53,23 @@ class ClipBlock(QFrame):
         duration_seconds: float,
         rush_gain: RushGain = RushGain(),
     ) -> None:
-        super().__init__()
-        set_style_role(self, "card")
+        super().__init__(CLIP_WAVEFORM_HEIGHT, is_header_wrapping=True)  # narrow takes column: the header wraps
         self.rush_path = rush_path
         self.row = row
         self.segment = segment
         self._build_header(clip_marks.kind)
-        self.waveform_view = WaveformView()
-        self.waveform_view.setFixedHeight(CLIP_WAVEFORM_HEIGHT)
-        self.transport_bar = TransportBar()
         self.text_field = QLineEdit(segment.text)
         self.text_field.editingFinished.connect(self._on_text_edited)
-        self.playback = AudioPlayback(self)
-        self.volume_note_label = QLabel()
-        set_text_role(self.volume_note_label, "muted")
-        self.volume = AudioVolume(self.waveform_view, self.playback, self.volume_note_label)
+        self.add_below(self.text_field)
         self.volume.set_gain(rush_gain)
         self.volume.gain_changed.connect(self.gain_changed)
-        self._is_loaded = waveform_peaks is not None
-        self._build_layout()
-        self._connect_parts()
+        self.waveform_view.clip_edges_changed.connect(self._on_clip_edges_changed)
         if waveform_peaks is not None:
-            self.waveform_view.show_peaks(waveform_peaks, duration_seconds)
+            self.show_audio(rush_path, waveform_peaks, duration_seconds)
             self.waveform_view.show_clip(segment.start_seconds, segment.end_seconds)
             self.transport_bar.set_duration(segment.end_seconds - segment.start_seconds)
-            self.playback.load(rush_path)
             self.playback.seek(segment.start_seconds)
-        self.waveform_view.setVisible(self._is_loaded)
-        self.transport_bar.setVisible(self._is_loaded)
         self.retranslate()
-        follow_changes(self, on_language_change=self.retranslate)
-
-    def toggle_play_pause(self) -> None:
-        """Play the clip (from its start, unless paused inside it), or pause."""
-        if not self._is_loaded:
-            return
-        if not self.playback.is_playing():
-            position = self.playback.get_position_seconds()
-            is_inside_clip = self.segment.start_seconds <= position < self.segment.end_seconds - _END_TOLERANCE_SECONDS
-            if not is_inside_clip:
-                self.playback.seek(self.segment.start_seconds)
-        self.playback.toggle_play_pause()
-
-    def pause(self) -> None:
-        self.playback.pause()
-
-    def release(self) -> None:
-        self.playback.unload()
 
     def get_chosen_kind(self) -> TakeKind | None:
         """The kind whose button is down (the group is not exclusive, so Qt's checkedButton() does not tell)."""
@@ -116,6 +79,7 @@ class ClipBlock(QFrame):
         return None
 
     def retranslate(self) -> None:
+        super().retranslate()
         self.times_label.setText(
             f"{format_time_code(self.segment.start_seconds)} – {format_time_code(self.segment.end_seconds)}"
         )
@@ -126,9 +90,51 @@ class ClipBlock(QFrame):
         self.move_button.setText(self.tr("Move to another line…"))
         self.move_button.setToolTip(self.tr("This clip is a take of another dialog: choose it"))
         self.text_field.setPlaceholderText(self.tr("What is said in the clip"))
-        self.volume.retranslate()
-        if not self._is_loaded:
+        if not self.is_loaded():
             self.times_label.setText(self.times_label.text() + "  " + self.tr("(the rush is still loading)"))
+
+    # ----- The clip plays alone (hooks of AudioBlock) ------------------------------------
+
+    def toggle_play_pause(self) -> None:
+        """Play the clip (from its start, unless paused inside it), or pause."""
+        if not self.is_loaded():
+            return
+        if not self.playback.is_playing():
+            position = self.playback.get_position_seconds()
+            is_inside_clip = self.segment.start_seconds <= position < self.segment.end_seconds - _END_TOLERANCE_SECONDS
+            if not is_inside_clip:
+                self.playback.seek(self.segment.start_seconds)
+        self.playback.toggle_play_pause()
+
+    def stop(self) -> None:
+        """Stop at the clip's start."""
+        self.playback.pause()
+        self.playback.seek(self.segment.start_seconds)
+
+    def show_whole(self) -> None:
+        """ "Whole file" in a clip block: the whole clip, with its margins."""
+        self.waveform_view.show_clip(self.segment.start_seconds, self.segment.end_seconds)
+
+    def go_to_time(self, clip_seconds: float) -> None:
+        """A time typed in the clip's time code: counted from the clip's start, like the one shown."""
+        self.playback.seek(self.segment.start_seconds + clip_seconds)
+        self.activated.emit()
+
+    def on_position(self, seconds: float) -> None:
+        """The clip plays alone: at its end, the playback stops and goes back to its start."""
+        if self.playback.is_playing() and seconds >= self.segment.end_seconds:
+            self.stop()
+            return
+        self.transport_bar.set_position(max(0.0, seconds - self.segment.start_seconds))
+        self.waveform_view.set_playhead(seconds, self.playback.is_playing())
+
+    def build_waveform_menu(self) -> QMenu:
+        """The clip waveform's right-click menu: reset the volume of the clip or of the whole rush."""
+        waveform_menu = QMenu(self)
+        self.volume.add_reset_entries(waveform_menu, self.waveform_view.get_clip_band(), is_clip=True)
+        return waveform_menu
+
+    # ----- Its own parts ------------------------------------------------------------------
 
     def _build_header(self, take_kind: TakeKind | None) -> None:
         self.file_name_label = QLabel(self.rush_path.name)
@@ -156,81 +162,15 @@ class ClipBlock(QFrame):
         self.move_button = QToolButton()
         self.move_button.setAutoRaise(True)
         self.move_button.clicked.connect(self.move_requested)
-
-    def _build_layout(self) -> None:
-        # The header wraps when the takes column is narrow: never a width that cuts the card.
-        header_row = QWidget()
-        header_layout = FlowLayout(header_row, SPACING_S, SPACING_S)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.addWidget(self.file_name_label)
-        header_layout.addWidget(self.times_label)
-        header_layout.addWidget(self.volume_note_label)
-        for kind_button in self.kind_buttons.buttons():
-            header_layout.addWidget(kind_button)
-        header_layout.addWidget(self.unlink_button)
-        header_layout.addWidget(self.move_button)
-        block_layout = QVBoxLayout(self)
-        block_layout.setContentsMargins(SPACING_M, SPACING_S, SPACING_M, SPACING_M)
-        block_layout.setSpacing(SPACING_S)
-        block_layout.addWidget(header_row)
-        block_layout.addWidget(self.waveform_view)
-        block_layout.addWidget(self.transport_bar)
-        block_layout.addWidget(self.text_field)
-
-    def _connect_parts(self) -> None:
-        self.playback.position_changed.connect(self._on_position_changed)
-        self.playback.playing_changed.connect(self._on_playing_changed)
-        self.waveform_view.seek_requested.connect(self.playback.seek)
-        self.waveform_view.seek_requested.connect(self.activated)
-        self.waveform_view.clip_edges_changed.connect(self._on_clip_edges_changed)
-        self.waveform_view.context_menu_requested.connect(self._show_waveform_menu)
-        transport_bar = self.transport_bar
-        transport_bar.play_pause_clicked.connect(self.toggle_play_pause)
-        transport_bar.stop_clicked.connect(self._stop_at_clip_start)
-        transport_bar.zoom_in_clicked.connect(self.waveform_view.zoom_in)
-        transport_bar.zoom_out_clicked.connect(self.waveform_view.zoom_out)
-        transport_bar.fit_clicked.connect(self._show_clip_again)
-        transport_bar.time_code_entered.connect(self._go_to_clip_time)
-        for button_signal in (transport_bar.play_pause_clicked, transport_bar.stop_clicked):
-            button_signal.connect(self.activated)
-
-    def build_waveform_menu(self) -> QMenu:
-        """The clip waveform's right-click menu: reset the volume of the clip or of the whole rush."""
-        waveform_menu = QMenu(self)
-        self.volume.add_reset_entries(waveform_menu, self.waveform_view.get_clip_band(), is_clip=True)
-        return waveform_menu
-
-    def _show_waveform_menu(self, global_position: QPoint) -> None:
-        waveform_menu = self.build_waveform_menu()
-        waveform_menu.exec(global_position)
-        waveform_menu.deleteLater()
-
-    def _stop_at_clip_start(self) -> None:
-        self.playback.pause()
-        self.playback.seek(self.segment.start_seconds)
-
-    def _go_to_clip_time(self, clip_seconds: float) -> None:
-        """A time typed in the clip's time code: counted from the clip's start, like the one shown."""
-        self.playback.seek(self.segment.start_seconds + clip_seconds)
-        self.activated.emit()
-
-    def _show_clip_again(self) -> None:
-        """ "Whole file" in a clip block: the whole clip, with its margins."""
-        self.waveform_view.show_clip(self.segment.start_seconds, self.segment.end_seconds)
-
-    def _on_position_changed(self, seconds: float) -> None:
-        """The clip plays alone: at its end, the playback stops and goes back to its start."""
-        if self.playback.is_playing() and seconds >= self.segment.end_seconds:
-            self._stop_at_clip_start()
-            return
-        self.transport_bar.set_position(max(0.0, seconds - self.segment.start_seconds))
-        self.waveform_view.set_playhead(seconds, self.playback.is_playing())
-
-    def _on_playing_changed(self, is_playing: bool) -> None:
-        self.transport_bar.set_playing(is_playing)
-        if is_playing:
-            self.playback_started.emit()
-            self.activated.emit()
+        for header_widget in (
+            self.file_name_label,
+            self.times_label,
+            self.volume_note_label,
+            *self.kind_buttons.buttons(),
+            self.unlink_button,
+            self.move_button,
+        ):
+            self.header_layout.addWidget(header_widget)
 
     def _on_clip_edges_changed(self, start_seconds: float, end_seconds: float) -> None:
         """An edge of the clip was dropped: its new times (rounded to the millisecond, as in the SRT)."""
