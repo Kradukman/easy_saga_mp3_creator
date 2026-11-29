@@ -1331,6 +1331,12 @@ Choose a color: a menu of color squares (one click), or the system color dialog.
 - connects: self.other_color_action.triggered → self._ask_other_color
 - connects: swatch_button.clicked → lambda _checked=False, color=swatch_color: self._choose(color)
 
+## src/easy_saga/ui/common/color_icons.py
+Small color icons, drawn one way for the whole app: sharp on high-density screens, outlined so a light or dark
+- used by: ui.common.highlight_colors, ui.episode.rushes.take_kind_presentation, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
+- functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline).; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
+- constants: SQUARE, DOT
+
 ## src/easy_saga/ui/common/color_theme.py
 Light / dark appearance: follow the OS or force one, using Qt's built-in color schemes.
 - used by: ui.appearance_controller, ui.application.settings_dialog, ui.common.theme.active_theme, ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector, ui.main_menus, ui.main_window
@@ -1346,9 +1352,9 @@ A layout that wraps: items left to right, on a new line when the next one does n
 
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
-- uses: core.episode.script.character_highlight
+- uses: core.episode.script.character_highlight, ui.common.color_icons
 - used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
-- functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `paint_color_swatch()`: A filled square with a thin border, readable on light and dark backgrounds.; `build_color_swatch_icon()`: An icon showing the color square, for buttons and list items.
+- functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
 ## src/easy_saga/ui/common/keyboard_row.py
@@ -2049,7 +2055,7 @@ Voices of a rush that may be one person (the grouping split an actor in two): Sa
 
 ## src/easy_saga/ui/episode/rushes/take_kind_presentation.py
 How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.tables.table_column
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - functions: `get_take_kind_icon()`: A round dot in the kind's color (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
 - constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER, TAKE_KIND_COLORS
@@ -2132,7 +2138,7 @@ The character actions of the right-click menus of the Script tab: rename, merge,
 
 ## src/easy_saga/ui/episode/script/character_highlight_panel.py
 Lower part of the Script navigator: the episode's characters, to highlight in the script.
-- uses: core.episode.script.character_highlight, ui.common.character_menu, ui.common.color_choice, ui.common.highlight_colors, ui.common.retranslation, ui.common.search_field
+- uses: core.episode.script.character_highlight, ui.common.character_menu, ui.common.color_choice, ui.common.color_icons, ui.common.highlight_colors, ui.common.retranslation, ui.common.search_field
 - used by: ui.episode.script.script_navigator
 - class `CharacterHighlightPanel`: Character list with multi-selection; emits the color of each selected character.
   - signals: highlight_changed(dict), character_color_chosen(str, str), highlight_settings_requested(), hide_requested(), character_clicked(str), character_rename_requested(str), character_export_requested(str), character_rename_typed(str, str)
@@ -2374,7 +2380,7 @@ Save the formatting of an episode as a layout: the questions asked, and what cha
 
 ## src/easy_saga/ui/episode/script/line_type_presentation.py
 How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
-- uses: core.episode.script.script_element_type
+- uses: core.episode.script.script_element_type, ui.common.color_icons
 - used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector
 - class `LineTypeStyle`: Colors on a light and on a dark background ("" keeps the text color), and the style of the original text.
 - functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`; `get_type_color()`: The color of the type in the current mode, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).

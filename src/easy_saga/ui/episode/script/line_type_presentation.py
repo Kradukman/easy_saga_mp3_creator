@@ -7,8 +7,9 @@ The colors are those of the original text view, the list tabs, the margin tags a
 from dataclasses import dataclass
 
 from PySide6.QtCore import QCoreApplication
-from PySide6.QtGui import QColor, QIcon, QPixmap
+from PySide6.QtGui import QColor, QIcon
 
+from easy_saga.ui.common.color_icons import build_color_icon
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 _COLOR_ICON_SIZE = 12
@@ -86,6 +87,4 @@ def build_type_icon(element_type: ScriptElementType, is_dark: bool) -> QIcon:
     type_color = get_type_color(element_type, is_dark)
     if type_color is None:
         return QIcon()
-    color_square = QPixmap(_COLOR_ICON_SIZE, _COLOR_ICON_SIZE)
-    color_square.fill(type_color)
-    return QIcon(color_square)
+    return build_color_icon(type_color.name(), _COLOR_ICON_SIZE)

@@ -148,6 +148,7 @@ CONTENT_COLOR_HOMES = (
     "ui/episode/script/layout_saving.py",  # a color in an example of a docstring
     "ui/common/color_choice.py",  # the swatches the user picks from
     "ui/common/highlight_colors.py",  # the border of those swatches, on any background
+    "ui/common/color_icons.py",  # the outline of every color icon, on any background
 )
 _HEX_COLOR_PATTERN = re.compile(r'#[0-9a-fA-F]{6}\b|QColor\("[a-z]+"\)')
 

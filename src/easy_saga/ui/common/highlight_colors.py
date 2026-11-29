@@ -4,13 +4,13 @@ The selection slot colors ("selection 1 is yellow, 2 is green…") are an app pr
 (QSettings); they are edited in Settings ▸ Highlight and used by every Script tab.
 """
 
-from PySide6.QtCore import QRect, QSettings, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PySide6.QtCore import QSettings
+from PySide6.QtGui import QColor, QIcon
 
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
+from easy_saga.ui.common.color_icons import build_color_icon
 
 SLOT_COLORS_SETTING = "script/highlight_slot_colors"
-_SWATCH_BORDER_COLOR = QColor("#666666")
 
 
 def load_slot_colors() -> list[str]:
@@ -28,25 +28,6 @@ def save_slot_colors(slot_colors: list[str]) -> None:
     QSettings().setValue(SLOT_COLORS_SETTING, list(slot_colors))
 
 
-def paint_color_swatch(painter: QPainter, swatch_rect: QRect, color: str) -> None:
-    """A filled square with a thin border, readable on light and dark backgrounds."""
-    painter.save()
-    painter.setPen(_SWATCH_BORDER_COLOR)
-    painter.setBrush(QColor(color))
-    painter.drawRect(swatch_rect.adjusted(0, 0, -1, -1))
-    painter.restore()
-
-
 def build_color_swatch_icon(color: str, size: int = 16) -> QIcon:
-    """An icon showing the color square, for buttons and list items.
-
-    The same pixmap is given for the selected state, which some styles would otherwise tint.
-    """
-    swatch_pixmap = QPixmap(size, size)
-    swatch_pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(swatch_pixmap)
-    paint_color_swatch(painter, QRect(0, 0, size, size), color)
-    painter.end()
-    swatch_icon = QIcon(swatch_pixmap)
-    swatch_icon.addPixmap(swatch_pixmap, QIcon.Mode.Selected)
-    return swatch_icon
+    """The color square of a highlight color (`color_icons.py`, like every color icon of the app)."""
+    return build_color_icon(color, size)

@@ -10,7 +10,7 @@ in the script (right-click ▸ Jump to the next line on click turns it off; an a
 """
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, QSize, Qt, Signal
-from PySide6.QtGui import QAction, QIcon, QMouseEvent, QPixmap
+from PySide6.QtGui import QAction, QMouseEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -26,6 +26,7 @@ from easy_saga.ui.common.color_choice import ColorMenu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
+from easy_saga.ui.common.color_icons import build_empty_icon
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
 from easy_saga.ui.common.search_field import SearchField, filter_list_items
 
@@ -238,7 +239,7 @@ class CharacterHighlightPanel(QWidget):
         self._colors_by_name = assign_highlight_colors(
             self._selection_order, self._own_colors, self._slot_colors, self._colors_by_name
         )
-        empty_icon = _build_empty_icon()
+        empty_icon = build_empty_icon(_SWATCH_SIZE)
         for character_item in self._list_items():
             color = self._get_shown_color(character_item.data(_CHARACTER_NAME_ROLE))
             character_item.setIcon(build_color_swatch_icon(color, _SWATCH_SIZE) if color else empty_icon)
@@ -282,10 +283,3 @@ class CharacterHighlightPanel(QWidget):
 
     def _list_shown_names(self) -> tuple[str, ...]:
         return tuple(item.data(_CHARACTER_NAME_ROLE) for item in self._list_items())
-
-
-def _build_empty_icon() -> QIcon:
-    """A transparent icon: names stay aligned whether a square is shown or not."""
-    empty_pixmap = QPixmap(_SWATCH_SIZE, _SWATCH_SIZE)
-    empty_pixmap.fill(Qt.GlobalColor.transparent)
-    return QIcon(empty_pixmap)

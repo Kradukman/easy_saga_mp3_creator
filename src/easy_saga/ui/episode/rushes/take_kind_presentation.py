@@ -6,13 +6,12 @@ shown as a round dot before its name (`get_take_kind_icon`): a colored text woul
 on dark, yellow on light), a dot with a thin grey outline stays visible on both. No kind: no dot.
 """
 
-from functools import cache
-
-from PySide6.QtCore import QCoreApplication, QRectF, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtGui import QIcon
 
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.ui.common.color_icons import DOT, build_color_icon
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice
 
 TAKE_KINDS_IN_MENU_ORDER = (TakeKind.GOOD, TakeKind.BAD, TakeKind.NOT_A_TAKE, TakeKind.IMPROVISATION)
@@ -28,7 +27,6 @@ TAKE_KIND_COLORS = {
     TakeKind.OUTTAKE: "#9aa0a6",
 }
 _DOT_SIZE = 12  # pixels (logical)
-_DOT_OUTLINE_COLOR = "#808080"  # mid grey: seen around black on dark, around yellow on light
 
 
 def get_take_kind_icon(take_kind: TakeKind | None) -> QIcon:
@@ -36,19 +34,8 @@ def get_take_kind_icon(take_kind: TakeKind | None) -> QIcon:
     return _build_dot_icon(TAKE_KIND_COLORS[take_kind]) if take_kind is not None else QIcon()
 
 
-@cache
 def _build_dot_icon(color_name: str) -> QIcon:
-    pixel_ratio = QGuiApplication.primaryScreen().devicePixelRatio() if QGuiApplication.primaryScreen() else 1.0
-    dot_pixmap = QPixmap(round(_DOT_SIZE * pixel_ratio), round(_DOT_SIZE * pixel_ratio))
-    dot_pixmap.setDevicePixelRatio(pixel_ratio)
-    dot_pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(dot_pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setPen(QPen(QColor(_DOT_OUTLINE_COLOR), 1))
-    painter.setBrush(QColor(color_name))
-    painter.drawEllipse(QRectF(1.5, 1.5, _DOT_SIZE - 3, _DOT_SIZE - 3))
-    painter.end()
-    return QIcon(dot_pixmap)
+    return build_color_icon(color_name, _DOT_SIZE, DOT)
 
 
 def list_kind_choices(current_kind: TakeKind | None) -> list[Choice]:
