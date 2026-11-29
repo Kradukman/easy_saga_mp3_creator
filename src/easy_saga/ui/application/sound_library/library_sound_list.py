@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidget
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
+from easy_saga.ui.application.sound_library.analyze_action import add_analyze_action
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
@@ -92,13 +93,13 @@ class LibrarySoundList(QTreeWidget):
     def build_context_menu(self) -> QMenu:
         """The right-click menu of the selected sounds (built apart so tests can trigger its actions)."""
         context_menu = QMenu(self)
-        context_menu.setToolTipsVisible(True)
         selected_paths = self.get_selected_paths()
-        analyze_action = context_menu.addAction(self.tr("Analyze"))
-        analyze_action.setEnabled(self._is_analysis_available and bool(selected_paths))
-        if not self._is_analysis_available:
-            analyze_action.setToolTip(self.tr("Download the sound models first (Tools ▸ Sound analysis…)."))
-        analyze_action.triggered.connect(lambda: self.sounds_analysis_requested.emit(selected_paths))
+        add_analyze_action(
+            context_menu,
+            self._is_analysis_available,
+            bool(selected_paths),
+            lambda: self.sounds_analysis_requested.emit(selected_paths),
+        )
         edit_action = context_menu.addAction(self.tr("Edit tags…"))
         edit_action.setEnabled(bool(selected_paths))
         edit_action.triggered.connect(lambda: self.tags_edit_requested.emit(selected_paths))

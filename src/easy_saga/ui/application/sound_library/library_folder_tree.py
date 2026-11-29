@@ -8,6 +8,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder
+from easy_saga.ui.application.sound_library.analyze_action import add_analyze_action
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 
@@ -39,13 +40,13 @@ class LibraryFolderTree(QTreeWidget):
     def build_context_menu(self, folder_item: QTreeWidgetItem) -> QMenu:
         """The right-click menu of a folder (built apart so tests can trigger its actions)."""
         context_menu = QMenu(self)
-        context_menu.setToolTipsVisible(True)
-        analyze_action = context_menu.addAction(self.tr("Analyze"))
         library_folder = folder_item.data(0, _FOLDER_ROLE)
-        analyze_action.setEnabled(self._is_analysis_available and library_folder is not None)
-        if not self._is_analysis_available:
-            analyze_action.setToolTip(self.tr("Download the sound models first (Tools ▸ Sound analysis…)."))
-        analyze_action.triggered.connect(lambda: self.analysis_requested.emit(library_folder))
+        add_analyze_action(
+            context_menu,
+            self._is_analysis_available,
+            library_folder is not None,
+            lambda: self.analysis_requested.emit(library_folder),
+        )
         return context_menu
 
     def retranslate(self) -> None:

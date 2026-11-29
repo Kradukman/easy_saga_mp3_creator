@@ -1058,6 +1058,12 @@ Shortcuts page of the settings: change, reset or search the shortcut of every ac
 ## src/easy_saga/ui/application/sound_library/__init__.py
 Application ▸ Sound library…: the window, its folder tree, its list of sounds and its remembered folders.
 
+## src/easy_saga/ui/application/sound_library/analyze_action.py
+The "Analyze" action of the library's right-click menus (a folder, the chosen sounds), one way.
+- used by: ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list
+- functions: `add_analyze_action()`: Disabled without the sound models (its tooltip says where to get them) or without sounds to analyze.
+- connects: analyze_action.triggered → analyze
+
 ## src/easy_saga/ui/application/sound_library/library_content.py
 What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.common.background_task, ui.common.sound_analysis_settings
@@ -1078,12 +1084,11 @@ Drops on the sound library window: folders, or audio files (their folder is adde
 
 ## src/easy_saga/ui/application/sound_library/library_folder_tree.py
 The folders of the sound library as a tree: one top item per library folder, its subfolders below, and how many
-- uses: core.application.sound_library.library_scan, ui.common.context_menu, ui.common.tables.table_behavior
+- uses: core.application.sound_library.library_scan, ui.application.sound_library.analyze_action, ui.common.context_menu, ui.common.tables.table_behavior
 - used by: ui.application.sound_library.sound_library_window
 - class `LibraryFolderTree`
   - signals: folder_selected(object), analysis_requested(object)
   - methods: __init__, set_analysis_available, build_context_menu, retranslate, show_library_folders, show_scanned_folder, get_selected_path, get_selected_folder, get_selected_library_folder (+6 private)
-- connects: analyze_action.triggered → lambda: self.analysis_requested.emit(library_folder)
 - connects: self.customContextMenuRequested → self._on_context_menu_requested
 - connects: self.itemSelectionChanged → self._on_selection_changed
 
@@ -1095,13 +1100,12 @@ The folders of the sound library, kept per computer in QSettings (shared by ever
 
 ## src/easy_saga/ui/application/sound_library/library_sound_list.py
 The sounds of the folder selected in the library tree: its own audio files and those of its subfolders.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.common.context_menu, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme.active_theme
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.application.sound_library.analyze_action, ui.common.context_menu, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
 - class `LibrarySoundList`
   - signals: sounds_analysis_requested(list), tags_edit_requested(list), current_sound_changed(object), sound_double_clicked(object)
   - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_paths, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+4 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
-- connects: analyze_action.triggered → lambda: self.sounds_analysis_requested.emit(selected_paths)
 - connects: edit_action.triggered → lambda: self.tags_edit_requested.emit(selected_paths)
 - connects: self.currentItemChanged → self._on_current_item_changed
 - connects: self.customContextMenuRequested → self._on_context_menu_requested

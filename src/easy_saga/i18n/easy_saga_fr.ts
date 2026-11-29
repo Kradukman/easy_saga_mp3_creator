@@ -149,19 +149,32 @@
 <context>
     <name>AnalysisResourcesBox</name>
     <message>
-        <location filename="../ui/application/analysis_resources_box.py" line="51"/>
+        <location filename="../ui/application/analysis_resources_box.py" line="49"/>
         <source>Resources of this computer</source>
         <translation>Ressources de cet ordinateur</translation>
     </message>
     <message>
-        <location filename="../ui/application/analysis_resources_box.py" line="53"/>
+        <location filename="../ui/application/analysis_resources_box.py" line="51"/>
         <source>Processor cores to use: {0} of {1}</source>
         <translation>Cœurs du processeur à utiliser : {0} sur {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/analysis_resources_box.py" line="56"/>
+        <location filename="../ui/application/analysis_resources_box.py" line="54"/>
         <source>Fewer cores keep the computer usable while a rush is analysed; more cores finish sooner.</source>
         <translation>Moins de cœurs laissent l’ordinateur utilisable pendant l’analyse d’un rush ; plus de cœurs finissent plus vite.</translation>
+    </message>
+</context>
+<context>
+    <name>AnalyzeAction</name>
+    <message>
+        <location filename="../ui/application/sound_library/analyze_action.py" line="12"/>
+        <source>Analyze</source>
+        <translation>Analyser</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/sound_library/analyze_action.py" line="16"/>
+        <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
+        <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
     </message>
 </context>
 <context>
@@ -612,32 +625,32 @@
 <context>
     <name>ClipTakesPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="80"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="78"/>
         <source>Takes of {0} ({1})</source>
         <translation>Prises de {0} ({1})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="83"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="81"/>
         <source>Takes (0)</source>
         <translation>Prises (0)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="85"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="83"/>
         <source>Click a dialog to see and hear its takes</source>
         <translation>Cliquez sur un dialogue pour voir et écouter ses prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="87"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="85"/>
         <source>No take of this dialog in the rushes</source>
         <translation>Aucune prise de ce dialogue dans les rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="91"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="89"/>
         <source>Possible takes ({0})</source>
         <translation>Prises possibles ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="93"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="91"/>
         <source>Similar clips not linked here ({0})</source>
         <translation>Clips proches non liés ici ({0})</translation>
     </message>
@@ -653,42 +666,42 @@
 <context>
     <name>DialogMatchingBox</name>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="50"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="48"/>
         <source>Dialog matching</source>
         <translation>Correspondance avec les dialogues</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="51"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="49"/>
         <source>Longest pause between two parts of a take:</source>
         <translation>Pause la plus longue entre deux parties d’une prise :</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="52"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="50"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="55"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="53"/>
         <source>Two clips of the same voice that are each only part of a dialog are joined into one take when, together, they are the dialog and the pause between them is at most this long.</source>
         <translation>Deux clips d’une même voix qui ne sont chacun qu’une partie d’un dialogue sont réunis en une seule prise quand, ensemble, ils forment le dialogue et que la pause entre eux ne dépasse pas cette durée.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="59"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="57"/>
         <source>Letters alike for a take said otherwise:</source>
         <translation>Lettres semblables pour une prise dite autrement :</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="60"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="58"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="63"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="61"/>
         <source>A clip whose letters are this much like its dialog&apos;s is a good take, even if the speech to text wrote other words (“hyperspace” for “hyper espace”). Lower: more takes found; too low, short different words (“ouais” / “oui”, 86 %) are taken for each other.</source>
         <translation>Un clip dont les lettres ressemblent à ce point à celles de son dialogue est une bonne prise, même si la transcription a écrit d’autres mots (« hyperspace » pour « hyper espace »). Plus bas : plus de prises trouvées ; trop bas, de petits mots différents (« ouais » / « oui », 86 %) sont pris l’un pour l’autre.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dialog_matching_box.py" line="68"/>
+        <location filename="../ui/application/dialog_matching_box.py" line="66"/>
         <source>A change links the clips of the open episodes&apos; rushes again.</source>
         <translation>Un changement relie de nouveau les clips des rushes des épisodes ouverts.</translation>
     </message>
@@ -961,28 +974,18 @@
 <context>
     <name>LibraryFolderTree</name>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="43"/>
-        <source>Analyze</source>
-        <translation>Analyser</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="47"/>
-        <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
-        <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="52"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="53"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="52"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="53"/>
         <source>Sounds</source>
         <translation>Sons</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="55"/>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="104"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="56"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="105"/>
         <source>Scanning…</source>
         <translation>Recherche des sons…</translation>
     </message>
@@ -990,48 +993,38 @@
 <context>
     <name>LibrarySoundList</name>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
         <source>Subfolder</source>
         <translation>Sous-dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
         <source>Tags</source>
         <translation>Étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="58"/>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="121"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="59"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="122"/>
         <source>Not analysed</source>
         <translation>Non analysé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="97"/>
-        <source>Analyze</source>
-        <translation>Analyser</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="100"/>
-        <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
-        <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="102"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="103"/>
         <source>Edit tags…</source>
         <translation>Modifier les étiquettes…</translation>
     </message>
@@ -1396,17 +1389,17 @@
 <context>
     <name>MissingDialogsDialog</name>
     <message>
-        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="46"/>
+        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="44"/>
         <source>{0}: {1} of {2} dialogs recorded ({3} %)</source>
         <translation>{0} : {1} répliques enregistrées sur {2} ({3} %)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="52"/>
+        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="50"/>
         <source>Dialogs of {0} without a take in any rush of the episode. Double-click one to see it in the script.</source>
         <translation>Répliques de {0} sans prise dans aucun rush de l’épisode. Double-cliquez sur l’une d’elles pour la voir dans le script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="56"/>
+        <location filename="../ui/episode/rushes/missing_dialogs_dialog.py" line="54"/>
         <source>Every dialog of {0} has a take.</source>
         <translation>Chaque réplique de {0} a une prise.</translation>
     </message>
@@ -1414,22 +1407,22 @@
 <context>
     <name>ModelDownload</name>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="25"/>
+        <location filename="../ui/common/model_download_box.py" line="26"/>
         <source>downloaded</source>
         <translation>téléchargé</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="27"/>
+        <location filename="../ui/common/model_download_box.py" line="28"/>
         <source>download failed: {0}</source>
         <translation>échec du téléchargement : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="28"/>
+        <location filename="../ui/common/model_download_box.py" line="29"/>
         <source>not downloaded</source>
         <translation>non téléchargé</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="33"/>
+        <location filename="../ui/common/model_download_box.py" line="34"/>
         <source>Downloading… {0} / {1} MB</source>
         <translation>Téléchargement… {0} / {1} Mo</translation>
     </message>
@@ -1437,32 +1430,32 @@
 <context>
     <name>ModelDownloadBox</name>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="79"/>
+        <location filename="../ui/common/model_download_box.py" line="78"/>
         <source>• {0} ({1} MB): {2}</source>
         <translation>• {0} ({1} Mo) : {2}</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="88"/>
+        <location filename="../ui/common/model_download_box.py" line="87"/>
         <source>Cancel download</source>
         <translation>Annuler le téléchargement</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="88"/>
+        <location filename="../ui/common/model_download_box.py" line="87"/>
         <source>Download models</source>
         <translation>Télécharger les modèles</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="124"/>
+        <location filename="../ui/common/model_download_box.py" line="123"/>
         <source>The models are ready.</source>
         <translation>Les modèles sont prêts.</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="133"/>
+        <location filename="../ui/common/model_download_box.py" line="132"/>
         <source>Download failed: {0}</source>
         <translation>Échec du téléchargement : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="135"/>
+        <location filename="../ui/common/model_download_box.py" line="134"/>
         <source>Download cancelled.</source>
         <translation>Téléchargement annulé.</translation>
     </message>
@@ -1470,92 +1463,92 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="103"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="102"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="114"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="113"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="115"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="114"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="120"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="119"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="125"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="201"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="124"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="200"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="128"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="127"/>
         <source>A rough montage of the episode for Reaper: a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below). Every take of a dialog starts at the same time, in the order of the script; only the first good take track is heard: keep the one you like.</source>
         <translation>Un premier montage de l’épisode pour Reaper : un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous). Toutes les prises d’un dialogue commencent au même moment, dans l’ordre du script ; seule la première piste de bonnes prises est audible : gardez celle que vous préférez.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="134"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="133"/>
         <source>Good takes</source>
         <translation>Bonnes prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="135"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="134"/>
         <source>Bad takes</source>
         <translation>Prises ratées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="136"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="135"/>
         <source>Improvisations</source>
         <translation>Improvisations</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="137"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="136"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="149"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="148"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="151"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="150"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="158"/>
         <source>Good take</source>
         <translation>Bonne prise</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="160"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
         <source>Bad take</source>
         <translation>Prise ratée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="161"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="160"/>
         <source>Improvisation</source>
         <translation>Improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="162"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="161"/>
         <source>Normal voice</source>
         <translation>Voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="187"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="186"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
@@ -1844,73 +1837,73 @@
 <context>
     <name>ProjectCharactersTab</name>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="141"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="140"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="142"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="141"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="142"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
         <source>Lines</source>
         <translation>Répliques</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="145"/>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="285"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="284"/>
         <source>Actor</source>
         <translation>Comédien</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="296"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="295"/>
         <source>(no actor)</source>
         <translation>(aucun comédien)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="147"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="146"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="151"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="150"/>
         <source>Search a character, a description or an episode…</source>
         <translation>Chercher un personnage, une description ou un épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="155"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="154"/>
         <source>Double-click a name or a description to edit it, the episodes to open one. Drag a character onto another one when they are the same character. Recording setups (VO, phone…) are listed under their character.</source>
         <translation>Double-cliquez sur un nom ou une description pour le modifier, sur les épisodes pour en ouvrir un. Faites glisser un personnage sur un autre quand c’est le même personnage. Les setups d’enregistrement (VO, téléphone…) sont listés sous leur personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="163"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="162"/>
         <source>Similar names across episodes ({0})</source>
         <translation>Noms proches entre épisodes ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="301"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="300"/>
         <source>Remove this setup (its lines go back to the normal voice)</source>
         <translation>Supprimer ce setup (ses répliques reviennent à la voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="308"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="307"/>
         <source>Open {0}</source>
         <translation>Ouvrir {0}</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="324"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="323"/>
         <source>Same character</source>
         <translation>Même personnage</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="325"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="324"/>
         <source>“{0}” and “{1}” are the same character? “{0}” is kept, with both names and descriptions.</source>
         <translation>« {0} » et « {1} » sont le même personnage ? « {0} » est gardé, avec les deux noms et descriptions.</translation>
     </message>
@@ -2047,27 +2040,27 @@
 <context>
     <name>RecommendationPanel</name>
     <message>
-        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="89"/>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="84"/>
         <source>Suggest</source>
         <translation>Suggérer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="90"/>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="85"/>
         <source>Look again in your sound library (e.g. after adding sounds)</source>
         <translation>Chercher à nouveau dans votre sonothèque (par ex. après avoir ajouté des sons)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="91"/>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="86"/>
         <source>Suggest others</source>
         <translation>Suggérer d’autres sons</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="92"/>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="87"/>
         <source>Other sounds of your library close to this one</source>
         <translation>D’autres sons de votre sonothèque proches de celui-ci</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="93"/>
+        <location filename="../ui/episode/sound_design/recommendation_panel.py" line="88"/>
         <source>Drop sound files here to add them to this sound.</source>
         <translation>Déposez des fichiers son ici pour les ajouter à ce bruitage.</translation>
     </message>
@@ -2609,27 +2602,27 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushesTab</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="259"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="258"/>
         <source>Automatic analysis</source>
         <translation>Analyse automatique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="260"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="259"/>
         <source>What is analysed without a click on the rush</source>
         <translation>Ce qui est analysé sans cliquer sur le rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="265"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="264"/>
         <source>Open rushes…</source>
         <translation>Ouvrir des rushs…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="266"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="265"/>
         <source>Choose audio files (or drop them on this tab)</source>
         <translation>Choisir des fichiers audio (ou les déposer sur cet onglet)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_tab.py" line="267"/>
+        <location filename="../ui/episode/rushes/rushes_tab.py" line="266"/>
         <source>Drop audio files here (WAV, AIFF, MP3, FLAC, OGG)</source>
         <translation>Déposez des fichiers audio ici (WAV, AIFF, MP3, FLAC, OGG)</translation>
     </message>
@@ -3750,37 +3743,37 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="69"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="66"/>
         <source>The tags are written to Reaper after each analysis.</source>
         <translation>Les étiquettes sont écrites dans Reaper après chaque analyse.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="70"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="67"/>
         <source>Reaper was not found on this computer.</source>
         <translation>Reaper n’a pas été trouvé sur cet ordinateur.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="72"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="69"/>
         <source>Written: in Reaper, Media Explorer ▸ Databases ▸ “Easy Saga sound library”. Search a tag in the Media Explorer&apos;s search field.</source>
         <translation>Écrit : dans Reaper, Media Explorer ▸ Databases ▸ « Easy Saga sound library ». Cherchez une étiquette dans le champ de recherche du Media Explorer.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="76"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="73"/>
         <source>Written, but Reaper is open: close Reaper, then write again, to add the database to its Media Explorer (Reaper would forget it otherwise).</source>
         <translation>Écrit, mais Reaper est ouvert : fermez Reaper, puis écrivez à nouveau, pour ajouter la base à son Media Explorer (sinon Reaper l’oublierait).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="83"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="80"/>
         <source>Sound analysis</source>
         <translation>Analyse des sons</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="84"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="81"/>
         <source>Reaper</source>
         <translation>Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="85"/>
+        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="82"/>
         <source>Write Reaper database now</source>
         <translation>Écrire la base Reaper maintenant</translation>
     </message>
@@ -4020,22 +4013,22 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundModelsBox</name>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="37"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="35"/>
         <source>Models</source>
         <translation>Modèles</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="40"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="38"/>
         <source>Two models, run on this computer only, listen to each sound: CED names what it hears among 527 kinds of sounds (AudioSet), CLAP tells how close the sound is to any word, yours included.</source>
         <translation>Deux modèles, exécutés sur cet ordinateur seulement, écoutent chaque son : CED nomme ce qu’il entend parmi 527 sortes de sons (AudioSet), CLAP dit à quel point le son est proche de n’importe quel mot, les vôtres compris.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="46"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="44"/>
         <source>CED (sound tagging)</source>
         <translation>CED (étiquetage des sons)</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="46"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="44"/>
         <source>CLAP (any word)</source>
         <translation>CLAP (n’importe quel mot)</translation>
     </message>
@@ -4094,84 +4087,84 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>TagSettingsBox</name>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="84"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="81"/>
         <source>Tags</source>
         <translation>Étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="87"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="84"/>
         <source>Cascade (recommended)</source>
         <translation>Cascade (recommandé)</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="88"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="85"/>
         <source>CED proposes, CLAP confirms; your words are added when CLAP hears them.</source>
         <translation>CED propose, CLAP confirme ; vos mots sont ajoutés quand CLAP les entend.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="91"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="88"/>
         <source>Weighted</source>
         <translation>Pondéré</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="92"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="89"/>
         <source>Both models score every word; their mix, weighted below, decides.</source>
         <translation>Les deux modèles notent chaque mot ; leur mélange, pondéré ci-dessous, décide.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="94"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="91"/>
         <source>Union</source>
         <translation>Union</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="94"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="91"/>
         <source>What either model finds: more tags, more mistakes.</source>
         <translation>Ce que l’un ou l’autre modèle trouve : plus d’étiquettes, plus d’erreurs.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="99"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="96"/>
         <source>CED&apos;s weight:</source>
         <translation>Poids de CED :</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="100"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="97"/>
         <source>Tags per sound, at most:</source>
         <translation>Étiquettes par son, au plus :</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="101"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="98"/>
         <source>Your words:</source>
         <translation>Vos mots :</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="102"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="99"/>
         <source>e.g. sword, creaky door, horse hooves</source>
         <translation>ex. sword, creaky door, horse hooves</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="103"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="100"/>
         <source>Your glossary:</source>
         <translation>Votre glossaire :</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="104"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="101"/>
         <source>e.g. couvercle = lid
 grincement = creak</source>
         <translation>ex. couvercle = lid
 grincement = creak</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="107"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="104"/>
         <source>The words of your file names, in English, one per line. Many French words are known already (pas, neige, porte, couloir…). A change: analyse the sounds again.</source>
         <translation>Les mots de vos noms de fichiers, en anglais, un par ligne. Beaucoup de mots français sont déjà connus (pas, neige, porte, couloir…). Après un changement : analysez à nouveau les sons.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="112"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="109"/>
         <source>Separated by commas, in English (CLAP knows English). New words: analyse the sounds again.</source>
         <translation>Séparés par des virgules, en anglais (CLAP connaît l’anglais). Nouveaux mots : analysez à nouveau les sons.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/tag_settings_box.py" line="175"/>
+        <location filename="../ui/application/sound_library/tag_settings_box.py" line="172"/>
         <source>{0} %</source>
         <translation>{0} %</translation>
     </message>
@@ -4389,62 +4382,62 @@ grincement = creak</translation>
 <context>
     <name>UnknownWordsBox</name>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="87"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="86"/>
         <source>Every word of your file names and sound-design lines is known.</source>
         <translation>Tous les mots de vos noms de fichiers et de vos lignes de bruitage sont connus.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="89"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="88"/>
         <source>Proposing English words…</source>
         <translation>Proposition des mots anglais…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="93"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="92"/>
         <source>Type the English of each word (Tools ▸ AI analysis… downloads a model that proposes it).</source>
         <translation>Tapez l’anglais de chaque mot (Outils ▸ Analyse IA… télécharge un modèle qui le propose).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="113"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="112"/>
         <source>{0} words added to your glossary.</source>
         <translation>{0} mots ajoutés à votre glossaire.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="116"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="115"/>
         <source>Words to check</source>
         <translation>Mots à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="119"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="118"/>
         <source>The words of your file names and of your scripts&apos; sound-design lines that the glossary does not know. Correct the English, check the rows to keep, add them to your glossary.</source>
         <translation>Les mots de vos noms de fichiers et des lignes de bruitage de vos scripts que le glossaire ne connaît pas. Corrigez l’anglais, cochez les lignes à garder, ajoutez-les à votre glossaire.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="123"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="122"/>
         <source>Word</source>
         <translation>Mot</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="123"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="122"/>
         <source>English</source>
         <translation>Anglais</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="123"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="122"/>
         <source>Found</source>
         <translation>Trouvé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="124"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="123"/>
         <source>Find words</source>
         <translation>Chercher les mots</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="125"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="124"/>
         <source>Add checked to my glossary</source>
         <translation>Ajouter les cochés à mon glossaire</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="133"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="132"/>
         <source>{0}×</source>
         <translation>{0}×</translation>
     </message>
