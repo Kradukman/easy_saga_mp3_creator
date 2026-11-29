@@ -36,6 +36,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     is_outtake,
     resolve_clip_link,
 )
+from easy_saga.core.common.vectors import dot
 
 # Longest pause before a clip that is still among the takes of a dialog (a longer one: talk, a break).
 IMPROV_LARGEST_GAP_SECONDS = 8.0
@@ -248,7 +249,7 @@ class _ImprovisationDetector:
             return None
         compared_texts = [self._dialog_lines[position].text for position in [current_position, *neighbour_positions]]
         clip_vector, *dialog_vectors = self._embed_texts([clip_text, *compared_texts])
-        similarities = [_dot(clip_vector, dialog_vector) for dialog_vector in dialog_vectors]
+        similarities = [dot(clip_vector, dialog_vector) for dialog_vector in dialog_vectors]
         return similarities[0] - statistics.median(similarities[1:])
 
 
@@ -268,7 +269,3 @@ def _count_shared_long_words(clip_text: str, dialog_text: str) -> int:
 
 def _shares_words(clip_text: str, dialog_text: str) -> bool:
     return bool(set(normalize_words(clip_text)) & set(normalize_words(dialog_text)))
-
-
-def _dot(first_vector: list[float], second_vector: list[float]) -> float:
-    return sum(first_value * second_value for first_value, second_value in zip(first_vector, second_vector))

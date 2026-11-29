@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy
 import onnxruntime
 from tokenizers import Tokenizer
+from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 # Qwen2.5 chat format; the answer starts right after the assistant header.
 _CHAT_PROMPT_TEMPLATE = (
@@ -75,10 +76,8 @@ class LabelReranker:
         with self._loading_lock:
             if self._session is not None:
                 return
-            self._tokenizer = Tokenizer.from_file(str(self._model_folder / "tokenizer.json"))
-            self._session = onnxruntime.InferenceSession(
-                str(self._model_folder / "model.onnx"), providers=["CPUExecutionProvider"]
-            )
+            self._tokenizer = load_tokenizer(self._model_folder / "tokenizer.json")
+            self._session = build_cpu_session(self._model_folder / "model.onnx")
 
     def _get_first_token_ids(self, labels: list[str]) -> list[int]:
         """Token that starts each label; they must all differ."""

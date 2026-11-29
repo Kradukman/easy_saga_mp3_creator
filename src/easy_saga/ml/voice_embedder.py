@@ -13,6 +13,7 @@ import sherpa_onnx
 
 from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE, read_speech_audio
 from easy_saga.ml.speech_transcriber import CancelCheck, TranscriptionCancelledError
+from easy_saga.core.common.vectors import normalize_rows
 
 ProgressCallback = Callable[[int], None]  # percent done
 ClipTimes = tuple[float, float]  # (start, end) in seconds
@@ -59,8 +60,7 @@ class VoiceEmbedder:
         if not signatures:
             return numpy.zeros((0, 0), dtype=numpy.float32)
         signature_rows = numpy.array(signatures)
-        lengths = numpy.linalg.norm(signature_rows, axis=1, keepdims=True)
-        return signature_rows / numpy.maximum(lengths, 1e-9)
+        return normalize_rows(signature_rows)
 
     def _load_model_once(self) -> sherpa_onnx.SpeakerEmbeddingExtractor:
         with self._loading_lock:

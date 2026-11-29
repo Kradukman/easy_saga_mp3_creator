@@ -158,6 +158,7 @@ A sound's final tags: what both models heard checked against its name (`sound_ta
 
 ## src/easy_saga/core/application/sound_library/tag_corrections.py
 The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
+- uses: core.common.vectors
 - used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
 - class `TagCorrection`
   - methods: is_empty
@@ -174,7 +175,7 @@ The words of the user's file names and sound-design lines that the glossary does
 - constants: SHORTEST_WORD, FRENCH_LITTLE_WORDS
 
 ## src/easy_saga/core/common/__init__.py
-What every level and feature of the core shares (like ui/common): text folding, files written whole.
+What every level and feature of the core shares (like ui/common): text folding, files written whole, vectors.
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
@@ -186,6 +187,11 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
 - used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.rushes.dialog_matching, core.episode.script.name_matching, core.project.recording_setups, ui.common.search_field
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):
+
+## src/easy_saga/core/common/vectors.py
+Vectors made unit length and compared, one way (text, voice and sound embeddings).
+- used by: core.application.sound_library.tag_corrections, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_grouping, core.episode.script.analysis.ai_type_refinement, ml.clap_model, ml.text_embedder, ml.voice_embedder
+- functions: `normalize()`: The vector at unit length.; `normalize_rows()`: Each row at unit length.; `dot()`: Dot product of two plain vectors (the cosine similarity when both are unit vectors).
 
 ## src/easy_saga/core/episode/__init__.py
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
@@ -265,7 +271,7 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
 Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: core.common.vectors, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.dialog_linking
 - class `_ImprovisationDetector`: The script's dialogs, ready to find where each clip of a rush stands.
   - methods: __init__, mark_transcript (+8 private)
@@ -318,6 +324,7 @@ The script's dialogs as the rushes' clips are linked to them: one per speech (co
 
 ## src/easy_saga/core/episode/rushes/voice_grouping.py
 Group the clips of a rush by voice, from their voice signatures (one normalised vector per clip).
+- uses: core.common.vectors
 - used by: ui.episode.rushes.rush_voices
 - functions: `group_voices()`: The voice of each clip (1, 2…, by number of clips); all 1 when the voices cannot be told apart.
 - constants: SIGNATURE_SHORTEST_SECONDS, SAME_VOICE_LARGEST_DISTANCE, SMALLEST_GROUP_CLIPS, SMALLEST_VOICE_SHARE
@@ -340,7 +347,7 @@ Analysis of a loaded script: writing convention, line types, directions, user an
 
 ## src/easy_saga/core/episode/script/analysis/ai_type_refinement.py
 Second opinion of local AI models on the directions the keyword rules could not decide.
-- uses: core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
+- uses: core.common.vectors, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
 - used by: ui.common.ai_models, ui.episode.script.ai_refinement_controller, ui.episode.script.script_highlighter
 - class `TextEmbedder`
   - methods: embed
@@ -822,13 +829,14 @@ What CLAP's audio model reads: a 10 s log-mel spectrogram of 48 kHz mono samples
 
 ## src/easy_saga/ml/clap_model.py
 Sounds and words in one space: LAION CLAP (ONNX, int8) gives a vector per sound and per word, and the closer two
-- uses: ml.clap_audio_features
+- uses: core.common.vectors, ml.clap_audio_features, ml.onnx_session
 - used by: ml.sound_analysis, ui.common.sound_analysis_settings, ui.common.sound_models
 - class `ClapModel`: The CLAP model of `model_folder`; thread-safe for loading, one sound at a time.
-  - methods: __init__, embed_audio, embed (+2 private)
+  - methods: __init__, embed_audio, embed (+1 private)
 
 ## src/easy_saga/ml/label_reranker.py
 Ask a small local LLM which of a few labels fits a text best.
+- uses: ml.onnx_session
 - used by: ui.common.ai_models
 - class `LabelReranker`: Ranks labels with a Qwen-style ONNX model stored in `model_folder` (model.onnx + tokenizer.json).
   - methods: __init__, answer_briefly, rank_labels (+4 private)
@@ -860,6 +868,11 @@ Remember what the models answered, so reopening a script never runs them again.
 - class `CachingLabelReranker`: A label re-ranker that only asks the model the questions it has never asked.
   - methods: __init__, rank_labels
 
+## src/easy_saga/ml/onnx_session.py
+ONNX models and their tokenizers loaded one way: on the CPU, with the number of cores the user chose.
+- used by: ml.clap_model, ml.label_reranker, ml.text_embedder
+- functions: `build_cpu_session()`: `cpu_thread_count` None: onnxruntime's own choice (every core).; `load_tokenizer()`
+
 ## src/easy_saga/ml/sound_analysis.py
 Analyse one sound of the library with both models: CED's AudioSet labels and CLAP's closeness to every word of
 - uses: audio.speech_audio, ml.clap_audio_features, ml.clap_model, ml.sound_tagger
@@ -888,6 +901,7 @@ Speech to text of an audio file, with time codes: a Whisper model run by faster-
 
 ## src/easy_saga/ml/text_embedder.py
 Turn short texts into vectors whose cosine similarity measures how close their meanings are.
+- uses: core.common.vectors, ml.onnx_session
 - used by: ui.common.ai_models
 - class `TextEmbedder`: Embeds texts with an e5 model stored in `model_folder` (model.onnx + tokenizer.json).
   - methods: __init__, embed (+2 private)
@@ -901,7 +915,7 @@ Cut a Whisper segment into its sentences, from the time of each word.
 
 ## src/easy_saga/ml/voice_embedder.py
 Voice signatures of the clips of a rush: one vector per clip, close for clips said by the same voice.
-- uses: audio.speech_audio, ml.speech_transcriber
+- uses: audio.speech_audio, core.common.vectors, ml.speech_transcriber
 - used by: ui.common.ai_models, ui.episode.rushes.rush_voices
 - class `VoiceEmbedder`: One voice model, loaded on its first use and kept (thread-safe for loading; one rush at a time).
   - methods: __init__, compute_signatures (+1 private)

@@ -10,6 +10,8 @@ from pathlib import Path
 import numpy
 import onnxruntime
 from tokenizers import Tokenizer
+from easy_saga.core.common.vectors import normalize_rows
+from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 # e5 models expect this prefix on texts compared with each other (symmetric tasks).
 _E5_TEXT_PREFIX = "query: "
@@ -45,13 +47,11 @@ class TextEmbedder:
         with self._loading_lock:
             if self._session is not None:
                 return
-            tokenizer = Tokenizer.from_file(str(self._model_folder / "tokenizer.json"))
+            tokenizer = load_tokenizer(self._model_folder / "tokenizer.json")
             tokenizer.enable_truncation(_MAX_TOKENS_PER_TEXT)
             tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>") or 0, pad_token="<pad>")
             self._tokenizer = tokenizer
-            self._session = onnxruntime.InferenceSession(
-                str(self._model_folder / "model.onnx"), providers=["CPUExecutionProvider"]
-            )
+            self._session = build_cpu_session(self._model_folder / "model.onnx")
 
     def _embed_batch(self, batch_texts: list[str]) -> numpy.ndarray:
         """Mean of the token vectors (ignoring padding), then L2 normalization, as e5 is trained."""
@@ -65,4 +65,4 @@ class TextEmbedder:
         token_vectors = self._session.run(None, model_inputs)[0]  # (batch, tokens, dimensions)
         token_weights = attention_mask[:, :, numpy.newaxis].astype(numpy.float32)
         text_vectors = (token_vectors * token_weights).sum(axis=1) / token_weights.sum(axis=1)
-        return text_vectors / numpy.linalg.norm(text_vectors, axis=1, keepdims=True)
+        return normalize_rows(text_vectors)

@@ -14,6 +14,7 @@ The thresholds were tuned on a real rush (an actor, and the director reading the
 from collections.abc import Sequence
 
 import numpy
+from easy_saga.core.common.vectors import normalize
 
 SIGNATURE_SHORTEST_SECONDS = 0.8  # shorter clips give unreliable signatures: they never form a group
 SAME_VOICE_LARGEST_DISTANCE = 0.6  # cosine distance (1 - similarity) between two groups still merged
@@ -62,7 +63,7 @@ def _cluster(signatures: numpy.ndarray, rows: list[int]) -> list[list[int]]:
 
 def _get_centre(signatures: numpy.ndarray, rows: Sequence[int]) -> numpy.ndarray:
     centre = signatures[list(rows)].mean(axis=0)
-    return centre / max(float(numpy.linalg.norm(centre)), 1e-9)
+    return normalize(centre)
 
 
 def _assign_to_nearest(signatures: numpy.ndarray, centres: list[numpy.ndarray]) -> numpy.ndarray:

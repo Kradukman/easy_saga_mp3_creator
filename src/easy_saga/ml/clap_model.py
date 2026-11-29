@@ -13,6 +13,8 @@ import onnxruntime
 from tokenizers import Tokenizer
 
 from easy_saga.ml.clap_audio_features import build_clap_inputs
+from easy_saga.core.common.vectors import normalize
+from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 _TEXT_PROMPT = "This is a sound of {0}"
 _AUDIO_MODEL_FILE_NAME = "audio_model.onnx"
@@ -37,7 +39,7 @@ class ClapModel:
         """The normalised vector (512) of 48 kHz mono samples; a long sound's windows are averaged."""
         self._load_once()
         window_vectors = self._audio_session.run(None, {"input_features": build_clap_inputs(samples_48k)})[0]
-        return _normalise(window_vectors.mean(axis=0))
+        return normalize(window_vectors.mean(axis=0))
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """The normalised vector of each word or phrase (the `TextEmbedderModel` protocol, so it can be cached)."""
@@ -45,26 +47,13 @@ class ClapModel:
         text_vectors = []
         for text in texts:
             token_ids = numpy.array([self._tokenizer.encode(_TEXT_PROMPT.format(text)).ids], dtype=numpy.int64)
-            text_vectors.append(_normalise(self._text_session.run(None, {"input_ids": token_ids})[0][0]).tolist())
+            text_vectors.append(normalize(self._text_session.run(None, {"input_ids": token_ids})[0][0]).tolist())
         return text_vectors
 
     def _load_once(self) -> None:
         with self._loading_lock:
             if self._audio_session is not None:
                 return
-            session_options = onnxruntime.SessionOptions()
-            session_options.intra_op_num_threads = self._cpu_thread_count
-            self._tokenizer = Tokenizer.from_file(str(self._model_folder / _TOKENIZER_FILE_NAME))
-            self._text_session = self._build_session(_TEXT_MODEL_FILE_NAME, session_options)
-            self._audio_session = self._build_session(_AUDIO_MODEL_FILE_NAME, session_options)
-
-    def _build_session(
-        self, file_name: str, session_options: onnxruntime.SessionOptions
-    ) -> onnxruntime.InferenceSession:
-        return onnxruntime.InferenceSession(
-            str(self._model_folder / file_name), session_options, providers=["CPUExecutionProvider"]
-        )
-
-
-def _normalise(vector: numpy.ndarray) -> numpy.ndarray:
-    return vector / max(float(numpy.linalg.norm(vector)), 1e-9)
+            self._tokenizer = load_tokenizer(self._model_folder / _TOKENIZER_FILE_NAME)
+            self._text_session = build_cpu_session(self._model_folder / _TEXT_MODEL_FILE_NAME, self._cpu_thread_count)
+            self._audio_session = build_cpu_session(self._model_folder / _AUDIO_MODEL_FILE_NAME, self._cpu_thread_count)

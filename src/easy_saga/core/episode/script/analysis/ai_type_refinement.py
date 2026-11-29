@@ -22,6 +22,7 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript, Clas
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 from easy_saga.core.episode.script.line_types import is_direction_type
+from easy_saga.core.common.vectors import dot
 
 AI_SIMILARITY_RULE_NAME = "ai_similarity"
 AI_RERANKING_RULE_NAME = "ai_reranking"
@@ -319,7 +320,7 @@ def _score_types(
     """Score of each direction type, best first; score = mean similarity of its closest examples."""
     examples_by_type: dict[ScriptElementType, list[tuple[float, str]]] = {}
     for example, example_vector in zip(all_examples, example_vectors):
-        similarity = _dot_product(direction_vector, example_vector)
+        similarity = dot(direction_vector, example_vector)
         examples_by_type.setdefault(example.element_type, []).append((similarity, example.text))
     type_scores = []
     for element_type, scored_examples in examples_by_type.items():
@@ -415,8 +416,3 @@ def _pick_segment(rule_segment: ClassifiedSegment, refined_segment: ClassifiedSe
         and refined_segment.is_doubtful == rule_segment.is_doubtful
     )
     return rule_segment if is_same_decision else refined_segment
-
-
-def _dot_product(first_vector: list[float], second_vector: list[float]) -> float:
-    """Cosine similarity of two normalized vectors."""
-    return sum(first_value * second_value for first_value, second_value in zip(first_vector, second_vector))

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy
+from easy_saga.core.common.vectors import normalize, normalize_rows
 
 SIMILAR_FOR_REMOVAL = 0.85
 SIMILAR_FOR_ADDITION = 0.88
@@ -37,7 +38,7 @@ class CorrectionExamples:
         self._corrections = [correction for _path, _vector, correction in corrected_sounds]
         vectors = numpy.array([vector for _path, vector, _correction in corrected_sounds], dtype=numpy.float32)
         if len(vectors):
-            vectors /= numpy.maximum(numpy.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
+            vectors = normalize_rows(vectors)
         self._vectors = vectors
 
     def find_close(self, sound_path: Path, sound_vector: tuple[float, ...]) -> list[tuple[float, TagCorrection]]:
@@ -45,7 +46,7 @@ class CorrectionExamples:
         if not len(self._vectors) or not sound_vector:
             return []
         vector = numpy.asarray(sound_vector, dtype=numpy.float32)
-        similarities = self._vectors @ (vector / max(float(numpy.linalg.norm(vector)), 1e-9))
+        similarities = self._vectors @ normalize(vector)
         close_examples = [
             (float(similarity), self._corrections[index])
             for index, similarity in enumerate(similarities)
