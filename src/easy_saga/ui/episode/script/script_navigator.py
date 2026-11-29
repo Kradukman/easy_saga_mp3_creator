@@ -10,6 +10,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.episode.script.character_highlight_panel import CharacterHighlightPanel
 from easy_saga.ui.episode.script.scene_navigation_panel import SceneNavigationPanel
@@ -30,8 +31,7 @@ class ScriptNavigator(QWidget):
         self.parts_splitter.addWidget(self.scene_panel)
         self.parts_splitter.addWidget(self.character_panel)
         self.parts_splitter.setChildrenCollapsible(False)
-        self.parts_splitter.splitterMoved.connect(self._save_part_sizes)
-        self._restore_part_sizes()
+        remember_splitter_sizes(self.parts_splitter, _SPLITTER_STATE_SETTING, _DEFAULT_PART_SIZES)
         self.scene_panel.hide_requested.connect(lambda: self.set_scenes_shown(False))
         self.character_panel.show_scenes_action.toggled.connect(self.set_scenes_shown)
         self._apply_scenes_shown(_read_saved_scenes_choice())
@@ -56,14 +56,6 @@ class ScriptNavigator(QWidget):
     def _apply_scenes_shown(self, is_shown: bool) -> None:
         self.scene_panel.setVisible(is_shown)
         self.character_panel.show_scenes_action.setChecked(is_shown)  # no loop: toggled only on a change
-
-    def _save_part_sizes(self) -> None:
-        QSettings().setValue(_SPLITTER_STATE_SETTING, self.parts_splitter.saveState())
-
-    def _restore_part_sizes(self) -> None:
-        saved_splitter_state = QSettings().value(_SPLITTER_STATE_SETTING)
-        if saved_splitter_state is None or not self.parts_splitter.restoreState(saved_splitter_state):
-            self.parts_splitter.setSizes(_DEFAULT_PART_SIZES)
 
 
 def _read_saved_scenes_choice() -> bool:

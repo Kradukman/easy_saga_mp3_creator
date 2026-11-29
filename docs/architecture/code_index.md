@@ -1503,6 +1503,12 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 - connects: setup_button.clicked → lambda: self._answer(row_index, self.setup_created, character_id, sug…
 - connects: staging_button.clicked → lambda: self._answer(row_index, self.marker_staged, character_id, sug…
 
+## src/easy_saga/ui/common/remembered_splitter.py
+A splitter that keeps the sizes the user dragged it to, between sessions and episodes (one setting per place).
+- used by: ui.episode.script.script_navigator, ui.episode.script.script_navigator_layout
+- functions: `remember_splitter_sizes()`: Restore the saved sizes (else `default_sizes`), then save them at each drag.
+- connects: splitter.splitterMoved → lambda _position, _index: QSettings().setValue(setting_key, splitter.…
+
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
 - used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.model_download_box, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
@@ -2599,22 +2605,21 @@ Bring script files into an episode: the file dialog, the drag and drop, the anal
 
 ## src/easy_saga/ui/episode/script/script_navigator.py
 Left side of the Script tab: the scenes on top, the characters to highlight below.
-- uses: ui.common.theme, ui.episode.script.character_highlight_panel, ui.episode.script.scene_navigation_panel
+- uses: ui.common.remembered_splitter, ui.common.theme, ui.episode.script.character_highlight_panel, ui.episode.script.scene_navigation_panel
 - used by: ui.episode.script.script_tab_widgets
 - class `ScriptNavigator`: The scene panel and the character highlight panel, one above the other.
-  - methods: __init__, set_scenes_shown, is_scenes_shown, showEvent (+3 private)
+  - methods: __init__, set_scenes_shown, is_scenes_shown, showEvent (+1 private)
 - connects: self.character_panel.show_scenes_action.toggled → self.set_scenes_shown
-- connects: self.parts_splitter.splitterMoved → self._save_part_sizes
 - connects: self.scene_panel.hide_requested → lambda: self.set_scenes_shown(False)
 
 ## src/easy_saga/ui/episode/script/script_navigator_layout.py
 Whether the navigator (scenes and characters) is shown next to the script, and how wide.
+- uses: ui.common.remembered_splitter
 - used by: ui.episode.script.script_tab
 - class `ScriptNavigatorLayout`: The user's show/hide choice (☰) and the navigator width (splitter).
   - signals: visibility_changed()
-  - methods: __init__, set_shown, is_shown, follow_saved_choice (+2 private)
+  - methods: __init__, set_shown, is_shown, follow_saved_choice (+1 private)
 - connects: navigator_button.toggled → self._on_toggled
-- connects: navigator_splitter.splitterMoved → self._save_width
 
 ## src/easy_saga/ui/episode/script/script_occurrence_table.py
 Sortable table of script segments (dialog, sound design, music…) with their context.

@@ -7,6 +7,8 @@ between sessions and shared by the episodes (QSettings). `visibility_changed` as
 from PySide6.QtCore import QObject, QSettings, QSignalBlocker, Signal
 from PySide6.QtWidgets import QSplitter, QToolButton
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+
 _NAVIGATOR_VISIBLE_SETTING = "script/navigator_visible"
 _SPLITTER_STATE_SETTING = "script/splitter_state"
 _DEFAULT_SPLITTER_SIZES = [220, 880]
@@ -21,13 +23,10 @@ class ScriptNavigatorLayout(QObject):
         super().__init__(navigator_button)
         self._navigator_button = navigator_button
         self._navigator_splitter = navigator_splitter
-        saved_splitter_state = QSettings().value(_SPLITTER_STATE_SETTING)
-        if saved_splitter_state is None or not navigator_splitter.restoreState(saved_splitter_state):
-            navigator_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
+        remember_splitter_sizes(navigator_splitter, _SPLITTER_STATE_SETTING, _DEFAULT_SPLITTER_SIZES)
         with QSignalBlocker(navigator_button):  # the page is still being built: shown at the end
             navigator_button.setChecked(_read_saved_choice())
         navigator_button.toggled.connect(self._on_toggled)
-        navigator_splitter.splitterMoved.connect(self._save_width)
 
     def set_shown(self, is_shown: bool) -> None:
         """Show or hide the navigator (through the ☰ button, which remembers the choice)."""
@@ -44,10 +43,6 @@ class ScriptNavigatorLayout(QObject):
     def _on_toggled(self, is_shown: bool) -> None:
         QSettings().setValue(_NAVIGATOR_VISIBLE_SETTING, is_shown)
         self.visibility_changed.emit()
-
-    def _save_width(self) -> None:
-        """Remember the navigator width chosen by dragging the splitter."""
-        QSettings().setValue(_SPLITTER_STATE_SETTING, self._navigator_splitter.saveState())
 
 
 def _read_saved_choice() -> bool:
