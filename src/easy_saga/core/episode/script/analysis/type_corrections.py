@@ -8,6 +8,7 @@ the correction is dropped instead of landing on the wrong text.
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.line_anchor import is_line_unchanged
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
@@ -110,10 +111,7 @@ def type_corrections_from_json(json_corrections: list[dict], lines: tuple[Script
             )
         except (KeyError, TypeError, ValueError):
             continue
-        is_line_unchanged = (
-            0 <= correction.line_index < len(lines) and lines[correction.line_index].text == correction.line_text
-        )
-        if is_line_unchanged:
+        if is_line_unchanged(lines, correction.line_index, correction.line_text):
             corrections.append(correction)
     return corrections
 

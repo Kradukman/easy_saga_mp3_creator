@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from easy_saga.core.episode.script.line_anchor import find_anchored_index
 from easy_saga.audio.srt_file import SubtitleSegment
 
 
@@ -274,12 +275,7 @@ def resolve_clip_link(clip_link: ClipLink, dialog_texts: Mapping[int, str]) -> i
     """Where the linked dialog is in the script now (`dialog_texts`: each dialog's text by its first line index):
     its index if its text is still there, else the nearest dialog with the same text (the script was edited),
     else None (the dialog is gone)."""
-    if dialog_texts.get(clip_link.line_index) == clip_link.line_text:
-        return clip_link.line_index
-    same_text_indexes = [line_index for line_index, text in dialog_texts.items() if text == clip_link.line_text]
-    if not same_text_indexes:
-        return None
-    return min(same_text_indexes, key=lambda line_index: abs(line_index - clip_link.line_index))
+    return find_anchored_index(clip_link.line_index, clip_link.line_text, dialog_texts)
 
 
 def _inserted(items: tuple, row: int, item: object) -> tuple:

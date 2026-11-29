@@ -10,6 +10,8 @@ remembered, so it is never proposed again for that cue.
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.line_anchor import find_anchored_index
+
 
 @dataclass(frozen=True)
 class RecommendedSound:
@@ -86,10 +88,10 @@ def find_cue_recommendations(
     all_recommendations: tuple[CueRecommendations, ...], line_index: int, line_text: str
 ) -> CueRecommendations | None:
     """The recommendations of the cue on this line: same index and text, else the nearest saved line with this text."""
-    same_text = [recommendations for recommendations in all_recommendations if recommendations.line_text == line_text]
-    if not same_text:
-        return None
-    return min(same_text, key=lambda recommendations: abs(recommendations.line_index - line_index))
+    saved_by_index = {recommendations.line_index: recommendations for recommendations in all_recommendations}
+    texts_by_index = {saved_index: saved.line_text for saved_index, saved in saved_by_index.items()}
+    found_index = find_anchored_index(line_index, line_text, texts_by_index)
+    return saved_by_index[found_index] if found_index is not None else None
 
 
 def put_cue_recommendations(

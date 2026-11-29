@@ -294,7 +294,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
-- uses: audio.srt_file
+- uses: audio.srt_file, core.episode.script.line_anchor
 - used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
@@ -397,7 +397,7 @@ Simple checks on a line: heading, writer's note, direction look, direction over 
 
 ## src/easy_saga/core/episode/script/analysis/type_corrections.py
 User corrections of segment types ("this indication is really a sound design").
-- uses: core.episode.script.classified_script, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.analysis.ai_type_refinement, core.project.episode_state, core.project.project_model, core.project.project_storage, ui.episode.script.script_corrections, ui.episode.script.script_text_view
 - class `TypeCorrection`: The user's choice of type for a part of a line.
 - functions: `snap_range_to_text()`: Adjust a selected range: trim spaces, include brackets around a selected inside.; `apply_type_corrections()`: Return a copy of the analysis where the corrected ranges have the user's types.; `remove_corrections_overlapping()`: Return the corrections without those touching this range (back to the automatic type).; `type_corrections_to_json()`: Convert corrections to JSON-ready dictionaries.; `type_corrections_from_json()`: Rebuild saved corrections, dropping those whose line changed or which are malformed.
@@ -413,11 +413,11 @@ Character highlight in the script: which color each selected character gets, and
 
 ## src/easy_saga/core/episode/script/character_identity.py
 Who really speaks: the user's decisions about character names, applied on top of the analysis.
-- uses: core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_line
+- uses: core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.name_matching, core.episode.script.script_line
 - used by: core.episode.script.character_rename, core.episode.script.character_suggestions, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, ui.episode.script.character_renaming, ui.episode.script.character_review.character_overview, ui.episode.script.script_corrections
 - class `CharacterDecisions`: All the user's decisions about characters (immutable: each change makes a new object).
   - methods: with_merge, without_merges_into, with_split, without_split, with_dismissed_pair, with_dismissed_shared_name, with_group_name, with_line_speakers, without_line_speakers
-- functions: `list_merged_variants()`: The names merged into `kept_name` by the user, also through a chain (Joey -> Jo -> Joe).; `without_unused_merges()`: Forget the merges of names no cue uses anymore: such a name, typed again later, is a new character.; `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.; `sorted_name_pair()`
+- functions: `list_merged_variants()`: The names merged into `kept_name` by the user, also through a chain (Joey -> Jo -> Joe).; `without_unused_merges()`: Forget the merges of names no cue uses anymore: such a name, typed again later, is a new character.; `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.; `sorted_name_pair()`; `reanchor_line_speakers()`: Follow the lines after an edit of the text: a line inserted above moves the group lines' choices below it
 
 ## src/easy_saga/core/episode/script/character_rename.py
 Rename a character inside a script's text and the user's character decisions.
@@ -551,6 +551,12 @@ How a line looks on the page of a word processor export (Word, LibreOffice): one
 - functions: `get_page_look()`: The look of this line on a script page.
 - constants: DIALOG_INDENT_CM, DIRECTION_IN_SPEECH_INDENT_CM
 
+## src/easy_saga/core/episode/script/line_anchor.py
+What the user decided about a script line is saved with the line's index and text: the one place that finds the
+- uses: core.episode.script.script_line
+- used by: core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.script_structure, core.episode.sound_design.sound_recommendations
+- functions: `is_line_unchanged()`; `find_anchored_index()`: The saved line now: its index if its text is still there, else the nearest index with the same text.; `match_unchanged_lines()`: Old line index -> new line index, for the lines whose text did not change.
+
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
 - uses: core.episode.script.script_element_type
@@ -640,7 +646,7 @@ Kinds of content found in an audio fiction script.
 ## src/easy_saga/core/episode/script/script_line.py
 One line (paragraph) of a script, with the layout clues needed to classify it.
 - uses: core.episode.script.text_format
-- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
+- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_anchor, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
 - class `TextRun`: Formatting of a part of a line (only formatted parts get a run).
   - methods: has_formatting, has_same_format
 - class `ScriptLine`: Text of one script line plus how it was laid out in the source file.
@@ -665,7 +671,7 @@ Overviews of an analyzed script: scenes, lists of elements per type, character s
 
 ## src/easy_saga/core/episode/script/script_structure.py
 How the parts of a script relate: who says each speech, and what each direction applies to.
-- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.script_line_lookup, core.project.episode_state, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.script.script_corrections, ui.episode.script.script_structure_menu
 - class `SpeechRelation`: How a speech is said compared to the previous speech.
 - class `IndicationTarget`: Who an indication is written for.
@@ -712,6 +718,7 @@ The sound-design lines of an episode, grouped by scene, then by the ambiance the
 
 ## src/easy_saga/core/episode/sound_design/sound_recommendations.py
 The sounds proposed for each sound cue of an episode, and the user's choices: saved with the episode.
+- uses: core.episode.script.line_anchor
 - used by: core.project.project_model, core.project.project_storage, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_design_tab
 - class `RecommendedSound`: A sound of the library (or a file the user dropped) for a cue.
   - methods: is_added_by_user

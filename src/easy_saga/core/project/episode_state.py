@@ -9,7 +9,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, remove_corrections_overlapping
-from easy_saga.core.episode.script.character_identity import CharacterDecisions, without_unused_merges
+from easy_saga.core.episode.script.character_identity import (
+    CharacterDecisions,
+    reanchor_line_speakers,
+    without_unused_merges,
+)
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.script_elements import (
     ScriptElement,
@@ -111,6 +115,10 @@ class EpisodeScriptState:
         """
         edited_script = analyze_script_elements(script_elements, self._get_analysis_path())
         self.structure_decisions = self._follow_structure_decisions(edited_script, renamed_line_texts)
+        # A line inserted above moves the group lines' speakers below it (found again by their text).
+        self.character_decisions = reanchor_line_speakers(
+            self.character_decisions, self.rule_based_script.loaded_script.lines, edited_script.loaded_script.lines
+        )
         # A merged name whose cues are gone is free again (typed later, it is a new character).
         self.character_decisions = without_unused_merges(self.character_decisions, edited_script.character_names)
         self.is_text_edited = True

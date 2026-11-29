@@ -12,6 +12,7 @@ know (`ProjectNameKnowledge`): their names and line counts, their merges, and th
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.line_anchor import is_line_unchanged, match_unchanged_lines
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_line import ScriptLine
@@ -243,9 +244,19 @@ def sorted_name_pair(first_name: str, second_name: str) -> tuple[str, str]:
 
 def _without_stale_line_speakers(decisions: CharacterDecisions, lines: tuple[ScriptLine, ...]) -> CharacterDecisions:
     """Drop group line choices whose line text changed since (the script file was edited)."""
-    valid_choices = tuple(
-        choice
-        for choice in decisions.line_speakers
-        if 0 <= choice[0] < len(lines) and lines[choice[0]].text == choice[1]
-    )
+    valid_choices = tuple(choice for choice in decisions.line_speakers if is_line_unchanged(lines, *choice[:2]))
     return replace(decisions, line_speakers=valid_choices)
+
+
+def reanchor_line_speakers(
+    decisions: CharacterDecisions, old_lines: tuple[ScriptLine, ...], new_lines: tuple[ScriptLine, ...]
+) -> CharacterDecisions:
+    """Follow the lines after an edit of the text: a line inserted above moves the group lines' choices below it
+    (a choice on a changed or removed line is dropped)."""
+    new_index_by_old_index = match_unchanged_lines(old_lines, new_lines)
+    followed_choices = tuple(
+        (new_index_by_old_index[line_index], line_text, speakers)
+        for line_index, line_text, speakers in decisions.line_speakers
+        if line_index in new_index_by_old_index
+    )
+    return replace(decisions, line_speakers=followed_choices)

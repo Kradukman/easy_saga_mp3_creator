@@ -15,9 +15,12 @@ decision is dropped instead of landing on the wrong line.
 """
 
 from dataclasses import dataclass, replace
-from difflib import SequenceMatcher
 from enum import Enum
 
+from easy_saga.core.episode.script.line_anchor import (
+    is_line_unchanged as is_saved_line_unchanged,
+    match_unchanged_lines,
+)
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.line_types import is_cue_type, is_direction_type, is_indication_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -259,7 +262,7 @@ def reanchor_structure_decisions(
 
     Unchanged lines are matched by their text; decisions on changed or removed lines are dropped.
     """
-    new_index_by_old_index = _match_unchanged_lines(old_lines, new_lines)
+    new_index_by_old_index = match_unchanged_lines(old_lines, new_lines)
     speech_relations = tuple(
         (new_index_by_old_index[line_index], line_text, relation)
         for line_index, line_text, relation in decisions.speech_relations
@@ -431,26 +434,11 @@ def _apply_direction_decisions(
     return direction
 
 
-def _match_unchanged_lines(old_lines: tuple[ScriptLine, ...], new_lines: tuple[ScriptLine, ...]) -> dict[int, int]:
-    """Old line index -> new line index, for the lines whose text did not change."""
-    line_matcher = SequenceMatcher(
-        None,
-        [script_line.text for script_line in old_lines],
-        [script_line.text for script_line in new_lines],
-        autojunk=False,
-    )
-    new_index_by_old_index = {}
-    for old_start, new_start, block_size in line_matcher.get_matching_blocks():
-        for block_offset in range(block_size):
-            new_index_by_old_index[old_start + block_offset] = new_start + block_offset
-    return new_index_by_old_index
-
-
 def _without_stale_decisions(decisions: StructureDecisions, lines: tuple[ScriptLine, ...]) -> StructureDecisions:
     """Drop the decisions whose line (or end line) no longer has the saved text."""
 
     def is_line_unchanged(line_index: int, line_text: str) -> bool:
-        return 0 <= line_index < len(lines) and lines[line_index].text == line_text
+        return is_saved_line_unchanged(lines, line_index, line_text)
 
     return StructureDecisions(
         speech_relations=tuple(decision for decision in decisions.speech_relations if is_line_unchanged(*decision[:2])),
