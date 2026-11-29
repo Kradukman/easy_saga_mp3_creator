@@ -75,6 +75,9 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
   widen a panel (a font list, a section title) get a compact width (`compact_font_combo`, a minimum width).
 - **Text columns shrink with their area** (e.g. the editor wraps at the page width or narrower): never a
   side scroll bar, never a minimum width that blocks a splitter.
+- **Tables look and behave alike** (`ui/common/tables/`, see `expert-gui-pyside-developer` § 1b): resizable columns
+  fitted to their content, whole-row selection, alternating rows; a value picked from a set opens as a list by a click
+  on its cell and in the right-click menu; kinds of take show their color dot (`take_kind_presentation.py`).
 - **Icons**: from `QStyle.standardIcon` or drawn once in code (color squares); never a mix of icon sets.
 - **Focus is always visible** (accent ring on inputs, keyboard rows).
 - **Performance first** (see `expert-gui-pyside-developer` § 7): no `QGraphicsEffect`, no per-item
@@ -100,6 +103,8 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
 4. French strings (longer) do not truncate: labels have room, no fixed widths on text.
 5. Spacing on the scale, edges aligned, one primary action per dialog.
 6. No hex color or `setStyleSheet` added in a feature file.
+6b. A new table is a `DataTable` (or has `attach_table_behavior`): its columns can be dragged, its lists open the same
+    way as the others.
 7. Scrolling a long script and switching tabs are still instant.
 
 ## 6. Look at it

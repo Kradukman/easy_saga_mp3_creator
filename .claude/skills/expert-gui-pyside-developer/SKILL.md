@@ -72,7 +72,7 @@ src/easy_saga/ui/
   `follow_changes(self, on_language_change=self.retranslate)` at the end of `__init__` (`ui/common/retranslation.py`;
   `on_palette_change` for light/dark). Never write a `changeEvent` for it (`tests/test_code_quality.py` checks).
 - A feature's tabs are a `ViewButtonRow` (`ui/common/view_button_row.py`: Script, Rushes); a characters view is laid out
-  like Script ▸ Characters (`layout_helpers.stack_vertically`, `configure_list_view`, folding sections on the right).
+  like Script ▸ Characters (`layout_helpers.stack_vertically`, a `DataTable` per list, folding sections on the right).
 - Time codes the user may send to someone are copyable: selectable labels, Cmd/Ctrl+C and a Copy menu in tables.
 - When the same UI block appears twice, extract it once into a small widget class: in the feature folder,
   or in `ui/common/` when two features use it.
@@ -84,6 +84,29 @@ src/easy_saga/ui/
   (see `expert-python-developer` § 5b).
 - A tab or window **assembles collaborators**; it does not hold the feature logic. A new feature in a big widget
   (`ScriptTab`, `MainWindow`, `ScriptEditor`) = a new collaborator module it owns (see `expert-python-developer` § 5c).
+
+## 1b. Every table is the app's table (`ui/common/tables/`)
+
+All tables look and act alike; `tests/test_code_quality.py` checks that every table is built on `ui/common/tables/`.
+- **A list of rows → `DataTable`** (`data_table.py`; `DataTree` for rows with child rows), described by its
+  `TableColumn`s (`table_column.py`: text, sort value, tooltip, italics, icon, alignment, width cap) and a key per row.
+  `set_rows` rebuilds and keeps the chosen row; `replace_row` / `append_row` change one row in place (a transcript
+  marked clip by clip); `set_row_filter` / `set_search_text` filter. Examples: Rushes ▸ Takes, the transcript,
+  the dialog picker.
+- **A view with its own model** (drag and drop of lines, several rows selected, a tree model) →
+  `attach_table_behavior(view, get_row_at, choice_columns=…, width_caps=…, has_row_menu=…)` (`table_behavior.py`).
+  Examples: the Script lists (`script_occurrence_table.py`), Project ▸ Characters, the sound library lists.
+- **Columns are resizable, always**: never `setSectionResizeMode` (Interactive is set once by the behavior); columns
+  are fitted to their content (capped) until the user drags them, the last one stretches.
+- **Re-assign = pick from a list, one way everywhere**: a value chosen from a set (a take's kind, a voice, a line's
+  character, an actor, a contact's kind) is a column's `choices` (`ColumnChoices` of `Choice`s: the current one
+  checked, or in bold when it has an icon such as a kind's color dot). A **click on the cell** opens the list under
+  it, and the **row's right-click menu** has the same list as a submenu (a table with its own menu, e.g. several rows
+  selected, puts the same list in it). No combo box in a cell (`openPersistentEditor`, `setCellWidget(QComboBox…)`),
+  no double-click to pick a value.
+- **Free text** (a name, a description, a line's text, a contact) is typed in place: double-click or F2
+  (`TableColumn.edit_text`).
+- Cmd/Ctrl+C copies the current cell in every table (the behavior gives it).
 
 ## 2. No over-engineering
 
@@ -120,9 +143,15 @@ src/easy_saga/ui/
   view: there, a link to the dialog and the action disabled until the model is ready.
 - Prepare an episode's tabs when the episode is first opened, not when a tab is clicked nor when the project opens
   (`ui/episode/episode_preparation.py`: the saved rushes' blocks, their files read, the clips linked, then the
-  Characters and Montage tabs refreshed, with a progress bar): the user waits once, then every tab switches at once
+  Characters, Takes and Montage tabs refreshed, with a progress bar): the user waits once, then every tab switches at once
   (measured 15–110 ms). Heavy pure-Python work in the background still slows the window (it shares the interpreter):
   never let it run behind a click if it can run at opening. Stop what plays when its tab is hidden.
+- **Pre-save what can be pre-saved** (opening a project must not redo work): anything costly derived from files or
+  from saved data is cached, keyed by what it was computed from, and reused at the next opening; recomputed only
+  when its inputs changed. Done: the rushes' waveforms and saturations (`audio/waveform_peaks_cache.py`, the cache
+  folder, keyed by path + size + modification time), the clips' linking (`linking_signature.py`: the episode saves the
+  signature of its inputs; same signature at opening → not run), similarity scores (remembered for the session).
+  Opening Tasheman went from 11 s to 1.9 s. A new costly step at opening gets the same treatment, measured.
 - Never touch widgets from a worker thread; only emit signals.
 
 ## 5. Interactivity is key

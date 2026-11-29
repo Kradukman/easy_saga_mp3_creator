@@ -161,6 +161,11 @@ What depends on the kind of line belongs to the line type, in **one** place:
 - Design logic in `core/`, `audio/` and `ml/` so the UI can react live:
   - process data incrementally (generators, per-item callbacks) so partial results can be shown immediately;
   - accept a progress callback and a cancel flag for every long operation;
-  - return quickly when possible, and cache results (only re-analyze what changed, e.g. new sound files).
+  - return quickly when possible, and cache results (only re-analyze what changed, e.g. new sound files);
+  - **pre-save what can be pre-saved**: a costly result derived from a file or from saved data is saved (a cache file
+    keyed by the file's path + size + modification time, e.g. `audio/waveform_peaks_cache.py`), or signed by its
+    inputs and the signature saved with the project (e.g. `core/episode/rushes/linking_signature.py`): the next opening
+    reuses it instead of computing it again. Pure functions called again and again with the same arguments are
+    memoised (`functools.lru_cache`, e.g. `measure_similarity`).
 - Keep operations small and re-runnable so the user can correct one item (a marker, a character name)
   without recomputing everything.

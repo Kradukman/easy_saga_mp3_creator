@@ -93,6 +93,12 @@ which ones were updated.
   import that breaks the import directions. Note new ones there and mention them to the user; don't refactor
   them unasked.
 - When planning a feature, start the plan with the ranking table: it shows the scope before any code is read.
+- **Consistency is a rule, not a wish**: a behavior the user sees in two places is built once and reused (every table
+  on `ui/common/tables/`, every re-assign by a list); when the user asks for it, the rule goes into the skills and,
+  when it can, into `tests/test_code_quality.py`.
+- **Where pre-saved work lives**: caches derived from the user's files in the app's cache folder
+  (`QStandardPaths.CacheLocation`, e.g. `waveforms/`), signatures of a result's inputs in the project's episode file
+  (e.g. `linking_signature`). Never a cache inside the user's audio folders.
 - A feature from `features_txt/NN_*.txt`: the plan starts by writing its status file and ends by updating it
   (§ 2b).
 

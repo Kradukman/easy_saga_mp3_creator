@@ -53,6 +53,12 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
+- **Tables** — `ui/common/tables/`: `table_column.py` (`TableColumn`, `ColumnChoices`, `Choice`, `SEPARATOR`),
+  `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`),
+  `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a
+  choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C). Every table uses one of
+  them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →
+  `table_behavior.py`; a new re-assign list → a column's `choices`.
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
 
@@ -135,8 +141,12 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   `EpisodePage.set_recording_setups` (from `EpisodePages`, sent by `ProjectController`) feeds Script and Montage.
 - `episode_preparation.py` (`EpisodePage.preparation`): started once by `EpisodePages._on_current_page_changed` (the
   episode opened, the project's first one at opening) → `RushesTab.prepare` (saved blocks built, files read, clips
-  linked: `preparation_changed` / `is_preparing`, `DialogLinking.linking_finished`) → Characters and Montage tabs
-  refreshed; a bar at the top of the page meanwhile. Afterwards tab switches do no heavy work.
+  linked: `preparation_changed` / `is_preparing`, `DialogLinking.linking_finished`) → Characters, Takes and Montage
+  tabs refreshed; a bar at the top of the page meanwhile. Afterwards tab switches do no heavy work.
+  Pre-saved: the rushes' peaks (`audio/waveform_peaks_cache.py`, cache folder `waveforms/`, via
+  `rush_loading.get_waveform_cache_folder`), the linking's signature (`core/.../linking_signature.py`, saved as
+  `Episode.linking_signature`; `DialogLinking._start_linking` skips a run with the saved signature; `signature_changed`
+  → `rushes_changed` saves it).
 
 ## Rushes tab — `ui/episode/rushes/`
 `rushes_tab.py` (`RushesTab`) is the list: a scroll area of `RushBlock`s (`rush_block.py`, a `role="card"` frame: name,
@@ -278,8 +288,9 @@ without a dialog); Rush combo "All rushes" / each rush, Character combo "All cha
 (`KindFilterButton`: menu Select all / Deselect all + one checkable entry per kind, stays open on a click;
 "Not a take" unticked at first), "N of M takes", the chosen take's `ClipBlock` under the table) and `takes_table.py`
 (Dialog | Character | Kind | Score | Rush | Start; an unlinked clip shows its own text in italics; `_TakesFilterModel`
-filters on rush, character and kinds; Kind cells are `_KindDelegate` combo boxes (persistent
-editors for the rows in view only: `_show_kind_lists_in_view`) → `kind_chosen` → `ClipEditing.set_kind`). Section button "Takes (N)": every clip of the rushes.
+filters on rush, character and kinds — a `DataTable`; the Kind column's choices = `take_kind_presentation.list_kind_choices`
+(a click on the cell or the right-click menu, as in the transcript) → `kind_chosen` → `ClipEditing.set_kind`; right-click
+also Move to another line… / Unlink through `ClipEditing`). Section button "Takes (N)": every clip of the rushes.
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
 `get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
 → `WaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `ui/common/audio_volume.py`
@@ -437,8 +448,9 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
   the cues of names merged into the character are rewritten too: episode merges `list_merged_variants`, project
   `script_names`; `rename_names_in_text`).
   Double-click a name: Characters tab table (`CharacterStatsTreeModel.character_name_edited` → `ScriptTab.character_rename_typed`
-  → rename everywhere); Character cell of a list row (`ScriptOccurrenceTable.speaker_edited` → `CharacterRenaming.on_speaker_edited`
-  → that line's cue only); other cells still jump to the line.
+  → rename everywhere); a click on the Character cell of a list row: Re-assign to ▸ the characters / New character…
+  (`ScriptOccurrenceTable.set_character_choices` → `CharacterActions.reassign_rows_or_ask`: the selected rows' cues
+  only); other cells still jump to the line on a double-click.
   "X is the same character as ▸" (`add_same_character_menu` in `character_rename_menu.py`: script and list menus via
   `CharacterActions.merge_requested`, episode Characters table) → `character_rename_typed` → the rename flow asks once.
   F2 / ⌘⇧R where names are edited in place (tree, Characters tables) opens the name cell instead of the dialog.
