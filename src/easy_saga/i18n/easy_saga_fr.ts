@@ -98,24 +98,19 @@
 <context>
     <name>AiAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="48"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="45"/>
         <source>AI analysis</source>
         <translation>Analyse par IA</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="51"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="48"/>
         <source>Small AI models, run on this computer only (nothing is sent online), give a second opinion on the directions the rules could not decide: indication, sound design or music. They learn from your own type corrections. The models are downloaded once.</source>
         <translation>De petits modèles d’IA, exécutés uniquement sur cet ordinateur (rien n’est envoyé en ligne), donnent un second avis sur les didascalies que les règles n’ont pas su trancher : indication, sound design ou musique. Ils apprennent de vos propres corrections de type. Les modèles sont téléchargés une seule fois.</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="56"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="53"/>
         <source>Analyze scripts with AI</source>
         <translation>Analyser les scripts avec l’IA</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="57"/>
-        <source>Close</source>
-        <translation>Fermer</translation>
     </message>
 </context>
 <context>
@@ -218,22 +213,22 @@
 <context>
     <name>AutomaticAnalysis</name>
     <message>
-        <location filename="../ui/common/ai_models.py" line="103"/>
+        <location filename="../ui/common/ai_models.py" line="104"/>
         <source>Analyse new rushes automatically</source>
         <translation>Analyser automatiquement les nouveaux rushes</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="136"/>
+        <location filename="../ui/common/ai_models.py" line="137"/>
         <source>Analyse completeness automatically</source>
         <translation>Analyser automatiquement la complétude</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="140"/>
+        <location filename="../ui/common/ai_models.py" line="141"/>
         <source>On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush</source>
         <translation>Activé : chaque rush montre quelle part de ses personnages est enregistrée. Désactivé : cliquez sur Analyser la complétude dans un rush</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="147"/>
+        <location filename="../ui/common/ai_models.py" line="148"/>
         <source>On: each rush added is transcribed and its voices found. Off: click Analyse on a rush</source>
         <translation>Activé : chaque rush ajouté est transcrit et ses voix trouvées. Désactivé : cliquez sur Analyser dans un rush</translation>
     </message>
@@ -359,47 +354,47 @@
 <context>
     <name>CharacterHighlightPanel</name>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="154"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="155"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="155"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="156"/>
         <source>Search a character</source>
         <translation>Rechercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="158"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="159"/>
         <source>Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range. Click the color square to choose the character&apos;s own color.</source>
         <translation>Cliquez pour surligner un personnage dans le script ; Cmd-clic ou Ctrl-clic pour en ajouter un, Maj-clic pour une plage. Cliquez sur le carré de couleur pour choisir la couleur du personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="163"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="164"/>
         <source>Highlight colors…</source>
         <translation>Couleurs de surlignage…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="164"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="165"/>
         <source>Use the selection color</source>
         <translation>Utiliser la couleur de sélection</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="165"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="166"/>
         <source>Clear the highlight</source>
         <translation>Effacer le surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="166"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="167"/>
         <source>Show scenes</source>
         <translation>Afficher les scènes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="167"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="168"/>
         <source>Hide the navigator</source>
         <translation>Masquer le navigateur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="168"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="169"/>
         <source>Jump to the next line on click</source>
         <translation>Aller à la réplique suivante au clic</translation>
     </message>
@@ -412,67 +407,67 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="185"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="186"/>
         <source>Search a character</source>
         <translation>Rechercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="186"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="187"/>
         <source>Search scene or text</source>
         <translation>Rechercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="188"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="189"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="191"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="192"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="193"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="194"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="195"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="197"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="326"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="327"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="367"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="368"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="371"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="381"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="382"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="386"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="387"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="394"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="395"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -732,22 +727,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="190"/>
+        <location filename="../ui/episode/episode_page.py" line="191"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="191"/>
+        <location filename="../ui/episode/episode_page.py" line="192"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="192"/>
+        <location filename="../ui/episode/episode_page.py" line="193"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="193"/>
+        <location filename="../ui/episode/episode_page.py" line="194"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -966,28 +961,28 @@
 <context>
     <name>LibraryFolderTree</name>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="42"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="43"/>
         <source>Analyze</source>
         <translation>Analyser</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="46"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="47"/>
         <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
         <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="52"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="51"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="52"/>
         <source>Sounds</source>
         <translation>Sons</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="54"/>
-        <location filename="../ui/application/sound_library/library_folder_tree.py" line="103"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_folder_tree.py" line="104"/>
         <source>Scanning…</source>
         <translation>Recherche des sons…</translation>
     </message>
@@ -995,48 +990,48 @@
 <context>
     <name>LibrarySoundList</name>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="53"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="53"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="53"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="53"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
         <source>Subfolder</source>
         <translation>Sous-dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="53"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="54"/>
         <source>Tags</source>
         <translation>Étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="120"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="58"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="121"/>
         <source>Not analysed</source>
         <translation>Non analysé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="96"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="97"/>
         <source>Analyze</source>
         <translation>Analyser</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="99"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="100"/>
         <source>Download the sound models first (Tools ▸ Sound analysis…).</source>
         <translation>Téléchargez d’abord les modèles de sons (Outils ▸ Analyse des sons…).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="101"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="102"/>
         <source>Edit tags…</source>
         <translation>Modifier les étiquettes…</translation>
     </message>
@@ -1713,12 +1708,12 @@
 <context>
     <name>NavigationSidebar</name>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="145"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="146"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="148"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="149"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
@@ -1849,58 +1844,58 @@
 <context>
     <name>ProjectCharactersTab</name>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="140"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="141"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="141"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="142"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="142"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
         <source>Lines</source>
         <translation>Répliques</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="284"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="145"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="285"/>
         <source>Actor</source>
         <translation>Comédien</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="295"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="296"/>
         <source>(no actor)</source>
         <translation>(aucun comédien)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="146"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="147"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="150"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="151"/>
         <source>Search a character, a description or an episode…</source>
         <translation>Chercher un personnage, une description ou un épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="154"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="155"/>
         <source>Double-click a name or a description to edit it, the episodes to open one. Drag a character onto another one when they are the same character. Recording setups (VO, phone…) are listed under their character.</source>
         <translation>Double-cliquez sur un nom ou une description pour le modifier, sur les épisodes pour en ouvrir un. Faites glisser un personnage sur un autre quand c’est le même personnage. Les setups d’enregistrement (VO, téléphone…) sont listés sous leur personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="162"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="163"/>
         <source>Similar names across episodes ({0})</source>
         <translation>Noms proches entre épisodes ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="300"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="301"/>
         <source>Remove this setup (its lines go back to the normal voice)</source>
         <translation>Supprimer ce setup (ses répliques reviennent à la voix normale)</translation>
     </message>
@@ -2147,11 +2142,6 @@
         <source>Tells the voices of a rush apart, so that you can set aside the clips of a voice that is not playing (e.g. the director reading the other parts). Small models, quick on any computer.</source>
         <translation>Distingue les voix d’un rush, pour mettre de côté les clips d’une voix qui ne joue pas (par exemple le réalisateur qui lit les autres rôles). Petits modèles, rapides sur tout ordinateur.</translation>
     </message>
-    <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="106"/>
-        <source>Close</source>
-        <translation>Fermer</translation>
-    </message>
 </context>
 <context>
     <name>RushBlock</name>
@@ -2224,27 +2214,27 @@
 <context>
     <name>RushCharactersLabel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_characters_label.py" line="73"/>
+        <location filename="../ui/episode/rushes/rush_characters_label.py" line="74"/>
         <source>Click a character to see the dialogs still to record</source>
         <translation>Cliquez sur un personnage pour voir les répliques encore à enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_characters_label.py" line="75"/>
+        <location filename="../ui/episode/rushes/rush_characters_label.py" line="76"/>
         <source>Analyse completeness to see the dialogs still to record</source>
         <translation>Analysez la complétude pour voir les répliques encore à enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_characters_label.py" line="83"/>
+        <location filename="../ui/episode/rushes/rush_characters_label.py" line="84"/>
         <source>1 take</source>
         <translation>1 prise</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_characters_label.py" line="83"/>
+        <location filename="../ui/episode/rushes/rush_characters_label.py" line="84"/>
         <source>{0} takes</source>
         <translation>{0} prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_characters_label.py" line="87"/>
+        <location filename="../ui/episode/rushes/rush_characters_label.py" line="88"/>
         <source>{0}: {1}, {2} of {3} dialogs recorded</source>
         <translation>{0} : {1}, {2} répliques enregistrées sur {3}</translation>
     </message>
@@ -2335,107 +2325,107 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="345"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="346"/>
         <source>Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : seulement {1} de ses {2} répliques dans ce rush (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="355"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="356"/>
         <source>(dialog not in the script any more) {0}</source>
         <translation>(dialogue absent du script) {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="407"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="408"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="389"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="390"/>
         <source>Transcribe the rush, then find its voices</source>
         <translation>Transcrire le rush, puis trouver ses voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="318"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="319"/>
         <source>Similarity to its dialog: {0} %</source>
         <translation>Ressemblance avec son dialogue : {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="327"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="328"/>
         <source>Said among the takes of this dialog, in other words: probably an improvisation</source>
         <translation>Dit parmi les prises de cette réplique, avec d’autres mots : sans doute une improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="329"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="330"/>
         <source>Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)</source>
         <translation>Pas une prise : aucune réplique du script, et pas dit parmi les prises (discussion, pause…)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="342"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="343"/>
         <source>Probably not a dialog of {0}: {0} is played by another actor (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : {0} est joué par un autre acteur (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="391"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="392"/>
         <source>Its lines, hand-made ones too, are replaced</source>
         <translation>Ses lignes, même celles faites à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="409"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="410"/>
         <source>The audio file changed since it was transcribed</source>
         <translation>Le fichier audio a changé depuis sa transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="411"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="412"/>
         <source>Not analysed yet</source>
         <translation>Pas encore analysé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="413"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="414"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="415"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="416"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="417"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="420"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="421"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="421"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="422"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="425"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="426"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="426"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="427"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="431"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="432"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="433"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="434"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="435"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="436"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
@@ -2533,67 +2523,67 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushVoicesPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="124"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="125"/>
         <source>Find the voices again: every voice plays again</source>
         <translation>Retrouver les voix : chaque voix joue à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="131"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="132"/>
         <source>Similar voices ({0})</source>
         <translation>Voix similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="159"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="160"/>
         <source>Voice model not downloaded: &lt;a href=&quot;voices&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de voix non téléchargé : &lt;a href=&quot;voices&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="161"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="162"/>
         <source>Voices not looked for yet</source>
         <translation>Voix pas encore recherchées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="163"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="164"/>
         <source>Waiting to find the voices (another rush is analysed)</source>
         <translation>En attente pour trouver les voix (un autre rush est analysé)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="165"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="166"/>
         <source>Finding the voices… {0} %</source>
         <translation>Recherche des voix… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="168"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="169"/>
         <source>Finding the voices failed: {0}</source>
         <translation>La recherche des voix a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="169"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="170"/>
         <source>Finding the voices cancelled</source>
         <translation>Recherche des voix annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="173"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="174"/>
         <source>One voice in this rush</source>
         <translation>Une seule voix dans ce rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="175"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="176"/>
         <source>{0} voices in this rush: set aside as outtakes the clips of a voice that is not playing</source>
         <translation>{0} voix dans ce rush : mettez de côté comme chutes les clips d’une voix qui ne joue pas</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="181"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="182"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="183"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="184"/>
         <source>Find the voices</source>
         <translation>Trouver les voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="185"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="186"/>
         <source>Find again</source>
         <translation>Rechercher à nouveau</translation>
     </message>
@@ -3132,12 +3122,12 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTable</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="214"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="215"/>
         <source>Re-assign to</source>
         <translation>Réattribuer à</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="225"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="226"/>
         <source>New character…</source>
         <translation>Nouveau personnage…</translation>
     </message>
@@ -3145,22 +3135,22 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTableModel</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="113"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="113"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="113"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="113"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
         <source>Setup</source>
         <translation>Setup</translation>
     </message>
@@ -3309,7 +3299,7 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ScriptTextView</name>
     <message>
-        <location filename="../ui/episode/script/script_text_view.py" line="150"/>
+        <location filename="../ui/episode/script/script_text_view.py" line="151"/>
         <source>Reset to automatic type</source>
         <translation>Revenir au type automatique</translation>
     </message>
@@ -3317,17 +3307,17 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ScriptViewSelector</name>
     <message>
-        <location filename="../ui/episode/script/script_view_selector.py" line="122"/>
+        <location filename="../ui/episode/script/script_view_selector.py" line="123"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_view_selector.py" line="124"/>
+        <location filename="../ui/episode/script/script_view_selector.py" line="125"/>
         <source>To check</source>
         <translation>À vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_view_selector.py" line="132"/>
+        <location filename="../ui/episode/script/script_view_selector.py" line="133"/>
         <source>Drag this tab onto the project tree to show the list there</source>
         <translation>Glissez cet onglet sur l&apos;arborescence du projet pour y afficher la liste</translation>
     </message>
@@ -3793,11 +3783,6 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="85"/>
         <source>Write Reaper database now</source>
         <translation>Écrire la base Reaper maintenant</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_analysis_dialog.py" line="86"/>
-        <source>Close</source>
-        <translation>Fermer</translation>
     </message>
 </context>
 <context>
@@ -4467,78 +4452,78 @@ grincement = creak</translation>
 <context>
     <name>_ModelRow</name>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="233"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="229"/>
         <source>On this computer, last rush: {0} of audio in {1}</source>
         <translation>Sur cet ordinateur, dernier rush : {0} d’audio en {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="240"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="236"/>
         <source>{0} s</source>
         <translation>{0} s</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="241"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="237"/>
         <source>{0} min</source>
         <translation>{0} min</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="247"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="243"/>
         <source>Other: 3D-Speaker ERES2Net ({0} MB)</source>
         <translation>Autre : 3D-Speaker ERES2Net ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="248"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="244"/>
         <source>Another way of hearing voices: try it when the voices of a rush are mixed up.</source>
         <translation>Une autre façon d’entendre les voix : essayez-le quand les voix d’un rush sont mélangées.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="252"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="248"/>
         <source>Recommended: 3D-Speaker CAM++ ({0} MB)</source>
         <translation>Recommandé : 3D-Speaker CAM++ ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="253"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="249"/>
         <source>Told an actor from the director reading the cues best in our tests.</source>
         <translation>Le meilleur dans nos essais pour distinguer un acteur du réalisateur qui lui donne la réplique.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="257"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="253"/>
         <source>Light: Whisper small ({0} MB)</source>
         <translation>Léger : Whisper small ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="258"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="254"/>
         <source>For older or slower computers: several times faster, more mistakes on names and shouts.</source>
         <translation>Pour les ordinateurs anciens ou lents : plusieurs fois plus rapide, plus d’erreurs sur les noms et les cris.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="262"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="258"/>
         <source>English: Distil-Whisper large-v3.5 ({0} MB)</source>
         <translation>Anglais : Distil-Whisper large-v3.5 ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="263"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="259"/>
         <source>Recommended for English: about 1.5× faster, as accurate in English. English only.</source>
         <translation>Recommandé pour l’anglais : environ 1,5× plus rapide, aussi précis en anglais. Anglais uniquement.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="266"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="262"/>
         <source>Multilingual: Whisper large-v3-turbo ({0} MB)</source>
         <translation>Multilingue : Whisper large-v3-turbo ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="267"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="263"/>
         <source>Recommended for French and every other language; the language is detected per rush.</source>
         <translation>Recommandé pour le français et toutes les autres langues ; la langue est détectée pour chaque rush.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="275"/>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="284"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="271"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="280"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="275"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="271"/>
         <source>Download</source>
         <translation>Télécharger</translation>
     </message>
@@ -4579,47 +4564,47 @@ grincement = creak</translation>
 <context>
     <name>_VoiceRow</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="256"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="257"/>
         <source>1 clip</source>
         <translation>1 clip</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="256"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="257"/>
         <source>{0} clips</source>
         <translation>{0} clips</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="257"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="258"/>
         <source>Voice {0}</source>
         <translation>Voix {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="270"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="271"/>
         <source>Click a character to go through its clips</source>
         <translation>Cliquez sur un personnage pour parcourir ses clips</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="272"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="273"/>
         <source>Hear this voice: each click plays another of its clips</source>
         <translation>Écouter cette voix : chaque clic joue un autre de ses clips</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="273"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="274"/>
         <source>Plays</source>
         <translation>Joue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="275"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="276"/>
         <source>This voice plays characters: its clips are takes</source>
         <translation>Cette voix joue des personnages : ses clips sont des prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="277"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="278"/>
         <source>Outtakes</source>
         <translation>Chutes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="279"/>
+        <location filename="../ui/episode/rushes/rush_voices_panel.py" line="280"/>
         <source>This voice is not playing in this rush (e.g. the director): its clips are kept apart, never takes</source>
         <translation>Cette voix ne joue pas dans ce rush (par exemple le réalisateur) : ses clips sont gardés à part, jamais des prises</translation>
     </message>

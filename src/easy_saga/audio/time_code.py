@@ -1,13 +1,13 @@
 """Times shown to the user as hh:mm:ss.mmm."""
 
 
-def format_time_code(seconds: float) -> str:
-    """`seconds` as hh:mm:ss.mmm (negative times count as 0)."""
+def format_time_code(seconds: float, decimal_separator: str = ".") -> str:
+    """`seconds` as hh:mm:ss.mmm (negative times count as 0); an .srt file separates the milliseconds by ","."""
     total_milliseconds = max(0, round(seconds * 1000))
     total_seconds, milliseconds = divmod(total_milliseconds, 1000)
     total_minutes, seconds_part = divmod(total_seconds, 60)
     hours, minutes = divmod(total_minutes, 60)
-    return f"{hours:02d}:{minutes:02d}:{seconds_part:02d}.{milliseconds:03d}"
+    return f"{hours:02d}:{minutes:02d}:{seconds_part:02d}{decimal_separator}{milliseconds:03d}"
 
 
 def parse_time_code(text: str) -> float | None:

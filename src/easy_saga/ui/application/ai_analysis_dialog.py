@@ -5,7 +5,7 @@ closed (the app's shared model downloads, shown like in every Tools dialog: `ui/
 """
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
 
 from easy_saga.ml.model_files import ALL_MODELS
 from easy_saga.ui.common.ai_models import is_ai_analysis_enabled, set_ai_analysis_enabled
@@ -29,17 +29,14 @@ class AiAnalysisDialog(QDialog):
         self.ai_analysis_checkbox = QCheckBox()
         self.ai_analysis_checkbox.setChecked(is_ai_analysis_enabled())
         self.ai_analysis_checkbox.toggled.connect(self._on_ai_analysis_toggled)
-        self.close_button = QPushButton()
-        self.close_button.clicked.connect(self.close)
-        buttons_layout = QHBoxLayout()
-        buttons_layout.addStretch()
-        buttons_layout.addWidget(self.close_button)
+        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
+        self.close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.explanation_label)
         dialog_layout.addWidget(self.models_box)
         dialog_layout.addWidget(self.ai_analysis_checkbox)
-        dialog_layout.addLayout(buttons_layout)
+        dialog_layout.addWidget(self.close_buttons)
         self.setMinimumWidth(480)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
@@ -54,7 +51,6 @@ class AiAnalysisDialog(QDialog):
             )
         )
         self.ai_analysis_checkbox.setText(self.tr("Analyze scripts with AI"))
-        self.close_button.setText(self.tr("Close"))
 
     def _on_ai_analysis_toggled(self, is_enabled: bool) -> None:
         set_ai_analysis_enabled(is_enabled)

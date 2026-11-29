@@ -58,14 +58,15 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (
 
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
+- uses: audio.time_code
 - used by: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
 ## src/easy_saga/audio/time_code.py
 Times shown to the user as hh:mm:ss.mmm.
-- used by: ui.common.audio_volume, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
-- functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0).; `parse_time_code()`: Seconds from a time code typed by the user: hh:mm:ss.mmm, mm:ss.mmm or ss.mmm (a comma works as the decimal
+- used by: audio.srt_file, ui.common.audio_volume, ui.common.transport_bar, ui.common.waveform_view, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
+- functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0); an .srt file separates the milliseconds by ",".; `parse_time_code()`: Seconds from a time code typed by the user: hh:mm:ss.mmm, mm:ss.mmm or ss.mmm (a comma works as the decimal
 
 ## src/easy_saga/audio/waveform_peaks.py
 The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
@@ -965,7 +966,7 @@ Tools > AI analysis…: explain the local AI, download its models, turn it on or
   - signals: models_downloaded(), ai_analysis_toggled(bool)
   - methods: __init__, retranslate (+1 private)
 - connects: self.ai_analysis_checkbox.toggled → self._on_ai_analysis_toggled
-- connects: self.close_button.clicked → self.close
+- connects: self.close_buttons.rejected → self.close
 - connects: self.models_box.models_ready → self.models_downloaded
 
 ## src/easy_saga/ui/application/analysis_resources_box.py
@@ -1013,7 +1014,7 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 - connects: self._model_download.finished → self._on_download_finished
 - connects: self._model_download.progressed → self._on_download_progressed
 - connects: self.action_button.clicked → self._on_action_clicked
-- connects: self.close_button.clicked → self.close
+- connects: self.close_buttons.rejected → self.close
 - connects: self.matching_box.matching_settings_changed → self.matching_settings_changed
 
 ## src/easy_saga/ui/application/settings_dialog.py
@@ -1120,7 +1121,7 @@ Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound
 - class `SoundAnalysisDialog`
   - signals: reaper_export_requested()
   - methods: __init__, show_dialog, show_reaper_state, retranslate (+1 private)
-- connects: self.close_button.clicked → self.close
+- connects: self.close_buttons.rejected → self.close
 - connects: self.unknown_words_box.words_added → self.tag_settings_box.add_glossary_lines
 - connects: self.write_reaper_button.clicked → self.reaper_export_requested
 

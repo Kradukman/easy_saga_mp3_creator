@@ -10,6 +10,8 @@ Blocks are numbered from 1 and separated by a blank line; times are HH:MM:SS,mmm
 import re
 from dataclasses import dataclass
 
+from easy_saga.audio.time_code import format_time_code
+
 _TIME_LINE_PATTERN = re.compile(r"(\d+):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d+):(\d{2}):(\d{2})[,.](\d{3})")
 
 
@@ -61,8 +63,5 @@ def _to_seconds(hours: int, minutes: int, seconds: int, milliseconds: int) -> fl
 
 
 def _format_srt_time(seconds: float) -> str:
-    total_milliseconds = max(0, round(seconds * 1000))
-    total_seconds, milliseconds = divmod(total_milliseconds, 1000)
-    total_minutes, seconds_part = divmod(total_seconds, 60)
-    hours, minutes = divmod(total_minutes, 60)
-    return f"{hours:02d}:{minutes:02d}:{seconds_part:02d},{milliseconds:03d}"
+    """hh:mm:ss,mmm: an .srt file separates the milliseconds by a comma."""
+    return format_time_code(seconds, decimal_separator=",")

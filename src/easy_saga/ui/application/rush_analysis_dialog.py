@@ -12,9 +12,9 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
+    QDialogButtonBox,
     QGridLayout,
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QProgressBar,
     QPushButton,
@@ -79,8 +79,8 @@ class RushAnalysisDialog(QDialog):
         self.resources_box = AnalysisResourcesBox()
         self.matching_box = DialogMatchingBox()
         self.matching_box.matching_settings_changed.connect(self.matching_settings_changed)
-        self.close_button = QPushButton()
-        self.close_button.clicked.connect(self.close)
+        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
+        self.close_buttons.rejected.connect(self.close)
         self._build_layout()
         self._connect_download()
         self.retranslate()
@@ -103,7 +103,6 @@ class RushAnalysisDialog(QDialog):
                 "playing (e.g. the director reading the other parts). Small models, quick on any computer."
             )
         )
-        self.close_button.setText(self.tr("Close"))
         for model_row in self.model_rows.values():
             model_row.retranslate()
 
@@ -127,10 +126,7 @@ class RushAnalysisDialog(QDialog):
         dialog_layout.addWidget(self.voices_box)
         dialog_layout.addWidget(self.resources_box)
         dialog_layout.addWidget(self.matching_box)
-        buttons_layout = QHBoxLayout()
-        buttons_layout.addStretch()
-        buttons_layout.addWidget(self.close_button)
-        dialog_layout.addLayout(buttons_layout)
+        dialog_layout.addWidget(self.close_buttons)
         self.setMinimumWidth(560)
 
     def _fill_section(

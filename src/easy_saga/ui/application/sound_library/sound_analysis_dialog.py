@@ -8,8 +8,8 @@ Reaper's Media Explorer ("Easy Saga sound library"), written but waiting for Rea
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QDialog,
+    QDialogButtonBox,
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QScrollArea,
@@ -47,8 +47,8 @@ class SoundAnalysisDialog(QDialog):
         set_text_role(self.reaper_state_label, "muted")
         self.write_reaper_button = QPushButton()
         self.write_reaper_button.clicked.connect(self.reaper_export_requested)
-        self.close_button = QPushButton()
-        self.close_button.clicked.connect(self.close)
+        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
+        self.close_buttons.rejected.connect(self.close)
         self._build_layout()
         self.setMinimumWidth(_MINIMUM_WIDTH)
         self.retranslate()
@@ -83,16 +83,12 @@ class SoundAnalysisDialog(QDialog):
         self.setWindowTitle(self.tr("Sound analysis"))
         self.reaper_box.setTitle(self.tr("Reaper"))
         self.write_reaper_button.setText(self.tr("Write Reaper database now"))
-        self.close_button.setText(self.tr("Close"))
         self.show_reaper_state(self._reaper_state)
 
     def _build_layout(self) -> None:
         reaper_layout = QVBoxLayout(self.reaper_box)
         reaper_layout.addWidget(self.reaper_state_label)
         reaper_layout.addWidget(self.write_reaper_button)
-        button_row = QHBoxLayout()
-        button_row.addStretch()
-        button_row.addWidget(self.close_button)
         boxes = QWidget()
         boxes_layout = QVBoxLayout(boxes)
         boxes_layout.setContentsMargins(0, 0, 0, 0)
@@ -105,4 +101,4 @@ class SoundAnalysisDialog(QDialog):
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.scroll_area, stretch=1)
-        dialog_layout.addLayout(button_row)
+        dialog_layout.addWidget(self.close_buttons)
