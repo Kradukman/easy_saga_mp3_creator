@@ -93,6 +93,7 @@ class RushesTab(QWidget):
         self.voices.settings_requested.connect(self.speech_settings_requested)
         self.transcripts.transcript_finished.connect(lambda _rush_path, _is_asked: self.dialog_linking.schedule())
         self.dialog_linking.linking_finished.connect(self.preparation_changed)
+        self.dialog_linking.signature_changed.connect(self.rushes_changed)  # saved with the episode
         self.transcripts.transcript_finished.connect(self.voices.on_transcribed)
         play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
         play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)

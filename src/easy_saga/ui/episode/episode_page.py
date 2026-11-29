@@ -54,6 +54,7 @@ class EpisodePage(QWidget):
         self.listed_title = episode.title
         self.rushes_section = RushesSection(episode.rush_paths, episode.rush_transcripts, episode.rush_gains)
         self.rushes_tab = self.rushes_section.rushes_tab
+        self.rushes_tab.dialog_linking.saved_signature = episode.linking_signature  # unchanged: no linking at opening
         self.rushes_tab.set_script(self.script_tab.state.corrected_script)
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
@@ -62,7 +63,12 @@ class EpisodePage(QWidget):
         self.sound_design_tab.script_line_requested.connect(self.show_script_line)
         self.montage_tab = MontageTab(self._read_montage_inputs)
         self.preparation = EpisodePreparation(
-            self, self.rushes_tab, self.rushes_section.characters_tab, self.montage_tab, self.sound_design_tab
+            self,
+            self.rushes_tab,
+            self.rushes_section.characters_tab,
+            self.montage_tab,
+            self.sound_design_tab,
+            self.rushes_section.takes_tab,
         )
         self.section_pages = QStackedWidget()
         for section_widget in (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_tab):
@@ -94,6 +100,7 @@ class EpisodePage(QWidget):
             rush_paths=self.rushes_tab.get_rush_paths(),
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
             rush_gains=self.rushes_tab.get_rush_gains(),
+            linking_signature=self.rushes_tab.dialog_linking.saved_signature,
             sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
         )
 

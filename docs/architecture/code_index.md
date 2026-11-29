@@ -43,7 +43,7 @@ A rush read for playing, its volume changes applied: float samples, block by blo
 
 ## src/easy_saga/audio/saturation_detection.py
 Find where a recording saturates (clipping), block by block, while the file is read for its waveform.
-- used by: audio.waveform_peaks, ui.episode.rushes.rush_block
+- used by: audio.waveform_peaks, audio.waveform_peaks_cache, ui.episode.rushes.rush_block
 - class `Saturation`: A saturated passage of the file, in seconds (end excluded).
 - class `SaturationDetector`: Fed the blocks of a file in order (frames × channels); follows the saturated runs across block boundaries.
   - methods: __init__, add_block, finish, get_saturated_runs, get_saturations (+2 private)
@@ -70,11 +70,17 @@ Times shown to the user as hh:mm:ss.mmm.
 ## src/easy_saga/audio/waveform_peaks.py
 The waveform of an audio file, reduced to a minimum and a maximum per small block of samples.
 - uses: audio.saturation_detection
-- used by: ui.common.audio_player_block, ui.common.waveform_view, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab
+- used by: audio.waveform_peaks_cache, ui.common.audio_player_block, ui.common.waveform_view, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab
 - class `WaveformPeaks`: Lowest and highest sample of each block of `samples_per_peak` samples (channels mixed to mono).
   - methods: peak_count, get_peak_times
 - functions: `compute_waveform_peaks()`: Read `file_path` block by block: keep the min/max of every SAMPLES_PER_PEAK samples and find the saturations.
 - constants: SAMPLES_PER_PEAK
+
+## src/easy_saga/audio/waveform_peaks_cache.py
+The waveform peaks of an audio file, saved once computed: opening a project does not decode its rushes again.
+- uses: audio.saturation_detection, audio.waveform_peaks
+- used by: ui.episode.rushes.rush_loading
+- functions: `get_waveform_peaks()`: The file's peaks: from the cache when the file did not change, else computed and saved.; `load_cached_peaks()`: The saved peaks of this very file (same size and modification time), else None.; `save_cached_peaks()`: Save the peaks of this file (a failure only means they are computed again next time).
 
 ## src/easy_saga/core/__init__.py
 core package.
@@ -231,7 +237,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
   - methods: is_good_in_words, is_said_alike, best_similarity
@@ -249,6 +255,12 @@ Tell the improvisations of a rush from the talk around the takes, after the link
   - methods: __init__, mark_transcript (+8 private)
 - functions: `detect_improvisations()`: The linked transcripts with their automatic Improvisation and Not a take kinds (the user's marks kept).; `is_variation_of_dialog()`: The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end.; `has_talk_words()`: Words of the work between takes: the script, a retake, an excuse, the director's words.
 - constants: IMPROV_LARGEST_GAP_SECONDS, IMPROV_LARGEST_SPEAKER_STEP, IMPROV_MEANING_MARGIN
+
+## src/easy_saga/core/episode/rushes/linking_signature.py
+What a linking of the clips was computed from, in one short text: the same signature at the next opening means the
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- used by: ui.episode.rushes.dialog_linking
+- functions: `compute_linking_signature()`
 
 ## src/easy_saga/core/episode/rushes/new_clip_linking.py
 A new clip linked at once, and the lines that seem to be one take, without reading the whole script.
@@ -273,7 +285,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -284,7 +296,7 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
 The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - functions: `list_dialog_lines()`: The script's speeches, in reading order.
 
@@ -1629,7 +1641,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 
 ## src/easy_saga/ui/episode/episode_preparation.py
 Prepare an episode the first time it is opened, so its tabs switch at once afterwards.
-- uses: ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_tab, ui.episode.sound_design.sound_design_tab
+- uses: ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_page
 - class `EpisodePreparation`
   - methods: __init__, start, is_done (+2 private)
@@ -1750,11 +1762,11 @@ The edits made on a take's block (`clip_block.py`) in Rushes ▸ Characters and 
 
 ## src/easy_saga/ui/episode/rushes/dialog_linking.py
 Keep the rushes' clips linked to the script's dialogs: the automatic linking, run in the background.
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_task
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_task
 - used by: ui.episode.rushes.rushes_tab
 - class `DialogLinking`: Links the clips of one episode's rushes to its script's dialogs.
-  - signals: linking_finished()
-  - methods: __init__, set_script, set_project_characters, get_casting, schedule, link_now, is_running (+4 private)
+  - signals: linking_finished(), signature_changed()
+  - methods: __init__, set_script, set_project_characters, get_casting, schedule, link_now, is_running (+5 private)
 - functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs (in the linking process), then find the improvisations and the
 - connects: linking_task.signals.failed → self._on_failed
 - connects: linking_task.signals.succeeded → lambda linked: self._on_linked(transcripts, linked)
@@ -1833,11 +1845,12 @@ The characters of a rush, in its block's header: "Luc 93 % · MIKE POWEL 71 % +2
 
 ## src/easy_saga/ui/episode/rushes/rush_loading.py
 Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
-- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, ui.common.audio_file_drop, ui.common.background_task, ui.common.theme.style_state
+- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, audio.waveform_peaks_cache, ui.common.audio_file_drop, ui.common.background_task, ui.common.theme.style_state
 - used by: ui.episode.rushes.rushes_tab
 - class `RushLoading`: Reads rushes in the background; watches the drops on the tab (audio files, all in a supported format).
   - signals: rush_files_chosen(list), loading_progressed(object, int), rush_loaded(object, object), load_failed(object)
   - methods: __init__, watch_drops_on, stop_watching, is_loading, forget, choose_rush_files, open_rush_file, eventFilter (+6 private)
+- functions: `get_waveform_cache_folder()`: Where the rushes' waveforms are saved once computed (this computer's cache folder).
 - constants: LAST_RUSH_FOLDER_SETTING
 - connects: load_task.signals.failed → partial(self._on_load_failed, rush_path)
 - connects: load_task.signals.succeeded → partial(self._on_loaded, rush_path)
@@ -1965,6 +1978,7 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 - connects: self.automatic_analysis_action.toggled → set_automatic_analysis_enabled
 - connects: self.automatic_completeness_action.toggled → self._on_automatic_completeness_toggled
 - connects: self.dialog_linking.linking_finished → self.preparation_changed
+- connects: self.dialog_linking.signature_changed → self.rushes_changed
 - connects: self.loading.load_failed → self._on_load_failed
 - connects: self.loading.loading_progressed → self._on_loading_progressed
 - connects: self.loading.rush_files_chosen → self.add_rush_files
@@ -2047,7 +2061,7 @@ The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (
 ## src/easy_saga/ui/episode/rushes/takes/rush_takes_tab.py
 Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, character and kind, the chosen take played
 - uses: core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
-- used by: ui.episode.rushes.rushes_section
+- used by: ui.episode.episode_preparation, ui.episode.rushes.rushes_section
 - class `RushTakesTab`: All the takes, filtered.
   - methods: __init__, refresh, get_chosen_rush, get_chosen_speaker, select_rush, select_character, set_shown_kinds, showEvent, hideEvent, retranslate (+13 private)
 - constants: FILTER_KINDS, HIDDEN_AT_FIRST

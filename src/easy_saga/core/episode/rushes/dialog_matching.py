@@ -36,6 +36,7 @@ link, hidden, as an automatic Outtake.
 import difflib
 import re
 import unicodedata
+from functools import lru_cache
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
@@ -78,6 +79,8 @@ _WORD_SHARING_DIALOGS = 10
 # Score lost per dialog of distance from the expected place (capped): the place decides between equal texts.
 _DISTANCE_PENALTY = 0.01
 _LARGEST_DISTANCE_PENALTY = 0.3
+
+_SIMILARITY_MEMO_SIZE = 20_000  # (clip, dialog) pairs remembered: every take of a big episode, several times over
 
 
 @dataclass(frozen=True)
@@ -265,10 +268,12 @@ def score_clip(
     return ScoredDialog(dialog_lines[best_match.position], best_match.best_similarity, _get_take_kind(best_match))
 
 
+@lru_cache(maxsize=_SIMILARITY_MEMO_SIZE)
 def measure_similarity(
     clip_text: str, dialog_text: str, settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS
 ) -> float:
-    """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module)."""
+    """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).
+    Remembered for the session: the Takes and Rushes tabs ask the same pairs at each refresh."""
     clip_words = normalize_words(clip_text)
     if not clip_words:
         return 0.0

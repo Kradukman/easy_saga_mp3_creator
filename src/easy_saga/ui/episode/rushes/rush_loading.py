@@ -7,16 +7,19 @@ then read off the GUI thread (header and waveform peaks); several can be read at
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSettings, Signal
+from PySide6.QtCore import QEvent, QObject, QSettings, QStandardPaths, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
 from easy_saga.audio.audio_file_info import AudioFileInfo, read_audio_file_info
 from easy_saga.audio.audio_formats import SUPPORTED_AUDIO_EXTENSIONS
-from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks, compute_waveform_peaks
+from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks
+from easy_saga.audio.waveform_peaks_cache import get_waveform_peaks
 from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 from easy_saga.ui.common.theme.style_state import set_style_state
+
+_WAVEFORM_CACHE_FOLDER_NAME = "waveforms"
 
 LAST_RUSH_FOLDER_SETTING = "rushes/last_folder"
 
@@ -77,7 +80,9 @@ class RushLoading(QObject):
         progress_signals = ProgressSignals()
         progress_signals.progress_changed.connect(partial(self._on_progress, rush_path))
         self._progress_signals[rush_path] = progress_signals
-        load_task = BackgroundTask(_read_rush_file, rush_path, progress_signals.progress_changed.emit)
+        load_task = BackgroundTask(
+            _read_rush_file, rush_path, get_waveform_cache_folder(), progress_signals.progress_changed.emit
+        )
         load_task.signals.succeeded.connect(partial(self._on_loaded, rush_path))
         load_task.signals.failed.connect(partial(self._on_load_failed, rush_path))
         load_task.start()
@@ -136,6 +141,15 @@ class RushLoading(QObject):
         )
 
 
-def _read_rush_file(rush_path: Path, report_progress: ProgressCallback) -> tuple[AudioFileInfo, WaveformPeaks]:
-    """The header and the waveform peaks of an audio file (run in the background)."""
-    return read_audio_file_info(rush_path), compute_waveform_peaks(rush_path, report_progress)
+def get_waveform_cache_folder() -> Path:
+    """Where the rushes' waveforms are saved once computed (this computer's cache folder)."""
+    cache_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
+    return Path(cache_folder) / _WAVEFORM_CACHE_FOLDER_NAME
+
+
+def _read_rush_file(
+    rush_path: Path, cache_folder: Path, report_progress: ProgressCallback
+) -> tuple[AudioFileInfo, WaveformPeaks]:
+    """The header and the waveform peaks of an audio file (run in the background): the peaks saved at an earlier
+    reading when the file did not change, so a project opens without decoding its rushes again."""
+    return read_audio_file_info(rush_path), get_waveform_peaks(rush_path, cache_folder, report_progress)

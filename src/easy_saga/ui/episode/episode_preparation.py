@@ -4,8 +4,8 @@ The heavy work of an episode is its rushes: a block per rush (waveform, transcri
 background, then the clips linked to the script's dialogs (`dialog_linking.py`). Done when a tab was first shown, it
 made the clicks slow (the background work shares the processor with the window). It now starts when the episode is
 opened; a thin bar at the top of the episode says how far it is ("Preparing the episode: reading the rushes 4 / 11…",
-then "linking the clips to the dialogs…") and goes away at the end, when the Characters and Montage tabs are made
-ready too. The tabs can be used meanwhile; they show what is ready. An episode without rushes shows no bar.
+then "linking the clips to the dialogs…") and goes away at the end, when the Characters, Takes and Montage tabs
+are made ready too. The tabs can be used meanwhile; they show what is ready. An episode without rushes shows no bar.
 """
 
 from PySide6.QtCore import QObject, QTimer
@@ -17,6 +17,7 @@ from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_tab import MontageTab
 from easy_saga.ui.episode.rushes.characters.rush_characters_tab import RushCharactersTab
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
+from easy_saga.ui.episode.rushes.takes.rush_takes_tab import RushTakesTab
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
 
 _BAR_WIDTH = 220
@@ -30,8 +31,10 @@ class EpisodePreparation(QObject):
         characters_tab: RushCharactersTab,
         montage_tab: MontageTab,
         sound_design_tab: SoundDesignTab,
+        takes_tab: RushTakesTab,
     ) -> None:
         super().__init__(parent)
+        self._takes_tab = takes_tab
         self._sound_design_tab = sound_design_tab
         self._rushes_tab = rushes_tab
         self._characters_tab = characters_tab
@@ -76,6 +79,7 @@ class EpisodePreparation(QObject):
             return
         self._is_done = True
         self._characters_tab.refresh()
+        self._takes_tab.refresh()
         self._montage_tab.refresh()
         self.bar.setVisible(False)
 

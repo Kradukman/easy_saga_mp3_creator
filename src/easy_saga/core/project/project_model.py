@@ -62,6 +62,7 @@ class Episode:
         rush_transcripts: The transcripts (speech to text) of those rushes that have one.
         rush_gains: The volume changes of the rushes that have some (rush path, gain); never in the audio files.
         sound_recommendations: The library's sounds proposed for the sound cues, and which are to use.
+        linking_signature: What the rushes' links were last computed from (`linking_signature.py`; "": never).
     """
 
     episode_id: str
@@ -80,6 +81,7 @@ class Episode:
     rush_transcripts: tuple[RushTranscript, ...] = ()
     rush_gains: tuple[tuple[str, RushGain], ...] = ()
     sound_recommendations: tuple[CueRecommendations, ...] = ()
+    linking_signature: str = ""
 
 
 @dataclass(frozen=True)

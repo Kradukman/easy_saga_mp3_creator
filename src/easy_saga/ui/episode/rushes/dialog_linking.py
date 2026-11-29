@@ -7,6 +7,9 @@ The improvisations and the talk between takes are found after it (`improvisation
 of the AI analysis when it is downloaded. The project's characters give the casting (who plays each speaker): a voice
 never takes the dialogs of a character played by another actor.
 
+The linking's inputs are signed after each run (`linking_signature.py`), and the signature is saved with the
+episode: at the next opening, the same signature means the saved links are already its answer, and it is not run.
+
 The linking itself is pure Python and long (seconds on a big episode): run in a thread, it would hold Python's
 lock and the window would freeze in between; it runs in a separate process instead (`_get_linking_process`).
 """
@@ -21,6 +24,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link_clips_to_dialogs
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
+from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
@@ -74,6 +78,7 @@ class DialogLinking(QObject):
     """Links the clips of one episode's rushes to its script's dialogs."""
 
     linking_finished = Signal()  # nothing left to link (a run ended, or there was nothing to link)
+    signature_changed = Signal()  # a new linking signature: the project saves it
 
     def __init__(
         self,
@@ -90,6 +95,7 @@ class DialogLinking(QObject):
         self._project_characters: tuple[ProjectCharacter, ...] = ()
         self._actor_ids_by_speaker: dict[str, str] = {}
         self._is_running = False
+        self.saved_signature = ""  # what the saved links were computed from ("": never linked)
         self._delay_timer = QTimer(self)
         self._delay_timer.setSingleShot(True)
         self._delay_timer.setInterval(_LINKING_DELAY_MS)
@@ -143,14 +149,18 @@ class DialogLinking(QObject):
         if not self.dialog_lines or not transcripts:
             self.linking_finished.emit()
             return
+        text_embedder, matching_settings = get_shared_text_embedder(), get_matching_settings()
+        if self._sign(transcripts, text_embedder, matching_settings) == self.saved_signature:
+            self.linking_finished.emit()  # the saved links are already the answer: nothing to compute
+            return
         self._is_running = True
         linking_task = BackgroundTask(
             link_and_mark_clips,
             transcripts,
             self.dialog_lines,
             dict(self._actor_ids_by_speaker),
-            get_shared_text_embedder(),
-            get_matching_settings(),
+            text_embedder,
+            matching_settings,
         )
         linking_task.signals.succeeded.connect(lambda linked: self._on_linked(transcripts, linked))
         linking_task.signals.failed.connect(self._on_failed)
@@ -166,8 +176,22 @@ class DialogLinking(QObject):
         for original_transcript, linked_transcript in zip(linked_from, linked_transcripts):
             if linked_transcript != original_transcript:
                 self._set_transcript(linked_transcript)
+        new_signature = self._sign(self._get_transcripts(), get_shared_text_embedder(), get_matching_settings())
+        if new_signature != self.saved_signature:
+            self.saved_signature = new_signature
+            self.signature_changed.emit()
         if not self.is_running():
             self.linking_finished.emit()
+
+    def _sign(
+        self,
+        transcripts: tuple[RushTranscript, ...],
+        text_embedder: TextsEmbedder | None,
+        matching_settings: MatchingSettings,
+    ) -> str:
+        return compute_linking_signature(
+            transcripts, self.dialog_lines, self._actor_ids_by_speaker, matching_settings, text_embedder is not None
+        )
 
     def _on_failed(self, _error_message: str) -> None:
         self._is_running = False
