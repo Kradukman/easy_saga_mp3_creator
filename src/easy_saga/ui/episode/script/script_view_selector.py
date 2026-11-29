@@ -7,13 +7,12 @@ becomes a button again.
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import QMenu, QToolButton
+from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtWidgets import QMenu, QWidget
 
 from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.common.theme.active_theme import current_tokens
-from easy_saga.ui.common.theme.style_state import set_style_state, set_text_color
+from easy_saga.ui.common.theme.style_state import set_text_color
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -26,10 +25,9 @@ from easy_saga.core.episode.script.line_types import (
 )
 from easy_saga.ui.common.navigation_element_drag import (
     LIST_KEY_PREFIX,
+    ElementDragStarter,
+    ElementDropTarget,
     build_list_key,
-    is_drag_distance,
-    read_dragged_element,
-    start_element_drag,
 )
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_plural_name
@@ -78,8 +76,10 @@ class ScriptViewSelector(ViewButtonRow):
         super().__init__(VIEW_KEYS)
         self.setObjectName("ScriptViewSelector")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
-        self.setAcceptDrops(True)
-        self._press_position: QPoint | None = None
+        # A list node of the tree (e.g. Dialog) dropped on the row becomes a button again.
+        self.list_drop = ElementDropTarget(self, LIST_KEY_PREFIX)
+        self.list_drop.element_dropped.connect(self.list_dropped)
+        self.button_drag = ElementDragStarter(self, self._get_list_key_of)
         self._counts_by_view: dict[str, int] = {}
         self._button_menu_extender: ButtonMenuExtender | None = None
         for view_key, view_button in self.view_buttons.items():
@@ -88,7 +88,7 @@ class ScriptViewSelector(ViewButtonRow):
                 view_button.customContextMenuRequested.connect(
                     lambda menu_position, key=view_key: self._show_button_menu(key, menu_position)
                 )
-                view_button.installEventFilter(self)  # dragging the button out to the tree
+                self.button_drag.watch(view_button)  # a list button dragged (not clicked) leaves for the tree
         self._update_colors()
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._update_colors)
@@ -133,43 +133,9 @@ class ScriptViewSelector(ViewButtonRow):
 
     # ----- Drag and drop between the list buttons and the project tree ----------
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        """A list button dragged (not clicked) leaves for the tree: the drag carries its list."""
-        if watched in self.view_buttons.values() and isinstance(event, QMouseEvent):
-            if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
-                self._press_position = event.position().toPoint()
-            elif event.type() == QEvent.Type.MouseMove and event.buttons() & Qt.MouseButton.LeftButton:
-                if is_drag_distance(self._press_position, event.position().toPoint()):
-                    self._start_button_drag(watched)
-                    return True
-            elif event.type() == QEvent.Type.MouseButtonRelease:
-                self._press_position = None
-        return super().eventFilter(watched, event)
-
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        """Only a list node of the tree (e.g. Dialog) can be dropped here, to become a button again."""
-        if not _get_dragged_list_key(event):
-            event.ignore()
-            return
-        set_style_state(self, "dropTarget", True)
-        event.acceptProposedAction()
-
-    def dragLeaveEvent(self, event: QEvent) -> None:
-        set_style_state(self, "dropTarget", False)
-        super().dragLeaveEvent(event)
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        set_style_state(self, "dropTarget", False)
-        list_key = _get_dragged_list_key(event)
-        if list_key:
-            event.acceptProposedAction()
-            self.list_dropped.emit(list_key)
-
-    def _start_button_drag(self, view_button: QToolButton) -> None:
-        self._press_position = None
-        view_button.setDown(False)  # a drag is not a click
-        view_key = next(key for key, button in self.view_buttons.items() if button is view_button)
-        start_element_drag(view_button, build_list_key(view_key))
+    def _get_list_key_of(self, view_button: QWidget, _position: QPoint) -> str | None:
+        view_key = next((key for key, button in self.view_buttons.items() if button is view_button), None)
+        return build_list_key(view_key) if view_key is not None else None
 
     def _show_button_menu(self, view_key: str, menu_position: QPoint) -> None:
         button_menu = self.build_button_menu(view_key)
@@ -185,8 +151,3 @@ class ScriptViewSelector(ViewButtonRow):
             set_text_color(self.view_buttons[element_type.value], color)
         # The theme's warning color, as the dotted underline of doubtful segments in the text.
         set_text_color(self.view_buttons[TO_CHECK_VIEW], current_tokens().color("warning"))
-
-
-def _get_dragged_list_key(event: QDragEnterEvent | QDropEvent) -> str | None:
-    element_key = read_dragged_element(event.mimeData())
-    return element_key if element_key and element_key.startswith(LIST_KEY_PREFIX) else None

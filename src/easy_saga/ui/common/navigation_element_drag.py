@@ -1,13 +1,18 @@
-"""Dragging an element between the tabs and the project tree (an episode section, a Script list).
+"""Dragging an element between the tabs and the project tree (an episode section, a Script list), one way.
 
-The dragged data is the element key ("section:rushes", "list:dialog") under its own MIME type, so the
-tree, the episode tab bars and the Script view buttons recognise it. Used by the episode pages and
-by the navigation tree, hence here in common/.
+The dragged data is the element key ("section:rushes", "list:dialog") under its own MIME type, so the tree, the
+episode tab bars and the Script view buttons recognise it. `ElementDragStarter`: a press then a move far enough on a
+watched widget (a tab, a button) drags its element instead of clicking it; `ElementDropTarget`: a widget takes the
+elements of one kind (by key prefix), outlined while one hovers, and says which one was dropped.
 """
 
-from PySide6.QtCore import QMimeData, QPoint, Qt
-from PySide6.QtGui import QDrag
+from collections.abc import Callable
+
+from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, Qt, Signal
+from PySide6.QtGui import QDrag, QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QApplication, QWidget
+
+from easy_saga.ui.common.theme.style_state import set_style_state
 
 ELEMENT_MIME_TYPE = "application/x-easy-saga-navigation-element"
 SECTION_KEY_PREFIX = "section:"
@@ -49,3 +54,79 @@ def is_drag_distance(press_position: QPoint | None, move_position: QPoint) -> bo
     if press_position is None:
         return False
     return (move_position - press_position).manhattanLength() >= QApplication.startDragDistance()
+
+
+def read_dragged_element_with_prefix(mime_data: QMimeData, key_prefix: str) -> str | None:
+    """The dragged element key when it is of this kind ("section:", "list:"), else None."""
+    element_key = read_dragged_element(mime_data)
+    return element_key if element_key and element_key.startswith(key_prefix) else None
+
+
+# The element of a widget pressed at a position (None: nothing to drag there).
+ElementAt = Callable[[QWidget, QPoint], str | None]
+
+
+class ElementDragStarter(QObject):
+    """A press then a move far enough on a watched widget drags its element (a click stays a click)."""
+
+    def __init__(self, parent: QObject, element_at: ElementAt) -> None:
+        super().__init__(parent)
+        self._element_at = element_at
+        self._press_position: QPoint | None = None
+
+    def watch(self, widget: QWidget) -> None:
+        widget.installEventFilter(self)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if isinstance(event, QMouseEvent) and isinstance(watched, QWidget):
+            if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+                self._press_position = event.position().toPoint()
+            elif event.type() == QEvent.Type.MouseMove and event.buttons() & Qt.MouseButton.LeftButton:
+                if is_drag_distance(self._press_position, event.position().toPoint()):
+                    element_key = self._element_at(watched, self._press_position)
+                    self._press_position = None
+                    if element_key:
+                        if hasattr(watched, "setDown"):
+                            watched.setDown(False)  # a drag is not a click
+                        start_element_drag(watched, element_key)
+                        return True
+            elif event.type() == QEvent.Type.MouseButtonRelease:
+                self._press_position = None
+        return super().eventFilter(watched, event)
+
+
+class ElementDropTarget(QObject):
+    """`target` takes the dragged elements whose key starts with `key_prefix`; outlined while one hovers."""
+
+    element_dropped = Signal(str)  # the element key
+
+    def __init__(self, target: QWidget, key_prefix: str) -> None:
+        super().__init__(target)
+        self._target = target
+        self._key_prefix = key_prefix
+        target.setAcceptDrops(True)
+        target.installEventFilter(self)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is not self._target:
+            return super().eventFilter(watched, event)
+        if event.type() in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+            return self._on_drag_entered(event)
+        if event.type() == QEvent.Type.DragLeave:
+            set_style_state(self._target, "dropTarget", False)
+        elif event.type() == QEvent.Type.Drop:
+            set_style_state(self._target, "dropTarget", False)
+            element_key = read_dragged_element_with_prefix(event.mimeData(), self._key_prefix)
+            if element_key:
+                event.acceptProposedAction()
+                self.element_dropped.emit(element_key)
+            return True
+        return super().eventFilter(watched, event)
+
+    def _on_drag_entered(self, event: QDragEnterEvent | QDropEvent) -> bool:
+        if not read_dragged_element_with_prefix(event.mimeData(), self._key_prefix):
+            event.ignore()
+            return True
+        set_style_state(self._target, "dropTarget", True)
+        event.acceptProposedAction()
+        return True

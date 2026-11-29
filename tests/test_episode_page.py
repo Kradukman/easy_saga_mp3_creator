@@ -12,8 +12,8 @@ from PySide6.QtGui import QMouseEvent
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import Episode
+from easy_saga.ui.common import navigation_element_drag
 from easy_saga.ui.common.navigation_element_drag import build_section_key
-from easy_saga.ui.episode import episode_page as episode_page_module
 from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, EpisodePage
 from main_window_fixtures import (
     _build_window,
@@ -24,7 +24,7 @@ def test_dragging_a_tab_starts_an_element_drag(qtbot, monkeypatch):
     window = _build_window(qtbot)
     episode_page = window.episode_pages.get_current_episode_page()
     started_drags = []
-    monkeypatch.setattr(episode_page_module, "start_element_drag", lambda _widget, key: started_drags.append(key))
+    monkeypatch.setattr(navigation_element_drag, "start_element_drag", lambda _widget, key: started_drags.append(key))
     tab_bar = episode_page.section_tab_bar
     press_position = QPointF(tab_bar.tabRect(2).center())
     move_position = press_position + QPointF(0, 40)
@@ -36,7 +36,7 @@ def test_dragging_a_tab_starts_an_element_drag(qtbot, monkeypatch):
         mouse_event = QMouseEvent(
             event_type, position, position, Qt.MouseButton.LeftButton, buttons, Qt.KeyboardModifier.NoModifier
         )
-        episode_page.eventFilter(tab_bar, mouse_event)
+        episode_page.tab_drag.eventFilter(tab_bar, mouse_event)
 
     assert started_drags == [build_section_key("sound_design")]  # the third tab
 

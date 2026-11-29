@@ -8,21 +8,18 @@ to the tree; a section node dropped on the page becomes a tab again.
 from collections.abc import Callable
 from dataclasses import replace
 
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
 
-from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.navigation_element_drag import (
     SECTION_KEY_PREFIX,
+    ElementDragStarter,
+    ElementDropTarget,
     build_section_key,
-    is_drag_distance,
-    read_dragged_element,
-    start_element_drag,
 )
 from easy_saga.ui.episode.episode_preparation import EpisodePreparation
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
@@ -47,8 +44,9 @@ class EpisodePage(QWidget):
         super().__init__()
         self.setObjectName("EpisodePage")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
-        self.setAcceptDrops(True)
-        self._tab_press_position: QPoint | None = None
+        # A section node of the tree (e.g. Rushes) dropped on the page becomes a tab.
+        self.section_drop = ElementDropTarget(self, SECTION_KEY_PREFIX)
+        self.section_drop.element_dropped.connect(self.section_dropped)
         self.script_tab = ScriptTab(episode)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
@@ -79,7 +77,8 @@ class EpisodePage(QWidget):
         self.section_tab_bar.currentChanged.connect(self._on_section_tab_changed)
         self.section_tab_bar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.section_tab_bar.customContextMenuRequested.connect(self._show_tab_menu)
-        self.section_tab_bar.installEventFilter(self)  # dragging a tab out to the tree
+        self.tab_drag = ElementDragStarter(self, lambda _tab_bar, position: self._get_section_key_at(position))
+        self.tab_drag.watch(self.section_tab_bar)  # a tab dragged (not clicked) leaves for the tree
         self._tab_sections: list[str] = []
         self._tab_menu_extender: TabMenuExtender | None = None
         page_layout = QVBoxLayout(self)
@@ -204,48 +203,12 @@ class EpisodePage(QWidget):
 
     # ----- Drag and drop between the tabs and the project tree ------------------
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
-        """A tab dragged (not clicked) leaves for the tree: the drag carries its section."""
-        if watched is self.section_tab_bar and isinstance(event, QMouseEvent):
-            if event.type() == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
-                self._tab_press_position = event.position().toPoint()
-            elif event.type() == QEvent.Type.MouseMove and event.buttons() & Qt.MouseButton.LeftButton:
-                if is_drag_distance(self._tab_press_position, event.position().toPoint()):
-                    self._start_tab_drag(self.section_tab_bar.tabAt(self._tab_press_position))
-                    return True
-            elif event.type() == QEvent.Type.MouseButtonRelease:
-                self._tab_press_position = None
-        return super().eventFilter(watched, event)
-
-    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        """Only a section node of the tree (e.g. Rushes) can be dropped on the page, to become a tab."""
-        if not _get_dragged_section_key(event):
-            event.ignore()
-            return
-        set_style_state(self, "dropTarget", True)
-        event.acceptProposedAction()
-
-    def dragLeaveEvent(self, event: QEvent) -> None:
-        set_style_state(self, "dropTarget", False)
-        super().dragLeaveEvent(event)
-
-    def dropEvent(self, event: QDropEvent) -> None:
-        set_style_state(self, "dropTarget", False)
-        section_key = _get_dragged_section_key(event)
-        if section_key:
-            event.acceptProposedAction()
-            self.section_dropped.emit(section_key)
-
-    def _start_tab_drag(self, tab_index: int) -> None:
-        self._tab_press_position = None
+    def _get_section_key_at(self, tab_bar_position: QPoint) -> str | None:
+        tab_index = self.section_tab_bar.tabAt(tab_bar_position)
         if 0 <= tab_index < len(self._tab_sections):
-            start_element_drag(self.section_tab_bar, build_section_key(self._tab_sections[tab_index]))
+            return build_section_key(self._tab_sections[tab_index])
+        return None
 
     def _on_section_tab_changed(self, tab_index: int) -> None:
         if 0 <= tab_index < len(self._tab_sections):
             self.show_section(self._tab_sections[tab_index])
-
-
-def _get_dragged_section_key(event: QDragEnterEvent | QDropEvent) -> str | None:
-    element_key = read_dragged_element(event.mimeData())
-    return element_key if element_key and element_key.startswith(SECTION_KEY_PREFIX) else None

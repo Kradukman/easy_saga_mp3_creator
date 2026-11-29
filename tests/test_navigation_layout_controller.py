@@ -4,6 +4,7 @@ the Customize dialog."""
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, Qt
+from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
@@ -104,27 +105,32 @@ def test_customize_tree_dialog_applies_saves_and_resets(qtbot):
 
 
 def _drop_element(target_widget, element_key: str) -> None:
-    """Drop a dragged tree element / tab on a widget, as Qt would after a drag."""
+    """Drop a dragged tree element / tab on a widget, as Qt would after a drag: the tree handles drops itself, the
+    pages and buttons through their drop watcher (an event filter)."""
     mime_data = build_element_mime_data(element_key)
     drop_position = QPointF(5, 5)
-    target_widget.dragEnterEvent(
+    drag_events = (
         QDragEnterEvent(
             drop_position,
             Qt.DropAction.MoveAction,
             mime_data,
             Qt.MouseButton.LeftButton,
             Qt.KeyboardModifier.NoModifier,
-        )
-    )
-    target_widget.dropEvent(
+        ),
         QDropEvent(
             drop_position,
             Qt.DropAction.MoveAction,
             mime_data,
             Qt.MouseButton.LeftButton,
             Qt.KeyboardModifier.NoModifier,
-        )
+        ),
     )
+    if hasattr(target_widget, "viewport"):  # the tree
+        target_widget.dragEnterEvent(drag_events[0])
+        target_widget.dropEvent(drag_events[1])
+        return
+    for drag_event in drag_events:
+        QApplication.sendEvent(target_widget, drag_event)
 
 
 def test_drag_a_tab_to_the_tree_and_dock_it_back(qtbot):
