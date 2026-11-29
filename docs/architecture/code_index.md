@@ -874,7 +874,7 @@ What a sound is, in AudioSet's 527 labels ("Thump, thud", "Stream", "Crowd"…):
 ## src/easy_saga/ml/speech_transcriber.py
 Speech to text of an audio file, with time codes: a Whisper model run by faster-whisper, on the CPU.
 - uses: audio.speech_audio, audio.srt_file, ml.transcript_sentences
-- used by: ml.voice_embedder, ui.common.ai_models, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices
+- used by: ml.voice_embedder, ui.common.ai_models, ui.episode.rushes.rush_transcription
 - class `TranscriptionCancelledError`: The user cancelled the transcription (or quit the app).
 - class `SpeechTranscriber`: Transcribes audio files with the Whisper model stored in `model_folder` (CTranslate2 format).
   - methods: __init__, transcribe, load_model
@@ -1290,9 +1290,20 @@ The volume changes of an audio file (a rush, a clip, a library sound): drawn on 
 - connects: reset_selection_action.triggered → lambda: self._change(with_gain_reset(self.rush_gain, *selection), Tru…
 - connects: waveform_view.gain_change_requested → self._on_gain_change_requested
 
+## src/easy_saga/ui/common/background_queue.py
+A queue of background jobs, one at a time for the whole app, the others waiting their turn: the rushes'
+- uses: ui.common.background_task
+- used by: ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices
+- class `CancellableTaskQueue`
+  - signals: waiting(object), failed(object, str), cancelled(object)
+  - methods: __init__, is_busy_with, request, cancel, cancel_all, build_task, on_started, on_succeeded (+4 private)
+- connects: QApplication.instance().aboutToQuit → self.cancel_all
+- connects: task.signals.failed → lambda error_message: self._on_task_failed(key, error_message)
+- connects: task.signals.succeeded → lambda result: self._on_task_succeeded(key, payload, result)
+
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
+- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.background_queue, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -1930,32 +1941,26 @@ The transcript of a rush as a short scrolling table: Start | End | Text | Voice 
 
 ## src/easy_saga/ui/episode/rushes/rush_transcription.py
 Speech to text of the rushes: one rush at a time for the whole app, the others wait their turn.
-- uses: audio.audio_file_info, audio.srt_file, core.episode.rushes.rush_transcript, ml.speech_transcriber, ui.common.ai_models, ui.common.background_task
+- uses: audio.audio_file_info, audio.srt_file, core.episode.rushes.rush_transcript, ml.speech_transcriber, ui.common.ai_models, ui.common.background_queue, ui.common.background_task
 - used by: ui.episode.rushes.rushes_transcripts, ui.main_window
 - class `_TranscriptionSignals`: Made on the GUI thread: what the worker emits reaches the GUI thread.
   - signals: segment_found(object), progressed(int)
-- class `RushTranscription`: The queue of rushes to transcribe; each signal carries the rush's path.
-  - signals: waiting(object), started(object), segment_found(object, object), progressed(object, int), finished(object, object), failed(object, str), cancelled(object)
-  - methods: __init__, is_busy_with, request, cancel, cancel_all (+6 private)
+- class `RushTranscription`: The queue of rushes to transcribe (`background_queue.py`); each signal carries the rush's path.
+  - signals: started(object), segment_found(object, object), progressed(object, int), finished(object, object)
+  - methods: build_task, on_started, on_succeeded (+2 private)
 - functions: `get_rush_transcription()`: The app's transcription queue (created on first use).
-- connects: QApplication.instance().aboutToQuit → self.cancel_all
 - connects: running_signals.progressed → partial(self._on_progressed, rush_path)
 - connects: running_signals.segment_found → partial(self._on_segment_found, rush_path)
-- connects: transcription_task.signals.failed → partial(self._on_failed, rush_path)
-- connects: transcription_task.signals.succeeded → partial(self._on_succeeded, rush_path, get_chosen_speech_model().key)
 
 ## src/easy_saga/ui/episode/rushes/rush_voices.py
 Find the voices of the rushes: one rush at a time for the whole app, the others wait their turn.
-- uses: audio.srt_file, core.episode.rushes.voice_grouping, ml.speech_transcriber, ml.voice_embedder, ui.common.ai_models, ui.common.background_task
+- uses: audio.srt_file, core.episode.rushes.voice_grouping, ml.voice_embedder, ui.common.ai_models, ui.common.background_queue, ui.common.background_task
 - used by: ui.episode.rushes.rushes_voices
-- class `RushVoices`: The queue; each signal carries the rush's path.
-  - signals: waiting(object), progressed(object, int), finished(object, object, object), failed(object, str), cancelled(object)
-  - methods: __init__, is_busy_with, request, cancel, cancel_all (+5 private)
+- class `RushVoices`: The queue (`background_queue.py`); each signal carries the rush's path.
+  - signals: progressed(object, int), finished(object, object, object)
+  - methods: request, build_task, on_started, on_succeeded (+1 private)
 - functions: `get_rush_voices()`: The app's queue of rushes whose voices are looked for (created on first use).
-- connects: QApplication.instance().aboutToQuit → self.cancel_all
 - connects: progress_signals.progress_changed → partial(self._on_progressed, rush_path)
-- connects: search_task.signals.failed → partial(self._on_failed, rush_path)
-- connects: search_task.signals.succeeded → partial(self._on_succeeded, rush_path, segments, get_chosen_voice_mod…
 
 ## src/easy_saga/ui/episode/rushes/rush_voices_panel.py
 The voices of a rush, in its block: where their search stands, and one row per voice once found.
