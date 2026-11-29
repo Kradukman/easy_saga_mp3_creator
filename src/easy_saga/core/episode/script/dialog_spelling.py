@@ -13,13 +13,10 @@ issue). The dictionaries come with `pyspellchecker` (French and English word fre
 
 import re
 from dataclasses import dataclass
-from functools import lru_cache
 
-from spellchecker import SpellChecker
-
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
 from easy_saga.core.episode.script.name_matching import name_key
 
-FRENCH, ENGLISH = "fr", "en"
 SPELLING, DOUBLE_SPACE, MISSING_SPACE = "spelling", "double_space", "missing_space"
 
 # A word: letters, with apostrophes inside or at its ends ("j'suis", "'fin"); digits and underscores are not letters.
@@ -83,30 +80,24 @@ class DialogSpellChecker:
 
     def suggest_corrections(self, word: str) -> list[str]:
         """The likely right spellings of a word, the most frequent first, in the word's case style."""
-        candidates = _load_dictionary(self.language).candidates(word.lower()) or set()
+        candidates = load_dictionary(self.language).candidates(word.lower()) or set()
         ranked_candidates = sorted(
             (candidate for candidate in candidates if candidate != word.lower()),
-            key=lambda candidate: -_load_dictionary(self.language).word_usage_frequency(candidate),
+            key=lambda candidate: -load_dictionary(self.language).word_usage_frequency(candidate),
         )
         return [_match_case(candidate, word) for candidate in ranked_candidates[:_MAX_SUGGESTIONS]]
 
     def _is_known(self, word: str) -> bool:
-        return bool(_load_dictionary(self.language).known([word.lower()]))
+        return bool(load_dictionary(self.language).known([word.lower()]))
 
 
 def detect_dialog_language(dialog_texts: list[str]) -> str:
     """French or English: the language whose dictionary knows more of the words (French when it is a tie)."""
     words = [match.group().lower() for text in dialog_texts for match in _WORD_PATTERN.finditer(text)]
     sample_words = words[:_LANGUAGE_SAMPLE_WORDS]
-    french_count = len(_load_dictionary(FRENCH).known(sample_words))
-    english_count = len(_load_dictionary(ENGLISH).known(sample_words))
+    french_count = len(load_dictionary(FRENCH).known(sample_words))
+    english_count = len(load_dictionary(ENGLISH).known(sample_words))
     return ENGLISH if english_count > french_count else FRENCH
-
-
-@lru_cache(maxsize=2)
-def _load_dictionary(language: str) -> SpellChecker:
-    """One dictionary per language for the whole app (it takes a few hundredths of a second to load)."""
-    return SpellChecker(language=language, distance=1)  # distance 1: suggestions stay instant
 
 
 def _is_elision(word: str) -> bool:

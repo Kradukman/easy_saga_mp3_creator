@@ -234,6 +234,7 @@ _CORE_SHARED_HOMES = {
     "os.replace(": "core/common/file_writing.py",  # files written whole or not at all
     "linalg.norm": "core/common/vectors.py",  # vectors made unit length one way (never divided by zero)
     "InferenceSession(": "ml/onnx_session.py",  # ONNX models loaded on the CPU one way
+    "SpellChecker(language": "core/common/spelling_dictionaries.py",  # the dictionaries loaded once for the app
 }
 
 

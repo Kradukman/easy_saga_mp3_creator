@@ -93,7 +93,7 @@ The sound library: the folders of sounds given by the user, scanned with their s
 
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
-- uses: core.application.sound_library.sound_glossary, core.common.text_folding
+- uses: core.application.sound_library.sound_glossary, core.common.spelling_dictionaries, core.common.text_folding
 - used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
@@ -175,13 +175,19 @@ The words of the user's file names and sound-design lines that the glossary does
 - constants: SHORTEST_WORD, FRENCH_LITTLE_WORDS
 
 ## src/easy_saga/core/common/__init__.py
-What every level and feature of the core shares (like ui/common): text folding, files written whole, vectors.
+What every level and feature of the core shares (like ui/common): text folding, files written whole, vectors, spelling dictionaries.
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
 - used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.project.project_storage, core.project.transcript_storage, ml.model_result_cache
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").
 - constants: TEMPORARY_SUFFIX
+
+## src/easy_saga/core/common/spelling_dictionaries.py
+The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
+- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling
+- functions: `load_dictionary()`: `language`: FRENCH or ENGLISH. Distance 1: the suggestions stay instant.
+- constants: FRENCH, ENGLISH
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
@@ -461,13 +467,13 @@ Results of the script classification: typed segments of each line.
 
 ## src/easy_saga/core/episode/script/dialog_spelling.py
 Spelling and spacing of the dialogs: what is probably a typo, and how to fix it. Offline, from a dictionary.
-- uses: core.episode.script.name_matching
+- uses: core.common.spelling_dictionaries, core.episode.script.name_matching
 - used by: ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_spelling
 - class `SpellingIssue`: A possible mistake in a dialog line: `start`–`end` in the line's text.
 - class `DialogSpellChecker`: Finds the issues of dialog lines in one language, accepting the names and the user's words.
   - methods: __init__, set_accepted_words, find_issues, is_accepted_word, suggest_corrections (+1 private)
 - functions: `detect_dialog_language()`: French or English: the language whose dictionary knows more of the words (French when it is a tie).
-- constants: FRENCH, ENGLISH, SPELLING, DOUBLE_SPACE, MISSING_SPACE
+- constants: SPELLING, DOUBLE_SPACE, MISSING_SPACE
 
 ## src/easy_saga/core/episode/script/editing/__init__.py
 The edited script: typed elements, type navigation, clipboard, page layouts and Fountain export.

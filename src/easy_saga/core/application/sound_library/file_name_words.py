@@ -22,8 +22,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from spellchecker import SpellChecker
-
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
 from easy_saga.core.common.text_folding import fold_accents
 from easy_saga.core.application.sound_library.sound_glossary import (
     GENERIC_WORDS,
@@ -178,16 +177,10 @@ def _merge_glossaries(user_entries: tuple[tuple[str, str], ...]) -> _Glossary:
 
 
 def _is_english_word(piece: str) -> bool:
-    return len(piece) >= _SHORTEST_ENGLISH_WORD and piece not in GENERIC_WORDS and piece in _load_english_words()
+    return len(piece) >= _SHORTEST_ENGLISH_WORD and piece not in GENERIC_WORDS and piece in load_dictionary(ENGLISH)
 
 
 @lru_cache(maxsize=1)
 def _load_french_words() -> set[str]:
     """The French word list without accents, as the pieces are (loaded once)."""
-    return {fold_accents(word) for word in SpellChecker(language="fr", distance=1).word_frequency.keys()}
-
-
-@lru_cache(maxsize=1)
-def _load_english_words() -> SpellChecker:
-    """The English word list, loaded once (a few hundredths of a second)."""
-    return SpellChecker(language="en", distance=1)
+    return {fold_accents(word) for word in load_dictionary(FRENCH).word_frequency.keys()}
