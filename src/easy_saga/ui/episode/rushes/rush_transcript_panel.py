@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_coverage import (
@@ -48,10 +48,10 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_voices_said_different,
     without_segment,
 )
+from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_split_takes import RushSplitTakes
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
@@ -81,14 +81,12 @@ class RushTranscriptPanel(QWidget):
         self._transcript: RushTranscript | None = None
         self._dialog_lines_by_index: dict[int, DialogLine] = {}
         self._matching_settings = DEFAULT_MATCHING_SETTINGS  # the user's, read at each drawing of the marks
-        self.status_label = QLabel()
-        self.status_label.setWordWrap(True)
-        set_text_role(self.status_label, "muted")
-        self.status_label.linkActivated.connect(lambda _link: self.speech_settings_requested.emit())
-        self.action_button = QPushButton()
-        self.action_button.clicked.connect(self._on_action_clicked)
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setTextVisible(False)  # the status says the percentage
+        self.status_bar = AnalysisStatusBar()
+        self.status_bar.settings_requested.connect(self.speech_settings_requested)
+        self.status_bar.action_clicked.connect(self._on_action_clicked)
+        self.status_label = self.status_bar.status_label
+        self.action_button = self.status_bar.action_button
+        self.progress_bar = self.status_bar.progress_bar
         self.transcript_view = RushTranscriptView()
         self.split_takes = RushSplitTakes(self)
         self.transcript_view.text_edited.connect(self.change_line_text)
@@ -135,7 +133,8 @@ class RushTranscriptPanel(QWidget):
 
     def add_below_status(self, widget: QWidget) -> None:
         """A part shown between the status and the lines (the voices)."""
-        self.layout().insertWidget(2, widget)
+        panel_layout = self.layout()
+        panel_layout.insertWidget(panel_layout.indexOf(self.status_bar) + 1, widget)
 
     def set_found_voices(self, segments: tuple[SubtitleSegment, ...], voices: tuple[int, ...]) -> None:
         """The voices found for these clips; dropped if the clips were edited meanwhile."""
@@ -373,11 +372,7 @@ class RushTranscriptPanel(QWidget):
         if self.state != TRANSCRIBING:
             self.transcript_view.set_segments(())  # a new transcription starts from nothing
         self._percent_done = percent_done
-        if percent_done is None:
-            self.progress_bar.setRange(0, 0)  # busy: moves without a value
-        else:
-            self.progress_bar.setRange(0, 100)
-            self.progress_bar.setValue(percent_done)
+        self.status_bar.show_progress(percent_done)
         self._show_state(TRANSCRIBING)
 
     def append_segment(self, segment: SubtitleSegment) -> None:
@@ -390,24 +385,21 @@ class RushTranscriptPanel(QWidget):
         self._show_state(STOPPED)
 
     def retranslate(self) -> None:
-        self.status_label.setText(self._get_status_text())
-        self.action_button.setText(self._get_action_text())
-        self.action_button.setVisible(bool(self.action_button.text()))
-        self.action_button.setEnabled(self.state != MODEL_NEEDED)
+        analyse_tooltip = ""
         if self.state in (MODEL_NEEDED, STOPPED, NOT_STARTED):
             analyse_tooltip = self.tr("Transcribe the rush, then find its voices")
             if self._transcript is not None:
                 analyse_tooltip += "\n" + self.tr("Its lines, hand-made ones too, are replaced")
-            self.action_button.setToolTip(analyse_tooltip)
-        else:
-            self.action_button.setToolTip("")
+        self.status_bar.show_status(
+            self._get_status_text(), self._get_action_text(), analyse_tooltip, can_act=self.state != MODEL_NEEDED
+        )
 
     def _show_state(self, state: str) -> None:
         self.state = state
         self.setVisible(bool(state))
         has_lines = self.transcript_view.rowCount() > 0
         self.transcript_view.setVisible(has_lines or state == TRANSCRIBING)
-        self.progress_bar.setVisible(state == TRANSCRIBING)
+        self.status_bar.set_progress_visible(state == TRANSCRIBING)
         self.retranslate()
         self.display_changed.emit()
 
@@ -451,13 +443,8 @@ class RushTranscriptPanel(QWidget):
             self.cancel_requested.emit()
 
     def _build_layout(self) -> None:
-        status_layout = QHBoxLayout()
-        status_layout.setSpacing(SPACING_S)
-        status_layout.addWidget(self.status_label, stretch=1)
-        status_layout.addWidget(self.action_button)
         panel_layout = QVBoxLayout(self)
         panel_layout.setContentsMargins(0, 0, 0, 0)
         panel_layout.setSpacing(SPACING_S)
-        panel_layout.addLayout(status_layout)
-        panel_layout.addWidget(self.progress_bar)
+        panel_layout.addWidget(self.status_bar)
         panel_layout.addWidget(self.transcript_view)

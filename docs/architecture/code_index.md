@@ -1574,13 +1574,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1738,6 +1738,16 @@ The Montage tab of an episode: generate the rough montage of its rushes as a Rea
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
 The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.
+
+## src/easy_saga/ui/episode/rushes/analysis_status_bar.py
+The status row of a rush analysis (its transcript, its voices), one way: what it is doing, a link to the settings
+- uses: ui.common.theme.spacing, ui.common.theme.style_state
+- used by: ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
+- class `AnalysisStatusBar`
+  - signals: settings_requested(), action_clicked()
+  - methods: __init__, show_status, show_progress, set_progress_visible
+- connects: self.action_button.clicked → self.action_clicked
+- connects: self.status_label.linkActivated → lambda _link: self.settings_requested.emit()
 
 ## src/easy_saga/ui/episode/rushes/characters/__init__.py
 The Characters tab of the Rushes feature: each character's dialogs and, for the chosen one, its takes.
@@ -1913,14 +1923,14 @@ The rush transcript panel's help with clips the speech to text cut or the user m
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_panel.py
 The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
-- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation
+- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
   - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
   - methods: __init__, get_transcript, show_transcript, set_dialog_lines, draw_clip_marks, get_dialog_lines, get_shown_transcript, add_below_status, set_found_voices, set_voice_as_outtakes, set_voice, merge_voices, set_voices_different, set_kind, link_to, unlink, set_playhead_getter, join_with_next, split_at_playhead, can_add_line, add_line, change_line_text, delete_line, show_model_needed, show_not_started, show_waiting, show_transcribing, append_segment, show_stopped, retranslate (+15 private)
 - constants: MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE, NOT_STARTED
-- connects: self.action_button.clicked → self._on_action_clicked
-- connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
+- connects: self.status_bar.action_clicked → self._on_action_clicked
+- connects: self.status_bar.settings_requested → self.speech_settings_requested
 - connects: self.transcript_view.delete_requested → self.delete_line
 - connects: self.transcript_view.dialog_open_requested → self._open_dialog_in_script
 - connects: self.transcript_view.join_requested → self.join_with_next
@@ -1971,7 +1981,7 @@ Find the voices of the rushes: one rush at a time for the whole app, the others 
 
 ## src/easy_saga/ui/episode/rushes/rush_voices_panel.py
 The voices of a rush, in its block: where their search stands, and one row per voice once found.
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.rushes.voice_merging, ui.common.collapsible_section, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.similar_voices_panel
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.rushes.voice_merging, ui.common.collapsible_section, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.similar_voices_panel
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_voices
 - class `RushVoicesPanel`: The search of a rush's voices, and the user's choice for each voice.
   - signals: find_requested(), cancel_requested(), settings_requested(), outtakes_chosen(int, bool), play_requested(int), character_requested(int, str), voices_merge_requested(int, int), voices_said_different(int, int)
@@ -1979,13 +1989,13 @@ The voices of a rush, in its block: where their search stands, and one row per v
 - class `_VoiceRow`: The widgets of one voice in the panel's grid: what it says, ▶, Plays / Outtakes.
   - methods: __init__, add_to, remove_from, show_voice, retranslate (+2 private)
 - constants: MODEL_NEEDED, NOT_FOUND, WAITING, FINDING, STOPPED, DONE
-- connects: self.action_button.clicked → self._on_action_clicked
 - connects: self.choice_buttons.idClicked → lambda button_id: panel.outtakes_chosen.emit(voice, button_id == _OUT…
 - connects: self.description_label.linkActivated → self._on_name_clicked
 - connects: self.play_button.clicked → lambda: panel.play_requested.emit(voice)
 - connects: self.similar_voices_panel.voices_merge_requested → self.voices_merge_requested
 - connects: self.similar_voices_panel.voices_said_different → self.voices_said_different
-- connects: self.status_label.linkActivated → lambda _link: self.settings_requested.emit()
+- connects: self.status_bar.action_clicked → self._on_action_clicked
+- connects: self.status_bar.settings_requested → self.settings_requested
 
 ## src/easy_saga/ui/episode/rushes/rushes_section.py
 The Rushes feature of an episode: its tabs, Rushes (the audio files), Characters (the takes of each dialog) and

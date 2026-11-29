@@ -175,7 +175,7 @@ the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
 transcript (none, or its file changed: `is_transcript_current`), queues it on the app-wide `rush_transcription.py`
 (one rush at a time, lines as they come, cancel; quitting cancels) and shows it in the block's
-`rush_transcript_panel.py` (state + one button; without the model: a link to Tools ▸ Rush analysis… and a disabled
+`rush_transcript_panel.py` (state + one button, the status row shared with the voices: `analysis_status_bar.py`; without the model: a link to Tools ▸ Rush analysis… and a disabled
 Transcribe; automatic analysis off: `NOT_STARTED`, Transcribe starts it) and `rush_transcript_view.py` (table Start | End | Text; click → seek, current row highlighted; F2 / double-click edits
 the text, right-click: Edit text / Delete line). Edits are pure functions of `core/episode/rushes/rush_transcript.py`
 (`with_added_segment`, `with_segment_text`, `without_segment`); the panel emits `transcript_edited` (autosave).

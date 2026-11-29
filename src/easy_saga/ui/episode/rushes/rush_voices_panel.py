@@ -19,8 +19,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
-    QProgressBar,
-    QPushButton,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -30,6 +28,7 @@ from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
 from easy_saga.core.episode.rushes.voice_merging import find_similar_voice_pairs
+from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
@@ -70,15 +69,12 @@ class RushVoicesPanel(QWidget):
         self._transcript: RushTranscript | None = None
         self._dialog_lines: tuple[DialogLine, ...] = ()
         self.voice_rows: dict[int, _VoiceRow] = {}
-        self.status_label = QLabel()
-        self.status_label.setWordWrap(True)
-        set_text_role(self.status_label, "muted")
-        self.status_label.linkActivated.connect(lambda _link: self.settings_requested.emit())
-        self.action_button = QPushButton()
-        self.action_button.clicked.connect(self._on_action_clicked)
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setRange(0, 100)
-        self.progress_bar.setTextVisible(False)  # the status says the percentage
+        self.status_bar = AnalysisStatusBar()
+        self.status_bar.settings_requested.connect(self.settings_requested)
+        self.status_bar.action_clicked.connect(self._on_action_clicked)
+        self.status_label = self.status_bar.status_label
+        self.action_button = self.status_bar.action_button
+        self.progress_bar = self.status_bar.progress_bar
         self.rows_layout = QGridLayout()
         self.rows_layout.setHorizontalSpacing(SPACING_M)
         self.rows_layout.setVerticalSpacing(0)
@@ -111,7 +107,7 @@ class RushVoicesPanel(QWidget):
 
     def show_finding(self, percent_done: int) -> None:
         self._percent_done = percent_done
-        self.progress_bar.setValue(percent_done)
+        self.status_bar.show_progress(percent_done)
         self._show_state(FINDING)
 
     def show_stopped(self, error_message: str = "") -> None:
@@ -125,14 +121,10 @@ class RushVoicesPanel(QWidget):
         self.show_voices(self._transcript, self._dialog_lines)
 
     def retranslate(self) -> None:
-        self.status_label.setText(self._get_status_text())
-        self.action_button.setText(self._get_action_text())
-        self.action_button.setVisible(bool(self.action_button.text()))
-        self.action_button.setEnabled(self.state != MODEL_NEEDED)
-        if self.state == DONE:
-            self.action_button.setToolTip(self.tr("Find the voices again: every voice plays again"))
-        else:
-            self.action_button.setToolTip("")
+        action_tooltip = self.tr("Find the voices again: every voice plays again") if self.state == DONE else ""
+        self.status_bar.show_status(
+            self._get_status_text(), self._get_action_text(), action_tooltip, can_act=self.state != MODEL_NEEDED
+        )
         for voice_row in self.voice_rows.values():
             voice_row.retranslate()
         self.similar_voices_section.set_title(
@@ -142,7 +134,7 @@ class RushVoicesPanel(QWidget):
     def _show_state(self, state: str) -> None:
         self.state = state
         self.setVisible(bool(state))
-        self.progress_bar.setVisible(state == FINDING)
+        self.status_bar.set_progress_visible(state == FINDING)
         self._show_voice_rows()
         self.retranslate()
 
@@ -200,15 +192,10 @@ class RushVoicesPanel(QWidget):
             self.find_requested.emit()
 
     def _build_layout(self) -> None:
-        status_layout = QHBoxLayout()
-        status_layout.setSpacing(SPACING_S)
-        status_layout.addWidget(self.status_label, stretch=1)
-        status_layout.addWidget(self.action_button)
         panel_layout = QVBoxLayout(self)
         panel_layout.setContentsMargins(0, 0, 0, 0)
         panel_layout.setSpacing(SPACING_S)
-        panel_layout.addLayout(status_layout)
-        panel_layout.addWidget(self.progress_bar)
+        panel_layout.addWidget(self.status_bar)
         panel_layout.addLayout(self.rows_layout)
         panel_layout.addWidget(self.similar_voices_section)
 
