@@ -3,12 +3,11 @@
 It opens on the dialog closest to the clip's words, so the usual choice is just OK.
 """
 
-import difflib
-
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import normalize_words
+from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
@@ -61,17 +60,15 @@ class DialogPickerDialog(QDialog):
         self._choose(first_kept)
 
     def _select_closest_dialog(self, clip_text: str) -> None:
-        """Select (and show) the dialog whose words are the most like the clip's."""
+        """Select (and show) the dialog most like the clip, as the linking measures it (`measure_similarity`)."""
         if not self._dialog_lines:
             return
-        clip_words = normalize_words(clip_text)
-        closest_row = max(
-            range(len(self._dialog_lines)),
-            key=lambda row: difflib.SequenceMatcher(
-                None, clip_words, normalize_words(self._dialog_lines[row].text)
-            ).ratio(),
+        matching_settings = get_matching_settings()
+        closest_dialog = max(
+            self._dialog_lines,
+            key=lambda dialog_line: measure_similarity(clip_text, dialog_line.text, matching_settings),
         )
-        self._choose(self._dialog_lines[closest_row])
+        self._choose(closest_dialog)
 
     def _choose(self, dialog_line: DialogLine | None) -> None:
         """Choose (and show) this dialog; None: none."""
