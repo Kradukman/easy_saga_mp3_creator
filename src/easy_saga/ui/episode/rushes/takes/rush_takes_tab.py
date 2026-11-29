@@ -19,7 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_takes import CharacterTake, list_rush_clips
@@ -28,6 +28,7 @@ from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
+from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
@@ -72,9 +73,7 @@ class RushTakesTab(QWidget):
         self._build_layout()
         rushes_tab.rushes_changed.connect(self._on_rushes_changed)
         rushes_tab.dialog_lines_changed.connect(self._on_rushes_changed)
-        play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
-        play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        play_pause_shortcut.activated.connect(lambda: self.clip_block and self.clip_block.toggle_play_pause())
+        install_space_to_play(self)  # Space: the take shown below
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 

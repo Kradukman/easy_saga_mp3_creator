@@ -56,3 +56,22 @@ def test_one_block_plays_at_a_time_in_the_whole_app(qtbot, tmp_path):
 
 def test_the_waveforms_are_cached_in_the_apps_cache_folder():
     assert get_waveform_cache_folder().name == "waveforms"
+
+
+def test_space_plays_the_block_used_last_in_its_tab(qtbot, tmp_path):
+    from PySide6.QtWidgets import QVBoxLayout, QWidget
+
+    from easy_saga.ui.common.audio_block import find_block_to_play, install_space_to_play
+
+    tab = QWidget()
+    qtbot.addWidget(tab)
+    tab_layout = QVBoxLayout(tab)
+    first_block = _shown_block(qtbot, tmp_path, name="first.wav")
+    second_block = _shown_block(qtbot, tmp_path, name="second.wav")
+    for block in (first_block, second_block):
+        tab_layout.addWidget(block)
+    install_space_to_play(tab)
+    assert find_block_to_play(tab) is first_block  # nothing used yet: the first one
+
+    second_block.transport_bar.zoom_in_button.click()  # using a block makes it the one Space plays
+    assert find_block_to_play(tab) is second_block

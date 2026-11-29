@@ -20,7 +20,7 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
-from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut
+from PySide6.QtGui import QHideEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -60,6 +60,7 @@ from easy_saga.ui.common.sound_analysis_settings import (
 from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.ui.common.sound_models import are_sound_models_downloaded
+from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
@@ -98,7 +99,7 @@ class SoundLibraryWindow(QDialog):
         self.auto_play_checkbox = QCheckBox()
         self.auto_play_checkbox.setChecked(QSettings().value(AUTO_PLAY_SETTING, False, type=bool))
         self.player.header_layout.addWidget(self.auto_play_checkbox)
-        QShortcut(QKeySequence(Qt.Key.Key_Space), self, self.player.toggle_play_pause)
+        install_space_to_play(self)  # Space: the player
         self._build_layout()
         self.drop_watcher = LibraryFolderDrop(self, [self.folder_tree.viewport(), self.sound_list.viewport()])
         self._connect_signals()

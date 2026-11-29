@@ -11,7 +11,7 @@ that seem to be one take once joined; Play plays the passage in its rush, Link h
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
@@ -21,6 +21,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     RushTranscript,
     resolve_clip_link,
 )
+from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import CharacterDialogLists
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
@@ -42,7 +43,6 @@ class RushCharactersTab(QWidget):
         self._dialog_lines: tuple[DialogLine, ...] = ()
         self._takes_by_dialog: dict[int, list[ClipPlace]] = {}
         self._clips_by_dialog: dict[int, list[ClipPlace]] = {}
-        self._active_block: ClipBlock | None = None
         self._needs_refresh = True
         # The split takes of each rush, for the transcripts they were found in (found again when those change).
         self._split_takes_found_in: tuple[RushTranscript, ...] = ()
@@ -63,9 +63,7 @@ class RushCharactersTab(QWidget):
         tab_layout.addWidget(main_splitter)
         rushes_tab.rushes_changed.connect(self._on_rushes_changed)
         rushes_tab.dialog_lines_changed.connect(self._on_rushes_changed)
-        play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
-        play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        play_pause_shortcut.activated.connect(self._toggle_active_clip)
+        install_space_to_play(self)  # Space: the take used last
 
     def refresh(self) -> None:
         """Count the takes again and show the same character and dialog (if they are still there)."""
@@ -102,7 +100,6 @@ class RushCharactersTab(QWidget):
     # ----- Takes ----------------------------------------------------------------------
 
     def _show_chosen_dialog_takes(self) -> None:
-        self._active_block = None
         chosen_dialog = self.dialog_lists.chosen_dialog
         if chosen_dialog is None or chosen_dialog not in self._dialog_lines:
             self.takes_panel.clear()
@@ -168,15 +165,7 @@ class RushCharactersTab(QWidget):
         rush_block.play_clip(start_seconds, end_seconds)
 
     def _build_clip_block(self, rush_path: Path, row: int) -> ClipBlock | None:
-        clip_block = self.clip_editing.build_clip_block(rush_path, row)
-        if clip_block is not None:
-            clip_block.activated.connect(lambda: setattr(self, "_active_block", clip_block))
-        return clip_block
-
-    def _toggle_active_clip(self) -> None:
-        target_block = self._active_block or next(iter(self.takes_panel.clip_blocks), None)
-        if target_block is not None:
-            target_block.toggle_play_pause()
+        return self.clip_editing.build_clip_block(rush_path, row)
 
     def _on_rushes_changed(self) -> None:
         if self.clip_editing.is_writing:

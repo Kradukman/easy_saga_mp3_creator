@@ -9,6 +9,7 @@ holds what they all have, once:
 - the wiring: the playhead follows the playback, a click on the waveform seeks, Play / Stop / Zoom / Whole file /
   a typed time code act, `activated` (Space then plays this block) and `playback_started`;
 - **one block plays at a time in the whole app**: a block that starts playing pauses every other one;
+- **Space plays or pauses the last block used** in a tab or window (`install_space_to_play`, or its first block);
 - the waveforms come from the cache when the file did not change (`get_waveform_cache_folder`).
 A block changes what differs through hooks: `on_position` (a clip stops at its end), `toggle_play_pause`, `stop`,
 `show_whole`, `go_to_time`, `build_waveform_menu`, `on_playing_changed`.
@@ -20,7 +21,8 @@ it goes here; if only one kind of audio needs it (a transcript, a clip's edges, 
 import weakref
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QStandardPaths, Signal
+from PySide6.QtCore import QPoint, QStandardPaths, Qt, Signal
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
@@ -37,12 +39,43 @@ from easy_saga.ui.common.waveform_view import WaveformView
 
 _WAVEFORM_CACHE_FOLDER_NAME = "waveforms"
 _live_blocks: "weakref.WeakSet[AudioBlock]" = weakref.WeakSet()  # one plays at a time
+_last_used_blocks: "list[weakref.ref[AudioBlock]]" = []  # the last one first (Space plays it)
 
 
 def get_waveform_cache_folder() -> Path:
     """Where the waveforms are saved once computed (this computer's cache folder)."""
     cache_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
     return Path(cache_folder) / _WAVEFORM_CACHE_FOLDER_NAME
+
+
+def install_space_to_play(owner: QWidget) -> QShortcut:
+    """Space, anywhere in `owner` (a tab, a window), plays or pauses the audio block of `owner` used last (clicked,
+    played, sought), else its first block that is shown and loaded."""
+    space_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), owner)
+    space_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+    space_shortcut.activated.connect(lambda: _toggle_block_of(owner))
+    return space_shortcut
+
+
+def find_block_to_play(owner: QWidget) -> "AudioBlock | None":
+    """The block Space acts on in `owner`: the one used last there, else the first one shown and loaded."""
+    for block_reference in _last_used_blocks:
+        block = block_reference()
+        if block is not None and isValid(block) and owner.isAncestorOf(block) and block.isVisibleTo(owner):
+            return block
+    shown_blocks = (block for block in owner.findChildren(AudioBlock) if block.isVisibleTo(owner))
+    return next((block for block in shown_blocks if block.is_loaded()), None)
+
+
+def _toggle_block_of(owner: QWidget) -> None:
+    block = find_block_to_play(owner)
+    if block is not None:
+        block.toggle_play_pause()
+
+
+def _remember_used(block: "AudioBlock") -> None:
+    _last_used_blocks[:] = [reference for reference in _last_used_blocks if reference() not in (None, block)]
+    _last_used_blocks.insert(0, weakref.ref(block))
 
 
 def pause_every_block() -> None:
@@ -71,6 +104,7 @@ class AudioBlock(QFrame):
         self._build_block_layout(is_header_wrapping)
         self._connect_shared_parts()
         self.show_waveform(False)
+        self.activated.connect(lambda: _remember_used(self))
         _live_blocks.add(self)
         follow_changes(self, on_language_change=self.retranslate)
 

@@ -12,7 +12,7 @@ and sends Space to the active block (the last one used).
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtGui import QHideEvent, QShowEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -36,6 +36,7 @@ from easy_saga.ui.common.ai_models import (
     set_automatic_analysis_enabled,
     set_automatic_completeness_enabled,
 )
+from easy_saga.ui.common.audio_block import find_block_to_play, install_space_to_play
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.spread_calls import SpreadCalls
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
@@ -73,7 +74,6 @@ class RushesTab(QWidget):
         self.setObjectName("RushesTab")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
         self.blocks: list[RushBlock] = []
-        self._active_block: RushBlock | None = None
         self._saved_gains = dict(rush_gains)  # until the saved rushes have their blocks
         # The saved rushes get their blocks when the episode is first opened (`prepare`), or when this tab is shown.
         self._waiting_saved_paths: tuple[str, ...] | None = rush_paths or None
@@ -95,9 +95,7 @@ class RushesTab(QWidget):
         self.dialog_linking.linking_finished.connect(self.preparation_changed)
         self.dialog_linking.signature_changed.connect(self.rushes_changed)  # saved with the episode
         self.transcripts.transcript_finished.connect(self.voices.on_transcribed)
-        play_pause_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
-        play_pause_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        play_pause_shortcut.activated.connect(self.toggle_active_rush)
+        install_space_to_play(self)  # Space: the rush used last
         self._update_hint()
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
@@ -238,10 +236,10 @@ class RushesTab(QWidget):
         self.rushes_changed.emit()
 
     def toggle_active_rush(self) -> None:
-        """Space: play / pause the last rush used (the first one if none was used yet)."""
-        target_block = self._active_block or next((block for block in self.blocks if block.is_loaded()), None)
-        if target_block is not None:
-            target_block.toggle_play_pause()
+        """Space: play or pause the rush used last (else the first one read)."""
+        block = find_block_to_play(self)
+        if block is not None:
+            block.toggle_play_pause()
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
@@ -335,7 +333,6 @@ class RushesTab(QWidget):
     def _add_block(self, rush_path: Path) -> RushBlock:
         block = RushBlock(rush_path)
         block.remove_requested.connect(lambda: self.remove_block(block))
-        block.activated.connect(lambda: self._set_active_block(block))
         self.loading.watch_drops_on(block.waveform_view.viewport())
         self.transcripts.follow_block(block)
         self.voices.follow_block(block)
@@ -365,8 +362,6 @@ class RushesTab(QWidget):
         block.release()
         self.loading.stop_watching(block.waveform_view.viewport())
         self.blocks.remove(block)
-        if self._active_block is block:
-            self._active_block = None
         self.blocks_layout.removeWidget(block)
         block.deleteLater()
         self._update_hint()
@@ -375,9 +370,6 @@ class RushesTab(QWidget):
         has_blocks = bool(self.blocks)
         self.hint_label.setVisible(not has_blocks)
         self.scroll_area.setVisible(has_blocks)
-
-    def _set_active_block(self, block: RushBlock) -> None:
-        self._active_block = block
 
     def _on_loading_progressed(self, rush_path: Path, percent_read: int) -> None:
         block = self.find_block(rush_path)

@@ -26,6 +26,7 @@ from easy_saga.core.episode.sound_design.sound_recommendations import (
     find_cue_recommendations,
     put_cue_recommendations,
 )
+from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.sound_design.library_recommender import SUGGEST, SUGGEST_OTHERS, LibraryRecommender
 from easy_saga.ui.episode.sound_design.recommendation_panel import RecommendationPanel
@@ -59,6 +60,7 @@ class SoundDesignTab(QWidget):
         self.recommendation_panel = RecommendationPanel()
         self._connect_parts()
         self._build_layout()
+        install_space_to_play(self)  # Space: the proposed sound used last
 
     def get_sound_recommendations(self) -> tuple[CueRecommendations, ...]:
         return self._recommendations
