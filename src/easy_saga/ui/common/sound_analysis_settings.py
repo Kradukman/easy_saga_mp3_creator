@@ -12,7 +12,7 @@ import hashlib
 from functools import lru_cache
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QStandardPaths
+from PySide6.QtCore import QSettings
 
 from easy_saga.core.application.sound_library.sound_glossary import load_built_in_glossary, parse_user_glossary
 from easy_saga.core.application.sound_library.sound_tag_fusion import (
@@ -23,6 +23,7 @@ from easy_saga.core.application.sound_library.sound_tag_fusion import (
 )
 from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.sound_tagger import SoundTagger
+from easy_saga.ui.common.app_folders import get_app_data_folder
 
 LIBRARY_INDEX_FILE_NAME = "sound_library/library_index.json"  # in the app's data folder
 FUSION_MODE_SETTING = "sound_library/fusion_mode"
@@ -98,5 +99,4 @@ def _sign(text: str) -> str:
 
 def get_library_index_path() -> Path:
     """The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab."""
-    app_data_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
-    return Path(app_data_folder) / LIBRARY_INDEX_FILE_NAME
+    return get_app_data_folder() / LIBRARY_INDEX_FILE_NAME

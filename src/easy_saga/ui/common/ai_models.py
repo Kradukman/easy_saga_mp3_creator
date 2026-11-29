@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QSettings, QStandardPaths
+from PySide6.QtCore import QCoreApplication, QSettings
 
 from easy_saga.core.episode.rushes.dialog_matching import DEFAULT_MATCHING_SETTINGS, MatchingSettings
 from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
@@ -32,6 +32,7 @@ from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmb
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
 from easy_saga.ml.voice_embedder import VoiceEmbedder
+from easy_saga.ui.common.app_folders import get_app_data_folder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
 SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for the rushes
@@ -67,7 +68,7 @@ def get_models_folder() -> Path:
     custom_models_folder = os.environ.get(MODELS_FOLDER_ENVIRONMENT_VARIABLE)
     if custom_models_folder:
         return Path(custom_models_folder)
-    return _get_app_data_folder() / "models"
+    return get_app_data_folder() / "models"
 
 
 def are_ai_models_downloaded() -> bool:
@@ -246,7 +247,7 @@ def get_shared_ai_models() -> SharedAiModels:
     """The models of the app, created once (they load their weights on first use)."""
     models_folder = get_models_folder()
     if models_folder not in _shared_models_by_folder:
-        result_cache = ModelResultCache(_get_app_data_folder() / _AI_CACHE_FILE_NAME)
+        result_cache = ModelResultCache(get_app_data_folder() / _AI_CACHE_FILE_NAME)
         _shared_models_by_folder[models_folder] = SharedAiModels(
             text_embedder=CachingTextEmbedder(
                 TextEmbedder(get_model_folder(EMBEDDING_MODEL, models_folder)), result_cache
@@ -284,7 +285,3 @@ def run_ai_type_refinement(
     )
     shared_models.result_cache.save()
     return refined_script
-
-
-def _get_app_data_folder() -> Path:
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))

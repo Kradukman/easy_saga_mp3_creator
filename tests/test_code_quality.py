@@ -236,6 +236,7 @@ _CORE_SHARED_HOMES = {
     "InferenceSession(": "ml/onnx_session.py",  # ONNX models loaded on the CPU one way
     "SpellChecker(language": "core/common/spelling_dictionaries.py",  # the dictionaries loaded once for the app
     "menu.exec(": "ui/common/context_menu.py",  # a menu shown when it has actions, always freed
+    "QStandardPaths.writableLocation(": "ui/common/app_folders.py",  # the app's data and cache folders
 }
 
 

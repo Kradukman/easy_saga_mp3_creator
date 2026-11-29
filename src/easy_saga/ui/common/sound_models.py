@@ -7,7 +7,6 @@ user's words are turned into vectors once on this computer, not at each analysis
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths
 
 from easy_saga.core.application.sound_library.file_name_words import NameWords
 from easy_saga.core.application.sound_library.library_scan import LibrarySound, SoundAnalysis
@@ -23,6 +22,7 @@ from easy_saga.ml.model_result_cache import CachingTextEmbedder, ModelResultCach
 from easy_saga.ml.sound_analysis import analyze_sound
 from easy_saga.ml.sound_tagger import SoundTagger
 from easy_saga.ui.common.ai_models import get_cpu_thread_count, get_models_folder
+from easy_saga.ui.common.app_folders import get_app_data_folder
 
 _WORD_CACHE_FILE_NAME = "sound_library/clap_words_cache.json"
 
@@ -48,7 +48,7 @@ def get_shared_sound_models() -> SoundModels:
     if models_key not in _shared_sound_models:
         models_folder, cpu_thread_count = models_key
         clap_model = ClapModel(get_model_folder(CLAP_SOUND_MODEL, models_folder), cpu_thread_count)
-        word_cache = ModelResultCache(_get_app_data_folder() / _WORD_CACHE_FILE_NAME)
+        word_cache = ModelResultCache(get_app_data_folder() / _WORD_CACHE_FILE_NAME)
         _shared_sound_models[models_key] = SoundModels(
             tagger=SoundTagger(get_model_folder(CED_SOUND_MODEL, models_folder), cpu_thread_count),
             clap_model=clap_model,
@@ -82,7 +82,3 @@ def analyze_library_sound(
         name_words=name_words.words,
         name_label_scores=model_scores.name_label_scores,
     )
-
-
-def _get_app_data_folder() -> Path:
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))

@@ -21,13 +21,14 @@ it goes here; if only one kind of audio needs it (a transcript, a clip's edges, 
 import weakref
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QStandardPaths, Qt, Signal
+from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain
+from easy_saga.ui.common.app_folders import get_app_cache_folder
 from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.audio_volume import AudioVolume
 from easy_saga.ui.common.context_menu import show_menu
@@ -45,8 +46,7 @@ _last_used_blocks: "list[weakref.ref[AudioBlock]]" = []  # the last one first (S
 
 def get_waveform_cache_folder() -> Path:
     """Where the waveforms are saved once computed (this computer's cache folder)."""
-    cache_folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)
-    return Path(cache_folder) / _WAVEFORM_CACHE_FOLDER_NAME
+    return get_app_cache_folder() / _WAVEFORM_CACHE_FOLDER_NAME
 
 
 def install_space_to_play(owner: QWidget) -> QShortcut:

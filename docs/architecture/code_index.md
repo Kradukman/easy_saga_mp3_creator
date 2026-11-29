@@ -1239,16 +1239,21 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
-- uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder
+- uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder, ui.common.app_folders
 - used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, PARTIAL_TAKE_PAUSE_SETTING, SAID_ALIKE_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
+## src/easy_saga/ui/common/app_folders.py
+This computer's folders of the app, one way: its data (models, sound library list, AI caches, the user's themes)
+- used by: ui.common.ai_models, ui.common.audio_block, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.theme_icons, ui.common.theme.theme_tokens
+- functions: `get_app_data_folder()`; `get_app_cache_folder()`
+
 ## src/easy_saga/ui/common/audio_block.py
 The parent of every audio block of the app: a card that shows and plays one audio file.
-- uses: audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.audio_playback, ui.common.audio_volume, ui.common.context_menu, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
+- uses: audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.app_folders, ui.common.audio_playback, ui.common.audio_volume, ui.common.context_menu, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
 - used by: ui.application.sound_library.sound_library_window, ui.common.audio_player_block, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
 - class `AudioBlock`
   - signals: playback_started(), activated()
@@ -1515,14 +1520,14 @@ Similar character names: ask the user whether it is a typo (same character) or t
 
 ## src/easy_saga/ui/common/sound_analysis_settings.py
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
-- uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger
+- uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger, ui.common.app_folders
 - used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.episode.sound_design.library_recommender
 - functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
 - constants: LIBRARY_INDEX_FILE_NAME, FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
 ## src/easy_saga/ui/common/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models, ui.common.app_folders
 - used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.episode.sound_design.library_recommender
 - class `SoundModels`
 - functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
@@ -1618,6 +1623,7 @@ How a widget asks for a look without its own stylesheet: dynamic properties the 
 
 ## src/easy_saga/ui/common/theme/theme_icons.py
 Small arrow images the stylesheet needs (combo boxes, spin boxes), in the theme's colors.
+- uses: ui.common.app_folders
 - used by: ui.common.theme.theme_stylesheet
 - functions: `write_arrow_icons()`: The arrow images in this color ("#rrggbb"), as stylesheet paths by name ("chevron_down"…).
 
@@ -1629,6 +1635,7 @@ Turn a theme's tokens into what Qt applies: the app stylesheet (QSS templates) a
 
 ## src/easy_saga/ui/common/theme/theme_tokens.py
 Themes as data: the color tokens of a theme file, and every theme the app can use.
+- uses: ui.common.app_folders
 - used by: ui.appearance_controller, ui.common.theme.active_theme, ui.common.theme.theme_stylesheet
 - class `ThemeTokens`: The colors of one appearance (light or dark) of a theme, as "#rrggbb" names (see expert-ui-designer).
   - methods: color

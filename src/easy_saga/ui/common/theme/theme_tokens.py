@@ -8,8 +8,9 @@ import json
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths
 from PySide6.QtGui import QColor, QPalette
+
+from easy_saga.ui.common.app_folders import get_app_data_folder
 
 BUILT_IN_THEMES_FOLDER = Path(__file__).parent / "themes"
 DEFAULT_THEME_ID = "studio"
@@ -58,7 +59,7 @@ class ThemeDefinition:
 
 def user_themes_folder() -> Path:
     """Where the user adds their own theme files (created when first opened from the settings)."""
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)) / "themes"
+    return get_app_data_folder() / "themes"
 
 
 def load_themes() -> dict[str, ThemeDefinition]:

@@ -6,7 +6,8 @@ named after their color so a theme change never shows a cached image of the old 
 
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths
+
+from easy_saga.ui.common.app_folders import get_app_cache_folder
 
 _CHEVRON_PATHS = {
     "chevron_down": "M2 4 L6 8 L10 4",
@@ -33,4 +34,4 @@ def write_arrow_icons(color_name: str) -> dict[str, str]:
 
 
 def _icons_folder() -> Path:
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation)) / "theme_icons"
+    return get_app_cache_folder() / "theme_icons"
