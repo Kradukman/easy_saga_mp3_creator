@@ -46,10 +46,14 @@ from easy_saga.ui.common.ai_models import (
     set_chosen_voice_model,
 )
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.speech_model_download import SpeechModelDownload, get_speech_model_download
+from easy_saga.ui.common.model_download_box import (
+    BYTES_PER_MEGABYTE,
+    describe_download_progress,
+    describe_model_state,
+)
+from easy_saga.ui.common.model_download import ModelDownload, get_model_download
 from easy_saga.ui.common.theme import spacing, style_state
 
-_BYTES_PER_MEGABYTE = 1024 * 1024
 _SECONDS_PER_MINUTE = 60
 _STATE_COLUMN, _BUTTON_COLUMN = 1, 2
 
@@ -64,7 +68,7 @@ class RushAnalysisDialog(QDialog):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self._model_download = get_speech_model_download()
+        self._model_download = get_model_download()
         self.explanation_label = QLabel()
         self.explanation_label.setWordWrap(True)
         self.voices_explanation_label = QLabel()
@@ -187,7 +191,7 @@ class _ModelRow(QObject):
     """The widgets of one model: choice, state, Download / Cancel, progress (laid out in the dialog's grid)."""
 
     def __init__(
-        self, dialog: QDialog, model_choice: SpeechModelChoice | VoiceModelChoice, model_download: SpeechModelDownload
+        self, dialog: QDialog, model_choice: SpeechModelChoice | VoiceModelChoice, model_download: ModelDownload
     ) -> None:
         super().__init__(dialog)
         self.model_choice = model_choice
@@ -211,7 +215,7 @@ class _ModelRow(QObject):
         grid_layout.addWidget(self.progress_bar, first_row + 2, 0, 1, 3)
 
     def retranslate(self) -> None:
-        size_in_megabytes = round(self.model_choice.spec.size_bytes / _BYTES_PER_MEGABYTE)
+        size_in_megabytes = round(self.model_choice.spec.size_bytes / BYTES_PER_MEGABYTE)
         model_name, _model_details = self._describe_model()
         self.choice_button.setText(model_name.format(size_in_megabytes))
         self.show_details()
@@ -267,24 +271,16 @@ class _ModelRow(QObject):
         self._error_message = error_message
         is_downloaded = is_model_downloaded(self.model_choice.spec, get_models_folder())
         is_downloading = self._model_download.is_downloading(self.model_choice.spec)
-        if is_downloaded:
-            state_text = self.tr("downloaded")
-        elif error_message:
-            state_text = self.tr("download failed: {0}").format(error_message)
-        else:
-            state_text = self.tr("not downloaded")
-        self.state_label.setText(state_text)
+        self.state_label.setText(describe_model_state(is_downloaded, error_message))  # as every Tools dialog
         self.action_button.setText(self.tr("Cancel") if is_downloading else self.tr("Download"))
         self.action_button.setVisible(not is_downloaded)
         self.progress_bar.setVisible(is_downloading)
 
     def show_progress(self, downloaded_bytes: int, total_bytes: int) -> None:
         self.progress_bar.setVisible(True)
-        self.progress_bar.setMaximum(max(1, total_bytes // _BYTES_PER_MEGABYTE))
-        self.progress_bar.setValue(downloaded_bytes // _BYTES_PER_MEGABYTE)
-        self.state_label.setText(
-            self.tr("{0} / {1} MB").format(downloaded_bytes // _BYTES_PER_MEGABYTE, total_bytes // _BYTES_PER_MEGABYTE)
-        )
+        self.progress_bar.setMaximum(max(1, total_bytes // BYTES_PER_MEGABYTE))
+        self.progress_bar.setValue(downloaded_bytes // BYTES_PER_MEGABYTE)
+        self.state_label.setText(describe_download_progress(downloaded_bytes, total_bytes))
         self.action_button.setText(self.tr("Cancel"))
 
     def _on_action_clicked(self) -> None:

@@ -20,7 +20,7 @@ from easy_saga.core.episode.script.editing.script_elements import ScriptElement,
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
-from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import (
     get_chosen_speech_model,
     get_model_speed,
@@ -388,7 +388,7 @@ def fake_speech(monkeypatch):
     transcribing is instant (or held by `fake_speech.gate`)."""
     set_automatic_analysis_enabled(True)
     fake_transcriber = _FakeTranscriber()
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: True)
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
     yield fake_transcriber
     if fake_transcriber.gate is not None:
@@ -469,7 +469,7 @@ def test_cancel_stops_the_transcription_and_analyse_starts_it_again(qtbot, tmp_p
 def test_without_the_speech_model_analyse_waits_until_the_model_is_ready(qtbot, tmp_path, monkeypatch):
     fake_transcriber = _FakeTranscriber()
     is_model_there = [False]
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
@@ -699,7 +699,7 @@ def test_a_drag_selects_a_passage_and_a_line_is_added_for_it(qtbot, tmp_path, fa
 
 
 def test_a_hand_made_line_starts_a_transcript_when_there_is_none(qtbot, tmp_path, monkeypatch):
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: False)
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: False)
     rushes_tab = _build_tab(qtbot)
     rushes_tab.show()
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))

@@ -829,7 +829,7 @@ Ask a small local LLM which of a few labels fits a text best.
 
 ## src/easy_saga/ml/model_files.py
 The AI model files: where they come from, where they are stored, and their download.
-- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.ai_models, ui.common.sound_models, ui.common.speech_model_download
+- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.ai_models, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models
 - class `ModelFile`: One file of a model.
 - class `ModelSpec`: A model: the name of its folder and its files.
   - methods: size_bytes
@@ -927,18 +927,14 @@ Application level: settings of the app itself (shortcuts, AI analysis) and the s
 
 ## src/easy_saga/ui/application/ai_analysis_dialog.py
 Tools > AI analysis…: explain the local AI, download its models, turn it on or off.
-- uses: ml.model_files, ui.common.ai_models, ui.common.background_task, ui.common.retranslation, ui.common.theme
+- uses: ml.model_files, ui.common.ai_models, ui.common.model_download_box, ui.common.retranslation, ui.common.theme
 - used by: ui.main_window
 - class `AiAnalysisDialog`: Model list with their state, Download / Cancel, progress, and the on/off checkbox.
   - signals: models_downloaded(), ai_analysis_toggled(bool)
-  - methods: __init__, retranslate (+9 private)
-- connects: download_task.signals.failed → self._on_download_failed
-- connects: download_task.signals.succeeded → self._on_download_succeeded
-- connects: self._download_progress_signals.progress_changed → self._on_download_progress
+  - methods: __init__, retranslate (+1 private)
 - connects: self.ai_analysis_checkbox.toggled → self._on_ai_analysis_toggled
-- connects: self.cancel_download_button.clicked → self._on_cancel_download_clicked
 - connects: self.close_button.clicked → self.close
-- connects: self.download_button.clicked → self._on_download_clicked
+- connects: self.models_box.models_ready → self.models_downloaded
 
 ## src/easy_saga/ui/application/analysis_resources_box.py
 The resources the rush analyses may use, in Tools > Rush analysis…: processor cores, and whether new rushes are
@@ -973,7 +969,7 @@ Settings ▸ Highlight: the colors given to the characters selected in a Script 
 
 ## src/easy_saga/ui/application/rush_analysis_dialog.py
 Tools > Rush analysis…: the models that analyse the rushes (speech to text, voices; from light to accurate), their
-- uses: ml.model_files, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.common.ai_models, ui.common.retranslation, ui.common.speech_model_download, ui.common.theme
+- uses: ml.model_files, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.common.ai_models, ui.common.model_download, ui.common.model_download_box, ui.common.retranslation, ui.common.theme
 - used by: ui.main_window
 - class `RushAnalysisDialog`: One row per model, a section per task; the chosen model of each task analyses the rushes.
   - signals: waiting_rushes_can_start(), matching_settings_changed()
@@ -1142,16 +1138,13 @@ Application ▸ Sound library…: the folders of sounds shared by every project,
 - connects: self.tags_editor.tags_edited → self._on_tags_edited
 
 ## src/easy_saga/ui/application/sound_library/sound_models_box.py
-The sound models in Tools ▸ Sound analysis…: their size, whether they are downloaded, Download / Cancel and the
-- uses: ml.model_files, ui.common.ai_models, ui.common.retranslation, ui.common.sound_models, ui.common.speech_model_download, ui.common.theme.style_state
+The sound models in Tools ▸ Sound analysis…: what they do, then their download shown like in every Tools dialog
+- uses: ml.model_files, ui.common.model_download_box, ui.common.retranslation, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `SoundModelsBox`
   - signals: models_downloaded()
-  - methods: __init__, is_downloading, retranslate, show_state (+4 private)
-- connects: self._model_download.failed → self._on_download_failed
-- connects: self._model_download.finished → self._on_download_finished
-- connects: self._model_download.progressed → self._on_download_progressed
-- connects: self.download_button.clicked → self._on_download_clicked
+  - methods: __init__, is_downloading, show_state, retranslate (+1 private)
+- connects: self.download_box.models_ready → self.models_downloaded
 
 ## src/easy_saga/ui/application/sound_library/sound_tags_editor.py
 The tags of the selected sounds, editable in place: double-click (or F2) a tag to change its text, Add types a new
@@ -1220,7 +1213,7 @@ Pieces of the UI used by several feature folders: background tasks, theme, small
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.unknown_words_box, ui.common.sound_models, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
@@ -1303,7 +1296,7 @@ A queue of background jobs, one at a time for the whole app, the others waiting 
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.ai_analysis_dialog, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.background_queue, ui.common.speech_model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.background_queue, ui.common.model_download, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -1393,6 +1386,32 @@ Run Python's garbage collector on the GUI thread only.
 - functions: `collect_garbage_if_needed()`: Collect the generations that reached Python's usual thresholds (cheap when nothing is due).
 - connects: self._check_timer.timeout → collect_garbage_if_needed
 
+## src/easy_saga/ui/common/model_download.py
+The downloads of the AI models, shared by the whole app (Tools ▸ AI analysis…, Rush analysis…, Sound analysis…):
+- uses: ml.model_files, ui.common.ai_models, ui.common.background_task
+- used by: ui.application.rush_analysis_dialog, ui.common.model_download_box, ui.episode.rushes.rushes_transcripts
+- class `ModelDownload`: Download / cancel of each model, with its progress; each signal carries the model.
+  - signals: progressed(object, int, int), finished(object), failed(object, str)
+  - methods: __init__, is_chosen_model_ready, is_downloading, start, cancel (+3 private)
+- functions: `get_model_download()`: The app's model downloads (created on first use).
+- connects: download_task.signals.failed → partial(self._on_failed, model_spec)
+- connects: download_task.signals.succeeded → partial(self._on_succeeded, model_spec)
+- connects: progress_signals.progress_changed → partial(self.progressed.emit, model_spec)
+
+## src/easy_saga/ui/common/model_download_box.py
+How a group of models is shown in a Tools dialog, the same everywhere (AI analysis, Sound analysis; a rush
+- uses: ml.model_files, ui.common.ai_models, ui.common.model_download, ui.common.retranslation, ui.common.theme.style_state
+- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box
+- class `ModelDownloadBox`
+  - signals: models_ready()
+  - methods: __init__, are_ready, is_downloading, show_state (+4 private)
+- functions: `describe_model_state()`: "downloaded", "not downloaded" or "download failed: …".; `describe_download_progress()`: "Downloading… 120 / 480 MB".
+- constants: BYTES_PER_MEGABYTE
+- connects: self._model_download.failed → self._on_failed
+- connects: self._model_download.finished → self._on_finished
+- connects: self._model_download.progressed → self._on_progressed
+- connects: self.download_button.clicked → self._on_download_clicked
+
 ## src/easy_saga/ui/common/montage_settings.py
 The montage's clip margin and fades: set in Settings ▸ General, read by the Montage tab when it builds a montage.
 - uses: core.episode.montage.montage_plan
@@ -1437,7 +1456,7 @@ Setups to review: is "VO" (or "au téléphone") a recording setup of this charac
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.model_download_box, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1472,21 +1491,9 @@ The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound ana
 ## src/easy_saga/ui/common/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models
-- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.episode.sound_design.library_recommender
+- used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.episode.sound_design.library_recommender
 - class `SoundModels`
 - functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
-
-## src/easy_saga/ui/common/speech_model_download.py
-The downloads of the rush analysis models (speech to text, voices), shared by the whole app (Tools > Rush
-- uses: ml.model_files, ui.common.ai_models, ui.common.background_task
-- used by: ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.episode.rushes.rushes_transcripts
-- class `SpeechModelDownload`: Download / cancel of each speech model, with its progress; each signal carries the model.
-  - signals: progressed(object, int, int), finished(object), failed(object, str)
-  - methods: __init__, is_chosen_model_ready, is_downloading, start, cancel (+3 private)
-- functions: `get_speech_model_download()`: The app's downloads of the speech models (created on first use).
-- connects: download_task.signals.failed → partial(self._on_failed, model_spec)
-- connects: download_task.signals.succeeded → partial(self._on_succeeded, model_spec)
-- connects: progress_signals.progress_changed → partial(self.progressed.emit, model_spec)
 
 ## src/easy_saga/ui/common/spread_calls.py
 Run a series of GUI updates one per event-loop pass, so the window stays responsive in between.
@@ -1573,7 +1580,7 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.settings_dialog, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.file_drop, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -2024,7 +2031,7 @@ The Rushes tab of an episode: its audio files, one block each (waveform + contro
 
 ## src/easy_saga/ui/episode/rushes/rushes_transcripts.py
 The transcripts of a Rushes tab: which rush needs one, and the shared queue and model download, to its block.
-- uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.ai_models, ui.common.speech_model_download, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription
+- uses: audio.srt_file, core.episode.rushes.rush_transcript, ui.common.ai_models, ui.common.model_download, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcription
 - used by: ui.episode.rushes.rushes_tab
 - class `RushesTranscripts`: Starts, follows and keeps the transcripts of one tab's rushes.
   - signals: transcripts_changed(), speech_settings_requested(), transcript_finished(object, bool)

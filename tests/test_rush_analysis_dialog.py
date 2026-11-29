@@ -5,7 +5,7 @@ from PySide6.QtCore import QSettings
 from easy_saga.ml.model_files import CAMPPLUS_VOICES, ENGLISH_SPEECH, ERES2NET_VOICES, LIGHT_SPEECH, MULTILINGUAL_SPEECH
 from easy_saga.ui.application import rush_analysis_dialog as dialog_module
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
-from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import (
     SPEECH_MODEL_SETTING,
     MeasuredSpeed,
@@ -23,7 +23,7 @@ def _build_dialog(qtbot, monkeypatch, downloaded_names):
     """A dialog where the models named in `downloaded_names` (a set, may grow) are downloaded."""
     monkeypatch.setattr(dialog_module, "is_model_downloaded", lambda spec, _folder: spec.name in downloaded_names)
     monkeypatch.setattr(
-        speech_model_download,
+        model_download,
         "is_speech_model_downloaded",
         lambda: get_chosen_speech_model().spec.name in downloaded_names,
     )
@@ -63,7 +63,7 @@ def test_choosing_a_downloaded_model_saves_it_and_says_it_is_ready(qtbot, monkey
 def test_a_finished_download_of_the_chosen_model_says_it_is_ready(qtbot, monkeypatch):
     downloaded_names = set()
     dialog = _build_dialog(qtbot, monkeypatch, downloaded_names)
-    monkeypatch.setattr(speech_model_download, "download_model", lambda spec, *args: downloaded_names.add(spec.name))
+    monkeypatch.setattr(model_download, "download_model", lambda spec, *args: downloaded_names.add(spec.name))
     multilingual_row = dialog.model_rows[MULTILINGUAL_SPEECH.key]
 
     with qtbot.waitSignal(dialog.waiting_rushes_can_start, timeout=5000):

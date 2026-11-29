@@ -98,74 +98,24 @@
 <context>
     <name>AiAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="81"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="48"/>
         <source>AI analysis</source>
         <translation>Analyse par IA</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="84"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="51"/>
         <source>Small AI models, run on this computer only (nothing is sent online), give a second opinion on the directions the rules could not decide: indication, sound design or music. They learn from your own type corrections. The models are downloaded once.</source>
         <translation>De petits modèles d’IA, exécutés uniquement sur cet ordinateur (rien n’est envoyé en ligne), donnent un second avis sur les didascalies que les règles n’ont pas su trancher : indication, sound design ou musique. Ils apprennent de vos propres corrections de type. Les modèles sont téléchargés une seule fois.</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="89"/>
-        <source>Download models</source>
-        <translation>Télécharger les modèles</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="90"/>
-        <source>Cancel download</source>
-        <translation>Annuler le téléchargement</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="91"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="56"/>
         <source>Analyze scripts with AI</source>
         <translation>Analyser les scripts avec l’IA</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="92"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="57"/>
         <source>Close</source>
         <translation>Fermer</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="101"/>
-        <source>downloaded</source>
-        <translation>téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="101"/>
-        <source>not downloaded</source>
-        <translation>non téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="104"/>
-        <source>• {0} ({1} MB): {2}</source>
-        <translation>• {0} ({1} Mo) : {2}</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="125"/>
-        <source>Downloading…</source>
-        <translation>Téléchargement…</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="137"/>
-        <source>Downloading… {0} / {1} MB</source>
-        <translation>Téléchargement… {0} / {1} Mo</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="143"/>
-        <source>The models are ready.</source>
-        <translation>Les modèles sont prêts.</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="149"/>
-        <source>Download cancelled.</source>
-        <translation>Téléchargement annulé.</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="151"/>
-        <source>Download failed: {0}</source>
-        <translation>Échec du téléchargement : {0}</translation>
     </message>
 </context>
 <context>
@@ -782,22 +732,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="191"/>
+        <location filename="../ui/episode/episode_page.py" line="190"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="192"/>
+        <location filename="../ui/episode/episode_page.py" line="191"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="193"/>
+        <location filename="../ui/episode/episode_page.py" line="192"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="194"/>
+        <location filename="../ui/episode/episode_page.py" line="193"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -1467,6 +1417,62 @@
     </message>
 </context>
 <context>
+    <name>ModelDownload</name>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="25"/>
+        <source>downloaded</source>
+        <translation>téléchargé</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="27"/>
+        <source>download failed: {0}</source>
+        <translation>échec du téléchargement : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="28"/>
+        <source>not downloaded</source>
+        <translation>non téléchargé</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="33"/>
+        <source>Downloading… {0} / {1} MB</source>
+        <translation>Téléchargement… {0} / {1} Mo</translation>
+    </message>
+</context>
+<context>
+    <name>ModelDownloadBox</name>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="79"/>
+        <source>• {0} ({1} MB): {2}</source>
+        <translation>• {0} ({1} Mo) : {2}</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="88"/>
+        <source>Cancel download</source>
+        <translation>Annuler le téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="88"/>
+        <source>Download models</source>
+        <translation>Télécharger les modèles</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="124"/>
+        <source>The models are ready.</source>
+        <translation>Les modèles sont prêts.</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="133"/>
+        <source>Download failed: {0}</source>
+        <translation>Échec du téléchargement : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/model_download_box.py" line="135"/>
+        <source>Download cancelled.</source>
+        <translation>Téléchargement annulé.</translation>
+    </message>
+</context>
+<context>
     <name>MontageTab</name>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="103"/>
@@ -2117,32 +2123,32 @@
 <context>
     <name>RushAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="86"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="90"/>
         <source>Rush analysis</source>
         <translation>Analyse des rushes</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="87"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="91"/>
         <source>Speech to text</source>
         <translation>Transcription de la parole</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="90"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="94"/>
         <source>The rushes are transcribed on this computer only (nothing is sent online), with time codes. Choose the model that fits the language of your saga and what your computer can carry; it is downloaded once.</source>
         <translation>Les rushes sont transcrits sur cet ordinateur uniquement (rien n’est envoyé en ligne), avec les timecodes. Choisissez le modèle qui convient à la langue de votre saga et à ce que votre ordinateur peut supporter ; il est téléchargé une seule fois.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="95"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="99"/>
         <source>Voices</source>
         <translation>Voix</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="98"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="102"/>
         <source>Tells the voices of a rush apart, so that you can set aside the clips of a voice that is not playing (e.g. the director reading the other parts). Small models, quick on any computer.</source>
         <translation>Distingue les voix d’un rush, pour mettre de côté les clips d’une voix qui ne joue pas (par exemple le réalisateur qui lit les autres rôles). Petits modèles, rapides sur tout ordinateur.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="102"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="106"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -4029,54 +4035,24 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundModelsBox</name>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="51"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="37"/>
         <source>Models</source>
         <translation>Modèles</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="54"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="40"/>
         <source>Two models, run on this computer only, listen to each sound: CED names what it hears among 527 kinds of sounds (AudioSet), CLAP tells how close the sound is to any word, yours included.</source>
         <translation>Deux modèles, exécutés sur cet ordinateur seulement, écoutent chaque son : CED nomme ce qu’il entend parmi 527 sortes de sons (AudioSet), CLAP dit à quel point le son est proche de n’importe quel mot, les vôtres compris.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="64"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="46"/>
         <source>CED (sound tagging)</source>
         <translation>CED (étiquetage des sons)</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="64"/>
+        <location filename="../ui/application/sound_library/sound_models_box.py" line="46"/>
         <source>CLAP (any word)</source>
         <translation>CLAP (n’importe quel mot)</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="66"/>
-        <source>downloaded</source>
-        <translation>téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="66"/>
-        <source>not downloaded</source>
-        <translation>non téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="69"/>
-        <source>• {0}, {1} MB: {2}</source>
-        <translation>• {0}, {1} Mo : {2}</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="71"/>
-        <source>Download failed: {0}</source>
-        <translation>Échec du téléchargement : {0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="74"/>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/sound_library/sound_models_box.py" line="74"/>
-        <source>Download models</source>
-        <translation>Télécharger les modèles</translation>
     </message>
 </context>
 <context>
@@ -4491,100 +4467,80 @@ grincement = creak</translation>
 <context>
     <name>_ModelRow</name>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="229"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="233"/>
         <source>On this computer, last rush: {0} of audio in {1}</source>
         <translation>Sur cet ordinateur, dernier rush : {0} d’audio en {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="236"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="240"/>
         <source>{0} s</source>
         <translation>{0} s</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="237"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="241"/>
         <source>{0} min</source>
         <translation>{0} min</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="243"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="247"/>
         <source>Other: 3D-Speaker ERES2Net ({0} MB)</source>
         <translation>Autre : 3D-Speaker ERES2Net ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="244"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="248"/>
         <source>Another way of hearing voices: try it when the voices of a rush are mixed up.</source>
         <translation>Une autre façon d’entendre les voix : essayez-le quand les voix d’un rush sont mélangées.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="248"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="252"/>
         <source>Recommended: 3D-Speaker CAM++ ({0} MB)</source>
         <translation>Recommandé : 3D-Speaker CAM++ ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="249"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="253"/>
         <source>Told an actor from the director reading the cues best in our tests.</source>
         <translation>Le meilleur dans nos essais pour distinguer un acteur du réalisateur qui lui donne la réplique.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="253"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="257"/>
         <source>Light: Whisper small ({0} MB)</source>
         <translation>Léger : Whisper small ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="254"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="258"/>
         <source>For older or slower computers: several times faster, more mistakes on names and shouts.</source>
         <translation>Pour les ordinateurs anciens ou lents : plusieurs fois plus rapide, plus d’erreurs sur les noms et les cris.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="258"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="262"/>
         <source>English: Distil-Whisper large-v3.5 ({0} MB)</source>
         <translation>Anglais : Distil-Whisper large-v3.5 ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="259"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="263"/>
         <source>Recommended for English: about 1.5× faster, as accurate in English. English only.</source>
         <translation>Recommandé pour l’anglais : environ 1,5× plus rapide, aussi précis en anglais. Anglais uniquement.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="262"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="266"/>
         <source>Multilingual: Whisper large-v3-turbo ({0} MB)</source>
         <translation>Multilingue : Whisper large-v3-turbo ({0} Mo)</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="263"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="267"/>
         <source>Recommended for French and every other language; the language is detected per rush.</source>
         <translation>Recommandé pour le français et toutes les autres langues ; la langue est détectée pour chaque rush.</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="271"/>
-        <source>downloaded</source>
-        <translation>téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="273"/>
-        <source>download failed: {0}</source>
-        <translation>échec du téléchargement : {0}</translation>
-    </message>
-    <message>
         <location filename="../ui/application/rush_analysis_dialog.py" line="275"/>
-        <source>not downloaded</source>
-        <translation>non téléchargé</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="277"/>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="288"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="284"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="277"/>
+        <location filename="../ui/application/rush_analysis_dialog.py" line="275"/>
         <source>Download</source>
         <translation>Télécharger</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/rush_analysis_dialog.py" line="286"/>
-        <source>{0} / {1} MB</source>
-        <translation>{0} / {1} Mo</translation>
     </message>
 </context>
 <context>

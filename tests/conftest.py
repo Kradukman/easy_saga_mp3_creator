@@ -17,7 +17,7 @@ from easy_saga.ml.model_files import (
     is_model_downloaded,
 )
 from easy_saga.ui.application.sound_library import reaper_export
-from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.theme import active_theme
 from easy_saga.ui.episode.rushes import rush_transcription
@@ -105,7 +105,7 @@ def fresh_rush_transcription():
     if rush_transcription._shared_transcription is not None:
         rush_transcription._shared_transcription.cancel_all()
     rush_transcription._shared_transcription = None
-    speech_model_download._shared_download = None
+    model_download._shared_download = None
 
 
 @pytest.fixture(autouse=True)

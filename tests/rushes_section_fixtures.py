@@ -10,7 +10,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common import model_download
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, RushesSection
 
 SAMPLE_RATE = 16000
@@ -32,7 +32,7 @@ CLIPS = (
 
 
 def _build_section(qtbot, tmp_path, monkeypatch, script=SCRIPT, clips=CLIPS, tab_index=CHARACTERS_TAB_INDEX):
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: True)
     rush_path = tmp_path / "take.wav"
     rush_seconds = int(clips[-1].end_seconds) + 2
     soundfile.write(str(rush_path), numpy.zeros(SAMPLE_RATE * rush_seconds, dtype="float32"), SAMPLE_RATE)

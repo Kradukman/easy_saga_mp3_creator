@@ -1,5 +1,5 @@
-"""The downloads of the rush analysis models (speech to text, voices), shared by the whole app (Tools > Rush
-analysis…).
+"""The downloads of the AI models, shared by the whole app (Tools ▸ AI analysis…, Rush analysis…, Sound analysis…):
+one download per model, going on when a dialog is closed. The boxes that show them are `model_download_box.py`.
 
 Nothing is downloaded until the user asks. Each model has its own download; the files are checked with their
 SHA-256 (`ml/model_files.py`), and a cancel or an error leaves no partial file.
@@ -14,19 +14,19 @@ from easy_saga.ml.model_files import ModelSpec, download_model
 from easy_saga.ui.common.ai_models import get_models_folder, is_speech_model_downloaded
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 
-_shared_download: "SpeechModelDownload | None" = None
+_shared_download: "ModelDownload | None" = None
 
 
-def get_speech_model_download() -> "SpeechModelDownload":
-    """The app's downloads of the speech models (created on first use)."""
+def get_model_download() -> "ModelDownload":
+    """The app's model downloads (created on first use)."""
     global _shared_download
     if _shared_download is None:
-        _shared_download = SpeechModelDownload()
+        _shared_download = ModelDownload()
     return _shared_download
 
 
-class SpeechModelDownload(QObject):
-    """Download / cancel of each speech model, with its progress; each signal carries the model."""
+class ModelDownload(QObject):
+    """Download / cancel of each model, with its progress; each signal carries the model."""
 
     progressed = Signal(object, int, int)  # (ModelSpec, downloaded bytes, total bytes)
     finished = Signal(object)  # ModelSpec now ready

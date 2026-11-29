@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.script.text_format import TextFormat
-from easy_saga.ui.common import speech_model_download
+from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
 from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
@@ -120,7 +120,7 @@ class _OneLineTranscriber:
 
 
 def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(qtbot, tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: True)
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: True)
     monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: _OneLineTranscriber())
     set_automatic_analysis_enabled(True)  # the new rush is transcribed on its own
     window = _build_window(qtbot)
@@ -145,7 +145,7 @@ def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(q
 
 
 def test_a_hand_made_transcript_line_is_saved_in_the_srt_with_start_and_end(qtbot, tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(speech_model_download, "is_speech_model_downloaded", lambda: False)
+    monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: False)
     window = _build_window(qtbot)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
     assert window.save_project_as()
