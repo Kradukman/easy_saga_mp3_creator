@@ -8,7 +8,6 @@ A dialog without a take shows its possible takes (`new_clip_linking.list_possibl
 that seem to be one take once joined; Play plays the passage in its rush, Link here joins the lines and links them.
 """
 
-from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -18,26 +17,16 @@ from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.new_clip_linking import SplitTake, find_split_takes, list_possible_takes
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import (
-    ClipLink,
     RushTranscript,
-    TakeKind,
     resolve_clip_link,
-    SET_ASIDE_KINDS,
-    with_clip_kind,
-    with_clip_linked,
-    with_clip_unlinked,
-    with_segment_text,
-    with_segment_times,
-    with_segments_joined,
 )
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import CharacterDialogLists
-from easy_saga.ui.episode.rushes.characters.clip_block import ClipBlock
+from easy_saga.ui.episode.rushes.clip_block import ClipBlock
+from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.characters.clip_takes_panel import ClipTakesPanel
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow
-from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
 
@@ -54,7 +43,6 @@ class RushCharactersTab(QWidget):
         self._takes_by_dialog: dict[int, list[ClipPlace]] = {}
         self._clips_by_dialog: dict[int, list[ClipPlace]] = {}
         self._active_block: ClipBlock | None = None
-        self._is_writing = False  # an edit made here: no need to rebuild what shows it already
         self._needs_refresh = True
         # The split takes of each rush, for the transcripts they were found in (found again when those change).
         self._split_takes_found_in: tuple[RushTranscript, ...] = ()
@@ -62,6 +50,8 @@ class RushCharactersTab(QWidget):
         self.dialog_lists = CharacterDialogLists()
         self.dialog_lists.dialog_chosen.connect(lambda _dialog_line: self._show_chosen_dialog_takes())
         self.takes_panel = ClipTakesPanel()
+        self.clip_editing = ClipEditing(rushes_tab, self, lambda: self.takes_panel.clip_blocks)
+        self.clip_editing.clips_changed.connect(self.refresh)
         self.takes_panel.similar_clips_table.link_here_requested.connect(self._link_here)
         self.takes_panel.similar_clips_table.play_requested.connect(self._play_passage)
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -166,7 +156,7 @@ class RushCharactersTab(QWidget):
     def _link_here(self, rush_path: str, first_row: int, last_row: int) -> None:
         """Link here: the similar clip (the lines joined first) becomes a take of the chosen dialog."""
         if self.dialog_lists.chosen_dialog is not None:
-            self._link_clip(Path(rush_path), first_row, self.dialog_lists.chosen_dialog, last_row)
+            self.clip_editing.link_clip(Path(rush_path), first_row, self.dialog_lists.chosen_dialog, last_row)
 
     def _play_passage(self, rush_path: str, start_seconds: float, end_seconds: float) -> None:
         """Play a possible take in its rush (the clip blocks of the takes stop)."""
@@ -177,89 +167,12 @@ class RushCharactersTab(QWidget):
             clip_block.pause()
         rush_block.play_clip(start_seconds, end_seconds)
 
-    def _move_clip(self, clip_block: ClipBlock) -> None:
-        """Move to another line…: the picker opens on the dialog closest to the clip's words."""
-        dialog_picker = DialogPickerDialog(self._dialog_lines, clip_block.segment.text, self)
-        if dialog_picker.exec() and (chosen_dialog := dialog_picker.get_chosen_dialog()) is not None:
-            self._link_clip(clip_block.rush_path, clip_block.row, chosen_dialog)
-        dialog_picker.deleteLater()
-
-    def _link_clip(self, rush_path: Path, row: int, dialog_line: DialogLine, last_row: int | None = None) -> None:
-        """Clip `row` (joined first with the lines up to `last_row`) linked by the user to `dialog_line`."""
-        transcript = self._rushes_tab.get_transcript(rush_path)
-        if transcript is None:
-            return
-        if last_row is not None and last_row > row:
-            transcript = with_segments_joined(transcript, row, last_row)
-        clip_link = ClipLink(dialog_line.line_index, dialog_line.text)
-        self._is_writing = True
-        self._rushes_tab.set_transcript(with_clip_linked(transcript, row, clip_link))
-        self._is_writing = False
-        self.refresh()
-
     def _build_clip_block(self, rush_path: Path, row: int) -> ClipBlock | None:
-        transcript = self._rushes_tab.get_transcript(rush_path)
-        rush_block = self._rushes_tab.find_block(rush_path)
-        if transcript is None or rush_block is None:
-            return None
-        audio_info = rush_block.get_audio_info()
-        clip_block = ClipBlock(
-            rush_path,
-            row,
-            transcript.segments[row],
-            transcript.clip_marks[row],
-            rush_block.get_waveform_peaks(),
-            audio_info.duration_seconds if audio_info is not None else 0.0,
-            self._rushes_tab.get_rush_gain(rush_path),
-        )
-        clip_block.kind_chosen.connect(lambda take_kind: self._set_kind(clip_block, take_kind))
-        clip_block.unlink_requested.connect(lambda: self._unlink(clip_block))
-        clip_block.move_requested.connect(lambda: self._move_clip(clip_block))
-        clip_block.text_edited.connect(lambda text: self._set_text(clip_block, text))
-        clip_block.gain_changed.connect(
-            lambda rush_gain, is_finished: self._set_rush_gain(clip_block, rush_gain, is_finished)
-        )
-        clip_block.times_changed.connect(lambda start, end: self._set_times(clip_block, start, end))
-        clip_block.playback_started.connect(lambda: self._pause_other_blocks(clip_block))
-        clip_block.activated.connect(lambda: setattr(self, "_active_block", clip_block))
+        clip_block = self.clip_editing.build_clip_block(rush_path, row)
+        if clip_block is not None:
+            clip_block.playback_started.connect(lambda: self._pause_other_blocks(clip_block))
+            clip_block.activated.connect(lambda: setattr(self, "_active_block", clip_block))
         return clip_block
-
-    def _set_kind(self, clip_block: ClipBlock, take_kind: TakeKind | None) -> None:
-        self._edit(clip_block, lambda transcript: with_clip_kind(transcript, clip_block.row, take_kind))
-        if take_kind in SET_ASIDE_KINDS:  # Outtake, Blooper: no longer a take of the dialog, it leaves the list
-            self.refresh()
-
-    def _set_text(self, clip_block: ClipBlock, text: str) -> None:
-        self._edit(clip_block, lambda transcript: with_segment_text(transcript, clip_block.row, text))
-
-    def _set_times(self, clip_block: ClipBlock, start_seconds: float, end_seconds: float) -> None:
-        """The clip trimmed or extended: its new times go to the rush's transcript (and its SRT)."""
-        self._edit(
-            clip_block, lambda transcript: with_segment_times(transcript, clip_block.row, start_seconds, end_seconds)
-        )
-
-    def _set_rush_gain(self, changed_block: ClipBlock, rush_gain: RushGain, is_finished: bool) -> None:
-        """A clip's volume changed: the rush's gain, also in its other clips and its block of the Rushes tab."""
-        for clip_block in self.takes_panel.clip_blocks:
-            if clip_block is not changed_block and clip_block.rush_path == changed_block.rush_path:
-                clip_block.volume.set_gain(rush_gain)
-        self._is_writing = True
-        self._rushes_tab.set_rush_gain(changed_block.rush_path, rush_gain, is_finished)
-        self._is_writing = False
-
-    def _unlink(self, clip_block: ClipBlock) -> None:
-        """The clip is not a take of this dialog: it leaves the list."""
-        self._edit(clip_block, lambda transcript: with_clip_unlinked(transcript, clip_block.row))
-        self.refresh()
-
-    def _edit(self, clip_block: ClipBlock, edit_transcript: Callable[[RushTranscript], RushTranscript]) -> None:
-        """Apply an edit to the clip's rush transcript, through the Rushes tab (shown there, saved)."""
-        transcript = self._rushes_tab.get_transcript(clip_block.rush_path)
-        if transcript is None:
-            return
-        self._is_writing = True
-        self._rushes_tab.set_transcript(edit_transcript(transcript))
-        self._is_writing = False
 
     def _pause_other_blocks(self, playing_block: ClipBlock) -> None:
         for clip_block in self.takes_panel.clip_blocks:
@@ -272,7 +185,7 @@ class RushCharactersTab(QWidget):
             target_block.toggle_play_pause()
 
     def _on_rushes_changed(self) -> None:
-        if self._is_writing:
+        if self.clip_editing.is_writing:
             return
         self._needs_refresh = True
         if self.isVisible():

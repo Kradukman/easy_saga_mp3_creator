@@ -10,7 +10,7 @@ from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M
 from easy_saga.ui.common.theme.style_state import set_text_role
-from easy_saga.ui.episode.rushes.characters.clip_block import ClipBlock
+from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow, SimilarClipsTable
 
 

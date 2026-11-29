@@ -1,4 +1,4 @@
-"""One take of a dialog in the Characters tab: a clip of a rush, shown and played on its own.
+"""One take of a dialog in Rushes ▸ Characters and Rushes ▸ Takes: a clip of a rush, shown and played on its own.
 
 A card like the rush block, with the same waveform, playback and controller, but limited to the clip: the waveform
 shows the clip (a band) with a margin on each side, and Play plays the clip only. Dragging an edge of the band

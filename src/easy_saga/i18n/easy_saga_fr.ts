@@ -633,32 +633,32 @@
 <context>
     <name>ClipBlock</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="120"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="120"/>
         <source>Unlink</source>
         <translation>Délier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="121"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="121"/>
         <source>This clip is not a take of this dialog</source>
         <translation>Ce clip n’est pas une prise de ce dialogue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="122"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="122"/>
         <source>Move to another line…</source>
         <translation>Déplacer vers une autre réplique…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="123"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="123"/>
         <source>This clip is a take of another dialog: choose it</source>
         <translation>Ce clip est une prise d’un autre dialogue : choisissez-le</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="124"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="124"/>
         <source>What is said in the clip</source>
         <translation>Ce qui est dit dans le clip</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_block.py" line="127"/>
+        <location filename="../ui/episode/rushes/clip_block.py" line="127"/>
         <source>(the rush is still loading)</source>
         <translation>(le rush est en cours de chargement)</translation>
     </message>
