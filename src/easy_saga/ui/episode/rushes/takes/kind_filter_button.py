@@ -8,11 +8,13 @@ menu stays open (Select all and Deselect all too), so several kinds are chosen i
 from collections.abc import Callable
 
 from PySide6.QtCore import Signal
-from PySide6.QtGui import QAction, QMouseEvent
-from PySide6.QtWidgets import QMenu, QPushButton, QWidget
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QWidget, QWidgetAction
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.spacing import SPACING_S
+from easy_saga.ui.episode.rushes.take_kind_presentation import get_take_kind_icon
 
 _LISTED_NAMES = 2  # up to this many kinds are named on the button; more: "5 of 7"
 
@@ -34,26 +36,31 @@ class KindFilterButton(QPushButton):
         self.deselect_all_action = self.kind_menu.addAction("")
         self.deselect_all_action.triggered.connect(lambda: self.set_shown_kinds(set(), is_users_choice=True))
         self.kind_menu.addSeparator()
-        self.kind_actions: dict[TakeKind | None, QAction] = {}
+        # Check boxes in the menu (not checkable actions: a menu draws an action's icon in place of its check mark).
+        self.kind_check_boxes: dict[TakeKind | None, QCheckBox] = {}
         for take_kind in kinds:
-            kind_action = self.kind_menu.addAction("")
-            kind_action.setCheckable(True)
-            kind_action.setChecked(True)
-            kind_action.toggled.connect(lambda _checked: self._on_kinds_ticked())
-            self.kind_actions[take_kind] = kind_action
+            kind_check_box = QCheckBox()
+            kind_check_box.setIcon(get_take_kind_icon(take_kind))  # its color
+            kind_check_box.setChecked(True)
+            kind_check_box.setContentsMargins(SPACING_S, 0, SPACING_S, 0)
+            kind_check_box.toggled.connect(lambda _checked: self._on_kinds_ticked())
+            kind_entry = QWidgetAction(self.kind_menu)
+            kind_entry.setDefaultWidget(kind_check_box)
+            self.kind_menu.addAction(kind_entry)
+            self.kind_check_boxes[take_kind] = kind_check_box
         self.setMenu(self.kind_menu)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_shown_kinds(self) -> set[TakeKind | None]:
-        return {take_kind for take_kind, kind_action in self.kind_actions.items() if kind_action.isChecked()}
+        return {take_kind for take_kind, check_box in self.kind_check_boxes.items() if check_box.isChecked()}
 
     def set_shown_kinds(self, shown_kinds: set[TakeKind | None], is_users_choice: bool = True) -> None:
         """Tick these kinds only; `shown_kinds_changed` once (not when `is_users_choice` is False: set up)."""
-        for take_kind, kind_action in self.kind_actions.items():
-            kind_action.blockSignals(True)
-            kind_action.setChecked(take_kind in shown_kinds)
-            kind_action.blockSignals(False)
+        for take_kind, kind_check_box in self.kind_check_boxes.items():
+            kind_check_box.blockSignals(True)
+            kind_check_box.setChecked(take_kind in shown_kinds)
+            kind_check_box.blockSignals(False)
         self._show_summary()
         if is_users_choice:
             self.shown_kinds_changed.emit(self.get_shown_kinds())
@@ -61,8 +68,8 @@ class KindFilterButton(QPushButton):
     def retranslate(self) -> None:
         self.select_all_action.setText(self.tr("Select all"))
         self.deselect_all_action.setText(self.tr("Deselect all"))
-        for take_kind, kind_action in self.kind_actions.items():
-            kind_action.setText(self._get_kind_text(take_kind))
+        for take_kind, kind_check_box in self.kind_check_boxes.items():
+            kind_check_box.setText(self._get_kind_text(take_kind))
         self._show_summary()
 
     def _on_kinds_ticked(self) -> None:
@@ -70,19 +77,19 @@ class KindFilterButton(QPushButton):
         self.shown_kinds_changed.emit(self.get_shown_kinds())
 
     def _show_summary(self) -> None:
-        shown_kinds = [take_kind for take_kind in self.kind_actions if self.kind_actions[take_kind].isChecked()]
-        if len(shown_kinds) == len(self.kind_actions):
+        shown_kinds = [take_kind for take_kind, check_box in self.kind_check_boxes.items() if check_box.isChecked()]
+        if len(shown_kinds) == len(self.kind_check_boxes):
             self.setText(self.tr("Kinds: All"))
         elif not shown_kinds:
             self.setText(self.tr("Kinds: None"))
         elif len(shown_kinds) <= _LISTED_NAMES:
             self.setText(self.tr("Kinds: {0}").format(", ".join(map(self._get_kind_text, shown_kinds))))
         else:
-            self.setText(self.tr("Kinds: {0} of {1}").format(len(shown_kinds), len(self.kind_actions)))
+            self.setText(self.tr("Kinds: {0} of {1}").format(len(shown_kinds), len(self.kind_check_boxes)))
 
 
 class _StayOpenMenu(QMenu):
-    """A click on an entry (a kind, Select all, Deselect all) acts without closing the menu."""
+    """A click on Select all or Deselect all acts without closing the menu (the kinds' check boxes never close it)."""
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         clicked_action = self.actionAt(event.position().toPoint())

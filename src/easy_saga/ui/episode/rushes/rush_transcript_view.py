@@ -27,6 +27,7 @@ from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
     SET_ASIDE_KINDS_IN_MENU_ORDER,
     TAKE_KINDS_IN_MENU_ORDER,
+    get_take_kind_icon,
     get_take_kind_name,
 )
 
@@ -154,6 +155,7 @@ class RushTranscriptView(QTableWidget):
         is_set_aside_by_voice = is_outtake and (is_kind_automatic or take_kind is None)
         shown_kind = TakeKind.OUTTAKE if is_set_aside_by_voice else take_kind
         kind_item.setText(get_take_kind_name(shown_kind) if shown_kind is not None else "")
+        kind_item.setIcon(get_take_kind_icon(shown_kind))
         _set_italic(kind_item, is_kind_automatic or is_set_aside_by_voice)
         kind_item.setToolTip(kind_reason)
         dialog_label = "" if is_outtake else dialog_label
@@ -311,7 +313,7 @@ class RushTranscriptView(QTableWidget):
         kind_menu = QMenu(parent or self)
         for kind_group in (TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER):
             for take_kind in kind_group:
-                kind_action = kind_menu.addAction(get_take_kind_name(take_kind))
+                kind_action = kind_menu.addAction(get_take_kind_icon(take_kind), get_take_kind_name(take_kind))
                 kind_action.setCheckable(True)
                 kind_action.setChecked(self._row_kinds[row] == take_kind)
                 kind_action.triggered.connect(lambda _checked, kind=take_kind: self.kind_chosen.emit(row, kind))

@@ -1442,7 +1442,7 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_player_block, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.clip_takes_panel, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
@@ -1976,25 +1976,25 @@ Voices of a rush that may be one person (the grouping split an actor in two): Sa
 - connects: self.same_requested → lambda merged, kept: self.voices_merge_requested.emit(merged, kept)
 
 ## src/easy_saga/ui/episode/rushes/take_kind_presentation.py
-How takes and their dialogs are shown: the translated name of each kind of take, the label of a dialog.
+How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
 - uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
-- functions: `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
-- constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
+- used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- functions: `get_take_kind_icon()`: A round dot in the kind's color (an empty icon for no kind).; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
+- constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER, TAKE_KIND_COLORS
 
 ## src/easy_saga/ui/episode/rushes/takes/__init__.py
 The Takes tab of the Rushes feature: every take of a character, filtered on kind, played below.
 
 ## src/easy_saga/ui/episode/rushes/takes/kind_filter_button.py
 The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (several at once).
-- uses: core.episode.rushes.rush_transcript, ui.common.retranslation
+- uses: core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.theme.spacing, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `KindFilterButton`
   - signals: shown_kinds_changed(set)
   - methods: __init__, get_shown_kinds, set_shown_kinds, retranslate (+2 private)
-- class `_StayOpenMenu`: A click on an entry (a kind, Select all, Deselect all) acts without closing the menu.
+- class `_StayOpenMenu`: A click on Select all or Deselect all acts without closing the menu (the kinds' check boxes never close it).
   - methods: mouseReleaseEvent
-- connects: kind_action.toggled → lambda _checked: self._on_kinds_ticked()
+- connects: kind_check_box.toggled → lambda _checked: self._on_kinds_ticked()
 - connects: self.deselect_all_action.triggered → lambda: self.set_shown_kinds(set(), is_users_choice=True)
 - connects: self.select_all_action.triggered → lambda: self.set_shown_kinds(set(kinds), is_users_choice=True)
 
@@ -2026,7 +2026,7 @@ The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rus
 - class `_TakesFilterModel`: Keeps the rows of the shown rush and character (None: all) whose kind is shown (all at first).
   - methods: __init__, set_shown_kinds, set_shown_rush, set_shown_speaker, filterAcceptsRow
 - class `_KindDelegate`: The Kind cell is a list of the kinds (always shown); a kind picked goes to the table's `kind_chosen`.
-  - methods: __init__, createEditor, setEditorData, setModelData (+1 private)
+  - methods: __init__, createEditor, setEditorData, updateEditorGeometry, setModelData (+1 private)
 - functions: `get_kind_text()`
 - constants: DIALOG_COLUMN, CHARACTER_COLUMN, KIND_COLUMN, SCORE_COLUMN, RUSH_COLUMN, START_COLUMN, NOT_LINKED
 - connects: copy_shortcut.activated → self._copy_current_cell

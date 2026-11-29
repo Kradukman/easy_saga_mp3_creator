@@ -105,7 +105,7 @@ def test_not_a_take_is_hidden_at_first_and_shown_when_checked(qtbot, tmp_path, m
     _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
     takes_tab.select_character("NELI")
     takes_tab.takes_table.kind_chosen.emit(_first_take(takes_tab), TakeKind.NOT_A_TAKE)  # the good take
-    not_a_take_action = takes_tab.kind_filter_button.kind_actions[TakeKind.NOT_A_TAKE]
+    not_a_take_action = takes_tab.kind_filter_button.kind_check_boxes[TakeKind.NOT_A_TAKE]
 
     assert not not_a_take_action.isChecked()
     assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Bad take"]
@@ -118,7 +118,8 @@ def test_the_kinds_menu_selects_or_deselects_all_and_stays_open(qtbot, tmp_path,
     _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
     button = takes_tab.kind_filter_button
     menu = button.kind_menu
-    assert [action.text() for action in menu.actions() if not action.isSeparator()] == [
+    entries = [action.defaultWidget() if hasattr(action, "defaultWidget") else action for action in menu.actions()]
+    assert [entry.text() for entry in entries if not (hasattr(entry, "isSeparator") and entry.isSeparator())] == [
         "Select all",
         "Deselect all",
         "Good take",
@@ -136,8 +137,7 @@ def test_the_kinds_menu_selects_or_deselects_all_and_stays_open(qtbot, tmp_path,
 
     menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
     qtbot.waitUntil(menu.isVisible)
-    bad_take_rect = menu.actionGeometry(button.kind_actions[TakeKind.BAD])
-    QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=bad_take_rect.center())
+    QTest.mouseClick(button.kind_check_boxes[TakeKind.BAD], Qt.MouseButton.LeftButton)
     assert menu.isVisible()  # still open: tick another one
     assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Bad take"]
     assert button.text() == "Kinds: Bad take"
@@ -154,6 +154,9 @@ def test_each_row_has_a_kind_list_and_a_kind_picked_in_it_is_saved(qtbot, tmp_pa
     table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
     qtbot.waitUntil(lambda: _kind_list(table, 1) is not None)
     assert [_kind_list(table, row).currentText() for row in range(2)] == ["Good take", "Bad take"]
+    assert not _kind_list(table, 0).itemIcon(_kind_list(table, 0).currentIndex()).isNull()  # its colored dot
+    kind_check_boxes = takes_tab.kind_filter_button.kind_check_boxes
+    assert all(not check_box.icon().isNull() for kind, check_box in kind_check_boxes.items() if kind is not None)
 
     kind_list = _kind_list(table, 1)
     kind_list.setCurrentIndex(kind_list.findText("Blooper"))

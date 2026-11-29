@@ -28,7 +28,11 @@ from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.transport_bar import TransportBar
 from easy_saga.ui.common.audio_volume import AudioVolume
 from easy_saga.ui.common.waveform_view import WaveformView
-from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER, get_take_kind_name
+from easy_saga.ui.episode.rushes.take_kind_presentation import (
+    ALL_KINDS_IN_MENU_ORDER,
+    get_take_kind_icon,
+    get_take_kind_name,
+)
 
 CLIP_WAVEFORM_HEIGHT = 110
 _END_TOLERANCE_SECONDS = 0.05  # a play from just before the end starts the clip again
@@ -141,6 +145,8 @@ class ClipBlock(QFrame):
             kind_button = QToolButton()
             kind_button.setCheckable(True)
             kind_button.setAutoRaise(True)
+            kind_button.setIcon(get_take_kind_icon(button_kind))
+            kind_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
             kind_button.setChecked(button_kind == take_kind)
             self.kind_buttons.addButton(kind_button, kind_index)
         self.kind_buttons.idClicked.connect(self._on_kind_clicked)

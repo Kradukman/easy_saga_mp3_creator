@@ -35,7 +35,11 @@ from easy_saga.core.episode.rushes.character_takes import CharacterTake
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.layout_helpers import configure_list_view
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER, get_take_kind_name
+from easy_saga.ui.episode.rushes.take_kind_presentation import (
+    ALL_KINDS_IN_MENU_ORDER,
+    get_take_kind_icon,
+    get_take_kind_name,
+)
 
 DIALOG_COLUMN, CHARACTER_COLUMN, KIND_COLUMN, SCORE_COLUMN, RUSH_COLUMN, START_COLUMN = range(6)
 NOT_LINKED = "\x00not linked"  # `set_shown_speaker`: the clips linked to no dialog (never a character's name)
@@ -91,7 +95,7 @@ class TakesTable(QWidget):
         table_layout.setContentsMargins(0, 0, 0, 0)
         table_layout.addWidget(self.takes_view)
         self.retranslate()
-        follow_changes(self, on_language_change=self.retranslate)
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self._fit_kind_column)
 
     def show_takes(self, takes: list[CharacterTake]) -> None:
         """These takes (in dialog order); the chosen take stays chosen when it is still there (same clip)."""
@@ -186,7 +190,7 @@ class TakesTable(QWidget):
         """The Kind column as wide as a list showing its longest kind (with its arrow)."""
         widest_list = QComboBox()
         for take_kind in (None, *ALL_KINDS_IN_MENU_ORDER):
-            widest_list.addItem(get_kind_text(take_kind))
+            widest_list.addItem(get_take_kind_icon(take_kind), get_kind_text(take_kind))
         header = self.takes_view.horizontalHeader()
         header.setSectionResizeMode(KIND_COLUMN, QHeaderView.ResizeMode.Fixed)
         header.resizeSection(KIND_COLUMN, widest_list.sizeHint().width())
@@ -281,7 +285,7 @@ class _KindDelegate(QStyledItemDelegate):
     ) -> QWidget:
         kind_combo = QComboBox(parent)
         for take_kind in (None, *ALL_KINDS_IN_MENU_ORDER):
-            kind_combo.addItem(get_kind_text(take_kind), _kind_key(take_kind))
+            kind_combo.addItem(get_take_kind_icon(take_kind), get_kind_text(take_kind), _kind_key(take_kind))
         kind_index = QPersistentModelIndex(index)
         kind_combo.activated.connect(lambda _row: self._on_kind_picked(kind_combo, kind_index))
         return kind_combo
@@ -290,6 +294,11 @@ class _KindDelegate(QStyledItemDelegate):
         editor.setCurrentIndex(max(0, editor.findData(index.data(_KIND_ROLE))))
         editor.setFont(index.data(Qt.ItemDataRole.FontRole))  # automatic kinds in italics
         editor.setToolTip(index.data(Qt.ItemDataRole.ToolTipRole))
+
+    def updateEditorGeometry(
+        self, editor: QWidget, option: QStyleOptionViewItem, _index: QModelIndex | QPersistentModelIndex
+    ) -> None:
+        editor.setGeometry(option.rect)  # the whole cell
 
     def setModelData(
         self, _editor: QWidget, _model: QAbstractItemModel, _index: QModelIndex | QPersistentModelIndex

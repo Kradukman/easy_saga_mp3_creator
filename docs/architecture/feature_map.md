@@ -257,6 +257,8 @@ a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake row
 italics when it comes from the voice; Voice ▸ → `voice_chosen` →
 `RushTranscriptPanel.set_voice`, the linking runs again), `dialog_picker_dialog.py`.
 `rushes_section.py`: view buttons Rushes (n) | Characters (n) | Takes (n) (`ui/common/view_button_row.py`, shared with Script).
+Kind colors: `take_kind_presentation.TAKE_KIND_COLORS` / `get_take_kind_icon` (a dot), used by the transcript view,
+`clip_block.py`, the Takes lists and Kinds menu.
 Shared by Characters and Takes: `clip_block.py` (a take's player; not `ui/common/audio_player_block.py`, which is the
 sound library's / sound design's) and `clip_editing.py` (`ClipEditing`: every edit of a clip block through
 `RushesTab.set_transcript`, `is_writing`, `clips_changed`).
