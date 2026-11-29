@@ -250,7 +250,7 @@ A new clip linked at once, and the lines that seem to be one take, without readi
 - class `PossibleTake`: Lines of a rush (one, or several to join) that may be a take of a dialog, and how alike they are.
 - class `_TakePlaces`: Where the takes of a transcript are in the script (improvisations too: they follow their dialog).
   - methods: __init__, list_window
-- functions: `list_possible_takes()`: The clips close to `dialog_line` but not its takes, and the split takes that seem to be it, best first.; `link_new_clip()`: The transcript with clip `row` linked to the dialog of its window it is a take of (automatic link and kind;; `find_split_takes()`: The groups of consecutive lines that seem to be one take each (a line is in one group at most).
+- functions: `list_possible_takes()`: The clips close to `dialog_line` but not its takes, and the split takes that seem to be it, best first; lines; `link_new_clip()`: The transcript with clip `row` linked to the dialog of its window it is a take of (automatic link and kind;; `find_split_takes()`: The groups of consecutive lines that seem to be one take each (a line is in one group at most).
 - constants: SPLIT_TAKE_SMALLEST_SIMILARITY
 
 ## src/easy_saga/core/episode/rushes/rush_gain.py

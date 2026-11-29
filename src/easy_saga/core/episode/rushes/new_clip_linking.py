@@ -8,7 +8,8 @@ A dialog the speech to text cut into several lines, and said with other words, i
 linking (`dialog_matching`: a join must be a good take). `find_split_takes` finds those lines: consecutive clips of
 one voice, close together, that together look more like a dialog of their window than each one alone. The user joins
 them, then links the new clip. `list_possible_takes` gives both, the single clips and the split takes, as the
-possible takes of a dialog that has none.
+possible takes of a dialog that has none; a clip linked to another character's dialog is never one (the user can still
+link it elsewhere from the Rushes tab).
 """
 
 import bisect
@@ -61,8 +62,10 @@ def list_possible_takes(
     dialog_line: DialogLine,
     transcripts: tuple[RushTranscript, ...],
     split_takes_by_path: dict[str, list[SplitTake]],
+    dialog_lines: tuple[DialogLine, ...],
 ) -> list[PossibleTake]:
-    """The clips close to `dialog_line` but not its takes, and the split takes that seem to be it, best first."""
+    """The clips close to `dialog_line` but not its takes, and the split takes that seem to be it, best first; lines
+    linked to a dialog of another character (of `dialog_lines`, the script's) are left out: they are someone else's."""
     possible_takes = [
         PossibleTake(rush_path, row, row, similarity)
         for rush_path, row, similarity in find_similar_clips(dialog_line, transcripts)
@@ -73,7 +76,21 @@ def list_possible_takes(
             for split_take in split_takes
             if split_take.dialog_line == dialog_line
         )
-    return sorted(possible_takes, key=lambda possible_take: -possible_take.similarity)
+    transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
+    dialog_texts = {other_line.line_index: other_line.text for other_line in dialog_lines}
+    speakers_by_index = {other_line.line_index: other_line.speaker for other_line in dialog_lines}
+
+    def is_another_characters(possible_take: PossibleTake) -> bool:
+        transcript = transcripts_by_path[possible_take.rush_path]
+        for row in range(possible_take.first_row, possible_take.last_row + 1):
+            clip_link = transcript.clip_marks[row].link
+            linked_index = resolve_clip_link(clip_link, dialog_texts) if clip_link is not None else None
+            if linked_index is not None and speakers_by_index[linked_index] != dialog_line.speaker:
+                return True
+        return False
+
+    kept_takes = [possible_take for possible_take in possible_takes if not is_another_characters(possible_take)]
+    return sorted(kept_takes, key=lambda possible_take: -possible_take.similarity)
 
 
 def link_new_clip(

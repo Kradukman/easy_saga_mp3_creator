@@ -132,7 +132,9 @@ class RushCharactersTab(QWidget):
         dialog_texts = {other_line.line_index: other_line.text for other_line in self._dialog_lines}
         dialogs_by_index = {other_line.line_index: other_line for other_line in self._dialog_lines}
         similar_clips = []
-        for possible_take in list_possible_takes(dialog_line, transcripts, self._get_split_takes(transcripts)):
+        for possible_take in list_possible_takes(
+            dialog_line, transcripts, self._get_split_takes(transcripts), self._dialog_lines
+        ):
             transcript = transcripts_by_path[possible_take.rush_path]
             rows = range(possible_take.first_row, possible_take.last_row + 1)
             clip_link = transcript.clip_marks[possible_take.first_row].link

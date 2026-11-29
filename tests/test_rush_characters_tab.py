@@ -372,16 +372,23 @@ def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, 
     assert len(takes_panel.clip_blocks) == 1
 
 
-def test_a_similar_clip_says_where_it_is_and_the_dialog_it_is_linked_to(qtbot, tmp_path, monkeypatch):
+def test_a_clip_linked_to_another_character_is_not_a_similar_clip_until_unlinked(qtbot, tmp_path, monkeypatch):
     section = _build_section(qtbot, tmp_path, monkeypatch)
     characters_tab = section.characters_tab
     joes_last_dialog = section.rushes_tab.dialog_linking.dialog_lines[-1]
-    section.rushes_tab.blocks[0].transcript_panel.link_to(2, joes_last_dialog)  # "Par ici, vite": not NELI's now
+    panel = section.rushes_tab.blocks[0].transcript_panel
+    panel.link_to(2, joes_last_dialog)  # "Par ici, vite": JOE's now, not proposed to NELI
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
     similar_clips_table = characters_tab.takes_panel.similar_clips_table
+    assert similar_clips_table.rowCount() == 0
+
+    panel.unlink(2)  # the user takes it back from JOE
+    characters_tab.refresh()
+    characters_tab.select_character("NELI")
+    characters_tab.choose_dialog(0)
 
     assert similar_clips_table.item(0, RUSH_COLUMN).text() == "take.wav"
     assert similar_clips_table.item(0, START_COLUMN).text() == "00:00:04.500"
-    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "JOE: Attends-moi, je ne vois rien."
+    assert similar_clips_table.item(0, LINKED_TO_COLUMN).text() == "not linked"
