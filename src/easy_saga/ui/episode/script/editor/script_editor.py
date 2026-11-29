@@ -28,6 +28,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QMenu, QTextEdit
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
@@ -449,8 +450,7 @@ class ScriptEditor(QTextEdit):
         if self.isReadOnly() and self._read_only_menu_actions:
             context_menu.addSeparator()
             context_menu.addActions(self._read_only_menu_actions)
-        context_menu.exec(self.viewport().mapToGlobal(menu_position))
-        context_menu.deleteLater()
+        show_menu(context_menu, self.viewport().mapToGlobal(menu_position))
 
     def _update_completion(self) -> None:
         """In a Character line, propose the names starting like what is typed."""

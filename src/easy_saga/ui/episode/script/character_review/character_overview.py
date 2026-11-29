@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_characters import find_project_character
@@ -371,7 +372,7 @@ class CharacterOverview(QWidget):
                 lambda: self._request_decisions(self._character_decisions.with_group_name(character_name)),
             )
         self._add_undo_actions(character_menu, character_name)
-        character_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
+        show_menu(character_menu, self.characters_tree.viewport().mapToGlobal(menu_position))
 
     def _add_undo_actions(self, character_menu: QMenu, character_name: str) -> None:
         """Undo merge / split / group choices that concern this character, when there are some."""

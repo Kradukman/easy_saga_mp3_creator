@@ -30,6 +30,7 @@ from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.audio_volume import AudioVolume
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
@@ -236,5 +237,4 @@ class AudioBlock(QFrame):
         if not self.is_loaded():
             return
         waveform_menu = self.build_waveform_menu()
-        waveform_menu.exec(global_position)
-        waveform_menu.deleteLater()
+        show_menu(waveform_menu, global_position)

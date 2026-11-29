@@ -13,6 +13,7 @@ from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QLabel, QMenu
 
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.theme.style_state import set_text_role
 
 SHOWN_CHARACTERS = 3  # names in the header; the others are counted ("+2")
@@ -96,8 +97,7 @@ class RushCharactersLabel(QLabel):
         names_menu = QMenu(self)
         for speaker in self.get_speakers()[SHOWN_CHARACTERS:]:
             names_menu.addAction(self._describe(speaker), lambda chosen=speaker: self._request_missing_dialogs(chosen))
-        names_menu.exec(QCursor.pos())
-        names_menu.deleteLater()
+        show_menu(names_menu, QCursor.pos())
 
     def _request_missing_dialogs(self, speaker: str) -> None:
         if (completeness := self._completeness_by_speaker.get(speaker)) is not None:

@@ -31,6 +31,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.file_drop import list_local_dropped_paths
 from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
@@ -223,8 +224,7 @@ class NavigationSidebar(QTreeView):
     def _show_context_menu(self, menu_position: QPoint) -> None:
         """Episode actions on episodes; on any node, what to add to or remove from the tree."""
         context_menu = self.build_context_menu(self.indexAt(menu_position))
-        context_menu.exec(self.viewport().mapToGlobal(menu_position))
-        context_menu.deleteLater()
+        show_menu(context_menu, self.viewport().mapToGlobal(menu_position))
 
     def build_context_menu(self, clicked_index: QModelIndex) -> QMenu:
         """The right-click menu of a node (an invalid index: the empty space of the tree)."""

@@ -15,6 +15,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit, QTextEdit
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
@@ -155,8 +156,7 @@ class ScriptTextView(QPlainTextEdit):
         if self._extra_menu_actions:
             context_menu.addSeparator()
             context_menu.addActions(self._extra_menu_actions)
-        context_menu.exec(self.viewport().mapToGlobal(menu_position))
-        context_menu.deleteLater()
+        show_menu(context_menu, self.viewport().mapToGlobal(menu_position))
 
     def _get_selected_line_ranges(self) -> list[LineRange]:
         """Split the selection into one trimmed range per line."""

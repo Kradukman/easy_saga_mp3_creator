@@ -8,6 +8,7 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 
 _NAME_COLUMN, _COUNT_COLUMN = 0, 1
@@ -132,8 +133,7 @@ class LibraryFolderTree(QTreeWidget):
         folder_item = self.itemAt(position)
         if folder_item is not None:
             context_menu = self.build_context_menu(folder_item)
-            context_menu.exec(self.viewport().mapToGlobal(position))
-            context_menu.deleteLater()
+            show_menu(context_menu, self.viewport().mapToGlobal(position))
 
     def _on_selection_changed(self) -> None:
         self.folder_selected.emit(self.get_selected_folder())

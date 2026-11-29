@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.ui.common.color_choice import ColorMenu
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
@@ -192,8 +193,7 @@ class CharacterHighlightPanel(QWidget):
         item_under_mouse = self.character_list.itemAt(menu_position)
         character_name = item_under_mouse.data(_CHARACTER_NAME_ROLE) if item_under_mouse else ""
         context_menu = self.build_context_menu(character_name)
-        context_menu.exec(self.character_list.viewport().mapToGlobal(menu_position))
-        context_menu.deleteLater()
+        show_menu(context_menu, self.character_list.viewport().mapToGlobal(menu_position))
 
     def build_context_menu(self, character_name: str) -> QMenu:
         """The right-click menu on a character ("": on no character): its actions, then the highlight's."""

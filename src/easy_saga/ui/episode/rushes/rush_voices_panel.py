@@ -30,6 +30,7 @@ from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_v
 from easy_saga.core.episode.rushes.voice_merging import find_similar_voice_pairs
 from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -287,8 +288,7 @@ class _VoiceRow(QObject):
         names_menu = QMenu(self.description_label)
         for speaker, _take_count in self._speakers[_SHOWN_CHARACTERS:]:
             names_menu.addAction(speaker, lambda chosen=speaker: self._request_character(chosen))
-        names_menu.exec(QCursor.pos())
-        names_menu.deleteLater()
+        show_menu(names_menu, QCursor.pos())
 
     def _request_character(self, speaker: str) -> None:
         self.parent().character_requested.emit(self.voice, speaker)

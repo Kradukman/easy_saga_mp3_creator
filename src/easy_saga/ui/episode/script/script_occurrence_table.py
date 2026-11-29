@@ -22,6 +22,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableView, QWidget
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.common.color_theme import is_dark_palette
@@ -240,9 +241,7 @@ class ScriptOccurrenceTable(QTableView):
             self.selectRow(clicked_index.row())
         lines_menu = QMenu(self)
         self._lines_menu_extender(lines_menu, self.get_selected_line_indexes())
-        if not lines_menu.isEmpty():
-            lines_menu.exec(self.viewport().mapToGlobal(menu_position))
-        lines_menu.deleteLater()
+        show_menu(lines_menu, self.viewport().mapToGlobal(menu_position))
 
     def _on_row_activated(self, proxy_index: QModelIndex) -> None:
         """Double-click / Enter: tell which script line the row is (not on a Character cell: its list is open)."""

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
@@ -232,8 +233,9 @@ class ProjectCharactersTab(QWidget):
             self.episode_character_requested.emit(appearances[0].episode_id, appearances[0].script_name)
         elif appearances:
             episodes_menu = self._build_episodes_menu(appearances)
-            episodes_menu.exec(
-                self.characters_tree.viewport().mapToGlobal(self.characters_tree.visualRect(proxy_index).center())
+            show_menu(
+                episodes_menu,
+                self.characters_tree.viewport().mapToGlobal(self.characters_tree.visualRect(proxy_index).center()),
             )
 
     def _show_character_menu(self, menu_position: QPoint) -> None:
@@ -267,8 +269,7 @@ class ProjectCharactersTab(QWidget):
             character_menu.addAction(open_action)
         choices = self.table_behavior.choice_columns[ACTOR_COLUMN]
         character_menu.addMenu(self.table_behavior.build_choice_menu(choices, character_row, character_menu))
-        character_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
-        character_menu.deleteLater()
+        show_menu(character_menu, self.characters_tree.viewport().mapToGlobal(menu_position))
 
     def _get_character_row_at(self, proxy_index: QModelIndex) -> ProjectCharacter | None:
         """The character of a top row (a setup row has no actor of its own: None)."""
@@ -299,8 +300,7 @@ class ProjectCharactersTab(QWidget):
         setup_menu = QMenu(self)
         remove_action = setup_menu.addAction(self.tr("Remove this setup (its lines go back to the normal voice)"))
         remove_action.triggered.connect(lambda: self.setup_removed.emit(character.character_id, setup_id))
-        setup_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
-        setup_menu.deleteLater()
+        show_menu(setup_menu, self.characters_tree.viewport().mapToGlobal(menu_position))
 
     def _build_episodes_menu(self, appearances: list[CharacterAppearance]) -> QMenu:
         episodes_menu = QMenu(self)

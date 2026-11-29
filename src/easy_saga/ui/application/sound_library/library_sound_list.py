@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidget
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
@@ -124,8 +125,7 @@ class LibrarySoundList(QTreeWidget):
         if self.itemAt(position) is None:
             return
         context_menu = self.build_context_menu()
-        context_menu.exec(self.viewport().mapToGlobal(position))
-        context_menu.deleteLater()
+        show_menu(context_menu, self.viewport().mapToGlobal(position))
 
     def _on_current_item_changed(self, current_item: QTreeWidgetItem | None, _previous_item: object) -> None:
         if current_item is not None:

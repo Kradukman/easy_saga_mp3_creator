@@ -10,6 +10,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QWidget
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.common.theme.style_state import set_text_color
@@ -139,9 +140,7 @@ class ScriptViewSelector(ViewButtonRow):
 
     def _show_button_menu(self, view_key: str, menu_position: QPoint) -> None:
         button_menu = self.build_button_menu(view_key)
-        if not button_menu.isEmpty():
-            button_menu.exec(self.view_buttons[view_key].mapToGlobal(menu_position))
-        button_menu.deleteLater()
+        show_menu(button_menu, self.view_buttons[view_key].mapToGlobal(menu_position))
 
     def _update_colors(self) -> None:
         """Color each button like its element type in the text (legend role)."""

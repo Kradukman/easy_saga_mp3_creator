@@ -11,6 +11,7 @@ from dataclasses import replace
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
@@ -197,9 +198,7 @@ class EpisodePage(QWidget):
 
     def _show_tab_menu(self, menu_position: QPoint) -> None:
         tab_menu = self.build_tab_menu(self.section_tab_bar.tabAt(menu_position))
-        if not tab_menu.isEmpty():
-            tab_menu.exec(self.section_tab_bar.mapToGlobal(menu_position))
-        tab_menu.deleteLater()
+        show_menu(tab_menu, self.section_tab_bar.mapToGlobal(menu_position))
 
     # ----- Drag and drop between the tabs and the project tree ------------------
 
