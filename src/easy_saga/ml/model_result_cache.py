@@ -6,11 +6,12 @@ never reuses its old answers. The cache is one JSON file; it is pure Python
 """
 
 import hashlib
-import json
 import logging
 import threading
 from pathlib import Path
 from typing import Protocol
+
+from easy_saga.core.common.file_writing import read_json_or_none, write_json_atomically
 
 _logger = logging.getLogger(__name__)
 # Embedding values are rounded: much smaller file, no visible change in similarity.
@@ -53,8 +54,7 @@ class ModelResultCache:
             if not self._has_unsaved_results:
                 return
             try:
-                self._cache_path.parent.mkdir(parents=True, exist_ok=True)
-                self._cache_path.write_text(json.dumps(self._results_by_key), encoding="utf-8")
+                write_json_atomically(self._cache_path, self._results_by_key)
                 self._has_unsaved_results = False
             except OSError as error:
                 _logger.warning("Cannot save the AI cache %s: %s", self._cache_path, error)
@@ -102,11 +102,5 @@ def _build_cache_key(model_name: str, input_text: str) -> str:
 
 def _read_cache_file(cache_path: Path) -> dict[str, list[float]]:
     """Saved results, or an empty cache if the file is missing or unreadable."""
-    if not cache_path.is_file():
-        return {}
-    try:
-        saved_results = json.loads(cache_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        _logger.warning("Cannot read the AI cache %s: %s", cache_path, error)
-        return {}
+    saved_results = read_json_or_none(cache_path, "AI cache")
     return saved_results if isinstance(saved_results, dict) else {}

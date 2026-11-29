@@ -13,6 +13,7 @@ import numpy
 
 from easy_saga.audio.saturation_detection import Saturation
 from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks, compute_waveform_peaks
+from easy_saga.core.common.file_writing import write_file_atomically
 
 _logger = logging.getLogger(__name__)
 _CACHE_VERSION = 1  # another way of computing the peaks: every file is read again
@@ -55,19 +56,21 @@ def load_cached_peaks(audio_path: Path, cache_folder: Path) -> WaveformPeaks | N
 def save_cached_peaks(audio_path: Path, cache_folder: Path, waveform_peaks: WaveformPeaks) -> None:
     """Save the peaks of this file (a failure only means they are computed again next time)."""
     try:
-        cache_folder.mkdir(parents=True, exist_ok=True)
         saturations = [(saturation.start_seconds, saturation.end_seconds) for saturation in waveform_peaks.saturations]
-        with _get_cache_path(audio_path, cache_folder).open("wb") as cache_file:
-            numpy.savez(
+        file_identity = _get_file_identity(audio_path)
+        write_file_atomically(
+            _get_cache_path(audio_path, cache_folder),
+            lambda cache_file: numpy.savez(
                 cache_file,
-                file_identity=numpy.array(_get_file_identity(audio_path), dtype=numpy.float64),
+                file_identity=numpy.array(file_identity, dtype=numpy.float64),
                 minimums=waveform_peaks.minimums,
                 maximums=waveform_peaks.maximums,
                 samples_per_peak=waveform_peaks.samples_per_peak,
                 sample_rate=waveform_peaks.sample_rate,
                 saturations=numpy.array(saturations, dtype=numpy.float64).reshape(-1, 2),
                 saturated_peaks=waveform_peaks.saturated_peaks,
-            )
+            ),
+        )
     except OSError as error:
         _logger.warning("Waveform cache not saved for %s: %s", audio_path, error)
 

@@ -78,7 +78,7 @@ The waveform of an audio file, reduced to a minimum and a maximum per small bloc
 
 ## src/easy_saga/audio/waveform_peaks_cache.py
 The waveform peaks of an audio file, saved once computed: opening a project does not decode its rushes again.
-- uses: audio.saturation_detection, audio.waveform_peaks
+- uses: audio.saturation_detection, audio.waveform_peaks, core.common.file_writing
 - used by: ui.common.audio_player_block, ui.episode.rushes.rush_loading
 - functions: `get_waveform_peaks()`: The file's peaks: from the cache when the file did not change, else computed and saved.; `load_cached_peaks()`: The saved peaks of this very file (same size and modification time), else None.; `save_cached_peaks()`: Save the peaks of this file (a failure only means they are computed again next time).
 
@@ -102,7 +102,7 @@ What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" 
 
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.tag_corrections
+- uses: core.application.sound_library.library_scan, core.application.sound_library.tag_corrections, core.common.file_writing
 - used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window, ui.episode.sound_design.library_recommender
 - functions: `save_library_index()`: Write the library list (folders in this order) to `index_path`, through a temporary file.; `load_library_index()`: The saved library folders, or [] when the file is missing, unreadable or of another version.; `merge_scan()`: The new scan, with the saved analysis of every sound whose file did not change (the scan is changed).; `needs_analysis()`: Not analysed yet, or analysed by other models.; `set_sound_gain()`: Store the volume changes made in the player in the sound's entry; False if the sound is not listed.; `set_sound_correction()`: Store the user's correction in the sound's entry (None: forget it); False if the sound is not listed.; `set_sound_analysis()`: Store the analysis in the sound's entry; False if the file is no longer listed or changed since its scan.
 
@@ -125,7 +125,7 @@ Make the sound library's file list a database of Reaper's Media Explorer.
 
 ## src/easy_saga/core/application/sound_library/reaper_file_list.py
 The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text file), with the tags.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.common.file_writing
 - used by: ui.application.sound_library.reaper_export
 - functions: `write_reaper_file_list()`: Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file.; `build_reaper_file_list()`
 - constants: DESCRIPTION_TAG_COUNT, SOUND_GENRE
@@ -174,7 +174,13 @@ The words of the user's file names and sound-design lines that the glossary does
 - constants: SHORTEST_WORD, FRENCH_LITTLE_WORDS
 
 ## src/easy_saga/core/common/__init__.py
-What every level and feature of the core shares (like ui/common): text folding, and more to come.
+What every level and feature of the core shares (like ui/common): text folding, files written whole.
+
+## src/easy_saga/core/common/file_writing.py
+Files written whole or not at all, and JSON files read with a fallback, one way.
+- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.project.project_storage, core.project.transcript_storage, ml.model_result_cache
+- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").
+- constants: TEMPORARY_SUFFIX
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
@@ -775,7 +781,7 @@ What a project holds: its episodes (script, analysis, user's decisions), global 
 
 ## src/easy_saga/core/project/project_storage.py
 Save and load a project folder.
-- uses: core.episode.rushes.rush_gain, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.loaded_script, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
+- uses: core.common.file_writing, core.episode.rushes.rush_gain, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.loaded_script, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations, core.project.analyzed_script_json, core.project.project_model, core.project.transcript_storage
 - used by: ui.episode.script.script_loading, ui.project_controller, ui.project_file_actions, ui.recent_projects
 - class `ProjectFileError`: The project cannot be opened (missing, damaged, or made by a newer version of the app).
 - class `LoadedProject`: A project read from its folder.
@@ -793,7 +799,7 @@ Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, rec
 
 ## src/easy_saga/core/project/transcript_storage.py
 The rushes' transcripts in the project folder: one .srt file each, listed in the episode file.
-- uses: audio.srt_file, core.episode.rushes.rush_transcript, core.project.project_model
+- uses: audio.srt_file, core.common.file_writing, core.episode.rushes.rush_transcript, core.project.project_model
 - used by: core.project.project_storage
 - functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).
 - constants: TRANSCRIPTS_FOLDER_NAME
@@ -841,6 +847,7 @@ The AI model files: where they come from, where they are stored, and their downl
 
 ## src/easy_saga/ml/model_result_cache.py
 Remember what the models answered, so reopening a script never runs them again.
+- uses: core.common.file_writing
 - used by: ui.common.ai_models, ui.common.sound_models
 - class `TextEmbedderModel`
   - methods: embed

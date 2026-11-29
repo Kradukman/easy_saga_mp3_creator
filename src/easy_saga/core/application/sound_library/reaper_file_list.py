@@ -12,6 +12,7 @@ from pathlib import Path
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
+from easy_saga.core.common.file_writing import write_text_atomically
 
 DESCRIPTION_TAG_COUNT = 3
 SOUND_GENRE = "SFX"
@@ -22,10 +23,7 @@ def write_reaper_file_list(
     file_list_path: Path, library_folders: list[LibraryFolder], tags_by_path: dict[Path, list[str]]
 ) -> None:
     """Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file."""
-    file_list_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = file_list_path.with_name(file_list_path.name + ".tmp")
-    temporary_path.write_text(build_reaper_file_list(library_folders, tags_by_path), encoding="utf-8")
-    temporary_path.replace(file_list_path)
+    write_text_atomically(file_list_path, build_reaper_file_list(library_folders, tags_by_path))
 
 
 def build_reaper_file_list(library_folders: list[LibraryFolder], tags_by_path: dict[Path, list[str]]) -> str:

@@ -231,11 +231,12 @@ def test_every_audio_block_inherits_the_shared_audio_block():
 # Shared homes of the core (core/common/): what only they may write.
 _CORE_SHARED_HOMES = {
     "unicodedata.normalize": "core/common/text_folding.py",  # accents and ligatures fold one way
+    "os.replace(": "core/common/file_writing.py",  # files written whole or not at all
 }
 
 
 def test_the_core_shared_pieces_live_in_one_place():
-    """Text folding (and the other core/common pieces): written once, used everywhere."""
+    """Text folding, atomic file writing (the core/common pieces): written once, used everywhere."""
     scattered_uses = [
         f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {home})"
         for module_path in SOURCE_ROOT.rglob("*.py")

@@ -9,15 +9,14 @@ of voices the user said are two people (`"different_voice_pairs"`). A missing
 or damaged .srt file only loses that transcript.
 """
 
-import os
 from pathlib import Path
 
 from easy_saga.audio.srt_file import read_srt, write_srt
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.rushes.rush_transcript import NO_MARKS, ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import Episode, Project
 
 TRANSCRIPTS_FOLDER_NAME = "transcripts"
-_TEMPORARY_SUFFIX = ".tmp"
 
 
 def rush_transcripts_to_json(episode: Episode) -> list[dict]:
@@ -43,9 +42,7 @@ def write_transcript_files(project_folder: Path, episode: Episode) -> None:
     for transcript_index, transcript in enumerate(episode.rush_transcripts):
         transcripts_folder.mkdir(parents=True, exist_ok=True)
         srt_path = transcripts_folder / _get_srt_file_name(episode.episode_id, transcript_index)
-        temporary_path = srt_path.with_name(srt_path.name + _TEMPORARY_SUFFIX)
-        temporary_path.write_text(write_srt(transcript.segments), encoding="utf-8")
-        os.replace(temporary_path, srt_path)
+        write_text_atomically(srt_path, write_srt(transcript.segments))
 
 
 def read_rush_transcripts(project_folder: Path, json_episode: dict) -> tuple[RushTranscript, ...]:

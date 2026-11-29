@@ -11,7 +11,6 @@ A file that cannot be read gives an empty library (the folders are scanned again
 
 import base64
 import dataclasses
-import json
 import logging
 from pathlib import Path
 
@@ -19,6 +18,7 @@ import numpy
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
 from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
+from easy_saga.core.common.file_writing import read_json_or_none, write_json_atomically
 
 _logger = logging.getLogger(__name__)
 _INDEX_VERSION = 1
@@ -28,22 +28,17 @@ _SCORE_DECIMALS = 4
 def save_library_index(index_path: Path, library_folders: list[LibraryFolder]) -> None:
     """Write the library list (folders in this order) to `index_path`, through a temporary file."""
     index_content = {"version": _INDEX_VERSION, "library_folders": [_folder_to_json(f) for f in library_folders]}
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = index_path.with_name(index_path.name + ".tmp")
-    temporary_path.write_text(json.dumps(index_content, ensure_ascii=False), encoding="utf-8")
-    temporary_path.replace(index_path)
+    write_json_atomically(index_path, index_content)
 
 
 def load_library_index(index_path: Path) -> list[LibraryFolder]:
     """The saved library folders, or [] when the file is missing, unreadable or of another version."""
-    if not index_path.is_file():
+    index_content = read_json_or_none(index_path, "sound library list")
+    if not isinstance(index_content, dict) or index_content.get("version") != _INDEX_VERSION:
         return []
     try:
-        index_content = json.loads(index_path.read_text(encoding="utf-8"))
-        if index_content.get("version") != _INDEX_VERSION:
-            return []
         return [_folder_from_json(folder_json) for folder_json in index_content["library_folders"]]
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (ValueError, KeyError, TypeError) as error:
         _logger.warning("Cannot read the sound library list %s: %s", index_path, error)
         return []
 

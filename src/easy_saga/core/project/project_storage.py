@@ -13,11 +13,11 @@ A damaged episode file does not stop the project from opening: it is reported in
 
 import hashlib
 import json
-import os
 import shutil
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_json_atomically
 from easy_saga.core.project.analyzed_script_json import (
     AnalyzedScriptJsonError,
     analysis_from_json,
@@ -63,7 +63,6 @@ PROJECT_FOLDER_SUFFIX = ".esaga"
 PROJECT_FILE_NAME = "project.json"
 EPISODES_FOLDER_NAME = "episodes"
 SOURCES_FOLDER_NAME = "sources"
-_TEMPORARY_SUFFIX = ".tmp"
 
 
 class ProjectFileError(Exception):
@@ -398,9 +397,7 @@ def _actor_from_json(json_actor: dict) -> Actor:
 
 def _write_json_file(file_path: Path, json_content: dict) -> None:
     """Write next to the file, then rename: the old file stays whole until the new one is complete."""
-    temporary_path = file_path.with_name(file_path.name + _TEMPORARY_SUFFIX)
-    temporary_path.write_text(json.dumps(json_content, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(temporary_path, file_path)
+    write_json_atomically(file_path, json_content, indent=1)
 
 
 def _read_json_file(file_path: Path) -> dict:

@@ -1,0 +1,52 @@
+"""Files written whole or not at all, and JSON files read with a fallback, one way.
+
+A file is written next to itself first (".tmp"), then renamed over the old one: a crash or a full disk while writing
+leaves the old file whole, never half of the new one. Used for the project and episode files, the transcripts, the
+sound library list, the Reaper file list, the AI cache and the waveform cache.
+"""
+
+import json
+import logging
+import os
+from collections.abc import Callable
+from pathlib import Path
+from typing import IO
+
+_logger = logging.getLogger(__name__)
+TEMPORARY_SUFFIX = ".tmp"
+
+
+def write_file_atomically(file_path: Path, write_content: Callable[[IO[bytes]], None]) -> None:
+    """`write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).
+
+    Raises:
+        OSError: the file could not be written (the old one is unchanged, the temporary one removed).
+    """
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = file_path.with_name(file_path.name + TEMPORARY_SUFFIX)
+    try:
+        with temporary_path.open("wb") as temporary_file:
+            write_content(temporary_file)
+        os.replace(temporary_path, file_path)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
+
+
+def write_text_atomically(file_path: Path, text: str, encoding: str = "utf-8") -> None:
+    write_file_atomically(file_path, lambda temporary_file: temporary_file.write(text.encode(encoding)))
+
+
+def write_json_atomically(file_path: Path, json_content: object, indent: int | None = None) -> None:
+    write_text_atomically(file_path, json.dumps(json_content, ensure_ascii=False, indent=indent))
+
+
+def read_json_or_none(file_path: Path, description: str) -> object | None:
+    """The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache")."""
+    if not file_path.is_file():
+        return None
+    try:
+        return json.loads(file_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        _logger.warning("Cannot read the %s %s: %s", description, file_path, error)
+        return None
