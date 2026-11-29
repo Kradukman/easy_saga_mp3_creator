@@ -65,6 +65,12 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C). Every table uses one of
   them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →
   `table_behavior.py`; a new re-assign list → a column's `choices`.
+- **One way each** (`ui/common/`, the list is in `expert-gui-pyside-developer` § 1): `search_field.py` (searches),
+  `file_drop.py` (files dropped), `navigation_element_drag.py` (`ElementDragStarter` / `ElementDropTarget`: tabs, list
+  buttons, tree), `context_menu.py` (`show_menu`), `character_menu.py`, `color_icons.py`, `hint_label.py`,
+  `model_download_box.py` (on `model_download.py`), `background_queue.py` (`CancellableTaskQueue`: transcripts,
+  voices), `app_folders.py` (data / cache folders), `remembered_splitter.py`. Kept in their place by
+  `tests/test_code_quality.py`.
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
 
@@ -508,10 +514,17 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
   `character_identity.py` (the user's decisions: merges, splits, group lines; applied to the analysis),
   `character_suggestions.py` (similar names with a verdict, shared names, group lines; `ProjectNameKnowledge`).
 
+## Shared core — `core/common/` (no Qt; `audio/` and `ml/` may use it too)
+- `text_folding.py` (accents, œ/æ/ß, words), `file_writing.py` (written whole: project, transcripts, library list,
+  Reaper list, AI cache, waveform cache; `read_json_or_none`), `vectors.py` (`normalize`, `normalize_rows`, `dot`),
+  `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list), `spelling_dictionaries.py` (loaded once).
+- `core/episode/script/line_anchor.py`: a saved decision found again on its line after edits (structure, types,
+  speakers, clip links, sound recommendations). `ml/onnx_session.py`: ONNX models on the CPU.
+
 ## Audio core — `audio/` (no Qt)
 - `audio_formats.py` (accepted extensions), `audio_file_info.py` (sample rate, frames, channels, duration),
   `waveform_peaks.py` (min/max per 256 samples, read block by block with progress; soundfile/libsndfile),
-  `time_code.py` (hh:mm:ss.mmm), `srt_file.py` (SubRip read / write), `speech_audio.py` (16 kHz mono for speech to text), `saturation_detection.py` (clipping: 3+ samples at >= 0.999 on a channel, runs
+  `time_code.py` (hh:mm:ss.mmm, any decimal separator), `srt_file.py` (SubRip read / write), `speech_audio.py` (16 kHz mono for speech to text), `saturation_detection.py` (clipping: 3+ samples at >= 0.999 on a channel, runs
   closer than 50 ms merged; its rule and constants are at its top).
 
 ## Translations — `i18n/`

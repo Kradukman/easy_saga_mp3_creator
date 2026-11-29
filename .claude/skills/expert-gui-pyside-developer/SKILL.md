@@ -79,6 +79,22 @@ src/easy_saga/ui/
 - Qt boilerplate has one helper each, in `ui/common/`: retranslation on language change (`retranslation.py`),
   choosing a color (`color_choice.py`), drawing highlight + search selections in a text view (`text_view_selections.py`),
   a two-level tree model (`two_level_tree_model.py`: characters and their setups). `tests/test_code_quality.py` checks it.
+- **The shared homes of the UI** (search them first; most are checked by `tests/test_code_quality.py`):
+  - a search over a list or table (Esc empties it) → `search_field.py` (`SearchField`, `filter_list_items`,
+    `filter_table_rows`, `SearchProxyModel`);
+  - files dropped from the computer → `file_drop.py` (`FileDrop`, `list_local_dropped_paths`); a tab, a list button or
+    a tree node dragged → `navigation_element_drag.py` (`ElementDragStarter`, `ElementDropTarget`);
+  - a right-click or choice menu → built by a `build_…_menu` method (tests read it), shown by
+    `context_menu.show_menu` (opened only with actions, always freed);
+  - a character's Rename / Same character as / Export → `character_menu.add_character_actions`;
+  - a color square or dot icon → `color_icons.py`; a muted wrapping hint, explanation or status → `hint_label.py`;
+  - a model download (size, state, Download / Cancel, progress) → `model_download_box.py` on the app's
+    `model_download.py`; a cancellable one-at-a-time queue of background analyses → `background_queue.py`;
+  - the app's data or cache folder → `app_folders.py`; a splitter that keeps its sizes → `remembered_splitter.py`;
+  - Space plays the audio block used last → `audio_block.install_space_to_play`;
+  - a dialog's Close → `QDialogButtonBox(Close)` (placed and translated by Qt), never a hand-made button row.
+- A shared piece used by one feature only stays in that feature's folder (e.g. `rushes/analysis_status_bar.py`,
+  `sound_library/analyze_action.py`) and moves to `ui/common/` once a second feature needs it.
 - How a line type looks (translated name, plural, colors, icon) comes only from
   `ui/episode/script/line_type_presentation.py`; what a line type does comes from `core/episode/script/line_types.py`
   (see `expert-python-developer` § 5b).

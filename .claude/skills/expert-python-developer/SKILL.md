@@ -54,6 +54,8 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
   their real module (no re-exports in `__init__.py`).
 - One module = one responsibility (e.g. `core/episode/script/loading/readers/fountain_reader.py`, not `core/utils.py`).
 - `ui/` may import from `core/`, `audio/`, `ml/`; never the reverse.
+- `core/common/` holds the pure helpers every level shares (no Qt, no feature); `audio/` and `ml/` may import it,
+  and nothing else of `core/`.
 - `core/` and `audio/` must not import PySide6, so they stay testable without a GUI.
 - Every user-visible string goes through `self.tr(...)` and is added to `i18n/easy_saga_fr.ts`
   (run `pyside6-lupdate`, translate, then `pyside6-lrelease`).
@@ -89,6 +91,19 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 - Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves
   work, following § 5a.
 - Never duplicate logic: if two places need it, extract it once into the right package.
+- **Search for the same idea, not only the same name.** Before writing a helper, grep for what it *does* (e.g.
+  `linalg.norm`, `os.replace`, `unicodedata`, `SpellChecker(`), not only for a similar function name: copies of
+  one idea often have different names. When you find one, ask the "parent or specific?" question: the shared home
+  gets what every user needs, and each user keeps only what really differs (a word pattern, a decimal separator).
+- **The shared homes of the core** (`tests/test_code_quality.py` keeps each idea in its home):
+  - text folding, accents and ligatures (œ, æ, ß), words of a text → `core/common/text_folding.py`;
+  - a file written whole or not at all, a JSON file read with a fallback → `core/common/file_writing.py`;
+  - unit vectors and their dot product (embeddings) → `core/common/vectors.py`;
+  - text quoted for Reaper's files (.rpp, media explorer list) → `core/common/reaper_text.py`;
+  - the French / English spelling dictionaries, loaded once → `core/common/spelling_dictionaries.py`;
+  - a saved decision found again on its script line after edits → `core/episode/script/line_anchor.py`;
+  - an ONNX model and its tokenizer on the CPU → `ml/onnx_session.py`;
+  - a time code (any decimal separator) → `audio/time_code.py`.
 
 ## 5a. `pyproject.toml`
 
