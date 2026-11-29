@@ -10,7 +10,6 @@ differently across episodes (arrows + Return, or a click, to answer).
 """
 
 from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
-from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QLabel,
@@ -32,6 +31,7 @@ from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
 from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
+from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.ui.project.characters.character_detail_panel import CharacterDetailPanel
 from easy_saga.ui.project.characters.project_characters_model import (
     ACTOR_COLUMN,
@@ -251,26 +251,25 @@ class ProjectCharactersTab(QWidget):
             self._show_setup_menu(menu_position, character, setup_id)
             return
         character_row = self._get_character_row_at(proxy_index)
-        character_menu = self._build_episodes_menu(self.characters_model.get_appearances(source_index.row()))
-        rename_action = QAction(self.tr("Rename…"), character_menu)
-        rename_action.triggered.connect(lambda: self.character_rename_requested.emit(character.name))
-        first_action = character_menu.actions()[0] if character_menu.actions() else None
-        character_menu.insertAction(first_action, rename_action)
-        character_menu.insertSeparator(first_action)
-        actor_menu = self.table_behavior.build_choice_menu(
-            self.table_behavior.choice_columns[ACTOR_COLUMN], character_row
+        character_menu = QMenu(self)
+        names_by_id = {
+            self.characters_model.get_character(row).character_id: self.characters_model.get_character(row).name
+            for row in range(self.characters_model.rowCount())
+        }
+        ids_by_name = {name: character_id for character_id, name in names_by_id.items()}
+        add_character_actions(  # the same character actions as in the Script feature's menus
+            character_menu,
+            character.name,
+            tuple(names_by_id.values()),
+            self.character_rename_requested.emit,
+            lambda merged_name, kept_name: self._confirm_merge(ids_by_name[kept_name], ids_by_name[merged_name]),
         )
-        character_menu.addMenu(actor_menu)
-        merge_menu = character_menu.addMenu(self.tr("Same character as"))
-        for other_row in range(self.characters_model.rowCount()):
-            other_character = self.characters_model.get_character(other_row)
-            if other_character.character_id != character.character_id:
-                merge_action = merge_menu.addAction(other_character.name)
-                merge_action.triggered.connect(
-                    lambda _checked, kept_id=other_character.character_id: self._confirm_merge(
-                        kept_id, character.character_id
-                    )
-                )
+        character_menu.addSeparator()
+        episodes_menu = self._build_episodes_menu(self.characters_model.get_appearances(source_index.row()))
+        for open_action in episodes_menu.actions():
+            character_menu.addAction(open_action)
+        choices = self.table_behavior.choice_columns[ACTOR_COLUMN]
+        character_menu.addMenu(self.table_behavior.build_choice_menu(choices, character_row, character_menu))
         character_menu.exec(self.characters_tree.viewport().mapToGlobal(menu_position))
         character_menu.deleteLater()
 

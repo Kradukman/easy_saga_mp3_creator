@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMenu
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.episode.script.character_rename_menu import add_same_character_menu
+from easy_saga.ui.common.character_menu import add_same_character_menu
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from main_window_fixtures import (
     SETUP_SCRIPT_TEXT,
@@ -234,3 +234,18 @@ def test_the_characters_tab_searches_characters_and_lines_apart(qtbot, tmp_path:
 
     assert overview.characters_tree.model().rowCount() == 1
     assert overview.character_lines_table.model().rowCount() == 11  # Réplique 1 and 10…19
+
+
+def test_the_navigator_offers_the_same_character_actions_as_every_menu(qtbot, tmp_path: Path):
+    """Rename / X is the same character as ▸ / Export: the navigator had no merge."""
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    panel = script_tab.character_panel
+
+    context_menu = panel.build_context_menu("Thuna")
+
+    texts = [action.text() for action in context_menu.actions() if not action.isSeparator()]
+    assert texts[:3] == ["Rename Thuna…", "Thuna is the same character as", "Export the lines of Thuna…"]
+    same_character_menu = context_menu.actions()[1].menu()
+    with qtbot.waitSignal(panel.character_rename_typed) as merge_signal:
+        next(action for action in same_character_menu.actions() if action.text() == "Tyfus").trigger()
+    assert merge_signal.args == ["Thuna", "Tyfus"]

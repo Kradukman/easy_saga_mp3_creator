@@ -1,4 +1,5 @@
-"""Right-click actions about characters, for the script area and the list tabs of the Script feature.
+"""Right-click actions about characters, the same in every menu that offers them (the script area, the list tabs,
+Script ▸ Characters, the navigator, Project ▸ Characters): `add_character_actions`.
 
 - "Rename Tyfus…": rename the character everywhere (all its lines, all episodes);
 - "Tyfus is the same character as ▸": merge it into another character (the window asks once, then merges everywhere);
@@ -38,15 +39,9 @@ def add_character_rename_actions(
         return
     context_menu.addSeparator()
     for speaker_name in speaker_names:
-        rename_text = QCoreApplication.translate("CharacterRenameMenu", "Rename {0}…").format(speaker_name)
-        context_menu.addAction(rename_text, lambda name=speaker_name: on_rename_character(name))
-        if on_merge_character is not None:
-            add_same_character_menu(context_menu, speaker_name, proposed_names, on_merge_character)
-        if on_export_character is not None:
-            export_text = QCoreApplication.translate("CharacterRenameMenu", "Export the lines of {0}…").format(
-                speaker_name
-            )
-            context_menu.addAction(export_text, lambda name=speaker_name: on_export_character(name))
+        add_character_actions(
+            context_menu, speaker_name, proposed_names, on_rename_character, on_merge_character, on_export_character
+        )
     if not cue_line_count:
         return
     reassign_text = QCoreApplication.translate("CharacterRenameMenu", "Re-assign to ({0})").format(cue_line_count)
@@ -55,6 +50,27 @@ def add_character_rename_actions(
         reassign_menu.addAction(proposed_name, lambda name=proposed_name: on_reassign_lines(name))
     reassign_menu.addSeparator()
     reassign_menu.addAction(QCoreApplication.translate("CharacterRenameMenu", "New character…"), on_new_character)
+
+
+def add_character_actions(
+    context_menu: QMenu,
+    character_name: str,
+    other_names: tuple[str, ...],
+    on_rename_character: Callable[[str], None],
+    on_merge_character: Callable[[str, str], None] | None = None,
+    on_export_character: Callable[[str], None] | None = None,
+) -> None:
+    """One character's actions, worded the same in every menu: "Rename X…", "X is the same character as ▸",
+    "Export the lines of X…" (merge and export only when the caller can do them)."""
+    rename_text = QCoreApplication.translate("CharacterRenameMenu", "Rename {0}…").format(character_name)
+    context_menu.addAction(rename_text, lambda: on_rename_character(character_name))
+    if on_merge_character is not None:
+        add_same_character_menu(context_menu, character_name, other_names, on_merge_character)
+    if on_export_character is not None:
+        export_text = QCoreApplication.translate("CharacterRenameMenu", "Export the lines of {0}…").format(
+            character_name
+        )
+        context_menu.addAction(export_text, lambda: on_export_character(character_name))
 
 
 def add_same_character_menu(

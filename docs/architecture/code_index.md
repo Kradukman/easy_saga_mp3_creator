@@ -634,7 +634,7 @@ Entry point to read a script file of any supported format.
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
 - uses: core.common.text_folding
-- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.episode.script.character_rename_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
 - functions: `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
 
 ## src/easy_saga/core/episode/script/script_element_type.py
@@ -1305,6 +1305,12 @@ Run a slow function off the GUI thread and get its result back through Qt signal
   - methods: __init__, start, run (+1 private)
 - connects: self.signals.failed → self._forget_finished_task
 - connects: self.signals.succeeded → self._forget_finished_task
+
+## src/easy_saga/ui/common/character_menu.py
+Right-click actions about characters, the same in every menu that offers them (the script area, the list tabs,
+- uses: core.episode.script.name_matching
+- used by: ui.episode.script.character_actions, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_tab
+- functions: `add_character_rename_actions()`: Add the actions; nothing when there is no speaker and no cue line.; `add_character_actions()`: One character's actions, worded the same in every menu: "Rename X…", "X is the same character as ▸",; `add_same_character_menu()`: Add "X is the same character as ▸ name…" (nothing when no other name is known).
 
 ## src/easy_saga/ui/common/collapsible_section.py
 A titled section whose content can be folded by clicking its header.
@@ -2114,7 +2120,7 @@ The "Change type ▸" menu shared by the script view and the script editor.
 
 ## src/easy_saga/ui/episode/script/character_actions.py
 The character actions of the right-click menus of the Script tab: rename, merge, re-assign, export the lines.
-- uses: core.episode.script.script_line_lookup, ui.episode.script.character_rename_menu, ui.episode.script.editor.editor_document, ui.episode.script.editor.script_editor, ui.episode.script.script_picks, ui.episode.script.script_text_view
+- uses: core.episode.script.script_line_lookup, ui.common.character_menu, ui.episode.script.editor.editor_document, ui.episode.script.editor.script_editor, ui.episode.script.script_picks, ui.episode.script.script_text_view
 - used by: ui.episode.script.script_tab
 - class `CharacterActions`: Adds the character actions to a menu; its signals ask the tab to rename, re-assign or export.
   - signals: rename_requested(str), reassign_requested(list, str), export_requested(str), merge_requested(str, str)
@@ -2122,29 +2128,21 @@ The character actions of the right-click menus of the Script tab: rename, merge,
 
 ## src/easy_saga/ui/episode/script/character_highlight_panel.py
 Lower part of the Script navigator: the episode's characters, to highlight in the script.
-- uses: core.episode.script.character_highlight, ui.common.color_choice, ui.common.highlight_colors, ui.common.retranslation, ui.common.search_field
+- uses: core.episode.script.character_highlight, ui.common.character_menu, ui.common.color_choice, ui.common.highlight_colors, ui.common.retranslation, ui.common.search_field
 - used by: ui.episode.script.script_navigator
 - class `CharacterHighlightPanel`: Character list with multi-selection; emits the color of each selected character.
-  - signals: highlight_changed(dict), character_color_chosen(str, str), highlight_settings_requested(), hide_requested(), character_clicked(str), character_rename_requested(str), character_export_requested(str)
-  - methods: __init__, set_characters, set_own_colors, set_slot_colors, get_highlight_colors, choose_character_color, rename_character, get_current_character_name, clear_highlight, eventFilter, retranslate, get_slot_colors, get_own_colors (+11 private)
+  - signals: highlight_changed(dict), character_color_chosen(str, str), highlight_settings_requested(), hide_requested(), character_clicked(str), character_rename_requested(str), character_export_requested(str), character_rename_typed(str, str)
+  - methods: __init__, set_characters, set_own_colors, set_slot_colors, get_highlight_colors, choose_character_color, rename_character, get_current_character_name, clear_highlight, eventFilter, retranslate, build_context_menu, get_slot_colors, get_own_colors (+11 private)
 - connects: self.character_list.customContextMenuRequested → self._show_context_menu
 - connects: self.character_list.itemClicked → self._on_item_clicked
 - connects: self.character_list.itemSelectionChanged → self._on_selection_changed
 - connects: self.character_search_field.textChanged → self._filter_characters
 - connects: self.clear_highlight_action.triggered → self.clear_highlight
 - connects: self.color_menu.color_chosen → lambda chosen_color: self.choose_character_color(self._color_menu_cha…
-- connects: self.export_action.triggered → lambda: self.character_export_requested.emit(self._menu_character_nam…
 - connects: self.hide_action.triggered → self.hide_requested
 - connects: self.highlight_settings_action.triggered → self.highlight_settings_requested
 - connects: self.jump_on_click_action.toggled → lambda is_on: QSettings().setValue(_JUMP_ON_CLICK_SETTING, is_on)
-- connects: self.rename_action.triggered → lambda: self.character_rename_requested.emit(self._menu_character_nam…
 - connects: self.reset_color_action.triggered → lambda: self.choose_character_color(self._menu_character_name, '')
-
-## src/easy_saga/ui/episode/script/character_rename_menu.py
-Right-click actions about characters, for the script area and the list tabs of the Script feature.
-- uses: core.episode.script.name_matching
-- used by: ui.episode.script.character_actions, ui.episode.script.character_review.character_overview
-- functions: `add_character_rename_actions()`: Add the actions; nothing when there is no speaker and no cue line.; `add_same_character_menu()`: Add "X is the same character as ▸ name…" (nothing when no other name is known).
 
 ## src/easy_saga/ui/episode/script/character_renaming.py
 Rename characters in the script of an episode: everywhere, or only on chosen cue lines (re-assign).
@@ -2159,7 +2157,7 @@ Characters view of an episode: who speaks, similar names, shared lines and group
 
 ## src/easy_saga/ui/episode/script/character_review/character_overview.py
 Characters view of an episode: statistics per character (and per recording setup), the
-- uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview, core.project.project_characters, core.project.recording_setups, ui.common.collapsible_section, ui.common.layout_helpers, ui.common.recording_setup_panel, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.theme, ui.episode.script.character_rename_menu, ui.episode.script.character_review.character_stats_model, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.script_occurrence_table
+- uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview, core.project.project_characters, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.layout_helpers, ui.common.recording_setup_panel, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.theme, ui.episode.script.character_review.character_stats_model, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.script_occurrence_table
 - used by: ui.episode.script.script_tab_widgets
 - class `CharacterOverview`: Characters table and their lines on the left; review areas on the right.
   - signals: line_activated(int), character_decisions_requested(object), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), character_rename_requested(str), character_export_requested(str), character_rename_typed(str, str), lines_reassign_requested(list, str), characters_merge_requested(str, str)
@@ -2579,6 +2577,7 @@ One episode of the project: its script in the editor (the default) or colored by
   - methods: __init__, load_episode, get_episode, get_title, get_source_format, set_title, is_empty, set_custom_layouts, show_page_layout, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_character, show_view, show_script_tab, go_to_line, set_navigator_shown, is_navigator_shown, list_scenes, flush_pending_edits, rename_character, reassign_cue_lines, get_focused_character_name, start_ai_type_refinement, stop_ai_type_refinement, list_current_elements, list_speakers_of_element, get_character_names, get_pdf_look, list_proposed_character_names, apply_character_highlight, show_read_view_text, showEvent, retranslate (+14 private)
 - connects: character_widget.character_export_requested → self.export_actions.export_character
 - connects: character_widget.character_rename_requested → self.character_rename_requested
+- connects: character_widget.character_rename_typed → self.character_rename_typed
 - connects: picks.picks_changed → self.apply_character_highlight
 - connects: self.ai_refinement.script_refined → self._on_ai_script_refined
 - connects: self.ai_status_label.linkActivated → lambda _link: self.ai_analysis_requested.emit()
@@ -2587,7 +2586,6 @@ One episode of the project: its script in the editor (the default) or colored by
 - connects: self.character_actions.reassign_requested → self.renaming.reassign_cue_lines
 - connects: self.character_actions.rename_requested → self.character_rename_requested
 - connects: self.character_overview.character_decisions_requested → self.corrections.change_character_decisions
-- connects: self.character_overview.character_rename_typed → self.character_rename_typed
 - connects: self.character_overview.characters_merge_requested → self.renaming.merge_characters
 - connects: self.character_overview.line_activated → self.views.go_to_script_line
 - connects: self.character_overview.lines_reassign_requested → self.character_actions.reassign_rows
@@ -2909,7 +2907,7 @@ The saga's characters as a two-level tree: each character, then its recording se
 
 ## src/easy_saga/ui/project/characters/project_characters_tab.py
 Characters tab: the saga's characters across all episodes, with their recording setups.
-- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.collapsible_section, ui.common.retranslation, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
+- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.retranslation, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
 - used by: ui.character_rename_flow, ui.main_window
 - class `ProjectCharactersTab`: The global characters tree with a search field, and the detail of the selected character.
   - signals: character_changed(str, str, str), characters_merge_requested(str, str), episode_character_requested(str, str), similar_characters_merge_requested(str, str), similar_characters_dismissed(str, str), character_selected(str), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), setup_renamed(str, str, str), setup_removed(str, str), episode_line_requested(str, int), actor_assigned(str, str), character_rename_requested(str)
@@ -2918,10 +2916,8 @@ Characters tab: the saga's characters across all episodes, with their recording 
 - connects: characters_tree.doubleClicked → self._on_cell_double_clicked
 - connects: characters_tree.selectionModel().selectionChanged → self._on_selection_changed
 - connects: detail_panel.line_activated → self.episode_line_requested
-- connects: merge_action.triggered → lambda _checked, kept_id=other_character.character_id: self._confirm_…
 - connects: open_action.triggered → lambda _checked, shown=appearance: self.episode_character_requested.e…
 - connects: remove_action.triggered → lambda: self.setup_removed.emit(character.character_id, setup_id)
-- connects: rename_action.triggered → lambda: self.character_rename_requested.emit(character.name)
 - connects: self.characters_model.actor_assigned → self.actor_assigned
 - connects: self.characters_model.character_edited → self.character_changed
 - connects: self.characters_model.merge_dropped → self._confirm_merge

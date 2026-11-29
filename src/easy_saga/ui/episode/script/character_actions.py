@@ -1,7 +1,7 @@
 """The character actions of the right-click menus of the Script tab: rename, merge, re-assign, export the lines.
 
 `CharacterActions` chooses the cue lines an action is about (the picked lines, the cue lines of a selection
-over several lines, this cue, or the speeches of list rows) and adds the actions (`character_rename_menu.py`).
+over several lines, this cue, or the speeches of list rows) and adds the actions (`ui/common/character_menu.py`).
 The tab does the renaming (`reassign_cue_lines`, `character_rename_requested`).
 """
 
@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QInputDialog, QMenu, QWidget
 
 from easy_saga.core.episode.script.script_line_lookup import ScriptLineLookup
-from easy_saga.ui.episode.script.character_rename_menu import add_character_rename_actions
+from easy_saga.ui.common.character_menu import add_character_rename_actions
 from easy_saga.ui.episode.script.editor.editor_document import get_element_index
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.script_picks import ScriptPicks

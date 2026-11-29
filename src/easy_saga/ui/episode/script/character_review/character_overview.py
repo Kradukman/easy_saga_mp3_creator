@@ -40,7 +40,7 @@ from easy_saga.ui.episode.script.character_review.character_stats_model import (
     CharacterStatsTreeModel,
     SetupRowStats,
 )
-from easy_saga.ui.episode.script.character_rename_menu import add_same_character_menu
+from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.ui.episode.script.character_review.group_lines_panel import GroupLinesPanel
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.character_review.shared_lines_panel import SharedLinesPanel
@@ -357,14 +357,14 @@ class CharacterOverview(QWidget):
             return  # the menu is about a character, not one of its setups
         character_name = self._get_character_name_at(clicked_index)
         character_menu = QMenu(self)
-        character_menu.addAction(self.tr("Rename…"), lambda: self.character_rename_requested.emit(character_name))
         # Merging = renaming to the kept name: the window asks once, then merges in every episode.
-        add_same_character_menu(
-            character_menu, character_name, self._analyzed_script.character_names, self.character_rename_typed.emit
-        )
-        character_menu.addAction(
-            self.tr("Export the lines of {0}…").format(character_name),
-            lambda: self.character_export_requested.emit(character_name),
+        add_character_actions(
+            character_menu,
+            character_name,
+            self._analyzed_script.character_names,
+            self.character_rename_requested.emit,
+            self.character_rename_typed.emit,
+            self.character_export_requested.emit,
         )
         character_menu.addSeparator()
         character_menu.addAction(self.tr("Split…"), lambda: self._add_shared_line_candidate(character_name))

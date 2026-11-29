@@ -409,62 +409,52 @@
 <context>
     <name>CharacterHighlightPanel</name>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="151"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="153"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="152"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="154"/>
         <source>Search a character</source>
         <translation>Rechercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="155"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="157"/>
         <source>Click to highlight a character in the script; Cmd-click or Ctrl-click to add one, Shift-click for a range. Click the color square to choose the character&apos;s own color.</source>
         <translation>Cliquez pour surligner un personnage dans le script ; Cmd-clic ou Ctrl-clic pour en ajouter un, Maj-clic pour une plage. Cliquez sur le carré de couleur pour choisir la couleur du personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="160"/>
-        <source>Rename…</source>
-        <translation>Renommer…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="161"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="162"/>
         <source>Highlight colors…</source>
         <translation>Couleurs de surlignage…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="162"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="163"/>
         <source>Use the selection color</source>
         <translation>Utiliser la couleur de sélection</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="163"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="164"/>
         <source>Clear the highlight</source>
         <translation>Effacer le surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="164"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="165"/>
         <source>Show scenes</source>
         <translation>Afficher les scènes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="165"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="166"/>
         <source>Hide the navigator</source>
         <translation>Masquer le navigateur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="166"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="167"/>
         <source>Jump to the next line on click</source>
         <translation>Aller à la réplique suivante au clic</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="201"/>
-        <source>Export the lines of {0}…</source>
-        <translation>Exporter les répliques de {0}…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_highlight_panel.py" line="254"/>
+        <location filename="../ui/episode/script/character_highlight_panel.py" line="263"/>
         <source>Color of {0}</source>
         <translation>Couleur de {0}</translation>
     </message>
@@ -510,16 +500,6 @@
         <location filename="../ui/episode/script/character_review/character_overview.py" line="329"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="360"/>
-        <source>Rename…</source>
-        <translation>Renommer…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="366"/>
-        <source>Export the lines of {0}…</source>
-        <translation>Exporter les répliques de {0}…</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
@@ -603,27 +583,27 @@
 <context>
     <name>CharacterRenameMenu</name>
     <message>
-        <location filename="../ui/episode/script/character_rename_menu.py" line="41"/>
+        <location filename="../ui/common/character_menu.py" line="65"/>
         <source>Rename {0}…</source>
         <translation>Renommer {0}…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_rename_menu.py" line="46"/>
+        <location filename="../ui/common/character_menu.py" line="70"/>
         <source>Export the lines of {0}…</source>
         <translation>Exporter les répliques de {0}…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_rename_menu.py" line="52"/>
+        <location filename="../ui/common/character_menu.py" line="47"/>
         <source>Re-assign to ({0})</source>
         <translation>Réattribuer à ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_rename_menu.py" line="57"/>
+        <location filename="../ui/common/character_menu.py" line="52"/>
         <source>New character…</source>
         <translation>Nouveau personnage…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_rename_menu.py" line="75"/>
+        <location filename="../ui/common/character_menu.py" line="91"/>
         <source>{0} is the same character as</source>
         <translation>{0} est le même personnage que</translation>
     </message>
@@ -1884,12 +1864,12 @@
     </message>
     <message>
         <location filename="../ui/project/characters/project_characters_tab.py" line="147"/>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="288"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="287"/>
         <source>Actor</source>
         <translation>Comédien</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="299"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="298"/>
         <source>(no actor)</source>
         <translation>(aucun comédien)</translation>
     </message>
@@ -1914,32 +1894,22 @@
         <translation>Noms proches entre épisodes ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="255"/>
-        <source>Rename…</source>
-        <translation>Renommer…</translation>
-    </message>
-    <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="264"/>
-        <source>Same character as</source>
-        <translation>Même personnage que</translation>
-    </message>
-    <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="304"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="303"/>
         <source>Remove this setup (its lines go back to the normal voice)</source>
         <translation>Supprimer ce setup (ses répliques reviennent à la voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="312"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="311"/>
         <source>Open {0}</source>
         <translation>Ouvrir {0}</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="328"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="327"/>
         <source>Same character</source>
         <translation>Même personnage</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="329"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="328"/>
         <source>“{0}” and “{1}” are the same character? “{0}” is kept, with both names and descriptions.</source>
         <translation>« {0} » et « {1} » sont le même personnage ? « {0} » est gardé, avec les deux noms et descriptions.</translation>
     </message>

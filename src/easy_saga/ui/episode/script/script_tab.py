@@ -328,9 +328,9 @@ class ScriptTab(QWidget):
         for character_widget in (self.character_panel, self.character_overview):
             character_widget.character_rename_requested.connect(self.character_rename_requested)
             character_widget.character_export_requested.connect(self.export_actions.export_character)
+            character_widget.character_rename_typed.connect(self.character_rename_typed)  # merged: renamed to it
         self.character_overview.line_activated.connect(self.views.go_to_script_line)
         self.character_overview.character_decisions_requested.connect(self.corrections.change_character_decisions)
-        self.character_overview.character_rename_typed.connect(self.character_rename_typed)
         self.character_overview.characters_merge_requested.connect(self.renaming.merge_characters)
         self.character_overview.lines_reassign_requested.connect(self.character_actions.reassign_rows)
         self.character_overview.character_lines_table.set_lines_menu_extender(

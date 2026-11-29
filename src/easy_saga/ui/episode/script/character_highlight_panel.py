@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.color_choice import ColorMenu
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
 from easy_saga.ui.common.search_field import SearchField
@@ -44,6 +45,7 @@ class CharacterHighlightPanel(QWidget):
     character_clicked = Signal(str)  # a name clicked (and selected) while "Jump to the next line on click" is on
     character_rename_requested = Signal(str)  # right-click ▸ Rename…
     character_export_requested = Signal(str)  # right-click ▸ Export the lines of…
+    character_rename_typed = Signal(str, str)  # right-click ▸ X is the same character as ▸ Y: (X, Y), merged
 
     def __init__(self) -> None:
         super().__init__()
@@ -157,7 +159,6 @@ class CharacterHighlightPanel(QWidget):
                 "Click the color square to choose the character's own color."
             )
         )
-        self.rename_action.setText(self.tr("Rename…"))
         self.highlight_settings_action.setText(self.tr("Highlight colors…"))
         self.reset_color_action.setText(self.tr("Use the selection color"))
         self.clear_highlight_action.setText(self.tr("Clear the highlight"))
@@ -173,10 +174,6 @@ class CharacterHighlightPanel(QWidget):
         self.color_menu.color_chosen.connect(
             lambda chosen_color: self.choose_character_color(self._color_menu_character_name, chosen_color)
         )
-        self.rename_action = QAction(self)
-        self.rename_action.triggered.connect(lambda: self.character_rename_requested.emit(self._menu_character_name))
-        self.export_action = QAction(self)
-        self.export_action.triggered.connect(lambda: self.character_export_requested.emit(self._menu_character_name))
         self.highlight_settings_action = QAction(self)
         self.highlight_settings_action.triggered.connect(self.highlight_settings_requested)
         self.reset_color_action = QAction(self)
@@ -192,14 +189,26 @@ class CharacterHighlightPanel(QWidget):
 
     def _show_context_menu(self, menu_position: QPoint) -> None:
         item_under_mouse = self.character_list.itemAt(menu_position)
-        self._menu_character_name = item_under_mouse.data(_CHARACTER_NAME_ROLE) if item_under_mouse else ""
+        character_name = item_under_mouse.data(_CHARACTER_NAME_ROLE) if item_under_mouse else ""
+        context_menu = self.build_context_menu(character_name)
+        context_menu.exec(self.character_list.viewport().mapToGlobal(menu_position))
+        context_menu.deleteLater()
+
+    def build_context_menu(self, character_name: str) -> QMenu:
+        """The right-click menu on a character ("": on no character): its actions, then the highlight's."""
+        self._menu_character_name = character_name
         self.reset_color_action.setEnabled(self._menu_character_name in self._own_colors)
         self.clear_highlight_action.setEnabled(bool(self._selection_order))
         context_menu = QMenu(self)
-        if self._menu_character_name:
-            context_menu.addAction(self.rename_action)
-            self.export_action.setText(self.tr("Export the lines of {0}…").format(self._menu_character_name))
-            context_menu.addAction(self.export_action)
+        if self._menu_character_name:  # the same character actions as every other menu
+            add_character_actions(
+                context_menu,
+                self._menu_character_name,
+                self._list_shown_names(),
+                self.character_rename_requested.emit,
+                self.character_rename_typed.emit,
+                self.character_export_requested.emit,
+            )
             context_menu.addSeparator()
         context_menu.addAction(self.highlight_settings_action)
         context_menu.addAction(self.reset_color_action)
@@ -208,7 +217,7 @@ class CharacterHighlightPanel(QWidget):
         context_menu.addSeparator()
         context_menu.addAction(self.show_scenes_action)
         context_menu.addAction(self.hide_action)
-        context_menu.exec(self.character_list.viewport().mapToGlobal(menu_position))
+        return context_menu
 
     def _on_item_clicked(self, clicked_item: QListWidgetItem) -> None:
         """Jump to the character's next line: not when the click unselected it, nor for a Shift-click range."""

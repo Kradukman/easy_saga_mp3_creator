@@ -457,7 +457,7 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
   → rename everywhere); a click on the Character cell of a list row: Re-assign to ▸ the characters / New character…
   (`ScriptOccurrenceTable.set_character_choices` → `CharacterActions.reassign_rows_or_ask`: the selected rows' cues
   only); other cells still jump to the line on a double-click.
-  "X is the same character as ▸" (`add_same_character_menu` in `character_rename_menu.py`: script and list menus via
+  "X is the same character as ▸" (`add_character_actions` / `add_same_character_menu` in `ui/common/character_menu.py`, also the navigator and Project ▸ Characters: script and list menus via
   `CharacterActions.merge_requested`, episode Characters table) → `character_rename_typed` → the rename flow asks once.
   F2 / ⌘⇧R where names are edited in place (tree, Characters tables) opens the name cell instead of the dialog.
   Merging = renaming the merged name to the kept one: `ProjectController.merge_characters` (Characters page) and
@@ -471,7 +471,7 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
   Chosen cue lines only: in the editor / original text, Shift+Cmd/Ctrl-click picks one cue (`cue_pick_requested`,
   `is_cue_pick_click`; Shift-click alone extends the text selection), drawn with the highlight; the menu acts on all
   picks, else on the cue lines of a selection over several lines (`CharacterActions._list_selected_cue_lines`). Or rows selected in a list → "Re-assign to ▸" (names, then "New character…";
-  `character_rename_menu.py`) → `CharacterRenaming.reassign_cue_lines`. Both rewrite cues with `_rewrite_elements`
+  `ui/common/character_menu.py`) → `CharacterRenaming.reassign_cue_lines`. Both rewrite cues with `_rewrite_elements`
   (editor `replace_element_texts`, then the usual edit path; `core/episode/script/character_rename.py` for the
   text and decisions; edited scripts' structure decisions follow via `renamed_line_texts` + `with_current_line_texts`).
 
