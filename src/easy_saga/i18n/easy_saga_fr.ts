@@ -4,63 +4,63 @@
 <context>
     <name>ActorsPage</name>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="88"/>
+        <location filename="../ui/project/actors/actors_page.py" line="89"/>
         <source>Search an actor…</source>
         <translation>Chercher un comédien…</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="89"/>
+        <location filename="../ui/project/actors/actors_page.py" line="90"/>
         <source>+ Actor</source>
         <translation>+ Comédien</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="90"/>
+        <location filename="../ui/project/actors/actors_page.py" line="91"/>
         <source>Remove</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="91"/>
+        <location filename="../ui/project/actors/actors_page.py" line="92"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="92"/>
+        <location filename="../ui/project/actors/actors_page.py" line="93"/>
         <source>Contacts:</source>
         <translation>Contacts :</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="93"/>
+        <location filename="../ui/project/actors/actors_page.py" line="94"/>
         <source>+ Contact</source>
         <translation>+ Contact</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="94"/>
+        <location filename="../ui/project/actors/actors_page.py" line="95"/>
         <source>Remove contact</source>
         <translation>Supprimer le contact</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="95"/>
+        <location filename="../ui/project/actors/actors_page.py" line="96"/>
         <source>Notes:</source>
         <translation>Notes :</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="96"/>
+        <location filename="../ui/project/actors/actors_page.py" line="97"/>
         <source>Characters played:</source>
         <translation>Personnages joués :</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="97"/>
+        <location filename="../ui/project/actors/actors_page.py" line="98"/>
         <location filename="../ui/project/actors/actors_page.py" line="227"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="97"/>
+        <location filename="../ui/project/actors/actors_page.py" line="98"/>
         <source>Contact</source>
         <translation>Contact</translation>
     </message>
     <message>
-        <location filename="../ui/project/actors/actors_page.py" line="98"/>
+        <location filename="../ui/project/actors/actors_page.py" line="99"/>
         <source>Add an actor with “+ Actor”, then tick the characters they play.</source>
         <translation>Ajoutez un comédien avec « + Comédien », puis cochez les personnages qu’il joue.</translation>
     </message>
@@ -462,67 +462,67 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="188"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="185"/>
         <source>Search a character</source>
         <translation>Rechercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="189"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="186"/>
         <source>Search scene or text</source>
         <translation>Rechercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="191"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="188"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="194"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="191"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="193"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="195"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="200"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="197"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="329"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="326"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="367"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="373"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="384"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="381"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="389"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="386"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="397"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="394"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -1843,73 +1843,73 @@
 <context>
     <name>ProjectCharactersTab</name>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="140"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="141"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="145"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="142"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="146"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="143"/>
         <source>Lines</source>
         <translation>Répliques</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="147"/>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="287"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="144"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="284"/>
         <source>Actor</source>
         <translation>Comédien</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="298"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="295"/>
         <source>(no actor)</source>
         <translation>(aucun comédien)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="149"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="146"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="153"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="150"/>
         <source>Search a character, a description or an episode…</source>
         <translation>Chercher un personnage, une description ou un épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="157"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="154"/>
         <source>Double-click a name or a description to edit it, the episodes to open one. Drag a character onto another one when they are the same character. Recording setups (VO, phone…) are listed under their character.</source>
         <translation>Double-cliquez sur un nom ou une description pour le modifier, sur les épisodes pour en ouvrir un. Faites glisser un personnage sur un autre quand c’est le même personnage. Les setups d’enregistrement (VO, téléphone…) sont listés sous leur personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="165"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="162"/>
         <source>Similar names across episodes ({0})</source>
         <translation>Noms proches entre épisodes ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="303"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="300"/>
         <source>Remove this setup (its lines go back to the normal voice)</source>
         <translation>Supprimer ce setup (ses répliques reviennent à la voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="311"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="308"/>
         <source>Open {0}</source>
         <translation>Ouvrir {0}</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="327"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="324"/>
         <source>Same character</source>
         <translation>Même personnage</translation>
     </message>
     <message>
-        <location filename="../ui/project/characters/project_characters_tab.py" line="328"/>
+        <location filename="../ui/project/characters/project_characters_tab.py" line="325"/>
         <source>“{0}” and “{1}” are the same character? “{0}” is kept, with both names and descriptions.</source>
         <translation>« {0} » et « {1} » sont le même personnage ? « {0} » est gardé, avec les deux noms et descriptions.</translation>
     </message>
@@ -3126,12 +3126,12 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTable</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="216"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="214"/>
         <source>Re-assign to</source>
         <translation>Réattribuer à</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="227"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="225"/>
         <source>New character…</source>
         <translation>Nouveau personnage…</translation>
     </message>
@@ -3514,42 +3514,42 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ShortcutsPage</name>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="77"/>
+        <location filename="../ui/application/shortcuts_page.py" line="76"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="87"/>
+        <location filename="../ui/application/shortcuts_page.py" line="86"/>
         <source>Action</source>
         <translation>Action</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="87"/>
+        <location filename="../ui/application/shortcuts_page.py" line="86"/>
         <source>Shortcut</source>
         <translation>Raccourci</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="87"/>
+        <location filename="../ui/application/shortcuts_page.py" line="86"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="88"/>
+        <location filename="../ui/application/shortcuts_page.py" line="87"/>
         <source>Search an action…</source>
         <translation>Chercher une action…</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="89"/>
+        <location filename="../ui/application/shortcuts_page.py" line="88"/>
         <source>Reset all</source>
         <translation>Tout rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="112"/>
+        <location filename="../ui/application/shortcuts_page.py" line="111"/>
         <source>Shortcut already used</source>
         <translation>Raccourci déjà utilisé</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="113"/>
+        <location filename="../ui/application/shortcuts_page.py" line="112"/>
         <source>{0} is already the shortcut of “{1}”. Use it here instead?</source>
         <translation>{0} est déjà le raccourci de « {1} ». L’utiliser ici à la place ?</translation>
     </message>
@@ -3840,32 +3840,32 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SoundCueTree</name>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="94"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="91"/>
         <source>Search scene, ambiance or sound</source>
         <translation>Chercher une scène, une ambiance ou un son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="95"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="92"/>
         <source>Scene, ambiance, sound</source>
         <translation>Scène, ambiance, son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="95"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="92"/>
         <source>Sounds</source>
         <translation>Sons</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="100"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="97"/>
         <source>Before the first scene</source>
         <translation>Avant la première scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="107"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="104"/>
         <source>No ambiance</source>
         <translation>Sans ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="117"/>
+        <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="114"/>
         <source>Sounds to use / sounds proposed</source>
         <translation>Sons à utiliser / sons proposés</translation>
     </message>

@@ -27,7 +27,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
-from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.search_field import SearchField, filter_list_items
 
 _SWATCH_SIZE = 12
 _SWATCH_MARGIN = 4  # space the list leaves around an item's icon
@@ -274,10 +274,8 @@ class CharacterHighlightPanel(QWidget):
         return clicked_item if viewport_position.x() <= swatch_right else None
 
     def _filter_characters(self, search_text: str) -> None:
-        """Show only the names containing the search (ignoring case)."""
-        folded_search = search_text.casefold()
-        for character_item in self._list_items():
-            character_item.setHidden(folded_search not in character_item.text().casefold())
+        """Show only the names containing the search (ignoring case and accents)."""
+        filter_list_items(self.character_list, search_text)
 
     def _list_items(self) -> list[QListWidgetItem]:
         return [self.character_list.item(row) for row in range(self.character_list.count())]

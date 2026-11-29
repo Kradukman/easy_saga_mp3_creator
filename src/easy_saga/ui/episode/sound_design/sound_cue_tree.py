@@ -7,7 +7,7 @@ chooses it (`sound_chosen`); a double-click on any row asks for its line in the 
 Cmd/Ctrl+C copies the current cell.
 """
 
-from PySide6.QtCore import QModelIndex, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QModelIndex, Qt, Signal
 from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QTreeView, QVBoxLayout, QWidget
 
@@ -15,7 +15,7 @@ from easy_saga.core.episode.sound_design.sound_cues import AmbianceSounds, Scene
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
 
 TEXT_COLUMN, COUNT_COLUMN = range(2)
 _SOUND_ROLE = Qt.ItemDataRole.UserRole + 1  # the SoundCue of a sound row
@@ -33,11 +33,8 @@ class SoundCueTree(QWidget):
         self.chosen_sound: SoundCue | None = None
         self.search_field = SearchField()
         self.cue_model = QStandardItemModel(0, 2, self)
-        self.proxy_model = QSortFilterProxyModel(self)
+        self.proxy_model = SearchProxyModel(self, TEXT_COLUMN, is_recursive=True)  # a parent stays when a row matches
         self.proxy_model.setSourceModel(self.cue_model)
-        self.proxy_model.setFilterKeyColumn(TEXT_COLUMN)
-        self.proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.proxy_model.setRecursiveFilteringEnabled(True)  # a parent stays when one of its rows matches
         self.cue_view = QTreeView()
         self.cue_view.setModel(self.proxy_model)
         self.cue_view.setEditTriggers(QTreeView.EditTrigger.NoEditTriggers)
@@ -148,7 +145,7 @@ class SoundCueTree(QWidget):
             self.script_line_requested.emit(line_index)
 
     def _on_search_changed(self, search_text: str) -> None:
-        self.proxy_model.setFilterFixedString(search_text)
+        self.proxy_model.set_search_text(search_text)
         self.cue_view.expandAll()
 
 

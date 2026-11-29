@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
-from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.search_field import SearchField, filter_list_items
 
 _LINE_INDEX_ROLE = Qt.ItemDataRole.UserRole
 
@@ -103,11 +103,8 @@ class SceneNavigationPanel(QWidget):
         self.scenes_export_requested.emit(selected_rows)
 
     def _filter_scenes(self, search_text: str) -> None:
-        """Show only the scenes whose title contains the search (ignoring case)."""
-        folded_search = search_text.casefold()
-        for row in range(self.scene_list.count()):
-            scene_item = self.scene_list.item(row)
-            scene_item.setHidden(folded_search not in scene_item.text().casefold())
+        """Show only the scenes whose title contains the search (ignoring case and accents)."""
+        filter_list_items(self.scene_list, search_text)
 
     def _on_scene_item_clicked(self, scene_item: QListWidgetItem) -> None:
         self.scene_activated.emit(scene_item.data(_LINE_INDEX_ROLE))

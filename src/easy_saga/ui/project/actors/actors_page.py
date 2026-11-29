@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import SearchField, filter_list_items
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
@@ -100,8 +101,7 @@ class ActorsPage(QWidget):
     # ----- Building ---------------------------------------------------------
 
     def _build_actor_list(self) -> QWidget:
-        self.search_field = QLineEdit()
-        self.search_field.setClearButtonEnabled(True)
+        self.search_field = SearchField()
         self.search_field.textChanged.connect(self._filter_actor_list)
         self.actor_list = QListWidget()
         self.actor_list.currentItemChanged.connect(self._on_actor_selected)
@@ -261,10 +261,7 @@ class ActorsPage(QWidget):
             self.characters_list.addItem(character_item)
 
     def _filter_actor_list(self, search_text: str) -> None:
-        searched_text = search_text.casefold()
-        for row in range(self.actor_list.count()):
-            actor_item = self.actor_list.item(row)
-            actor_item.setHidden(searched_text not in actor_item.text().casefold())
+        filter_list_items(self.actor_list, search_text)
 
     def _find_selected_actor(self) -> Actor | None:
         return next((actor for actor in self._actors if actor.actor_id == self._selected_actor_id), None)

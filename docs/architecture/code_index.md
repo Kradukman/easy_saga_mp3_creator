@@ -178,7 +178,7 @@ What every level and feature of the core shares (like ui/common): text folding, 
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.rushes.dialog_matching, core.episode.script.name_matching, core.project.recording_setups
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.rushes.dialog_matching, core.episode.script.name_matching, core.project.recording_setups, ui.common.search_field
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):
 
 ## src/easy_saga/core/episode/__init__.py
@@ -1017,7 +1017,7 @@ Keyboard shortcuts of the app's actions, editable by the user (Application ▸ S
 
 ## src/easy_saga/ui/application/shortcuts_page.py
 Shortcuts page of the settings: change, reset or search the shortcut of every action.
-- uses: ui.application.shortcuts, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme
+- uses: ui.application.shortcuts, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.theme
 - used by: ui.application.settings_dialog
 - class `ShortcutsPage`: One row per action: name, shortcut (editable), default, reset.
   - methods: __init__, refresh_rows, retranslate (+6 private)
@@ -1415,10 +1415,14 @@ Follow the language and the light/dark palette: the one place for the `changeEve
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
 
 ## src/easy_saga/ui/common/search_field.py
-A search field for the lists: a clear button, and Esc empties it.
-- used by: ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree
+Searching a list, the same everywhere: the search field (a clear button, Esc empties it) and the filtering.
+- uses: core.common.text_folding
+- used by: ui.application.shortcuts_page, ui.common.tables.data_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `SearchField`: One-line search text; the owner filters its list on `textChanged`.
   - methods: __init__, keyPressEvent
+- class `SearchProxyModel`: Keeps the rows containing the search in `filter_column` (-1: any column); sorts like any proxy.
+  - methods: __init__, set_search_text, filterAcceptsRow
+- functions: `is_found()`: `text` contains the search, ignoring case and accents (an empty search finds everything).; `filter_list_items()`: Show only the items containing the search.; `filter_table_rows()`: Show only the rows whose cell of `column` contains the search.
 
 ## src/easy_saga/ui/common/similar_names_panel.py
 Similar character names: ask the user whether it is a typo (same character) or two characters.
@@ -1468,7 +1472,7 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 
 ## src/easy_saga/ui/common/tables/data_table.py
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
-- uses: ui.common.retranslation, ui.common.tables.table_behavior, ui.common.tables.table_column
+- uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column
 - used by: ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - class `DataTable`
   - signals: row_chosen(object), row_activated(object)
@@ -2163,7 +2167,7 @@ Characters view of an episode: statistics per character (and per recording setup
   - signals: line_activated(int), character_decisions_requested(object), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), character_rename_requested(str), character_export_requested(str), character_rename_typed(str, str), lines_reassign_requested(list, str), characters_merge_requested(str, str)
   - methods: __init__, set_analyzed_script, set_recording_setups, focus_character_search, rename_character, select_character, select_character_named, retranslate, get_current_character_name (+15 private)
 - connects: self.character_lines_table.line_activated → self.line_activated
-- connects: self.character_search_field.textChanged → self._sort_proxy_model.setFilterFixedString
+- connects: self.character_search_field.textChanged → self._sort_proxy_model.set_search_text
 - connects: self.character_stats_model.character_name_edited → self.character_rename_typed
 - connects: self.character_stats_model.lines_dropped → self.lines_reassign_requested
 - connects: self.character_stats_model.merge_dropped → self.character_rename_typed
@@ -2526,7 +2530,7 @@ Whether the navigator (scenes and characters) is shown next to the script, and h
 
 ## src/easy_saga/ui/episode/script/script_occurrence_table.py
 Sortable table of script segments (dialog, sound design, music…) with their context.
-- uses: core.episode.script.script_overview, ui.common.color_theme, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.line_type_presentation, ui.episode.script.script_line_drag
+- uses: core.episode.script.script_overview, ui.common.color_theme, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.line_type_presentation, ui.episode.script.script_line_drag
 - used by: ui.episode.script.character_review.character_overview, ui.episode.script.script_tab_widgets
 - class `ScriptOccurrenceTableModel`: Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type).
   - methods: __init__, set_occurrences, set_is_dark, get_occurrence, is_column_empty, rowCount, columnCount, flags, mimeTypes, mimeData, is_speaker_cell, data, headerData (+1 private)
@@ -2865,7 +2869,7 @@ Actors of the project: who voices which character, and how to reach them.
 
 ## src/easy_saga/ui/project/actors/actors_page.py
 Actors page of the project: the actors on the left, the selected actor's card on the right.
-- uses: core.project.project_actors, core.project.project_model, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme
+- uses: core.project.project_actors, core.project.project_model, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme
 - used by: ui.main_window
 - class `ActorsPage`: List of actors + the selected actor's card.
   - signals: actor_add_requested(), actor_changed(object), actor_removal_requested(str), character_cast(str, str)
@@ -2907,7 +2911,7 @@ The saga's characters as a two-level tree: each character, then its recording se
 
 ## src/easy_saga/ui/project/characters/project_characters_tab.py
 Characters tab: the saga's characters across all episodes, with their recording setups.
-- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.retranslation, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
+- uses: core.episode.script.character_suggestions, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.common.theme, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model
 - used by: ui.character_rename_flow, ui.main_window
 - class `ProjectCharactersTab`: The global characters tree with a search field, and the detail of the selected character.
   - signals: character_changed(str, str, str), characters_merge_requested(str, str), episode_character_requested(str, str), similar_characters_merge_requested(str, str), similar_characters_dismissed(str, str), character_selected(str), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), setup_renamed(str, str, str), setup_removed(str, str), episode_line_requested(str, int), actor_assigned(str, str), character_rename_requested(str)
@@ -2922,7 +2926,7 @@ Characters tab: the saga's characters across all episodes, with their recording 
 - connects: self.characters_model.character_edited → self.character_changed
 - connects: self.characters_model.merge_dropped → self._confirm_merge
 - connects: self.characters_model.setup_renamed → self.setup_renamed
-- connects: self.search_field.textChanged → self.filter_model.setFilterFixedString
+- connects: self.search_field.textChanged → self.filter_model.set_search_text
 - connects: self.similar_names_panel.merge_requested → self.similar_characters_merge_requested
 - connects: self.similar_names_panel.pair_dismissed → self.similar_characters_dismissed
 - connects: setup_panel.marker_added_to_setup → self.marker_added_to_setup

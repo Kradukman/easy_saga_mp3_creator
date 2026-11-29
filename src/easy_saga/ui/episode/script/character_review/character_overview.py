@@ -2,7 +2,7 @@
 selected character's lines, and the review areas (similar names, recording setups, shared
 lines, group lines) where the user decides who speaks and how it is recorded."""
 
-from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QMenu,
@@ -32,7 +32,7 @@ from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
-from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
 from easy_saga.ui.episode.script.character_review.character_stats_model import (
     COLUMN_COUNT,
     LINES_COLUMN,
@@ -80,15 +80,12 @@ class CharacterOverview(QWidget):
         # Names renamed since the last refresh (old -> new): the selected character stays selected.
         self._renamed_names: dict[str, str] = {}
         self.character_stats_model = CharacterStatsTreeModel()
-        self._sort_proxy_model = QSortFilterProxyModel(self)
+        self._sort_proxy_model = SearchProxyModel(self, NAME_COLUMN, is_recursive=True)
         self._sort_proxy_model.setSourceModel(self.character_stats_model)
         # The search keeps a character with all its setup rows.
-        self._sort_proxy_model.setFilterKeyColumn(NAME_COLUMN)
-        self._sort_proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self._sort_proxy_model.setRecursiveFilteringEnabled(True)
         self._sort_proxy_model.setAutoAcceptChildRows(True)
         self.character_search_field = SearchField()
-        self.character_search_field.textChanged.connect(self._sort_proxy_model.setFilterFixedString)
+        self.character_search_field.textChanged.connect(self._sort_proxy_model.set_search_text)
         self.characters_tree = QTreeView()
         self.characters_tree.setModel(self._sort_proxy_model)
         _configure_characters_tree(self.characters_tree)

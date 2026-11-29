@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
     QKeySequenceEdit,
-    QLineEdit,
     QMessageBox,
     QPushButton,
     QTableWidget,
@@ -20,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import SearchField, filter_table_rows
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 
@@ -32,8 +32,7 @@ class ShortcutsPage(QWidget):
     def __init__(self, shortcut_registry: ShortcutRegistry) -> None:
         super().__init__()
         self._shortcut_registry = shortcut_registry
-        self.search_field = QLineEdit()
-        self.search_field.setClearButtonEnabled(True)
+        self.search_field = SearchField()
         self.search_field.textChanged.connect(self._filter_rows)
         self.shortcuts_table = QTableWidget(0, 4)
         self.shortcuts_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -125,7 +124,4 @@ class ShortcutsPage(QWidget):
         self.refresh_rows()
 
     def _filter_rows(self, search_text: str) -> None:
-        searched_text = search_text.casefold()
-        for row in range(self.shortcuts_table.rowCount()):
-            action_name = self.shortcuts_table.item(row, _ACTION_COLUMN).text().casefold()
-            self.shortcuts_table.setRowHidden(row, searched_text not in action_name)
+        filter_table_rows(self.shortcuts_table, search_text, _ACTION_COLUMN)

@@ -243,3 +243,14 @@ def test_the_core_shared_pieces_live_in_one_place():
     ]
 
     assert not scattered_uses, "\n".join(scattered_uses)
+
+
+def test_every_search_is_a_search_field():
+    """Esc empties every search: a QLineEdit used as a search is a SearchField (ui/common/search_field.py)."""
+    plain_searches = [
+        str(module_path.relative_to(SOURCE_ROOT))
+        for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
+        if re.search(r"search_field = QLineEdit\(|setFilterFixedString\(", module_path.read_text(encoding="utf-8"))
+    ]
+
+    assert not plain_searches, "Use SearchField / SearchProxyModel: " + ", ".join(plain_searches)

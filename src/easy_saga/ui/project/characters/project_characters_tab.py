@@ -9,11 +9,10 @@ Below the tree, "Similar names" proposes the characters that may be one written
 differently across episodes (arrows + Return, or a click, to answer).
 """
 
-from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QLabel,
-    QLineEdit,
     QMenu,
     QMessageBox,
     QSplitter,
@@ -25,6 +24,7 @@ from PySide6.QtWidgets import (
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.core.project.project_characters import CharacterAppearance
@@ -71,14 +71,11 @@ class ProjectCharactersTab(QWidget):
         self.characters_model.setup_renamed.connect(self.setup_renamed)
         self.characters_model.actor_assigned.connect(self.actor_assigned)
         self.characters_model.merge_dropped.connect(self._confirm_merge)
-        self.filter_model = QSortFilterProxyModel(self)
+        # Searched in every column; a matching setup keeps its character.
+        self.filter_model = SearchProxyModel(self, is_recursive=True)
         self.filter_model.setSourceModel(self.characters_model)
-        self.filter_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self.filter_model.setFilterKeyColumn(-1)  # search in every column
-        self.filter_model.setRecursiveFilteringEnabled(True)  # a matching setup keeps its character
-        self.search_field = QLineEdit()
-        self.search_field.setClearButtonEnabled(True)
-        self.search_field.textChanged.connect(self.filter_model.setFilterFixedString)
+        self.search_field = SearchField()
+        self.search_field.textChanged.connect(self.filter_model.set_search_text)
         self.hint_label = QLabel()
         self.hint_label.setWordWrap(True)
         self.characters_tree = self._build_characters_tree()

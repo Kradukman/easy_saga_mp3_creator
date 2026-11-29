@@ -10,8 +10,8 @@ the same everywhere:
 - re-assign: a click on a cell of a column with `choices` opens its list under the cell; the right-click menu of a
   row holds the same lists as submenus, then the owner's actions (`add_row_actions`);
 - free text: a column with `edit_text` is edited in place by a double-click or F2;
-- filters: `set_row_filter(predicate)` and `set_search_text(text)` (any column's text, ignoring case; a parent row
-  stays when one of its children matches);
+- filters: `set_row_filter(predicate)` and `set_search_text(text)` (any column's text, ignoring case and accents;
+  a parent row stays when one of its children matches);
 - Cmd/Ctrl+C copies the current cell.
 """
 
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import is_found
 from easy_saga.ui.common.tables.table_behavior import RowMenuExtender, TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import ColumnChoices, Row, TableColumn
 
@@ -344,7 +345,7 @@ class _RowFilterModel(QSortFilterProxyModel):
 
     def set_search_text(self, search_text: str) -> None:
         self.beginFilterChange()
-        self._search_text = search_text.casefold().strip()
+        self._search_text = search_text.strip()
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def filterAcceptsRow(self, source_row: int, source_parent: QModelIndex | QPersistentModelIndex) -> bool:
@@ -355,7 +356,7 @@ class _RowFilterModel(QSortFilterProxyModel):
         if not self._search_text:
             return True
         return any(
-            self._search_text in (source_model.index(source_row, column, source_parent).data() or "").casefold()
+            is_found(self._search_text, source_model.index(source_row, column, source_parent).data() or "")
             for column in range(source_model.columnCount())
         )
 

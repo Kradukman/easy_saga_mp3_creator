@@ -17,7 +17,6 @@ from PySide6.QtCore import (
     QModelIndex,
     QPersistentModelIndex,
     QPoint,
-    QSortFilterProxyModel,
     Qt,
     Signal,
 )
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableView, QWidget
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.search_field import SearchProxyModel
 from easy_saga.ui.common.tables.table_behavior import TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
@@ -130,7 +130,7 @@ class ScriptOccurrenceTable(QTableView):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.occurrence_model = ScriptOccurrenceTableModel()
-        self._sort_proxy_model = QSortFilterProxyModel(self)
+        self._sort_proxy_model = SearchProxyModel(self)  # searched in every column
         self._sort_proxy_model.setSourceModel(self.occurrence_model)
         self.setModel(self._sort_proxy_model)
         self._configure_view()
@@ -152,9 +152,7 @@ class ScriptOccurrenceTable(QTableView):
 
     def set_filter_text(self, filter_text: str) -> None:
         """Show only the rows with this text in a column (scene, character, setup or text), ignoring case."""
-        self._sort_proxy_model.setFilterKeyColumn(-1)
-        self._sort_proxy_model.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self._sort_proxy_model.setFilterFixedString(filter_text)
+        self._sort_proxy_model.set_search_text(filter_text)
 
     def enable_line_dragging(self) -> None:
         """The selected rows can be dragged onto a view that takes script lines (e.g. a character)."""
