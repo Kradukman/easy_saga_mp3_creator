@@ -1,0 +1,176 @@
+"""Rushes ▸ Takes: every take in one table, filtered on rush, character and kind, re-assigned, played below."""
+
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.ui.episode.rushes.rushes_section import TAKES_TAB_INDEX
+from easy_saga.ui.episode.rushes.takes.rush_takes_tab import FILTER_KINDS
+from easy_saga.ui.episode.rushes.takes.takes_table import DIALOG_COLUMN, KIND_COLUMN, NOT_LINKED
+from rushes_section_fixtures import _build_section
+
+
+def _build_takes_tab(qtbot, tmp_path, monkeypatch):
+    section = _build_section(qtbot, tmp_path, monkeypatch, tab_index=TAKES_TAB_INDEX)
+    return section, section.takes_tab
+
+
+def test_every_take_with_its_character_and_the_rush_and_character_filters(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    assert _combo_texts(takes_tab.rush_combo) == ["All rushes (4)", "take.wav (4)"]
+    assert _combo_texts(takes_tab.character_combo) == ["All characters (4)", "JOE (2)", "NELI (2)"]
+    assert section.view_selector.view_buttons["takes"].text() == "Takes (4)"
+    table = takes_tab.takes_table
+    assert [row[:3] for row in table.list_shown_rows()] == [
+        ["Hello all.", "JOE", "Good take"],
+        ["Par ici, vite ! La porte est fermée.", "NELI", "Good take"],
+        ["Par ici, vite ! La porte est fermée.", "NELI", "Bad take"],
+        ["Attends-moi, je ne vois rien.", "JOE", "Good take"],
+    ]
+    assert takes_tab.count_label.text() == "4 of 4 takes"
+
+    takes_tab.select_character("NELI")
+    assert [row[1:3] for row in table.list_shown_rows()] == [["NELI", "Good take"], ["NELI", "Bad take"]]
+    assert table.list_shown_rows()[0][3:] == ["100 %", "take.wav", "00:00:02.000"]
+
+    takes_tab.select_rush(section.rushes_tab.get_rush_paths()[0])
+    assert len(table.list_shown_rows()) == 2  # the rush's NELI takes
+    table.set_shown_rush("/elsewhere/other.wav")
+    assert table.list_shown_rows() == []
+
+    takes_tab.select_rush(None)
+    takes_tab.select_character(None)
+    assert len(table.list_shown_rows()) == 4
+
+
+def _combo_texts(combo):
+    return [combo.itemText(row) for row in range(combo.count())]
+
+
+def test_the_kind_filter_keeps_the_checked_kinds_several_at_once(qtbot, tmp_path, monkeypatch):
+    _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+
+    takes_tab.set_shown_kinds({TakeKind.BAD})
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Bad take"]
+    assert takes_tab.count_label.text() == "1 of 2 takes"
+
+    takes_tab.set_shown_kinds({TakeKind.GOOD, TakeKind.BAD})
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Good take", "Bad take"]
+
+
+def test_a_click_on_a_take_shows_it_below_and_its_kind_is_changed_in_the_table(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    table = takes_tab.takes_table
+    table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
+    assert takes_tab.clip_block is not None and takes_tab.clip_block.segment.text == "Par ici, vite"
+
+    chosen = table.chosen_take
+    table.kind_chosen.emit(chosen, TakeKind.BLOOPER)  # what the Kind cell's list sends
+
+    assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER  # saved
+    kind_index = table.proxy_model.index(1, KIND_COLUMN)
+    assert kind_index.data() == "Blooper" and not kind_index.data(Qt.ItemDataRole.FontRole).italic()  # the user's
+    assert takes_tab.clip_block.get_chosen_kind() == TakeKind.BLOOPER  # the block too
+
+
+def test_a_kind_chosen_in_the_block_updates_the_row(qtbot, tmp_path, monkeypatch):
+    _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    table = takes_tab.takes_table
+    table.takes_view.setCurrentIndex(table.proxy_model.index(0, DIALOG_COLUMN))
+
+    takes_tab.clip_block.kind_chosen.emit(TakeKind.IMPROVISATION)
+
+    assert table.list_shown_rows()[0][2] == "Improvisation"
+
+
+def test_an_edit_in_the_characters_tab_shows_in_takes(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    section.rushes_tab.blocks[0].transcript_panel.unlink(2)  # the bad take is not NELI's any more
+
+    assert len(takes_tab.takes_table.list_shown_rows()) == 1
+    assert takes_tab.character_combo.currentText() == "NELI (1)"
+    assert _combo_texts(takes_tab.character_combo)[-1] == "Not linked to a character (1)"
+
+    takes_tab.select_character(NOT_LINKED)
+    takes_tab.set_shown_kinds(set(FILTER_KINDS))  # its kind went with its link
+    assert [row[:4] for row in takes_tab.takes_table.list_shown_rows()] == [["Par ici, vite", "", "No kind", ""]]
+    assert takes_tab.count_label.text() == "1 of 1 takes"
+
+
+def test_not_a_take_is_hidden_at_first_and_shown_when_checked(qtbot, tmp_path, monkeypatch):
+    _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    takes_tab.takes_table.kind_chosen.emit(_first_take(takes_tab), TakeKind.NOT_A_TAKE)  # the good take
+    not_a_take_action = takes_tab.kind_filter_button.kind_actions[TakeKind.NOT_A_TAKE]
+
+    assert not not_a_take_action.isChecked()
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Bad take"]
+
+    not_a_take_action.setChecked(True)
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Not a take", "Bad take"]
+
+
+def test_the_kinds_menu_selects_or_deselects_all_and_stays_open(qtbot, tmp_path, monkeypatch):
+    _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    button = takes_tab.kind_filter_button
+    menu = button.kind_menu
+    assert [action.text() for action in menu.actions() if not action.isSeparator()] == [
+        "Select all",
+        "Deselect all",
+        "Good take",
+        "Bad take",
+        "Not a take",
+        "Improvisation",
+        "Outtake",
+        "Blooper",
+        "No kind",
+    ]
+    assert button.text() == "Kinds: 6 of 7"  # Not a take unticked at first
+
+    button.deselect_all_action.trigger()
+    assert takes_tab.takes_table.list_shown_rows() == [] and button.text() == "Kinds: None"
+
+    menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+    qtbot.waitUntil(menu.isVisible)
+    bad_take_rect = menu.actionGeometry(button.kind_actions[TakeKind.BAD])
+    QTest.mouseClick(menu, Qt.MouseButton.LeftButton, pos=bad_take_rect.center())
+    assert menu.isVisible()  # still open: tick another one
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Bad take"]
+    assert button.text() == "Kinds: Bad take"
+    menu.hide()
+
+    button.select_all_action.trigger()
+    assert len(takes_tab.takes_table.list_shown_rows()) == 4 and button.text() == "Kinds: All"
+
+
+def test_each_row_has_a_kind_list_and_a_kind_picked_in_it_is_saved(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    table = takes_tab.takes_table
+    table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
+    qtbot.waitUntil(lambda: _kind_list(table, 1) is not None)
+    assert [_kind_list(table, row).currentText() for row in range(2)] == ["Good take", "Bad take"]
+
+    kind_list = _kind_list(table, 1)
+    kind_list.setCurrentIndex(kind_list.findText("Blooper"))
+    kind_list.activated.emit(kind_list.currentIndex())  # what a pick in the list sends
+
+    transcript = section.rushes_tab.get_rush_transcripts()[0]
+    qtbot.waitUntil(lambda: section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER)
+    assert transcript is not section.rushes_tab.get_rush_transcripts()[0]  # saved through the Rushes tab
+    assert table.list_shown_rows()[1][2] == "Blooper"
+    assert table.chosen_take.row == 2 and takes_tab.clip_block.get_chosen_kind() == TakeKind.BLOOPER
+    qtbot.waitUntil(lambda: _kind_list(table, 1) is not None)
+    assert _kind_list(table, 1).currentText() == "Blooper" and not _kind_list(table, 1).font().italic()
+
+
+def _kind_list(table, row):
+    return table.takes_view.indexWidget(table.proxy_model.index(row, KIND_COLUMN))
+
+
+def _first_take(takes_tab):
+    return takes_tab.takes_table.proxy_model.index(0, DIALOG_COLUMN).data(Qt.ItemDataRole.UserRole + 1)

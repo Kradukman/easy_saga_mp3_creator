@@ -901,6 +901,39 @@
     </message>
 </context>
 <context>
+    <name>KindFilterButton</name>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="62"/>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="63"/>
+        <source>Deselect all</source>
+        <translation>Tout désélectionner</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="75"/>
+        <source>Kinds: All</source>
+        <translation>Types : tous</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="77"/>
+        <source>Kinds: None</source>
+        <translation>Types : aucun</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="79"/>
+        <source>Kinds: {0}</source>
+        <translation>Types : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/kind_filter_button.py" line="81"/>
+        <source>Kinds: {0} of {1}</source>
+        <translation>Types : {0} sur {1}</translation>
+    </message>
+</context>
+<context>
     <name>LayoutSaveChoicesDialog</name>
     <message>
         <location filename="../ui/episode/script/layout_saving.py" line="92"/>
@@ -2266,6 +2299,44 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
     </message>
 </context>
 <context>
+    <name>RushTakesTab</name>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="113"/>
+        <source>Rush:</source>
+        <translation>Rush :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="114"/>
+        <source>Character:</source>
+        <translation>Personnage :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="115"/>
+        <source>Click a take to listen to it here.</source>
+        <translation>Cliquez sur une prise pour l’écouter ici.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="130"/>
+        <source>All rushes ({0})</source>
+        <translation>Tous les rushes ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="143"/>
+        <source>Not linked to a character</source>
+        <translation>Non lié à un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="144"/>
+        <source>All characters ({0})</source>
+        <translation>Tous les personnages ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="169"/>
+        <source>{0} of {1} takes</source>
+        <translation>{0} prises sur {1}</translation>
+    </message>
+</context>
+<context>
     <name>RushTranscriptPanel</name>
     <message>
         <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="347"/>
@@ -2544,14 +2615,19 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushesSection</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_section.py" line="53"/>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="56"/>
         <source>Rushes ({0})</source>
         <translation>Rushs ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_section.py" line="54"/>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="57"/>
         <source>Characters ({0})</source>
         <translation>Personnages ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="59"/>
+        <source>Takes ({0})</source>
+        <translation>Prises ({0})</translation>
     </message>
 </context>
 <context>
@@ -4175,6 +4251,61 @@ grincement = creak</translation>
         <location filename="../ui/episode/rushes/take_kind_presentation.py" line="20"/>
         <source>Blooper</source>
         <translation>Bêtisier</translation>
+    </message>
+</context>
+<context>
+    <name>TakesTable</name>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="48"/>
+        <source>No kind</source>
+        <translation>Sans type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="141"/>
+        <source>Dialog</source>
+        <translation>Réplique</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="142"/>
+        <source>Character</source>
+        <translation>Personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="143"/>
+        <source>Kind</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="144"/>
+        <source>Score</source>
+        <translation>Score</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="145"/>
+        <source>Rush</source>
+        <translation>Rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="146"/>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="150"/>
+        <source>How alike the take and its dialog are (the linking&apos;s score)</source>
+        <translation>À quel point la prise ressemble à sa réplique (le score de la liaison)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="163"/>
+        <source>Linked to no dialog. The clip says:
+{0}</source>
+        <translation>Liée à aucune réplique. Le clip dit :
+{0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="172"/>
+        <source>The kind of this take</source>
+        <translation>Le type de cette prise</translation>
     </message>
 </context>
 <context>

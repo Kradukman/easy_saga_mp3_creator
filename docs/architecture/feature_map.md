@@ -256,16 +256,28 @@ Table: Voice (hidden until found) / Kind / Dialog columns + row menu (`rush_tran
 a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake rows greyed, their kind "Outtake" in
 italics when it comes from the voice; Voice ▸ → `voice_chosen` →
 `RushTranscriptPanel.set_voice`, the linking runs again), `dialog_picker_dialog.py`.
-`rushes_section.py`: view buttons Rushes (n) | Characters (n) (`ui/common/view_button_row.py`, shared with Script).
+`rushes_section.py`: view buttons Rushes (n) | Characters (n) | Takes (n) (`ui/common/view_button_row.py`, shared with Script).
+Shared by Characters and Takes: `clip_block.py` (a take's player; not `ui/common/audio_player_block.py`, which is the
+sound library's / sound design's) and `clip_editing.py` (`ClipEditing`: every edit of a clip block through
+`RushesTab.set_transcript`, `is_writing`, `clips_changed`).
 `characters/`, laid out like Script ▸ Characters: `rush_characters_tab.py` (assembles; edits through
-`RushesTab.set_transcript`), `character_dialog_lists.py` (searchable, sortable tree views: characters with a red /
+`ClipEditing`), `character_dialog_lists.py` (searchable, sortable tree views: characters with a red /
 orange / green mark — `get_completeness_token`, theme tokens `danger` / `warning` / `success` —, their dialogs with take
-counts, Next missing dialog button), `clip_takes_panel.py` (framed column of folding sections), `clip_block.py` (waveform around
+counts, Next missing dialog button), `clip_takes_panel.py` (framed column of folding sections), `../clip_block.py` (waveform around
 the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
 `similar_clips_table.py` (Similarity, Play through `RushBlock.play_clip`, Link here; a row can be several lines to join:
-`SimilarClipRow`, joined by `RushCharactersTab._link_clip`). Its rows: `new_clip_linking.list_possible_takes`
+`SimilarClipRow`, joined by `ClipEditing.link_clip`). Its rows: `new_clip_linking.list_possible_takes`
 (`find_similar_clips` + the split takes of each rush pointing to the dialog, cached per transcripts); a dialog without
 a take opens the section as "Possible takes (N)" (`ClipTakesPanel.set_similar_clips`).
+`takes/`: `rush_takes_tab.py` (`RushTakesTab`: every clip listed once by `core/.../character_takes.list_rush_clips`
+(linked ones in dialog then recording order, then those linked to no dialog; score = `measure_similarity`, None
+without a dialog); Rush combo "All rushes" / each rush, Character combo "All characters" / the rush's characters /
+"Not linked to a character" (`takes_table.NOT_LINKED`) (`_fill_combo`, choices kept), `kind_filter_button.py`
+(`KindFilterButton`: menu Select all / Deselect all + one checkable entry per kind, stays open on a click;
+"Not a take" unticked at first), "N of M takes", the chosen take's `ClipBlock` under the table) and `takes_table.py`
+(Dialog | Character | Kind | Score | Rush | Start; an unlinked clip shows its own text in italics; `_TakesFilterModel`
+filters on rush, character and kinds; Kind cells are `_KindDelegate` combo boxes (persistent
+editors for the rows in view only: `_show_kind_lists_in_view`) → `kind_chosen` → `ClipEditing.set_kind`). Section button "Takes (N)": every clip of the rushes.
 Volume (never written into the audio file): `core/episode/rushes/rush_gain.py` (`RushGain` passages in dB, add / reset,
 `get_gain_factors`, `apply_gain_to_peaks`; saved as `Episode.rush_gains`). A vertical drag (`rush_view_box.gain_dragged`)
 → `WaveformView.gain_change_requested` (clip, else selection, else whole rush; "+6.0 dB" label) → `ui/common/audio_volume.py`

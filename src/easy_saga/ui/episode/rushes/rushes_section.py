@@ -1,5 +1,5 @@
-"""The Rushes feature of an episode: its tabs, Rushes (the audio files) and Characters (the takes of each dialog),
-as the Script feature's view buttons, with their counts."""
+"""The Rushes feature of an episode: its tabs, Rushes (the audio files), Characters (the takes of each dialog) and
+Takes (every take of a character), as the Script feature's view buttons, with their counts."""
 
 from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
@@ -9,14 +9,15 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.episode.rushes.characters.rush_characters_tab import RushCharactersTab
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
+from easy_saga.ui.episode.rushes.takes.rush_takes_tab import RushTakesTab
 
-RUSHES_VIEW, CHARACTERS_VIEW = "rushes", "characters"
-RUSHES_TAB_INDEX, CHARACTERS_TAB_INDEX = range(2)
-_VIEW_KEYS = (RUSHES_VIEW, CHARACTERS_VIEW)
+RUSHES_VIEW, CHARACTERS_VIEW, TAKES_VIEW = "rushes", "characters", "takes"
+RUSHES_TAB_INDEX, CHARACTERS_TAB_INDEX, TAKES_TAB_INDEX = range(3)
+_VIEW_KEYS = (RUSHES_VIEW, CHARACTERS_VIEW, TAKES_VIEW)
 
 
 class RushesSection(QWidget):
-    """The view buttons over the two tabs; the Characters tab works on the Rushes tab's transcripts."""
+    """The view buttons over the three tabs; Characters and Takes work on the Rushes tab's transcripts."""
 
     def __init__(
         self,
@@ -27,11 +28,13 @@ class RushesSection(QWidget):
         super().__init__()
         self.rushes_tab = RushesTab(rush_paths, rush_transcripts, rush_gains)
         self.characters_tab = RushCharactersTab(self.rushes_tab)
+        self.takes_tab = RushTakesTab(self.rushes_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
         self.tab_pages = QStackedWidget()
         self.tab_pages.addWidget(self.rushes_tab)
         self.tab_pages.addWidget(self.characters_tab)
+        self.tab_pages.addWidget(self.takes_tab)
         section_layout = QVBoxLayout(self)
         section_layout.setContentsMargins(0, 0, 0, 0)
         section_layout.setSpacing(0)
@@ -47,8 +50,10 @@ class RushesSection(QWidget):
         self.tab_pages.setCurrentIndex(tab_index)
 
     def retranslate(self) -> None:
-        """Button texts with their counts: the rushes, the characters who have dialogs."""
+        """Button texts with their counts: the rushes, the characters who have dialogs, the clips (Takes)."""
         rush_count = len(self.rushes_tab.get_rush_paths())
         character_count = self.characters_tab.count_characters()
         self.view_selector.view_buttons[RUSHES_VIEW].setText(self.tr("Rushes ({0})").format(rush_count))
         self.view_selector.view_buttons[CHARACTERS_VIEW].setText(self.tr("Characters ({0})").format(character_count))
+        take_count = sum(len(transcript.segments) for transcript in self.rushes_tab.get_rush_transcripts())
+        self.view_selector.view_buttons[TAKES_VIEW].setText(self.tr("Takes ({0})").format(take_count))
