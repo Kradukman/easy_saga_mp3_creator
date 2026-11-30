@@ -93,6 +93,8 @@ src/easy_saga/ui/
   - a model download (size, state, Download / Cancel, progress) → `model_download_box.py` on the app's
     `model_download.py`; a cancellable one-at-a-time queue of background analyses → `background_queue.py`;
   - the app's data or cache folder → `app_folders.py`; a splitter that keeps its sizes → `remembered_splitter.py`;
+  - a picture fitted to the width it is given (the logo) → `scaled_image_label.py`; pictures shipped with the app go
+    in `ui/common/images/` (listed in `package-data`), small copies, never the full-size originals;
   - Space plays the audio block used last → `audio_block.install_space_to_play`;
   - a dialog's Close → `QDialogButtonBox(Close)` (placed and translated by Qt), never a hand-made button row.
 - A shared piece used by one feature only stays in that feature's folder (e.g. `rushes/analysis_status_bar.py`,

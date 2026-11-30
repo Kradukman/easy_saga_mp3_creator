@@ -102,14 +102,29 @@ def test_the_sidebar_shows_episodes_and_follows_the_shown_page(qtbot, tmp_path: 
     assert [episode.title for episode in window.project_controller.get_project().episodes] == ["Le retour", "Episode 1"]
 
 
+def test_the_logo_follows_the_width_of_the_tree(qtbot):
+    window = _build_window(qtbot)
+    window.resize(1200, 1400)  # tall enough: the logo's height is not capped (a third of the window)
+    window.show()
+    qtbot.waitExposed(window)
+    splitter = window.centralWidget()
+    splitter.setSizes([260, 940])
+    qtbot.waitUntil(lambda: window.sidebar_panel.logo_label.get_shown_size().width() == 260)
+    splitter.setSizes([180, 1020])
+    qtbot.waitUntil(lambda: window.sidebar_panel.logo_label.get_shown_size().width() == 180)
+
+
 def test_the_project_tree_toggles_from_the_view_menu_and_its_key_outside_text_editing(qtbot):
     window = _build_window(qtbot)
     window.show()
     qtbot.waitExposed(window)
     assert window.sidebar.isVisible()
 
+    logo_label = window.sidebar_panel.logo_label
+    assert logo_label.isVisible() and logo_label.y() < window.sidebar.y()  # the logo above the tree
+
     window.menus.toggle_project_tree_action.trigger()
-    assert not window.sidebar.isVisible()
+    assert not window.sidebar.isVisible() and not logo_label.isVisible()  # hidden with the tree
 
     with qtbot.waitActive(window):
         window.activateWindow()

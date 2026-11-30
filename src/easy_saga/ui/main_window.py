@@ -57,6 +57,7 @@ from easy_saga.ui.navigation.navigation_layout import (
 )
 from easy_saga.ui.navigation.navigation_layout_controller import NavigationLayoutController
 from easy_saga.ui.navigation.navigation_sidebar import NavigationSidebar
+from easy_saga.ui.navigation.sidebar_panel import SidebarPanel
 from easy_saga.ui.project.actors.actors_page import ActorsPage
 from easy_saga.ui.project.characters.project_characters_tab import ProjectCharactersTab
 from easy_saga.ui.project_controller import ProjectController
@@ -142,7 +143,8 @@ class MainWindow(QMainWindow):
         for page in (self.episode_pages, self.characters_tab, self.actors_page):
             self.pages_stack.addWidget(page)
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(self.sidebar)
+        self.sidebar_panel = SidebarPanel(self.sidebar)  # the logo above the tree
+        splitter.addWidget(self.sidebar_panel)
         splitter.addWidget(self.pages_stack)
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([_SIDEBAR_WIDTH, _DEFAULT_WINDOW_SIZE[0] - _SIDEBAR_WIDTH])
@@ -244,7 +246,7 @@ class MainWindow(QMainWindow):
             menus.go_next_episode_action: lambda: self._show_neighbor_episode(1),
             menus.sound_library_action: self.sound_library_window.show_window,
             menus.settings_action: self._show_settings,
-            menus.toggle_project_tree_action: lambda: self.sidebar.setVisible(
+            menus.toggle_project_tree_action: lambda: self.sidebar_panel.setVisible(
                 menus.toggle_project_tree_action.isChecked()
             ),
             menus.toggle_navigator_action: lambda: self._toggle_navigator(is_scenes_only=False),

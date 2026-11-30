@@ -43,6 +43,10 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - A new field saved with the project: model (high) + storage (high) + controller (mid) + `tests/test_project_storage.py`.
 
 ## Project tree (navigation) — `ui/navigation/`
+- The app's logo above the tree: `sidebar_panel.py` (`SidebarPanel`: logo + tree in one panel, shown and hidden
+  together) with `ui/common/scaled_image_label.py` (`ScaledImageLabel`, `APP_LOGO_PATH` →
+  `ui/common/images/app_logo.jpg`, a light copy of `image/`'s logo): fitted to the tree's width at each splitter drag,
+  its height capped to a third of the window.
 - `navigation_sidebar.py`: the tree (project pages, episodes and their nodes), episode rename/reorder/import,
   right-click menus, element drops. Emits `page_requested(page_key)` → `MainWindow.show_page`.
 - `navigation_layout.py`: where each element goes (tree / tab / hidden), saved in QSettings; page keys
@@ -72,7 +76,8 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `file_drop.py` (files dropped), `navigation_element_drag.py` (`ElementDragStarter` / `ElementDropTarget`: tabs, list
   buttons, tree), `context_menu.py` (`show_menu`), `character_menu.py`, `color_icons.py`, `hint_label.py`,
   `model_download_box.py` (on `model_download.py`), `background_queue.py` (`CancellableTaskQueue`: transcripts,
-  voices), `app_folders.py` (data / cache folders), `remembered_splitter.py`. Kept in their place by
+  voices), `app_folders.py` (data / cache folders), `remembered_splitter.py`, `scaled_image_label.py` (a picture
+  fitted to its width). Kept in their place by
   `tests/test_code_quality.py`.
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).

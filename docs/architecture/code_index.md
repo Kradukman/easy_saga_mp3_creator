@@ -1520,6 +1520,13 @@ Follow the language and the light/dark palette: the one place for the `changeEve
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
 
+## src/easy_saga/ui/common/scaled_image_label.py
+A picture that fits the width it is given (the app's logo above the project tree): scaled down keeping its
+- used by: ui.navigation.sidebar_panel
+- class `ScaledImageLabel`
+  - methods: __init__, hasHeightForWidth, heightForWidth, sizeHint, minimumSizeHint, get_shown_size, resizeEvent (+2 private)
+- constants: APP_LOGO_PATH, DEFAULT_MAX_HEIGHT_RATIO
+
 ## src/easy_saga/ui/common/search_field.py
 Searching a list, the same everywhere: the search field (a clear button, Esc empties it) and the filtering.
 - uses: core.common.text_folding
@@ -2854,7 +2861,7 @@ The menu bar of the main window: its menus and actions, their shortcuts and thei
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.common.window_display, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- uses: core.episode.script.editing.page_layouts, i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.highlight_colors, ui.common.retranslation, ui.common.window_display, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.editor.page_layout_dialog, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`
   - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, closeEvent (+30 private)
@@ -2950,7 +2957,7 @@ View ▸ Customize tree…: where each element goes (tree, tab or hidden), all i
 ## src/easy_saga/ui/navigation/navigation_sidebar.py
 Navigation sidebar: the project's pages and its episodes, in a tree.
 - uses: core.episode.script.loading.script_loader, ui.common.context_menu, ui.common.file_drop, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.style_state, ui.navigation.navigation_layout
-- used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller
+- used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller, ui.navigation.sidebar_panel
 - class `NavigationSidebar`: The project tree: project pages, then the episodes.
   - signals: page_requested(str), episode_renamed(str, str), episodes_reordered(list), new_episode_requested(), import_requested(), episode_removal_requested(str), script_files_dropped(list), layout_change_requested(object), customize_requested()
   - methods: __init__, set_project, set_layout, set_episode_scenes, select_page, find_item, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+14 private)
@@ -2958,6 +2965,13 @@ Navigation sidebar: the project's pages and its episodes, in a tree.
 - connects: self.customContextMenuRequested → self._show_context_menu
 - connects: self.selectionModel().currentChanged → self._on_current_item_changed
 - connects: self.tree_model.itemChanged → self._on_item_changed
+
+## src/easy_saga/ui/navigation/sidebar_panel.py
+The left panel of the main window: the app's logo, fitted to the tree's width, above the project tree.
+- uses: ui.common.scaled_image_label, ui.navigation.navigation_sidebar
+- used by: ui.main_window
+- class `SidebarPanel`
+  - methods: __init__
 
 ## src/easy_saga/ui/project/__init__.py
 Project level: what the whole saga shares (characters across episodes, actors).
