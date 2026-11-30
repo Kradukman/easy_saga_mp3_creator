@@ -24,10 +24,6 @@ def test_name_line_with_colon():
     assert cue.name == "Tyfus" and cue.dialog_start is None
 
 
-def test_casting_line_is_not_a_name_line_with_colon():
-    assert _parse_first_line(ScriptLine(text="Tyfus : Siridius"), CharacterCueStyle.NAME_LINE_WITH_COLON) is None
-
-
 def test_centered_name_with_voice_over_suffix():
     line_text = "Mike Powel VO "
     cue = _parse_first_line(ScriptLine(text=line_text, is_centered=True), CharacterCueStyle.CENTERED_NAME_LINE)
@@ -43,9 +39,28 @@ def test_voice_over_prefix_and_parenthesized_qualifier():
     assert cue.name == "Zarbi" and _qualifier_texts(line_text, cue) == ["(voix off)"]
 
 
-def test_centered_sentence_is_not_a_cue():
-    line = ScriptLine(text="Ecrit par Kradukman et Piwil.", is_centered=True)
-    assert _parse_first_line(line, CharacterCueStyle.CENTERED_NAME_LINE) is None
+@pytest.mark.parametrize(
+    ("line", "cue_style", "separator"),
+    [
+        pytest.param(
+            ScriptLine(text="Tyfus : Siridius"), CharacterCueStyle.NAME_LINE_WITH_COLON, "", id="casting line"
+        ),
+        pytest.param(
+            ScriptLine(text="Ecrit par Kradukman et Piwil.", is_centered=True),
+            CharacterCueStyle.CENTERED_NAME_LINE,
+            "",
+            id="centered sentence",
+        ),
+        pytest.param(
+            ScriptLine(text="Mais je te dis que la porte était ouverte : regarde"),
+            CharacterCueStyle.INLINE,
+            ":",
+            id="inline sentence with a colon",
+        ),
+    ],
+)
+def test_a_sentence_looking_like_a_cue_is_not_one(line, cue_style, separator):
+    assert _parse_first_line(line, cue_style, separator) is None
 
 
 def test_name_line_needs_dialog_below():
@@ -78,11 +93,6 @@ def test_inline_cues(line_text, separator, expected_name, expected_qualifiers, e
     assert cue.name == expected_name
     assert _qualifier_texts(line_text, cue) == expected_qualifiers
     assert line_text[cue.dialog_start :].strip() == expected_dialog
-
-
-def test_inline_sentence_with_colon_is_not_a_cue():
-    line = ScriptLine(text="Mais je te dis que la porte était ouverte : regarde")
-    assert _parse_first_line(line, CharacterCueStyle.INLINE, ":") is None
 
 
 def test_inline_dash_separators_are_equivalent():
