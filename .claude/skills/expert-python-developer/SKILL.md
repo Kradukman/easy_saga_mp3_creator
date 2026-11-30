@@ -90,7 +90,19 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 
 ## 5. Re-use existing code
 
-- Before writing a new function, search `src/` (grep for related names) for an existing one that does the job or can be extended.
+- **Before writing a class or a function, go down this ladder, in order** (search `src/` first, see "search for the
+  same idea" below):
+  1. **Re-use it as it is.** A class or function that fulfils the same functionality (the same job, even under
+     another name) is called or instantiated, never rewritten.
+  2. **Extend it** when it almost fits and the addition makes sense for every user: a parameter with a default that
+     keeps today's behavior (`format_time_code(seconds, decimal_separator=".")`), a method, an option. Its current
+     users stay unchanged. If the class would grow past the size limits (§ 5c), inherit instead.
+  3. **Inherit it** when only one feature needs a specific new function or behavior: the subclass adds or overrides
+     just that, and the parent stays generic (the audio blocks inherit `AudioBlock`; the rush queues inherit
+     `CancellableTaskQueue` and give `build_task`, `on_succeeded`). For a function: wrap it, calling it from the
+     feature's own function, instead of copying its body.
+  4. **Create a new one** only when none of the above can work. Say why in its docstring or in the commit (what
+     the existing pieces could not do). If a second user will need it, put it in its shared home right away.
 - Reuse existing project pieces, e.g. `easy_saga.i18n.LanguageManager` for language switching.
 - Prefer the standard library and the packages already in `pyproject.toml`; add a dependency only when it clearly saves
   work, following § 5a.
@@ -98,7 +110,8 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 - **Search for the same idea, not only the same name.** Before writing a helper, grep for what it *does* (e.g.
   `linalg.norm`, `os.replace`, `unicodedata`, `SpellChecker(`), not only for a similar function name: copies of
   one idea often have different names. When you find one, ask the "parent or specific?" question: the shared home
-  gets what every user needs, and each user keeps only what really differs (a word pattern, a decimal separator).
+  gets what every user needs (ladder step 2), and each user keeps only what really differs (a word pattern, a
+  decimal separator), as a parameter, a subclass or a wrapper (step 3).
 - **The shared homes of the core** (`tests/test_code_quality.py` keeps each idea in its home):
   - text folding, accents and ligatures (œ, æ, ß), words of a text → `core/common/text_folding.py`;
   - a file written whole or not at all, a JSON file read with a fallback → `core/common/file_writing.py`;

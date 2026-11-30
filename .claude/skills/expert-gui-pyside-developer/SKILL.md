@@ -62,6 +62,8 @@ src/easy_saga/ui/
 ## 1. Re-use code and widgets
 
 - Before creating a widget, look in `src/easy_saga/ui/common/` and in the feature's folder for one that already does the job or can take a parameter.
+- Widgets follow the re-use ladder of expert-python-developer § 5, in order: re-use the widget as it is, extend it
+  (a parameter, a method useful to every user), inherit it for one feature's specific need, create a new one last.
 - Prefer Qt built-ins over custom widgets: `QTableView`, `QListWidget`, `QFileDialog`, `QMessageBox`,
   `QProgressDialog`, `QSettings`, `QUndoStack`. Use `pyqtgraph` for the waveform and markers.
 - Audio: read and analyze it in `audio/` (no Qt; soundfile, block by block, with a progress callback), play it with
