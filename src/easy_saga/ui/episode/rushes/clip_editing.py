@@ -30,6 +30,7 @@ from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 
 ClipBlocksGetter = Callable[[], list[ClipBlock]]  # the blocks a tab shows (a rush's volume change goes to all)
+Clip = tuple[Path, int]  # (rush path, row of the clip in its transcript)
 
 
 class ClipEditing(QObject):
@@ -72,7 +73,11 @@ class ClipEditing(QObject):
 
     def set_kind(self, rush_path: Path, row: int, take_kind: TakeKind | None) -> None:
         """The user chose the clip's kind (None: no kind); Outtake, Blooper set it aside: `clips_changed`."""
-        self._edit(rush_path, lambda transcript: with_clip_kind(transcript, row, take_kind))
+        self.set_kinds([(rush_path, row)], take_kind)
+
+    def set_kinds(self, clips: list[Clip], take_kind: TakeKind | None) -> None:
+        """The same kind for several clips (each rush written once)."""
+        self._edit_clips(clips, lambda transcript, row: with_clip_kind(transcript, row, take_kind))
         if take_kind in SET_ASIDE_KINDS:
             self.clips_changed.emit()
 
@@ -116,8 +121,20 @@ class ClipEditing(QObject):
 
     def unlink_clip(self, rush_path: Path, row: int) -> None:
         """The clip is not a take of its dialog: it leaves the lists."""
-        self._edit(rush_path, lambda transcript: with_clip_unlinked(transcript, row))
+        self.unlink_clips([(rush_path, row)])
+
+    def unlink_clips(self, clips: list[Clip]) -> None:
+        """Several clips unlinked at once (each rush written once)."""
+        self._edit_clips(clips, with_clip_unlinked)
         self.clips_changed.emit()
+
+    def _edit_clips(self, clips: list[Clip], edit_clip: Callable[[RushTranscript, int], RushTranscript]) -> None:
+        """Apply `edit_clip` to each clip, one write per rush."""
+        rows_by_rush: dict[Path, list[int]] = {}
+        for rush_path, row in clips:
+            rows_by_rush.setdefault(rush_path, []).append(row)
+        for rush_path, rows in rows_by_rush.items():
+            self._edit(rush_path, lambda transcript, rows=rows: _edit_rows(transcript, rows, edit_clip))
 
     def _edit(self, rush_path: Path, edit_transcript: Callable[[RushTranscript], RushTranscript]) -> None:
         """Apply an edit to the clip's rush transcript, through the Rushes tab (shown there, saved)."""
@@ -129,3 +146,11 @@ class ClipEditing(QObject):
         self.is_writing = True
         self._rushes_tab.set_transcript(transcript)
         self.is_writing = False
+
+
+def _edit_rows(
+    transcript: RushTranscript, rows: list[int], edit_clip: Callable[[RushTranscript, int], RushTranscript]
+) -> RushTranscript:
+    for row in rows:
+        transcript = edit_clip(transcript, row)
+    return transcript

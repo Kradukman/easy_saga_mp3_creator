@@ -45,11 +45,16 @@ SEPARATOR = Choice("", None)  # a line between groups of entries
 @dataclass(frozen=True)
 class ColumnChoices:
     """The re-assign list of a column: its title (the submenu's, in the right-click menu), its entries for a row, and
-    what picking one does."""
+    what picking one does.
+
+    `choose_rows`, when given, is called instead of `choose` with every row to change: the selected rows when the
+    clicked one is among them (a table where several rows can be selected), else the clicked row alone.
+    """
 
     title: Callable[[], str]
     list_choices: Callable[[Row], list[Choice]]
-    choose: Callable[[Row, Any], None]
+    choose: Callable[[Row, Any], None] = lambda _row, _value: None
+    choose_rows: Callable[[list[Row], Any], None] | None = None
 
 
 @dataclass(frozen=True)

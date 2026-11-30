@@ -1585,10 +1585,10 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 - uses: ui.common.tables.table_column
 - used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.tables.data_table, ui.episode.script.character_review.character_overview, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `TableBehavior`
-  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, build_row_menu, copy_current_cell (+3 private)
+  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, copy_current_cell (+4 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
 - constants: DEFAULT_WIDTH_CAP
-- connects: choice_action.triggered → lambda _checked, value=choice.value: choices.choose(row, value)
+- connects: choice_action.triggered → lambda _checked, value=choice.value: self._choose(choices, row, value)
 - connects: copy_shortcut.activated → self.copy_current_cell
 - connects: header.sectionResized → self._on_section_resized
 - connects: rows_signal → self.schedule_fit
@@ -1883,7 +1883,7 @@ The edits made on a take's block (`clip_block.py`) in Rushes ▸ Characters and 
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.takes.rush_takes_tab
 - class `ClipEditing`
   - signals: clips_changed()
-  - methods: __init__, build_clip_block, set_kind, link_clip, move_clip, unlink_clip (+5 private)
+  - methods: __init__, build_clip_block, set_kind, set_kinds, link_clip, move_clip, unlink_clip, unlink_clips (+6 private)
 - connects: clip_block.gain_changed → lambda rush_gain, is_finished: self._set_rush_gain(clip_block, rush_g…
 - connects: clip_block.kind_chosen → lambda take_kind: self.set_kind(clip_block.rush_path, clip_block.row,…
 - connects: clip_block.move_requested → lambda: self.move_clip(clip_block.rush_path, clip_block.row, clip_blo…
@@ -2175,7 +2175,7 @@ Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, charact
 - class `RushTakesTab`: All the takes, filtered.
   - methods: __init__, refresh, get_chosen_rush, get_chosen_speaker, select_rush, select_character, set_shown_kinds, showEvent, hideEvent, retranslate (+13 private)
 - constants: FILTER_KINDS, HIDDEN_AT_FIRST
-- connects: move_action.triggered → lambda: self.clip_editing.move_clip(rush_path, take.row, take.text)
+- connects: move_action.triggered → lambda: self.clip_editing.move_clip(Path(take.rush_path), take.row, t…
 - connects: rushes_tab.dialog_lines_changed → self._on_rushes_changed
 - connects: rushes_tab.rushes_changed → self._on_rushes_changed
 - connects: self.character_combo.currentIndexChanged → lambda _index: self._on_character_chosen()
@@ -2183,17 +2183,17 @@ Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, charact
 - connects: self.clip_editing.clips_changed → self.refresh
 - connects: self.kind_filter_button.shown_kinds_changed → lambda _kinds: self._apply_kind_filter()
 - connects: self.rush_combo.currentIndexChanged → lambda _index: self._on_rush_chosen()
-- connects: self.takes_table.kind_chosen → self._on_kind_chosen_in_table
+- connects: self.takes_table.kinds_chosen → self._on_kinds_chosen_in_table
 - connects: self.takes_table.take_chosen → lambda _take: self._show_chosen_take()
-- connects: unlink_action.triggered → lambda: self.clip_editing.unlink_clip(rush_path, take.row)
+- connects: unlink_action.triggered → lambda: self.clip_editing.unlink_clips(_list_clips(takes))
 
 ## src/easy_saga/ui/episode/rushes/takes/takes_table.py
 The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rush, Start, one row per take.
 - uses: audio.time_code, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.episode.rushes.take_kind_presentation
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `TakesTable`
-  - signals: take_chosen(object), kind_chosen(object, object)
-  - methods: __init__, chosen_take, set_row_actions, show_takes, set_shown_kinds, set_shown_rush, set_shown_speaker, count_shown, choose_clip, list_shown_rows (+4 private)
+  - signals: take_chosen(object), kinds_chosen(list, object)
+  - methods: __init__, chosen_take, set_row_actions, list_takes_to_change, show_takes, set_shown_kinds, set_shown_rush, set_shown_speaker, count_shown, choose_clip, list_shown_rows (+4 private)
 - functions: `get_kind_text()`
 - constants: DIALOG_COLUMN, CHARACTER_COLUMN, KIND_COLUMN, SCORE_COLUMN, RUSH_COLUMN, START_COLUMN, NOT_LINKED
 - connects: self.data_table.row_chosen → self.take_chosen

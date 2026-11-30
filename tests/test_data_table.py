@@ -124,3 +124,55 @@ def test_a_tree_keeps_a_parent_whose_child_matches_the_search(qtbot):
     tree.set_rows([("fruits", ["pear", "apple"]), ("vegetables", ["leek"])])
     tree.set_search_text("lee")
     assert tree.list_shown_rows() == [["vegetables"], ["leek"]]
+
+
+def _build_multi_select(qtbot, chosen):
+    color_choices = ColumnChoices(
+        title=lambda: "Color",
+        list_choices=lambda fruit: [Choice(color, color) for color in ("green", "red")],
+        choose_rows=lambda fruits, color: chosen.append(([fruit.name for fruit in fruits], color)),
+    )
+    columns = [
+        TableColumn(lambda: "Name", lambda fruit: fruit.name),
+        TableColumn(lambda: "Color", lambda fruit: fruit.color, choices=color_choices),
+    ]
+    table = DataTable(columns, lambda fruit: fruit.name, is_multi_select=True)
+    qtbot.addWidget(table)
+    table.show()
+    table.set_rows(FRUITS)
+    return table
+
+
+def _select_rows(table, *row_numbers):
+    selection_model = table.view.selectionModel()
+    selection_model.clearSelection()
+    for row_number in row_numbers:
+        selection_model.select(
+            table.proxy_model.index(row_number, 0),
+            selection_model.SelectionFlag.Select | selection_model.SelectionFlag.Rows,
+        )
+
+
+def test_a_pick_on_a_selected_row_changes_every_selected_row_else_only_the_clicked_one(qtbot):
+    chosen = []
+    table = _build_multi_select(qtbot, chosen)
+    _select_rows(table, 0, 2)  # pear, banana
+    pear, apple, _banana = FRUITS
+
+    _pick(table, pear, "red")
+    _pick(table, apple, "green")  # outside the selection: it alone
+
+    assert chosen == [(["pear", "banana"], "red"), (["apple"], "green")]
+
+
+def test_a_right_click_outside_the_selection_selects_that_row(qtbot):
+    table = _build_multi_select(qtbot, [])
+    _select_rows(table, 0, 2)
+    apple_rect = table.view.visualRect(table.proxy_model.index(1, 0))
+    table.behavior._show_row_menu(apple_rect.center())
+    assert [fruit.name for fruit in table.behavior.list_selected_rows()] == ["apple"]
+
+
+def _pick(table, fruit, color):
+    color_menu = table.build_choice_menu(table.columns[1].choices, fruit)
+    next(action for action in color_menu.actions() if action.text() == color).trigger()

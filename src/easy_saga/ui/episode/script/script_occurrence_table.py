@@ -214,7 +214,7 @@ class ScriptOccurrenceTable(QTableView):
         return ColumnChoices(
             title=lambda: self.tr("Re-assign to"),
             list_choices=self._list_character_choices,
-            choose=self._on_character_chosen,
+            choose_rows=self._on_character_chosen,
         )
 
     def _list_character_choices(self, occurrence: ScriptOccurrence) -> list[Choice]:
@@ -225,12 +225,11 @@ class ScriptOccurrenceTable(QTableView):
         ]
         return [*names, SEPARATOR, Choice(self.tr("New character…"), None)]
 
-    def _on_character_chosen(self, occurrence: ScriptOccurrence, name: str | None) -> None:
-        """The selected rows (when the clicked one is among them), else the clicked one, go to `name`."""
-        selected_lines = self.get_selected_line_indexes()
-        line_indexes = selected_lines if occurrence.line_index in selected_lines else [occurrence.line_index]
-        if name != occurrence.speaker_name or len(line_indexes) > 1:
-            self._reassign_lines(line_indexes, name)
+    def _on_character_chosen(self, occurrences: list[ScriptOccurrence], name: str | None) -> None:
+        """The rows to change (`TableBehavior.list_rows_to_change`) go to `name`."""
+        if len(occurrences) == 1 and occurrences[0].speaker_name == name:
+            return  # already said by this character
+        self._reassign_lines(sorted({occurrence.line_index for occurrence in occurrences}), name)
 
     def _show_lines_menu(self, menu_position: QPoint) -> None:
         """Right-click: a row outside the selection becomes the selection, then the owner's actions."""

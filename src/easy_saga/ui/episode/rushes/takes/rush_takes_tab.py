@@ -60,7 +60,7 @@ class RushTakesTab(QWidget):
         self.kind_filter_button.shown_kinds_changed.connect(lambda _kinds: self._apply_kind_filter())
         self.takes_table = TakesTable()
         self.takes_table.take_chosen.connect(lambda _take: self._show_chosen_take())
-        self.takes_table.kind_chosen.connect(self._on_kind_chosen_in_table)
+        self.takes_table.kinds_chosen.connect(self._on_kinds_chosen_in_table)
         self.takes_table.set_row_actions(self._add_take_actions)
         self.takes_table.set_shown_kinds(set(FILTER_KINDS) - HIDDEN_AT_FIRST)
         self.block_area = QWidget()
@@ -182,21 +182,25 @@ class RushTakesTab(QWidget):
             self.clip_block.kind_chosen.connect(lambda _kind: self._show_takes())  # the row's kind
             self.block_layout.insertWidget(0, self.clip_block)
 
-    def _on_kind_chosen_in_table(self, take: CharacterTake, take_kind: TakeKind | None) -> None:
-        self.clip_editing.set_kind(Path(take.rush_path), take.row, take_kind)
+    def _on_kinds_chosen_in_table(self, takes: list[CharacterTake], take_kind: TakeKind | None) -> None:
+        self.clip_editing.set_kinds(_list_clips(takes), take_kind)
         self._show_takes()
         chosen = self.takes_table.chosen_take
-        if chosen is not None and (chosen.rush_path, chosen.row) == (take.rush_path, take.row):
+        if chosen is not None and any((chosen.rush_path, chosen.row) == (take.rush_path, take.row) for take in takes):
             self._show_chosen_take()  # the block shows the new kind
 
     def _add_take_actions(self, take_menu: QMenu, take: CharacterTake) -> None:
-        """A take's right-click menu, after its Kind list: link it elsewhere or unlink it, as in its player."""
-        rush_path = Path(take.rush_path)
+        """A take's right-click menu, after its Kind list: link it elsewhere (one take) or unlink the takes, as in its
+        player. Several takes selected, the clicked one among them: Unlink acts on all of them."""
+        takes = self.takes_table.list_takes_to_change(take)
         move_action = take_menu.addAction(self.tr("Move to another line…"))
-        move_action.triggered.connect(lambda: self.clip_editing.move_clip(rush_path, take.row, take.text))
+        move_action.setEnabled(len(takes) == 1)
+        if len(takes) > 1:
+            move_action.setToolTip(self.tr("Select one take: each take needs its own line"))
+        move_action.triggered.connect(lambda: self.clip_editing.move_clip(Path(take.rush_path), take.row, take.text))
         unlink_action = take_menu.addAction(self.tr("Unlink"))
-        unlink_action.setEnabled(take.dialog_line is not None)
-        unlink_action.triggered.connect(lambda: self.clip_editing.unlink_clip(rush_path, take.row))
+        unlink_action.setEnabled(any(listed_take.dialog_line is not None for listed_take in takes))
+        unlink_action.triggered.connect(lambda: self.clip_editing.unlink_clips(_list_clips(takes)))
 
     def _build_layout(self) -> None:
         top_layout = QHBoxLayout()
@@ -247,3 +251,7 @@ def _is_takes_character(take: CharacterTake, speaker: str | None) -> bool:
     if speaker == NOT_LINKED:
         return take.speaker is None
     return speaker is None or take.speaker == speaker
+
+
+def _list_clips(takes: list[CharacterTake]) -> list[tuple[Path, int]]:
+    return [(Path(take.rush_path), take.row) for take in takes]

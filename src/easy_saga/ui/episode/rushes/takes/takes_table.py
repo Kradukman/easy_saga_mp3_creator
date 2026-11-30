@@ -3,7 +3,8 @@
 A `DataTable` (`ui/common/tables/`), like every table of the app. A clip linked to no dialog shows what it says, in
 italics, with no character nor score. In dialog order at first (a click on a header sorts by that column). The kind
 is re-assigned like in the Rushes tab: a click on the Kind cell opens the list of the kinds (with their color dots),
-also in the right-click menu (`kind_chosen`: the tab applies it). A kind found by the linking is in italics, the
+also in the right-click menu (`kinds_chosen`: the tab applies it). Several takes can be selected (Shift, Cmd/Ctrl-
+click): a kind picked on one of them goes to all of them. A kind found by the linking is in italics, the
 user's in plain text. The rows are filtered on rush (`set_shown_rush`), character (`set_shown_speaker`) and kind
 (`set_shown_kinds`, several at once).
 """
@@ -35,14 +36,14 @@ def get_kind_text(take_kind: TakeKind | None) -> str:
 
 class TakesTable(QWidget):
     take_chosen = Signal(object)  # CharacterTake, or None: another clip chosen
-    kind_chosen = Signal(object, object)  # CharacterTake, TakeKind or None
+    kinds_chosen = Signal(list, object)  # list[CharacterTake], TakeKind or None
 
     def __init__(self) -> None:
         super().__init__()
         self._shown_kinds: set[TakeKind | None] = {None, *ALL_KINDS_IN_MENU_ORDER}
         self._shown_rush_path: str | None = None
         self._shown_speaker: str | None = None
-        self.data_table = DataTable(self._build_columns(), _get_clip)
+        self.data_table = DataTable(self._build_columns(), _get_clip, is_multi_select=True)
         self.data_table.row_chosen.connect(self.take_chosen)
         self.takes_view, self.proxy_model = self.data_table.view, self.data_table.proxy_model
         table_layout = QVBoxLayout(self)
@@ -57,6 +58,10 @@ class TakesTable(QWidget):
     def set_row_actions(self, add_row_actions: RowMenuExtender) -> None:
         """The tab's actions in a take's right-click menu (after the Kind list)."""
         self.data_table.add_row_actions = add_row_actions
+
+    def list_takes_to_change(self, clicked_take: CharacterTake) -> list[CharacterTake]:
+        """The selected takes when `clicked_take` is among them, else it alone."""
+        return self.data_table.behavior.list_rows_to_change(clicked_take)
 
     def show_takes(self, takes: list[CharacterTake]) -> None:
         """These takes (in dialog order); the chosen take stays chosen when it is still there (same clip)."""
@@ -104,7 +109,7 @@ class TakesTable(QWidget):
         kind_choices = ColumnChoices(
             title=lambda: self.tr("Kind"),
             list_choices=lambda take: list_kind_choices(take.kind),
-            choose=lambda take, take_kind: self.kind_chosen.emit(take, take_kind),
+            choose_rows=lambda takes, take_kind: self.kinds_chosen.emit(takes, take_kind),
         )
         return [
             TableColumn(

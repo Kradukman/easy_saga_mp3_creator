@@ -5,7 +5,9 @@ all tables act alike:
 - every column can be resized: those the user has not dragged are fitted to their content (each capped) after the
   rows change; a width the user dragged is kept; the last column stretches;
 - re-assign: a click on a cell of a column that has a list (`choice_columns`) opens that list under the cell, and the
-  row's right-click menu holds the same lists as submenus, then the owner's actions;
+  row's right-click menu holds the same lists as submenus, then the owner's actions; when several rows are selected
+  and the clicked one is among them, the pick goes to all of them (`list_rows_to_change`, `ColumnChoices.choose_rows`);
+  a right-click outside the selection selects that row first;
 - Cmd/Ctrl+C copies the current cell.
 """
 
@@ -89,7 +91,8 @@ class TableBehavior(QObject):
         return self.view.header() if isinstance(self.view, QTreeView) else self.view.horizontalHeader()
 
     def build_choice_menu(self, choices: ColumnChoices, row: Row, parent: QWidget | None = None) -> QMenu:
-        """A column's re-assign list for this row: picking an entry calls `choices.choose(row, value)`."""
+        """A column's re-assign list for this row: picking an entry calls `choices.choose(row, value)` (or
+        `choices.choose_rows` with the rows to change)."""
         choice_menu = QMenu(choices.title(), parent or self.view)
         choice_menu.setToolTipsVisible(True)
         for choice in choices.list_choices(row):
@@ -108,8 +111,27 @@ class TableBehavior(QObject):
                 choice_action.setChecked(choice.is_current)
             choice_action.setEnabled(choice.is_enabled)
             choice_action.setToolTip(choice.tooltip)
-            choice_action.triggered.connect(lambda _checked, value=choice.value: choices.choose(row, value))
+            choice_action.triggered.connect(lambda _checked, value=choice.value: self._choose(choices, row, value))
         return choice_menu
+
+    def list_selected_rows(self) -> list[Row]:
+        """The selected rows, in the shown order."""
+        selected_indexes = sorted(self.view.selectionModel().selectedRows(), key=lambda index: index.row())
+        selected_rows = [self._get_row_at(index) for index in selected_indexes]
+        return [row for row in selected_rows if row is not None]
+
+    def list_rows_to_change(self, clicked_row: Row) -> list[Row]:
+        """The rows an action on `clicked_row` changes: the selected rows when it is among them, else it alone."""
+        selected_rows = self.list_selected_rows()
+        if any(selected_row is clicked_row or selected_row == clicked_row for selected_row in selected_rows):
+            return selected_rows
+        return [clicked_row]
+
+    def _choose(self, choices: ColumnChoices, row: Row, value: object) -> None:
+        if choices.choose_rows is not None:
+            choices.choose_rows(self.list_rows_to_change(row), value)
+        else:
+            choices.choose(row, value)
 
     def build_row_menu(self, row: Row) -> QMenu:
         """A row's right-click menu: each re-assign list (in column order), then the owner's actions."""
@@ -145,9 +167,12 @@ class TableBehavior(QObject):
         self.choice_menu.popup(self.view.viewport().mapToGlobal(cell_rect.bottomLeft()))
 
     def _show_row_menu(self, position: QPoint) -> None:
-        row = self._get_row_at(self.view.indexAt(position))
+        clicked_index = self.view.indexAt(position)
+        row = self._get_row_at(clicked_index)
         if row is None:
             return
+        if not self.view.selectionModel().isRowSelected(clicked_index.row(), clicked_index.parent()):
+            self.view.setCurrentIndex(clicked_index)  # the menu acts on what is shown selected
         self.row_menu = self.build_row_menu(row)
         self.row_menu.aboutToHide.connect(self.row_menu.deleteLater)
         if self.row_menu.actions():

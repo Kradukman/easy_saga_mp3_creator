@@ -2305,12 +2305,17 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
         <translation>{0} prises sur {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="195"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="196"/>
         <source>Move to another line…</source>
         <translation>Déplacer vers une autre réplique…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="197"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="199"/>
+        <source>Select one take: each take needs its own line</source>
+        <translation>Sélectionnez une seule prise : chaque prise a besoin de sa propre réplique</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="201"/>
         <source>Unlink</source>
         <translation>Délier</translation>
     </message>
@@ -4210,53 +4215,53 @@ grincement = creak</translation>
 <context>
     <name>TakesTable</name>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="33"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="34"/>
         <source>No kind</source>
         <translation>Sans type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="111"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="116"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="118"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="123"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="105"/>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="120"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="110"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="125"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="122"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="127"/>
         <source>The kind of this take (click to change it)</source>
         <translation>Le type de cette prise (cliquez pour le changer)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="128"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="133"/>
         <source>Score</source>
         <translation>Score</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="135"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="140"/>
         <source>Rush</source>
         <translation>Rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="141"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="146"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="131"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="136"/>
         <source>How alike the take and its dialog are (the linking&apos;s score)</source>
         <translation>À quel point la prise ressemble à sa réplique (le score de la liaison)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="149"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="154"/>
         <source>Linked to no dialog. The clip says:
 {0}</source>
         <translation>Liée à aucune réplique. Le clip dit :

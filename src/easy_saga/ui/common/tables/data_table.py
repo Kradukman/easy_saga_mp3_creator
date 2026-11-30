@@ -51,9 +51,13 @@ class DataTable(QWidget):
         children: Callable[[Row], list[Row]] | None = None,
         parent: QWidget | None = None,
         row_colors: RowColors | None = None,
+        is_multi_select: bool = False,
     ) -> None:
+        """`is_multi_select`: several rows can be selected (Shift, Cmd/Ctrl-click); a re-assign then changes them all
+        (`ColumnChoices.choose_rows`)."""
         super().__init__(parent)
         self.columns = columns
+        self._is_multi_select = is_multi_select
         self._row_key = row_key
         self._children = children
         self._row_colors = row_colors
@@ -183,7 +187,11 @@ class DataTable(QWidget):
     def _configure_view(self) -> None:
         view = self.view
         configure_table_view(view)
-        view.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        view.setSelectionMode(
+            QAbstractItemView.SelectionMode.ExtendedSelection
+            if self._is_multi_select
+            else QAbstractItemView.SelectionMode.SingleSelection
+        )
         view.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed)
         view.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # the rows' order until a header is clicked
         if isinstance(view, QTableView):

@@ -67,7 +67,7 @@ def test_a_click_on_a_take_shows_it_below_and_its_kind_is_changed_in_the_table(q
     assert takes_tab.clip_block is not None and takes_tab.clip_block.segment.text == "Par ici, vite"
 
     chosen = table.chosen_take
-    table.kind_chosen.emit(chosen, TakeKind.BLOOPER)  # what the Kind cell's list sends
+    table.kinds_chosen.emit([chosen], TakeKind.BLOOPER)  # what the Kind cell's list sends
 
     assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER  # saved
     kind_index = table.proxy_model.index(1, KIND_COLUMN)
@@ -104,7 +104,7 @@ def test_an_edit_in_the_characters_tab_shows_in_takes(qtbot, tmp_path, monkeypat
 def test_not_a_take_is_hidden_at_first_and_shown_when_checked(qtbot, tmp_path, monkeypatch):
     _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
     takes_tab.select_character("NELI")
-    takes_tab.takes_table.kind_chosen.emit(_first_take(takes_tab), TakeKind.NOT_A_TAKE)  # the good take
+    takes_tab.takes_table.kinds_chosen.emit([_first_take(takes_tab)], TakeKind.NOT_A_TAKE)  # the good take
     not_a_take_action = takes_tab.kind_filter_button.kind_check_boxes[TakeKind.NOT_A_TAKE]
 
     assert not not_a_take_action.isChecked()
@@ -197,3 +197,36 @@ def _is_italic(cell_index):
 
 def _first_take(takes_tab):
     return takes_tab.takes_table.data_table.get_row_at(takes_tab.takes_table.proxy_model.index(0, DIALOG_COLUMN))
+
+
+def _select_both_takes(takes_tab):
+    table = takes_tab.takes_table
+    selection_model = table.takes_view.selectionModel()
+    for row_number in (0, 1):
+        selection_model.select(
+            table.proxy_model.index(row_number, DIALOG_COLUMN),
+            selection_model.SelectionFlag.Select | selection_model.SelectionFlag.Rows,
+        )
+    return [table.data_table.get_row_at(table.proxy_model.index(row_number, 0)) for row_number in (0, 1)]
+
+
+def test_several_selected_takes_get_one_kind_and_are_unlinked_together(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    good_take, bad_take = _select_both_takes(takes_tab)
+    data_table = takes_tab.takes_table.data_table
+
+    kind_menu = data_table.build_choice_menu(data_table.columns[KIND_COLUMN].choices, bad_take)
+    next(action for action in kind_menu.actions() if action.text() == "Improvisation").trigger()
+
+    clip_marks = section.rushes_tab.get_rush_transcripts()[0].clip_marks
+    assert {clip_marks[good_take.row].kind, clip_marks[bad_take.row].kind} == {TakeKind.IMPROVISATION}
+    assert [row[2] for row in takes_tab.takes_table.list_shown_rows()] == ["Improvisation", "Improvisation"]
+
+    both_takes = _select_both_takes(takes_tab)
+    row_menu = data_table.build_row_menu(both_takes[0])
+    actions_by_text = {action.text(): action for action in row_menu.actions()}
+    assert not actions_by_text["Move to another line…"].isEnabled()  # each take needs its own line
+    actions_by_text["Unlink"].trigger()
+    clip_marks = section.rushes_tab.get_rush_transcripts()[0].clip_marks
+    assert clip_marks[good_take.row].link is None and clip_marks[bad_take.row].link is None
