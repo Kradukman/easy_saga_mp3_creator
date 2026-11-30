@@ -68,6 +68,10 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 - Do not change public function signatures unless the task requires it; if so, update every caller.
 - Do not touch unrelated files. If you spot an unrelated problem, mention it instead of fixing it.
 - Run `.venv/bin/pytest` after each change; add or update a test for the changed behavior.
+- **A shared piece is tested once, in its own file** (`tests/test_<shared module>.py`): its rules and edge
+  cases there; the tests of a feature that uses it check only what that feature adds (its wiring, its texts, its
+  saving), not the shared rules again. Before deleting a feature's test as a repeat, check that the shared file
+  covers it.
 
 ## 3. Explicit names
 

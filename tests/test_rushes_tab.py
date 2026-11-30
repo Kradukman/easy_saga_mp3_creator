@@ -250,22 +250,33 @@ def test_each_block_seeks_stops_and_zooms_on_its_own(qtbot, tmp_path):
     assert first_block.waveform_view.get_visible_time_range() == (0, 2.0)
 
 
-def test_one_rush_sounds_at_a_time_and_space_goes_to_the_last_one_used(qtbot, tmp_path):
+def test_space_plays_the_rush_used_last(qtbot, tmp_path):
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "first.wav"), _write_rush(tmp_path / "second.wav"))
-    first_block, second_block = rushes_tab.blocks
-    paused_blocks = []
-    for block in (first_block, second_block):
-        block.pause = lambda block=block: paused_blocks.append(block)
+    second_block = rushes_tab.blocks[1]
     toggled_blocks = []
     second_block.toggle_play_pause = lambda: toggled_blocks.append(second_block)
-
-    second_block.on_playing_changed(True)  # it starts playing: every other audio block of the app pauses
-    assert first_block in paused_blocks and second_block not in paused_blocks
 
     second_block.transport_bar.stop_button.click()  # using a block makes it the active one
     rushes_tab.toggle_active_rush()
     assert toggled_blocks == [second_block]
+
+
+def test_a_clip_heard_alone_stops_at_its_end_unless_the_user_paused_it(qtbot, tmp_path):
+    rushes_tab = _build_tab(qtbot)
+    _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
+    block = rushes_tab.blocks[0]
+    pauses = []
+    block.playback.pause = lambda: pauses.append("paused")
+
+    block.play_clip(0.5, 1.0)
+    block.on_position(1.0)
+    assert pauses == ["paused"]  # the clip's end
+
+    block.play_clip(0.5, 1.0)
+    block.on_playing_changed(False)  # the user pauses: the next play goes on past the clip
+    block.on_position(1.5)
+    assert pauses == ["paused"]
 
 
 def test_zoomed_view_follows_the_playhead_while_playing(qtbot, tmp_path):

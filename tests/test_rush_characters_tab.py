@@ -1,18 +1,12 @@
 """Rushes ▸ Characters: each character's dialogs with their takes, and a dialog's takes as clip blocks."""
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QPushButton
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_gain_added
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
-    LINE_TEXT_COLUMN,
-)
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
     LINKED_TO_COLUMN,
     RUSH_COLUMN,
@@ -47,10 +41,9 @@ def test_characters_are_listed_with_their_dialogs_and_takes(qtbot, tmp_path, mon
     assert _view_rows(dialog_lists.dialogs_view) == [("SCÈNE 1", "Par ici, vite ! La porte est fermée.", "2")]
 
 
-def test_the_lists_look_and_search_like_script_characters(qtbot, tmp_path, monkeypatch):
+def test_each_list_has_its_own_search(qtbot, tmp_path, monkeypatch):
     dialog_lists = _build_section(qtbot, tmp_path, monkeypatch).characters_tab.dialog_lists
     characters_view = dialog_lists.characters_view
-    assert characters_view.alternatingRowColors() and characters_view.isSortingEnabled()
 
     dialog_lists.character_search_field.setText("ne")
     assert _view_rows(characters_view) == [("NELI", "1", "2")]
@@ -59,10 +52,6 @@ def test_the_lists_look_and_search_like_script_characters(qtbot, tmp_path, monke
     dialog_lists.select_character("JOE")
     dialog_lists.dialog_search_field.setText("attends")
     assert [row[1] for row in _view_rows(dialog_lists.dialogs_view)] == ["Attends-moi, je ne vois rien."]
-
-    dialog_lists.dialogs_view.setCurrentIndex(dialog_lists.dialogs_view.model().index(0, LINE_TEXT_COLUMN))
-    QTest.keySequence(dialog_lists.dialogs_view, QKeySequence(QKeySequence.StandardKey.Copy))
-    assert QApplication.clipboard().text() == "Attends-moi, je ne vois rien."
 
 
 def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, monkeypatch):
@@ -222,16 +211,6 @@ def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_pat
     ]
     moved_link = section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link
     assert moved_link.line_text == "Attends-moi, je ne vois rien."
-
-
-def test_the_time_codes_of_a_clip_and_its_playback_can_be_selected(qtbot, tmp_path, monkeypatch):
-    characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
-    characters_tab.select_character("NELI")
-    characters_tab.choose_dialog(0)
-    clip_block = characters_tab.takes_panel.clip_blocks[0]
-
-    assert clip_block.times_label.textInteractionFlags() & Qt.TextInteractionFlag.TextSelectableByMouse
-    assert not clip_block.transport_bar.time_code_field.isReadOnly()  # a field: selectable, and a time can be typed
 
 
 def test_a_time_typed_in_a_clip_block_counts_from_the_clips_start(qtbot, tmp_path, monkeypatch):

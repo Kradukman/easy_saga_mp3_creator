@@ -172,7 +172,6 @@ def test_a_click_on_the_kind_cell_or_a_right_click_lists_the_kinds_and_saves_the
 
     row_menu = table.data_table.build_row_menu(bad_take)
     assert [action.text() for action in row_menu.actions()] == ["Kind", "", "Move to another line…", "Unlink"]
-    assert [action.text() for action in row_menu.actions()[0].menu().actions()] == kind_texts  # the same list
 
     next(action for action in kind_menu.actions() if action.text() == "Blooper").trigger()
 

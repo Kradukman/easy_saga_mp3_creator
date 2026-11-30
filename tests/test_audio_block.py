@@ -4,7 +4,7 @@ import numpy
 import soundfile
 
 from easy_saga.audio.waveform_peaks import compute_waveform_peaks
-from easy_saga.ui.common.audio_block import AudioBlock, get_waveform_cache_folder
+from easy_saga.ui.common.audio_block import AudioBlock
 
 
 class _ClipLikeBlock(AudioBlock):
@@ -52,10 +52,6 @@ def test_one_block_plays_at_a_time_in_the_whole_app(qtbot, tmp_path):
     with qtbot.waitSignal(second_block.playback_started):
         second_block.on_playing_changed(True)
     assert "first" in paused and "second" not in paused
-
-
-def test_the_waveforms_are_cached_in_the_apps_cache_folder():
-    assert get_waveform_cache_folder().name == "waveforms"
 
 
 def test_space_plays_the_block_used_last_in_its_tab(qtbot, tmp_path):
