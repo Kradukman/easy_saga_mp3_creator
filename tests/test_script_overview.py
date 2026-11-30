@@ -56,6 +56,9 @@ def test_occurrences_have_scene_and_speaker(tmp_path: Path):
         (Type.SOUND_DESIGN, "[porte]", "SEQUENCE 02"),  # no keyword: the glossary hears a door (to check)
     ]
     assert sound_and_music[1].speaker_name == "Tyfus"
+    music = sound_and_music[1]  # inside a dialog line: its range is only its part of the line (Change type there)
+    line_text = analyzed_script.loaded_script.lines[music.line_index].text
+    assert line_text[music.start : music.end].strip() == "[Générique]"
 
 
 def test_occurrences_of_one_character(tmp_path: Path):

@@ -120,7 +120,9 @@ All tables look and act alike; `tests/test_code_quality.py` checks that every ta
   character, an actor, a contact's kind) is a column's `choices` (`ColumnChoices` of `Choice`s: the current one
   checked, or in bold when it has an icon such as a kind's color dot). A **click on the cell** opens the list under
   it, and the **row's right-click menu** has the same list as a submenu (a table with its own menu, e.g. several rows
-  selected, puts the same list in it). No combo box in a cell (`openPersistentEditor`, `setCellWidget(QComboBox…)`),
+  selected, puts the same list in it). Several rows selected: the pick goes to all of them through the parent
+  (`ColumnChoices.choose_rows`, `TableBehavior.list_rows_to_change`), never a per-table copy of that rule. No combo
+  box in a cell (`openPersistentEditor`, `setCellWidget(QComboBox…)`),
   no double-click to pick a value.
 - **Free text** (a name, a description, a line's text, a contact) is typed in place: double-click or F2
   (`TableColumn.edit_text`).

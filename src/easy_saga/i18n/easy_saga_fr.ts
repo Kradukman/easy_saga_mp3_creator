@@ -3120,12 +3120,12 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTable</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="215"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="231"/>
         <source>Re-assign to</source>
         <translation>Réattribuer à</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="226"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="242"/>
         <source>New character…</source>
         <translation>Nouveau personnage…</translation>
     </message>
@@ -3133,22 +3133,22 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTableModel</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="114"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
         <source>Setup</source>
         <translation>Setup</translation>
     </message>

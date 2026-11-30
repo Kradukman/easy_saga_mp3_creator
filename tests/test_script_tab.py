@@ -17,7 +17,7 @@ from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmb
 from easy_saga.ui.common.ai_models import SharedAiModels
 from easy_saga.ui.episode.script import ai_refinement_controller as ai_refinement_module
 from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH
-from easy_saga.ui.episode.script.line_type_presentation import get_type_color
+from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_name
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW
 from script_tab_fixtures import (
@@ -399,6 +399,45 @@ def test_without_models_the_tab_offers_to_download_them(qtbot, tmp_path: Path):
     assert "download the models" in script_tab.ai_status_label.text()
     with qtbot.waitSignal(script_tab.ai_analysis_requested):
         script_tab.ai_status_label.linkActivated.emit("ai")
+
+
+def _change_type_of_selected_rows(occurrence_table, element_type):
+    from PySide6.QtWidgets import QMenu
+
+    lines_menu = QMenu()
+    occurrence_table._add_change_type_menu(lines_menu)
+    change_type_menu = lines_menu.actions()[0].menu()
+    assert change_type_menu.title() == "Change type"
+    next(action for action in change_type_menu.actions() if action.text() == get_type_name(element_type)).trigger()
+
+
+def test_change_type_in_a_list_tab_retypes_every_selected_row_in_one_undo_step(qtbot, tmp_path: Path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    view_buttons = script_tab.view_selector.view_buttons
+    view_buttons["sound_design"].click()
+    occurrence_table = script_tab.occurrence_table
+    occurrence_table.selectRow(0)
+
+    _change_type_of_selected_rows(occurrence_table, ScriptElementType.MUSIC)
+
+    assert view_buttons["sound_design"].text() == "Sound design (0)"
+    assert view_buttons["music"].text() == "Music (1)"
+    note_count = int(view_buttons["note"].text().rsplit("(", 1)[1].rstrip(")"))
+    view_buttons["dialog"].click()
+    dialog_count = occurrence_table.model().rowCount()
+    occurrence_table.selectRow(0)
+    occurrence_table.selectionModel().select(
+        occurrence_table.model().index(1, 0),
+        occurrence_table.selectionModel().SelectionFlag.Select | occurrence_table.selectionModel().SelectionFlag.Rows,
+    )
+
+    _change_type_of_selected_rows(occurrence_table, ScriptElementType.NOTE)
+
+    assert view_buttons["note"].text() == f"Notes ({note_count + 2})"
+    assert occurrence_table.model().rowCount() == dialog_count - 2  # they left the Dialog tab
+    script_tab.corrections.undo_stack.undo()  # both rows back at once
+    assert occurrence_table.model().rowCount() == dialog_count
+    assert view_buttons["note"].text() == f"Notes ({note_count})"
 
 
 def test_ai_retypes_a_direction_in_the_background(qtbot, tmp_path: Path, monkeypatch):

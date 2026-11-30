@@ -6,7 +6,8 @@ right-click menu is filled by the owner for the selected rows' lines. Model/view
 With `enable_line_dragging`, the selected rows can be dragged (their script lines, `script_line_drag.py`).
 It behaves like every table of the app (`ui/common/tables/table_behavior.py`): resizable columns, Cmd/Ctrl+C, and a
 click on the Character cell of a spoken line opens "Re-assign to" (the characters, then New character…), the same
-list as in the right-click menu (`set_character_choices`).
+list as in the right-click menu (`set_character_choices`). The right-click menu starts with Change type ▸, for the
+selected rows (`set_type_changing`).
 """
 
 from collections.abc import Callable
@@ -24,11 +25,14 @@ from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableView, QWidget
 
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
+from easy_saga.core.project.episode_state import LineRange
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.common.search_field import SearchProxyModel
 from easy_saga.ui.common.tables.table_behavior import TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
+from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.ui.episode.script.script_line_drag import SCRIPT_LINES_MIME_TYPE, build_script_lines_mime_data
 
@@ -140,6 +144,7 @@ class ScriptOccurrenceTable(QTableView):
         self._lines_menu_extender: LinesMenuExtender | None = None
         self._list_character_names: Callable[[], list[str]] = list
         self._reassign_lines: Callable[[list[int], str | None], None] | None = None
+        self._change_types: Callable[[list[LineRange], ScriptElementType], None] | None = None
         self.behavior = TableBehavior(
             self,
             self.get_occurrence_at,
@@ -172,6 +177,17 @@ class ScriptOccurrenceTable(QTableView):
         `reassign_lines(line_indexes, name)` for the selected rows (or the clicked one), None: New character…"""
         self._list_character_names = list_character_names
         self._reassign_lines = reassign_lines
+
+    def set_type_changing(self, change_types: Callable[[list[LineRange], ScriptElementType], None]) -> None:
+        """Right-click ▸ Change type ▸ gives the chosen type to the selected rows' segments (one undo step)."""
+        self._change_types = change_types
+
+    def get_selected_occurrences(self) -> list[ScriptOccurrence]:
+        """The selected rows, in reading order."""
+        selected_rows = {
+            self._sort_proxy_model.mapToSource(index).row() for index in self.selectionModel().selectedRows()
+        }
+        return [self.occurrence_model.get_occurrence(row) for row in sorted(selected_rows)]
 
     def get_occurrence_at(self, proxy_index: QModelIndex) -> ScriptOccurrence | None:
         if not proxy_index.isValid():
@@ -239,8 +255,25 @@ class ScriptOccurrenceTable(QTableView):
         if not self.selectionModel().isRowSelected(clicked_index.row(), clicked_index.parent()):
             self.selectRow(clicked_index.row())
         lines_menu = QMenu(self)
+        self._add_change_type_menu(lines_menu)
         self._lines_menu_extender(lines_menu, self.get_selected_line_indexes())
         show_menu(lines_menu, self.viewport().mapToGlobal(menu_position))
+
+    def _add_change_type_menu(self, lines_menu: QMenu) -> None:
+        """Change type ▸ for the selected rows (the current type checked when they all have it)."""
+        occurrences = self.get_selected_occurrences()
+        if self._change_types is None or not occurrences:
+            return
+        selected_types = {occurrence.element_type for occurrence in occurrences}
+        current_type = next(iter(selected_types)) if len(selected_types) == 1 else None
+        line_ranges = [(occurrence.line_index, occurrence.start, occurrence.end) for occurrence in occurrences]
+        change_types = self._change_types
+        lines_menu.addMenu(
+            build_change_type_menu(
+                lines_menu, self.palette(), current_type, lambda chosen_type: change_types(line_ranges, chosen_type)
+            )
+        )
+        lines_menu.addSeparator()
 
     def _on_row_activated(self, proxy_index: QModelIndex) -> None:
         """Double-click / Enter: tell which script line the row is (not on a Character cell: its list is open)."""

@@ -664,7 +664,7 @@ When two character names are the same name, and where a name is written in a tex
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
@@ -764,7 +764,7 @@ Convert an analyzed script to JSON and back, so a saved script is never analyzed
 ## src/easy_saga/core/project/episode_state.py
 The analysis state of the episode shown in a Script tab, and the one place where it changes.
 - uses: core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.script_line_lookup, core.episode.script.script_structure, core.episode.script.text_format, core.project.project_model
-- used by: ui.episode.script.ai_refinement_controller, ui.episode.script.script_corrections, ui.episode.script.script_tab
+- used by: ui.episode.script.ai_refinement_controller, ui.episode.script.script_corrections, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab
 - class `EpisodeScriptState`: Everything the analysis of one episode depends on; `corrected_script` and `structure` follow every change.
   - methods: __init__, load, to_episode, get_line_lookup, set_imported_script, set_automatic_script, set_corrections, set_edited_elements, with_types_changed, with_types_reset (+3 private)
 
@@ -2215,7 +2215,7 @@ The AI second opinion on the directions of a script: run in the background, canc
 ## src/easy_saga/ui/episode/script/change_type_menu.py
 The "Change type ▸" menu shared by the script view and the script editor.
 - uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.episode.script.line_type_presentation
-- used by: ui.episode.script.editor.script_editor, ui.episode.script.script_text_view
+- used by: ui.episode.script.editor.script_editor, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view
 - functions: `build_change_type_menu()`: The submenu; `on_type_chosen(element_type)` is called when the user picks a type.
 - connects: type_action.triggered → lambda _checked, chosen_type=element_type: on_type_chosen(chosen_type)
 
@@ -2627,13 +2627,13 @@ Whether the navigator (scenes and characters) is shown next to the script, and h
 
 ## src/easy_saga/ui/episode/script/script_occurrence_table.py
 Sortable table of script segments (dialog, sound design, music…) with their context.
-- uses: core.episode.script.script_overview, ui.common.color_theme, ui.common.context_menu, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.line_type_presentation, ui.episode.script.script_line_drag
+- uses: core.episode.script.script_element_type, core.episode.script.script_overview, core.project.episode_state, ui.common.color_theme, ui.common.context_menu, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.change_type_menu, ui.episode.script.line_type_presentation, ui.episode.script.script_line_drag
 - used by: ui.episode.script.character_review.character_overview, ui.episode.script.script_tab_widgets
 - class `ScriptOccurrenceTableModel`: Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type).
   - methods: __init__, set_occurrences, set_is_dark, get_occurrence, is_column_empty, rowCount, columnCount, flags, mimeTypes, mimeData, is_speaker_cell, data, headerData (+1 private)
 - class `ScriptOccurrenceTable`: Sortable table of occurrences; empty columns are hidden; a spoken line's character is re-assigned by a list.
   - signals: line_activated(int)
-  - methods: __init__, set_filter_text, enable_line_dragging, set_lines_menu_extender, set_character_choices, get_occurrence_at, get_selected_line_indexes, get_current_line_index, set_occurrences (+8 private)
+  - methods: __init__, set_filter_text, enable_line_dragging, set_lines_menu_extender, set_character_choices, set_type_changing, get_selected_occurrences, get_occurrence_at, get_selected_line_indexes, get_current_line_index, set_occurrences (+9 private)
 - connects: self.activated → self._on_row_activated
 - connects: self.customContextMenuRequested → self._show_lines_menu
 

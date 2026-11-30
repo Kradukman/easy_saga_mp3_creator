@@ -44,6 +44,7 @@ class ScriptOccurrence:
         element_type: Type of the segment.
         text: Text of the segment.
         is_doubtful: The classifier was not sure about the type.
+        start, end: The segment's place in its line (a sound inside a dialog line is only a part of it).
     """
 
     line_index: int
@@ -52,6 +53,8 @@ class ScriptOccurrence:
     element_type: ScriptElementType
     text: str
     is_doubtful: bool
+    start: int = 0
+    end: int = 0
 
 
 @dataclass(frozen=True)
@@ -128,6 +131,8 @@ def list_occurrences(
                     element_type=segment.element_type,
                     text=script_lines[classified_line.line_index].text[segment.start : segment.end].strip(),
                     is_doubtful=segment.is_doubtful,
+                    start=segment.start,
+                    end=segment.end,
                 )
             )
     return occurrences

@@ -64,7 +64,10 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a
   choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C). Every table uses one of
   them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →
-  `table_behavior.py`; a new re-assign list → a column's `choices`.
+  `table_behavior.py`; a new re-assign list → a column's `choices`. Several rows re-assigned at once (the selected
+  rows when the clicked one is among them): `TableBehavior.list_rows_to_change` + `ColumnChoices.choose_rows`
+  (`DataTable(is_multi_select=True)`: Rushes ▸ Takes; the Script list tabs' Re-assign to). Script list tabs'
+  right-click ▸ Change type ▸ → `ScriptOccurrenceTable._add_change_type_menu` (shared `change_type_menu.py`).
 - **One way each** (`ui/common/`, the list is in `expert-gui-pyside-developer` § 1): `search_field.py` (searches),
   `file_drop.py` (files dropped), `navigation_element_drag.py` (`ElementDragStarter` / `ElementDropTarget`: tabs, list
   buttons, tree), `context_menu.py` (`show_menu`), `character_menu.py`, `color_icons.py`, `hint_label.py`,

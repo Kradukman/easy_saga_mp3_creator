@@ -342,6 +342,7 @@ class ScriptTab(QWidget):
             )
         self.occurrence_table.line_activated.connect(self.views.go_to_script_line)
         self.occurrence_table.set_lines_menu_extender(self.context_menus.add_list_row_actions)
+        self.occurrence_table.set_type_changing(self.corrections.change_types)
         self.list_search_field.textChanged.connect(self.views.on_list_search_changed)
 
     # ----- Events and translations -------------------------------------------------
