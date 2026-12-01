@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import numpy
 
-LOWEST_GAIN_DB = -24.0
-HIGHEST_GAIN_DB = 24.0
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import VolumeRules
 
 
 @dataclass(frozen=True)
@@ -124,4 +124,8 @@ def _merge(pieces: list[GainPassage]) -> tuple[GainPassage, ...]:
 
 
 def _clamp_db(gain_db: float) -> float:
-    return round(min(max(gain_db, LOWEST_GAIN_DB), HIGHEST_GAIN_DB), 2)
+    return round(min(max(gain_db, _get_rules().lowest_gain_db), _get_rules().highest_gain_db), 2)
+
+
+def _get_rules() -> VolumeRules:
+    return get_configuration().rushes.volume

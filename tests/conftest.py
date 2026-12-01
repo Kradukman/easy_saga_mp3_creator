@@ -8,6 +8,7 @@ from PySide6.QtCore import QSettings, QStandardPaths, Qt, QThreadPool
 from PySide6.QtGui import QGuiApplication, QPalette
 from PySide6.QtWidgets import QMessageBox
 
+from easy_saga.core.common.configuration.active import set_configuration
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING
 from easy_saga.ml.model_files import (
     SOUND_MODELS,
@@ -40,6 +41,14 @@ def isolated_app_data_folder(monkeypatch, tmp_path):
     app_data_folder = tmp_path / "app_data"
     monkeypatch.setattr(QStandardPaths, "writableLocation", lambda _location: str(app_data_folder))
     return app_data_folder
+
+
+@pytest.fixture(autouse=True)
+def shipped_configuration():
+    """Each test starts with the values shipped with the app, whatever another test's project changed."""
+    set_configuration(None)
+    yield
+    set_configuration(None)
 
 
 @pytest.fixture(autouse=True)

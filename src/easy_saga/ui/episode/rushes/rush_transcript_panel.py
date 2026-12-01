@@ -20,7 +20,7 @@ from easy_saga.core.episode.rushes.dialog_coverage import (
     measure_dialog_coverage,
 )
 from easy_saga.core.episode.rushes.dialog_matching import (
-    DEFAULT_MATCHING_SETTINGS,
+    MatchingSettings,
     count_takes_by_character,
     measure_similarity,
 )
@@ -80,7 +80,7 @@ class RushTranscriptPanel(QWidget):
         self._error_message = ""
         self._transcript: RushTranscript | None = None
         self._dialog_lines_by_index: dict[int, DialogLine] = {}
-        self._matching_settings = DEFAULT_MATCHING_SETTINGS  # the user's, read at each drawing of the marks
+        self._matching_settings = MatchingSettings()  # the user's, read at each drawing of the marks
         self.status_bar = AnalysisStatusBar()
         self.status_bar.settings_requested.connect(self.speech_settings_requested)
         self.status_bar.action_clicked.connect(self._on_action_clicked)

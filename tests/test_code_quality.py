@@ -5,10 +5,13 @@ classes and modules to split; an entry could only go down.)
 """
 
 import importlib.util
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from hard_coded_numbers import count_inline_numbers, list_named_numbers, read_module
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = REPOSITORY_ROOT / "src" / "easy_saga"
@@ -104,6 +107,33 @@ def _check_limit(
         if sizes.get(name, 0) < allowed_size
     ]
     assert not problems, "\n".join(problems)
+
+
+# What may be tuned is in the configuration files (`easy_saga/config/*.toml`). The numbers still in the code, by module:
+# those left to move, and the facts of a model, a format or Qt. The list may only shrink.
+HARD_CODED_NUMBERS_PATH = REPOSITORY_ROOT / "tests" / "hard_coded_numbers.json"
+CONFIGURATION_LIMITS_HOME = "core/common/configuration/sections.py"
+
+
+def test_no_new_hard_coded_number():
+    """A new threshold, size, delay or count goes in a configuration file (or is a named fact, listed on purpose)."""
+    allowed_numbers = json.loads(HARD_CODED_NUMBERS_PATH.read_text(encoding="utf-8"))
+    problems = []
+    for module_path in SOURCE_ROOT.rglob("*.py"):
+        module_name = module_path.relative_to(SOURCE_ROOT).as_posix()
+        if module_name == CONFIGURATION_LIMITS_HOME:
+            continue
+        allowed = allowed_numbers.pop(module_name, {"named": [], "inline": 0})
+        module_tree = read_module(module_path)
+        named_numbers, inline_count = list_named_numbers(module_tree), count_inline_numbers(module_tree)
+        if named_numbers != set(allowed["named"]) or inline_count != allowed["inline"]:
+            new_names, gone_names = named_numbers - set(allowed["named"]), set(allowed["named"]) - named_numbers
+            problems.append(
+                f"{module_name}: new {sorted(new_names)}, gone {sorted(gone_names)}, "
+                f"written inline {inline_count} (listed {allowed['inline']})"
+            )
+    problems += [f"{module_name}: gone, remove it from the list" for module_name in allowed_numbers]
+    assert not problems, "Use a configuration file, or make the list smaller:\n" + "\n".join(problems)
 
 
 # Qt boilerplate with one helper each in ui/common: what only the helper may write.

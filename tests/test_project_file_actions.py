@@ -4,13 +4,18 @@ project keeps (rushes, transcripts, actors, colors, formatting)."""
 from pathlib import Path
 
 import numpy
+import pytest
 import soundfile
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.history import list_versions
 from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.core.project.project_storage import ProjectFileError
 from easy_saga.ui.common import model_download
+from easy_saga.ui.common.configuration_files import get_personal_configuration_folder
 from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
 from easy_saga.ui.episode.rushes import rush_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
@@ -271,3 +276,32 @@ def test_an_actor_and_a_contact_kind_are_picked_from_lists_like_in_every_table(q
     assert [action.text() for action in actor_menu.actions() if not action.isSeparator()] == ["(no actor)", "Alice"]
     next(action for action in actor_menu.actions() if action.text() == "Alice").trigger()
     qtbot.waitUntil(lambda: jerefa_index.data() == "Alice")
+
+
+def test_each_project_has_its_configuration_and_the_personal_one_comes_back(qtbot, tmp_path):
+    window = _build_window(qtbot)
+    controller = window.project_controller
+    personal_folder = get_personal_configuration_folder()
+    personal_folder.mkdir(parents=True)
+    (personal_folder / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.6\n")
+    first, second = tmp_path / "First.esaga", tmp_path / "Second.esaga"
+    controller.new_project("First")
+    controller.save(first)
+    (first / "config").mkdir()
+    (first / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.9\n")
+
+    controller.open_project(first)
+    assert get_configuration().rushes.matching.good_take_similarity == 0.9
+    controller.save(second)  # under another name: its configuration and its versions too
+    assert (second / "config" / "rushes.toml").read_text() == (first / "config" / "rushes.toml").read_text()
+    assert len(list_versions(second / "config", "rushes")) == 1
+    (second / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.2\n")
+    controller.open_project(second)
+    assert get_configuration().rushes.matching.good_take_similarity == 0.2
+    assert len(list_versions(second / "config", "rushes")) == 2  # edited by hand
+
+    with pytest.raises(ProjectFileError):
+        controller.open_project(tmp_path / "gone.esaga")
+    assert get_configuration().rushes.matching.good_take_similarity == 0.2  # the project open stays
+    controller.new_project("New")
+    assert get_configuration().rushes.matching.good_take_similarity == 0.6

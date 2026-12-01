@@ -5,7 +5,7 @@ are found), its main character is the one it has the most dialogs of; a characte
 "excluded", and the linking runs again without that character's dialogs for the voice (`dialog_matching.py`):
 - with the casting (the project's actor of each character): a character played by another actor than the main one's
   is excluded; one played by the same actor never is (one actor, two characters);
-- otherwise by the counts: under `STRAY_DIALOG_COVERAGE` of the character's dialogs (1 of Han's 21 in Luc's rush), or a
+- otherwise by the counts: under `stray_dialog_coverage` of the character's dialogs (1 of Han's 21 in Luc's rush), or a
   single dialog of a character who has several while the main one has several (Leia's "Et maintenant ?" in Luc's
   rush): a mistake of the linking, not a take.
 A clip whose only match is an excluded character keeps that link, hidden, with the automatic kind Outtake (the Kind
@@ -16,6 +16,8 @@ from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import CoverageRules
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
     RushTranscript,
@@ -26,7 +28,6 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 # Under this share of a character's dialogs in a voice of a rush: the character is not recorded there (tuned on the
 # example: the characters really recorded cover 43 % or more, the stray ones 17 % or less).
-STRAY_DIALOG_COVERAGE = 0.25
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,7 @@ class DialogCoverage:
     total: int
 
     def is_stray(self) -> bool:
-        return self.covered < STRAY_DIALOG_COVERAGE * self.total
+        return self.covered < _get_rules().stray_dialog_coverage * self.total
 
 
 CoverageKey = tuple[int | None, str]  # (voice, None before the voices are found; character)
@@ -142,3 +143,7 @@ def _is_excluded(coverage: DialogCoverage, main_coverage: DialogCoverage, actor_
         return actor_id != voice_actor_id
     is_single_dialog_of_several = coverage.covered == 1 and coverage.total >= 2 and main_coverage.covered >= 2
     return coverage.is_stray() or is_single_dialog_of_several
+
+
+def _get_rules() -> CoverageRules:
+    return get_configuration().rushes.coverage

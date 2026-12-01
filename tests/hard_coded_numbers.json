@@ -1,0 +1,890 @@
+{
+ "audio/gained_audio_stream.py": {
+  "named": [],
+  "inline": 1
+ },
+ "audio/speech_audio.py": {
+  "named": [
+   "SPEECH_SAMPLE_RATE"
+  ],
+  "inline": 0
+ },
+ "audio/srt_file.py": {
+  "named": [],
+  "inline": 5
+ },
+ "audio/time_code.py": {
+  "named": [],
+  "inline": 8
+ },
+ "audio/waveform_peaks.py": {
+  "named": [
+   "SAMPLES_PER_PEAK"
+  ],
+  "inline": 0
+ },
+ "audio/waveform_peaks_cache.py": {
+  "named": [
+   "_CACHE_VERSION"
+  ],
+  "inline": 0
+ },
+ "core/application/sound_library/file_name_words.py": {
+  "named": [
+   "_SHORTEST_ENGLISH_WORD",
+   "_SHORTEST_MISSPELLED_WORD"
+  ],
+  "inline": 1
+ },
+ "core/application/sound_library/library_index.py": {
+  "named": [
+   "_INDEX_VERSION",
+   "_SCORE_DECIMALS"
+  ],
+  "inline": 1
+ },
+ "core/application/sound_library/reaper_database.py": {
+  "named": [],
+  "inline": 1
+ },
+ "core/application/sound_library/reaper_file_list.py": {
+  "named": [
+   "DESCRIPTION_TAG_COUNT",
+   "_LOW_32_BITS"
+  ],
+  "inline": 3
+ },
+ "core/application/sound_library/sound_glossary.py": {
+  "named": [
+   "_SHORTEST_STEM"
+  ],
+  "inline": 0
+ },
+ "core/application/sound_library/sound_tag_fusion.py": {
+  "named": [
+   "CASCADE_CANDIDATE_COUNT",
+   "CASCADE_CANDIDATE_THRESHOLD",
+   "CASCADE_CLAP_AGREEMENT",
+   "CASCADE_TAGGER_SURE",
+   "CLAP_SPREAD",
+   "CLAP_THRESHOLD",
+   "DEFAULT_MAX_TAGS",
+   "DEFAULT_TAGGER_WEIGHT",
+   "NAME_AGREEMENT",
+   "NAME_RESCUE_AGREEMENT",
+   "NAME_RESCUE_CLAP",
+   "NAME_RESCUE_TAGGER",
+   "UNION_TAGGER_THRESHOLD",
+   "UNSUPPORTED_CLAP_SURE",
+   "UNSUPPORTED_TAGGER_SURE",
+   "WEIGHTED_THRESHOLD"
+  ],
+  "inline": 0
+ },
+ "core/application/sound_library/tag_corrections.py": {
+  "named": [
+   "LARGEST_EXAMPLE_COUNT",
+   "SIMILAR_FOR_ADDITION",
+   "SIMILAR_FOR_REMOVAL"
+  ],
+  "inline": 0
+ },
+ "core/application/sound_library/unknown_words.py": {
+  "named": [
+   "SHORTEST_WORD"
+  ],
+  "inline": 0
+ },
+ "core/common/configuration/loading.py": {
+  "named": [
+   "FORMAT_VERSION"
+  ],
+  "inline": 0
+ },
+ "core/common/vectors.py": {
+  "named": [
+   "_SMALLEST_LENGTH"
+  ],
+  "inline": 0
+ },
+ "core/episode/montage/montage_plan.py": {
+  "named": [
+   "DEFAULT_CLIP_FADE_SECONDS",
+   "DIALOG_GAP_SECONDS",
+   "_CLIP_NAME_LENGTH"
+  ],
+  "inline": 0
+ },
+ "core/episode/montage/reaper_project.py": {
+  "named": [],
+  "inline": 3
+ },
+ "core/episode/rushes/dialog_matching.py": {
+  "named": [
+   "_SIMILARITY_MEMO_SIZE"
+  ],
+  "inline": 0
+ },
+ "core/episode/rushes/rush_gain.py": {
+  "named": [],
+  "inline": 4
+ },
+ "core/episode/script/analysis/ai_type_refinement.py": {
+  "named": [
+   "MIN_CHANGING_SIMILARITY_MARGIN",
+   "MIN_CONFIRMING_SIMILARITY_MARGIN",
+   "MIN_RERANKING_CONFIDENCE",
+   "_CLOSEST_EXAMPLES_PER_TYPE",
+   "_CONTEXT_SEARCH_DISTANCE",
+   "_MAX_CONTEXT_CHARACTERS"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/character_cue_parsing.py": {
+  "named": [
+   "_MAX_NAME_LENGTH",
+   "_MAX_NAME_LINE_LENGTH",
+   "_MAX_NAME_WORDS"
+  ],
+  "inline": 1
+ },
+ "core/episode/script/analysis/direction_classification.py": {
+  "named": [
+   "_LONGEST_GLOSSARY_DIRECTION",
+   "_MAX_WORDS_OF_SHORT_DIRECTION"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/paragraph_joining.py": {
+  "named": [
+   "_MIN_CUES_OF_A_SPEAKING_CHARACTER"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/script_analyzer.py": {
+  "named": [
+   "RULES_VERSION"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/script_format_profile.py": {
+  "named": [
+   "_MIN_CUES_PER_REAL_CHARACTER"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/script_line_markers.py": {
+  "named": [
+   "_MAX_DIRECTION_CONTINUATION_LINES",
+   "_MAX_HEADING_WORDS"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/character_identity.py": {
+  "named": [
+   "_MAX_MERGE_CHAIN_LENGTH"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/character_suggestions.py": {
+  "named": [
+   "_GROUP_LINE_NEIGHBORHOOD",
+   "_MAX_LINES_OF_PROBABLE_TYPO",
+   "_MIN_PREFIX_LENGTH",
+   "_MIN_SIMILARITY_RATIO"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/dialog_spelling.py": {
+  "named": [
+   "_ELIDED_PART_MAX_LETTERS",
+   "_LANGUAGE_SAMPLE_WORDS",
+   "_MAX_SUGGESTIONS"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/editing/rtf_writer.py": {
+  "named": [
+   "_TWIPS_PER_CM"
+  ],
+  "inline": 3
+ },
+ "core/episode/script/editing/script_page_look.py": {
+  "named": [
+   "DIALOG_INDENT_CM",
+   "DIRECTION_IN_SPEECH_INDENT_CM"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/loading/readers/pdf_reader.py": {
+  "named": [
+   "_BLANK_LINE_GAP_RATIO",
+   "_CENTER_TOLERANCE_RATIO",
+   "_MIN_INDENT_POINTS",
+   "_SAME_LEFT_TOLERANCE_POINTS",
+   "_SPACE_WIDTH_RATIO"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/loading/readers/plain_text_reader.py": {
+  "named": [
+   "_FULL_LINE_MARGIN",
+   "_MAX_HARD_WRAP_WIDTH",
+   "_MIN_FULL_LINE_COUNT",
+   "_MIN_HARD_WRAP_WIDTH",
+   "_MIN_SHARE_OF_FULL_LINES"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/name_matching.py": {
+  "named": [],
+  "inline": 1
+ },
+ "core/episode/script/script_structure.py": {
+  "named": [],
+  "inline": 2
+ },
+ "core/episode/sound_design/library_sound_ranking.py": {
+  "named": [
+   "SIMILAR_ENOUGH",
+   "SUGGESTED_COUNT"
+  ],
+  "inline": 0
+ },
+ "core/project/project_model.py": {
+  "named": [
+   "_ID_RANDOM_BYTES"
+  ],
+  "inline": 0
+ },
+ "core/project/project_storage.py": {
+  "named": [
+   "FORMAT_VERSION"
+  ],
+  "inline": 0
+ },
+ "core/project/recording_setups.py": {
+  "named": [
+   "_DIALOG_EXCERPT_LENGTH",
+   "_MIN_REPEATED_MARKER_LINES"
+  ],
+  "inline": 0
+ },
+ "ml/clap_audio_features.py": {
+  "named": [
+   "CLAP_SAMPLE_RATE",
+   "LARGEST_WINDOW_COUNT",
+   "_FFT_SIZE",
+   "_HOP_SAMPLES",
+   "_LINEAR_MEL_PER_HERTZ",
+   "_MEL_BAND_COUNT",
+   "_SMALLEST_POWER"
+  ],
+  "inline": 2
+ },
+ "ml/label_reranker.py": {
+  "named": [
+   "_MAX_PROMPT_TOKENS"
+  ],
+  "inline": 1
+ },
+ "ml/model_files.py": {
+  "named": [
+   "_DOWNLOAD_CHUNK_SIZE",
+   "_DOWNLOAD_TIMEOUT_SECONDS"
+  ],
+  "inline": 0
+ },
+ "ml/model_result_cache.py": {
+  "named": [
+   "_EMBEDDING_DECIMALS"
+  ],
+  "inline": 0
+ },
+ "ml/sound_analysis.py": {
+  "named": [
+   "KEPT_SCORE_COUNT"
+  ],
+  "inline": 0
+ },
+ "ml/sound_tagger.py": {
+  "named": [
+   "_LARGEST_CHUNK_COUNT"
+  ],
+  "inline": 0
+ },
+ "ml/speech_transcriber.py": {
+  "named": [
+   "_BEAM_SIZE"
+  ],
+  "inline": 0
+ },
+ "ml/text_embedder.py": {
+  "named": [
+   "_BATCH_SIZE",
+   "_MAX_TOKENS_PER_TEXT"
+  ],
+  "inline": 0
+ },
+ "ml/word_translation.py": {
+  "named": [
+   "_LONGEST_PROPOSAL_WORDS"
+  ],
+  "inline": 1
+ },
+ "ui/application/ai_analysis_dialog.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/application/dialog_matching_box.py": {
+  "named": [
+   "_PAUSE_RANGE_SECONDS",
+   "_SAID_ALIKE_RANGE_PERCENT"
+  ],
+  "inline": 0
+ },
+ "ui/application/highlight_colors_page.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/application/rush_analysis_dialog.py": {
+  "named": [
+   "_SECONDS_PER_MINUTE"
+  ],
+  "inline": 4
+ },
+ "ui/application/settings_dialog.py": {
+  "named": [
+   "_MAX_CLIP_FADE_SECONDS",
+   "_MAX_CLIP_MARGIN_SECONDS"
+  ],
+  "inline": 4
+ },
+ "ui/application/shortcuts_page.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/application/sound_library/library_content.py": {
+  "named": [
+   "_SAVE_DELAY_MS"
+  ],
+  "inline": 0
+ },
+ "ui/application/sound_library/library_folder_tree.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/application/sound_library/library_sound_list.py": {
+  "named": [
+   "_TAGS_COLUMN_WIDTH"
+  ],
+  "inline": 1
+ },
+ "ui/application/sound_library/sound_analysis_dialog.py": {
+  "named": [
+   "_BUTTON_ROW_HEIGHT",
+   "_LARGEST_SCREEN_SHARE",
+   "_MINIMUM_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/application/sound_library/sound_library_window.py": {
+  "named": [
+   "_SOUND_SIDE_HEIGHTS",
+   "_TAGS_EDITOR_WIDTH",
+   "_WINDOW_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/application/sound_library/tag_edit_dialog.py": {
+  "named": [
+   "_MINIMUM_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/application/sound_library/tag_settings_box.py": {
+  "named": [
+   "_GLOSSARY_FIELD_HEIGHT",
+   "_GLOSSARY_SAVE_DELAY_MS",
+   "_LARGEST_TAG_COUNT",
+   "_PERCENT"
+  ],
+  "inline": 0
+ },
+ "ui/application/sound_library/unknown_words_box.py": {
+  "named": [
+   "_TABLE_HEIGHT"
+  ],
+  "inline": 1
+ },
+ "ui/character_rename_flow.py": {
+  "named": [
+   "_UNDO_LINK_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/common/audio_playback.py": {
+  "named": [
+   "_POSITION_INTERVAL_MS"
+  ],
+  "inline": 1
+ },
+ "ui/common/audio_player_block.py": {
+  "named": [
+   "PLAYER_WAVEFORM_HEIGHT"
+  ],
+  "inline": 0
+ },
+ "ui/common/collapsible_section.py": {
+  "named": [
+   "_HEADER_MIN_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/common/color_choice.py": {
+  "named": [
+   "_COLUMN_COUNT",
+   "_SWATCH_SIZE"
+  ],
+  "inline": 4
+ },
+ "ui/common/color_icons.py": {
+  "named": [
+   "_DEFAULT_SIZE"
+  ],
+  "inline": 1
+ },
+ "ui/common/color_theme.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/common/docking/area_drag.py": {
+  "named": [
+   "_CENTER_SHARE",
+   "_HIGHLIGHT_ALPHA"
+  ],
+  "inline": 0
+ },
+ "ui/common/docking/dock_host.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/common/flow_layout.py": {
+  "named": [
+   "_FONT_NAME_CHARACTERS"
+  ],
+  "inline": 3
+ },
+ "ui/common/highlight_colors.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/common/line_sounds/line_sounds_panel.py": {
+  "named": [
+   "LINES_PER_STEP",
+   "PLAYERS_PER_STEP"
+  ],
+  "inline": 0
+ },
+ "ui/common/main_thread_garbage_collector.py": {
+  "named": [
+   "_CHECK_INTERVAL_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/common/model_download_box.py": {
+  "named": [
+   "BYTES_PER_MEGABYTE"
+  ],
+  "inline": 0
+ },
+ "ui/common/remembered_splitter.py": {
+  "named": [
+   "_MAXIMUM_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/common/scaled_image_label.py": {
+  "named": [
+   "DEFAULT_MAX_HEIGHT_RATIO"
+  ],
+  "inline": 0
+ },
+ "ui/common/sound_analysis_settings.py": {
+  "named": [
+   "_WORDS_SIGNATURE_LENGTH"
+  ],
+  "inline": 1
+ },
+ "ui/common/tables/table_behavior.py": {
+  "named": [
+   "DEFAULT_WIDTH_CAP"
+  ],
+  "inline": 0
+ },
+ "ui/common/tables/table_column.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/common/text_scrolling.py": {
+  "named": [
+   "_TOP_THIRD_SCROLL_PASSES"
+  ],
+  "inline": 1
+ },
+ "ui/common/theme/spacing.py": {
+  "named": [
+   "SPACING_L",
+   "SPACING_M",
+   "SPACING_S",
+   "SPACING_XL",
+   "SPACING_XS"
+  ],
+  "inline": 0
+ },
+ "ui/common/theme/style_state.py": {
+  "named": [
+   "_TITLE_FONT_SCALE"
+  ],
+  "inline": 0
+ },
+ "ui/common/theme/theme_stylesheet.py": {
+  "named": [
+   "_DISABLED_TEXT_SHARE"
+  ],
+  "inline": 3
+ },
+ "ui/common/theme/theme_tokens.py": {
+  "named": [
+   "_DEFAULT_RADIUS"
+  ],
+  "inline": 16
+ },
+ "ui/common/transport_bar.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/common/two_level_tree_model.py": {
+  "named": [
+   "_TOP_ROW_INTERNAL_ID"
+  ],
+  "inline": 0
+ },
+ "ui/common/waveform_view.py": {
+  "named": [
+   "CLIP_MARGIN_SECONDS",
+   "_FOLLOW_LEFT_MARGIN",
+   "_SELECTION_ALPHA",
+   "_SHORTEST_VIEW_SECONDS",
+   "_SMALLEST_SELECTION_SECONDS",
+   "_ZOOM_STEP"
+  ],
+  "inline": 10
+ },
+ "ui/common/waveform_view_box.py": {
+  "named": [
+   "PIXELS_PER_DB",
+   "_SWIPE_STEP_FRACTION",
+   "_WHEEL_STEP"
+  ],
+  "inline": 0
+ },
+ "ui/episode/episode_preparation.py": {
+  "named": [
+   "_BAR_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/characters/character_dialog_lists.py": {
+  "named": [
+   "_DEFAULT_LIST_SIZES"
+  ],
+  "inline": 1
+ },
+ "ui/episode/rushes/characters/rush_characters_tab.py": {
+  "named": [
+   "_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/characters/similar_clips_table.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/episode/rushes/clip_block.py": {
+  "named": [
+   "CLIP_WAVEFORM_HEIGHT",
+   "_END_TOLERANCE_SECONDS"
+  ],
+  "inline": 2
+ },
+ "ui/episode/rushes/dialog_linking.py": {
+  "named": [
+   "_LINKING_DELAY_MS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/dialog_picker_dialog.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/episode/rushes/dialogs_table.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/episode/rushes/missing_dialogs_dialog.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/episode/rushes/rush_block.py": {
+  "named": [
+   "WAVEFORM_HEIGHT",
+   "_LISTED_SATURATIONS"
+  ],
+  "inline": 1
+ },
+ "ui/episode/rushes/rush_characters_label.py": {
+  "named": [
+   "SHOWN_CHARACTERS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/rush_transcript_panel.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/episode/rushes/rush_transcript_view.py": {
+  "named": [
+   "_ROW_PADDING",
+   "_VISIBLE_ROWS"
+  ],
+  "inline": 2
+ },
+ "ui/episode/rushes/rush_voices_panel.py": {
+  "named": [
+   "_SHOWN_CHARACTERS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/similar_voices_panel.py": {
+  "named": [
+   "_LISTED_CHARACTERS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/take_kind_presentation.py": {
+  "named": [
+   "_DOT_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/takes/kind_filter_button.py": {
+  "named": [
+   "_LISTED_NAMES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/takes/rush_takes_tab.py": {
+  "named": [
+   "_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/rushes/takes/takes_table.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/episode/script/character_highlight_panel.py": {
+  "named": [
+   "_SWATCH_MARGIN",
+   "_SWATCH_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/character_review/character_overview.py": {
+  "named": [
+   "_DEFAULT_LIST_SIZES",
+   "_DEFAULT_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/character_review/character_stats_model.py": {
+  "named": [
+   "COLUMN_COUNT"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/character_review/group_lines_panel.py": {
+  "named": [
+   "_CHECKBOX_COLUMN_COUNT"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/character_name_completer.py": {
+  "named": [
+   "_POPUP_EXTRA_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/editor_document.py": {
+  "named": [
+   "_SOURCE_INDENT_INCHES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/element_type_gutter.py": {
+  "named": [
+   "GUTTER_WIDTH",
+   "_TAG_FONT_SCALE",
+   "_TAG_RIGHT_PADDING"
+  ],
+  "inline": 1
+ },
+ "ui/episode/script/editor/page_layout_dialog.py": {
+  "named": [
+   "_MAX_INDENT_INCHES",
+   "_MAX_SPACE_LINES",
+   "_MAX_TEXT_WIDTH_INCHES",
+   "_MIN_TEXT_WIDTH_INCHES"
+  ],
+  "inline": 5
+ },
+ "ui/episode/script/editor/pdf_export.py": {
+  "named": [
+   "_LETTER_TEXT_WIDTH_INCHES",
+   "_MILLIMETERS_PER_INCH",
+   "_VERTICAL_MARGIN_MILLIMETERS"
+  ],
+  "inline": 1
+ },
+ "ui/episode/script/editor/script_editor.py": {
+  "named": [
+   "_CHANGE_DEBOUNCE_MILLISECONDS",
+   "_MIN_WRAP_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/script_editor_toolbar.py": {
+  "named": [
+   "_MAX_FONT_SIZE",
+   "_MIN_FONT_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/script_page_layouts.py": {
+  "named": [
+   "DEFAULT_FONT_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/editor/text_format_toolbar.py": {
+  "named": [
+   "_FONT_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/line_type_presentation.py": {
+  "named": [
+   "_COLOR_ICON_SIZE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/script_cursor_selection.py": {
+  "named": [
+   "_PAUSE_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/script_export_dialog.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/episode/script/script_find_bar.py": {
+  "named": [
+   "_PANEL_MARGIN",
+   "_REFRESH_DELAY_MILLISECONDS",
+   "_SEARCH_FIELD_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/script_navigator.py": {
+  "named": [
+   "_DEFAULT_PART_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/script_navigator_layout.py": {
+  "named": [
+   "_DEFAULT_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/script_occurrence_table.py": {
+  "named": [
+   "_COLUMN_COUNT"
+  ],
+  "inline": 1
+ },
+ "ui/episode/script/script_structure_menu.py": {
+  "named": [
+   "_MAX_PROPOSED_SPAN_ENDS",
+   "_SPEECH_LABEL_LENGTH"
+  ],
+  "inline": 0
+ },
+ "ui/episode/sound_design/sound_design_tab.py": {
+  "named": [
+   "_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/main_window.py": {
+  "named": [
+   "_DEFAULT_WINDOW_SIZE",
+   "_SIDEBAR_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/navigation/navigation_sidebar.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/project/actors/actors_page.py": {
+  "named": [
+   "_DEFAULT_SPLITTER_SIZES",
+   "_NOTES_SAVE_DELAY_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/project/characters/character_detail_panel.py": {
+  "named": [
+   "_EPISODE_COLUMN_WIDTH"
+  ],
+  "inline": 0
+ },
+ "ui/project/characters/project_characters_tab.py": {
+  "named": [
+   "_DEFAULT_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/project_controller.py": {
+  "named": [
+   "_AUTOSAVE_DELAY_MILLISECONDS",
+   "_CHARACTER_SYNC_DELAY_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/project_file_actions.py": {
+  "named": [
+   "STATUS_MESSAGE_MILLISECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/recent_projects.py": {
+  "named": [
+   "LARGEST_RECENT_PROJECT_COUNT"
+  ],
+  "inline": 0
+ }
+}

@@ -3,7 +3,7 @@
 from PySide6.QtCore import QObject
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.rushes.dialog_matching import DEFAULT_MATCHING_SETTINGS
+from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings
 from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
 from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, RushTranscript
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -19,8 +19,8 @@ def _transcript(text):
 
 def test_the_signature_follows_every_input():
     transcript = _transcript("Par ici !")
-    signature = compute_linking_signature((transcript,), DIALOGS, {}, DEFAULT_MATCHING_SETTINGS, False)
-    assert signature == compute_linking_signature((transcript,), DIALOGS, {}, DEFAULT_MATCHING_SETTINGS, False)
+    signature = compute_linking_signature((transcript,), DIALOGS, {}, MatchingSettings(), False)
+    assert signature == compute_linking_signature((transcript,), DIALOGS, {}, MatchingSettings(), False)
     changed_inputs = [
         ((_transcript("Par là !"),), DIALOGS, {}, False),
         ((transcript,), (DialogLine(2, "LUC", "SCÈNE 1", "Par là !"),), {}, False),
@@ -28,9 +28,7 @@ def test_the_signature_follows_every_input():
         ((transcript,), DIALOGS, {}, True),  # the text model is there now: the improvisations may change
     ]
     for transcripts, dialog_lines, casting, is_text_model_used in changed_inputs:
-        other = compute_linking_signature(
-            transcripts, dialog_lines, casting, DEFAULT_MATCHING_SETTINGS, is_text_model_used
-        )
+        other = compute_linking_signature(transcripts, dialog_lines, casting, MatchingSettings(), is_text_model_used)
         assert other != signature
 
 

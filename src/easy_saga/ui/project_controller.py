@@ -35,7 +35,7 @@ from easy_saga.core.project.project_actors import (
     with_character_actor,
 )
 from easy_saga.core.project.project_model import Actor, Project, ProjectCharacter
-from easy_saga.core.project.project_storage import LoadedProject, load_project, save_project
+from easy_saga.core.project.project_storage import LoadedProject, ProjectFileError, load_project, save_project
 from easy_saga.core.project.recording_setups import (
     CharacterLine,
     SetupSuggestion,
@@ -52,6 +52,7 @@ from easy_saga.core.project.recording_setups import (
 )
 from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
+from easy_saga.ui.common.configuration_files import copy_project_configuration, use_configuration_of
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.recent_projects import remember_recent_project
 
@@ -74,6 +75,7 @@ class ProjectController(QObject):
         super().__init__(parent)
         self._episode_pages = episode_pages
         self.project_folder: Path | None = None
+        use_configuration_of(None)
         self._project = Project(name=default_project_name)
         self._changed_episode_ids: set[str] = set()
         self._has_unsaved_changes = False
@@ -182,6 +184,7 @@ class ProjectController(QObject):
     def new_project(self, project_name: str) -> None:
         """An untitled project with one empty episode."""
         self.project_folder = None
+        use_configuration_of(None)
         self._show_project(Project(name=project_name))
 
     def open_project(self, project_folder: Path) -> LoadedProject:
@@ -190,7 +193,12 @@ class ProjectController(QObject):
         Raises:
             ProjectFileError: the project cannot be opened.
         """
-        loaded_project = load_project(project_folder)
+        use_configuration_of(project_folder)  # before its scripts are read
+        try:
+            loaded_project = load_project(project_folder)
+        except ProjectFileError:
+            use_configuration_of(self.project_folder)  # the project open until now stays
+            raise
         self.project_folder = project_folder
         QSettings().setValue(LAST_PROJECT_FOLDER_SETTING, str(project_folder))
         remember_recent_project(project_folder)
@@ -211,6 +219,8 @@ class ProjectController(QObject):
             self._project = replace(self._project, name=project_folder.stem)
         self._sync_characters()
         save_project(target_folder, self.get_project(), None if is_new_folder else self._changed_episode_ids)
+        if is_new_folder and self.project_folder is not None:
+            copy_project_configuration(self.project_folder, target_folder)
         self.project_folder = target_folder
         QSettings().setValue(LAST_PROJECT_FOLDER_SETTING, str(target_folder))
         remember_recent_project(target_folder)

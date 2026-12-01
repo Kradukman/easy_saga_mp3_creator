@@ -2,7 +2,8 @@
 
 Computing the peaks (and the saturations) reads the whole file: seconds for a long rush. They are saved in a cache
 folder (one `.npz` per file), named after the file's path and checked against its size and modification time: a
-file changed since is read again. A cache file that cannot be read is ignored (and written again).
+file changed since is read again. Other saturation rules (configuration) have their own cache file. A cache file that
+cannot be read is ignored (and written again).
 """
 
 import hashlib
@@ -13,6 +14,8 @@ import numpy
 
 from easy_saga.audio.saturation_detection import Saturation
 from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks, compute_waveform_peaks
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.rules_signature import sign_rules
 from easy_saga.core.common.file_writing import write_file_atomically
 
 _logger = logging.getLogger(__name__)
@@ -82,5 +85,7 @@ def _get_file_identity(audio_path: Path) -> tuple[float, ...]:
 
 
 def _get_cache_path(audio_path: Path, cache_folder: Path) -> Path:
-    path_hash = hashlib.sha1(str(audio_path.resolve()).encode("utf-8")).hexdigest()
+    saturation = get_configuration().rushes.saturation
+    rules = sign_rules("saturation", (saturation.level, saturation.minimum_run_samples, saturation.merge_gap_seconds))
+    path_hash = hashlib.sha1((str(audio_path.resolve()) + rules).encode("utf-8")).hexdigest()
     return cache_folder / f"{path_hash}.npz"

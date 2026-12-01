@@ -25,6 +25,8 @@ import statistics
 from collections.abc import Callable
 from dataclasses import replace
 
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import ImprovisationRules
 from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
@@ -38,19 +40,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
 )
 from easy_saga.core.common.vectors import dot
 
-# Longest pause before a clip that is still among the takes of a dialog (a longer one: talk, a break).
-IMPROV_LARGEST_GAP_SECONDS = 8.0
-# The next take after an improvisation is at most this many dialogs of the character further.
-IMPROV_LARGEST_SPEAKER_STEP = 2
-# Meaning (e5 cosine) closer to the current dialog than the median of the dialogs around, by this much: improvisation.
-# Measured on the example: "Comment c'est possible ?" +0.14; "C'est bon pour toi ?" (talk) +0.07.
-IMPROV_MEANING_MARGIN = 0.08
-# A variation that says only the end: its first word found in the dialog is past the dialog's first words.
-_VARIATION_LATE_START_WORDS = 2
-_MEANING_NEIGHBOUR_DIALOGS = 10
-# A clip sharing more words with one of the next dialogs than with the current one is a piece of it, not improvised.
-_NEXT_DIALOGS_LOOKED_AT = 3
-_LONG_WORD_LETTERS = 3
+# The meaning margin was measured on the example: "Comment c'est possible ?" +0.14; "C'est bon pour toi ?" (talk) +0.07.
 # Words of the work said between takes (normalized: no accents, lower case, words split at apostrophes).
 _TALK_PHRASES = (
     "script",
@@ -108,7 +98,7 @@ def is_variation_of_dialog(clip_text: str, dialog_text: str) -> bool:
     matching_blocks = [block for block in sequence_matcher.get_matching_blocks() if block.size]
     if not matching_blocks:
         return False
-    if matching_blocks[0].b >= _VARIATION_LATE_START_WORDS:
+    if matching_blocks[0].b >= _get_rules().variation_late_start_words:
         return True
     first_matched_word = matching_blocks[0].a
     after_last_matched_word = matching_blocks[-1].a + matching_blocks[-1].size
@@ -200,7 +190,7 @@ class _ImprovisationDetector:
         if not previous_rows:
             return False
         pause_seconds = transcript.segments[row].start_seconds - transcript.segments[previous_rows[-1]].end_seconds
-        return pause_seconds <= IMPROV_LARGEST_GAP_SECONDS
+        return pause_seconds <= _get_rules().largest_gap_seconds
 
     def _is_next_take_near(self, row: int, current_position: int, take_positions: dict[int, int]) -> bool:
         """The next take is of the current dialog, or at most two dialogs of its character further (or none)."""
@@ -216,12 +206,12 @@ class _ImprovisationDetector:
             for position in range(current_position + 1, next_position + 1)
             if self._dialog_lines[position].speaker == speaker
         )
-        return speaker_steps <= IMPROV_LARGEST_SPEAKER_STEP
+        return speaker_steps <= _get_rules().largest_speaker_step
 
     def _is_closer_to_a_next_dialog(self, clip_text: str, current_position: int) -> bool:
         """The clip shares more real words with one of the next dialogs than with the current one."""
         current_shared_count = _count_shared_long_words(clip_text, self._dialog_lines[current_position].text)
-        last_position = min(len(self._dialog_lines), current_position + _NEXT_DIALOGS_LOOKED_AT + 1)
+        last_position = min(len(self._dialog_lines), current_position + _get_rules().next_dialogs_looked_at + 1)
         return any(
             _count_shared_long_words(clip_text, self._dialog_lines[position].text) > current_shared_count
             for position in range(current_position + 1, last_position)
@@ -231,7 +221,7 @@ class _ImprovisationDetector:
         """No words of talk (unless the meaning is close to the dialog), and not further in meaning than the others."""
         meaning_margin = self._measure_meaning_margin(clip_text, current_position)
         if has_talk_words(clip_text):
-            return meaning_margin is not None and meaning_margin >= IMPROV_MEANING_MARGIN
+            return meaning_margin is not None and meaning_margin >= _get_rules().meaning_margin
         if meaning_margin is not None and meaning_margin < 0:
             return _shares_words(clip_text, self._dialog_lines[current_position].text)
         return True
@@ -240,8 +230,8 @@ class _ImprovisationDetector:
         """How much closer in meaning the clip is to the current dialog than to the dialogs around (None: no model)."""
         if self._embed_texts is None:
             return None
-        first_position = max(0, current_position - _MEANING_NEIGHBOUR_DIALOGS)
-        last_position = min(len(self._dialog_lines), current_position + _MEANING_NEIGHBOUR_DIALOGS + 1)
+        first_position = max(0, current_position - _get_rules().meaning_neighbour_dialogs)
+        last_position = min(len(self._dialog_lines), current_position + _get_rules().meaning_neighbour_dialogs + 1)
         neighbour_positions = [
             position for position in range(first_position, last_position) if position != current_position
         ]
@@ -264,8 +254,12 @@ def _is_same_voice(clip_voice: int | None, take_voice: int | None) -> bool:
 def _count_shared_long_words(clip_text: str, dialog_text: str) -> int:
     """Words in common that carry meaning (3 letters or more: not "tu", "de", "a")."""
     shared_words = set(normalize_words(clip_text)) & set(normalize_words(dialog_text))
-    return sum(1 for word in shared_words if len(word) >= _LONG_WORD_LETTERS)
+    return sum(1 for word in shared_words if len(word) >= _get_rules().long_word_letters)
 
 
 def _shares_words(clip_text: str, dialog_text: str) -> bool:
     return bool(set(normalize_words(clip_text)) & set(normalize_words(dialog_text)))
+
+
+def _get_rules() -> ImprovisationRules:
+    return get_configuration().rushes.improvisation

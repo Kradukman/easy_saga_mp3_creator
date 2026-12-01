@@ -15,9 +15,9 @@ link it elsewhere from the Rushes tab).
 import bisect
 from dataclasses import dataclass, replace
 
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import PossibleTakeRules
 from easy_saga.core.episode.rushes.dialog_matching import (
-    JOIN_LARGEST_CLIP_COUNT,
-    JOIN_LARGEST_PAUSE_SECONDS,
     find_similar_clips,
     score_clip,
 )
@@ -31,11 +31,8 @@ from easy_saga.core.episode.rushes.rush_transcript import (
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
-# Lines joined that look this much like a dialog (and more than each line alone) seem to be one take of it
-# (measured on Luc's rush: "Et maintenant" + "Où est-ce qu'on va ?" for "Et maintenant ? Où va-t'on ?" is 57 %).
-SPLIT_TAKE_SMALLEST_SIMILARITY = 0.5
-# The window never holds more dialogs than this after the last take (a long gap: the takes of a few dialogs missed).
-_LARGEST_WINDOW_DIALOGS = 25
+# Lines joined that look like a dialog, more than each line alone, seem to be one take of it (measured on Luc's rush:
+# "Et maintenant" + "Où est-ce qu'on va ?" for "Et maintenant ? Où va-t'on ?" is 57 %).
 
 
 @dataclass(frozen=True)
@@ -142,7 +139,8 @@ def _find_split_take_from(transcript: RushTranscript, first_row: int, take_place
     """The best group starting at `first_row`: 2 or 3 lines, more like a dialog together than each one alone."""
     best_split_take = None
     alone_similarities: list[float] = []
-    for last_row in range(first_row, min(first_row + JOIN_LARGEST_CLIP_COUNT, len(transcript.segments))):
+    largest_clip_count = get_configuration().rushes.matching.join_largest_clip_count
+    for last_row in range(first_row, min(first_row + largest_clip_count, len(transcript.segments))):
         if not _can_be_in_split_take(transcript, first_row, last_row):
             break
         window = take_places.list_window(first_row, last_row, frozenset())
@@ -152,7 +150,7 @@ def _find_split_take_from(transcript: RushTranscript, first_row: int, take_place
             continue
         joined_text = " ".join(segment.text for segment in transcript.segments[first_row : last_row + 1])
         joined_scored = score_clip(joined_text, window)
-        if joined_scored is None or joined_scored.similarity < SPLIT_TAKE_SMALLEST_SIMILARITY:
+        if joined_scored is None or joined_scored.similarity < _get_rules().split_take_smallest_similarity:
             continue
         if joined_scored.similarity <= max(alone_similarities):
             continue
@@ -171,7 +169,7 @@ def _can_be_in_split_take(transcript: RushTranscript, first_row: int, row: int) 
     if clip_marks.voice != transcript.clip_marks[first_row].voice:
         return False
     pause_seconds = transcript.segments[row].start_seconds - transcript.segments[row - 1].end_seconds
-    return pause_seconds <= JOIN_LARGEST_PAUSE_SECONDS
+    return pause_seconds <= get_configuration().rushes.matching.join_largest_pause_seconds
 
 
 class _TakePlaces:
@@ -194,7 +192,7 @@ class _TakePlaces:
 
     def list_window(self, first_row: int, last_row: int, excluded_speakers: frozenset[str]) -> tuple[DialogLine, ...]:
         """The dialogs from the last take before `first_row` to the next take after `last_row`, without the excluded
-        speakers. At most `_LARGEST_WINDOW_DIALOGS` from the take on one side when there is none (or it is far) on
+        speakers. At most `largest_window_dialogs` from the take on one side when there is none (or it is far) on
         the other; the whole script when the transcript has no take yet."""
         before_count = bisect.bisect_left(self._take_rows, first_row)
         after_index = bisect.bisect_right(self._take_rows, last_row)
@@ -202,8 +200,12 @@ class _TakePlaces:
         has_next_take = after_index < len(self._take_rows)
         end = self._take_positions[after_index] if has_next_take else len(self._dialog_lines) - 1
         if before_count:
-            end = min(end, start + _LARGEST_WINDOW_DIALOGS)
+            end = min(end, start + _get_rules().largest_window_dialogs)
         elif has_next_take:
-            start = max(0, end - _LARGEST_WINDOW_DIALOGS)
+            start = max(0, end - _get_rules().largest_window_dialogs)
         window = self._dialog_lines[min(start, end) : max(start, end) + 1]
         return tuple(dialog_line for dialog_line in window if dialog_line.speaker not in excluded_speakers)
+
+
+def _get_rules() -> PossibleTakeRules:
+    return get_configuration().rushes.possible_takes

@@ -1,0 +1,87 @@
+# The rushes: how the clips are linked to the script's dialogs, judged, and grouped by voice.
+#
+# These are the values shipped with the app. To change some, write them (only them) in a file of the same name:
+# in the app's data folder, config/rushes.toml (all your projects), or in a project's folder, config/rushes.toml.
+# Shares and likenesses go from 0 to 1.
+version = 1
+
+[matching]
+# A good take: this alike to its dialog (words), and this much of the dialog said.
+good_take_similarity = 0.7
+good_take_coverage = 0.8
+# Said alike though written otherwise ("hyperspace" / "hyper espace"): this alike letter by letter (silent endings
+# dropped), and this much of the dialog's letters. The first is also in Tools ▸ Rush analysis…, which wins.
+# Measured: "faudrait passer en hyperspace" for "faudra passer en hyper espace", "trois jedi" for "trois jedis", "eh bien
+# r2 viens ici" for "et bien r2 vient ici" are 0.96 to 1.0; short different words stay apart ("oui" / "ouais" 0.86,
+# "non" / "nan" 0.67): 0.87 is between.
+said_alike_letter_similarity = 0.87
+good_take_letter_coverage = 0.9
+# A bad take: this share of the clip's words are the dialog's, and at least this many ("oui" alone is not a take).
+bad_take_precision = 0.7
+bad_take_shortest_match_words = 2
+# Partial takes joined in one: the longest pause between them, in seconds. Also in Tools ▸ Rush analysis…, which wins.
+partial_take_largest_pause_seconds = 15.0
+# A dialog said with a breath: the longest pause (seconds), the most clips, the words a part may repeat.
+join_largest_pause_seconds = 1.5
+join_largest_clip_count = 3
+join_largest_overlap_words = 1
+# The dialogs looked at: around the expected place, and those sharing the most words with the clip.
+nearby_dialogs = 25
+word_sharing_dialogs = 10
+# The place decides between equal texts: lost per dialog of distance, at most this much.
+distance_penalty = 0.01
+largest_distance_penalty = 0.3
+# A clip not linked is shown as similar to a dialog from this likeness.
+similar_clip_smallest_similarity = 0.5
+
+[coverage]
+# Under this share of a character's dialogs in a rush, a voice does not play it (1 of Han's 21 dialogs).
+stray_dialog_coverage = 0.25
+
+[possible_takes]
+# Lines that make one take once joined: from this likeness (measured: "Et maintenant" + "Où est-ce qu'on va ?" for
+# "Et maintenant ? Où va-t'on ?" is 0.57).
+split_take_smallest_similarity = 0.5
+# The dialogs looked at on one side of a take, when no other take stops the search.
+largest_window_dialogs = 25
+
+[improvisation]
+# Said among the takes of a dialog: at most this long after (longer: talk, a break); and the next take is at most this
+# many dialogs of the character further.
+largest_gap_seconds = 8.0
+largest_speaker_step = 2
+# How much closer in meaning to this dialog than to its neighbours (the median of them).
+# Measured: "Comment c'est possible ?" +0.14; "C'est bon pour toi ?" (talk) +0.07.
+meaning_margin = 0.08
+meaning_neighbour_dialogs = 10
+# A variation that says only the end starts this many words or more into the dialog.
+variation_late_start_words = 2
+# A clip sharing more words with one of the next dialogs is a piece of it, not improvised.
+next_dialogs_looked_at = 3
+# Shorter words do not count as shared.
+long_word_letters = 3
+
+[voices]
+# Shorter clips (seconds) give unreliable voice signatures: they never form a voice.
+signature_shortest_seconds = 0.8
+# Two groups of clips are one voice up to this distance (1 - likeness of their signatures).
+same_voice_largest_distance = 0.6
+# Fewer clips are not a voice (a cough); a voice with a smaller share of the rush joins the nearest one.
+smallest_group_clips = 3
+smallest_voice_share = 0.1
+# "Similar voices": probably one actor from the first, probably two people up to the second.
+same_actor_likeness = 0.7
+two_people_likeness = 0.3
+
+[volume]
+# The limits of a volume change, in decibels.
+lowest_gain_db = -24.0
+highest_gain_db = 24.0
+
+[saturation]
+# A sample is saturated from this share of full scale (0.999: about -0.01 dBFS), this many in a row on one channel.
+level = 0.999
+minimum_run_samples = 3
+# Closer ones are one saturation (seconds); the next one starts at least this far after the playhead (seconds).
+merge_gap_seconds = 0.05
+next_margin_seconds = 0.001

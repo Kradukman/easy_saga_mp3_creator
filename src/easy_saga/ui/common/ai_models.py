@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings
 
-from easy_saga.core.episode.rushes.dialog_matching import DEFAULT_MATCHING_SETTINGS, MatchingSettings
+from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings
 from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExample, refine_direction_types
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
@@ -116,13 +116,13 @@ def set_automatic_completeness_enabled(is_enabled: bool) -> None:
 
 def get_matching_settings() -> MatchingSettings:
     """What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise)."""
-    settings = QSettings()
+    settings, defaults = QSettings(), MatchingSettings()
     return MatchingSettings(
         partial_take_largest_pause_seconds=settings.value(
-            PARTIAL_TAKE_PAUSE_SETTING, DEFAULT_MATCHING_SETTINGS.partial_take_largest_pause_seconds, type=float
+            PARTIAL_TAKE_PAUSE_SETTING, defaults.partial_take_largest_pause_seconds, type=float
         ),
         said_alike_letter_similarity=settings.value(
-            SAID_ALIKE_SETTING, DEFAULT_MATCHING_SETTINGS.said_alike_letter_similarity, type=float
+            SAID_ALIKE_SETTING, defaults.said_alike_letter_similarity, type=float
         ),
     )
 

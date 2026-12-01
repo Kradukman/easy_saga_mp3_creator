@@ -11,12 +11,11 @@ import math
 from dataclasses import dataclass
 from itertools import combinations
 
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import VoiceRules
 from easy_saga.core.episode.rushes.dialog_matching import count_takes_by_speaker
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
-
-SAME_ACTOR_LIKENESS = 0.7  # from this likeness up: probably one actor (a C3PO split in two: about 1.0)
-TWO_PEOPLE_LIKENESS = 0.3  # up to this one: probably two people (an actor and the director's cues: about 0.2)
 
 
 class VoiceSimilarityVerdict(enum.Enum):
@@ -100,8 +99,12 @@ def _measure_likeness(
 def _get_verdict(likeness: float, are_characters_known: bool) -> VoiceSimilarityVerdict:
     if not are_characters_known:
         return VoiceSimilarityVerdict.UNSURE
-    if likeness >= SAME_ACTOR_LIKENESS:
+    if likeness >= _get_rules().same_actor_likeness:
         return VoiceSimilarityVerdict.SAME_ACTOR
-    if likeness <= TWO_PEOPLE_LIKENESS:
+    if likeness <= _get_rules().two_people_likeness:
         return VoiceSimilarityVerdict.TWO_PEOPLE
     return VoiceSimilarityVerdict.UNSURE
+
+
+def _get_rules() -> VoiceRules:
+    return get_configuration().rushes.voices

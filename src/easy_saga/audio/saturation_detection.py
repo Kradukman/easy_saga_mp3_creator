@@ -1,9 +1,9 @@
 """Find where a recording saturates (clipping), block by block, while the file is read for its waveform.
 
-A sample is saturated at SATURATION_LEVEL of full scale or more (decoded MP3 / OGG can even go past 1.0).
-A saturation is MINIMUM_RUN_SAMPLES saturated samples in a row on one channel: a single sample at full scale is a
+A sample is saturated at `level` of full scale or more (decoded MP3 / OGG can even go past 1.0).
+A saturation is `minimum_run_samples` saturated samples in a row on one channel: a single sample at full scale is a
 legitimate peak. Each channel is checked on its own, so clipping on one side of a stereo file is not hidden by the
-mono mix. Runs closer than MERGE_GAP_SECONDS make one saturation (one clipped shout counts once).
+mono mix. Runs closer than `merge_gap_seconds` make one saturation (one clipped shout counts once).
 A recording held just below full scale by a limiter is not saturated by this rule.
 """
 
@@ -11,11 +11,9 @@ from dataclasses import dataclass
 
 import numpy
 
-SATURATION_LEVEL = 0.999  # about -0.01 dBFS
-MINIMUM_RUN_SAMPLES = 3
-MERGE_GAP_SECONDS = 0.05
-# "Next" means starting at least this after the position: from the start of one saturation, go on to the next.
-_NEXT_SATURATION_MARGIN_SECONDS = 0.001
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.configuration.sections import SaturationRules
+
 
 FrameRun = tuple[int, int]  # (first frame, frame after the last), counted from the start of the file
 
@@ -31,7 +29,7 @@ class Saturation:
 def find_next_saturation(saturations: tuple[Saturation, ...], position_seconds: float) -> Saturation | None:
     """The first saturation starting after `position_seconds`, else the first one (wrap); None if there are none."""
     for saturation in saturations:
-        if saturation.start_seconds > position_seconds + _NEXT_SATURATION_MARGIN_SECONDS:
+        if saturation.start_seconds > position_seconds + _get_rules().next_margin_seconds:
             return saturation
     return saturations[0] if saturations else None
 
@@ -50,7 +48,7 @@ class SaturationDetector:
         """Look for saturated runs in the next block (shape: frames × channels)."""
         if not self._open_run_starts:
             self._open_run_starts = [None] * block.shape[1]
-        saturated_samples = numpy.abs(block) >= SATURATION_LEVEL
+        saturated_samples = numpy.abs(block) >= _get_rules().level
         for channel_index in range(block.shape[1]):
             self._follow_channel_runs(channel_index, saturated_samples[:, channel_index])
         self._frames_seen += len(block)
@@ -67,8 +65,8 @@ class SaturationDetector:
         return sorted(self._runs)
 
     def get_saturations(self) -> tuple[Saturation, ...]:
-        """The saturations, runs closer than MERGE_GAP_SECONDS merged, in order."""
-        merge_gap_frames = round(MERGE_GAP_SECONDS * self._sample_rate)
+        """The saturations, runs closer than `merge_gap_seconds` merged, in order."""
+        merge_gap_frames = round(_get_rules().merge_gap_seconds * self._sample_rate)
         merged_runs: list[list[int]] = []
         for run_start, run_end in self.get_saturated_runs():
             if merged_runs and run_start - merged_runs[-1][1] <= merge_gap_frames:
@@ -101,5 +99,9 @@ class SaturationDetector:
         self._open_run_starts[channel_index] = open_run_start
 
     def _keep_run(self, run_start: int, run_end: int) -> None:
-        if run_end - run_start >= MINIMUM_RUN_SAMPLES:
+        if run_end - run_start >= _get_rules().minimum_run_samples:
             self._runs.append((run_start, run_end))
+
+
+def _get_rules() -> SaturationRules:
+    return get_configuration().rushes.saturation

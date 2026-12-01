@@ -71,6 +71,13 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
+- **Configuration files** — what may be tuned: `src/easy_saga/config/*.toml` (shipped) < app data `config/` (personal) <
+  `MySaga.esaga/config/` (project). `core/common/configuration/`: `sections.py` (a field per value: type, limits),
+  `loading.py` (the three levels, problems), `active.py` (`get_configuration()`, read when used, never at import;
+  `forget_on_change` over `lru_cache`), `history.py` (every version kept). Put to use by
+  `ui/common/configuration_files.py`, called by `ProjectController` (start, open, new, save as). A new tunable value → a
+  field + a line in the shipped file (a rule a saved result depends on: also `rules_signature.py`; the linking process gets
+  the configuration with each task: `linking_process.py`); `tests/hard_coded_numbers.json` lists the numbers left in the code (may only shrink).
 - **What is chosen in an episode** — `ui/common/episode_selection.py` (`EpisodeSelection`, owned by `EpisodePage`, given
   to `ScriptTab` and `RushesSection`): one character and dialogs (one or several) for the whole episode, and what leads
   (`focus`, `do_dialogs_lead`): the character in the characters tabs, the dialogs in the script and its lists. Writers and followers:

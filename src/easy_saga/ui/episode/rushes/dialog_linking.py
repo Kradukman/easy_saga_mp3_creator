@@ -21,6 +21,8 @@ from concurrent.futures.process import BrokenProcessPool
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.episode.rushes.linking_process import link_clips_with
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link_clips_to_dialogs
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
@@ -52,7 +54,8 @@ def link_and_mark_clips(
     talk (here: the text model is loaded in this process, and runs outside Python's lock)."""
     linking_arguments = (transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)
     try:
-        linked_transcripts = _get_linking_process().submit(link_clips_to_dialogs, *linking_arguments).result()
+        linking = _get_linking_process().submit(link_clips_with, get_configuration(), *linking_arguments)
+        linked_transcripts = linking.result()
     except BrokenProcessPool:  # the process died (killed, out of memory): link here this time, a new one next time
         _forget_linking_process()
         linked_transcripts = link_clips_to_dialogs(*linking_arguments)

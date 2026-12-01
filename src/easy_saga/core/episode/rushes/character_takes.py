@@ -10,7 +10,6 @@ order, then the clips'). Each take's score is how alike the clip and its dialog 
 from dataclasses import dataclass
 
 from easy_saga.core.episode.rushes.dialog_matching import (
-    DEFAULT_MATCHING_SETTINGS,
     MatchingSettings,
     measure_similarity,
 )
@@ -55,7 +54,7 @@ class CharacterTake:
 def list_rush_clips(
     transcripts: tuple[RushTranscript, ...],
     dialog_lines: tuple[DialogLine, ...],
-    settings: MatchingSettings = DEFAULT_MATCHING_SETTINGS,
+    settings: MatchingSettings | None = None,
 ) -> list[CharacterTake]:
     """Every clip of the rushes: the ones linked to a dialog of the script in dialog order, then recording order;
     then the ones linked to none (or to a dialog gone from the script), in recording order."""
