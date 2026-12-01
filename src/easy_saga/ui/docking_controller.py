@@ -124,6 +124,7 @@ class DockingController(QObject):
     # ----- Moving an area ----------------------------------------------------------------
 
     def undock(self, area_key: str, position: QPoint | None = None) -> None:
+        area_key = self._get_shown_copy(area_key)
         host_key = self.layout.get_host_key(area_key)
         is_already_alone = is_window_key(host_key) and self.layout.get_tree(host_key) == Leaf(area_key)
         if is_already_alone:
@@ -145,7 +146,7 @@ class DockingController(QObject):
 
     def put_back(self, area_key: str) -> None:
         self._capture_sizes()
-        self.layout.send_home(area_key)
+        self.layout.send_copies_home(area_key)
         self._apply()
         self.save()
 
@@ -155,6 +156,7 @@ class DockingController(QObject):
         self.save()
 
     def dock(self, area_key: str, target_key: str, side: DropSide) -> None:
+        area_key = self._get_shown_copy(area_key)
         self._capture_sizes()
         if self.layout.place(area_key, target_key, side):
             self._apply()
@@ -166,11 +168,15 @@ class DockingController(QObject):
 
     def show_area(self, area_key: str, is_focus_moved: bool = True) -> None:
         """Bring the window the area is in to the front."""
-        area_window = self.areas[area_key].window()
+        area_window = self.areas[self._get_shown_copy(area_key)].window()
         if is_focus_moved:
             show_in_front(area_window)
         else:
             area_window.raise_()
+
+    def _get_shown_copy(self, area_key: str) -> str:
+        """The area, or its twin that is away (shown instead of it)."""
+        return self.layout.get_away_copy(area_key) or area_key
 
     # ----- Opening and closing -----------------------------------------------------------
 

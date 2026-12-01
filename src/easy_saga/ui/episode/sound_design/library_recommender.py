@@ -49,7 +49,8 @@ class LibraryRecommender(QObject):
         super().__init__(parent)
         self._search = search
         self.are_models_ready = are_models_ready
-        self._searched_cues: set[SoundCue] = set()  # searches running
+        self._waiting: list[tuple[SoundCue, str, set[str]]] = []  # one search at a time, in order
+        self._searched_cues: set[SoundCue] = set()  # searches running or waiting
 
     def is_searching(self, sound_cue: SoundCue | None = None) -> bool:
         """A search runs (for this cue, when given)."""
@@ -60,15 +61,27 @@ class LibraryRecommender(QObject):
         if sound_cue in self._searched_cues:
             return
         self._searched_cues.add(sound_cue)
-        search_task = BackgroundTask(self._search, sound_cue.english_words, set(excluded_paths))
+        self._waiting.append((sound_cue, mode, set(excluded_paths)))
+        if len(self._waiting) == 1:
+            self._start_next()
+
+    def _start_next(self) -> None:
+        sound_cue, mode, excluded_paths = self._waiting[0]
+        search_task = BackgroundTask(self._search, sound_cue.english_words, excluded_paths)
         search_task.signals.succeeded.connect(lambda found: self._on_found(sound_cue, mode, found))
         search_task.signals.failed.connect(lambda error_message: self._on_failed(sound_cue, error_message))
         search_task.start()
 
     def _on_found(self, sound_cue: SoundCue, mode: str, library_search: LibrarySearch) -> None:
-        self._searched_cues.discard(sound_cue)
+        self._end_search(sound_cue)
         self.search_finished.emit(sound_cue, mode, library_search)
 
     def _on_failed(self, sound_cue: SoundCue, error_message: str) -> None:
-        self._searched_cues.discard(sound_cue)
+        self._end_search(sound_cue)
         self.search_failed.emit(sound_cue, error_message)
+
+    def _end_search(self, sound_cue: SoundCue) -> None:
+        self._searched_cues.discard(sound_cue)
+        self._waiting.pop(0)
+        if self._waiting:
+            self._start_next()

@@ -270,6 +270,7 @@ class RushTakesTab(DockableArea):
         self.clip_block = self.clip_editing.build_clip_block(Path(take.rush_path), take.row) if take else None
         self.hint_label.setVisible(self.clip_block is None)
         if self.clip_block is not None:
+            self.clip_block.match_label.show_match(take.similarity)
             self.clip_block.kind_chosen.connect(lambda _kind: self._show_takes())  # the row's kind
             self.block_layout.insertWidget(0, self.clip_block)
 

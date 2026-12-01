@@ -79,9 +79,16 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   text write it (`script_cursor_selection.py`: the user's clicks and keys and `go_to_script_line`, after a pause, never a
   text loaded; `script_line_selection.py`: the lines selected, also for the re-assign; a character line or an
   indication → `find_dialog_in_speech`). Rushes ▸ Takes: Dialogs list (`set_shown_dialogs`), selects their first take;
-  `ClipTakesPanel`: a heading per dialog, 20 takes at a time. Showing it never writes it
+  sounds (`cues`) are chosen like the dialogs; `lines`: those chosen last, shown by the areas below. Showing it never writes it
   (`_is_following`; a search that hides a row is not a choice). Followed through script edits
   (`follow_dialogs`, `follow_characters`, `rename_character`). A new area that depends on what is chosen → listen to it.
+- **The sounds of the chosen script lines** — `ui/common/line_sounds/`: `LineSoundsArea` (a `DockableArea` that follows
+  `EpisodeSelection.lines` on screen) → `LineSoundsPanel` (in script order, ~20 players at a time) → `LineSection` (one
+  line; its players stay while listed). What they show comes from `LineSoundsSource`s: `TakesSource`
+  (`rushes/characters/takes_source.py`) and `ProposalsSource` (`sound_design/proposals_source.py`), given to both areas
+  (`rushes.characters.takes`, `sounds.proposals`) by `EpisodePage`. The two are one area for the docking
+  (`dock_layout.TWIN_AREAS`): away once, away everywhere; back, back everywhere. `MatchLabel`: the match, in both players. Which line
+  types have which sounds: `LineTypeSpec.sounds`. A new kind of line with sounds → a new source (or its field).
 - **Audio blocks** — `ui/common/audio_block.py` (`AudioBlock`: card, waveform, controller, playback, volume, header
   row + `add_below`, hooks `on_position` / `on_playing_changed` / `toggle_play_pause` / `stop` / `show_whole` /
   `go_to_time` / `build_waveform_menu`, one block plays at a time app-wide, `get_waveform_cache_folder`). Children:
@@ -322,12 +329,12 @@ counts and filters read it; `DialogLine.speaker` is the label shown, and what th
 `characters/`, laid out like Script ▸ Characters: `rush_characters_tab.py` (assembles; edits through
 `ClipEditing`), `character_dialog_lists.py` (searchable, sortable tree views: characters with a red /
 orange / green mark — `get_completeness_token`, theme tokens `danger` / `warning` / `success` —, their dialogs with take
-counts, Next missing dialog button), `clip_takes_panel.py` (framed column of folding sections), `../clip_block.py` (waveform around
+counts, Next missing dialog button), `takes_source.py` (the takes for the area of the chosen lines), `../clip_block.py` (waveform around
 the clip with a band whose edges trim it, Play plays the clip only, kind buttons, Unlink, Move to another line…),
 `similar_clips_table.py` (Similarity, Play through `RushBlock.play_clip`, Link here; a row can be several lines to join:
 `SimilarClipRow`, joined by `ClipEditing.link_clip`). Its rows: `new_clip_linking.list_possible_takes`
 (`find_similar_clips` + the split takes of each rush pointing to the dialog, cached per transcripts); a dialog without
-a take opens the section as "Possible takes (N)" (`ClipTakesPanel.set_similar_clips`).
+a take opens the section as "Possible takes (N)" (`SimilarClipsPart`).
 `takes/`: `rush_takes_tab.py` (`RushTakesTab`: every clip listed once by `core/.../character_takes.list_rush_clips`
 (linked ones in dialog then recording order, then those linked to no dialog; score = `measure_similarity`, None
 without a dialog); Rush combo "All rushes" / each rush, Character combo "All characters" / the rush's characters /
@@ -352,17 +359,17 @@ soundfile, gain applied, clipped), since Qt's media player cannot raise the volu
 The fourth feature tab (Script | Rushes | Sound design | Montage; Go ▸ Ctrl+5). `sound_design_tab.py` assembles:
 `sound_cue_tree.py` (Scene ▸ Ambiance ▸ sound, recursive search, `sound_chosen`, double-click →
 `script_line_requested` → `EpisodePage.show_script_line`) and `sound_cue_details.py` (scene, ambiance, English words,
-Show in script) over `recommendation_panel.py` (Suggest / Suggest others, one `recommendation_block.py` per sound:
+Show in script) in `proposals_source.py` (Suggest / Suggest others, one `recommendation_block.py` per sound:
 `AudioPlayerBlock` + To use + remove; audio files dropped via `ui/common/audio_file_drop.py`). Data: `core/.../sound_cues.list_scene_sounds` (the
-script's sound-design and place lines, `line_types.list_sound_design_types` / `list_place_types`; the ambiance in
+script's sound-design and place lines, `line_types.list_types_with(LineSounds.LIBRARY)` / `list_place_types`; the ambiance in
 force = the last place line of the scene; English words by `file_name_words.get_text_words`). Fed by
 `EpisodePage._on_script_changed` (`set_script`: rebuilt when shown) and filled at opening by `EpisodePreparation`.
-- Recommendations: the tab keeps `Episode.sound_recommendations` (`core/.../sound_recommendations.py`:
+- Recommendations: `ProposalsSource` keeps `Episode.sound_recommendations` (`core/.../sound_recommendations.py`:
   `CueRecommendations` per line, found again by text; `recommendations_changed` → `EpisodePages` saves) and searches
   through `library_recommender.py` (`BackgroundTask` → `search_user_library`: the library index
   `ui/common/sound_analysis_settings.get_library_index_path`, `sound_tagging.build_library_tagging`, CLAP text vectors
   of `ui/common/sound_models`) → `core/.../library_sound_ranking.py` (`SIMILAR_ENOUGH`, words take turns).
-  First choice of a cue searches at once; tune the ranking / threshold there.
+  First showing of a cue searches at once, one search at a time; tune the ranking / threshold there.
 
 ## Montage tab — `ui/episode/montage/`
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder

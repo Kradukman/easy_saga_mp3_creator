@@ -4,6 +4,7 @@ A host shows a tree of areas (`Leaf`, side by side in a `Split`, or in `Tabs`). 
 window. The key of an area is a path ("rushes.takes.table" is a part of "rushes.takes", itself a part of "rushes").
 The home of an area always keeps its own leaf, also while the area is elsewhere ("away"): it comes back to the exact
 same place. Homes holding only their own area are not stored.
+An area with a place in several features has a copy in each (`TWIN_AREAS`): when one is away, the others are not shown.
 """
 
 import json
@@ -12,6 +13,8 @@ from enum import Enum
 
 _HOME_PREFIX = "home:"
 _WINDOW_PREFIX = "window:"
+# The same area in several features: away once, away everywhere; back, back everywhere.
+TWIN_AREAS = (("rushes.characters.takes", "sounds.proposals"),)
 
 
 class DropSide(Enum):
@@ -62,6 +65,11 @@ def is_window_key(host_key: str) -> bool:
 def is_part_of(area_key: str, whole_key: str) -> bool:
     """True when the area is a part of the other one (at any depth), not the other one itself."""
     return area_key.startswith(whole_key + ".")
+
+
+def list_copies(area_key: str) -> tuple[str, ...]:
+    """The area and its twins, in their order."""
+    return next((twin_keys for twin_keys in TWIN_AREAS if area_key in twin_keys), (area_key,))
 
 
 def list_area_keys(node: DockNode) -> list[str]:
@@ -122,6 +130,10 @@ class DockLayout:
     def is_away(self, area_key: str) -> bool:
         return self.get_host_key(area_key) != build_home_key(area_key)
 
+    def get_away_copy(self, area_key: str) -> str | None:
+        """The copy of this area that is away (itself, or its twin), None when they are all at home."""
+        return next((copy_key for copy_key in list_copies(area_key) if self.is_away(copy_key)), None)
+
     def list_away_keys(self) -> list[str]:
         return [
             area_key
@@ -140,11 +152,11 @@ class DockLayout:
         return Leaf(host_key.removeprefix(_HOME_PREFIX))
 
     def get_shown_tree(self, host_key: str) -> DockNode | None:
-        """What the host shows: its areas that are not elsewhere."""
+        """What the host shows: its areas that are not elsewhere, nor replaced by a twin that is away."""
         tree = self.get_tree(host_key)
         if tree is None:
             return None
-        return keep_areas(tree, {key for key in list_area_keys(tree) if self.get_host_key(key) == host_key})
+        return keep_areas(tree, {key for key in list_area_keys(tree) if self._is_shown_in(key, host_key)})
 
     def restricted_to(self, existing_keys: set[str]) -> "DockLayout":
         """The layout of only these areas (the others do not exist now, e.g. no episode is open): what was in the home
@@ -199,6 +211,11 @@ class DockLayout:
         else:
             self.trees[host_key] = remaining_tree
 
+    def send_copies_home(self, area_key: str) -> None:
+        """The area and its twins back to their initial places."""
+        for copy_key in list_copies(area_key):
+            self.send_home(copy_key)
+
     def close_window(self, window_key: str) -> None:
         """Every area of the window back to its initial place."""
         for area_key in list_area_keys(self.trees[window_key]):
@@ -226,6 +243,10 @@ class DockLayout:
             return layout
         for host_key, tree in saved_trees.items():
             layout._restore_host(host_key, tree, known_area_keys)
+        for twin_keys in TWIN_AREAS:  # only one copy is away
+            for area_key in twin_keys:
+                if layout.get_away_copy(area_key) != area_key:
+                    layout.send_home(area_key)
         layout.geometries = {key: geometry for key, geometry in geometries.items() if key in layout.trees}
         return layout
 
@@ -245,6 +266,9 @@ class DockLayout:
         if not guest_keys or not is_own_kept or len(set(tree_keys)) != len(tree_keys):
             return
         self.trees[host_key] = keep_areas(tree, guest_keys | {own_key})
+
+    def _is_shown_in(self, area_key: str, host_key: str) -> bool:
+        return self.get_host_key(area_key) == host_key and self.get_away_copy(area_key) in (None, area_key)
 
     def _forget_host(self, host_key: str) -> None:
         self.trees.pop(host_key, None)

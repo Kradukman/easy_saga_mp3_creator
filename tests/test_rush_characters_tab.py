@@ -60,12 +60,12 @@ def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, mon
 
     characters_tab.choose_dialog(0)
 
-    clip_blocks = characters_tab.takes_panel.clip_blocks
+    clip_blocks = characters_tab.takes_panel.players
     assert [clip_block.segment.text for clip_block in clip_blocks] == [
         "Par ici, vite ! La porte est fermée.",
         "Par ici, vite",
     ]
-    takes_title = characters_tab.takes_panel.takes_section.header_button.text()
+    takes_title = characters_tab.takes_panel.sections[0].header_button.text()
     assert takes_title == "Takes of NELI: Par ici, vite ! La porte est fermée. (2)"
     good_take, bad_take = clip_blocks
     assert good_take.get_chosen_kind() == TakeKind.GOOD and bad_take.get_chosen_kind() == TakeKind.BAD
@@ -78,7 +78,7 @@ def test_a_clip_playing_past_its_end_goes_back_to_its_start(qtbot, tmp_path, mon
     characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    clip_block = characters_tab.takes_panel.clip_blocks[0]
+    clip_block = characters_tab.takes_panel.players[0]
     monkeypatch.setattr(clip_block.playback, "is_playing", lambda: True)
 
     clip_block.on_position(4.02)  # just past the clip's end, while playing
@@ -91,7 +91,7 @@ def test_kind_text_and_unlink_made_on_a_clip_go_to_the_rushes_transcript(qtbot, 
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    good_take, bad_take = characters_tab.takes_panel.clip_blocks
+    good_take, bad_take = characters_tab.takes_panel.players
 
     bad_take.kind_buttons.button(2).click()  # Not a take
     good_take.text_field.setText("Par ici, vite ! La porte est fermée à clé.")
@@ -103,7 +103,7 @@ def test_kind_text_and_unlink_made_on_a_clip_go_to_the_rushes_transcript(qtbot, 
 
     bad_take.unlink_button.click()
 
-    assert len(characters_tab.takes_panel.clip_blocks) == 1
+    assert len(characters_tab.takes_panel.players) == 1
     assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link is None
 
 
@@ -112,12 +112,12 @@ def test_a_take_kinded_blooper_leaves_the_dialogs_takes(qtbot, tmp_path, monkeyp
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    _good_take, bad_take = characters_tab.takes_panel.clip_blocks
+    _good_take, bad_take = characters_tab.takes_panel.players
     assert [button.text() for button in bad_take.kind_buttons.buttons()][4:] == ["Outtake", "Blooper"]
 
     bad_take.kind_buttons.button(5).click()  # Blooper: set aside, kept for the bloopers
 
-    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.clip_blocks] == [
+    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.players] == [
         "Par ici, vite ! La porte est fermée."
     ]
     assert section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].kind == TakeKind.BLOOPER
@@ -135,7 +135,7 @@ def test_shortening_a_clip_saves_its_new_end_in_the_transcript(qtbot, tmp_path, 
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    good_take = characters_tab.takes_panel.clip_blocks[0]
+    good_take = characters_tab.takes_panel.players[0]
 
     _drop_clip_edge(good_take, 1, 3.5)  # half a second shorter
 
@@ -152,7 +152,7 @@ def test_extending_a_clip_past_the_view_shows_more_of_the_waveform(qtbot, tmp_pa
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    good_take = characters_tab.takes_panel.clip_blocks[0]
+    good_take = characters_tab.takes_panel.players[0]
     assert good_take.waveform_view.get_visible_time_range() == (1.0, 5.0)
 
     _drop_clip_edge(good_take, 0, 0.5)  # extended to before the view's start
@@ -177,17 +177,19 @@ def test_a_similar_clip_not_linked_is_linked_here_in_one_click(qtbot, tmp_path, 
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    similar_clips_table = characters_tab.takes_panel.similar_clips_table
-    assert len(characters_tab.takes_panel.clip_blocks) == 1
+    similar_clips_table = characters_tab.takes_panel.sections[0].bottom.similar_clips_table
+    assert len(characters_tab.takes_panel.players) == 1
     assert similar_clips_table.count_shown() == 1
     assert similar_clips_table.list_shown_rows()[0][TEXT_COLUMN] == "Par ici, vite"
     assert similar_clips_table.list_shown_rows()[0][LINKED_TO_COLUMN] == "not linked"
     assert similar_clips_table.list_shown_rows()[0][SIMILARITY_COLUMN] == "60 %"
-    assert not characters_tab.takes_panel.similar_clips_section.header_button.isChecked()  # it has a take: folded
+    assert not characters_tab.takes_panel.sections[
+        0
+    ].bottom.similar_clips_section.header_button.isChecked()  # it has a take: folded
 
     _row_button(similar_clips_table, 0, "Link here").click()
 
-    assert len(characters_tab.takes_panel.clip_blocks) == 2
+    assert len(characters_tab.takes_panel.players) == 2
     assert rushes_tab.get_rush_transcripts()[0].clip_marks[bad_take_row].is_link_set_by_user
 
 
@@ -196,7 +198,7 @@ def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_pat
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    bad_take = characters_tab.takes_panel.clip_blocks[1]
+    bad_take = characters_tab.takes_panel.players[1]
 
     def choose_joes_last_dialog(picker):
         picker.dialogs_table.choose_row_by_key(picker.dialogs_table.rows[2].line_index)  # JOE: Attends-moi…
@@ -206,7 +208,7 @@ def test_move_to_another_line_links_the_clip_to_the_chosen_dialog(qtbot, tmp_pat
 
     bad_take.move_button.click()
 
-    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.clip_blocks] == [
+    assert [clip_block.segment.text for clip_block in characters_tab.takes_panel.players] == [
         "Par ici, vite ! La porte est fermée."
     ]
     moved_link = section.rushes_tab.get_rush_transcripts()[0].clip_marks[2].link
@@ -217,7 +219,7 @@ def test_a_time_typed_in_a_clip_block_counts_from_the_clips_start(qtbot, tmp_pat
     characters_tab = _build_section(qtbot, tmp_path, monkeypatch).characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    clip_block = characters_tab.takes_panel.clip_blocks[0]  # 2.0 to 4.0 s in its rush
+    clip_block = characters_tab.takes_panel.players[0]  # 2.0 to 4.0 s in its rush
     time_code_field = clip_block.transport_bar.time_code_field
 
     time_code_field.setText("0.5")
@@ -234,7 +236,7 @@ def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    good_take, bad_take = characters_tab.takes_panel.clip_blocks
+    good_take, bad_take = characters_tab.takes_panel.players
     assert good_take.volume.rush_gain.passages == (GainPassage(0.0, 1.0, 3.0),)
 
     good_take.waveform_view.gain_change_requested.emit(2.0, 4.0, 6.0, True)  # a drag on the clip (2.0–4.0)
@@ -256,7 +258,7 @@ def test_a_real_vertical_drag_on_a_clip_changes_its_volume(qtbot, tmp_path, monk
     characters_tab = section.characters_tab
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    good_take = characters_tab.takes_panel.clip_blocks[0]
+    good_take = characters_tab.takes_panel.players[0]
     qtbot.waitUntil(lambda: good_take.waveform_view.isVisible())  # laid out on screen, as when the user sees it
 
     _drag_up_on_waveform(good_take.waveform_view, 3.0, 24)  # the mouse hovers the clip band, then drags up
@@ -291,11 +293,13 @@ def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, 
     characters_tab.select_character("LUC")
     characters_tab.dialog_lists.next_missing_button.click()  # "Et maintenant ? Où va-t'on ?"
     takes_panel = characters_tab.takes_panel
-    similar_clips_table = takes_panel.similar_clips_table
+    similar_clips_table = takes_panel.sections[0].bottom.similar_clips_table
     texts = [row[TEXT_COLUMN] for row in similar_clips_table.list_shown_rows()]
 
-    assert takes_panel.similar_clips_section.header_button.isChecked()  # open: the dialog has no take
-    assert takes_panel.similar_clips_section.header_button.text().startswith("Possible takes (")
+    assert takes_panel.sections[
+        0
+    ].bottom.similar_clips_section.header_button.isChecked()  # open: the dialog has no take
+    assert takes_panel.sections[0].bottom.similar_clips_section.header_button.text().startswith("Possible takes (")
     assert texts[0] == "Et alors maintenant + Où est-ce qu'on va ?"  # the best: the two lines together
     played = []
     monkeypatch.setattr(section.rushes_tab.blocks[0], "play_clip", lambda start, end: played.append((start, end)))
@@ -307,7 +311,7 @@ def test_a_dialog_without_take_shows_its_possible_takes_to_play_and_link(qtbot, 
     joined_transcript = section.rushes_tab.get_rush_transcripts()[0]
     assert joined_transcript.segments[1].text == "Et alors maintenant Où est-ce qu'on va ?"
     assert joined_transcript.clip_marks[1].link.line_text == "Et maintenant ? Où va-t'on ?"
-    assert len(takes_panel.clip_blocks) == 1
+    assert len(takes_panel.players) == 1
 
 
 def test_a_clip_linked_to_another_character_is_not_a_similar_clip_until_unlinked(qtbot, tmp_path, monkeypatch):
@@ -319,7 +323,7 @@ def test_a_clip_linked_to_another_character_is_not_a_similar_clip_until_unlinked
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
-    similar_clips_table = characters_tab.takes_panel.similar_clips_table
+    similar_clips_table = characters_tab.takes_panel.sections[0].bottom.similar_clips_table
     assert similar_clips_table.count_shown() == 0
 
     panel.unlink(2)  # the user takes it back from JOE

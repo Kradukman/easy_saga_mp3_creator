@@ -22,6 +22,7 @@ from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, TakeKind
 from easy_saga.ui.common.audio_block import AudioBlock
+from easy_saga.ui.common.line_sounds.match_label import MatchLabel
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
@@ -145,6 +146,8 @@ class ClipBlock(AudioBlock):
         self.times_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )  # to copy them
+        self.match_label = MatchLabel()
+        self.match_label.hide()
         self.kind_buttons = QButtonGroup(self)
         self.kind_buttons.setExclusive(False)  # a second click on the chosen kind clears it
         for kind_index, button_kind in enumerate(ALL_KINDS_IN_MENU_ORDER):
@@ -165,6 +168,7 @@ class ClipBlock(AudioBlock):
         for header_widget in (
             self.file_name_label,
             self.times_label,
+            self.match_label,
             self.volume_note_label,
             *self.kind_buttons.buttons(),
             self.unlink_button,

@@ -102,6 +102,7 @@ class ClipEditing(QObject):
 
     def _set_text(self, clip_block: ClipBlock, text: str) -> None:
         self._edit(clip_block.rush_path, lambda transcript: with_segment_text(transcript, clip_block.row, text))
+        self._read_segment_again(clip_block)
 
     def _set_times(self, clip_block: ClipBlock, start_seconds: float, end_seconds: float) -> None:
         """The clip trimmed or extended: its new times go to the rush's transcript (and its SRT)."""
@@ -109,6 +110,13 @@ class ClipEditing(QObject):
             clip_block.rush_path,
             lambda transcript: with_segment_times(transcript, clip_block.row, start_seconds, end_seconds),
         )
+        self._read_segment_again(clip_block)
+
+    def _read_segment_again(self, clip_block: ClipBlock) -> None:
+        """The block holds its clip as it is saved."""
+        transcript = self._rushes_tab.get_transcript(clip_block.rush_path)
+        if transcript is not None and clip_block.row < len(transcript.segments):
+            clip_block.segment = transcript.segments[clip_block.row]
 
     def _set_rush_gain(self, changed_block: ClipBlock, rush_gain: RushGain, is_finished: bool) -> None:
         """A clip's volume changed: the rush's gain, also in its other clips and its block of the Rushes tab."""

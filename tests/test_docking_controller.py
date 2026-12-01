@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, TakeKind, build_rush_transcript
+from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.audio_block import find_block_to_play
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
@@ -18,7 +19,7 @@ from easy_saga.ui.common.docking.area_drag import AreaDrag, find_drop_side
 from easy_saga.ui.common.docking.dock_layout import DropSide
 from easy_saga.ui.common.docking.dockable_area import is_logically_inside
 from easy_saga.ui.common.docking.area_titles import AREA_KEYS
-from easy_saga.ui.episode.episode_page import RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
+from easy_saga.ui.episode.episode_page import RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX, SOUND_DESIGN_TAB_INDEX
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, TAKES_TAB_INDEX
 from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.navigation.navigation_layout import ACTORS_PAGE_KEY
@@ -437,15 +438,15 @@ def test_the_takes_docked_in_script_characters_follow_the_line_chosen_there(wind
     assert takes_panel.isVisible()
 
     overview.select_character_named("Neli")
-    assert takes_panel.clip_blocks == []  # nothing until a dialog
+    assert takes_panel.players == []  # nothing until a dialog
     lines_table = overview.character_lines_table
     lines_table.selectRow(1)
-    assert [block.row for block in takes_panel.clip_blocks] == [2]
+    assert [block.row for block in takes_panel.players] == [2]
     lines_table.selectRow(0)
-    assert [block.row for block in takes_panel.clip_blocks] == [0]
+    assert [block.row for block in takes_panel.players] == [0]
 
     overview.select_character_named("Joe")
-    assert takes_panel.clip_blocks == []
+    assert takes_panel.players == []
 
 
 def test_script_and_rushes_choose_the_same_character_and_dialog(window, qtbot, tmp_path):
@@ -453,11 +454,11 @@ def test_script_and_rushes_choose_the_same_character_and_dialog(window, qtbot, t
     overview.select_character_named("Neli")
     overview.character_lines_table.selectRow(1)
     characters_tab = page.rushes_section.characters_tab
-    assert characters_tab.takes_panel.clip_blocks == []  # not on screen: not built
+    assert characters_tab.takes_panel.players == []  # not on screen: not built
 
     window.show_episode_tab(RUSHES_TAB_INDEX)
     page.rushes_section.show_tab(CHARACTERS_TAB_INDEX)
-    assert [block.row for block in characters_tab.takes_panel.clip_blocks] == [2]
+    assert [block.row for block in characters_tab.takes_panel.players] == [2]
     assert characters_tab.dialog_lists.characters_table.chosen_row.speaker == "Neli"
     characters_tab.select_character("Joe")
     characters_tab.choose_dialog(0)
@@ -511,10 +512,10 @@ def test_takes_docked_after_a_line_is_chosen_show_it_and_a_search_in_the_lines_k
     takes_area = _get_area(window, "rushes.characters.takes")
     takes_area.dock_on(overview.lines_area, DropSide.RIGHT)
     takes_panel = page.rushes_section.characters_tab.takes_panel
-    assert [block.row for block in takes_panel.clip_blocks] == [2]
+    assert [block.row for block in takes_panel.players] == [2]
 
     overview.lines_search_field.setText("ici")  # hides the chosen line
-    assert page.selection.dialog_line.text == "Vite !" and [block.row for block in takes_panel.clip_blocks] == [2]
+    assert page.selection.dialog_line.text == "Vite !" and [block.row for block in takes_panel.players] == [2]
     overview.lines_search_field.clear()
     assert overview.character_lines_table.get_selected_line_indexes() == [page.selection.dialog_line.line_index]
 
@@ -524,7 +525,7 @@ def test_an_undocked_takes_window_follows_the_line_chosen(window, qtbot, tmp_pat
     _get_area(window, "rushes.characters.takes").undock()
     overview.select_character_named("Joe")
     overview.character_lines_table.selectRow(0)
-    assert [block.row for block in page.rushes_section.characters_tab.takes_panel.clip_blocks] == [1]
+    assert [block.row for block in page.rushes_section.characters_tab.takes_panel.players] == [1]
 
 
 def _open_text_with_takes(window, qtbot, tmp_path):
@@ -550,7 +551,7 @@ def test_the_takes_follow_the_cursor_in_the_script_text(window, qtbot, tmp_path)
     page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
 
     def list_takes():
-        return [block.row for block in takes_panel.clip_blocks]
+        return [block.row for block in takes_panel.players]
 
     _click_text(qtbot, script_tab, "Vite")
     qtbot.waitUntil(lambda: list_takes() == [2])
@@ -594,7 +595,7 @@ def test_the_dialog_being_typed_is_chosen_once_the_script_is_analyzed(window, qt
 def test_a_line_shown_from_a_list_chooses_its_dialog(window, qtbot, tmp_path):
     page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
     script_tab.go_to_line(2)
-    qtbot.waitUntil(lambda: [block.row for block in takes_panel.clip_blocks] == [1])
+    qtbot.waitUntil(lambda: [block.row for block in takes_panel.players] == [1])
     assert page.selection.character_name == "Joe"
 
 
@@ -644,7 +645,7 @@ def _select_text(qtbot, script_tab, first_text, last_text):
 
 
 def _list_rows(takes_panel):
-    return [block.row for block in takes_panel.clip_blocks]
+    return [block.row for block in takes_panel.players]
 
 
 def test_lines_of_several_characters_selected_in_the_script_show_all_their_takes(window, qtbot, tmp_path):
@@ -653,15 +654,19 @@ def test_lines_of_several_characters_selected_in_the_script_show_all_their_takes
     _get_area(window, "rushes.takes").undock()
     _select_text(qtbot, script_tab, "Neli", "Vite")  # Neli, Joe, Neli
     qtbot.waitUntil(lambda: _list_rows(takes_panel) == [0, 1, 2])
-    assert takes_panel.takes_section.header_button.text().endswith("Takes of 3 dialogs (3)")
-    assert not takes_panel.similar_clips_section.isVisible()
+    assert [section.header_button.text() for section in takes_panel.sections] == [
+        "Takes of Neli: Ici. (1)",
+        "Takes of Joe: Oui. (1)",
+        "Takes of Neli: Vite ! (1)",
+    ]
+    assert not takes_panel.sections[0].bottom.isVisible()
     assert [row[0] for row in takes_tab.takes_table.list_shown_rows()] == ["Ici.", "Oui.", "Vite !"]
     assert takes_tab.get_chosen_speaker() is None
 
     _click_text(qtbot, script_tab, "Oui")  # one line again
     qtbot.waitUntil(lambda: _list_rows(takes_panel) == [1])
     assert [row[0] for row in takes_tab.takes_table.list_shown_rows()] == ["Oui."]
-    assert takes_panel.similar_clips_section.isVisible()
+    assert takes_panel.sections[0].bottom.isVisible()
 
     script_tab.show_view("character")  # there, the character leads
     script_tab.character_overview.select_character_named("Neli")
@@ -747,3 +752,147 @@ def test_a_sound_line_of_the_script_is_chosen_in_the_sound_design_tree_and_the_d
     _select_text(qtbot, script_tab, "Bruitage de porte", "Bruitage de pas")
     qtbot.waitUntil(lambda: len(selection.lines) == 3)
     assert [line.text for line in selection.lines][1] == "Vite !"
+
+
+def _open_script_with_takes_and_sounds(window, qtbot, tmp_path):
+    """The script's text with dialogs (a take each) and two sound lines; the search of the library is a stand-in."""
+    script_path = tmp_path / "Mixed.txt"
+    lines = [*CHARACTERS_SCRIPT_TEXT.split("\n"), "[Bruitage de porte]", "Lala - Vite !", "[Bruitage de pas]"]
+    script_path.write_text("\n".join(lines), encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    qtbot.waitUntil(lambda: "Joe" in script_tab.state.corrected_script.character_names)
+    window.show_episode_tab(SCRIPT_TAB_INDEX)
+    page = window.episode_pages.get_current_episode_page()
+    recommender = page.sound_design_tab.proposals.recommender
+    recommender.are_models_ready = lambda: True
+    recommender._search = lambda words, _excluded: LibrarySearch([(f"/sfx/{words[0]}.wav", 0.8)], analysed_count=1)
+    rush_path = tmp_path / "take.wav"
+    soundfile.write(str(rush_path), numpy.zeros(16000 * 20, dtype="float32"), 16000)
+    page.rushes_tab.add_rush_files([rush_path])
+    qtbot.waitUntil(lambda: page.rushes_tab.blocks and page.rushes_tab.blocks[0].is_loaded(), timeout=10000)
+    dialogs = page.rushes_tab.dialog_linking.dialog_lines
+    clips = tuple(SubtitleSegment(row, row + 0.5, dialog.text) for row, dialog in enumerate(dialogs))
+    marks = tuple(ClipMarks(ClipLink(dialog.line_index, dialog.text), TakeKind.GOOD) for dialog in dialogs)
+    transcript = replace(build_rush_transcript(rush_path, "fr", clips), clip_marks=marks)
+    page.rushes_tab.blocks[0].transcript_panel.show_transcript(transcript)
+    page.rushes_tab.rushes_changed.emit()
+    return page, script_tab
+
+
+def _list_titles(panel):
+    return [section.header_button.text() for section in panel.sections]
+
+
+@pytest.mark.parametrize("area_key", ["rushes.characters.takes", "sounds.proposals"])
+def test_dialogs_and_sounds_selected_in_the_script_are_listed_in_order_in_either_area(
+    window, qtbot, tmp_path, area_key
+):
+    _page, script_tab = _open_script_with_takes_and_sounds(window, qtbot, tmp_path)
+    area = _get_area(window, area_key)
+    area.dock_on(script_tab.text_area, DropSide.RIGHT)
+    _select_text(qtbot, script_tab, "Bruitage de porte", "Bruitage de pas")
+    qtbot.waitUntil(lambda: len(area.panel.players) == 3)
+    titles = _list_titles(area.panel)
+    assert "porte] (1)" in titles[0] and titles[1] == "Takes of Lala: Vite ! (1)" and "pas] (1)" in titles[2]
+
+    _click_text(qtbot, script_tab, "Bonjour")
+    qtbot.waitUntil(lambda: _list_titles(area.panel) == ["Takes of Joe: Bonjour. (1)"])
+
+
+def test_a_choice_made_in_one_area_is_seen_in_the_other_and_its_player_stays(window, qtbot, tmp_path):
+    page, _script_tab = _open_script_with_takes_and_sounds(window, qtbot, tmp_path)
+    takes, sounds = _get_area(window, "rushes.characters.takes"), _get_area(window, "sounds.proposals")
+    page.sound_design_tab.undock()  # the whole page: each area is at its place
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    page.rushes_section.show_tab(CHARACTERS_TAB_INDEX)
+    selection = page.selection
+    selection.choose_lines((selection.dialog_lines[-1],), (selection.sound_cues[0],))
+    qtbot.waitUntil(lambda: len(takes.panel.players) == len(sounds.panel.players) == 2)
+    (takes_sound, _takes_clip), (sounds_sound, sounds_clip) = takes.panel.players, sounds.panel.players
+
+    takes_sound.to_use_check_box.setChecked(False)
+    assert not sounds_sound.to_use_check_box.isChecked() and sounds.panel.players[0] is sounds_sound
+    sounds_clip.kind_buttons.button(1).click()
+    chosen_kind = sounds_clip.get_chosen_kind()
+    qtbot.waitUntil(lambda: takes.panel.players[1].get_chosen_kind() == chosen_kind)
+    assert sounds.panel.players[1] is sounds_clip  # where the edit was made: not built again
+    assert sounds_clip.match_label.text().startswith("Match: 100 %") and takes_sound.match_label.text() == "Match: 80 %"
+
+
+def test_the_lines_shown_stay_while_the_script_is_edited_above_them(window, qtbot, tmp_path):
+    _page, script_tab = _open_script_with_takes_and_sounds(window, qtbot, tmp_path)
+    area = _get_area(window, "rushes.characters.takes")
+    area.dock_on(script_tab.text_area, DropSide.RIGHT)
+    typing_cursor = QTextCursor(script_tab.script_editor.document().find("SEQUENCE").block())
+    typing_cursor.insertText("Un ")  # edited once: its lines are the editor's from now on
+    script_tab.script_editor.flush_pending_change()
+    _select_text(qtbot, script_tab, "Bruitage de porte", "Vite")
+    qtbot.waitUntil(lambda: len(area.panel.players) == 2)
+    sound_player = area.panel.players[0]
+    typing_cursor.insertText("Avant")
+    typing_cursor.insertBlock()
+    script_tab.script_editor.flush_pending_change()
+    assert area.panel.players[0] is sound_player and len(area.panel.sections) == 2
+
+
+def _show_rush_characters(window):
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    window.episode_pages.get_current_episode_page().rushes_section.show_tab(CHARACTERS_TAB_INDEX)
+
+
+def _show_sound_design(window):
+    window.show_episode_tab(SOUND_DESIGN_TAB_INDEX)
+
+
+@pytest.mark.parametrize("is_undocked_in_rushes", [True, False])
+def test_takes_and_sounds_undocked_in_a_feature_is_undocked_everywhere_and_back_everywhere(
+    window, qtbot, is_undocked_in_rushes
+):
+    takes, sounds = _get_area(window, "rushes.characters.takes"), _get_area(window, "sounds.proposals")
+    pages = [(_show_rush_characters, takes), (_show_sound_design, sounds)]
+    (show_first, away), (show_other, twin) = pages if is_undocked_in_rushes else reversed(pages)
+    show_first(window)
+    away.undock()
+    show_other(window)
+    assert away.isVisible() and not twin.isVisible() and twin.home.strip_button.isVisible()
+    show_first(window)
+    assert away.home.strip_button.isVisible()
+
+    away.window().close()
+    qtbot.waitUntil(lambda: away.window() is window and away.isVisible())
+    show_other(window)
+    assert twin.window() is window and twin.isVisible() and not twin.home.strip_button.isVisible()
+
+    show_first(window)
+    away.undock()
+    show_other(window)
+    twin.home.strip_button.click()  # put back from the other tab
+    assert twin.isVisible() and not away.is_away()
+    show_first(window)
+    assert away.isVisible()
+
+
+def test_takes_and_sounds_docked_in_the_script_leaves_both_tabs(window, qtbot, tmp_path):
+    script_tab = _open_script(window, qtbot, tmp_path)
+    takes, sounds = _get_area(window, "rushes.characters.takes"), _get_area(window, "sounds.proposals")
+    takes.dock_on(script_tab.text_area, DropSide.RIGHT)
+    _show_sound_design(window)
+    assert not sounds.isVisible() and sounds.home.strip_button.isVisible()
+    takes.put_back()
+    assert sounds.isVisible()
+
+
+def test_takes_and_sounds_stays_undocked_once_at_the_next_launch_and_in_the_next_episode(qtbot):
+    window = _open_window(qtbot)
+    _get_area(window, "sounds.proposals").undock()
+    window.docking.save()
+    reopened = _open_window(qtbot)
+    for _episode in range(2):
+        _show_rush_characters(reopened)
+        assert _get_area(reopened, "sounds.proposals").isVisible()
+        assert not _get_area(reopened, "rushes.characters.takes").isVisible()
+        reopened.episode_pages.add_new_episode()
+    reopened.docking.put_everything_back()
+    _show_rush_characters(reopened)
+    assert _get_area(reopened, "rushes.characters.takes").isVisible()

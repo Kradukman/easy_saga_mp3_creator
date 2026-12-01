@@ -1,6 +1,6 @@
 """The top of the Sound design tab's right column: the chosen sound cue, its scene and ambiance, its English words
 (what the sound library is searched with) and "Show in script". The proposed sounds are under it
-(`recommendation_panel.py`)."""
+(`proposals_source.py`)."""
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget

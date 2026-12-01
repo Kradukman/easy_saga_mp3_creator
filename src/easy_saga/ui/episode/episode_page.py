@@ -66,6 +66,9 @@ class EpisodePage(QWidget):
         self.sound_design_tab = SoundDesignTab(episode.sound_recommendations, selection=self.selection)
         self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
         self.sound_design_tab.script_line_requested.connect(self.show_script_line)
+        # The area of the chosen lines is in two features: each one shows the takes and the sounds.
+        self.rushes_section.characters_tab.takes_area.add_source(self.sound_design_tab.proposals)
+        self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
         self.montage_tab = MontageTab(self._read_montage_inputs)
         self.preparation = EpisodePreparation(
             self,

@@ -33,7 +33,7 @@ class SoundCueTree(DockableArea):
     def __init__(self) -> None:
         super().__init__("sounds.cues")
         self._scene_sounds: list[SceneSounds] = []
-        self._sound_counts: dict[int, str] = {}  # by line: the sounds to use of the proposed ones ("2/3")
+        self._sound_counts: dict[SoundCue, str] = {}  # the sounds to use of the proposed ones ("2/3")
         self.chosen_sound: SoundCue | None = None
         self.search_field = SearchField()
         self.cue_model = QStandardItemModel(0, 2, self)
@@ -65,16 +65,16 @@ class SoundCueTree(DockableArea):
         self.cue_view.expandAll()
         self._choose_sound_row(self._find_sound_again(chosen_sound))
 
-    def set_sound_counts(self, sound_counts: dict[int, str]) -> None:
-        """What each sound row's count column says, by line ("2/3": two of the three proposed sounds to use)."""
+    def set_sound_counts(self, sound_counts: dict[SoundCue, str]) -> None:
+        """What each sound row's count column says ("2/3": two of the three proposed sounds to use)."""
         self._sound_counts = dict(sound_counts)
         for scene_row in range(self.cue_model.rowCount()):
             scene_item = self.cue_model.item(scene_row, TEXT_COLUMN)
             for ambiance_row in range(scene_item.rowCount()):
                 ambiance_item = scene_item.child(ambiance_row, TEXT_COLUMN)
                 for sound_row in range(ambiance_item.rowCount()):
-                    line_index = ambiance_item.child(sound_row, TEXT_COLUMN).data(_LINE_ROLE)
-                    ambiance_item.child(sound_row, COUNT_COLUMN).setText(self._sound_counts.get(line_index, ""))
+                    sound_cue = ambiance_item.child(sound_row, TEXT_COLUMN).data(_SOUND_ROLE)
+                    ambiance_item.child(sound_row, COUNT_COLUMN).setText(self._sound_counts.get(sound_cue, ""))
 
     def list_shown_texts(self) -> list[str]:
         """The texts of the rows shown (filtered), depth first: what the user sees, for tests."""
@@ -122,7 +122,7 @@ class SoundCueTree(DockableArea):
             sound_item.setData(sound_cue, _SOUND_ROLE)
             sound_item.setToolTip(", ".join(sound_cue.english_words))
             count_item = _build_count_item(0)
-            count_item.setText(self._sound_counts.get(sound_cue.line_index, ""))
+            count_item.setText(self._sound_counts.get(sound_cue, ""))
             count_item.setToolTip(self.tr("Sounds to use / sounds proposed"))
             ambiance_item.appendRow([sound_item, count_item])
         return [ambiance_item, _build_count_item(len(ambiance.sounds))]

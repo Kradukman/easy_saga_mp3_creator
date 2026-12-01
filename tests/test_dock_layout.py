@@ -2,7 +2,15 @@
 
 import pytest
 
-from easy_saga.ui.common.docking.dock_layout import DockLayout, DropSide, Leaf, Split, Tabs, build_home_key
+from easy_saga.ui.common.docking.dock_layout import (
+    DockLayout,
+    DropSide,
+    Leaf,
+    Split,
+    Tabs,
+    build_home_key,
+    list_area_keys,
+)
 
 TABLE, PLAYER, LINES, SCENES = "rushes.takes.table", "rushes.takes.player", "script.characters.lines", "script.scenes"
 KNOWN = {"tree", "script", "rushes", "rushes.takes", "script.characters", TABLE, PLAYER, LINES, SCENES}
@@ -159,3 +167,37 @@ def test_a_saved_loop_or_an_area_placed_twice_is_refused():
     )
     restored = DockLayout.from_json(layout.to_json(), KNOWN)
     assert restored.trees == {"window:1": Leaf(SCENES), "window:2": Leaf(PLAYER)}
+
+
+TAKES, SOUNDS = "rushes.characters.takes", "sounds.proposals"
+
+
+def _shown_at_home(layout, area_key):
+    return layout.get_shown_tree(build_home_key(area_key))
+
+
+def test_an_area_with_two_places_is_away_from_both_and_back_at_both():
+    for away_key, twin_key in ((TAKES, SOUNDS), (SOUNDS, TAKES)):
+        layout = DockLayout()
+        layout.open_window(away_key)
+        assert _shown_at_home(layout, away_key) is None and _shown_at_home(layout, twin_key) is None
+        assert layout.get_away_copy(twin_key) == away_key and not layout.is_away(twin_key)
+        layout.send_copies_home(twin_key)
+        assert _shown_at_home(layout, TAKES) == Leaf(TAKES) and _shown_at_home(layout, SOUNDS) == Leaf(SOUNDS)
+
+
+def test_docked_in_another_page_is_away_too_and_the_guests_of_the_other_place_stay():
+    layout = DockLayout()
+    layout.place("tree", SOUNDS, DropSide.LEFT)
+    layout.place(TAKES, "script.text", DropSide.RIGHT)
+    assert _shown_at_home(layout, SOUNDS) == Leaf("tree")
+    layout.send_copies_home(TAKES)
+    assert list_area_keys(_shown_at_home(layout, SOUNDS)) == ["tree", SOUNDS]
+
+
+def test_a_saved_layout_with_both_copies_away_keeps_the_first():
+    layout = DockLayout()
+    layout.open_window(SOUNDS)
+    layout.place(TAKES, "tree", DropSide.LEFT)
+    read_again = DockLayout.from_json(layout.to_json(), {TAKES, SOUNDS, "tree"})
+    assert read_again.list_away_keys() == [TAKES] and read_again.list_window_keys() == []
