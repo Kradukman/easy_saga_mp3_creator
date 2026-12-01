@@ -22,13 +22,14 @@ from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
-from easy_saga.core.episode.sound_design.sound_cues import SceneSounds, SoundCue, list_scene_sounds
+from easy_saga.core.episode.sound_design.sound_cues import SceneSounds, SoundCue, list_scene_sounds, list_sound_cues
 from easy_saga.core.episode.sound_design.sound_recommendations import (
     CueRecommendations,
     find_cue_recommendations,
     put_cue_recommendations,
 )
 from easy_saga.ui.common.audio_block import install_space_to_play
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.sound_design.library_recommender import SUGGEST, SUGGEST_OTHERS, LibraryRecommender
 from easy_saga.ui.episode.sound_design.recommendation_panel import RecommendationPanel
@@ -46,9 +47,11 @@ class SoundDesignTab(DockableArea):
         self,
         sound_recommendations: tuple[CueRecommendations, ...] = (),
         recommender: LibraryRecommender | None = None,
+        selection: EpisodeSelection | None = None,
     ) -> None:
         super().__init__("sounds", has_title_bar=False)
-        self._analyzed_script: AnalyzedScript | None = None
+        self.selection = selection or EpisodeSelection(self)  # what is chosen in the episode
+        self._is_following = False  # a row shown for the selection: not a choice of the user
         self._is_shown_script_stale = False
         self._recommendations = sound_recommendations
         self._notices: dict[SoundCue, str] = {}  # what the last search of a cue says (nothing close, …)
@@ -72,7 +75,8 @@ class SoundDesignTab(DockableArea):
 
     def set_script(self, analyzed_script: AnalyzedScript) -> None:
         """The episode's script as it is now: its sounds are shown again (now if shown, else when next shown)."""
-        self._analyzed_script = analyzed_script
+        self.scene_sounds = list_scene_sounds(analyzed_script)
+        self.selection.follow_cues(list_sound_cues(self.scene_sounds))
         self._is_shown_script_stale = True
         if self.is_shown_anywhere():
             self.refresh()
@@ -80,8 +84,10 @@ class SoundDesignTab(DockableArea):
     def refresh(self) -> None:
         """Show the sounds of the script last given."""
         self._is_shown_script_stale = False
-        self.scene_sounds = list_scene_sounds(self._analyzed_script) if self._analyzed_script is not None else []
+        self._is_following = True
         self.cue_tree.show_scene_sounds(self.scene_sounds)
+        self._is_following = False
+        self._show_chosen_cue()
         self._show_counts()
 
     def suggest(self, mode: str) -> None:
@@ -107,6 +113,8 @@ class SoundDesignTab(DockableArea):
 
     def _connect_parts(self) -> None:
         self.cue_tree.sound_chosen.connect(self._on_sound_chosen)
+        self.cue_tree.sound_clicked.connect(lambda sound_cue: self.selection.choose_lines((), (sound_cue,)))
+        self.selection.cues_changed.connect(lambda _cues: self._on_cues_chosen())
         self.cue_tree.script_line_requested.connect(self.script_line_requested)
         self.details.script_line_requested.connect(self.script_line_requested)
         self.recommendation_panel.suggest_requested.connect(self.suggest)
@@ -133,7 +141,20 @@ class SoundDesignTab(DockableArea):
         apply_page_margins(tab_layout)
         tab_layout.addWidget(main_splitter)
 
+    def _on_cues_chosen(self) -> None:
+        if not self._is_shown_script_stale:
+            self._show_chosen_cue()
+
+    def _show_chosen_cue(self) -> None:
+        """The first sound chosen in the episode, in the tree."""
+        if self.selection.cues and self.cue_tree.chosen_sound not in self.selection.cues:
+            self._is_following = True
+            self.cue_tree.choose_sound(self.selection.cues[0])
+            self._is_following = False
+
     def _on_sound_chosen(self, sound_cue: SoundCue | None) -> None:
+        if sound_cue is not None and not self._is_following:
+            self.selection.choose_lines((), (sound_cue,))
         scene_title, ambiance_text = "", None
         for scene in self.scene_sounds:
             for ambiance in scene.ambiances:

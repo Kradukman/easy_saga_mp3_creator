@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 from easy_saga.core.application.sound_library.file_name_words import get_text_words
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.line_types import list_place_types, list_sound_design_types
+from easy_saga.core.episode.script.line_types import LineSounds, list_place_types, list_types_with
 from easy_saga.core.episode.script.script_overview import find_scene_at, list_occurrences, list_scenes
 
 
@@ -48,7 +48,7 @@ def list_scene_sounds(analyzed_script: AnalyzedScript) -> list[SceneSounds]:
     """The scenes holding sounds or ambiances, each with its ambiances and their sounds, in reading order."""
     scenes = list_scenes(analyzed_script)
     place_types = set(list_place_types())
-    occurrences = list_occurrences(analyzed_script, {*list_sound_design_types(), *place_types})
+    occurrences = list_occurrences(analyzed_script, {*list_types_with(LineSounds.LIBRARY), *place_types})
     scene_sounds: list[SceneSounds] = []
     for occurrence in occurrences:
         scene = find_scene_at(scenes, occurrence.line_index)
@@ -64,3 +64,8 @@ def list_scene_sounds(analyzed_script: AnalyzedScript) -> list[SceneSounds]:
         sound_cue = SoundCue(occurrence.line_index, occurrence.text, get_text_words(occurrence.text, {}))
         current_scene.ambiances[-1].sounds.append(sound_cue)
     return scene_sounds
+
+
+def list_sound_cues(scene_sounds: list[SceneSounds]) -> tuple[SoundCue, ...]:
+    """The sounds of these scenes, in reading order."""
+    return tuple(sound for scene in scene_sounds for ambiance in scene.ambiances for sound in ambiance.sounds)

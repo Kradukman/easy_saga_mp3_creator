@@ -24,7 +24,7 @@ from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS
-from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
@@ -150,7 +150,7 @@ def _build_lists(script_tab: "ScriptTab") -> None:
     script_tab.character_overview = CharacterOverview(script_tab.selection)
     script_tab.occurrence_table = ScriptOccurrenceTable()
     script_tab.occurrence_table.lines_selected.connect(
-        lambda line_indexes: _choose_dialogs_of_list_rows(script_tab.selection, line_indexes)
+        lambda line_indexes: _choose_lines_of_list_rows(script_tab.selection, line_indexes)
     )
     script_tab.list_search_field = SearchField()
     script_tab.occurrence_page = DockableArea("script.lists", has_title_bar=False)
@@ -160,11 +160,9 @@ def _build_lists(script_tab: "ScriptTab") -> None:
     occurrence_layout.addWidget(script_tab.occurrence_table, stretch=1)
 
 
-def _choose_dialogs_of_list_rows(selection: EpisodeSelection, line_indexes: list[int]) -> None:
-    """The rows selected in a list (Dialog…): their dialogs; none (scenes, sounds…): nothing changes."""
-    dialogs = selection.find_dialogs_at(line_indexes)
-    if dialogs:
-        selection.choose_dialogs(dialogs, SelectionFocus.DIALOG)
+def _choose_lines_of_list_rows(selection: EpisodeSelection, line_indexes: list[int]) -> None:
+    """The rows selected in a list (Dialog, Sound design…): their dialogs and sounds; none: nothing changes."""
+    selection.choose_lines(selection.find_dialogs_at(line_indexes), selection.find_cues_at(line_indexes))
 
 
 def _build_script_area(script_tab: "ScriptTab") -> QWidget:

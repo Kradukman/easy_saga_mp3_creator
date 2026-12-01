@@ -10,8 +10,16 @@ on the type is a new field here. How a type looks in the app (name, color) is in
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import Enum
 
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+
+
+class LineSounds(Enum):
+    """The sounds a line of the script has."""
+
+    TAKES = "takes"  # the clips of the rushes that say it
+    LIBRARY = "library"  # sounds of the sound library proposed for it
 
 
 @dataclass(frozen=True)
@@ -29,6 +37,7 @@ class LineTypeSpec:
         is_sound_design: A sound effect or an ambience the sound library can be asked for.
         is_place: A place and its ambience ("Ambiance taverne"); typed by the user, or found in a sound-design line
             that names a place.
+        sounds: The sounds its lines have (None: none).
         spans_lines: A cue (sound, music) that can last until a later line.
         separates_turns: Between two speeches, it makes the second one not a direct reply.
         holds_inline_directions: Its text can hold typed words of other types ("(whispering)" in a dialog).
@@ -54,6 +63,7 @@ class LineTypeSpec:
     is_indication: bool = False
     is_sound_design: bool = False
     is_place: bool = False
+    sounds: LineSounds | None = None
     spans_lines: bool = False
     separates_turns: bool = False
     holds_inline_directions: bool = False
@@ -105,6 +115,7 @@ _LINE_TYPES = (
     LineTypeSpec(
         ScriptElementType.DIALOG,
         is_dialog=True,
+        sounds=LineSounds.TAKES,
         holds_inline_directions=True,
         editable_order=2,
         selection_cycle_order=5,
@@ -126,6 +137,7 @@ _LINE_TYPES = (
         ScriptElementType.SOUND_DESIGN,
         is_direction=True,
         is_sound_design=True,
+        sounds=LineSounds.LIBRARY,
         spans_lines=True,
         separates_turns=True,
         editable_order=4,
@@ -206,6 +218,11 @@ def list_editable_types() -> tuple[ScriptElementType, ...]:
 def list_sound_design_types() -> tuple[ScriptElementType, ...]:
     """The sound effects and ambiences of a script (what the sound library is asked for)."""
     return list_line_types(lambda line_type: line_type.is_sound_design)
+
+
+def list_types_with(sounds: LineSounds) -> tuple[ScriptElementType, ...]:
+    """The line types that have these sounds."""
+    return list_line_types(lambda line_type: line_type.sounds is sounds)
 
 
 def list_place_types() -> tuple[ScriptElementType, ...]:

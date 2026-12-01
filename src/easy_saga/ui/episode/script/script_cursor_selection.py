@@ -1,4 +1,5 @@
-"""The cursor and the selection in the script's text choose the episode's dialogs (`EpisodeSelection`).
+"""The cursor and the selection in the script's text choose the episode's dialogs and sounds
+(`EpisodeSelection`).
 
 On what the user does only (a click, a key, a line shown from a list): a script loaded or written again moves the cursor
 without choosing. A moment after the last one, so holding an arrow key stays instant. While typing, the lines known are
@@ -10,7 +11,6 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialog_in_speech
-from easy_saga.ui.common.episode_selection import SelectionFocus
 from easy_saga.ui.episode.script.script_line_selection import list_selected_lines
 
 if TYPE_CHECKING:
@@ -50,18 +50,18 @@ class ScriptCursorSelection(QObject):
         self._is_waiting_for_analysis = self._tab.script_editor.has_pending_change()
         if self._is_waiting_for_analysis:
             return
-        dialogs = self._find_dialogs()
-        if dialogs:
-            self._tab.selection.choose_dialogs(dialogs, SelectionFocus.DIALOG)
-
-    def _find_dialogs(self) -> tuple[DialogLine, ...]:
-        """The dialogs the selected lines touch; only character lines or indications: their speeches' dialogs."""
-        tab, line_lookup = self._tab, self._tab.state.get_line_lookup()
+        tab = self._tab
         text = tab.text_area.pages.currentWidget()
+        line_lookup = tab.state.get_line_lookup()
         line_indexes = list_selected_lines(text, line_lookup, has_element_blocks=text is tab.script_editor)
+        cues = tab.selection.find_cues_at(line_indexes)
         dialogs = tab.selection.find_dialogs_at(line_indexes)
-        if dialogs:
-            return dialogs
+        if not dialogs and not cues:  # only character lines or indications
+            dialogs = self._find_dialogs_of_speeches(line_indexes)
+        tab.selection.choose_lines(dialogs, cues)
+
+    def _find_dialogs_of_speeches(self, line_indexes: list[int]) -> tuple[DialogLine, ...]:
+        tab, line_lookup = self._tab, self._tab.state.get_line_lookup()
         speeches = {line_index: line_lookup.find_speech_at(line_index) for line_index in line_indexes}
         found = [
             find_dialog_in_speech(tab.selection.dialog_lines, line, speech.first_line_index, speech.last_line_index)

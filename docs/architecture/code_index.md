@@ -579,16 +579,17 @@ How a line looks on the page of a word processor export (Word, LibreOffice): one
 ## src/easy_saga/core/episode/script/line_anchor.py
 What the user decided about a script line is saved with the line's index and text: the one place that finds the
 - uses: core.episode.script.script_line
-- used by: core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.script_structure, core.episode.sound_design.sound_recommendations
+- used by: core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.script_structure, core.episode.sound_design.sound_recommendations, ui.common.episode_selection
 - functions: `is_line_unchanged()`; `find_anchored_index()`: The saved line now: its index if its text is still there, else the nearest index with the same text.; `match_unchanged_lines()`: Old line index -> new line index, for the lines whose text did not change.
 
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
 - uses: core.episode.script.script_element_type
 - used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
+- class `LineSounds`: The sounds a line of the script has.
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
-- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
+- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
 - constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
 ## src/easy_saga/core/episode/script/loaded_script.py
@@ -734,12 +735,12 @@ Which sounds of the library fit a sound cue: CLAP compares the cue's words with 
 ## src/easy_saga/core/episode/sound_design/sound_cues.py
 The sound-design lines of an episode, grouped by scene, then by the ambiance they happen in.
 - uses: core.application.sound_library.file_name_words, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: ui.episode.sound_design.library_recommender, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
+- used by: ui.common.episode_selection, ui.episode.sound_design.library_recommender, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
 - class `SoundCue`: A sound-design line: where it is, what it says, and its English words ("[porte]" → door).
 - class `AmbianceSounds`: An ambiance of a scene (None: before any place line of the scene) and the sounds heard in it.
 - class `SceneSounds`: A scene ("" before the first heading) and its ambiances, in reading order.
   - methods: count_sounds
-- functions: `list_scene_sounds()`: The scenes holding sounds or ambiances, each with its ambiances and their sounds, in reading order.
+- functions: `list_scene_sounds()`: The scenes holding sounds or ambiances, each with its ambiances and their sounds, in reading order.; `list_sound_cues()`: The sounds of these scenes, in reading order.
 
 ## src/easy_saga/core/episode/sound_design/sound_recommendations.py
 The sounds proposed for each sound cue of an episode, and the user's choices: saved with the episode.
@@ -1480,13 +1481,13 @@ Pages reached by a tab or a button have no title bar at home: the button opens t
 - connects: self.button_drag.dropped_outside → self._undock_page
 
 ## src/easy_saga/ui/common/episode_selection.py
-What is chosen in an episode, shared by its features: one character, and dialogs (one or several).
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.chosen_lines, ui.episode.script.script_cursor_selection, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets
+What is chosen in an episode, shared by its features: one character, and lines: dialogs and sounds
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.line_anchor, core.episode.sound_design.sound_cues
+- used by: ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.chosen_lines, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_design_tab
 - class `SelectionFocus`
 - class `EpisodeSelection`
-  - signals: character_changed(str), dialogs_changed(tuple)
-  - methods: __init__, dialog_line, do_dialogs_lead, choose_character, choose_dialogs, find_dialogs_at, follow_dialogs, follow_characters, rename_character (+2 private)
+  - signals: character_changed(str), dialogs_changed(tuple), cues_changed(tuple), lines_changed(tuple)
+  - methods: __init__, dialog_line, do_dialogs_lead, choose_character, choose_dialogs, choose_lines, find_dialogs_at, find_cues_at, follow_dialogs, follow_cues, follow_characters, rename_character (+4 private)
 
 ## src/easy_saga/ui/common/file_drop.py
 Drops of files on a widget, watched one way for the whole app (scripts, rushes, sounds, library folders).
@@ -2657,8 +2658,8 @@ The user's corrections of the analysis, undoable: line types (right-click), char
   - methods: __init__, redo, undo
 
 ## src/easy_saga/ui/episode/script/script_cursor_selection.py
-The cursor and the selection in the script's text choose the episode's dialogs (`EpisodeSelection`).
-- uses: core.episode.rushes.script_dialogs, ui.common.episode_selection, ui.episode.script.script_line_selection, ui.episode.script.script_tab
+The cursor and the selection in the script's text choose the episode's dialogs and sounds
+- uses: core.episode.rushes.script_dialogs, ui.episode.script.script_line_selection, ui.episode.script.script_tab
 - used by: ui.episode.script.script_views
 - class `ScriptCursorSelection`
   - methods: __init__, schedule, eventFilter (+3 private)
@@ -2924,7 +2925,7 @@ The widgets of the Script tab and how they are laid out (like Qt Designer's `set
 - uses: core.episode.script.loading.script_loader, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.flow_layout, ui.common.search_field, ui.common.theme, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - used by: ui.episode.script.script_tab
 - functions: `build_script_tab_widgets()`: Create the tab's widgets (its attributes) and lay them out; `selection`: what is chosen in the episode.; `retranslate_script_tab_widgets()`: The fixed texts of the tab's widgets in the current language (like Qt Designer's `retranslateUi`).
-- connects: script_tab.occurrence_table.lines_selected → lambda line_indexes: _choose_dialogs_of_list_rows(script_tab.selectio…
+- connects: script_tab.occurrence_table.lines_selected → lambda line_indexes: _choose_lines_of_list_rows(script_tab.selection,…
 
 ## src/easy_saga/ui/episode/script/script_text_view.py
 Read-only script text with a right-click menu to change the type of the selected text.
@@ -3009,22 +3010,24 @@ The left column of the Sound design tab: the episode's sound cues as a tree, Sce
 - uses: core.episode.sound_design.sound_cues, ui.common.docking.dockable_area, ui.common.layout_helpers, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior
 - used by: ui.episode.sound_design.sound_design_tab
 - class `SoundCueTree`
-  - signals: sound_chosen(object), script_line_requested(int)
-  - methods: __init__, show_scene_sounds, set_sound_counts, list_shown_texts, choose_sound_at_line, retranslate (+8 private)
+  - signals: sound_chosen(object), sound_clicked(object), script_line_requested(int)
+  - methods: __init__, show_scene_sounds, set_sound_counts, list_shown_texts, choose_sound_at_line, choose_sound, retranslate (+10 private)
 - constants: TEXT_COLUMN, COUNT_COLUMN
+- connects: self.cue_view.clicked → self._on_row_clicked
 - connects: self.cue_view.doubleClicked → self._on_row_double_clicked
 - connects: self.cue_view.selectionModel().currentRowChanged → self._on_current_row_changed
 - connects: self.search_field.textChanged → self._on_search_changed
 
 ## src/easy_saga/ui/episode/sound_design/sound_design_tab.py
 The Sound design feature tab of an episode (between Rushes and Montage): its sound cues by scene and ambiance on
-- uses: core.episode.script.classified_script, core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.remembered_splitter, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree
+- uses: core.episode.script.classified_script, core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.remembered_splitter, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_panel, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `SoundDesignTab`
   - signals: script_line_requested(int), recommendations_changed()
-  - methods: __init__, get_sound_recommendations, find_recommendations, set_script, refresh, suggest, showEvent, refresh_if_needed (+11 private)
+  - methods: __init__, get_sound_recommendations, find_recommendations, set_script, refresh, suggest, showEvent, refresh_if_needed (+13 private)
 - connects: self.cue_tree.script_line_requested → self.script_line_requested
 - connects: self.cue_tree.sound_chosen → self._on_sound_chosen
+- connects: self.cue_tree.sound_clicked → lambda sound_cue: self.selection.choose_lines((), (sound_cue,))
 - connects: self.details.script_line_requested → self.script_line_requested
 - connects: self.recommendation_panel.files_dropped → self._on_files_dropped
 - connects: self.recommendation_panel.remove_requested → lambda path: self._change_chosen(lambda cue: cue.without(path))
@@ -3032,6 +3035,7 @@ The Sound design feature tab of an episode (between Rushes and Montage): its sou
 - connects: self.recommendation_panel.to_use_toggled → lambda path, to_use: self._change_chosen(lambda cue: cue.with_to_use(…
 - connects: self.recommender.search_failed → self._on_search_failed
 - connects: self.recommender.search_finished → self._on_search_finished
+- connects: self.selection.cues_changed → lambda _cues: self._on_cues_chosen()
 
 ## src/easy_saga/ui/main_menus.py
 The menu bar of the main window: its menus and actions, their shortcuts and their texts.

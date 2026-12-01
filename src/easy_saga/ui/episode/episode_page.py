@@ -63,7 +63,7 @@ class EpisodePage(QWidget):
         self._give_script_to_rushes()
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
-        self.sound_design_tab = SoundDesignTab(episode.sound_recommendations)
+        self.sound_design_tab = SoundDesignTab(episode.sound_recommendations, selection=self.selection)
         self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
         self.sound_design_tab.script_line_requested.connect(self.show_script_line)
         self.montage_tab = MontageTab(self._read_montage_inputs)

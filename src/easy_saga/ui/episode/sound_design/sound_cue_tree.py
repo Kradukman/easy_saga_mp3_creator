@@ -7,6 +7,8 @@ chooses it (`sound_chosen`); a double-click on any row asks for its line in the 
 Cmd/Ctrl+C copies the current cell.
 """
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QModelIndex, Qt, Signal
 from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QTreeView, QVBoxLayout
@@ -25,6 +27,7 @@ _LINE_ROLE = Qt.ItemDataRole.UserRole + 2  # the script line of any row (None: n
 
 class SoundCueTree(DockableArea):
     sound_chosen = Signal(object)  # SoundCue, or None (nothing chosen, or the chosen sound is gone)
+    sound_clicked = Signal(object)  # SoundCue, also when it is the chosen one already
     script_line_requested = Signal(int)  # a row double-clicked: show this line in the script
 
     def __init__(self) -> None:
@@ -44,6 +47,7 @@ class SoundCueTree(DockableArea):
         self.cue_view.setSortingEnabled(False)
         self.search_field.textChanged.connect(self._on_search_changed)
         self.cue_view.selectionModel().currentRowChanged.connect(self._on_current_row_changed)
+        self.cue_view.clicked.connect(self._on_row_clicked)
         self.cue_view.doubleClicked.connect(self._on_row_double_clicked)
         tree_layout = QVBoxLayout(self.area_body)
         tree_layout.setContentsMargins(0, 0, 0, 0)
@@ -54,12 +58,12 @@ class SoundCueTree(DockableArea):
     def show_scene_sounds(self, scene_sounds: list[SceneSounds]) -> None:
         """Show these scenes; the chosen sound stays chosen when it is still there (same line)."""
         self._scene_sounds = scene_sounds
-        chosen_line = self.chosen_sound.line_index if self.chosen_sound is not None else None
+        chosen_sound = self.chosen_sound
         self.cue_model.removeRows(0, self.cue_model.rowCount())
         for scene in scene_sounds:
             self.cue_model.appendRow(self._build_scene_row(scene))
         self.cue_view.expandAll()
-        self._choose_sound_at_line(chosen_line)
+        self._choose_sound_row(self._find_sound_again(chosen_sound))
 
     def set_sound_counts(self, sound_counts: dict[int, str]) -> None:
         """What each sound row's count column says, by line ("2/3": two of the three proposed sounds to use)."""
@@ -86,7 +90,14 @@ class SoundCueTree(DockableArea):
         return texts
 
     def choose_sound_at_line(self, line_index: int) -> None:
-        self._choose_sound_at_line(line_index)
+        self._choose_sound_row(self._find_sound_index(lambda sound_cue: sound_cue.line_index == line_index))
+
+    def choose_sound(self, sound_cue: SoundCue) -> None:
+        """Select this sound's row (a row the search hides cannot be: nothing changes)."""
+        if sound_cue != self.chosen_sound:
+            sound_index = self._find_sound_index(lambda other_cue: other_cue == sound_cue)
+            if sound_index is not None and self.proxy_model.mapFromSource(sound_index).isValid():
+                self._choose_sound_row(sound_index)
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search scene, ambiance or sound"))
@@ -116,20 +127,34 @@ class SoundCueTree(DockableArea):
             ambiance_item.appendRow([sound_item, count_item])
         return [ambiance_item, _build_count_item(len(ambiance.sounds))]
 
-    def _choose_sound_at_line(self, line_index: int | None) -> None:
-        """Select the sound row of this line (nothing when it is gone)."""
-        sound_index = self._find_sound_index(line_index) if line_index is not None else None
+    def _choose_sound_row(self, sound_index: QModelIndex | None) -> None:
+        """Select the sound row (None: the sound is gone)."""
         if sound_index is None:
             self.cue_view.clearSelection()
             self._set_chosen_sound(None)
             return
         self.cue_view.setCurrentIndex(self.proxy_model.mapFromSource(sound_index))
 
-    def _find_sound_index(self, line_index: int) -> QModelIndex | None:
-        matches = self.cue_model.match(
-            self.cue_model.index(0, TEXT_COLUMN), _LINE_ROLE, line_index, -1, Qt.MatchFlag.MatchRecursive
-        )
-        return next((index for index in matches if index.data(_SOUND_ROLE) is not None), None)
+    def _find_sound_again(self, sound_cue: SoundCue | None) -> QModelIndex | None:
+        """The row of this sound in the script as it is now: the same line and text, else the same line."""
+        if sound_cue is None:
+            return None
+        place = (sound_cue.line_index, sound_cue.text)
+        found_index = self._find_sound_index(lambda other_cue: (other_cue.line_index, other_cue.text) == place)
+        if found_index is not None:
+            return found_index
+        return self._find_sound_index(lambda other_cue: other_cue.line_index == sound_cue.line_index)
+
+    def _find_sound_index(self, is_wanted: Callable[[SoundCue], bool]) -> QModelIndex | None:
+        for scene_row in range(self.cue_model.rowCount()):
+            scene_item = self.cue_model.item(scene_row, TEXT_COLUMN)
+            for ambiance_row in range(scene_item.rowCount()):
+                ambiance_item = scene_item.child(ambiance_row, TEXT_COLUMN)
+                for sound_row in range(ambiance_item.rowCount()):
+                    sound_item = ambiance_item.child(sound_row, TEXT_COLUMN)
+                    if is_wanted(sound_item.data(_SOUND_ROLE)):
+                        return sound_item.index()
+        return None
 
     def _on_current_row_changed(self, current_index: QModelIndex, _previous_index: QModelIndex) -> None:
         sound_cue = current_index.siblingAtColumn(TEXT_COLUMN).data(_SOUND_ROLE) if current_index.isValid() else None
@@ -139,6 +164,11 @@ class SoundCueTree(DockableArea):
         if sound_cue != self.chosen_sound:
             self.chosen_sound = sound_cue
             self.sound_chosen.emit(sound_cue)
+
+    def _on_row_clicked(self, row_index: QModelIndex) -> None:
+        sound_cue = row_index.siblingAtColumn(TEXT_COLUMN).data(_SOUND_ROLE)
+        if sound_cue is not None:
+            self.sound_clicked.emit(sound_cue)
 
     def _on_row_double_clicked(self, row_index: QModelIndex) -> None:
         line_index = row_index.siblingAtColumn(TEXT_COLUMN).data(_LINE_ROLE)

@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialogs_at
+from easy_saga.core.episode.sound_design.sound_cues import SoundCue
 from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus
 
 JOES = DialogLine(2, "JOE", "SCÈNE 1", "Hello all. On y va.", last_line_index=3)
@@ -92,3 +93,39 @@ def test_a_renamed_or_merged_character_stays_chosen_a_split_one_is_not_replaced(
     selection.choose_character("JOE + LALA")
     selection.follow_characters(("JOE", "LALA"))  # split by the user
     assert selection.character_name == "" and changes[-1] == ""
+
+
+DOOR, STEPS = SoundCue(4, "porte", ("door",)), SoundCue(7, "pas", ("footsteps",))
+
+
+def test_dialogs_and_sounds_are_listed_in_script_order_a_dialog_before_the_sound_inside_it():
+    selection, _changes = _selection()
+    selection.follow_cues((DOOR, STEPS))
+    selection.choose_lines(selection.find_dialogs_at(range(8)), selection.find_cues_at(range(8)))
+    assert selection.lines == (JOES, DOOR, NELIS, SHARED, STEPS)
+
+
+def test_sounds_alone_leave_the_dialogs_and_the_character_dialogs_alone_leave_the_sounds():
+    selection, changes = _selection()
+    selection.choose_lines((JOES,), ())
+    del changes[:]
+    selection.choose_lines((), (DOOR,))
+    assert selection.lines == (DOOR,) and selection.dialogs == (JOES,) and changes == []
+    selection.choose_lines((NELIS,), ())
+    assert selection.lines == (NELIS,) and selection.cues == (DOOR,)
+    selection.choose_lines((), ())  # a scene, music…: nothing changes
+    assert selection.lines == (NELIS,)
+    selection.choose_character("JOE")  # nothing until a line
+    assert selection.lines == () and selection.cues == (DOOR,)
+
+
+def test_the_chosen_sounds_are_followed_when_they_move_or_are_rewritten():
+    selection, _changes = _selection()
+    selection.choose_lines((), (DOOR, STEPS))
+    moved, rewritten = replace(DOOR, line_index=9), replace(STEPS, text="pas lourds")
+    selection.follow_cues((rewritten, moved))
+    assert selection.lines == (rewritten, moved)
+    selection.follow_dialogs(())
+    assert selection.lines == (rewritten, moved)
+    selection.follow_cues(())
+    assert selection.lines == ()

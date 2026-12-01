@@ -539,8 +539,8 @@ def _open_text_with_takes(window, qtbot, tmp_path):
 def _click_text(qtbot, script_tab, text):
     """A click on the editor's first line with this text."""
     editor = script_tab.script_editor
-    editor.setTextCursor(editor.document().find(text))
-    cursor = editor.textCursor()
+    cursor = editor.document().find(text)
+    assert not cursor.isNull(), text  # a null cursor given to Qt would crash
     cursor.clearSelection()
     editor.setTextCursor(cursor)
     qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, pos=editor.cursorRect().center())
@@ -721,3 +721,29 @@ def test_the_chosen_dialogs_stay_chosen_when_a_line_is_typed_above_them(window, 
     editor.flush_pending_change()
     assert [line.text for line in page.selection.dialogs] == ["Oui.", "Vite !"]
     assert [line.line_index for line in page.selection.dialogs] != first_indexes
+
+
+def test_a_sound_line_of_the_script_is_chosen_in_the_sound_design_tree_and_the_dialogs_stay(window, qtbot, tmp_path):
+    script_path = tmp_path / "Sounds.txt"
+    lines = [*CHARACTERS_SCRIPT_TEXT.split("\n"), "[Bruitage de porte]", "Lala - Vite !", "[Bruitage de pas]"]
+    script_path.write_text("\n".join(lines), encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    qtbot.waitUntil(lambda: "Joe" in script_tab.state.corrected_script.character_names)
+    window.show_episode_tab(SCRIPT_TAB_INDEX)
+    page = window.episode_pages.get_current_episode_page()
+    tree, selection = page.sound_design_tab.cue_tree, page.selection
+    page.sound_design_tab.refresh()
+    qtbot.waitUntil(lambda: len(script_tab.script_editor.list_element_blocks()) > 10)
+    _click_text(qtbot, script_tab, "Bonjour")
+    qtbot.waitUntil(lambda: selection.character_name == "Joe")
+    _click_text(qtbot, script_tab, "Bruitage de pas")
+    qtbot.waitUntil(lambda: tree.chosen_sound is not None and "pas" in tree.chosen_sound.text)
+    assert selection.character_name == "Joe" and selection.dialog_line.text == "Bonjour."
+    assert selection.lines == selection.cues
+
+    tree.choose_sound_at_line(selection.sound_cues[0].line_index)  # in the tree
+    assert "porte" in selection.lines[0].text
+    _select_text(qtbot, script_tab, "Bruitage de porte", "Bruitage de pas")
+    qtbot.waitUntil(lambda: len(selection.lines) == 3)
+    assert [line.text for line in selection.lines][1] == "Vite !"

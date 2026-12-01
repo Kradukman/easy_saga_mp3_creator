@@ -5,10 +5,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.line_types import list_line_types
+from easy_saga.core.episode.script.line_types import LineSounds, list_types_with
 from easy_saga.core.episode.script.script_overview import list_occurrences
 
-_DIALOG_TYPES = set(list_line_types(lambda line_type: line_type.is_dialog))
+_DIALOG_TYPES = set(list_types_with(LineSounds.TAKES))
 
 
 @dataclass(frozen=True)
