@@ -14,6 +14,8 @@ from collections.abc import Callable
 
 from PySide6.QtCore import (
     QAbstractTableModel,
+    QItemSelection,
+    QItemSelectionModel,
     QMimeData,
     QModelIndex,
     QPersistentModelIndex,
@@ -131,7 +133,7 @@ class ScriptOccurrenceTable(QTableView):
     """Sortable table of occurrences; empty columns are hidden; a spoken line's character is re-assigned by a list."""
 
     line_activated = Signal(int)  # script line index of the activated row
-    line_selected = Signal(int)  # script line index of the current row, selected
+    lines_selected = Signal(list)  # script line indexes of the selected rows (at least one)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -213,17 +215,21 @@ class ScriptOccurrenceTable(QTableView):
             return None
         return self.occurrence_model.get_occurrence(self._sort_proxy_model.mapToSource(current_index).row()).line_index
 
-    def select_lines(self, first_line_index: int, last_line_index: int) -> None:
-        """Select the first row of these script lines, unless a row of them is the selected one."""
-        line_indexes = range(first_line_index, last_line_index + 1)
-        if any(line_index in line_indexes for line_index in self.get_selected_line_indexes()):
-            return
+    def select_first_rows(self, line_ranges: list[range]) -> None:
+        """Select the first row of each range of script lines (those not shown are not)."""
+        ranges_by_line = {line_index: line_range for line_range in line_ranges for line_index in line_range}
+        rows_to_select, found_ranges = QItemSelection(), set()
         for row in range(self._sort_proxy_model.rowCount()):
-            row_index = self._sort_proxy_model.index(row, _TEXT_COLUMN)
-            if self.get_occurrence_at(row_index).line_index in line_indexes:
-                self.setCurrentIndex(row_index)
-                return
-        self.clearSelection()
+            row_index = self._sort_proxy_model.index(row, 0)
+            line_range = ranges_by_line.get(self.get_occurrence_at(row_index).line_index)
+            if line_range is not None and line_range not in found_ranges:
+                found_ranges.add(line_range)
+                rows_to_select.select(row_index, self._sort_proxy_model.index(row, _COLUMN_COUNT - 1))
+        self.selectionModel().select(rows_to_select, QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        if rows_to_select.indexes():
+            first_index = rows_to_select.indexes()[0]
+            self.selectionModel().setCurrentIndex(first_index, QItemSelectionModel.SelectionFlag.NoUpdate)
+            self.scrollTo(first_index)
 
     def set_occurrences(
         self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None
@@ -300,11 +306,9 @@ class ScriptOccurrenceTable(QTableView):
         self.line_activated.emit(self.occurrence_model.get_occurrence(source_row).line_index)
 
     def _on_selection_changed(self) -> None:
-        current_index = self.currentIndex()
-        if not self._is_filtering and self.selectionModel().isSelected(
-            current_index
-        ):  # the keyboard focus alone selects nothing
-            self.line_selected.emit(self.get_occurrence_at(current_index).line_index)
+        line_indexes = self.get_selected_line_indexes()
+        if line_indexes and not self._is_filtering:
+            self.lines_selected.emit(line_indexes)
 
     def _redraw_headers(self) -> None:
         self.occurrence_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, _COLUMN_COUNT - 1)

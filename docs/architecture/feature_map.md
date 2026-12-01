@@ -72,11 +72,14 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
 - **What is chosen in an episode** — `ui/common/episode_selection.py` (`EpisodeSelection`, owned by `EpisodePage`, given
-  to `ScriptTab` and `RushesSection`): one character, one of their dialogs, for the whole episode. Writers and followers:
-  `CharacterOverview`, `CharacterDialogLists`, the Takes tab's Character combo; `RushCharactersTab` shows the chosen
-  dialog's takes wherever they are docked; the Script lists' `line_selected` and the cursor in the script's
+  to `ScriptTab` and `RushesSection`): one character and dialogs (one or several) for the whole episode, and what leads
+  (`focus`, `do_dialogs_lead`): the character in the characters tabs, the dialogs in the script and its lists. Writers and followers:
+  `CharacterOverview` (its lines: `chosen_lines.py`), `CharacterDialogLists`, the Takes tab's Character combo; `RushCharactersTab` shows the chosen
+  dialog's takes wherever they are docked; the Script lists' `lines_selected` and the cursor in the script's
   text write it (`script_cursor_selection.py`: the user's clicks and keys and `go_to_script_line`, after a pause, never a
-  text loaded; any line of a speech → `find_dialog_in_speech`); Rushes ▸ Takes selects the dialog's first take. Showing it never writes it
+  text loaded; `script_line_selection.py`: the lines selected, also for the re-assign; a character line or an
+  indication → `find_dialog_in_speech`). Rushes ▸ Takes: Dialogs list (`set_shown_dialogs`), selects their first take;
+  `ClipTakesPanel`: a heading per dialog, 20 takes at a time. Showing it never writes it
   (`_is_following`; a search that hides a row is not a choice). Followed through script edits
   (`follow_dialogs`, `follow_characters`, `rename_character`). A new area that depends on what is chosen → listen to it.
 - **Audio blocks** — `ui/common/audio_block.py` (`AudioBlock`: card, waveform, controller, playback, volume, header

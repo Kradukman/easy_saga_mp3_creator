@@ -3,8 +3,9 @@ below.
 
 On top, the Rush list ("All rushes (612)", then each rush with its number of clips), the Character list ("All
 characters", the characters of the chosen rush with their count, then "Not linked to a character": its clips linked
-to no dialog) and the Kinds menu (`kind_filter_button.py`: several at once, Select all / Deselect all; "No kind" for
-the clips not decided yet; "Not a take" unticked at first), with how many takes are shown.
+to no dialog), the Dialogs list ("All dialogs" / "Chosen dialogs (5)": those chosen in the script, whoever says them,
+or several of a character) and the Kinds menu (`kind_filter_button.py`: several at once, Select all / Deselect all;
+"No kind" for the clips not decided yet; "Not a take" unticked at first), with how many takes are shown.
 The table (`takes_table.py`): Dialog, Character, Kind (a click on the cell or a right-click: the list of the kinds),
 Score (the linking's similarity), Rush, Start; a right-click also moves or unlinks the take. A click on a row shows the
 take under the table in its block (`clip_block.py`, the Characters tab's): listen, change its kind, text, times or
@@ -20,7 +21,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_takes import CharacterTake, list_rush_clips
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
@@ -28,9 +29,10 @@ from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.ui.common.episode_selection import EpisodeSelection
+from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
+from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_XS, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
@@ -54,7 +56,9 @@ class RushTakesTab(DockableArea):
         self._rushes_tab = rushes_tab
         self._needs_refresh = True
         self._selection = selection
-        self._is_dialog_to_follow = False  # chosen while this tab was hidden, or its takes not up to date
+        self._is_selection_to_follow = False  # dialogs chosen while this tab was hidden, or not up to date
+        self._is_following_dialogs = True  # until the user picks "All dialogs"
+        self._are_dialogs_shown_alone = False
         self._shown_dialog_lines: tuple[DialogLine, ...] = ()  # the script's, as the takes were listed
         self._is_following_character = True  # until the user picks "All characters" (or "Not linked")
         self._takes: list[CharacterTake] = []
@@ -64,7 +68,9 @@ class RushTakesTab(DockableArea):
         self.character_combo.currentIndexChanged.connect(lambda _index: self._on_character_chosen())
         self.character_combo.activated.connect(lambda _index: self._on_character_picked())
         selection.character_changed.connect(lambda _character_name: self._follow_character())
-        selection.dialog_changed.connect(lambda _dialog_line: self._on_dialog_chosen())
+        selection.dialogs_changed.connect(lambda _dialogs: self._on_dialogs_chosen())
+        self.dialogs_label, self.dialogs_combo = QLabel(), QComboBox()
+        self.dialogs_combo.activated.connect(lambda _index: self._on_dialogs_picked())
         self.rush_label, self.character_label, self.count_label = QLabel(), QLabel(), QLabel()
         set_text_role(self.count_label, "muted")
         self.kind_filter_button = KindFilterButton(FILTER_KINDS, get_kind_text)
@@ -95,7 +101,7 @@ class RushTakesTab(DockableArea):
         """The takes again; the same rush, character and take stay chosen when still there."""
         self._needs_refresh = False
         self._show_takes()
-        self._follow_dialog()
+        self._follow_dialogs()
 
     def get_chosen_rush(self) -> str | None:
         """The rush whose takes are shown (None: every rush)."""
@@ -122,11 +128,13 @@ class RushTakesTab(DockableArea):
     def refresh_if_needed(self) -> None:
         if self._needs_refresh:
             self.refresh()
-        self._follow_dialog()
+        self._follow_dialogs()
 
     def retranslate(self) -> None:
         self.rush_label.setText(self.tr("Rush:"))
         self.character_label.setText(self.tr("Character:"))
+        self.dialogs_label.setText(self.tr("Dialogs:"))
+        self._fill_dialogs_combo()
         self.hint_label.setText(self.tr("Click a take to listen to it here."))
         self._show_count()
 
@@ -164,7 +172,10 @@ class RushTakesTab(DockableArea):
         self._on_character_chosen()
 
     def _on_character_picked(self) -> None:
-        """The user picked a character (chosen in the whole episode), or stops following it ("All characters")."""
+        """The user picked a character (chosen in the whole episode), or stops following it ("All characters"). Among
+        the chosen dialogs, the pick only narrows them."""
+        if self._are_only_chosen_dialogs_shown():
+            return
         speaker = self.get_chosen_speaker()
         self._is_following_character = speaker not in (None, NOT_LINKED)
         if self._is_following_character:
@@ -172,22 +183,55 @@ class RushTakesTab(DockableArea):
 
     def _follow_character(self) -> None:
         """The character chosen in the episode ("All characters" when the list does not have it)."""
-        if self._is_following_character and self._selection.character_name:
+        is_followed = self._is_following_character and not self._are_only_chosen_dialogs_shown()
+        if is_followed and self._selection.character_name:
             self.select_character(self._selection.character_name)
 
-    def _on_dialog_chosen(self) -> None:
-        """Chosen in any feature: its take is selected, now if the takes are on screen, else once they are."""
-        self._is_dialog_to_follow = True
-        if self.is_shown_anywhere():
-            self._follow_dialog()
+    # ----- The dialogs chosen in the episode ----------------------------------------------
 
-    def _follow_dialog(self) -> None:
-        dialog_line = self._selection.dialog_line
-        if not self._is_dialog_to_follow or self._shown_dialog_lines != self._rushes_tab.dialog_linking.dialog_lines:
+    def _are_only_chosen_dialogs_shown(self) -> bool:
+        return self._is_following_dialogs and self._selection.do_dialogs_lead
+
+    def _on_dialogs_picked(self) -> None:
+        """The user picked "All dialogs" (stays until they pick the chosen ones back), or the chosen dialogs."""
+        self._is_following_dialogs = bool(self.dialogs_combo.currentData())
+        if self._is_following_dialogs and not self._selection.do_dialogs_lead:
+            self._selection.choose_dialogs(self._selection.dialogs, SelectionFocus.DIALOG)
+        self._is_selection_to_follow = True
+        self._follow_dialogs()
+
+    def _on_dialogs_chosen(self) -> None:
+        """Chosen in any feature: their takes, now if this tab is on screen, else once it is."""
+        self._is_selection_to_follow = True
+        if self.is_shown_anywhere():
+            self._follow_dialogs()
+
+    def _follow_dialogs(self) -> None:
+        if not self._is_selection_to_follow or self._shown_dialog_lines != self._rushes_tab.dialog_linking.dialog_lines:
             return  # nothing new, or the script has just changed: followed by the refresh to come
-        self._is_dialog_to_follow = False
-        if dialog_line is not None:
-            self.takes_table.choose_dialog(dialog_line.line_index)
+        self._is_selection_to_follow = False
+        are_dialogs_shown_alone = self._are_only_chosen_dialogs_shown()
+        line_indexes = frozenset(dialog_line.line_index for dialog_line in self._selection.dialogs)
+        if are_dialogs_shown_alone:
+            self.select_character(None)
+        elif self._are_dialogs_shown_alone:
+            self._follow_character()
+        self._are_dialogs_shown_alone = are_dialogs_shown_alone
+        self.takes_table.set_shown_dialogs(line_indexes if are_dialogs_shown_alone else None)
+        self._fill_dialogs_combo()
+        if line_indexes:
+            self.takes_table.choose_take_of(line_indexes)
+        self._show_count()
+
+    def _fill_dialogs_combo(self) -> None:
+        self.dialogs_combo.blockSignals(True)
+        self.dialogs_combo.clear()
+        self.dialogs_combo.addItem(self.tr("All dialogs"), False)
+        if self._selection.dialogs:
+            chosen_text = self.tr("Chosen dialogs ({0})").format(len(self._selection.dialogs))
+            self.dialogs_combo.addItem(chosen_text, True)
+        self.dialogs_combo.setCurrentIndex(1 if self._are_dialogs_shown_alone else 0)
+        self.dialogs_combo.blockSignals(False)
 
     def _on_character_chosen(self) -> None:
         self.takes_table.set_shown_speaker(self.get_chosen_speaker())
@@ -211,6 +255,9 @@ class RushTakesTab(DockableArea):
         """ "N of M takes": the rows the kinds show, of the chosen rush's and character's takes."""
         speaker = self.get_chosen_speaker()
         chosen_takes = [take for take in self._list_rush_takes() if _is_takes_character(take, speaker)]
+        if self._are_dialogs_shown_alone:
+            chosen_dialogs = set(self._selection.dialogs)
+            chosen_takes = [take for take in chosen_takes if take.dialog_line in chosen_dialogs]
         self.count_label.setText(self.tr("{0} of {1} takes").format(self.takes_table.count_shown(), len(chosen_takes)))
 
     def _show_chosen_take(self) -> None:
@@ -247,17 +294,17 @@ class RushTakesTab(DockableArea):
         unlink_action.triggered.connect(lambda: self.clip_editing.unlink_clips(_list_clips(takes)))
 
     def _build_layout(self) -> None:
-        top_layout = QHBoxLayout()
-        top_layout.addWidget(self.rush_label)
-        top_layout.addWidget(self.rush_combo)
-        top_layout.addSpacing(SPACING_M)
-        top_layout.addWidget(self.character_label)
-        top_layout.addWidget(self.character_combo)
-        top_layout.addSpacing(SPACING_M)
-        top_layout.addSpacing(SPACING_M)
-        top_layout.addWidget(self.kind_filter_button)
-        top_layout.addStretch()
-        top_layout.addWidget(self.count_label)
+        filters_row = QWidget()
+        filters_layout = FlowLayout(filters_row, SPACING_M, SPACING_XS)  # wraps when narrow
+        filters_layout.setContentsMargins(0, 0, 0, 0)
+        for filter_group in (
+            build_control_group(self.rush_label, self.rush_combo),
+            build_control_group(self.character_label, self.character_combo),
+            build_control_group(self.dialogs_label, self.dialogs_combo),
+            self.kind_filter_button,
+            self.count_label,
+        ):
+            filters_layout.addWidget(filter_group)
         main_splitter = QSplitter(Qt.Orientation.Vertical)
         main_splitter.addWidget(self.table_area.home)
         main_splitter.addWidget(self.player_area.home)
@@ -266,7 +313,7 @@ class RushTakesTab(DockableArea):
         self.block_layout.addStretch()
         tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
-        tab_layout.addLayout(top_layout)
+        tab_layout.addWidget(filters_row)
         tab_layout.addWidget(main_splitter, stretch=1)
 
     def _on_rushes_changed(self) -> None:

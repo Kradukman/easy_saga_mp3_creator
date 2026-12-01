@@ -12,8 +12,8 @@ from PySide6.QtWidgets import QInputDialog, QMenu, QWidget
 
 from easy_saga.core.episode.script.script_line_lookup import ScriptLineLookup
 from easy_saga.ui.common.character_menu import add_character_rename_actions
-from easy_saga.ui.episode.script.editor.editor_document import get_element_index
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
+from easy_saga.ui.episode.script.script_line_selection import list_selected_lines
 from easy_saga.ui.episode.script.script_picks import ScriptPicks
 from easy_saga.ui.episode.script.script_text_view import ScriptTextView
 
@@ -109,20 +109,13 @@ class CharacterActions(QObject):
         shown_page = self._get_shown_page()
         if shown_page not in (self._script_editor, self._script_text_view):
             return []
-        text_cursor = shown_page.textCursor()
-        document = shown_page.document()
-        first_block = document.findBlock(text_cursor.selectionStart())
-        last_block = document.findBlock(text_cursor.selectionEnd())
-        if first_block == last_block:
-            return []
         line_lookup = self._get_line_lookup()
-        if shown_page is self._script_text_view:
-            selected_lines = range(first_block.blockNumber(), last_block.blockNumber() + 1)
-        else:  # editor blocks are elements (empty blocks are none): back to the analysis lines
-            first_element = get_element_index(first_block)
-            last_element = get_element_index(last_block)
-            selected_lines = {line_lookup.element_to_line(index) for index in range(first_element, last_element + 1)}
-        return sorted(line_index for line_index in selected_lines if line_lookup.is_cue_line(line_index))
+        selected_lines = list_selected_lines(
+            shown_page, line_lookup, has_element_blocks=shown_page is self._script_editor
+        )
+        if len(selected_lines) <= 1:
+            return []
+        return [line_index for line_index in selected_lines if line_lookup.is_cue_line(line_index)]
 
     def _ask_cue_lines_name(self, cue_line_indexes: list[int]) -> None:
         """Re-assign to ▸ New character…: the name typed goes to these cue lines only."""

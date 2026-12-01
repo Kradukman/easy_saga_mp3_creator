@@ -630,3 +630,94 @@ def test_a_shared_line_is_its_own_character_until_the_user_splits_it(window, qtb
     _click_text(qtbot, script_tab, "Oh no")
     qtbot.waitUntil(lambda: selection.character_name == "Joe")
     assert selection.dialog_line.speakers == ("Joe", "Lala")
+
+
+def _select_text(qtbot, script_tab, first_text, last_text):
+    """A selection in the editor, from the start of a line with this text to the end of another, with the mouse."""
+    editor = script_tab.script_editor
+    first_cursor = editor.document().find(first_text)
+    first_cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+    last_position = editor.document().find(last_text, first_cursor).selectionEnd()
+    first_cursor.setPosition(last_position, QTextCursor.MoveMode.KeepAnchor)
+    editor.setTextCursor(first_cursor)
+    qtbot.keyPress(editor, Qt.Key.Key_Shift)
+
+
+def _list_rows(takes_panel):
+    return [block.row for block in takes_panel.clip_blocks]
+
+
+def test_lines_of_several_characters_selected_in_the_script_show_all_their_takes(window, qtbot, tmp_path):
+    page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    takes_tab = page.rushes_section.takes_tab
+    _get_area(window, "rushes.takes").undock()
+    _select_text(qtbot, script_tab, "Neli", "Vite")  # Neli, Joe, Neli
+    qtbot.waitUntil(lambda: _list_rows(takes_panel) == [0, 1, 2])
+    assert takes_panel.takes_section.header_button.text().endswith("Takes of 3 dialogs (3)")
+    assert not takes_panel.similar_clips_section.isVisible()
+    assert [row[0] for row in takes_tab.takes_table.list_shown_rows()] == ["Ici.", "Oui.", "Vite !"]
+    assert takes_tab.get_chosen_speaker() is None
+
+    _click_text(qtbot, script_tab, "Oui")  # one line again
+    qtbot.waitUntil(lambda: _list_rows(takes_panel) == [1])
+    assert [row[0] for row in takes_tab.takes_table.list_shown_rows()] == ["Oui."]
+    assert takes_panel.similar_clips_section.isVisible()
+
+    script_tab.show_view("character")  # there, the character leads
+    script_tab.character_overview.select_character_named("Neli")
+    assert [row[0] for row in takes_tab.takes_table.list_shown_rows()] == ["Ici.", "Vite !"]
+    assert _list_rows(takes_panel) == [1]  # docked beside the text, hidden now: brought up to date once shown
+    script_tab.show_view("script")
+    assert _list_rows(takes_panel) == []
+
+
+def test_the_character_already_selected_leads_again_when_clicked(window, qtbot, tmp_path):
+    page, script_tab, _takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    _select_text(qtbot, script_tab, "Neli", "Vite")
+    qtbot.waitUntil(lambda: len(page.selection.dialogs) == 3)
+    assert page.selection.do_dialogs_lead and page.selection.character_name == "Neli"
+    tree = script_tab.character_overview.characters_tree
+    tree.clicked.emit(tree.currentIndex())
+    assert page.selection.dialogs == () and not page.selection.do_dialogs_lead
+
+
+def test_a_selection_ending_at_the_start_of_a_line_leaves_it(window, qtbot, tmp_path):
+    page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    _click_text(qtbot, script_tab, "Oui")
+    editor = script_tab.script_editor
+    editor.moveCursor(QTextCursor.MoveOperation.StartOfBlock)
+    qtbot.keyClick(editor, Qt.Key.Key_Down, Qt.KeyboardModifier.ShiftModifier)  # to the start of the next line
+    qtbot.waitUntil(lambda: _list_rows(takes_panel) == [1])
+
+
+def test_several_lines_selected_in_script_characters_show_their_takes(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    takes_panel = page.rushes_section.characters_tab.takes_panel
+    _get_area(window, "rushes.characters.takes").dock_on(overview.lines_area, DropSide.RIGHT)
+    overview.select_character_named("Neli")
+    overview.character_lines_table.selectAll()
+    assert _list_rows(takes_panel) == [0, 2]
+    assert len(overview.character_lines_table.get_selected_line_indexes()) == 2
+    assert page.selection.character_name == "Neli"
+
+
+def test_rows_of_several_characters_selected_in_the_dialog_list_show_their_takes(window, qtbot, tmp_path):
+    page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    script_tab.show_view("dialog")
+    _get_area(window, "rushes.characters.takes").dock_on(script_tab.occurrence_page, DropSide.RIGHT)
+    script_tab.occurrence_table.selectAll()
+    assert _list_rows(takes_panel) == [0, 1, 2, 3]
+
+
+def test_the_chosen_dialogs_stay_chosen_when_a_line_is_typed_above_them(window, qtbot, tmp_path):
+    page, script_tab, _takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    _select_text(qtbot, script_tab, "Joe", "Vite")
+    qtbot.waitUntil(lambda: [line.text for line in page.selection.dialogs] == ["Oui.", "Vite !"])
+    editor = script_tab.script_editor
+    first_indexes = [line.line_index for line in page.selection.dialogs]
+    typing_cursor = QTextCursor(editor.document().find("SEQUENCE").block())
+    typing_cursor.insertText("Avant")
+    typing_cursor.insertBlock()
+    editor.flush_pending_change()
+    assert [line.text for line in page.selection.dialogs] == ["Oui.", "Vite !"]
+    assert [line.line_index for line in page.selection.dialogs] != first_indexes

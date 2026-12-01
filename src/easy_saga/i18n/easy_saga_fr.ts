@@ -456,12 +456,12 @@
 <context>
     <name>CharacterActions</name>
     <message>
-        <location filename="../ui/episode/script/character_actions.py" line="131"/>
+        <location filename="../ui/episode/script/character_actions.py" line="124"/>
         <source>New character</source>
         <translation>Nouveau personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_actions.py" line="132"/>
+        <location filename="../ui/episode/script/character_actions.py" line="125"/>
         <source>Name of the new character for these {0} lines:</source>
         <translation>Nom du nouveau personnage pour ces {0} répliques :</translation>
     </message>
@@ -512,53 +512,53 @@
 <context>
     <name>CharacterDialogLists</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="117"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="112"/>
         <source>Search a character</source>
         <translation>Chercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="118"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="113"/>
         <source>Search scene or text</source>
         <translation>Chercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="125"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="120"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="130"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="125"/>
         <source>Dialogs</source>
         <translation>Dialogues</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="131"/>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="138"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="126"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="133"/>
         <source>Takes</source>
         <translation>Prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="136"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="131"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="137"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="132"/>
         <source>Dialog</source>
         <translation>Dialogue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="119"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="114"/>
         <source>Choose the next dialog of this character with no take yet</source>
         <translation>Choisir le prochain dialogue de ce personnage sans prise</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="127"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="122"/>
         <source>{0} of {1} dialogs recorded</source>
         <translation>{0} dialogues enregistrés sur {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="175"/>
+        <location filename="../ui/episode/rushes/characters/character_dialog_lists.py" line="172"/>
         <source>Next missing dialog ({0})</source>
         <translation>Dialogue manquant suivant ({0})</translation>
     </message>
@@ -614,67 +614,67 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="195"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="197"/>
         <source>Search a character</source>
         <translation>Rechercher un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
         <source>Search scene or text</source>
         <translation>Rechercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="200"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="201"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="203"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="203"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="205"/>
         <source>(normal voice)</source>
         <translation>(voix normale)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="205"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="207"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="207"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="209"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="336"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="377"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="411"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="380"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="414"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="391"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="425"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="396"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="430"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="404"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="438"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -819,32 +819,47 @@
 <context>
     <name>ClipTakesPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="78"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="138"/>
         <source>Takes of {0} ({1})</source>
         <translation>Prises de {0} ({1})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="81"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="135"/>
         <source>Takes (0)</source>
         <translation>Prises (0)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="83"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="136"/>
         <source>Click a dialog to see and hear its takes</source>
         <translation>Cliquez sur un dialogue pour voir et écouter ses prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="85"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="139"/>
         <source>No take of this dialog in the rushes</source>
         <translation>Aucune prise de ce dialogue dans les rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="89"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="141"/>
+        <source>Takes of {0} dialogs ({1})</source>
+        <translation>Prises de {0} dialogues ({1})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="144"/>
+        <source>{0} (no take)</source>
+        <translation>{0} (aucune prise)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="146"/>
+        <source>Show more dialogs ({0})</source>
+        <translation>Afficher plus de dialogues ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="150"/>
         <source>Possible takes ({0})</source>
         <translation>Prises possibles ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="91"/>
+        <location filename="../ui/episode/rushes/characters/clip_takes_panel.py" line="152"/>
         <source>Similar clips not linked here ({0})</source>
         <translation>Clips proches non liés ici ({0})</translation>
     </message>
@@ -934,22 +949,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="212"/>
+        <location filename="../ui/episode/episode_page.py" line="221"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="213"/>
+        <location filename="../ui/episode/episode_page.py" line="222"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="214"/>
+        <location filename="../ui/episode/episode_page.py" line="223"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="215"/>
+        <location filename="../ui/episode/episode_page.py" line="224"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -2487,52 +2502,67 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTakesTab</name>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="117"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="134"/>
         <source>Rush:</source>
         <translation>Rush :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="118"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="135"/>
         <source>Character:</source>
         <translation>Personnage :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="119"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="136"/>
+        <source>Dialogs:</source>
+        <translation>Dialogues :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="138"/>
         <source>Click a take to listen to it here.</source>
         <translation>Cliquez sur une prise pour l’écouter ici.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="134"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="154"/>
         <source>All rushes ({0})</source>
         <translation>Tous les rushes ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="147"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="169"/>
         <source>Not linked to a character</source>
         <translation>Non lié à un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="148"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="170"/>
         <source>All characters ({0})</source>
         <translation>Tous les personnages ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="173"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="229"/>
+        <source>All dialogs</source>
+        <translation>Tous les dialogues</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="231"/>
+        <source>Chosen dialogs ({0})</source>
+        <translation>Dialogues choisis ({0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="261"/>
         <source>{0} of {1} takes</source>
         <translation>{0} prises sur {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="199"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="287"/>
         <source>Move to another line…</source>
         <translation>Déplacer vers une autre réplique…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="202"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="290"/>
         <source>Select one take: each take needs its own line</source>
         <translation>Sélectionnez une seule prise : chaque prise a besoin de sa propre réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="204"/>
+        <location filename="../ui/episode/rushes/takes/rush_takes_tab.py" line="292"/>
         <source>Unlink</source>
         <translation>Délier</translation>
     </message>
@@ -2806,17 +2836,17 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushesSection</name>
     <message>
-        <location filename="../ui/episode/rushes/rushes_section.py" line="71"/>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="77"/>
         <source>Rushes ({0})</source>
         <translation>Rushs ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_section.py" line="72"/>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="78"/>
         <source>Characters ({0})</source>
         <translation>Personnages ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rushes_section.py" line="74"/>
+        <location filename="../ui/episode/rushes/rushes_section.py" line="80"/>
         <source>Takes ({0})</source>
         <translation>Prises ({0})</translation>
     </message>
@@ -3337,12 +3367,12 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTable</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="231"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="254"/>
         <source>Re-assign to</source>
         <translation>Réattribuer à</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="242"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="265"/>
         <source>New character…</source>
         <translation>Nouveau personnage…</translation>
     </message>
@@ -3350,22 +3380,22 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptOccurrenceTableModel</name>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="120"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="120"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="120"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_occurrence_table.py" line="118"/>
+        <location filename="../ui/episode/script/script_occurrence_table.py" line="120"/>
         <source>Setup</source>
         <translation>Setup</translation>
     </message>
@@ -3477,32 +3507,32 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptTab</name>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="64"/>
+        <location filename="../ui/episode/script/script_tab.py" line="65"/>
         <source>Untitled</source>
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="83"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="85"/>
         <source>Show original</source>
         <translation>Afficher l’original</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="85"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="87"/>
         <source>Show or hide the navigator: scenes and characters</source>
         <translation>Afficher ou masquer le navigateur : scènes et personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="88"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="90"/>
         <source>Apply to:</source>
         <translation>Appliquer à :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="89"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="91"/>
         <source>Find in the script ({0})</source>
         <translation>Rechercher dans le script ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="93"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="95"/>
         <source>Type your script here: Return goes from character to dialog and back, Tab changes the line type.
 
 Or drop script files here ({0}): each one becomes an episode.</source>
@@ -3540,27 +3570,27 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ScriptViews</name>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="230"/>
+        <location filename="../ui/episode/script/script_views.py" line="233"/>
         <source>Esc: read view · {0}-click a character name: pick that line</source>
         <translation>Échap : vue lecture · {0}-clic sur un nom de personnage : choisir cette ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="233"/>
+        <location filename="../ui/episode/script/script_views.py" line="236"/>
         <source>Click the script to edit it</source>
         <translation>Cliquez sur le script pour l’éditer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="241"/>
+        <location filename="../ui/episode/script/script_views.py" line="244"/>
         <source>Search a scene</source>
         <translation>Rechercher une scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="243"/>
+        <location filename="../ui/episode/script/script_views.py" line="246"/>
         <source>Search scene, character or text</source>
         <translation>Rechercher une scène, un personnage ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="244"/>
+        <location filename="../ui/episode/script/script_views.py" line="247"/>
         <source>Search</source>
         <translation>Rechercher</translation>
     </message>
@@ -4437,48 +4467,48 @@ grincement = creak</translation>
         <translation>Sans type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="116"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="134"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="123"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="141"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="110"/>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="125"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="128"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="143"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="127"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="145"/>
         <source>The kind of this take (click to change it)</source>
         <translation>Le type de cette prise (cliquez pour le changer)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="133"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="151"/>
         <source>Score</source>
         <translation>Score</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="140"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="158"/>
         <source>Rush</source>
         <translation>Rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="146"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="164"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="136"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="154"/>
         <source>How alike the take and its dialog are (the linking&apos;s score)</source>
         <translation>À quel point la prise ressemble à sa réplique (le score de la liaison)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="154"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="172"/>
         <source>Linked to no dialog. The clip says:
 {0}</source>
         <translation>Liée à aucune réplique. Le clip dit :

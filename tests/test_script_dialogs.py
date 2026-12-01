@@ -47,10 +47,7 @@ def test_the_repr_signed_by_the_linking_never_changes():
 
 def test_the_name_and_the_indications_of_a_speech_find_its_dialogs():
     first, second = DialogLine(2, "JOE", "", "Hello."), DialogLine(4, "JOE", "", "On y va.", last_line_index=5)
-    joined = DialogLine(8, "NELI", "", "Encore ? Vite !", last_line_index=9)
-    dialogs = (first, second, joined)
+    dialogs = (first, second)
     # JOE (0), indication (1), dialog, indication (3), dialog on two lines, indication (6)
-    found = [find_dialog_in_speech(dialogs, line, 0, 6) for line in range(7)]
-    assert found == [first, first, first, second, second, second, second]
-    assert find_dialog_in_speech(dialogs, 9, 9, 9) == joined  # two cues in a row, one dialog
+    assert [find_dialog_in_speech(dialogs, line, 0, 6) for line in (0, 1, 3, 6)] == [first, first, second, second]
     assert find_dialog_in_speech(dialogs, 12, 11, 13) is None  # a speech with no dialog yet

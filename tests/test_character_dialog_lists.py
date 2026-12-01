@@ -43,7 +43,7 @@ def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(
     qtbot.addWidget(dialog_lists)
     dialog_lists.set_dialogs(COMPLETENESS_DIALOGS, COMPLETENESS_TAKES)
     chosen_texts = []
-    selection.dialog_changed.connect(lambda dialog_line: dialog_line and chosen_texts.append(dialog_line.text))
+    selection.dialogs_changed.connect(lambda dialogs: chosen_texts.extend(line.text for line in dialogs))
     dialog_lists.select_character("JOE")
     assert dialog_lists.next_missing_button.text() == "Next missing dialog (2)"
 

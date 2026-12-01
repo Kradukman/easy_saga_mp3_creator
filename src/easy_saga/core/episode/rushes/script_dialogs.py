@@ -1,6 +1,7 @@
 """The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 same character joined), in reading order."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -72,26 +73,21 @@ def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]
     return tuple(dialog_lines)
 
 
-def find_dialog_at(dialog_lines: tuple[DialogLine, ...], line_index: int) -> DialogLine | None:
-    """The speech this script line is a part of, if any."""
-    return next(
-        (
-            dialog_line
-            for dialog_line in dialog_lines
-            if dialog_line.line_index <= line_index <= dialog_line.last_line_index
-        ),
-        None,
+def find_dialogs_at(dialog_lines: tuple[DialogLine, ...], line_indexes: Iterable[int]) -> tuple[DialogLine, ...]:
+    """The speeches these script lines are a part of, in script order."""
+    line_indexes = set(line_indexes)
+    return tuple(
+        dialog_line
+        for dialog_line in dialog_lines
+        if not line_indexes.isdisjoint(range(dialog_line.line_index, dialog_line.last_line_index + 1))
     )
 
 
 def find_dialog_in_speech(
     dialog_lines: tuple[DialogLine, ...], line_index: int, first_line_index: int, last_line_index: int
 ) -> DialogLine | None:
-    """The dialog of a line of a speech (its first and last lines): the one the line is in; for the character line or
-    an indication, the next one of the speech, else the previous one."""
-    dialog_at_line = find_dialog_at(dialog_lines, line_index)
-    if dialog_at_line is not None:
-        return dialog_at_line  # it may have begun in the character's previous speech
+    """The dialog of a character line or an indication of a speech (its first and last lines): the next one of the
+    speech, else the previous one."""
     speech_dialogs = [
         dialog_line for dialog_line in dialog_lines if first_line_index <= dialog_line.line_index <= last_line_index
     ]

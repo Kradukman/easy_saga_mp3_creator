@@ -29,7 +29,7 @@ from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import CharacterDialogLists
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
-from easy_saga.ui.episode.rushes.characters.clip_takes_panel import ClipTakesPanel
+from easy_saga.ui.episode.rushes.characters.clip_takes_panel import ClipTakesPanel, DialogTakes
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
@@ -48,13 +48,14 @@ class RushCharactersTab(DockableArea):
         self._clips_by_dialog: dict[int, list[ClipPlace]] = {}
         self._needs_refresh = True
         self._selection = selection
+        self._takes_shown_of: tuple[DialogLine, ...] = ()
         self._are_takes_stale = False  # another dialog was chosen while this tab and its parts were hidden
         # The split takes of each rush, for the transcripts they were found in (found again when those change).
         self._split_takes_found_in: tuple[RushTranscript, ...] = ()
         self._split_takes_by_path: dict[str, list[SplitTake]] = {}
         self.dialog_lists = CharacterDialogLists(selection)
-        selection.dialog_changed.connect(lambda _dialog_line: self._on_dialog_chosen())
-        self.takes_panel = ClipTakesPanel()
+        selection.dialogs_changed.connect(lambda _dialogs: self._on_dialogs_chosen())
+        self.takes_panel = ClipTakesPanel(self._build_clip_block)
         self.clip_editing = ClipEditing(rushes_tab, self, lambda: self.takes_panel.clip_blocks)
         self.clip_editing.clips_changed.connect(self.refresh)
         self.takes_panel.similar_clips_table.link_here_requested.connect(self._link_here)
@@ -80,7 +81,7 @@ class RushCharactersTab(DockableArea):
         # The clip blocks also show a dialog's improvisations (not counted as takes), in recording order.
         self._clips_by_dialog = list_takes_by_dialog(transcripts, self._dialog_lines, is_improvisation_included=True)
         self.dialog_lists.set_dialogs(self._dialog_lines, self._takes_by_dialog)
-        self._show_chosen_dialog_takes()
+        self._show_chosen_takes()
 
     def count_characters(self) -> int:
         """Characters who have dialogs (the count on the feature's Characters button)."""
@@ -102,31 +103,35 @@ class RushCharactersTab(DockableArea):
         if self._needs_refresh:
             self.refresh()
         elif self._are_takes_stale:
-            self._show_chosen_dialog_takes()
+            self._show_chosen_takes()
 
     # ----- Takes ----------------------------------------------------------------------
 
-    def _on_dialog_chosen(self) -> None:
-        """Chosen in any feature: its takes, now if they are on screen, else once they are."""
+    def _on_dialogs_chosen(self) -> None:
+        """Chosen in any feature: their takes, now if they are on screen, else once they are."""
+        if self._selection.dialogs == self._takes_shown_of and not self._are_takes_stale:
+            return  # only what leads changed
         self._are_takes_stale = True
         if self.is_shown_anywhere():
             self.refresh_if_needed()
 
-    def _show_chosen_dialog_takes(self) -> None:
+    def _show_chosen_takes(self) -> None:
+        dialogs = self._selection.dialogs
         self._are_takes_stale = False
-        chosen_dialog = self._selection.dialog_line
-        if chosen_dialog in self._rushes_tab.dialog_linking.dialog_lines and chosen_dialog not in self._dialog_lines:
-            return  # the script has just changed: shown by the refresh that follows
-        if chosen_dialog is None or chosen_dialog not in self._dialog_lines:
-            self.takes_panel.clear()
-            return
-        clip_blocks = [
-            self._build_clip_block(Path(rush_path), row)
-            for rush_path, row in self._clips_by_dialog.get(chosen_dialog.line_index, ())
-        ]
-        shown_blocks = [clip_block for clip_block in clip_blocks if clip_block is not None]
-        self.takes_panel.show_takes(format_dialog_label(chosen_dialog), shown_blocks)
-        self.takes_panel.set_similar_clips(self._list_similar_clips(chosen_dialog))
+        if not set(self._dialog_lines).issuperset(dialogs):
+            if set(self._rushes_tab.dialog_linking.dialog_lines).issuperset(dialogs):
+                return  # the script has just changed: shown by the refresh that follows
+            dialogs = ()
+        self._takes_shown_of = dialogs
+        self.takes_panel.show_takes(
+            [
+                DialogTakes(
+                    format_dialog_label(dialog_line), tuple(self._clips_by_dialog.get(dialog_line.line_index, ()))
+                )
+                for dialog_line in dialogs
+            ]
+        )
+        self.takes_panel.set_similar_clips(self._list_similar_clips(dialogs[0]) if len(dialogs) == 1 else [])
 
     def _list_similar_clips(self, dialog_line: DialogLine) -> list[SimilarClipRow]:
         """The possible takes of `dialog_line` (clips close to it, lines to join), with the dialog each is linked to."""
@@ -180,8 +185,8 @@ class RushCharactersTab(DockableArea):
             clip_block.pause()
         rush_block.play_clip(start_seconds, end_seconds)
 
-    def _build_clip_block(self, rush_path: Path, row: int) -> ClipBlock | None:
-        return self.clip_editing.build_clip_block(rush_path, row)
+    def _build_clip_block(self, rush_path: str, row: int) -> ClipBlock | None:
+        return self.clip_editing.build_clip_block(Path(rush_path), row)
 
     def _on_rushes_changed(self) -> None:
         if self.clip_editing.is_writing:

@@ -45,6 +45,7 @@ from easy_saga.ui.episode.script.character_review.character_stats_model import (
     SetupRowStats,
 )
 from easy_saga.ui.common.character_menu import add_character_actions
+from easy_saga.ui.episode.script.character_review.chosen_lines import ChosenLines
 from easy_saga.ui.episode.script.character_review.group_lines_panel import GroupLinesPanel
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.character_review.shared_lines_panel import SharedLinesPanel
@@ -99,9 +100,9 @@ class CharacterOverview(DockableArea):
         self.character_lines_table = ScriptOccurrenceTable()
         self.character_lines_table.enable_line_dragging()  # onto another character of the table: re-assign
         self.character_lines_table.line_activated.connect(self.line_activated)
-        self.character_lines_table.line_selected.connect(self._on_line_selected)
+        self._chosen_lines = ChosenLines(self.character_lines_table, selection)
         selection.character_changed.connect(self._follow_character)
-        selection.dialog_changed.connect(lambda _dialog_line: self._show_chosen_dialog())
+        self.characters_tree.clicked.connect(self._on_character_clicked)
         self.lines_search_field = SearchField()
         self.lines_search_field.textChanged.connect(self._on_lines_search_changed)
         self._build_review_panels()
@@ -315,26 +316,18 @@ class CharacterOverview(DockableArea):
         if character_name != self._get_selected_character_name():  # else chosen here (maybe on a setup row)
             self._show_chosen_character()
 
+    def _on_character_clicked(self, proxy_index: QModelIndex) -> None:
+        """Also when it is the selected one already: the character leads again (the script's dialogs did)."""
+        self._selection.choose_character(self._get_character_name_at(proxy_index))
+
     def _show_chosen_character(self) -> None:
         """The episode's chosen character in the table, with their lines (also when the search hides them)."""
         character_name = self._selection.character_name
+        self._is_following = True
         if not character_name or not self.select_character_named(character_name):
             self.characters_tree.selectionModel().clear()
-            self._show_lines(character_name)
-
-    def _show_chosen_dialog(self) -> None:
-        """Its line selected (a line of no dialog, an indication, may be selected when none is chosen)."""
-        dialog_line = self._selection.dialog_line
-        self._is_following = True
-        if dialog_line is not None:
-            self.character_lines_table.select_lines(dialog_line.line_index, dialog_line.last_line_index)
-        elif self._selection.has_dialog_at(self.character_lines_table.get_selected_line_indexes()):
-            self.character_lines_table.clearSelection()
         self._is_following = False
-
-    def _on_line_selected(self, line_index: int) -> None:
-        if not self._is_following:
-            self._selection.choose_dialog_at(line_index)
+        self._show_lines(character_name)
 
     def _on_character_search_changed(self, search_text: str) -> None:
         """Qt moves the selection when the selected row is hidden: the chosen character stays."""
@@ -345,7 +338,7 @@ class CharacterOverview(DockableArea):
 
     def _on_lines_search_changed(self, search_text: str) -> None:
         self.character_lines_table.set_filter_text(search_text)
-        self._show_chosen_dialog()
+        self._chosen_lines.show()
 
     def _show_lines(self, character_name: str, setup_id: str | None = None) -> None:
         """The character's lines (those of a setup, when given), the chosen dialog selected."""
@@ -358,7 +351,7 @@ class CharacterOverview(DockableArea):
             setup_line_indexes = self._list_setup_line_indexes(character_name, setup_id)
             occurrences = [occurrence for occurrence in occurrences if occurrence.line_index in setup_line_indexes]
         self.character_lines_table.set_occurrences(occurrences, setup_names_by_line)
-        self._show_chosen_dialog()
+        self._chosen_lines.show()
 
     def _list_character_lines(self, character_name: str) -> tuple[CharacterLine, ...]:
         character = find_project_character(self._recording_setups.characters, character_name)

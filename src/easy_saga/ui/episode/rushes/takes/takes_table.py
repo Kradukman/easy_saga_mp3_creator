@@ -6,7 +6,7 @@ is re-assigned like in the Rushes tab: a click on the Kind cell opens the list o
 also in the right-click menu (`kinds_chosen`: the tab applies it). Several takes can be selected (Shift, Cmd/Ctrl-
 click): a kind picked on one of them goes to all of them. A kind found by the linking is in italics, the
 user's in plain text. The rows are filtered on rush (`set_shown_rush`), character (`set_shown_speaker`) and kind
-(`set_shown_kinds`, several at once).
+(`set_shown_kinds`, several at once), and on the chosen dialogs (`set_shown_dialogs`).
 """
 
 from PySide6.QtCore import Qt, Signal
@@ -43,6 +43,7 @@ class TakesTable(QWidget):
         self._shown_kinds: set[TakeKind | None] = {None, *ALL_KINDS_IN_MENU_ORDER}
         self._shown_rush_path: str | None = None
         self._shown_speaker: str | None = None
+        self._shown_dialogs: frozenset[int] | None = None
         self.data_table = DataTable(self._build_columns(), _get_clip, is_multi_select=True)
         self.data_table.row_chosen.connect(self.take_chosen)
         self.takes_view, self.proxy_model = self.data_table.view, self.data_table.proxy_model
@@ -82,6 +83,12 @@ class TakesTable(QWidget):
         self._shown_speaker = speaker
         self._apply_filters()
 
+    def set_shown_dialogs(self, line_indexes: frozenset[int] | None) -> None:
+        """Only the takes of these dialogs, by their first line (None: of every dialog, or of none)."""
+        if line_indexes != self._shown_dialogs:
+            self._shown_dialogs = line_indexes
+            self._apply_filters()
+
     def count_shown(self) -> int:
         return self.data_table.count_shown()
 
@@ -89,14 +96,14 @@ class TakesTable(QWidget):
         """Select the row of this clip (rush path, row); nothing chosen when it is not shown."""
         self.data_table.choose_row_by_key(clip)
 
-    def choose_dialog(self, line_index: int) -> None:
-        """Select the first take shown of this dialog (nothing chosen without one); a chosen take of it stays."""
-        if self.chosen_take is not None and _is_take_of(self.chosen_take, line_index):
+    def choose_take_of(self, line_indexes: frozenset[int]) -> None:
+        """Select the first take shown of these dialogs (nothing chosen without one); a chosen take of them stays."""
+        if self.chosen_take is not None and _is_take_of(self.chosen_take, line_indexes):
             return
         shown_takes = (
             self.data_table.get_row_at(self.proxy_model.index(row, DIALOG_COLUMN)) for row in range(self.count_shown())
         )
-        self.choose_clip(next((_get_clip(take) for take in shown_takes if _is_take_of(take, line_index)), None))
+        self.choose_clip(next((_get_clip(take) for take in shown_takes if _is_take_of(take, line_indexes)), None))
 
     def list_shown_rows(self) -> list[list[str]]:
         """The texts of the rows shown (filtered, sorted): what the user sees, for tests."""
@@ -109,6 +116,8 @@ class TakesTable(QWidget):
         if take.kind not in self._shown_kinds:
             return False
         if self._shown_rush_path is not None and take.rush_path != self._shown_rush_path:
+            return False
+        if self._shown_dialogs is not None and not _is_take_of(take, self._shown_dialogs):
             return False
         if self._shown_speaker == NOT_LINKED:
             return not take.speakers
@@ -169,8 +178,8 @@ def _get_dialog_text(take: CharacterTake) -> str:
     return take.dialog_line.text if take.dialog_line is not None else take.text
 
 
-def _is_take_of(take: CharacterTake, line_index: int) -> bool:
-    return take.dialog_line is not None and take.dialog_line.line_index == line_index
+def _is_take_of(take: CharacterTake, line_indexes: frozenset[int]) -> bool:
+    return take.dialog_line is not None and take.dialog_line.line_index in line_indexes
 
 
 def _get_clip(take: CharacterTake) -> tuple[str, int]:

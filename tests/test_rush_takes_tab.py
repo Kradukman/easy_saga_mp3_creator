@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.ui.common.episode_selection import SelectionFocus
 from easy_saga.ui.episode.rushes.rushes_section import TAKES_TAB_INDEX
 from easy_saga.ui.episode.rushes.takes.rush_takes_tab import FILTER_KINDS
 from easy_saga.ui.episode.rushes.takes.takes_table import DIALOG_COLUMN, KIND_COLUMN, NOT_LINKED
@@ -63,7 +64,7 @@ def test_the_dialog_chosen_in_the_episode_selects_its_first_take_shown(qtbot, tm
     dialog_lines = section.rushes_tab.dialog_linking.dialog_lines
     table = takes_tab.takes_table
 
-    section.selection.choose_dialog(dialog_lines[1])
+    section.selection.choose_dialogs((dialog_lines[1],), SelectionFocus.CHARACTER)
     assert takes_tab.get_chosen_speaker() == "NELI" and table.chosen_take.row == 1
     assert takes_tab.clip_block is not None and takes_tab.clip_block.row == 1
 
@@ -73,12 +74,54 @@ def test_the_dialog_chosen_in_the_episode_selects_its_first_take_shown(qtbot, tm
 
     takes_tab.select_character(None)
     takes_tab.character_combo.activated.emit(0)
-    section.selection.choose_dialog(dialog_lines[2])
+    section.selection.choose_dialogs((dialog_lines[2],), SelectionFocus.CHARACTER)
     assert takes_tab.get_chosen_speaker() is None and table.chosen_take.row == 3  # "All characters" stays
 
     takes_tab.set_shown_kinds({TakeKind.BAD})
-    section.selection.choose_dialog(dialog_lines[0])
+    section.selection.choose_dialogs((dialog_lines[0],), SelectionFocus.CHARACTER)
     assert table.chosen_take is None  # none shown
+
+
+def test_dialogs_chosen_in_the_script_are_shown_alone_whoever_says_them(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    selection, table = section.selection, takes_tab.takes_table
+    dialog_lines = section.rushes_tab.dialog_linking.dialog_lines
+
+    def shown_rows():
+        return [table.data_table.get_row_at(table.proxy_model.index(row, 0)).row for row in range(table.count_shown())]
+
+    selection.choose_character("NELI")
+    selection.choose_dialogs(dialog_lines[:2], SelectionFocus.DIALOG)
+    assert shown_rows() == [0, 1, 2] and takes_tab.get_chosen_speaker() is None
+    assert _combo_texts(takes_tab.dialogs_combo) == ["All dialogs", "Chosen dialogs (2)"]
+    assert takes_tab.dialogs_combo.currentIndex() == 1 and takes_tab.count_label.text() == "3 of 3 takes"
+    assert table.chosen_take.row == 0
+
+    takes_tab.select_character("NELI")  # narrows them
+    takes_tab.character_combo.activated.emit(takes_tab.character_combo.currentIndex())
+    assert shown_rows() == [1, 2] and len(selection.dialogs) == 2
+    takes_tab.refresh()
+    assert shown_rows() == [1, 2]
+
+    selection.choose_dialogs(dialog_lines[2:], SelectionFocus.DIALOG)  # one dialog leads too
+    assert shown_rows() == [3]
+    selection.choose_character("NELI")  # in a characters tab
+    assert shown_rows() == [1, 2] and takes_tab.dialogs_combo.currentIndex() == 0
+
+
+def test_all_dialogs_picked_in_the_takes_tab_stays_until_the_chosen_ones_are_picked_back(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    dialog_lines = section.rushes_tab.dialog_linking.dialog_lines
+    section.selection.choose_dialogs(dialog_lines[:2], SelectionFocus.DIALOG)
+    takes_tab.dialogs_combo.setCurrentIndex(0)
+    takes_tab.dialogs_combo.activated.emit(0)
+    section.selection.choose_dialogs(dialog_lines[2:], SelectionFocus.DIALOG)
+    assert takes_tab.dialogs_combo.currentIndex() == 0 and takes_tab.get_chosen_speaker() == "JOE"
+    assert takes_tab.takes_table.count_shown() == 2
+
+    takes_tab.dialogs_combo.setCurrentIndex(1)
+    takes_tab.dialogs_combo.activated.emit(1)
+    assert takes_tab.takes_table.count_shown() == 1
 
 
 def _combo_texts(combo):
