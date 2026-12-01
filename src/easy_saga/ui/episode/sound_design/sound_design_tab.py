@@ -4,12 +4,13 @@ sounds of the library proposed for the cues from `proposals_source.py`.
 
 Built like Rushes ▸ Characters. It reads the episode's script (`set_script`, at each change of the script); the tree
 is rebuilt at once when the tab is shown, else when it is next shown, keeping the chosen sound. Each sound row of the
-tree shows how many of its sounds are to use ("2/3").
+tree shows how many of its sounds are to use ("2/3"). "Sound library…" opens the library, to drag its sounds onto a
+sound line of the area.
 """
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QSplitter, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QPushButton, QSplitter, QVBoxLayout
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.sound_design.sound_cues import SoundCue, list_scene_sounds, list_sound_cues
@@ -19,6 +20,7 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.line_sounds.line_sounds_area import LineSoundsArea
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.sound_design.library_recommender import LibraryRecommender
 from easy_saga.ui.episode.sound_design.proposals_source import ProposalsSource
@@ -30,6 +32,7 @@ _SPLITTER_SIZES = [420, 580]
 class SoundDesignTab(DockableArea):
     script_line_requested = Signal(int)  # show this line of the script
     recommendations_changed = Signal()  # the project saves them
+    sound_library_requested = Signal()  # open it, to drag its sounds here
 
     def __init__(
         self,
@@ -41,6 +44,7 @@ class SoundDesignTab(DockableArea):
         self.selection = selection or EpisodeSelection(self)  # what is chosen in the episode
         self._is_following = False  # a row shown for the selection: not a choice of the user
         self._is_shown_script_stale = False
+        self.sound_library_button = QPushButton()
         self.cue_tree = SoundCueTree()
         self.proposals = ProposalsSource(self, sound_recommendations, recommender)
         self.proposals_area = LineSoundsArea("sounds.proposals", self.selection)
@@ -48,6 +52,8 @@ class SoundDesignTab(DockableArea):
         self._connect_parts()
         self._build_layout()
         install_space_to_play(self)  # Space: the proposed sound used last
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
 
     def get_sound_recommendations(self) -> tuple[CueRecommendations, ...]:
         return self.proposals.recommendations
@@ -69,6 +75,12 @@ class SoundDesignTab(DockableArea):
         self._show_chosen_cue()
         self._show_counts()
 
+    def retranslate(self) -> None:
+        self.sound_library_button.setText(self.tr("Sound library…"))
+        self.sound_library_button.setToolTip(
+            self.tr("Open the sound library: drag its sounds onto a sound line of “Takes and sounds” to use them there")
+        )
+
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
         self.refresh_if_needed()
@@ -78,6 +90,7 @@ class SoundDesignTab(DockableArea):
             self.refresh()
 
     def _connect_parts(self) -> None:
+        self.sound_library_button.clicked.connect(self.sound_library_requested)
         self.cue_tree.sound_chosen.connect(self._on_sound_chosen)
         self.cue_tree.sound_clicked.connect(lambda sound_cue: self.selection.choose_lines((), (sound_cue,)))
         self.selection.cues_changed.connect(lambda _cues: self._on_cues_chosen())
@@ -87,13 +100,17 @@ class SoundDesignTab(DockableArea):
         self.proposals.recommendations_changed.connect(self.recommendations_changed)
 
     def _build_layout(self) -> None:
+        button_row = QHBoxLayout()
+        button_row.addWidget(self.sound_library_button)
+        button_row.addStretch()
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(self.cue_tree.home)
         main_splitter.addWidget(self.proposals_area.home)
         remember_splitter_sizes(main_splitter, "sound_design/splitter_state", _SPLITTER_SIZES)
         tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
-        tab_layout.addWidget(main_splitter)
+        tab_layout.addLayout(button_row)
+        tab_layout.addWidget(main_splitter, stretch=1)
 
     def _on_cues_chosen(self) -> None:
         if not self._is_shown_script_stale:

@@ -7,7 +7,7 @@ import pytest
 import soundfile
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QTextCursor
-from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter
+from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, TakeKind, build_rush_transcript
@@ -818,6 +818,29 @@ def test_a_choice_made_in_one_area_is_seen_in_the_other_and_its_player_stays(win
     qtbot.waitUntil(lambda: takes.panel.players[1].get_chosen_kind() == chosen_kind)
     assert sounds.panel.players[1] is sounds_clip  # where the edit was made: not built again
     assert sounds_clip.match_label.text().startswith("Match: 100 %") and takes_sound.match_label.text() == "Match: 80 %"
+
+
+def test_only_a_sound_line_takes_dropped_sounds(window, qtbot, tmp_path):
+    page, _script_tab = _open_script_with_takes_and_sounds(window, qtbot, tmp_path)
+    area = _get_area(window, "sounds.proposals")
+    window.show_episode_tab(SOUND_DESIGN_TAB_INDEX)
+
+    def list_drop_takers():
+        return [part for part in area.findChildren(QWidget) if part.acceptDrops()]
+
+    assert list_drop_takers() == []  # nothing chosen
+    page.selection.choose_lines((page.selection.dialog_lines[-1],), ())
+    qtbot.waitUntil(lambda: len(area.panel.players) == 1)
+    assert list_drop_takers() == []  # a dialog: its takes are not sounds of the library
+    page.selection.choose_lines((page.selection.dialog_lines[-1],), (page.selection.sound_cues[0],))
+    qtbot.waitUntil(lambda: len(area.panel.players) == 2)
+    [sound_section] = [section for section in area.panel.sections if section.line in page.selection.sound_cues]
+    assert list_drop_takers() == [sound_section]
+
+
+def test_the_button_of_sound_design_opens_the_sound_library(window):
+    window.episode_pages.get_current_episode_page().sound_design_tab.sound_library_button.click()
+    assert window.sound_library_window.isVisible()
 
 
 def test_the_lines_shown_stay_while_the_script_is_edited_above_them(window, qtbot, tmp_path):

@@ -289,6 +289,7 @@ class MainWindow(QMainWindow):
         episode_pages = self.episode_pages
         episode_pages.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
         episode_pages.speech_settings_requested.connect(self._show_rush_analysis_dialog)
+        episode_pages.sound_library_requested.connect(self.sound_library_window.show_window)
         self.rush_analysis_dialog.waiting_rushes_can_start.connect(episode_pages.start_waiting_rushes)
         self.rush_analysis_dialog.matching_settings_changed.connect(episode_pages.link_rushes_again)
         get_rush_transcription().finished.connect(lambda *_result: self.rush_analysis_dialog.show_measured_speeds())

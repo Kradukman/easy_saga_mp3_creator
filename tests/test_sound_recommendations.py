@@ -65,6 +65,13 @@ def test_suggesting_again_keeps_the_users_sounds_and_choices():
     assert cue.count_to_use() == 2
 
 
+def test_a_listed_sound_the_user_adds_becomes_the_users_in_its_place():
+    cue = CueRecommendations(4, "Bruit de porte").with_suggestions([("a.wav", 0.8), ("b.wav", 0.7)])
+    cue = cue.with_to_use("a.wav", False).with_added(["a.wav", "a.wav"])
+    assert cue.sounds == (RecommendedSound("a.wav", None), RecommendedSound("b.wav", 0.7))
+    assert cue.with_suggestions([("c.wav", 0.9)]).list_paths() == ["a.wav", "c.wav"]
+
+
 def test_a_removed_sound_is_remembered_and_more_sounds_go_after_the_listed_ones():
     cue = CueRecommendations(4, "Bruit de porte").with_suggestions([("a.wav", 0.8)]).without("a.wav")
     assert cue.sounds == () and cue.removed_paths == ("a.wav",)

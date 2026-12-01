@@ -60,6 +60,7 @@ class ClipBlock(AudioBlock):
         self.segment = segment
         self._build_header(clip_marks.kind)
         self.text_field = QLineEdit(segment.text)
+        self.text_field.setAcceptDrops(False)  # a file dropped would write its path in the text
         self.text_field.editingFinished.connect(self._on_text_edited)
         self.add_below(self.text_field)
         self.volume.set_gain(rush_gain)

@@ -79,6 +79,7 @@ class TransportBar(QFrame):
     def _build_time_code_field(self) -> QLineEdit:
         """As wide as a time code; Return goes there, Escape gives up."""
         time_code_field = QLineEdit()
+        time_code_field.setAcceptDrops(False)  # files dropped go to what holds the block
         time_code_field.setFixedWidth(time_code_field.fontMetrics().horizontalAdvance("00:00:00.0000") + 16)
         time_code_field.returnPressed.connect(self._on_time_code_entered)
         time_code_field.editingFinished.connect(self._show_position)  # Return, or the field left

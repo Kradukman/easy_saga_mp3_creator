@@ -63,6 +63,8 @@ class WaveformView(pyqtgraph.PlotWidget):
 
     def __init__(self) -> None:
         super().__init__(viewBox=WaveformViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
+        for drop_taker in (self, self.viewport()):  # files dropped go to what holds the block
+            drop_taker.setAcceptDrops(False)
         self._duration_seconds = 0.0
         self._clip_band: _EdgesOnlyRegion | None = None
         self._peaks: WaveformPeaks | None = None

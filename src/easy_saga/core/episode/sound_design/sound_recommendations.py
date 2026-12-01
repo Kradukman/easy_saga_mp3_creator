@@ -67,12 +67,14 @@ class CueRecommendations:
         return replace(self, sounds=self.sounds + new_sounds)
 
     def with_added(self, paths: list[str]) -> "CueRecommendations":
-        """Files the user dropped: added to use (a sound already listed stays where it is)."""
+        """Sounds the user dropped: added to use. One already listed stays where it is, now the user's: suggesting again
+        keeps it."""
+        added_sounds = {path: RecommendedSound(path, None) for path in paths}
+        kept_sounds = tuple(added_sounds.get(sound.path, sound) for sound in self.sounds)
         listed_paths = set(self.list_paths())
-        new_paths = list(dict.fromkeys(path for path in paths if path not in listed_paths))
-        removed_paths = tuple(path for path in self.removed_paths if path not in new_paths)
-        new_sounds = tuple(RecommendedSound(path, None) for path in new_paths)
-        return replace(self, sounds=self.sounds + new_sounds, removed_paths=removed_paths)
+        new_sounds = tuple(sound for path, sound in added_sounds.items() if path not in listed_paths)
+        removed_paths = tuple(path for path in self.removed_paths if path not in added_sounds)
+        return replace(self, sounds=kept_sounds + new_sounds, removed_paths=removed_paths)
 
     def with_to_use(self, path: str, to_use: bool) -> "CueRecommendations":
         sounds = tuple(replace(sound, to_use=to_use) if sound.path == path else sound for sound in self.sounds)

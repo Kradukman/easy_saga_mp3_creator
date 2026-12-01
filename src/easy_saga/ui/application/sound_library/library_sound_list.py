@@ -4,18 +4,19 @@ Columns: name, tags (or "Not analysed" in the muted color), format, size, and th
 the selected folder itself). Sortable by any column; the size sorts by bytes, not by its text. A sound's tags are
 updated in place as soon as it is analysed (`show_sound_tags`), without rebuilding the list.
 Several sounds can be selected; right-click ▸ Analyze analyses them (again, if they already were), ▸ Edit tags…
-corrects their tags (`tag_edit_dialog.py`).
+corrects their tags (`tag_edit_dialog.py`). They are dragged out as files (`library_sound_drag.py`), always copied.
 """
 
 from pathlib import Path
 
-from PySide6.QtCore import QLocale, QPoint, Qt, Signal
+from PySide6.QtCore import QLocale, QMimeData, QPoint, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeWidget, QTreeWidgetItem, QWidget
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
 from easy_saga.ui.application.sound_library.analyze_action import add_analyze_action
+from easy_saga.ui.application.sound_library.library_sound_drag import build_library_sounds_mime_data
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
@@ -41,6 +42,7 @@ class LibrarySoundList(QTreeWidget):
         self.setRootIsDecorated(False)
         self.setUniformRowHeights(True)  # fast with many sounds
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)  # several sounds at once
+        self.setDragEnabled(True)  # onto a sound line of Sound design, or out of the app
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._on_context_menu_requested)
         self.currentItemChanged.connect(self._on_current_item_changed)
@@ -82,6 +84,15 @@ class LibrarySoundList(QTreeWidget):
 
     def list_shown_paths(self) -> list[Path]:
         return list(self._items_by_path)
+
+    def mimeData(self, items: list[QTreeWidgetItem]) -> QMimeData:
+        """The dragged sounds, in the shown order."""
+        shown_items = sorted(items, key=self.indexOfTopLevelItem)
+        return build_library_sounds_mime_data([item.data(_NAME_COLUMN, _PATH_ROLE) for item in shown_items])
+
+    def supportedDropActions(self) -> Qt.DropAction:
+        """Also what a drag from here may do: copy only, never move the user's files."""
+        return Qt.DropAction.CopyAction
 
     def set_analysis_available(self, is_available: bool) -> None:
         """Whether Analyze is offered (the sound models are downloaded)."""

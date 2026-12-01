@@ -2,9 +2,14 @@
 
 from pathlib import Path
 
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QDropEvent
+from PySide6.QtWidgets import QWidget
+
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
+from easy_saga.ui.application.sound_library.library_sound_drag import build_library_sounds_mime_data
 from easy_saga.ui.episode.sound_design.library_recommender import LibraryRecommender
 from easy_saga.ui.episode.sound_design.sound_cue_tree import COUNT_COLUMN
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
@@ -152,6 +157,42 @@ def test_a_removed_sound_is_not_proposed_again_and_a_dropped_file_is_added(qtbot
 
     assert _shown_paths(tab) == ["/my/own_hammer.wav", "/sfx/hammer_2.wav", "/sfx/hammer_3.wav", "/sfx/hammer_4.wav"]
     assert tab.proposals_area.panel.players[0].match_label.text() == "Added by you"
+
+
+def _drop_library_sounds(section, sound_paths):
+    sound_data = build_library_sounds_mime_data(sound_paths)  # kept alive for the event
+    drop_event = QDropEvent(
+        QPointF(10, 10), Qt.DropAction.CopyAction, sound_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+    )
+    section.bottom.drop.eventFilter(section, drop_event)
+    return drop_event
+
+
+def test_library_sounds_dropped_on_a_sound_line_are_its_sounds_to_use(qtbot, tmp_path):
+    tab = _build_recommending_tab(qtbot, tmp_path, search=lambda _words, _excluded: LibrarySearch([], 5))
+    door, _horn, hammer = tab.selection.sound_cues[:3]
+    tab.selection.choose_lines((), (door, hammer))
+    qtbot.waitUntil(lambda: len(tab.get_sound_recommendations()) == 2)  # both searched: nothing found
+    sound_paths = [tmp_path / "bang.wav", tmp_path / "clang.wav"]
+    for sound_path in sound_paths:
+        sound_path.write_bytes(b"1234")
+    sections = tab.proposals_area.panel.sections
+
+    with qtbot.waitSignal(tab.recommendations_changed):
+        assert _drop_library_sounds(sections[1], sound_paths).isAccepted()
+    assert tab.proposals.find_recommendations(hammer).sounds == tuple(
+        RecommendedSound(str(sound_path), None, to_use=True) for sound_path in sound_paths
+    )
+    assert tab.proposals.find_recommendations(door).sounds == ()  # only the line dropped on
+    assert _hammer_count(tab) == "2/2"
+    assert [part for part in sections[1].findChildren(QWidget) if part.acceptDrops()] == []  # its players let drops by
+
+
+def test_the_button_asks_for_the_sound_library(qtbot, tmp_path):
+    tab = _build_tab(qtbot, tmp_path)
+    assert tab.sound_library_button.text() == "Sound library…"
+    with qtbot.waitSignal(tab.sound_library_requested):
+        tab.sound_library_button.click()
 
 
 def test_saved_recommendations_are_shown_without_searching_again(qtbot, tmp_path):

@@ -133,7 +133,8 @@ read by the Montage tab), shortcuts (`shortcuts.py`,
 project). `sound_library_window.py` assembles: Add folder… / Remove folder / Rescan / Analyze all / Stop / Analysis
 settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_folders`), `library_folders_setting.py` (QSettings
 `sound_library/folders`), `library_folder_tree.py` (folders, sound counts, `folder_selected`, right-click Analyze →
-`analysis_requested`) → `library_sound_list.py` (sounds with their tags, `show_sound_tags` updates a row).
+`analysis_requested`) → `library_sound_list.py` (sounds with their tags, `show_sound_tags` updates a row; dragged out as files, copy only, marked by
+  `library_sound_drag.py` so the library refuses its own sounds).
 - State: `library_content.py` (`LibraryContent`): the saved list (`core/.../library_index.py`, app data
   `sound_library/library_index.json`) shown at once (`folder_listed`), then each folder scanned (`library_scan.py`) and
   merged (`merge_scan` keeps a sound's analysis while size + mtime are unchanged); saved after scans and analyses.
@@ -367,7 +368,9 @@ The fourth feature tab (Script | Rushes | Sound design | Montage; Go ▸ Ctrl+5)
 `sound_cue_tree.py` (Scene ▸ Ambiance ▸ sound, recursive search, `sound_chosen`, double-click →
 `script_line_requested` → `EpisodePage.show_script_line`) and `sound_cue_details.py` (scene, ambiance, English words,
 Show in script) in `proposals_source.py` (Suggest / Suggest others, one `recommendation_block.py` per sound:
-`AudioPlayerBlock` + To use + remove; audio files dropped via `ui/common/audio_file_drop.py`). Data: `core/.../sound_cues.list_scene_sounds` (the
+`AudioPlayerBlock` + To use + remove; audio files or library sounds dropped on a sound line's
+section via `ui/common/audio_file_drop.py`; no part of an audio block takes drops, so they reach the section). "Sound library…" →
+`sound_library_requested` → `EpisodePages` → `SoundLibraryWindow.show_window`. Data: `core/.../sound_cues.list_scene_sounds` (the
 script's sound-design and place lines, `line_types.list_types_with(LineSounds.LIBRARY)` / `list_place_types`; the ambiance in
 force = the last place line of the scene; English words by `file_name_words.get_text_words`). Fed by
 `EpisodePage._on_script_changed` (`set_script`: rebuilt when shown) and filled at opening by `EpisodePreparation`.

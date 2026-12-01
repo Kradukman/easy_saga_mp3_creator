@@ -96,6 +96,32 @@ def test_drop_of_a_folder_and_of_an_audio_file_adds_their_folders(qtbot, tmp_pat
     assert window.summary_label.text() == "Folders: 2 · Sounds: 2 · Analysed: 0"
 
 
+def test_selected_sounds_are_dragged_out_as_copies_and_refused_by_the_library_itself(qtbot, tmp_path):
+    _write_files(tmp_path, "Sons/b.wav", "Sons/a.wav", "Sons/c.wav", "Sons/Sub/d.wav")
+    add_library_folder(tmp_path / "Sons" / "Sub")
+    window = _build_window(qtbot)
+    window.add_folders([tmp_path / "Sons"])
+    qtbot.waitUntil(lambda: not window.is_scanning())
+    _select_folder_item(window, "Sons")
+    sound_list = window.sound_list
+    assert sound_list.dragEnabled()
+    assert sound_list.model().supportedDragActions() == Qt.DropAction.CopyAction  # never moved
+
+    items = [sound_list.topLevelItem(row) for row in (1, 0)]
+    sound_data = sound_list.mimeData(items)
+    assert [url.toLocalFile() for url in sound_data.urls()] == [
+        str(tmp_path / "Sons" / "a.wav"),
+        str(tmp_path / "Sons" / "b.wav"),
+    ]
+    for drop_place in (window, sound_list.viewport()):
+        drag_enter = QDragEnterEvent(*_event_arguments(sound_data))
+        window.drop_watcher.eventFilter(drop_place, drag_enter)
+        assert not drag_enter.isAccepted()
+    remove_library_folder(tmp_path / "Sons")
+    window.drop_watcher.eventFilter(window, QDropEvent(*_event_arguments(sound_data)))
+    assert list_library_folders() == []
+
+
 def test_drop_of_another_file_is_refused(qtbot, tmp_path):
     _write_files(tmp_path, "Sons/a.wav", "notes.txt")
     window = _build_window(qtbot)

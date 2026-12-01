@@ -223,4 +223,6 @@ class CueDropHint(SectionPart):
         hint_layout.addWidget(self.drop_hint_label)
 
     def show_line(self, line: ScriptSoundLine, is_alone: bool) -> None:
-        self.drop_hint_label.setText(self.tr("Drop sound files here to add them to this sound."))
+        self.drop_hint_label.setText(
+            self.tr("Drop sounds of the library or audio files here to add them to this sound.")
+        )

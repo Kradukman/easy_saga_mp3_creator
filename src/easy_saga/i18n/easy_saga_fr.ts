@@ -823,9 +823,9 @@
 <context>
     <name>CueDropHint</name>
     <message>
-        <location filename="../ui/episode/sound_design/proposals_source.py" line="226"/>
-        <source>Drop sound files here to add them to this sound.</source>
-        <translation>Déposez des fichiers son ici pour les ajouter à ce bruitage.</translation>
+        <location filename="../ui/episode/sound_design/proposals_source.py" line="227"/>
+        <source>Drop sounds of the library or audio files here to add them to this sound.</source>
+        <translation>Déposez ici des sons de la sonothèque ou des fichiers audio pour les ajouter à ce bruitage.</translation>
     </message>
 </context>
 <context>
@@ -951,18 +951,18 @@
 <context>
     <name>EpisodePages</name>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="254"/>
+        <location filename="../ui/episode/episode_pages.py" line="255"/>
         <source>Remove episode</source>
         <translation>Retirer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="256"/>
+        <location filename="../ui/episode/episode_pages.py" line="257"/>
         <source>Remove “{0}” from the project? Its script and analysis will be deleted at the next save.</source>
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="337"/>
         <location filename="../ui/episode/episode_pages.py" line="339"/>
+        <location filename="../ui/episode/episode_pages.py" line="341"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -1181,38 +1181,38 @@
 <context>
     <name>LibrarySoundList</name>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
         <source>Size</source>
         <translation>Taille</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
         <source>Subfolder</source>
         <translation>Sous-dossier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="55"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="57"/>
         <source>Tags</source>
         <translation>Étiquettes</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="59"/>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="122"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="61"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="133"/>
         <source>Not analysed</source>
         <translation>Non analysé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/library_sound_list.py" line="103"/>
+        <location filename="../ui/application/sound_library/library_sound_list.py" line="114"/>
         <source>Edit tags…</source>
         <translation>Modifier les étiquettes…</translation>
     </message>
@@ -1562,17 +1562,17 @@
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="440"/>
+        <location filename="../ui/main_window.py" line="441"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="446"/>
+        <location filename="../ui/main_window.py" line="447"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="447"/>
+        <location filename="../ui/main_window.py" line="448"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
@@ -4127,6 +4127,19 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/episode/sound_design/sound_cue_tree.py" line="126"/>
         <source>Sounds to use / sounds proposed</source>
         <translation>Sons à utiliser / sons proposés</translation>
+    </message>
+</context>
+<context>
+    <name>SoundDesignTab</name>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="79"/>
+        <source>Sound library…</source>
+        <translation>Sonothèque…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/sound_design_tab.py" line="81"/>
+        <source>Open the sound library: drag its sounds onto a sound line of “Takes and sounds” to use them there</source>
+        <translation>Ouvrir la sonothèque : glissez ses sons sur un bruitage de « Prises et sons » pour les y utiliser</translation>
     </message>
 </context>
 <context>

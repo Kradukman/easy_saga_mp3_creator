@@ -4,6 +4,7 @@ import numpy
 import pytest
 import soundfile
 from PySide6.QtMultimedia import QMediaDevices
+from PySide6.QtWidgets import QWidget
 
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
@@ -29,6 +30,11 @@ def test_an_empty_player_says_so(qtbot):
     player = _build_player(qtbot)
     assert player.file_name_label.text() == "No sound selected"
     assert not player.waveform_view.isVisible()
+
+
+def test_files_dropped_on_any_part_go_to_what_holds_the_block(qtbot):
+    player = _build_player(qtbot)
+    assert [part for part in player.findChildren(QWidget) if part.acceptDrops()] == []
 
 
 def test_a_loaded_sound_shows_its_name_and_duration(qtbot, tmp_path):

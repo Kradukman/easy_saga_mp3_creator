@@ -1127,7 +1127,7 @@ What the sound library holds: each library folder's latest list (saved or scanne
 
 ## src/easy_saga/ui/application/sound_library/library_folder_drop.py
 Drops on the sound library window: folders, or audio files (their folder is added), read by a `FileDrop`
-- uses: audio.audio_formats
+- uses: audio.audio_formats, ui.application.sound_library.library_sound_drag
 - used by: ui.application.sound_library.sound_library_window
 - functions: `get_dropped_library_folders()`: The folders to add (an audio file gives its folder), or [] if any dragged item is something else.
 
@@ -1147,13 +1147,18 @@ The folders of the sound library, kept per computer in QSettings (shared by ever
 - functions: `list_library_folders()`: The library folders still on disk (the missing ones are forgotten).; `add_library_folder()`: Add `folder_path` to the library; False if it is already in it (itself or a folder holding it).; `remove_library_folder()`
 - constants: LIBRARY_FOLDERS_SETTING
 
+## src/easy_saga/ui/application/sound_library/library_sound_drag.py
+Dragging sounds out of the library's list: what the drag carries.
+- used by: ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_sound_list
+- functions: `build_library_sounds_mime_data()`; `are_library_sounds()`: The drag comes from the library's own list.
+
 ## src/easy_saga/ui/application/sound_library/library_sound_list.py
 The sounds of the folder selected in the library tree: its own audio files and those of its subfolders.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.application.sound_library.analyze_action, ui.common.context_menu, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme.active_theme
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.application.sound_library.analyze_action, ui.application.sound_library.library_sound_drag, ui.common.context_menu, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
 - class `LibrarySoundList`
   - signals: sounds_analysis_requested(list), tags_edit_requested(list), current_sound_changed(object), sound_double_clicked(object)
-  - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_paths, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+4 private)
+  - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_paths, mimeData, supportedDropActions, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+4 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
 - connects: edit_action.triggered → lambda: self.tags_edit_requested.emit(selected_paths)
 - connects: self.currentItemChanged → self._on_current_item_changed
@@ -1715,7 +1720,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1982,7 +1987,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - uses: core.episode.script.character_suggestions, core.episode.script.editing.page_layouts, core.episode.script.script_overview, core.project.project_model, core.project.recording_setups, ui.episode.episode_page, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - used by: ui.character_rename_flow, ui.docking_controller, ui.main_window, ui.navigation.navigation_layout_controller, ui.page_layout_editing, ui.project_controller
 - class `EpisodePages`: One EpisodePage per episode, in project order; the current one is shown.
-  - signals: episodes_changed(), current_episode_changed(str), page_removal_started(object), episode_changed(str), ai_analysis_requested(), speech_settings_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), dictionary_word_added(str), characters_merge_requested(str, str)
+  - signals: episodes_changed(), current_episode_changed(str), page_removal_started(object), episode_changed(str), ai_analysis_requested(), speech_settings_requested(), sound_library_requested(), layout_editing_requested(object, bool), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), element_dropped_as_tab(str), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), dictionary_word_added(str), characters_merge_requested(str, str)
   - methods: __init__, set_episodes, list_episodes, get_episode_page, get_script_tab, get_current_episode_page, get_current_script_tab, get_episode_title, set_tab_choices, set_menu_extenders, list_episode_scenes, list_sound_design_texts, list_episode_titles, find_script_tab, show_episode, show_neighbor_episode, rename_episode, reorder_episodes, add_new_episode, import_script_files, set_custom_layouts, set_dictionary_words, set_project_name_knowledge, flush_pending_edits, rename_character, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, start_waiting_rushes, link_rushes_again, start_ai_type_refinement, stop_ai_type_refinement, close_current_episode, remove_episode (+7 private)
 - connects: character_overview.marker_added_to_setup → self.marker_added_to_setup
 - connects: character_overview.marker_staged → self.marker_staged
@@ -1991,6 +1996,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 - connects: episode_page.rushes_tab.speech_settings_requested → self.speech_settings_requested
 - connects: episode_page.section_dropped → self.element_dropped_as_tab
 - connects: episode_page.sound_design_tab.recommendations_changed → lambda page=episode_page: self._on_episode_page_changed(page)
+- connects: episode_page.sound_design_tab.sound_library_requested → self.sound_library_requested
 - connects: script_tab.ai_analysis_requested → self.ai_analysis_requested
 - connects: script_tab.character_color_chosen → self.character_color_chosen
 - connects: script_tab.character_rename_requested → self.character_rename_requested
@@ -3126,11 +3132,11 @@ The left column of the Sound design tab: the episode's sound cues as a tree, Sce
 
 ## src/easy_saga/ui/episode/sound_design/sound_design_tab.py
 The Sound design feature tab of an episode (between Rushes and Montage): its sound cues by scene and ambiance on
-- uses: core.episode.script.classified_script, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.line_sounds.line_sounds_area, ui.common.remembered_splitter, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_cue_tree
+- uses: core.episode.script.classified_script, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.line_sounds.line_sounds_area, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_cue_tree
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `SoundDesignTab`
-  - signals: script_line_requested(int), recommendations_changed()
-  - methods: __init__, get_sound_recommendations, set_script, refresh, showEvent, refresh_if_needed (+6 private)
+  - signals: script_line_requested(int), recommendations_changed(), sound_library_requested()
+  - methods: __init__, get_sound_recommendations, set_script, refresh, retranslate, showEvent, refresh_if_needed (+6 private)
 - connects: self.cue_tree.script_line_requested → self.script_line_requested
 - connects: self.cue_tree.sound_chosen → self._on_sound_chosen
 - connects: self.cue_tree.sound_clicked → lambda sound_cue: self.selection.choose_lines((), (sound_cue,))
@@ -3138,6 +3144,7 @@ The Sound design feature tab of an episode (between Rushes and Montage): its sou
 - connects: self.proposals.recommendations_changed → self.recommendations_changed
 - connects: self.proposals.script_line_requested → self.script_line_requested
 - connects: self.selection.cues_changed → lambda _cues: self._on_cues_chosen()
+- connects: self.sound_library_button.clicked → self.sound_library_requested
 
 ## src/easy_saga/ui/main_menus.py
 The menu bar of the main window: its menus and actions, their shortcuts and their texts.
@@ -3176,6 +3183,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: episode_pages.episodes_changed → self._update_window_title
 - connects: episode_pages.highlight_settings_requested → self._show_highlight_settings
 - connects: episode_pages.layout_editing_requested → self.page_layout_editing.edit_layout
+- connects: episode_pages.sound_library_requested → self.sound_library_window.show_window
 - connects: episode_pages.speech_settings_requested → self._show_rush_analysis_dialog
 - connects: get_rush_transcription().finished → lambda *_result: self.rush_analysis_dialog.show_measured_speeds()
 - connects: language_action.triggered → lambda _checked, code=language_code: self._change_language(code)

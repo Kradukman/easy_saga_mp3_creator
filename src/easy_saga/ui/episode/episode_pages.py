@@ -29,6 +29,7 @@ class EpisodePages(QStackedWidget):
     episode_changed = Signal(str)  # episode id whose content changed
     ai_analysis_requested = Signal()
     speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
+    sound_library_requested = Signal()  # Sound design's button
     layout_editing_requested = Signal(object, bool)  # (layout, is_new)
     setup_created = Signal(str, str, str)  # character id, marker, setup name
     marker_added_to_setup = Signal(str, str, str)  # character id, marker, setup id
@@ -287,6 +288,7 @@ class EpisodePages(QStackedWidget):
         episode_page.sound_design_tab.recommendations_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )
+        episode_page.sound_design_tab.sound_library_requested.connect(self.sound_library_requested)
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         episode_page.rushes_tab.speech_settings_requested.connect(self.speech_settings_requested)
