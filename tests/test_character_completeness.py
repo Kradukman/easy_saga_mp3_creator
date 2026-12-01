@@ -44,3 +44,11 @@ def test_outtakes_are_not_takes():
 def test_a_percent_is_rounded_down_so_100_means_nothing_is_missing():
     assert CharacterCompleteness("LUC", 199, DIALOG_LINES[:1]).percent == 99
     assert CharacterCompleteness("LUC", 4, ()).percent == 100
+
+
+def test_a_dialog_split_between_characters_counts_for_each():
+    shared_lines = (*DIALOG_LINES, DialogLine(6, "LUC, HAN", "SCÈNE 1", "Réplique 6", ("LUC", "HAN")))
+
+    (luc, han) = measure_completeness((_rush("/rushes/a.wav", 6),), shared_lines, ["LUC", "HAN"])
+
+    assert (luc.recorded_count, luc.total, han.recorded_count, han.total) == (1, 5, 1, 3)

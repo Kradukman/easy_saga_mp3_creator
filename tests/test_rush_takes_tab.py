@@ -1,5 +1,7 @@
 """Rushes ▸ Takes: every take in one table, filtered on rush, character and kind, re-assigned, played below."""
 
+from dataclasses import replace
+
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
@@ -41,6 +43,19 @@ def test_every_take_with_its_character_and_the_rush_and_character_filters(qtbot,
     takes_tab.select_rush(None)
     takes_tab.select_character(None)
     assert len(table.list_shown_rows()) == 4
+
+
+def test_the_takes_of_a_dialog_split_between_characters_are_listed_for_each(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    dialog_lines = section.rushes_tab.dialog_linking.dialog_lines
+    shared_dialog = replace(dialog_lines[0], speaker="JOE, NELI", speakers=("JOE", "NELI"))
+    section.rushes_tab.dialog_linking.dialog_lines = (shared_dialog, *dialog_lines[1:])
+    takes_tab.refresh()
+
+    assert _combo_texts(takes_tab.character_combo) == ["All characters (4)", "JOE (2)", "NELI (3)"]
+    takes_tab.select_character("NELI")
+    assert [row[1] for row in takes_tab.takes_table.list_shown_rows()] == ["JOE, NELI", "NELI", "NELI"]
+    assert takes_tab.count_label.text() == "3 of 3 takes"
 
 
 def _combo_texts(combo):

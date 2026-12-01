@@ -306,6 +306,8 @@ Kind colors: `take_kind_presentation.TAKE_KIND_COLORS` / `get_take_kind_icon` (a
 Shared by Characters and Takes: `clip_block.py` (a take's player; not `ui/common/audio_player_block.py`, which is the
 sound library's / sound design's) and `clip_editing.py` (`ClipEditing`: every edit of a clip block through
 `RushesTab.set_transcript`, `is_writing`, `clips_changed`).
+Who says a dialog: `DialogLine.speakers` (the user's splits and group line choices, `ClassifiedLine.speaker_names`):
+counts and filters read it; `DialogLine.speaker` is the label shown, and what the linking reads.
 `characters/`, laid out like Script ▸ Characters: `rush_characters_tab.py` (assembles; edits through
 `ClipEditing`), `character_dialog_lists.py` (searchable, sortable tree views: characters with a red /
 orange / green mark — `get_completeness_token`, theme tokens `danger` / `warning` / `success` —, their dialogs with take

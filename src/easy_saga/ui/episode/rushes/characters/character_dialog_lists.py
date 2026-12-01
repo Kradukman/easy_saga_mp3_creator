@@ -153,17 +153,18 @@ class CharacterDialogLists(QWidget):
         counts: dict[str, list[int]] = {}  # speaker: dialogs, takes, recorded dialogs
         for dialog_line in self._dialog_lines:
             take_count = self._count_takes(dialog_line)
-            speaker_counts = counts.setdefault(dialog_line.speaker, [0, 0, 0])
-            speaker_counts[0] += 1
-            speaker_counts[1] += take_count
-            speaker_counts[2] += 1 if take_count else 0
+            for speaker in dialog_line.speakers:
+                speaker_counts = counts.setdefault(speaker, [0, 0, 0])
+                speaker_counts[0] += 1
+                speaker_counts[1] += take_count
+                speaker_counts[2] += 1 if take_count else 0
         self.characters_table.set_rows([CharacterRow(speaker, *counts[speaker]) for speaker in counts])
 
     def _fill_dialogs(self, speaker: str) -> None:
         dialog_rows = [
             DialogRow(dialog_line, self._count_takes(dialog_line))
             for dialog_line in self._dialog_lines
-            if dialog_line.speaker == speaker
+            if speaker in dialog_line.speakers
         ]
         self.dialogs_table.set_rows(dialog_rows)
         chosen_index = self.chosen_dialog.line_index if self.chosen_dialog in self._dialog_lines else None
@@ -191,7 +192,7 @@ class CharacterDialogLists(QWidget):
 
     def _on_character_chosen(self, character_row: CharacterRow | None) -> None:
         speaker = character_row.speaker if character_row is not None else ""
-        if self.chosen_dialog is not None and self.chosen_dialog.speaker != speaker:
+        if self.chosen_dialog is not None and speaker not in self.chosen_dialog.speakers:
             self.chosen_dialog = None
             self.dialog_chosen.emit(None)
         self._fill_dialogs(speaker)

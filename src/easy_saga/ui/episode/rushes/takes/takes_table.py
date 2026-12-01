@@ -102,8 +102,8 @@ class TakesTable(QWidget):
         if self._shown_rush_path is not None and take.rush_path != self._shown_rush_path:
             return False
         if self._shown_speaker == NOT_LINKED:
-            return take.speaker is None
-        return self._shown_speaker is None or take.speaker == self._shown_speaker
+            return not take.speakers
+        return self._shown_speaker is None or self._shown_speaker in take.speakers
 
     def _build_columns(self) -> list[TableColumn]:
         kind_choices = ColumnChoices(

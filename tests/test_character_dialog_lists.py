@@ -49,3 +49,23 @@ def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(
     assert chosen_texts == ["On y va.", "Attends-moi.", "On y va."]  # back to the first after the last
     dialog_lists.select_character("NELI")
     assert not dialog_lists.next_missing_button.isEnabled()
+
+
+def test_a_dialog_split_between_characters_is_listed_and_counted_for_each(qtbot):
+    shared_dialog = DialogLine(12, "JOE, NELI", "SCÈNE 1", "Oh non !", ("JOE", "NELI"))
+    undecided_dialog = DialogLine(14, "JOE + LUC", "SCÈNE 1", "Ah !")
+    dialog_lists = CharacterDialogLists()
+    qtbot.addWidget(dialog_lists)
+    dialog_lists.set_dialogs((*COMPLETENESS_DIALOGS, shared_dialog, undecided_dialog), {12: [("/take.wav", 3)]})
+
+    assert dialog_lists.characters_table.list_shown_rows() == [
+        ["JOE", "4", "1"],
+        ["NELI", "2", "1"],
+        ["LUC", "1", "0"],
+        ["JOE + LUC", "1", "0"],  # not split by the user: one character
+    ]
+    dialog_lists.select_character("JOE")
+    dialog_lists.choose_dialog_at(3)
+    dialog_lists.select_character("NELI")
+    assert [row[1] for row in dialog_lists.dialogs_table.list_shown_rows()] == ["Par ici !", "Oh non !"]
+    assert dialog_lists.chosen_dialog == shared_dialog  # said by both: still chosen

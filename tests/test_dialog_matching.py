@@ -1,12 +1,14 @@
 """Clips of the rushes linked to the script's dialogs, in recording order, and told good from bad takes."""
 
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _dialog_lines, _transcript
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
+    count_takes_by_character,
     count_takes_by_speaker,
     find_similar_clips,
     link_clips_to_dialogs,
@@ -268,6 +270,8 @@ def test_the_characters_of_a_rush_are_the_speakers_of_its_linked_clips():
 
     assert count_takes_by_speaker(transcript, dialog_lines) == [("NELI", 3), ("JOE", 1)]
     assert count_takes_by_speaker(_transcript("a"), dialog_lines) == []
+    nelis = [replace(line, speakers=("NELI", "JOE")) if line.speaker == "NELI" else line for line in dialog_lines]
+    assert count_takes_by_character(transcript, tuple(nelis)) == [("JOE", 4), ("NELI", 3)]  # split by the user
     voiced = with_clip_voices(transcript, (1, 2, 1, 1, 2))
     assert count_takes_by_speaker(voiced, dialog_lines, voice=1) == [("NELI", 3)]
     assert count_takes_by_speaker(voiced, dialog_lines, voice=2) == [("JOE", 1)]

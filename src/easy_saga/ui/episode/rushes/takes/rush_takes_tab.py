@@ -138,13 +138,15 @@ class RushTakesTab(DockableArea):
         """Only the rush's clips; the Character list is the rush's characters, then its clips linked to none."""
         self.takes_table.set_shown_rush(self.get_chosen_rush())
         rush_takes = self._list_rush_takes()
-        speaker_counts = Counter(take.speaker for take in rush_takes)
-        speakers = dict.fromkeys(dialog_line.speaker for dialog_line in self._rushes_tab.dialog_linking.dialog_lines)
+        speaker_counts = Counter(speaker for take in rush_takes for speaker in take.speakers)
+        dialog_lines = self._rushes_tab.dialog_linking.dialog_lines
+        speakers = dict.fromkeys(speaker for dialog_line in dialog_lines for speaker in dialog_line.speakers)
         character_items = [
             (speaker, speaker, speaker_counts[speaker]) for speaker in speakers if speaker in speaker_counts
         ]
-        if speaker_counts[None]:
-            character_items.append((self.tr("Not linked to a character"), NOT_LINKED, speaker_counts[None]))
+        not_linked_count = sum(1 for take in rush_takes if not take.speakers)
+        if not_linked_count:
+            character_items.append((self.tr("Not linked to a character"), NOT_LINKED, not_linked_count))
         _fill_combo(self.character_combo, self.tr("All characters ({0})").format(len(rush_takes)), character_items)
         self._on_character_chosen()
 
@@ -252,8 +254,8 @@ def _fill_combo(combo: QComboBox, all_text: str, items: list[tuple[str, str, int
 def _is_takes_character(take: CharacterTake, speaker: str | None) -> bool:
     """The take is shown for this Character choice (None: all; `NOT_LINKED`: linked to no character)."""
     if speaker == NOT_LINKED:
-        return take.speaker is None
-    return speaker is None or take.speaker == speaker
+        return not take.speakers
+    return speaker is None or speaker in take.speakers
 
 
 def _list_clips(takes: list[CharacterTake]) -> list[tuple[Path, int]]:

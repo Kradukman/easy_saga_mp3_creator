@@ -41,7 +41,7 @@ def measure_completeness(
     recorded_line_indexes = set(list_takes_by_dialog(transcripts, dialog_lines))
     completenesses = []
     for speaker in speakers:
-        speaker_dialogs = [dialog_line for dialog_line in dialog_lines if dialog_line.speaker == speaker]
+        speaker_dialogs = [dialog_line for dialog_line in dialog_lines if speaker in dialog_line.speakers]
         missing = tuple(
             dialog_line for dialog_line in speaker_dialogs if dialog_line.line_index not in recorded_line_indexes
         )

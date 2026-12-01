@@ -81,7 +81,8 @@ class RushCharactersTab(DockableArea):
 
     def count_characters(self) -> int:
         """Characters who have dialogs (the count on the feature's Characters button)."""
-        return len({dialog_line.speaker for dialog_line in self._rushes_tab.dialog_linking.dialog_lines})
+        dialog_lines = self._rushes_tab.dialog_linking.dialog_lines
+        return len({speaker for dialog_line in dialog_lines for speaker in dialog_line.speakers})
 
     def select_character(self, speaker: str) -> None:
         self.dialog_lists.select_character(speaker)

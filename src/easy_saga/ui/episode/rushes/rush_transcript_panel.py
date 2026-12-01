@@ -21,7 +21,7 @@ from easy_saga.core.episode.rushes.dialog_coverage import (
 )
 from easy_saga.core.episode.rushes.dialog_matching import (
     DEFAULT_MATCHING_SETTINGS,
-    count_takes_by_speaker,
+    count_takes_by_character,
     measure_similarity,
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -271,7 +271,7 @@ class RushTranscriptPanel(QWidget):
             return
         dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in self._dialog_lines_by_index.items()}
         dialog_lines = tuple(self._dialog_lines_by_index.values())
-        self.speakers_changed.emit(count_takes_by_speaker(self._transcript, dialog_lines))
+        self.speakers_changed.emit(count_takes_by_character(self._transcript, dialog_lines))
         self.transcript_view.set_voices(list_voices(self._transcript), self._transcript.outtake_voices)
         coverages = measure_dialog_coverage(self._transcript, dialog_lines)
         self._matching_settings = get_matching_settings()  # read once for all the clips: slow to read

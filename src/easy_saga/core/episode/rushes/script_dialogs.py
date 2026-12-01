@@ -1,7 +1,7 @@
 """The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 same character joined), in reading order."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
@@ -16,15 +16,24 @@ class DialogLine:
 
     Attributes:
         line_index: Its first script line (what a clip's link keeps).
-        speaker: Who says it.
+        speaker: Who says it (the names joined when there are several).
         scene_title: Its scene ("" before the first one).
         text: Everything said, the lines joined by a space.
+        speakers: The characters who say it: several only where the user said so (a split, a group line).
+
+    `speakers` stays out of the repr: the saved linking signatures are made of it (`linking_signature.py`), and the
+    linking does not read it.
     """
 
     line_index: int
     speaker: str
     scene_title: str
     text: str
+    speakers: tuple[str, ...] = field(default=(), repr=False)
+
+    def __post_init__(self) -> None:
+        if not self.speakers:
+            object.__setattr__(self, "speakers", (self.speaker,))
 
 
 def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]:
@@ -42,7 +51,13 @@ def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]
             dialog_lines[-1] = replace(dialog_lines[-1], text=f"{dialog_lines[-1].text} {occurrence.text}")
         else:
             dialog_lines.append(
-                DialogLine(occurrence.line_index, occurrence.speaker_name, occurrence.scene_title, occurrence.text)
+                DialogLine(
+                    occurrence.line_index,
+                    occurrence.speaker_name,
+                    occurrence.scene_title,
+                    occurrence.text,
+                    occurrence.speaker_names,
+                )
             )
         last_line_index = occurrence.line_index
     return tuple(dialog_lines)

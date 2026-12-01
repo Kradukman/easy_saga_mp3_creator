@@ -43,8 +43,13 @@ class CharacterTake:
 
     @property
     def speaker(self) -> str | None:
-        """Its character (None: not linked)."""
+        """Its character, as shown (None: not linked)."""
         return self.dialog_line.speaker if self.dialog_line is not None else None
+
+    @property
+    def speakers(self) -> tuple[str, ...]:
+        """Its characters (none: not linked)."""
+        return self.dialog_line.speakers if self.dialog_line is not None else ()
 
 
 def list_rush_clips(

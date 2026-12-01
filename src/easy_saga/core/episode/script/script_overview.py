@@ -40,11 +40,12 @@ class ScriptOccurrence:
     Attributes:
         line_index: Line of the segment in the script.
         scene_title: Title of the scene containing it ("" before the first scene).
-        speaker_name: Character speaking on that line, if any.
+        speaker_name: Character speaking on that line, if any (the names joined when there are several).
         element_type: Type of the segment.
         text: Text of the segment.
         is_doubtful: The classifier was not sure about the type.
         start, end: The segment's place in its line (a sound inside a dialog line is only a part of it).
+        speaker_names: The characters speaking on that line: several only where the user said so (split, group line).
     """
 
     line_index: int
@@ -55,6 +56,7 @@ class ScriptOccurrence:
     is_doubtful: bool
     start: int = 0
     end: int = 0
+    speaker_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,7 @@ def list_occurrences(
                     is_doubtful=segment.is_doubtful,
                     start=segment.start,
                     end=segment.end,
+                    speaker_names=classified_line.speaker_names,
                 )
             )
     return occurrences
