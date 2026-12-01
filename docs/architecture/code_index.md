@@ -749,7 +749,7 @@ The sounds proposed for each sound cue of an episode, and the user's choices: sa
   - methods: is_added_by_user
 - class `CueRecommendations`: The recommendations of one cue (its line when last saved), and the sounds the user removed from them.
   - methods: count_to_use, list_paths, with_suggestions, with_more, with_added, with_to_use, without
-- functions: `find_cue_recommendations()`: The recommendations of the cue on this line: same index and text, else the nearest saved line with this text.; `put_cue_recommendations()`: Save a cue's recommendations, at its line now (in place of the ones found for it).; `sound_recommendations_to_json()`; `sound_recommendations_from_json()`: The saved recommendations (an episode saved before them has none).
+- functions: `find_cue_recommendations()`: The recommendations of the cue on this line: same index and text, else the nearest saved line with this text; `put_cue_recommendations()`: Save a cue's recommendations, at its line now (in place of the ones found for it).; `sound_recommendations_to_json()`; `sound_recommendations_from_json()`: The saved recommendations (an episode saved before them has none).
 
 ## src/easy_saga/core/project/__init__.py
 Project: several episodes (scripts and their analysis), the global characters and the layouts, saved in a folder.

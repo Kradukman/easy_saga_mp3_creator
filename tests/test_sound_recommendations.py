@@ -100,3 +100,15 @@ def test_round_trip_and_an_episode_saved_before_has_none():
     )
     assert sound_recommendations_from_json(sound_recommendations_to_json(saved)) == saved
     assert sound_recommendations_from_json(None) == ()
+
+
+def test_two_cues_on_one_script_line_keep_their_own_sounds():
+    door = CueRecommendations(3, "porte", (RecommendedSound("/door.wav", 0.8),))
+    steps = CueRecommendations(3, "pas", (RecommendedSound("/steps.wav", 0.8),))
+    saved = put_cue_recommendations(put_cue_recommendations((), door), steps)
+    saved = sound_recommendations_from_json(sound_recommendations_to_json(saved))
+
+    assert find_cue_recommendations(saved, 3, "porte") == door
+    assert find_cue_recommendations(saved, 5, "pas") == steps  # the line has moved
+    changed = put_cue_recommendations(saved, door.with_to_use("/door.wav", False))
+    assert len(changed) == 2 and find_cue_recommendations(changed, 3, "pas") == steps
