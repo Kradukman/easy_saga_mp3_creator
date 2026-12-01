@@ -5,7 +5,8 @@ from dataclasses import replace
 import numpy
 import pytest
 import soundfile
-from PySide6.QtCore import QPoint, QPointF
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -21,6 +22,7 @@ from easy_saga.ui.episode.episode_page import RUSHES_TAB_INDEX, SCRIPT_SECTION, 
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, TAKES_TAB_INDEX
 from easy_saga.ui.main_window import MainWindow
 from easy_saga.ui.navigation.navigation_layout import ACTORS_PAGE_KEY
+from script_tab_fixtures import CHARACTERS_SCRIPT_TEXT
 
 TABLE, PLAYER = "rushes.takes.table", "rushes.takes.player"
 
@@ -523,3 +525,108 @@ def test_an_undocked_takes_window_follows_the_line_chosen(window, qtbot, tmp_pat
     overview.select_character_named("Joe")
     overview.character_lines_table.selectRow(0)
     assert [block.row for block in page.rushes_section.characters_tab.takes_panel.clip_blocks] == [1]
+
+
+def _open_text_with_takes(window, qtbot, tmp_path):
+    """The script's text, the takes of the dialog docked beside it."""
+    page, _overview = _open_script_with_takes(window, qtbot, tmp_path)
+    script_tab = page.script_tab
+    script_tab.show_view("script")
+    _get_area(window, "rushes.characters.takes").dock_on(script_tab.text_area, DropSide.RIGHT)
+    return page, script_tab, page.rushes_section.characters_tab.takes_panel
+
+
+def _click_text(qtbot, script_tab, text):
+    """A click on the editor's first line with this text."""
+    editor = script_tab.script_editor
+    editor.setTextCursor(editor.document().find(text))
+    cursor = editor.textCursor()
+    cursor.clearSelection()
+    editor.setTextCursor(cursor)
+    qtbot.mouseClick(editor.viewport(), Qt.MouseButton.LeftButton, pos=editor.cursorRect().center())
+
+
+def test_the_takes_follow_the_cursor_in_the_script_text(window, qtbot, tmp_path):
+    page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+
+    def list_takes():
+        return [block.row for block in takes_panel.clip_blocks]
+
+    _click_text(qtbot, script_tab, "Vite")
+    qtbot.waitUntil(lambda: list_takes() == [2])
+    assert page.selection.character_name == "Neli"
+    assert script_tab.character_overview.get_current_character_name() == "Neli"
+    _click_text(qtbot, script_tab, "Joe")  # the name of the first Joe's speech
+    qtbot.waitUntil(lambda: list_takes() == [1])
+    _click_text(qtbot, script_tab, "SEQUENCE")  # no speech: unchanged
+    qtbot.wait(300)
+    assert list_takes() == [1] and page.selection.character_name == "Joe"
+    _click_text(qtbot, script_tab, "On y va")  # joined with the line before, in one dialog
+    qtbot.waitUntil(lambda: list_takes() == [3])
+
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.Start)  # not the user: unchanged
+    qtbot.wait(300)
+    assert list_takes() == [3]
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Down)
+    qtbot.waitUntil(lambda: list_takes() == [0])
+
+    _click_text(qtbot, script_tab, "Vite")
+    qtbot.waitUntil(lambda: list_takes() == [2])
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)  # the read view
+    _click_text(qtbot, script_tab, "Oui")
+    qtbot.waitUntil(lambda: list_takes() == [1])
+
+
+def test_the_dialog_being_typed_is_chosen_once_the_script_is_analyzed(window, qtbot, tmp_path):
+    page, script_tab, _takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    _click_text(qtbot, script_tab, "Vite")
+    qtbot.waitUntil(lambda: page.selection.dialog_line is not None)
+    script_tab.script_editor.moveCursor(QTextCursor.MoveOperation.EndOfBlock)
+    qtbot.keyClicks(script_tab.script_editor, " Allez")
+    assert script_tab.script_editor.has_pending_change()
+    qtbot.waitUntil(
+        lambda: page.selection.dialog_line is not None and page.selection.dialog_line.text.endswith("Allez"),
+        timeout=3000,
+    )
+    assert page.selection.character_name == "Neli"
+
+
+def test_a_line_shown_from_a_list_chooses_its_dialog(window, qtbot, tmp_path):
+    page, script_tab, takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    script_tab.go_to_line(2)
+    qtbot.waitUntil(lambda: [block.row for block in takes_panel.clip_blocks] == [1])
+    assert page.selection.character_name == "Joe"
+
+
+def test_a_click_in_the_original_text_chooses_its_dialog(window, qtbot, tmp_path):
+    page, script_tab, _takes_panel = _open_text_with_takes(window, qtbot, tmp_path)
+    qtbot.keyClick(script_tab.script_editor, Qt.Key.Key_Escape)
+    script_tab.show_original_action.trigger()
+    text_view = script_tab.script_text_view
+    text_view.setTextCursor(QTextCursor(text_view.document().findBlockByNumber(3)))
+    qtbot.mouseClick(text_view.viewport(), Qt.MouseButton.LeftButton, pos=text_view.cursorRect().center())
+    qtbot.waitUntil(lambda: page.selection.dialog_line is not None)
+    assert page.selection.dialog_line.text == "Vite !"
+
+
+def test_a_shared_line_is_its_own_character_until_the_user_splits_it(window, qtbot, tmp_path):
+    script_path = tmp_path / "Shared.txt"
+    lines = [*CHARACTERS_SCRIPT_TEXT.split("\n"), "[Bruitage de porte]", "Lala - Vite !"]
+    script_path.write_text("\n".join(lines), encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    qtbot.waitUntil(lambda: "Joe + Lala" in script_tab.state.corrected_script.character_names)
+    window.show_episode_tab(SCRIPT_TAB_INDEX)
+    selection = script_tab.selection
+    _click_text(qtbot, script_tab, "Oh no")
+    qtbot.waitUntil(lambda: selection.character_name == "Joe + Lala")
+    _click_text(qtbot, script_tab, "porte")  # a sound: unchanged
+    qtbot.wait(300)
+    assert selection.dialog_line.text == "Oh no, not that !"
+
+    decisions = script_tab.state.character_decisions.with_split("Joe + Lala", ("Joe", "Lala"))
+    script_tab.corrections.change_character_decisions(decisions)
+    assert selection.character_name == "" and selection.dialog_line is None  # not replaced by one of them
+    _click_text(qtbot, script_tab, "Oh no")
+    qtbot.waitUntil(lambda: selection.character_name == "Joe")
+    assert selection.dialog_line.speakers == ("Joe", "Lala")

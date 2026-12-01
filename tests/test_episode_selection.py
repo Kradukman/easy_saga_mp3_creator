@@ -73,3 +73,11 @@ def test_a_renamed_or_merged_character_stays_chosen_a_split_one_is_not_replaced(
     selection.choose_character("JOE + LALA")
     selection.follow_characters(("JOE", "LALA"))  # split by the user
     assert selection.character_name == "" and changes[-1] == ""
+
+
+def test_the_name_of_a_speech_chooses_its_dialog_a_speech_without_one_changes_nothing():
+    selection, _changes = _selection()
+    selection.choose_dialog_of_speech(1, 1, 3)
+    assert selection.dialog_line == JOES
+    selection.choose_dialog_of_speech(9, 9, 9)
+    assert selection.dialog_line == JOES

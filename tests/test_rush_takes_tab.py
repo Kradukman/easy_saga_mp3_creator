@@ -58,6 +58,29 @@ def test_the_takes_of_a_dialog_split_between_characters_are_listed_for_each(qtbo
     assert takes_tab.count_label.text() == "3 of 3 takes"
 
 
+def test_the_dialog_chosen_in_the_episode_selects_its_first_take_shown(qtbot, tmp_path, monkeypatch):
+    section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    dialog_lines = section.rushes_tab.dialog_linking.dialog_lines
+    table = takes_tab.takes_table
+
+    section.selection.choose_dialog(dialog_lines[1])
+    assert takes_tab.get_chosen_speaker() == "NELI" and table.chosen_take.row == 1
+    assert takes_tab.clip_block is not None and takes_tab.clip_block.row == 1
+
+    table.choose_clip((table.chosen_take.rush_path, 2))  # another take of it, picked by the user: stays
+    takes_tab.refresh()
+    assert table.chosen_take.row == 2
+
+    takes_tab.select_character(None)
+    takes_tab.character_combo.activated.emit(0)
+    section.selection.choose_dialog(dialog_lines[2])
+    assert takes_tab.get_chosen_speaker() is None and table.chosen_take.row == 3  # "All characters" stays
+
+    takes_tab.set_shown_kinds({TakeKind.BAD})
+    section.selection.choose_dialog(dialog_lines[0])
+    assert table.chosen_take is None  # none shown
+
+
 def _combo_texts(combo):
     return [combo.itemText(row) for row in range(combo.count())]
 

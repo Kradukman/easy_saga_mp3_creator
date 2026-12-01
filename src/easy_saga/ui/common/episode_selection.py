@@ -9,7 +9,7 @@ characters: a name that no longer exists (split between several characters) is n
 from PySide6.QtCore import QObject, Signal
 
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, resolve_clip_link
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialog_at
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialog_at, find_dialog_in_speech
 
 
 class EpisodeSelection(QObject):
@@ -48,6 +48,12 @@ class EpisodeSelection(QObject):
     def choose_dialog_if_any_at(self, line_index: int) -> None:
         """Like `choose_dialog_at`, but a line of no dialog changes nothing (the lists of scenes, sounds…)."""
         dialog_line = find_dialog_at(self.dialog_lines, line_index)
+        if dialog_line is not None:
+            self.choose_dialog(dialog_line)
+
+    def choose_dialog_of_speech(self, line_index: int, first_line_index: int, last_line_index: int) -> None:
+        """The dialog of a line of a speech, its character line and indications included (none: nothing changes)."""
+        dialog_line = find_dialog_in_speech(self.dialog_lines, line_index, first_line_index, last_line_index)
         if dialog_line is not None:
             self.choose_dialog(dialog_line)
 

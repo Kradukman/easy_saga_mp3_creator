@@ -89,6 +89,15 @@ class TakesTable(QWidget):
         """Select the row of this clip (rush path, row); nothing chosen when it is not shown."""
         self.data_table.choose_row_by_key(clip)
 
+    def choose_dialog(self, line_index: int) -> None:
+        """Select the first take shown of this dialog (nothing chosen without one); a chosen take of it stays."""
+        if self.chosen_take is not None and _is_take_of(self.chosen_take, line_index):
+            return
+        shown_takes = (
+            self.data_table.get_row_at(self.proxy_model.index(row, DIALOG_COLUMN)) for row in range(self.count_shown())
+        )
+        self.choose_clip(next((_get_clip(take) for take in shown_takes if _is_take_of(take, line_index)), None))
+
     def list_shown_rows(self) -> list[list[str]]:
         """The texts of the rows shown (filtered, sorted): what the user sees, for tests."""
         return self.data_table.list_shown_rows()
@@ -158,6 +167,10 @@ class TakesTable(QWidget):
 def _get_dialog_text(take: CharacterTake) -> str:
     """The dialog the take is linked to; for a clip linked to none, what it says (in italics)."""
     return take.dialog_line.text if take.dialog_line is not None else take.text
+
+
+def _is_take_of(take: CharacterTake, line_index: int) -> bool:
+    return take.dialog_line is not None and take.dialog_line.line_index == line_index
 
 
 def _get_clip(take: CharacterTake) -> tuple[str, int]:

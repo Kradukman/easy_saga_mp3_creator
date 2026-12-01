@@ -19,6 +19,7 @@ from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX
 from easy_saga.core.episode.script.character_highlight import find_next_cue_line
 from easy_saga.core.episode.script.editing.script_elements import build_script_elements
 from easy_saga.ui.common.text_scrolling import scroll_cursor_to_top_third
+from easy_saga.ui.episode.script.script_cursor_selection import ScriptCursorSelection
 from easy_saga.ui.episode.script.script_view_selector import (
     CHARACTERS_VIEW,
     DIALOG_VIEW,
@@ -48,6 +49,7 @@ class ScriptViews(QObject):
         self.list_view_key = ""  # the list tab chosen last
         self.display_mode = EDIT_MODE
         self._list_search_texts: dict[str, str] = {}  # each list tab keeps its own search
+        self._cursor_selection = ScriptCursorSelection(script_tab)
 
     # ----- Views ----------------------------------------------------------------
 
@@ -151,6 +153,7 @@ class ScriptViews(QObject):
         """Show the full script, scrolled to this line, with the line selected (and focused unless asked)."""
         tab = self._tab
         self.select_view(SCRIPT_VIEW)
+        self._cursor_selection.schedule()
         if self.display_mode != ORIGINAL_MODE:
             tab.script_editor.go_to_element(tab.state.get_line_lookup().line_to_element(line_index))
             if is_focus_moved:

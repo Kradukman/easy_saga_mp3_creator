@@ -330,9 +330,9 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
 The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.episode_selection, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.episode_selection, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.rush_takes_tab
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
-- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialog_at()`: The speech this script line is a part of, if any.
+- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialog_at()`: The speech this script line is a part of, if any.; `find_dialog_in_speech()`: The dialog of a line of a speech (its first and last lines): the one the line is in; for the character line or
 
 ## src/easy_saga/core/episode/rushes/voice_grouping.py
 Group the clips of a rush by voice, from their voice signatures (one normalised vector per clip).
@@ -585,7 +585,7 @@ What the user decided about a script line is saved with the line's index and tex
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
 - uses: core.episode.script.script_element_type
-- used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
+- used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
 - functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
@@ -680,10 +680,10 @@ One line (paragraph) of a script, with the layout clues needed to classify it.
 
 ## src/easy_saga/core/episode/script/script_line_lookup.py
 Questions about the lines of an analyzed script: is it a cue, who speaks, which editor element holds it.
-- uses: core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.script_structure
+- uses: core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_structure
 - used by: core.project.episode_state, ui.episode.script.character_actions, ui.episode.script.script_picks
 - class `ScriptLineLookup`
-  - methods: get_line, is_cue_line, list_speakers, list_speakers_of_element, get_first_speaker, find_cue_line_of, element_to_line, line_to_element, element_to_line_position, move_ranges_to_elements, find_cue_element_indexes (+1 private)
+  - methods: get_line, is_cue_line, list_speakers, list_speakers_of_element, get_first_speaker, find_cue_line_of, find_speech_at, element_to_line, line_to_element, element_to_line_position, move_ranges_to_elements, find_cue_element_indexes (+1 private)
 
 ## src/easy_saga/core/episode/script/script_overview.py
 Overviews of an analyzed script: scenes, lists of elements per type, character statistics.
@@ -1485,7 +1485,7 @@ What is chosen in an episode, shared by its features: one character, one of thei
 - used by: ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_review.character_overview, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets
 - class `EpisodeSelection`
   - signals: character_changed(str), dialog_changed(object)
-  - methods: __init__, choose_character, choose_dialog, choose_dialog_at, has_dialog_at, choose_dialog_if_any_at, follow_dialogs, follow_characters, rename_character (+1 private)
+  - methods: __init__, choose_character, choose_dialog, choose_dialog_at, has_dialog_at, choose_dialog_if_any_at, choose_dialog_of_speech, follow_dialogs, follow_characters, rename_character (+1 private)
 
 ## src/easy_saga/ui/common/file_drop.py
 Drops of files on a widget, watched one way for the whole app (scripts, rushes, sounds, library folders).
@@ -2300,15 +2300,16 @@ The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (
 
 ## src/easy_saga/ui/episode/rushes/takes/rush_takes_tab.py
 Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, character and kind, the chosen take played
-- uses: core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
+- uses: core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
 - used by: ui.episode.episode_preparation, ui.episode.rushes.rushes_section
 - class `RushTakesTab`: All the takes, filtered.
-  - methods: __init__, refresh, get_chosen_rush, get_chosen_speaker, select_rush, select_character, set_shown_kinds, showEvent, refresh_if_needed, retranslate (+15 private)
+  - methods: __init__, refresh, get_chosen_rush, get_chosen_speaker, select_rush, select_character, set_shown_kinds, showEvent, refresh_if_needed, retranslate (+17 private)
 - constants: FILTER_KINDS, HIDDEN_AT_FIRST
 - connects: move_action.triggered → lambda: self.clip_editing.move_clip(Path(take.rush_path), take.row, t…
 - connects: rushes_tab.dialog_lines_changed → self._on_rushes_changed
 - connects: rushes_tab.rushes_changed → self._on_rushes_changed
 - connects: selection.character_changed → lambda _character_name: self._follow_character()
+- connects: selection.dialog_changed → lambda _dialog_line: self._on_dialog_chosen()
 - connects: self.character_combo.activated → lambda _index: self._on_character_picked()
 - connects: self.character_combo.currentIndexChanged → lambda _index: self._on_character_chosen()
 - connects: self.clip_block.kind_chosen → lambda _kind: self._show_takes()
@@ -2325,7 +2326,7 @@ The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rus
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `TakesTable`
   - signals: take_chosen(object), kinds_chosen(list, object)
-  - methods: __init__, chosen_take, set_row_actions, list_takes_to_change, show_takes, set_shown_kinds, set_shown_rush, set_shown_speaker, count_shown, choose_clip, list_shown_rows (+4 private)
+  - methods: __init__, chosen_take, set_row_actions, list_takes_to_change, show_takes, set_shown_kinds, set_shown_rush, set_shown_speaker, count_shown, choose_clip, choose_dialog, list_shown_rows (+4 private)
 - functions: `get_kind_text()`
 - constants: DIALOG_COLUMN, CHARACTER_COLUMN, KIND_COLUMN, SCORE_COLUMN, RUSH_COLUMN, START_COLUMN, NOT_LINKED
 - connects: self.data_table.row_chosen → self.take_chosen
@@ -2533,7 +2534,7 @@ WYSIWYG script editor: one typed element per line, Return / Tab to move between 
 - used by: ui.episode.script.character_actions, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.script_formatting, ui.episode.script.script_layout_controller, ui.episode.script.script_spelling, ui.episode.script.script_tab_widgets
 - class `ScriptEditor`: Edits a list of ScriptElement; emits `elements_changed` 0.5 s after the user stops typing.
   - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested(), cue_pick_requested(int), line_clicked(int), picks_clear_requested(), text_format_requested(object)
-  - methods: __init__, set_elements, replace_element_texts, replace_text_ranges, set_spelling_check, get_elements, list_element_blocks, get_element_text, get_current_element_index, go_to_element, get_type_at, get_current_type, flush_pending_change, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, set_highlight_ranges, set_find_selections, set_name_formats, set_character_names, set_page_layout, get_page_layout, set_script_font, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type, apply_user_format, set_element_format_runs, clear_user_format, get_selection_place, get_shown_format_at_cursor (+11 private)
+  - methods: __init__, set_elements, replace_element_texts, replace_text_ranges, set_spelling_check, get_elements, list_element_blocks, get_element_text, get_current_element_index, go_to_element, get_type_at, get_current_type, has_pending_change, flush_pending_change, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, set_highlight_ranges, set_find_selections, set_name_formats, set_character_names, set_page_layout, get_page_layout, set_script_font, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type, apply_user_format, set_element_format_runs, clear_user_format, get_selection_place, get_shown_format_at_cursor (+11 private)
 - functions: `fit_line_wrap()`: Lines as long as the layout's (as in the exports), or shorter when the editor is narrower: no side scroll.
 - connects: self._change_timer.timeout → self.elements_changed
 - connects: self.cursorPositionChanged → self._on_cursor_moved
@@ -2640,6 +2641,15 @@ The user's corrections of the analysis, undoable: line types (right-click), char
   - methods: __init__, build_undo_actions, change_types, reset_types, change_character_decisions, change_structure, apply_corrections (+1 private)
 - class `_CorrectionsCommand`: Undoable change of the user's corrections (before -> after).
   - methods: __init__, redo, undo
+
+## src/easy_saga/ui/episode/script/script_cursor_selection.py
+The cursor in the script's text chooses the episode's character and dialog (`EpisodeSelection`).
+- uses: ui.episode.script.script_tab
+- used by: ui.episode.script.script_views
+- class `ScriptCursorSelection`
+  - methods: __init__, schedule, eventFilter (+2 private)
+- connects: script_tab.episode_changed → self._on_episode_changed
+- connects: self._pause_timer.timeout → self._choose_at_cursor
 
 ## src/easy_saga/ui/episode/script/script_docking.py
 The Script feature's pages opened elsewhere (text, lists, Characters view): their buttons' menus and drags, and the
@@ -2829,7 +2839,7 @@ Right-click actions on the structure of the script, shared by the script view an
 ## src/easy_saga/ui/episode/script/script_tab.py
 One episode of the project: its script in the editor (the default) or colored by type, its lists and characters.
 - uses: core.episode.script.character_highlight, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.name_matching, core.episode.script.script_overview, core.episode.script.text_format, core.project.episode_state, core.project.project_model, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.retranslation, ui.episode.script.ai_refinement_controller, ui.episode.script.character_actions, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_corrections, ui.episode.script.script_docking, ui.episode.script.script_export_actions, ui.episode.script.script_info, ui.episode.script.script_layout_controller, ui.episode.script.script_loading, ui.episode.script.script_navigator_layout, ui.episode.script.script_picks, ui.episode.script.script_spelling, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views
-- used by: ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_docking, ui.episode.script.script_tab_widgets, ui.episode.script.script_views, ui.main_window
+- used by: ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.character_renaming, ui.episode.script.script_context_menus, ui.episode.script.script_cursor_selection, ui.episode.script.script_docking, ui.episode.script.script_tab_widgets, ui.episode.script.script_views, ui.main_window
 - class `ScriptTab`: One episode: the script editor (default), its read view or the original text, the type lists and characters.
   - signals: ai_analysis_requested(), episode_changed(), script_files_chosen(list), layout_editing_requested(object, bool), character_color_chosen(str, str), highlight_settings_requested(), character_rename_requested(str), character_rename_typed(str, str), characters_merge_requested(str, str)
   - methods: __init__, load_episode, get_episode, get_title, get_source_format, set_title, is_empty, set_custom_layouts, show_page_layout, set_project_name_knowledge, set_highlight_own_colors, set_highlight_slot_colors, set_recording_setups, show_character, show_view, show_script_tab, go_to_line, set_navigator_shown, is_navigator_shown, list_scenes, flush_pending_edits, rename_character, reassign_cue_lines, get_focused_character_name, start_ai_type_refinement, stop_ai_type_refinement, list_current_elements, list_speakers_of_element, get_character_names, get_pdf_look, list_proposed_character_names, apply_character_highlight, show_read_view_text, showEvent, retranslate (+14 private)
@@ -2921,7 +2931,7 @@ The Script feature's tabs: Script (the full script), then Scenes, Characters, Di
 
 ## src/easy_saga/ui/episode/script/script_views.py
 What the Script tab shows: the full script in one of its display modes, the Characters view or a list tab.
-- uses: core.episode.script.character_highlight, core.episode.script.editing.script_elements, ui.common.docking.dockable_area, ui.common.navigation_element_drag, ui.common.text_scrolling, ui.episode.script.script_tab, ui.episode.script.script_view_selector
+- uses: core.episode.script.character_highlight, core.episode.script.editing.script_elements, ui.common.docking.dockable_area, ui.common.navigation_element_drag, ui.common.text_scrolling, ui.episode.script.script_cursor_selection, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - used by: ui.episode.script.script_tab
 - class `ScriptViews`: The shown view (`current_view_key`), the display mode of the full script (`display_mode`).
   - methods: __init__, select_view, find_page, show_page, undock_list, show_character, refresh_list, on_list_search_changed, focus_search, update_tools_visibility, go_to_script_line, go_to_next_line_of_character, get_current_script_line, on_edit_requested, on_editor_edit_requested, on_read_requested, on_show_original_triggered, set_display_mode, update_edit_hint (+3 private)

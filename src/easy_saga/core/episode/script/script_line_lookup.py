@@ -11,7 +11,8 @@ from functools import cached_property
 from easy_saga.core.episode.script.character_highlight import HighlightRange, move_ranges_to_elements
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine
 from easy_saga.core.episode.script.editing.script_elements import list_element_source_positions
-from easy_saga.core.episode.script.script_structure import ScriptStructure, find_speech_at_line
+from easy_saga.core.episode.script.line_types import get_line_type
+from easy_saga.core.episode.script.script_structure import ScriptStructure, Speech, find_speech_at_line
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,16 @@ class ScriptLineLookup:
             return line_index
         speech = find_speech_at_line(self.structure, line_index)
         return speech.first_line_index if speech is not None and self.is_cue_line(speech.first_line_index) else None
+
+    def find_speech_at(self, line_index: int) -> Speech | None:
+        """The speech of a character line, a dialog or an indication; None elsewhere (a scene, a sound, music…)."""
+        classified_line = self.get_line(line_index)
+        if classified_line is None:
+            return None
+        line_types = [get_line_type(segment.element_type) for segment in classified_line.segments]
+        if not any(line_type.is_spoken or line_type.is_indication for line_type in line_types):
+            return None
+        return find_speech_at_line(self.structure, line_index)
 
     def element_to_line(self, element_index: int) -> int:
         """The analysis line of an editor element (-1 for none)."""

@@ -74,7 +74,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - **What is chosen in an episode** — `ui/common/episode_selection.py` (`EpisodeSelection`, owned by `EpisodePage`, given
   to `ScriptTab` and `RushesSection`): one character, one of their dialogs, for the whole episode. Writers and followers:
   `CharacterOverview`, `CharacterDialogLists`, the Takes tab's Character combo; `RushCharactersTab` shows the chosen
-  dialog's takes wherever they are docked; the Script lists' `line_selected` writes it. Showing it never writes it
+  dialog's takes wherever they are docked; the Script lists' `line_selected` and the cursor in the script's
+  text write it (`script_cursor_selection.py`: the user's clicks and keys and `go_to_script_line`, after a pause, never a
+  text loaded; any line of a speech → `find_dialog_in_speech`); Rushes ▸ Takes selects the dialog's first take. Showing it never writes it
   (`_is_following`; a search that hides a row is not a choice). Followed through script edits
   (`follow_dialogs`, `follow_characters`, `rename_character`). A new area that depends on what is chosen → listen to it.
 - **Audio blocks** — `ui/common/audio_block.py` (`AudioBlock`: card, waveform, controller, playback, volume, header

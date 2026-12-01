@@ -178,6 +178,9 @@ class ScriptEditor(QTextEdit):
         text_cursor = self.textCursor()
         return read_inline_type(text_cursor.charFormat()) or read_line_state(text_cursor.block()).element_type
 
+    def has_pending_change(self) -> bool:
+        return self._change_timer.isActive()
+
     def flush_pending_change(self) -> None:
         """Emit `elements_changed` now if the user typed less than 0.5 s ago (before saving)."""
         if self._change_timer.isActive():

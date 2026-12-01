@@ -82,3 +82,20 @@ def find_dialog_at(dialog_lines: tuple[DialogLine, ...], line_index: int) -> Dia
         ),
         None,
     )
+
+
+def find_dialog_in_speech(
+    dialog_lines: tuple[DialogLine, ...], line_index: int, first_line_index: int, last_line_index: int
+) -> DialogLine | None:
+    """The dialog of a line of a speech (its first and last lines): the one the line is in; for the character line or
+    an indication, the next one of the speech, else the previous one."""
+    dialog_at_line = find_dialog_at(dialog_lines, line_index)
+    if dialog_at_line is not None:
+        return dialog_at_line  # it may have begun in the character's previous speech
+    speech_dialogs = [
+        dialog_line for dialog_line in dialog_lines if first_line_index <= dialog_line.line_index <= last_line_index
+    ]
+    next_dialogs = [dialog_line for dialog_line in speech_dialogs if dialog_line.line_index > line_index]
+    if next_dialogs:
+        return next_dialogs[0]
+    return speech_dialogs[-1] if speech_dialogs else None
