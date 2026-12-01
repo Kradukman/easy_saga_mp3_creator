@@ -131,14 +131,17 @@ class ScriptOccurrenceTable(QTableView):
     """Sortable table of occurrences; empty columns are hidden; a spoken line's character is re-assigned by a list."""
 
     line_activated = Signal(int)  # script line index of the activated row
+    line_selected = Signal(int)  # script line index of the current row, selected
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.occurrence_model = ScriptOccurrenceTableModel()
+        self._is_filtering = False
         self._sort_proxy_model = SearchProxyModel(self)  # searched in every column
         self._sort_proxy_model.setSourceModel(self.occurrence_model)
         self.setModel(self._sort_proxy_model)
         self._configure_view()
+        self.selectionModel().selectionChanged.connect(lambda _selected, _deselected: self._on_selection_changed())
         self.activated.connect(self._on_row_activated)
         self.occurrence_model.set_is_dark(is_dark_palette(self.palette()))
         self._lines_menu_extender: LinesMenuExtender | None = None
@@ -158,7 +161,9 @@ class ScriptOccurrenceTable(QTableView):
 
     def set_filter_text(self, filter_text: str) -> None:
         """Show only the rows with this text in a column (scene, character, setup or text), ignoring case."""
+        self._is_filtering = True  # Qt selects another row when the selected one is hidden
         self._sort_proxy_model.set_search_text(filter_text)
+        self._is_filtering = False
 
     def enable_line_dragging(self) -> None:
         """The selected rows can be dragged onto a view that takes script lines (e.g. a character)."""
@@ -207,6 +212,18 @@ class ScriptOccurrenceTable(QTableView):
         if not current_index.isValid():
             return None
         return self.occurrence_model.get_occurrence(self._sort_proxy_model.mapToSource(current_index).row()).line_index
+
+    def select_lines(self, first_line_index: int, last_line_index: int) -> None:
+        """Select the first row of these script lines, unless a row of them is the selected one."""
+        line_indexes = range(first_line_index, last_line_index + 1)
+        if any(line_index in line_indexes for line_index in self.get_selected_line_indexes()):
+            return
+        for row in range(self._sort_proxy_model.rowCount()):
+            row_index = self._sort_proxy_model.index(row, _TEXT_COLUMN)
+            if self.get_occurrence_at(row_index).line_index in line_indexes:
+                self.setCurrentIndex(row_index)
+                return
+        self.clearSelection()
 
     def set_occurrences(
         self, occurrences: list[ScriptOccurrence], setup_names_by_line: dict[int, str] | None = None
@@ -281,6 +298,13 @@ class ScriptOccurrenceTable(QTableView):
             return
         source_row = self._sort_proxy_model.mapToSource(proxy_index).row()
         self.line_activated.emit(self.occurrence_model.get_occurrence(source_row).line_index)
+
+    def _on_selection_changed(self) -> None:
+        current_index = self.currentIndex()
+        if not self._is_filtering and self.selectionModel().isSelected(
+            current_index
+        ):  # the keyboard focus alone selects nothing
+            self.line_selected.emit(self.get_occurrence_at(current_index).line_index)
 
     def _redraw_headers(self) -> None:
         self.occurrence_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, _COLUMN_COUNT - 1)

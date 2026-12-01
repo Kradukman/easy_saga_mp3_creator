@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
 from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.docking.page_buttons import add_docking_action
 from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
@@ -50,13 +51,16 @@ class EpisodePage(QWidget):
         # A section node of the tree (e.g. Rushes) dropped on the page becomes a tab.
         self.section_drop = ElementDropTarget(self, SECTION_KEY_PREFIX)
         self.section_drop.element_dropped.connect(self.section_dropped)
-        self.script_tab = ScriptTab(episode)
+        self.selection = EpisodeSelection(self)  # the character and dialog chosen, whatever the feature
+        self.script_tab = ScriptTab(episode, self.selection)
         # Title as last listed in the sidebar: a different one means the list must be refreshed.
         self.listed_title = episode.title
-        self.rushes_section = RushesSection(episode.rush_paths, episode.rush_transcripts, episode.rush_gains)
+        self.rushes_section = RushesSection(
+            episode.rush_paths, episode.rush_transcripts, episode.rush_gains, self.selection
+        )
         self.rushes_tab = self.rushes_section.rushes_tab
         self.rushes_tab.dialog_linking.saved_signature = episode.linking_signature  # unchanged: no linking at opening
-        self.rushes_tab.set_script(self.script_tab.state.corrected_script)
+        self._give_script_to_rushes()
         self.script_tab.episode_changed.connect(self._on_script_changed)
         self.rushes_tab.script_line_requested.connect(self.show_script_line)
         self.sound_design_tab = SoundDesignTab(episode.sound_recommendations)
@@ -144,8 +148,13 @@ class EpisodePage(QWidget):
     def _on_script_changed(self) -> None:
         """The rushes' clips follow the script (linked to its dialogs, a moment after the typing stops); the Sound
         design tab lists its sounds again."""
-        self.rushes_tab.set_script(self.script_tab.state.corrected_script)
+        self._give_script_to_rushes()
         self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
+
+    def _give_script_to_rushes(self) -> None:
+        """The chosen dialog follows at once: the lines a click gives are the new script's."""
+        self.rushes_tab.set_script(self.script_tab.state.corrected_script)
+        self.selection.follow_dialogs(self.rushes_tab.dialog_linking.dialog_lines)
 
     def set_tab_sections(self, tab_sections: list[str]) -> None:
         """The sections shown as tabs, in order (the others are in the tree or hidden)."""

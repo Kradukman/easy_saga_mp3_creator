@@ -44,7 +44,7 @@ class CharacterRenaming(QObject):
             return
         state.set_corrections(state.type_corrections, renamed_decisions)
         self._tab.character_panel.rename_character(old_name, new_name)
-        self._tab.character_overview.rename_character(old_name, new_name)
+        self._tab.selection.rename_character(old_name, new_name)
         if new_text_by_element_index:
             self._rewrite_elements(new_text_by_element_index)
         else:

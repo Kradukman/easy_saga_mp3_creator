@@ -8,6 +8,7 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.common.docking.area_stack import AreaStack
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.episode.rushes.characters.rush_characters_tab import RushCharactersTab
@@ -27,11 +28,16 @@ class RushesSection(DockableArea):
         rush_paths: tuple[str, ...],
         rush_transcripts: tuple[RushTranscript, ...],
         rush_gains: tuple[tuple[str, RushGain], ...] = (),
+        selection: EpisodeSelection | None = None,
     ) -> None:
         super().__init__("rushes", has_title_bar=False)
         self.rushes_tab = RushesTab(rush_paths, rush_transcripts, rush_gains)
-        self.characters_tab = RushCharactersTab(self.rushes_tab)
-        self.takes_tab = RushTakesTab(self.rushes_tab)
+        self.selection = selection or EpisodeSelection(self)  # what is chosen in the episode
+        self.rushes_tab.dialog_lines_changed.connect(
+            lambda: self.selection.follow_dialogs(self.rushes_tab.dialog_linking.dialog_lines)
+        )
+        self.characters_tab = RushCharactersTab(self.rushes_tab, self.selection)
+        self.takes_tab = RushTakesTab(self.rushes_tab, self.selection)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
         self.tab_pages = AreaStack()

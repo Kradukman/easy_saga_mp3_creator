@@ -1,6 +1,7 @@
 """Rushes ▸ Characters' lists: the characters with their completeness marks, Next missing dialog."""
 
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.episode.rushes.characters.character_dialog_lists import (
     CharacterDialogLists,
@@ -20,7 +21,7 @@ COMPLETENESS_TAKES = {4: [("/take.wav", 1)], 2: [("/take.wav", 0), ("/take.wav",
 
 
 def _completeness_lists(qtbot):
-    dialog_lists = CharacterDialogLists()
+    dialog_lists = CharacterDialogLists(EpisodeSelection())
     qtbot.addWidget(dialog_lists)
     dialog_lists.set_dialogs(COMPLETENESS_DIALOGS, COMPLETENESS_TAKES)
     return dialog_lists
@@ -37,9 +38,12 @@ def test_a_character_is_red_without_takes_orange_when_some_dialogs_miss_green_wh
 
 
 def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(qtbot):
-    dialog_lists = _completeness_lists(qtbot)
+    selection = EpisodeSelection()
+    dialog_lists = CharacterDialogLists(selection)
+    qtbot.addWidget(dialog_lists)
+    dialog_lists.set_dialogs(COMPLETENESS_DIALOGS, COMPLETENESS_TAKES)
     chosen_texts = []
-    dialog_lists.dialog_chosen.connect(lambda dialog_line: dialog_line and chosen_texts.append(dialog_line.text))
+    selection.dialog_changed.connect(lambda dialog_line: dialog_line and chosen_texts.append(dialog_line.text))
     dialog_lists.select_character("JOE")
     assert dialog_lists.next_missing_button.text() == "Next missing dialog (2)"
 
@@ -54,7 +58,8 @@ def test_next_missing_dialog_goes_through_the_characters_dialogs_without_a_take(
 def test_a_dialog_split_between_characters_is_listed_and_counted_for_each(qtbot):
     shared_dialog = DialogLine(12, "JOE, NELI", "SCÈNE 1", "Oh non !", ("JOE", "NELI"))
     undecided_dialog = DialogLine(14, "JOE + LUC", "SCÈNE 1", "Ah !")
-    dialog_lists = CharacterDialogLists()
+    selection = EpisodeSelection()
+    dialog_lists = CharacterDialogLists(selection)
     qtbot.addWidget(dialog_lists)
     dialog_lists.set_dialogs((*COMPLETENESS_DIALOGS, shared_dialog, undecided_dialog), {12: [("/take.wav", 3)]})
 
@@ -68,4 +73,4 @@ def test_a_dialog_split_between_characters_is_listed_and_counted_for_each(qtbot)
     dialog_lists.choose_dialog_at(3)
     dialog_lists.select_character("NELI")
     assert [row[1] for row in dialog_lists.dialogs_table.list_shown_rows()] == ["Par ici !", "Oh non !"]
-    assert dialog_lists.chosen_dialog == shared_dialog  # said by both: still chosen
+    assert selection.dialog_line == shared_dialog  # said by both: still chosen

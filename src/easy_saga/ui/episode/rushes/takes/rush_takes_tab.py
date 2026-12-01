@@ -27,6 +27,7 @@ from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -47,15 +48,19 @@ _SPLITTER_STATE_SETTING = "rushes/takes_splitter_state"
 class RushTakesTab(DockableArea):
     """All the takes, filtered."""
 
-    def __init__(self, rushes_tab: RushesTab) -> None:
+    def __init__(self, rushes_tab: RushesTab, selection: EpisodeSelection) -> None:
         super().__init__("rushes.takes", has_title_bar=False)
         self._rushes_tab = rushes_tab
         self._needs_refresh = True
+        self._selection = selection
+        self._is_following_character = True  # until the user picks "All characters" (or "Not linked")
         self._takes: list[CharacterTake] = []
         self.clip_block: ClipBlock | None = None
         self.rush_combo, self.character_combo = QComboBox(), QComboBox()
         self.rush_combo.currentIndexChanged.connect(lambda _index: self._on_rush_chosen())
         self.character_combo.currentIndexChanged.connect(lambda _index: self._on_character_chosen())
+        self.character_combo.activated.connect(lambda _index: self._on_character_picked())
+        selection.character_changed.connect(lambda _character_name: self._follow_character())
         self.rush_label, self.character_label, self.count_label = QLabel(), QLabel(), QLabel()
         set_text_role(self.count_label, "muted")
         self.kind_filter_button = KindFilterButton(FILTER_KINDS, get_kind_text)
@@ -148,7 +153,20 @@ class RushTakesTab(DockableArea):
         if not_linked_count:
             character_items.append((self.tr("Not linked to a character"), NOT_LINKED, not_linked_count))
         _fill_combo(self.character_combo, self.tr("All characters ({0})").format(len(rush_takes)), character_items)
+        self._follow_character()
         self._on_character_chosen()
+
+    def _on_character_picked(self) -> None:
+        """The user picked a character (chosen in the whole episode), or stops following it ("All characters")."""
+        speaker = self.get_chosen_speaker()
+        self._is_following_character = speaker not in (None, NOT_LINKED)
+        if self._is_following_character:
+            self._selection.choose_character(speaker)
+
+    def _follow_character(self) -> None:
+        """The character chosen in the episode ("All characters" when the list does not have it)."""
+        if self._is_following_character and self._selection.character_name:
+            self.select_character(self._selection.character_name)
 
     def _on_character_chosen(self) -> None:
         self.takes_table.set_shown_speaker(self.get_chosen_speaker())

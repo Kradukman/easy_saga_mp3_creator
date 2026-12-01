@@ -2,7 +2,7 @@
 (dialogs, takes), "Search scene or text" above the chosen one's dialogs (with their takes), in a splitter.
 
 Both are `DataTable`s (`ui/common/tables/`: resizable columns, sortable, Cmd/Ctrl+C copies the current cell). A click
-on a dialog chooses it (`dialog_chosen`).
+on a dialog chooses it (the episode's selection, which both lists follow).
 Each character has a colored mark: red when none of its dialogs has a take yet, orange when some have none, green when
 every one has (improvisations never count). "Next missing dialog" chooses the chosen character's next dialog without
 a take, in the list's order (back to the first after the last).
@@ -11,7 +11,7 @@ a take, in the list's order (back to the first after the last).
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, QWidget
 
@@ -20,6 +20,7 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
@@ -53,22 +54,22 @@ class DialogRow:
 class CharacterDialogLists(QWidget):
     """The characters and the chosen one's dialogs, each with its number of takes."""
 
-    dialog_chosen = Signal(object)  # DialogLine, or None (the chosen dialog is gone)
-
-    def __init__(self) -> None:
+    def __init__(self, selection: EpisodeSelection) -> None:
         super().__init__()
         self._dialog_lines: tuple[DialogLine, ...] = ()
         self._takes_by_dialog: dict[int, list[ClipPlace]] = {}
-        self.chosen_dialog: DialogLine | None = None
+        self._selection = selection
         self.character_search_field = SearchField()
         self.characters_table = DataTable(self._build_character_columns(), lambda row: row.speaker)
         self.characters_view = self.characters_table.view
-        self.character_search_field.textChanged.connect(self.characters_table.set_search_text)
+        self.character_search_field.textChanged.connect(self._on_character_search_changed)
         self.characters_table.row_chosen.connect(self._on_character_chosen)
         self.dialog_search_field = SearchField()
         self.dialogs_table = DataTable(self._build_dialog_columns(), lambda row: row.dialog_line.line_index)
         self.dialogs_view = self.dialogs_table.view
-        self.dialog_search_field.textChanged.connect(self.dialogs_table.set_search_text)
+        self.dialog_search_field.textChanged.connect(self._on_dialog_search_changed)
+        selection.character_changed.connect(lambda _character_name: self._show_chosen_character())
+        selection.dialog_changed.connect(lambda _dialog_line: self._show_chosen_dialog())
         self.dialogs_view.clicked.connect(lambda index: self._choose_dialog_row(self.dialogs_table.get_row_at(index)))
         self.next_missing_button = QPushButton()
         self.next_missing_button.clicked.connect(self._on_next_missing_clicked)
@@ -88,29 +89,19 @@ class CharacterDialogLists(QWidget):
 
     def set_dialogs(self, dialog_lines: tuple[DialogLine, ...], takes_by_dialog: dict[int, list[ClipPlace]]) -> None:
         """The script's dialogs and their takes; the same character and dialog stay chosen if still there."""
-        chosen_speaker = self.get_chosen_speaker()
         self._dialog_lines = dialog_lines
         self._takes_by_dialog = takes_by_dialog
         self._fill_characters()
-        self.select_character(chosen_speaker)
-        if self.chosen_dialog not in dialog_lines:
-            self.chosen_dialog = None
-            self.dialog_chosen.emit(None)
-
-    def get_chosen_speaker(self) -> str:
-        chosen_row = self.characters_table.chosen_row
-        return chosen_row.speaker if chosen_row is not None else ""
+        self._show_chosen_character()
 
     def select_character(self, speaker: str) -> None:
-        self.characters_table.choose_row_by_key(speaker or None)
-        self._fill_dialogs(self.get_chosen_speaker())  # the chosen row may not change: fill anyway
+        self._selection.choose_character(speaker)
 
     def choose_dialog_at(self, row: int) -> None:
         """Choose the dialog on this (sorted, filtered) row of the dialogs list."""
         proxy_model = self.dialogs_table.proxy_model
         if 0 <= row < proxy_model.rowCount():
             dialog_row = self.dialogs_table.get_row_at(proxy_model.index(row, LINE_TEXT_COLUMN))
-            self.dialogs_table.choose_row_by_key(dialog_row.dialog_line.line_index)
             self._choose_dialog_row(dialog_row)
 
     def retranslate(self) -> None:
@@ -167,8 +158,7 @@ class CharacterDialogLists(QWidget):
             if speaker in dialog_line.speakers
         ]
         self.dialogs_table.set_rows(dialog_rows)
-        chosen_index = self.chosen_dialog.line_index if self.chosen_dialog in self._dialog_lines else None
-        self.dialogs_table.choose_row_by_key(chosen_index)
+        self._show_chosen_dialog()
         self._show_missing_count()
 
     def _show_missing_count(self) -> None:
@@ -191,16 +181,30 @@ class CharacterDialogLists(QWidget):
         return len(self._takes_by_dialog.get(dialog_line.line_index, ()))
 
     def _on_character_chosen(self, character_row: CharacterRow | None) -> None:
-        speaker = character_row.speaker if character_row is not None else ""
-        if self.chosen_dialog is not None and speaker not in self.chosen_dialog.speakers:
-            self.chosen_dialog = None
-            self.dialog_chosen.emit(None)
-        self._fill_dialogs(speaker)
+        if character_row is not None:  # None: hidden by the search, or gone from the script
+            self._selection.choose_character(character_row.speaker)
+
+    def _show_chosen_character(self) -> None:
+        """The episode's chosen character, with their dialogs (also when the search hides them)."""
+        character_name = self._selection.character_name
+        self.characters_table.choose_row_by_key(character_name or None)
+        self._fill_dialogs(character_name)
+
+    def _show_chosen_dialog(self) -> None:
+        dialog_line = self._selection.dialog_line
+        self.dialogs_table.choose_row_by_key(dialog_line.line_index if dialog_line is not None else None)
+
+    def _on_character_search_changed(self, search_text: str) -> None:
+        self.characters_table.set_search_text(search_text)
+        self.characters_table.choose_row_by_key(self._selection.character_name or None)
+
+    def _on_dialog_search_changed(self, search_text: str) -> None:
+        self.dialogs_table.set_search_text(search_text)
+        self._show_chosen_dialog()
 
     def _choose_dialog_row(self, dialog_row: DialogRow | None) -> None:
         if dialog_row is not None:
-            self.chosen_dialog = dialog_row.dialog_line
-            self.dialog_chosen.emit(self.chosen_dialog)
+            self._selection.choose_dialog(dialog_row.dialog_line)
 
 
 def get_completeness_token(recorded_count: int, dialog_count: int) -> str:

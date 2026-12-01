@@ -32,6 +32,7 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
@@ -75,21 +76,21 @@ class CharacterOverview(DockableArea):
     lines_reassign_requested = Signal(list, str)  # (line indexes, name): lines dragged onto a character
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character")
 
-    def __init__(self) -> None:
+    def __init__(self, selection: EpisodeSelection) -> None:
         super().__init__("script.characters", has_title_bar=False)
         self._analyzed_script: AnalyzedScript | None = None
         self._character_decisions = CharacterDecisions()
         self._character_stats: list[CharacterStats] = []
         self._recording_setups = EpisodeRecordingSetups()
-        # Names renamed since the last refresh (old -> new): the selected character stays selected.
-        self._renamed_names: dict[str, str] = {}
+        self._selection = selection  # the episode's: followed, and changed by the table and the lines
+        self._is_following = False  # rows selected to show the selection: not a choice of the user
         self.character_stats_model = CharacterStatsTreeModel()
         self._sort_proxy_model = SearchProxyModel(self, NAME_COLUMN, is_recursive=True)
         self._sort_proxy_model.setSourceModel(self.character_stats_model)
         # The search keeps a character with all its setup rows.
         self._sort_proxy_model.setAutoAcceptChildRows(True)
         self.character_search_field = SearchField()
-        self.character_search_field.textChanged.connect(self._sort_proxy_model.set_search_text)
+        self.character_search_field.textChanged.connect(self._on_character_search_changed)
         self.characters_tree = QTreeView()
         self.characters_tree.setModel(self._sort_proxy_model)
         _configure_characters_tree(self.characters_tree)
@@ -98,8 +99,11 @@ class CharacterOverview(DockableArea):
         self.character_lines_table = ScriptOccurrenceTable()
         self.character_lines_table.enable_line_dragging()  # onto another character of the table: re-assign
         self.character_lines_table.line_activated.connect(self.line_activated)
+        self.character_lines_table.line_selected.connect(self._on_line_selected)
+        selection.character_changed.connect(self._follow_character)
+        selection.dialog_changed.connect(lambda _dialog_line: self._show_chosen_dialog())
         self.lines_search_field = SearchField()
-        self.lines_search_field.textChanged.connect(self.character_lines_table.set_filter_text)
+        self.lines_search_field.textChanged.connect(self._on_lines_search_changed)
         self._build_review_panels()
 
         characters_splitter = QSplitter(Qt.Orientation.Vertical)
@@ -135,7 +139,7 @@ class CharacterOverview(DockableArea):
         self._character_decisions = character_decisions
         character_stats = compute_character_stats(analyzed_script)
         self._character_stats = character_stats
-        self.character_lines_table.set_occurrences([])  # refilled below if the selected character is still there
+        self._selection.follow_characters(analyzed_script.character_names)
         self._refresh_characters_tree()
         self.similar_names_panel.set_similar_pairs(
             find_similar_name_pairs(analyzed_script, character_stats, character_decisions, project_knowledge)
@@ -174,20 +178,17 @@ class CharacterOverview(DockableArea):
         self.character_search_field.setFocus()
         self.character_search_field.selectAll()
 
-    def rename_character(self, old_name: str, new_name: str) -> None:
-        """A character is being renamed: if it is selected, its new name is selected after the next refresh."""
-        self._renamed_names[old_name] = new_name
-
     def select_character(self, row: int) -> None:
         """Select the character on this (sorted) row."""
         self.characters_tree.setCurrentIndex(self._sort_proxy_model.index(row, 0))
 
-    def select_character_named(self, character_name: str) -> None:
-        """Select the character with this name, if the script has them."""
+    def select_character_named(self, character_name: str) -> bool:
+        """Select the character with this name; False when the table does not show them."""
         for row in range(self._sort_proxy_model.rowCount()):
             if self._get_character_name_at(self._sort_proxy_model.index(row, 0)) == character_name:
                 self.select_character(row)
-                return
+                return True
+        return False
 
     def retranslate(self) -> None:
         """Section titles with the number of items to review."""
@@ -274,14 +275,10 @@ class CharacterOverview(DockableArea):
 
     def _refresh_characters_tree(self) -> None:
         """Characters with their setup rows, the most talkative first; the selected character stays selected."""
-        selected_name = self._get_selected_character_name()
-        selected_name = self._renamed_names.get(selected_name, selected_name)
-        self._renamed_names = {}
         self.character_stats_model.set_character_stats(self._character_stats, self._build_setup_rows_by_name())
         self.characters_tree.sortByColumn(LINES_COLUMN, Qt.SortOrder.DescendingOrder)
         self.characters_tree.expandAll()  # the only children are the setups: always shown
-        if selected_name:
-            self.select_character_named(selected_name)  # lists its lines again
+        self._show_chosen_character()  # lists its lines again
 
     def _get_selected_character_name(self) -> str:
         """The character of the current row, also when it is one of their setup rows ("" without one)."""
@@ -307,17 +304,61 @@ class CharacterOverview(DockableArea):
 
     def _on_character_selection_changed(self, selected: QItemSelection, _deselected: QItemSelection) -> None:
         """List the dialog and indications of the selected character (or of one of their setups)."""
-        if self._analyzed_script is None or selected.isEmpty():
+        if self._is_following or self._analyzed_script is None or selected.isEmpty():
             return
         source_index = self._sort_proxy_model.mapToSource(selected.indexes()[0])
         character_name = self.character_stats_model.get_character_name_at(source_index)
-        setup_id = self.character_stats_model.get_setup_id_at(source_index)
+        self._show_lines(character_name, self.character_stats_model.get_setup_id_at(source_index))
+        self._selection.choose_character(character_name)
+
+    def _follow_character(self, character_name: str) -> None:
+        if character_name != self._get_selected_character_name():  # else chosen here (maybe on a setup row)
+            self._show_chosen_character()
+
+    def _show_chosen_character(self) -> None:
+        """The episode's chosen character in the table, with their lines (also when the search hides them)."""
+        character_name = self._selection.character_name
+        if not character_name or not self.select_character_named(character_name):
+            self.characters_tree.selectionModel().clear()
+            self._show_lines(character_name)
+
+    def _show_chosen_dialog(self) -> None:
+        """Its line selected (a line of no dialog, an indication, may be selected when none is chosen)."""
+        dialog_line = self._selection.dialog_line
+        self._is_following = True
+        if dialog_line is not None:
+            self.character_lines_table.select_lines(dialog_line.line_index, dialog_line.last_line_index)
+        elif self._selection.has_dialog_at(self.character_lines_table.get_selected_line_indexes()):
+            self.character_lines_table.clearSelection()
+        self._is_following = False
+
+    def _on_line_selected(self, line_index: int) -> None:
+        if not self._is_following:
+            self._selection.choose_dialog_at(line_index)
+
+    def _on_character_search_changed(self, search_text: str) -> None:
+        """Qt moves the selection when the selected row is hidden: the chosen character stays."""
+        self._is_following = True
+        self._sort_proxy_model.set_search_text(search_text)
+        self._is_following = False
+        self._follow_character(self._selection.character_name)
+
+    def _on_lines_search_changed(self, search_text: str) -> None:
+        self.character_lines_table.set_filter_text(search_text)
+        self._show_chosen_dialog()
+
+    def _show_lines(self, character_name: str, setup_id: str | None = None) -> None:
+        """The character's lines (those of a setup, when given), the chosen dialog selected."""
+        if self._analyzed_script is None or not character_name:
+            self.character_lines_table.set_occurrences([])
+            return
         setup_names_by_line = self._map_setup_names_by_line(character_name)
         occurrences = list_occurrences(self._analyzed_script, _CHARACTER_LINE_TYPES, speaker_name=character_name)
         if setup_id is not None:
             setup_line_indexes = self._list_setup_line_indexes(character_name, setup_id)
             occurrences = [occurrence for occurrence in occurrences if occurrence.line_index in setup_line_indexes]
         self.character_lines_table.set_occurrences(occurrences, setup_names_by_line)
+        self._show_chosen_dialog()
 
     def _list_character_lines(self, character_name: str) -> tuple[CharacterLine, ...]:
         character = find_project_character(self._recording_setups.characters, character_name)

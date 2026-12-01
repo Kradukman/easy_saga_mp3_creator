@@ -24,6 +24,7 @@ from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
@@ -41,8 +42,9 @@ if TYPE_CHECKING:
     from easy_saga.ui.episode.script.script_tab import ScriptTab
 
 
-def build_script_tab_widgets(script_tab: "ScriptTab") -> None:
-    """Create the tab's widgets (its attributes) and lay them out."""
+def build_script_tab_widgets(script_tab: "ScriptTab", selection: EpisodeSelection) -> None:
+    """Create the tab's widgets (its attributes) and lay them out; `selection`: what is chosen in the episode."""
+    script_tab.selection = selection
     _build_texts(script_tab)
     _build_tools(script_tab)
     _build_lists(script_tab)
@@ -145,8 +147,9 @@ def _build_tools(script_tab: "ScriptTab") -> None:
 
 def _build_lists(script_tab: "ScriptTab") -> None:
     """The Characters view, and the list tabs (Scenes, Dialog…): a search field above one shared table."""
-    script_tab.character_overview = CharacterOverview()
+    script_tab.character_overview = CharacterOverview(script_tab.selection)
     script_tab.occurrence_table = ScriptOccurrenceTable()
+    script_tab.occurrence_table.line_selected.connect(script_tab.selection.choose_dialog_if_any_at)
     script_tab.list_search_field = SearchField()
     script_tab.occurrence_page = DockableArea("script.lists", has_title_bar=False)
     occurrence_layout = QVBoxLayout(script_tab.occurrence_page.area_body)

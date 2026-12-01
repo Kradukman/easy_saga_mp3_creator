@@ -10,6 +10,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
 
 from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import list_cue_highlight_ranges
 from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
@@ -56,7 +57,7 @@ class ScriptTab(DockableArea):
     character_rename_typed = Signal(str, str)  # old name, new name typed in place: rename everywhere
     characters_merge_requested = Signal(str, str)  # merged name, kept name: the other episodes and the project follow
 
-    def __init__(self, episode: Episode | None = None) -> None:
+    def __init__(self, episode: Episode | None = None, selection: EpisodeSelection | None = None) -> None:
         super().__init__("script", has_title_bar=False)
         self.setObjectName("ScriptTab")
         # Needed for the stylesheet border to be painted on a plain QWidget.
@@ -65,7 +66,7 @@ class ScriptTab(DockableArea):
         self.state = EpisodeScriptState(episode)  # the analysis, the user's corrections and decisions
         # What the other episodes of the project know about the names (for the name suggestions).
         self._project_knowledge = ProjectNameKnowledge()
-        build_script_tab_widgets(self)
+        build_script_tab_widgets(self, selection or EpisodeSelection(self))
         self._build_collaborators()
         self._connect_texts()
         self._connect_tools()

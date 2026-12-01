@@ -21,8 +21,10 @@ class DialogLine:
         text: Everything said, the lines joined by a space.
         speakers: The characters who say it: several only where the user said so (a split, a group line).
 
-    `speakers` stays out of the repr: the saved linking signatures are made of it (`linking_signature.py`), and the
-    linking does not read it.
+        last_line_index: Its last script line.
+
+    `speakers` and `last_line_index` stay out of the repr: the saved linking signatures are made of it
+    (`linking_signature.py`), and the linking does not read them.
     """
 
     line_index: int
@@ -30,10 +32,13 @@ class DialogLine:
     scene_title: str
     text: str
     speakers: tuple[str, ...] = field(default=(), repr=False)
+    last_line_index: int = field(default=-1, repr=False)
 
     def __post_init__(self) -> None:
         if not self.speakers:
             object.__setattr__(self, "speakers", (self.speaker,))
+        if self.last_line_index < 0:
+            object.__setattr__(self, "last_line_index", self.line_index)
 
 
 def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]:
@@ -48,7 +53,11 @@ def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]
         )
         is_same_line = bool(dialog_lines) and occurrence.line_index == last_line_index
         if continues_speech or is_same_line:
-            dialog_lines[-1] = replace(dialog_lines[-1], text=f"{dialog_lines[-1].text} {occurrence.text}")
+            dialog_lines[-1] = replace(
+                dialog_lines[-1],
+                text=f"{dialog_lines[-1].text} {occurrence.text}",
+                last_line_index=occurrence.line_index,
+            )
         else:
             dialog_lines.append(
                 DialogLine(
@@ -61,3 +70,15 @@ def list_dialog_lines(analyzed_script: AnalyzedScript) -> tuple[DialogLine, ...]
             )
         last_line_index = occurrence.line_index
     return tuple(dialog_lines)
+
+
+def find_dialog_at(dialog_lines: tuple[DialogLine, ...], line_index: int) -> DialogLine | None:
+    """The speech this script line is a part of, if any."""
+    return next(
+        (
+            dialog_line
+            for dialog_line in dialog_lines
+            if dialog_line.line_index <= line_index <= dialog_line.last_line_index
+        ),
+        None,
+    )

@@ -1,9 +1,15 @@
 """The areas of the window: undocked, merged, docked elsewhere, put back, remembered."""
 
+from dataclasses import replace
+
+import numpy
 import pytest
+import soundfile
 from PySide6.QtCore import QPoint, QPointF
 from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter
 
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, TakeKind, build_rush_transcript
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.audio_block import find_block_to_play
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
@@ -396,3 +402,124 @@ def test_an_episode_area_docked_in_a_project_page_follows_the_episode(window):
     second_player = _takes_tab(window).player_area
     assert window.actors_page.isAncestorOf(second_player) and second_player is not first_tab.player_area
     assert first_tab.isAncestorOf(first_tab.player_area)
+
+
+def _open_script_with_takes(window, qtbot, tmp_path):
+    """Script ▸ Characters of an episode with one rush, whose clips are takes of each dialog."""
+    script_path = tmp_path / "Takes.txt"
+    script_lines = ["SEQUENCE 01", "Neli - Ici.", "Joe - Oui.", "Neli - Vite !", "Joe - Encore ?", "Joe - On y va."]
+    script_path.write_text("\n".join(script_lines), encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    qtbot.waitUntil(lambda: script_tab.state.corrected_script.character_names == ("Joe", "Neli"))
+    window.show_episode_tab(SCRIPT_TAB_INDEX)
+    page = window.episode_pages.get_current_episode_page()
+    rush_path = tmp_path / "take.wav"
+    soundfile.write(str(rush_path), numpy.zeros(16000 * 6, dtype="float32"), 16000)
+    page.rushes_tab.add_rush_files([rush_path])
+    qtbot.waitUntil(lambda: page.rushes_tab.blocks and page.rushes_tab.blocks[0].is_loaded(), timeout=10000)
+    dialogs = page.rushes_tab.dialog_linking.dialog_lines
+    clips = tuple(SubtitleSegment(row, row + 0.5, dialog.text) for row, dialog in enumerate(dialogs))
+    marks = tuple(ClipMarks(ClipLink(dialog.line_index, dialog.text), TakeKind.GOOD) for dialog in dialogs)
+    transcript = replace(build_rush_transcript(rush_path, "fr", clips), clip_marks=marks)
+    page.rushes_tab.blocks[0].transcript_panel.show_transcript(transcript)
+    page.rushes_tab.rushes_changed.emit()
+    script_tab.show_view("character")
+    return page, script_tab.character_overview
+
+
+def test_the_takes_docked_in_script_characters_follow_the_line_chosen_there(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    takes_panel = page.rushes_section.characters_tab.takes_panel
+    _get_area(window, "rushes.characters.takes").dock_on(overview.lines_area, DropSide.RIGHT)
+    assert takes_panel.isVisible()
+
+    overview.select_character_named("Neli")
+    assert takes_panel.clip_blocks == []  # nothing until a dialog
+    lines_table = overview.character_lines_table
+    lines_table.selectRow(1)
+    assert [block.row for block in takes_panel.clip_blocks] == [2]
+    lines_table.selectRow(0)
+    assert [block.row for block in takes_panel.clip_blocks] == [0]
+
+    overview.select_character_named("Joe")
+    assert takes_panel.clip_blocks == []
+
+
+def test_script_and_rushes_choose_the_same_character_and_dialog(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    overview.select_character_named("Neli")
+    overview.character_lines_table.selectRow(1)
+    characters_tab = page.rushes_section.characters_tab
+    assert characters_tab.takes_panel.clip_blocks == []  # not on screen: not built
+
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    page.rushes_section.show_tab(CHARACTERS_TAB_INDEX)
+    assert [block.row for block in characters_tab.takes_panel.clip_blocks] == [2]
+    assert characters_tab.dialog_lists.characters_table.chosen_row.speaker == "Neli"
+    characters_tab.select_character("Joe")
+    characters_tab.choose_dialog(0)
+    assert overview.get_current_character_name() == "Joe"
+    assert len(overview.character_lines_table.get_selected_line_indexes()) == 1
+    page.rushes_section.show_tab(TAKES_TAB_INDEX)
+    assert page.rushes_section.takes_tab.get_chosen_speaker() == "Joe"
+
+
+def test_all_characters_picked_in_the_takes_tab_stays(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    takes_tab = page.rushes_section.takes_tab
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    page.rushes_section.show_tab(TAKES_TAB_INDEX)
+    takes_tab.select_character(None)
+    takes_tab.character_combo.activated.emit(0)
+    overview.select_character_named("Joe")
+    assert takes_tab.get_chosen_speaker() is None
+
+    takes_tab.select_character("Neli")
+    takes_tab.character_combo.activated.emit(takes_tab.character_combo.currentIndex())
+    assert overview.get_current_character_name() == "Neli"
+
+
+def test_a_search_that_hides_the_chosen_character_keeps_it_chosen(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    overview.select_character_named("Joe")
+    page.rushes_section.characters_tab.refresh()
+    dialog_lists = page.rushes_section.characters_tab.dialog_lists
+    dialog_lists.character_search_field.setText("neli")
+    overview.character_search_field.setText("neli")
+    assert page.selection.character_name == "Joe"
+    dialog_lists.character_search_field.clear()
+    assert dialog_lists.characters_table.chosen_row.speaker == "Joe"
+
+
+def test_the_chosen_line_follows_a_script_edit_and_a_renaming(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    overview.select_character_named("Neli")
+    overview.character_lines_table.selectRow(1)
+    page.script_tab.renaming.rename_character("Neli", "Nelly")
+    assert page.selection.character_name == overview.get_current_character_name() == "Nelly"
+    assert page.selection.dialog_line is not None and page.selection.dialog_line.text == "Vite !"
+    assert len(overview.character_lines_table.get_selected_line_indexes()) == 1
+
+
+def test_takes_docked_after_a_line_is_chosen_show_it_and_a_search_in_the_lines_keeps_it(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    overview.select_character_named("Neli")
+    overview.character_lines_table.selectRow(1)
+    takes_area = _get_area(window, "rushes.characters.takes")
+    takes_area.dock_on(overview.lines_area, DropSide.RIGHT)
+    takes_panel = page.rushes_section.characters_tab.takes_panel
+    assert [block.row for block in takes_panel.clip_blocks] == [2]
+
+    overview.lines_search_field.setText("ici")  # hides the chosen line
+    assert page.selection.dialog_line.text == "Vite !" and [block.row for block in takes_panel.clip_blocks] == [2]
+    overview.lines_search_field.clear()
+    assert overview.character_lines_table.get_selected_line_indexes() == [page.selection.dialog_line.line_index]
+
+
+def test_an_undocked_takes_window_follows_the_line_chosen(window, qtbot, tmp_path):
+    page, overview = _open_script_with_takes(window, qtbot, tmp_path)
+    _get_area(window, "rushes.characters.takes").undock()
+    overview.select_character_named("Joe")
+    overview.character_lines_table.selectRow(0)
+    assert [block.row for block in page.rushes_section.characters_tab.takes_panel.clip_blocks] == [1]

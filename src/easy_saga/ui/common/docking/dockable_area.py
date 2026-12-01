@@ -76,6 +76,7 @@ class DockableArea(QWidget):
             self._borrow_shortcuts()
         if is_away != self._is_away:
             self._is_away = is_away
+            self._refresh_its_pages()  # it may have been shown before it was known to be away
             self.away_changed.emit(is_away)
 
     def show_bar(self, is_alone: bool) -> None:
@@ -125,10 +126,15 @@ class DockableArea(QWidget):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
-        if self._is_away:
-            for ancestor in iterate_logical_ancestors(self):
-                if isinstance(ancestor, DockableArea):
-                    ancestor.refresh_if_needed()
+        self._refresh_its_pages()
+
+    def _refresh_its_pages(self) -> None:
+        """Shown elsewhere: the pages it is a part of, maybe hidden, must be up to date."""
+        if not (self._is_away and self.isVisible()):
+            return
+        for ancestor in iterate_logical_ancestors(self):
+            if isinstance(ancestor, DockableArea):
+                ancestor.refresh_if_needed()
 
     # ----- Keyboard ----------------------------------------------------------------------
 

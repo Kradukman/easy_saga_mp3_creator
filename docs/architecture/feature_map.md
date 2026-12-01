@@ -71,6 +71,12 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
+- **What is chosen in an episode** — `ui/common/episode_selection.py` (`EpisodeSelection`, owned by `EpisodePage`, given
+  to `ScriptTab` and `RushesSection`): one character, one of their dialogs, for the whole episode. Writers and followers:
+  `CharacterOverview`, `CharacterDialogLists`, the Takes tab's Character combo; `RushCharactersTab` shows the chosen
+  dialog's takes wherever they are docked; the Script lists' `line_selected` writes it. Showing it never writes it
+  (`_is_following`; a search that hides a row is not a choice). Followed through script edits
+  (`follow_dialogs`, `follow_characters`, `rename_character`). A new area that depends on what is chosen → listen to it.
 - **Audio blocks** — `ui/common/audio_block.py` (`AudioBlock`: card, waveform, controller, playback, volume, header
   row + `add_below`, hooks `on_position` / `on_playing_changed` / `toggle_play_pause` / `stop` / `show_whole` /
   `go_to_time` / `build_waveform_menu`, one block plays at a time app-wide, `get_waveform_cache_folder`). Children:
