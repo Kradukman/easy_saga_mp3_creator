@@ -40,8 +40,8 @@ def test_navigator_toggle_hides_and_shows_it(qtbot, tmp_path: Path):
 def test_the_scene_panel_has_no_title(qtbot):
     script_tab = ScriptTab()
     qtbot.addWidget(script_tab)
-    label_texts = [label.text() for label in script_tab.scene_panel.findChildren(QLabel)]
-    assert label_texts == ["No scenes detected"]  # only the empty-list hint: no title above the scenes
+    label_texts = [label.text() for label in script_tab.scene_panel.area_body.findChildren(QLabel)]
+    assert label_texts == ["No scenes detected"]  # only the empty-list hint: no title but the area's bar
 
 
 def test_right_click_hide_scenes_hides_only_the_scenes_and_show_scenes_brings_them_back(qtbot, tmp_path: Path):
@@ -77,8 +77,8 @@ def test_the_navigator_lists_the_characters_below_the_scenes(qtbot, tmp_path: Pa
 
     character_list = script_tab.character_panel.character_list
     assert [character_list.item(row).text() for row in range(character_list.count())] == ["Thuna", "Tyfus"]
-    assert script_tab.navigator.parts_splitter.widget(0) is script_tab.scene_panel
-    assert script_tab.navigator.parts_splitter.widget(1) is script_tab.character_panel
+    assert script_tab.navigator.parts_splitter.widget(0) is script_tab.scene_panel.home
+    assert script_tab.navigator.parts_splitter.widget(1) is script_tab.character_panel.home
 
 
 def test_the_navigator_toggle_hides_the_scenes_and_the_characters(qtbot, tmp_path: Path):

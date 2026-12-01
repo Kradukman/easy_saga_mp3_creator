@@ -48,7 +48,7 @@ class ScriptContextMenus(QObject):
 
     def add_list_row_actions(self, context_menu: QMenu, line_indexes: list[int]) -> None:
         """Right-click on rows of a list tab: export the scenes (Scenes tab), the characters' actions."""
-        if self._tab.views.current_view_key == SCENES_VIEW:
+        if self._tab.views.list_view_key == SCENES_VIEW:
             scene_line_indexes = [scene.line_index for scene in list_scenes(self._tab.state.corrected_script)]
             scene_numbers = [
                 scene_line_indexes.index(line_index) for line_index in line_indexes if line_index in scene_line_indexes

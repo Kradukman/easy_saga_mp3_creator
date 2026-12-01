@@ -28,8 +28,8 @@ class ScriptNavigator(QWidget):
         self.scene_panel = SceneNavigationPanel()
         self.character_panel = CharacterHighlightPanel()
         self.parts_splitter = QSplitter(Qt.Orientation.Vertical)
-        self.parts_splitter.addWidget(self.scene_panel)
-        self.parts_splitter.addWidget(self.character_panel)
+        self.parts_splitter.addWidget(self.scene_panel.home)
+        self.parts_splitter.addWidget(self.character_panel.home)
         self.parts_splitter.setChildrenCollapsible(False)
         remember_splitter_sizes(self.parts_splitter, _SPLITTER_STATE_SETTING, _DEFAULT_PART_SIZES)
         self.scene_panel.hide_requested.connect(lambda: self.set_scenes_shown(False))
@@ -46,7 +46,7 @@ class ScriptNavigator(QWidget):
 
     def is_scenes_shown(self) -> bool:
         """The user's choice (the navigator itself may be hidden)."""
-        return not self.scene_panel.isHidden()
+        return not self.scene_panel.home.isHidden()
 
     def showEvent(self, event: QShowEvent) -> None:
         """Follow the scenes choice, which may have been made in another episode."""
@@ -54,7 +54,7 @@ class ScriptNavigator(QWidget):
         super().showEvent(event)
 
     def _apply_scenes_shown(self, is_shown: bool) -> None:
-        self.scene_panel.setVisible(is_shown)
+        self.scene_panel.home.setVisible(is_shown)
         self.character_panel.show_scenes_action.setChecked(is_shown)  # no loop: toggled only on a change
 
 

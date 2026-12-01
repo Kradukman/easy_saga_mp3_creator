@@ -10,9 +10,12 @@ the original text colored by type, where the types are corrected (right-click â–
 import sys
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, QPoint
 from PySide6.QtGui import QTextCursor
+from PySide6.QtWidgets import QApplication
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX
 from easy_saga.core.episode.script.character_highlight import find_next_cue_line
 from easy_saga.core.episode.script.editing.script_elements import build_script_elements
 from easy_saga.ui.common.text_scrolling import scroll_cursor_to_top_third
@@ -42,27 +45,51 @@ class ScriptViews(QObject):
         super().__init__(script_tab)
         self._tab = script_tab
         self.current_view_key = SCRIPT_VIEW
+        self.list_view_key = ""  # the list tab chosen last
         self.display_mode = EDIT_MODE
         self._list_search_texts: dict[str, str] = {}  # each list tab keeps its own search
 
     # ----- Views ----------------------------------------------------------------
 
     def select_view(self, view_key: str) -> None:
-        """Show the full script, the characters, or the list of one line type (VIEW_KEYS)."""
+        """Show the full script, the characters, or the list of one line type (VIEW_KEYS). A page open elsewhere is
+        brought to the front: the view shown here does not change."""
         tab = self._tab
+        previous_view_key = self.current_view_key
         self.current_view_key = view_key
-        tab.view_selector.select_view(view_key)
-        if view_key == SCRIPT_VIEW:
-            tab.view_pages.setCurrentWidget(
-                tab.script_text_view if self.display_mode == ORIGINAL_MODE else tab.script_editor
-            )
-        elif view_key == CHARACTERS_VIEW:
-            tab.view_pages.setCurrentWidget(tab.character_overview)
+        if view_key not in (SCRIPT_VIEW, CHARACTERS_VIEW):
+            self._fill_list(view_key)
+        page = self.find_page(view_key)
+        if page is tab.text_area:
+            page = tab.script_text_view if self.display_mode == ORIGINAL_MODE else tab.script_editor
+        if not tab.view_pages.show_page(page):
+            self.current_view_key = previous_view_key
+        tab.view_selector.select_view(self.current_view_key)
+
+    def find_page(self, view_key: str) -> DockableArea:
+        """The page that shows a view (the lists share one)."""
+        pages = {SCRIPT_VIEW: self._tab.text_area, CHARACTERS_VIEW: self._tab.character_overview}
+        return pages.get(view_key, self._tab.occurrence_page)
+
+    def show_page(self, page: DockableArea) -> None:
+        """Show this page: the one shown until now was opened elsewhere."""
+        if page is self._tab.occurrence_page:
+            self.select_view(self.list_view_key or DIALOG_VIEW)
         else:
-            self.refresh_list()
-            tab.list_search_field.setText(self._list_search_texts.get(view_key, ""))
-            tab.list_search_field.setPlaceholderText(self._get_list_search_placeholder(view_key))
-            tab.view_pages.setCurrentWidget(tab.occurrence_page)
+            self.select_view(CHARACTERS_VIEW if page is self._tab.character_overview else SCRIPT_VIEW)
+
+    def undock_list(self, element_key: str, position: QPoint) -> None:
+        """A list button dropped outside the app's windows: its page in a window there, with that list."""
+        view_key = element_key.removeprefix(LIST_KEY_PREFIX)
+        self.select_view(view_key)
+        self.find_page(view_key).undock(position)
+
+    def _fill_list(self, view_key: str) -> None:
+        tab = self._tab
+        self.list_view_key = view_key
+        self.refresh_list()
+        tab.list_search_field.setText(self._list_search_texts.get(view_key, ""))
+        tab.list_search_field.setPlaceholderText(self._get_list_search_placeholder(view_key))
 
     def show_character(self, character_name: str) -> None:
         """The Characters view with this character selected."""
@@ -71,19 +98,27 @@ class ScriptViews(QObject):
 
     def refresh_list(self) -> None:
         """The shown list tab lists the current analysis."""
-        if self.current_view_key not in (SCRIPT_VIEW, CHARACTERS_VIEW):
+        is_list_away = self._tab.occurrence_page.is_away()
+        if is_list_away and not self.list_view_key:
+            self._fill_list(DIALOG_VIEW)  # opened elsewhere before any list was chosen
+        elif is_list_away or self.current_view_key == self.list_view_key:
             self._tab.occurrence_table.set_occurrences(
-                list_view_occurrences(self._tab.state.corrected_script, self.current_view_key)
+                list_view_occurrences(self._tab.state.corrected_script, self.list_view_key)
             )
 
     def on_list_search_changed(self, search_text: str) -> None:
-        self._list_search_texts[self.current_view_key] = search_text
+        self._list_search_texts[self.list_view_key] = search_text
         self._tab.occurrence_table.set_filter_text(search_text)
 
     def focus_search(self) -> None:
         """Cmd+F: the find bar on the Script tab, the search field of the shown view elsewhere."""
         tab = self._tab
+        focused_widget = QApplication.focusWidget()
         shown_page = tab.view_pages.currentWidget()
+        # A page open elsewhere has the focus: it is the one searched.
+        for page in (tab.text_area, tab.occurrence_page, tab.character_overview):
+            if page.is_away() and focused_widget is not None and page.isAncestorOf(focused_widget):
+                shown_page = page
         if shown_page is tab.occurrence_page:
             tab.list_search_field.setFocus()
             tab.list_search_field.selectAll()
@@ -97,15 +132,18 @@ class ScriptViews(QObject):
         tab = self._tab
         shown_page = tab.view_pages.currentWidget()
         is_script_tab_shown = shown_page in (tab.script_editor, tab.script_text_view)
-        tab.script_tools_row.setVisible(is_script_tab_shown)
-        tab.editor_toolbar.setVisible(shown_page is tab.script_editor)
-        is_editing = shown_page is tab.script_editor and not tab.script_editor.isReadOnly()
+        shown_text = tab.text_area.pages.currentWidget()
+        is_text_shown = is_script_tab_shown or tab.text_area.is_away()
+        is_editor_shown = is_text_shown and shown_text is tab.script_editor
+        tab.script_tools_row.setVisible(is_text_shown)
+        tab.editor_toolbar.setVisible(is_editor_shown)
+        is_editing = is_editor_shown and not tab.script_editor.isReadOnly()
         tab.format_row.setVisible(is_editing)
-        if not is_script_tab_shown:
+        if not is_text_shown:
             tab.find_bar.hide()  # its search stays: Cmd+F on the Script tab brings it back
         tab.navigator.setVisible(is_script_tab_shown and tab.navigator_layout.is_shown())
-        if is_script_tab_shown:
-            tab.find_bar.set_target(shown_page)  # the find bar searches the shown script
+        if is_text_shown:
+            tab.find_bar.set_target(shown_text)  # the find bar searches the shown script
 
     # ----- Moving in the script ----------------------------------------------------
 
@@ -133,7 +171,7 @@ class ScriptViews(QObject):
         next_line_index = find_next_cue_line(corrected_script, character_name, self.get_current_script_line())
         if next_line_index is not None:
             self.go_to_script_line(next_line_index, is_focus_moved=False)  # clicks can go on in the list
-            scroll_cursor_to_top_third(self._tab.view_pages.currentWidget())  # its dialog shows below it
+            scroll_cursor_to_top_third(self._tab.text_area.pages.currentWidget())  # its dialog shows below it
 
     def get_current_script_line(self) -> int:
         """The analysis line of the cursor, in the original text or in the editor."""
@@ -183,7 +221,7 @@ class ScriptViews(QObject):
         tab.show_original_action.setChecked(is_original_shown)
         self.select_view(SCRIPT_VIEW)
         self.update_tools_visibility()  # the formatting toolbar is for editing only
-        tab.view_pages.currentWidget().setFocus()
+        tab.text_area.pages.currentWidget().setFocus()
 
     def update_edit_hint(self) -> None:
         """How to switch mode, now that no button does it."""

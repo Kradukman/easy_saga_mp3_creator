@@ -116,6 +116,8 @@ class MainMenus(QObject):
         self.toggle_scenes_action = self._add_action(self.show_menu, "view.toggle_scenes", QKeySequence("S"))
         self.toggle_scenes_action.setCheckable(True)
         self.customize_tree_action = self._add_action(self.view_menu, "view.customize_tree")
+        self.undock_menu = self.view_menu.addMenu("")  # filled by DockingMenu when shown
+        self.put_everything_back_action = self._add_action(self.view_menu, "view.put_everything_back")
         self.theme_menu = self.view_menu.addMenu("")
         self.theme_actions: dict[str, QAction] = {}
         self.color_theme_menu = self.view_menu.addMenu("")
@@ -174,17 +176,7 @@ class MainMenus(QObject):
             self.sound_library_action: self.tr("Sound library…"),
             self.settings_action: self.tr("Settings…"),
             self.language_menu: self.tr("&Language"),
-            self.view_menu: self.tr("&View"),
-            self.show_menu: self.tr("Show"),
-            self.toggle_project_tree_action: self.tr("Project tree"),
-            self.toggle_navigator_action: self.tr("Navigator"),
-            self.toggle_scenes_action: self.tr("Scenes"),
-            self.customize_tree_action: self.tr("Customize tree…"),
-            self.theme_menu: self.tr("Theme"),
-            self.color_theme_menu: self.tr("Appearance"),
-            self.color_theme_actions["system"]: self.tr("System"),
-            self.color_theme_actions["light"]: self.tr("Light"),
-            self.color_theme_actions["dark"]: self.tr("Dark"),
+            **self._list_view_texts(),
             self.tools_menu: self.tr("&Tools"),
             self.ai_analysis_action: self.tr("AI analysis…"),
             self.rush_analysis_action: self.tr("Rush analysis…"),
@@ -198,3 +190,20 @@ class MainMenus(QObject):
                 menu_item.setTitle(item_text)
             else:
                 menu_item.setText(item_text)
+
+    def _list_view_texts(self) -> dict[QMenu | QAction, str]:
+        return {
+            self.view_menu: self.tr("&View"),
+            self.show_menu: self.tr("Show"),
+            self.toggle_project_tree_action: self.tr("Project tree"),
+            self.toggle_navigator_action: self.tr("Navigator"),
+            self.toggle_scenes_action: self.tr("Scenes"),
+            self.customize_tree_action: self.tr("Customize tree…"),
+            self.undock_menu: self.tr("Undock"),
+            self.put_everything_back_action: self.tr("Put everything back"),
+            self.theme_menu: self.tr("Theme"),
+            self.color_theme_menu: self.tr("Appearance"),
+            self.color_theme_actions["system"]: self.tr("System"),
+            self.color_theme_actions["light"]: self.tr("Light"),
+            self.color_theme_actions["dark"]: self.tr("Dark"),
+        }

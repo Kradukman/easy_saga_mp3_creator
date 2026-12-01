@@ -12,7 +12,7 @@ and sends Space to the active block (the last one used).
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QHideEvent, QShowEvent
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QMenu,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.audio.audio_file_info import AudioFileInfo
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.ui.common.ai_models import (
@@ -54,7 +55,7 @@ from easy_saga.ui.episode.rushes.rushes_transcripts import RushesTranscripts
 from easy_saga.ui.episode.rushes.rushes_voices import RushesVoices
 
 
-class RushesTab(QWidget):
+class RushesTab(DockableArea):
     """The episode's rushes; drops and "Open rushes…" add blocks at the bottom, × removes one."""
 
     rushes_changed = Signal()  # a rush or a transcript was added or removed (the project saves them)
@@ -69,7 +70,7 @@ class RushesTab(QWidget):
         rush_transcripts: tuple[RushTranscript, ...] = (),
         rush_gains: tuple[tuple[str, RushGain], ...] = (),
     ) -> None:
-        super().__init__()
+        super().__init__("rushes.files", has_title_bar=False)
         self.setObjectName("RushesTab")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # for the drop outline
         self.blocks: list[RushBlock] = []
@@ -248,12 +249,6 @@ class RushesTab(QWidget):
         self.automatic_completeness_action.setChecked(is_automatic_completeness_enabled())  # maybe in another episode
         self._create_saved_blocks()
 
-    def hideEvent(self, event: QHideEvent) -> None:
-        """Another tab or episode is shown: the rushes stop sounding."""
-        for block in self.blocks:
-            block.pause()
-        super().hideEvent(event)
-
     def retranslate(self) -> None:
         self.automatic_button.setText(self.tr("Automatic analysis"))
         self.automatic_button.setToolTip(self.tr("What is analysed without a click on the rush"))
@@ -298,7 +293,7 @@ class RushesTab(QWidget):
         header_layout.addStretch(1)
         header_layout.addWidget(self.automatic_button)
         header_layout.addWidget(self.open_button)
-        tab_layout = QVBoxLayout(self)
+        tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addLayout(header_layout)
         tab_layout.addWidget(self.hint_label, stretch=1)

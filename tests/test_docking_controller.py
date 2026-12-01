@@ -1,0 +1,398 @@
+"""The areas of the window: undocked, merged, docked elsewhere, put back, remembered."""
+
+import pytest
+from PySide6.QtCore import QPoint, QPointF
+from PySide6.QtWidgets import QApplication, QMessageBox, QSplitter
+
+from easy_saga.i18n import LanguageManager
+from easy_saga.ui.common.audio_block import find_block_to_play
+from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
+from easy_saga.ui.common.docking.area_drag import AreaDrag, find_drop_side
+from easy_saga.ui.common.docking.dock_layout import DropSide
+from easy_saga.ui.common.docking.dockable_area import is_logically_inside
+from easy_saga.ui.common.docking.area_titles import AREA_KEYS
+from easy_saga.ui.episode.episode_page import RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX
+from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, TAKES_TAB_INDEX
+from easy_saga.ui.main_window import MainWindow
+from easy_saga.ui.navigation.navigation_layout import ACTORS_PAGE_KEY
+
+TABLE, PLAYER = "rushes.takes.table", "rushes.takes.player"
+
+
+@pytest.fixture
+def window(qtbot):
+    return _open_window(qtbot)
+
+
+def _open_window(qtbot):
+    main_window = MainWindow(LanguageManager())
+    qtbot.addWidget(main_window)
+    main_window.show()
+    qtbot.waitExposed(main_window)
+    main_window.show_episode_tab(RUSHES_TAB_INDEX)
+    main_window.episode_pages.get_current_episode_page().rushes_section.show_tab(TAKES_TAB_INDEX)
+    return main_window
+
+
+def _takes_tab(window):
+    return window.episode_pages.get_current_episode_page().rushes_section.takes_tab
+
+
+def _get_area(window, area_key):
+    return window.docking.areas[area_key]
+
+
+def test_an_undocked_area_gets_a_window_and_comes_back_to_its_place(window):
+    tab = _takes_tab(window)
+    splitter = tab.findChild(QSplitter)
+    sizes = splitter.sizes()
+    tab.player_area.undock()
+    assert tab.player_area.window() is not window and tab.player_area.window().isVisible()
+    assert tab.player_area.isVisible() and tab.player_area.is_away()
+    assert tab.player_area.home.strip_button.isVisible()
+    assert tab.player_area.window().windowTitle() == "Take player"
+    tab.player_area.home.strip_button.click()
+    assert tab.player_area.window() is window and not tab.player_area.is_away()
+    assert tab.player_area.isVisible() and not tab.player_area.home.strip_button.isVisible()
+    assert splitter.sizes() == sizes
+
+
+def test_two_windows_merge_and_split_again(window, qtbot):
+    tab = _takes_tab(window)
+    tab.table_area.undock()
+    tab.player_area.undock()
+    assert not tab.player_area.title_bar.undock_button.isVisible()  # alone in its window
+    tab.player_area.dock_on(tab.table_area, DropSide.BELOW)
+    merged_window = tab.table_area.window()
+    assert tab.player_area.window() is merged_window and merged_window is not window
+    assert tab.player_area.isVisible() and tab.player_area.title_bar.undock_button.isVisible()
+    tab.player_area.undock()
+    assert tab.player_area.window() not in (merged_window, window)
+    tab.player_area.dock_on(tab.table_area, DropSide.TAB)
+    merged_window = tab.table_area.window()
+    merged_window.close()  # all back
+    qtbot.waitUntil(lambda: tab.table_area.window() is window and tab.player_area.window() is window)
+    assert tab.table_area.isVisible() and tab.player_area.isVisible()
+
+
+def test_docked_in_another_feature_and_put_back(window):
+    player, tree = _get_area(window, PLAYER), _get_area(window, "tree")
+    player.dock_on(tree, DropSide.BELOW)
+    assert player.window() is window and tree.home.isAncestorOf(player) and player.isVisible()
+    assert is_logically_inside(player, _takes_tab(window))
+    assert window.docking.layout.get_host_key(PLAYER) == "home:tree"
+    player.title_bar.put_back_button.click()
+    assert _takes_tab(window).isAncestorOf(player) and not player.is_away()
+
+
+def test_a_place_inside_itself_is_refused(window):
+    takes, table = _get_area(window, "rushes.takes"), _get_area(window, TABLE)
+    assert not takes.can_dock_on(table)
+    takes.dock_on(table, DropSide.LEFT)
+    assert not takes.is_away()
+
+
+def test_a_drag_docks_on_the_area_under_the_mouse(window):
+    player, tree = _get_area(window, PLAYER), _get_area(window, "tree")
+    drag = AreaDrag(player)
+    center = QPointF(tree.mapToGlobal(tree.rect().center()))
+    drag.move_to(center)
+    assert drag._highlight is not None and drag._highlight.parentWidget() is tree
+    drag.drop_at(center)
+    assert tree.home.isAncestorOf(player)
+
+
+def test_a_drag_outside_the_windows_undocks_there(window):
+    player = _get_area(window, PLAYER)
+    outside = QPointF(window.frameGeometry().bottomRight() + QPoint(50, 50))
+    AreaDrag(player).drop_at(outside)
+    assert player.window() is not window
+
+
+def test_the_nearest_side_is_taken():
+    sides = {(5, 50): DropSide.LEFT, (95, 50): DropSide.RIGHT, (50, 5): DropSide.ABOVE, (50, 95): DropSide.BELOW}
+    for (x, y), side in sides.items():
+        assert find_drop_side(100, 100, QPoint(x, y)) is side
+    assert find_drop_side(100, 100, QPoint(50, 50)) is DropSide.TAB
+
+
+def test_the_layout_comes_back_at_the_next_launch(qtbot):
+    window = _open_window(qtbot)
+    tab = _takes_tab(window)
+    tab.table_area.undock()
+    tab.player_area.dock_on(tab.table_area, DropSide.BELOW)
+    tab.table_area.window().setGeometry(60, 70, 500, 400)
+    window.resize(700, 620)
+    window.close()
+    assert not tab.table_area.window().isVisible()
+    reopened = MainWindow(LanguageManager())
+    qtbot.addWidget(reopened)
+    reopened.show()
+    qtbot.waitExposed(reopened)
+    tab = _takes_tab(reopened)
+    assert tab.table_area.window() is tab.player_area.window() is not reopened
+    assert tab.player_area.isVisible()
+    assert tab.table_area.window().size().toTuple() == (500, 400)
+    assert reopened.size().toTuple() == (700, 620)
+
+
+def test_windows_closed_by_the_quit_before_the_main_window_stay_in_the_layout(window, qtbot):
+    tab = _takes_tab(window)
+    tab.player_area.undock()
+    tab.player_area.window().close()
+    window.close()
+    qtbot.wait(20)
+    assert window.docking.layout.is_away(PLAYER)
+
+
+def test_a_cancelled_quit_shows_the_windows_again(window, qtbot, monkeypatch):
+    tab = _takes_tab(window)
+    tab.player_area.undock()
+    monkeypatch.setattr(window.project_files, "confirm_unsaved_changes", lambda: False)
+    tab.player_area.window().close()
+    window.close()
+    assert tab.player_area.isVisible() and tab.player_area.window() is not window
+
+
+def test_another_episode_takes_its_place(window):
+    first_tab = _takes_tab(window)
+    first_tab.player_area.undock()
+    dock_window = first_tab.player_area.window()
+    window.episode_pages.add_new_episode()
+    second_tab = _takes_tab(window)
+    assert second_tab is not first_tab
+    assert second_tab.player_area.window() is dock_window and second_tab.player_area.isVisible()
+    assert first_tab.isAncestorOf(first_tab.player_area) and not first_tab.player_area.is_away()
+    window.episode_pages.show_neighbor_episode(-1)
+    assert first_tab.player_area.window() is dock_window
+
+
+def test_removing_an_episode_keeps_the_areas_of_the_app(window, qtbot, monkeypatch):
+    monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes)
+    window.episode_pages.add_new_episode()
+    tree = _get_area(window, "tree")
+    _get_area(window, PLAYER).undock()
+    tree.dock_on(_get_area(window, TABLE), DropSide.LEFT)
+    window.episode_pages.close_current_episode()
+    qtbot.wait(20)
+    assert _takes_tab(window).table_area.home.isAncestorOf(tree)  # followed to the episode left
+    assert window.sidebar is not None and _get_area(window, PLAYER).isVisible()
+
+
+def test_a_part_shown_elsewhere_is_up_to_date_while_its_tab_is_hidden(window):
+    tab = _takes_tab(window)
+    tab.player_area.undock()
+    window.show_page(ACTORS_PAGE_KEY)
+    assert not tab.isVisible() and tab.is_shown_anywhere()
+    tab._needs_refresh = True
+    tab.refresh_if_needed()
+    assert not tab._needs_refresh
+
+
+def test_shortcuts_of_the_tab_follow_the_area(window):
+    player = _get_area(window, PLAYER)
+    player.undock()
+    assert player._borrowed_shortcuts  # Space
+    assert window.menus.save_project_action in player.window().actions()
+    player.put_back()
+    assert not player._borrowed_shortcuts
+
+
+def test_put_everything_back(window):
+    _get_area(window, TABLE).undock()
+    _get_area(window, PLAYER).dock_on(_get_area(window, "tree"), DropSide.TAB)
+    window.docking.put_everything_back()
+    assert not window.docking.layout.trees and _takes_tab(window).isAncestorOf(_get_area(window, PLAYER))
+
+
+def _open_script(window, qtbot, tmp_path):
+    script_path = tmp_path / "Scenes.txt"
+    script_path.write_text("SEQUENCE 01\nNELI -- Ici.\nJOE -- Oui.\nSEQUENCE 02\nNELI -- Vite.", encoding="utf-8")
+    window.episode_pages.import_script_files([script_path])
+    script_tab = window.episode_pages.get_current_script_tab()
+    qtbot.waitUntil(lambda: len(script_tab.script_editor.list_element_blocks()) == 5)
+    window.show_episode_tab(SCRIPT_TAB_INDEX)
+    return script_tab
+
+
+def test_every_area_has_a_title_and_every_title_an_area(window):
+    assert set(window.docking.areas) == AREA_KEYS
+
+
+def test_every_area_undocks_and_comes_back(window):
+    for area in list(window.docking.areas.values()):
+        home_parent = area.home.parentWidget()
+        area.undock()
+        assert area.window() not in (window, window.sound_library_window) and area.isVisible(), area.area_key
+        area.put_back()
+        assert area.home.isAncestorOf(area) and area.home.parentWidget() is home_parent, area.area_key
+    assert not window.docking.layout.trees
+
+
+def test_the_rush_characters_takes_merge_with_the_characters_and_dock_in_the_script(window):
+    takes, characters = _get_area(window, "rushes.characters.takes"), _get_area(window, "rushes.characters.list")
+    characters.undock()
+    takes.undock()
+    takes.dock_on(characters, DropSide.RIGHT)
+    assert takes.window() is characters.window() is not window
+    lines = _get_area(window, "script.characters.lines")
+    takes.dock_on(lines, DropSide.BELOW)
+    assert lines.home.isAncestorOf(takes) and characters.window() is not window
+
+
+def test_a_section_opened_elsewhere_leaves_the_next_one_shown(window):
+    page = window.episode_pages.get_current_episode_page()
+    page.rushes_section.undock()
+    assert page.get_current_section() == SCRIPT_SECTION  # the first one still here
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    assert page.get_current_section() == SCRIPT_SECTION and page.section_tab_bar.currentIndex() == 0
+    assert page.rushes_section.isVisible() and page.rushes_section.title_bar.isVisible()
+    page.rushes_section.put_back()
+    assert not page.rushes_section.title_bar.isVisible()
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    assert page.section_pages.currentWidget() is page.rushes_section
+
+
+def test_every_section_open_elsewhere_still_leaves_a_message(window):
+    page = window.episode_pages.get_current_episode_page()
+    for section in (page.script_tab, page.rushes_section, page.sound_design_tab, page.montage_tab):
+        section.undock()
+    assert page.section_pages.currentWidget().home.message.isVisible()
+    page.montage_tab.put_back()
+    assert page.montage_tab.isVisible()
+
+
+def test_a_project_page_opened_elsewhere_stays_while_an_episode_is_shown(window):
+    window.show_page(ACTORS_PAGE_KEY)
+    window.actors_page.undock()
+    assert window.pages_stack.currentWidget() is window.episode_pages and window.actors_page.isVisible()
+
+
+def test_a_button_menu_opens_a_rushes_page_elsewhere(window):
+    section = window.episode_pages.get_current_episode_page().rushes_section
+    takes_button = section.view_selector.view_buttons["takes"]
+    section.page_buttons.build_page_menu(takes_button).actions()[0].trigger()
+    assert section.takes_tab.is_away() and section.tab_pages.currentWidget() is section.rushes_tab
+    section.show_tab(TAKES_TAB_INDEX)
+    assert section.view_selector.view_buttons["rushes"].isChecked()
+    section.page_buttons.build_page_menu(takes_button).actions()[0].trigger()
+    assert not section.takes_tab.is_away()
+
+
+def test_the_lists_beside_the_script_text(window, qtbot, tmp_path):
+    script_tab = _open_script(window, qtbot, tmp_path)
+    script_tab.show_view("dialog")
+    script_tab.occurrence_page.undock()
+    assert script_tab.views.current_view_key == "script" and script_tab.script_editor.isVisible()
+    script_tab.show_view("scene")  # the window shows the scenes, the script stays here
+    assert script_tab.views.current_view_key == "script" and script_tab.views.list_view_key == "scene"
+    script_tab.views.go_to_script_line(4)
+    assert script_tab.views.get_current_script_line() == 4
+
+
+def test_the_toolbars_follow_the_script_text(window, qtbot, tmp_path):
+    script_tab = _open_script(window, qtbot, tmp_path)
+    text_area = script_tab.text_area
+    text_area.undock()
+    assert text_area.isAncestorOf(script_tab.script_tools_row) and script_tab.editor_toolbar.isVisible()
+    script_tab.show_view("dialog")
+    assert script_tab.views.current_view_key == "dialog" and script_tab.script_editor.isVisible()
+    script_tab.go_to_line(4)  # in its window: the list stays here
+    assert script_tab.views.current_view_key == "dialog"
+    text_area.put_back()
+    script_tab.show_script_tab()
+    assert script_tab.script_page.layout().indexOf(script_tab.script_tools_row) == 1
+    assert script_tab.script_editor.isVisible()
+
+
+def test_hiding_the_scenes_leaves_undocked_ones_open(window):
+    script_tab = window.episode_pages.get_current_script_tab()
+    script_tab.scene_panel.undock()
+    script_tab.navigator.set_scenes_shown(False)
+    assert script_tab.scene_panel.isVisible()
+
+
+def test_the_view_menu_lists_the_areas_shown_and_away(window):
+    menu = window.menus.undock_menu
+    window.docking_menu.fill()
+    actions = {action.text(): action for action in menu.actions()}
+    assert "Takes table" in actions and "Montage" not in actions
+    actions["Takes table"].trigger()
+    assert _get_area(window, TABLE).is_away()
+    window.show_page(ACTORS_PAGE_KEY)
+    window.docking_menu.fill()
+    assert next(action for action in menu.actions() if action.text() == "Takes table").isChecked()
+    window.menus.put_everything_back_action.trigger()
+    assert not _get_area(window, TABLE).is_away()
+
+
+def test_the_library_and_the_hidden_tree_come_back(qtbot):
+    window = _open_window(qtbot)
+    window.sound_library_window.show_window()
+    window.menus.toggle_project_tree_action.trigger()
+    window.close()
+    assert not window.sound_library_window.isVisible()
+    reopened = _open_window(qtbot)
+    assert reopened.sound_library_window.isVisible() and not reopened.sidebar.isVisible()
+
+
+def test_the_titles_follow_the_language(window):
+    tab = _takes_tab(window)
+    tab.player_area.undock()
+    window._change_language("fr")
+    QApplication.processEvents()
+    texts = (tab.table_area.title_bar.title_label.text(), tab.player_area.window().windowTitle())
+    window._change_language("en")
+    assert texts == ("Tableau des prises", "Lecteur de prise")
+
+
+def test_a_project_page_open_elsewhere_is_brought_to_the_front(window):
+    window.actors_page.undock()
+    title = window.windowTitle()
+    window.show_page(ACTORS_PAGE_KEY)
+    assert window.pages_stack.currentWidget() is window.episode_pages and window.windowTitle() == title
+
+
+def test_space_reaches_the_player_docked_elsewhere_even_with_its_tab_hidden(window):
+    tab = _takes_tab(window)
+    block = AudioPlayerBlock()
+    tab.block_layout.insertWidget(0, block)
+    tab.player_area.undock()
+    block.show()
+    block.activated.emit()
+    assert find_block_to_play(tab) is block
+    window.show_page(ACTORS_PAGE_KEY)
+    assert block.isVisible() and find_block_to_play(tab) is block
+
+
+def test_a_block_hidden_with_its_area_stops_sounding(window, monkeypatch):
+    tab = _takes_tab(window)
+    block = AudioPlayerBlock()
+    tab.block_layout.insertWidget(0, block)
+    block.show()
+    pauses = []
+    monkeypatch.setattr(block.playback, "pause", lambda: pauses.append(True))
+    tab.player_area.dock_on(_get_area(window, "rushes.characters.list"), DropSide.BELOW)
+    pauses.clear()
+    window.show_page(ACTORS_PAGE_KEY)  # its tab was not shown either: nothing to pause
+    window.show_episode_tab(RUSHES_TAB_INDEX)
+    window.episode_pages.get_current_episode_page().rushes_section.show_tab(CHARACTERS_TAB_INDEX)
+    assert block.isVisible()
+    window.show_page(ACTORS_PAGE_KEY)
+    assert not block.isVisible() and pauses
+
+
+def test_the_tree_docked_in_an_episode_follows_to_the_next_one(window):
+    tree = _get_area(window, "tree")
+    tree.dock_on(_get_area(window, TABLE), DropSide.LEFT)
+    window.episode_pages.add_new_episode()
+    assert _takes_tab(window).table_area.home.isAncestorOf(tree)
+
+
+def test_an_episode_area_docked_in_a_project_page_follows_the_episode(window):
+    _get_area(window, PLAYER).dock_on(_get_area(window, "actors.card"), DropSide.BELOW)
+    first_tab = _takes_tab(window)
+    window.episode_pages.add_new_episode()
+    second_player = _takes_tab(window).player_area
+    assert window.actors_page.isAncestorOf(second_player) and second_player is not first_tab.player_area
+    assert first_tab.isAncestorOf(first_tab.player_area)

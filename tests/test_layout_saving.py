@@ -19,7 +19,7 @@ def test_a_custom_layout_is_offered_in_every_episode(qtbot, monkeypatch):
     window = _build_window(qtbot)
     window.menus.new_episode_action.trigger()
     first_script_tab = window.episode_pages.get_script_tab(0)
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: True)
 
     first_script_tab.editor_toolbar.layout_editing_requested.emit(
         first_script_tab.editor_toolbar.get_page_layout(), True
@@ -47,7 +47,7 @@ def test_a_layout_changed_in_one_episode_stays_there_until_saved_as_a_custom_lay
     assert first_tab.editor_toolbar.layout_combo.currentText().endswith("(modified)")
     assert first_tab.script_editor.get_page_layout().text_formats == {ScriptElementType.DIALOG: red}
     assert second_tab.script_editor.get_page_layout().text_formats == {}  # other episodes keep the layout
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: True)
     first_tab.editor_toolbar.layout_save_requested.emit(True)  # Save as a new layout…
 
     custom_layout = window.project_controller.get_page_layouts()[-1]
@@ -98,7 +98,7 @@ def test_saving_a_layout_keeps_the_chosen_formats_and_cleans_the_episode(qtbot, 
     window = _build_window(qtbot)
     script_tab = _type_formatted_episode(window)
     _answer_layout_save(monkeypatch, format_row=1, is_taken_by_all=True)  # bold, for every Indication line
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: True)
 
     script_tab.editor_toolbar.layout_save_requested.emit(True)  # Save as a new layout…
 
@@ -114,12 +114,12 @@ def test_a_cancelled_layout_save_changes_nothing_and_save_layout_updates_a_custo
     window = _build_window(qtbot)
     script_tab = _type_formatted_episode(window)
     _answer_layout_save(monkeypatch, format_row=0, is_taken_by_all=False)  # red; bold stays on its line
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: False)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: False)
     script_tab.editor_toolbar.layout_save_requested.emit(False)
     assert window.project_controller.get_page_layouts() == ()
     assert script_tab.get_episode().formatting.character_formats == {"neli": ITALIC}
 
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: True)
     script_tab.editor_toolbar.layout_save_requested.emit(False)  # a built-in layout: saved as a new one
     custom_layout = window.project_controller.get_page_layouts()[-1]
     assert custom_layout.text_formats == {ScriptElementType.INDICATION: RED}
@@ -143,7 +143,7 @@ def test_choosing_another_layout_with_unsaved_changes_offers_to_save_them(qtbot,
     shown_layout_key = script_tab.editor_toolbar.get_page_layout().key
     _answer_layout_save(monkeypatch, format_row=0, is_taken_by_all=False)
     monkeypatch.setattr(QMessageBox, "exec", lambda question_box: QMessageBox.StandardButton.Save)
-    monkeypatch.setattr("easy_saga.ui.main_window.PageLayoutDialog.exec", lambda dialog: True)
+    monkeypatch.setattr("easy_saga.ui.page_layout_editing.PageLayoutDialog.exec", lambda dialog: True)
     layout_combo = script_tab.editor_toolbar.layout_combo
     other_layout_row = next(
         row for row in range(layout_combo.count()) if layout_combo.itemData(row) not in (shown_layout_key, None)

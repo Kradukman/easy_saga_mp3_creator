@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
@@ -39,7 +41,7 @@ _NOTES_SAVE_DELAY_MILLISECONDS = 600
 _DEFAULT_SPLITTER_SIZES = [300, 700]
 
 
-class ActorsPage(QWidget):
+class ActorsPage(DockableArea):
     """List of actors + the selected actor's card."""
 
     actor_add_requested = Signal()
@@ -48,7 +50,7 @@ class ActorsPage(QWidget):
     character_cast = Signal(str, str)  # character id, actor id ("" uncasts)
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("actors", has_title_bar=False)
         self._actors: tuple[Actor, ...] = ()
         self._characters: tuple[ProjectCharacter, ...] = ()
         self._selected_actor_id = ""
@@ -56,10 +58,12 @@ class ActorsPage(QWidget):
         self._notes_timer = QTimer(self, singleShot=True, interval=_NOTES_SAVE_DELAY_MILLISECONDS)
         self._notes_timer.timeout.connect(self._send_actor_card)
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(self._build_actor_list())
-        splitter.addWidget(self._build_actor_card())
-        splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
-        page_layout = QVBoxLayout(self)
+        self.list_area = DockableArea("actors.list", content=self._build_actor_list())
+        self.card_area = DockableArea("actors.card", content=self._build_actor_card())
+        splitter.addWidget(self.list_area.home)
+        splitter.addWidget(self.card_area.home)
+        remember_splitter_sizes(splitter, "actors/splitter_state", _DEFAULT_SPLITTER_SIZES)
+        page_layout = QVBoxLayout(self.area_body)
         spacing.apply_page_margins(page_layout)
         page_layout.addWidget(splitter)
         self.retranslate()

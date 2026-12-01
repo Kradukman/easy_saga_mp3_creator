@@ -16,8 +16,10 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSplitter, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSplitter, QToolButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.episode.script.script_pages import ScriptPages, ScriptTextArea
 from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
@@ -44,13 +46,10 @@ def build_script_tab_widgets(script_tab: "ScriptTab") -> None:
     _build_texts(script_tab)
     _build_tools(script_tab)
     _build_lists(script_tab)
-    script_tab.view_pages = QStackedWidget()  # the full script, the characters view, or the list page
-    for view_page in (
-        script_tab.script_text_view,
-        script_tab.character_overview,
-        script_tab.occurrence_page,
-        script_tab.script_editor,
-    ):
+    script_tab.text_area = ScriptTextArea(script_tab.script_editor, script_tab.script_text_view)
+    # The full script, the characters view, or the list page.
+    script_tab.view_pages = ScriptPages(script_tab.text_area)
+    for view_page in (script_tab.text_area, script_tab.character_overview, script_tab.occurrence_page):
         script_tab.view_pages.addWidget(view_page)
     script_tab.navigator = ScriptNavigator()
     script_tab.scene_panel = script_tab.navigator.scene_panel
@@ -69,7 +68,7 @@ def build_script_tab_widgets(script_tab: "ScriptTab") -> None:
     script_page_layout.addWidget(script_tab.script_tools_row)
     script_page_layout.addWidget(script_tab.format_row)
     script_page_layout.addWidget(script_tab.navigator_splitter, stretch=1)
-    main_layout = QVBoxLayout(script_tab)
+    main_layout = QVBoxLayout(script_tab.area_body)
     main_layout.setContentsMargins(0, 0, 0, 0)
     main_layout.setSpacing(0)
     main_layout.addWidget(script_tab.script_page, stretch=1)
@@ -149,8 +148,8 @@ def _build_lists(script_tab: "ScriptTab") -> None:
     script_tab.character_overview = CharacterOverview()
     script_tab.occurrence_table = ScriptOccurrenceTable()
     script_tab.list_search_field = SearchField()
-    script_tab.occurrence_page = QWidget()
-    occurrence_layout = QVBoxLayout(script_tab.occurrence_page)
+    script_tab.occurrence_page = DockableArea("script.lists", has_title_bar=False)
+    occurrence_layout = QVBoxLayout(script_tab.occurrence_page.area_body)
     spacing.apply_page_margins(occurrence_layout)
     occurrence_layout.addWidget(script_tab.list_search_field)
     occurrence_layout.addWidget(script_tab.occurrence_table, stretch=1)
@@ -162,7 +161,7 @@ def _build_script_area(script_tab: "ScriptTab") -> QWidget:
     script_area_layout = QVBoxLayout(script_tab.script_area)
     script_area_layout.setContentsMargins(0, 0, 0, 0)
     script_area_layout.addWidget(script_tab.view_pages)
-    script_tab.find_bar.place_over(script_tab.script_area)
+    script_tab.find_bar.place_over(script_tab.text_area.area_body)
     return script_tab.script_area
 
 

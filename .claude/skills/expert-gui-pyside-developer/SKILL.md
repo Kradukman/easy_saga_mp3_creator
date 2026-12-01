@@ -152,6 +152,22 @@ controller and the volume are created only in `AudioBlock`.
     common parent, or `AudioBlock` with a switch only if the others would never be harmed by it.
   - Never copy a part or a wiring of `AudioBlock` into a block: override its hook instead.
 
+## 1d. Every area inherits `DockableArea` (`ui/common/docking/`)
+
+A part of a page (tree, table with its search, panel) or a page (a tab, a view) is an area: the user undocks it, merges
+it in a window, docks it beside any other area of the app, and puts it back.
+- **A new area**: inherit `DockableArea("feature.page.part")` and lay out in `self.area_body` (never `self`), or give a
+  ready widget (`DockableArea(key, content=widget)`). Its key is a path: the part's key starts with its page's key. Its
+  name goes in `area_titles.py`. A page reached by a tab or a button has `has_title_bar=False`, goes in an `AreaStack`,
+  and its button opens it elsewhere (`page_buttons.py`).
+- **In a layout, put `area.home`**, never the area; hide or show the home. A splitter keeps its sizes
+  (`remember_splitter_sizes`). `tests/test_code_quality.py` checks both.
+- **An area may be elsewhere while its tab is hidden**: "is it shown?" is `is_shown_anywhere()`, not `isVisible()`; what
+  is done when the tab is shown goes in `refresh_if_needed()`. Parents: `iterate_logical_ancestors` /
+  `is_logically_inside` (as if at home), not `parentWidget()` / `isAncestorOf`.
+- Audio stops when its block is hidden (`AudioBlock.hideEvent`): a tab does not pause its blocks itself.
+- Where areas are changes only in `ui/docking_controller.py`, through `dock_layout.py` (data, tested without widgets).
+
 ## 2. No over-engineering
 
 - Build the simplest thing that meets the feature spec in `features_txt/`. No speculative options or settings.

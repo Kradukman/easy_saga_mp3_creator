@@ -22,8 +22,8 @@ import weakref
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
+from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut
+from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
 from shiboken6 import isValid
 
 from easy_saga.audio.waveform_peaks import WaveformPeaks
@@ -32,6 +32,8 @@ from easy_saga.ui.common.app_folders import get_app_cache_folder
 from easy_saga.ui.common.audio_playback import AudioPlayback
 from easy_saga.ui.common.audio_volume import AudioVolume
 from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.dock_host import AreaHome
+from easy_saga.ui.common.docking.dockable_area import is_logically_inside, iterate_logical_ancestors
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
@@ -40,6 +42,7 @@ from easy_saga.ui.common.transport_bar import TransportBar
 from easy_saga.ui.common.waveform_view import WaveformView
 
 _WAVEFORM_CACHE_FOLDER_NAME = "waveforms"
+_SPACE_SHORTCUT_NAME = "space_to_play"
 _live_blocks: "weakref.WeakSet[AudioBlock]" = weakref.WeakSet()  # one plays at a time
 _last_used_blocks: "list[weakref.ref[AudioBlock]]" = []  # the last one first (Space plays it)
 
@@ -54,7 +57,10 @@ def install_space_to_play(owner: QWidget) -> QShortcut:
     played, sought), else its first block that is shown and loaded."""
     space_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), owner)
     space_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-    space_shortcut.activated.connect(lambda: _toggle_block_of(owner))
+    space_shortcut.setObjectName(_SPACE_SHORTCUT_NAME)
+    space_shortcut.activated.connect(lambda: _toggle_block_of(_find_focused_owner() or owner))
+    # An area docked in a tab that has Space too: the focus says which one is meant.
+    space_shortcut.activatedAmbiguously.connect(space_shortcut.activated)
     return space_shortcut
 
 
@@ -62,10 +68,35 @@ def find_block_to_play(owner: QWidget) -> "AudioBlock | None":
     """The block Space acts on in `owner`: the one used last there, else the first one shown and loaded."""
     for block_reference in _last_used_blocks:
         block = block_reference()
-        if block is not None and isValid(block) and owner.isAncestorOf(block) and block.isVisibleTo(owner):
+        if block is not None and isValid(block) and is_logically_inside(block, owner) and _is_shown_in(block, owner):
             return block
-    shown_blocks = (block for block in owner.findChildren(AudioBlock) if block.isVisibleTo(owner))
+    shown_blocks = (block for block in _list_blocks(owner) if _is_shown_in(block, owner))
     return next((block for block in shown_blocks if block.is_loaded()), None)
+
+
+def _list_blocks(owner: QWidget) -> list["AudioBlock"]:
+    """The blocks of the owner and of its areas docked elsewhere."""
+    blocks = owner.findChildren(AudioBlock)
+    for home in owner.findChildren(AreaHome):
+        if home.area.is_away():
+            blocks += _list_blocks(home.area)
+    return [block for block in blocks if is_logically_inside(block, owner)]
+
+
+def _is_shown_in(block: "AudioBlock", owner: QWidget) -> bool:
+    """Shown in the owner, or on screen in an area of the owner docked elsewhere."""
+    return block.isVisibleTo(owner) if owner.isAncestorOf(block) else block.isVisible()
+
+
+def _find_focused_owner() -> QWidget | None:
+    """The nearest tab or window with Space around the focused widget, wherever its areas are docked."""
+    focused_widget = QApplication.focusWidget()
+    if focused_widget is None:
+        return None
+    for widget in (focused_widget, *iterate_logical_ancestors(focused_widget)):
+        if widget.findChild(QShortcut, _SPACE_SHORTCUT_NAME, Qt.FindChildOption.FindDirectChildrenOnly) is not None:
+            return widget
+    return None
 
 
 def _toggle_block_of(owner: QWidget) -> None:
@@ -139,6 +170,11 @@ class AudioBlock(QFrame):
 
     def pause(self) -> None:
         self.playback.pause()
+
+    def hideEvent(self, event: QHideEvent) -> None:
+        """Another tab or episode is shown, the window closed: the block stops sounding."""
+        self.pause()
+        super().hideEvent(event)
 
     def release(self) -> None:
         """Stop the sound and free the file (the block is removed, or shows another file)."""

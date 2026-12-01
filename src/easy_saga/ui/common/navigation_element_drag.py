@@ -9,7 +9,7 @@ elements of one kind (by key prefix), outlined while one hovers, and says which 
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, Qt, Signal
-from PySide6.QtGui import QDrag, QDragEnterEvent, QDropEvent, QMouseEvent
+from PySide6.QtGui import QCursor, QDrag, QDragEnterEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
 from easy_saga.ui.common.theme.style_state import set_style_state
@@ -42,11 +42,13 @@ def read_dragged_element(mime_data: QMimeData) -> str | None:
     return bytes(mime_data.data(ELEMENT_MIME_TYPE)).decode("utf-8") or None
 
 
-def start_element_drag(source_widget: QWidget, element_key: str) -> None:
-    """Drag this element (blocks until it is dropped or cancelled, as every Qt drag)."""
+def start_element_drag(source_widget: QWidget, element_key: str) -> bool:
+    """Drag this element (blocks until it is dropped or cancelled, as every Qt drag). True when it was dropped outside
+    the app's windows."""
     element_drag = QDrag(source_widget)
     element_drag.setMimeData(build_element_mime_data(element_key))
-    element_drag.exec(Qt.DropAction.MoveAction)
+    drop_action = element_drag.exec(Qt.DropAction.MoveAction)
+    return drop_action == Qt.DropAction.IgnoreAction and QApplication.topLevelAt(QCursor.pos()) is None
 
 
 def is_drag_distance(press_position: QPoint | None, move_position: QPoint) -> bool:
@@ -69,6 +71,8 @@ ElementAt = Callable[[QWidget, QPoint], str | None]
 class ElementDragStarter(QObject):
     """A press then a move far enough on a watched widget drags its element (a click stays a click)."""
 
+    dropped_outside = Signal(str, QPoint)  # element key, where on the screen: outside the app's windows
+
     def __init__(self, parent: QObject, element_at: ElementAt) -> None:
         super().__init__(parent)
         self._element_at = element_at
@@ -88,7 +92,8 @@ class ElementDragStarter(QObject):
                     if element_key:
                         if hasattr(watched, "setDown"):
                             watched.setDown(False)  # a drag is not a click
-                        start_element_drag(watched, element_key)
+                        if start_element_drag(watched, element_key):
+                            self.dropped_outside.emit(element_key, QCursor.pos())
                         return True
             elif event.type() == QEvent.Type.MouseButtonRelease:
                 self._press_position = None

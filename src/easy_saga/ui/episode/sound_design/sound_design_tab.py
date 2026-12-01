@@ -15,9 +15,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QHideEvent, QShowEvent
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
 from easy_saga.core.episode.sound_design.sound_cues import SceneSounds, SoundCue, list_scene_sounds
@@ -36,7 +38,7 @@ from easy_saga.ui.episode.sound_design.sound_cue_tree import SoundCueTree
 _SPLITTER_SIZES = [420, 580]
 
 
-class SoundDesignTab(QWidget):
+class SoundDesignTab(DockableArea):
     script_line_requested = Signal(int)  # show this line of the script
     recommendations_changed = Signal()  # the project saves them
 
@@ -45,7 +47,7 @@ class SoundDesignTab(QWidget):
         sound_recommendations: tuple[CueRecommendations, ...] = (),
         recommender: LibraryRecommender | None = None,
     ) -> None:
-        super().__init__()
+        super().__init__("sounds", has_title_bar=False)
         self._analyzed_script: AnalyzedScript | None = None
         self._is_shown_script_stale = False
         self._recommendations = sound_recommendations
@@ -72,7 +74,7 @@ class SoundDesignTab(QWidget):
         """The episode's script as it is now: its sounds are shown again (now if shown, else when next shown)."""
         self._analyzed_script = analyzed_script
         self._is_shown_script_stale = True
-        if self.isVisible():
+        if self.is_shown_anywhere():
             self.refresh()
 
     def refresh(self) -> None:
@@ -97,12 +99,11 @@ class SoundDesignTab(QWidget):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
+        self.refresh_if_needed()
+
+    def refresh_if_needed(self) -> None:
         if self._is_shown_script_stale:
             self.refresh()
-
-    def hideEvent(self, event: QHideEvent) -> None:
-        super().hideEvent(event)
-        self.recommendation_panel.release()
 
     def _connect_parts(self) -> None:
         self.cue_tree.sound_chosen.connect(self._on_sound_chosen)
@@ -124,10 +125,11 @@ class SoundDesignTab(QWidget):
         right_layout.addWidget(self.details)
         right_layout.addWidget(self.recommendation_panel, stretch=1)
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
-        main_splitter.addWidget(self.cue_tree)
-        main_splitter.addWidget(right_column)
-        main_splitter.setSizes(_SPLITTER_SIZES)
-        tab_layout = QVBoxLayout(self)
+        self.proposals_area = DockableArea("sounds.proposals", content=right_column)
+        main_splitter.addWidget(self.cue_tree.home)
+        main_splitter.addWidget(self.proposals_area.home)
+        remember_splitter_sizes(main_splitter, "sound_design/splitter_state", _SPLITTER_SIZES)
+        tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(main_splitter)
 

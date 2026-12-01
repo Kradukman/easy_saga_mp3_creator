@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.theme import style_state
@@ -46,7 +48,7 @@ from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
 _DEFAULT_SPLITTER_SIZES = [650, 450]
 
 
-class ProjectCharactersTab(QWidget):
+class ProjectCharactersTab(DockableArea):
     """The global characters tree with a search field, and the detail of the selected character."""
 
     character_changed = Signal(str, str, str)  # character id, name, description
@@ -65,7 +67,7 @@ class ProjectCharactersTab(QWidget):
     character_rename_requested = Signal(str)  # character name: right-click ▸ Rename…
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("characters", has_title_bar=False)
         self._selected_character_id = ""
         self.characters_model = ProjectCharactersModel()
         self.characters_model.character_edited.connect(self.character_changed)
@@ -93,11 +95,13 @@ class ProjectCharactersTab(QWidget):
         characters_layout.addWidget(self.hint_label)
         characters_layout.addWidget(self.similar_names_section)
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(characters_column)
-        splitter.addWidget(self.detail_panel)
-        splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
+        self.list_area = DockableArea("characters.list", content=characters_column)
+        self.details_area = DockableArea("characters.details", content=self.detail_panel)
+        splitter.addWidget(self.list_area.home)
+        splitter.addWidget(self.details_area.home)
+        remember_splitter_sizes(splitter, "characters/splitter_state", _DEFAULT_SPLITTER_SIZES)
         style_state.set_text_role(self.hint_label, "muted")
-        tab_layout = QVBoxLayout(self)
+        tab_layout = QVBoxLayout(self.area_body)
         spacing.apply_page_margins(tab_layout)
         tab_layout.addWidget(splitter)
         self.retranslate()

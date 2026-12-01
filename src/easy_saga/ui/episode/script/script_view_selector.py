@@ -10,6 +10,8 @@ from collections.abc import Callable
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QWidget
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.docking.page_buttons import add_docking_action
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.view_button_row import ViewButtonRow
 from easy_saga.ui.common.theme.active_theme import current_tokens
@@ -81,14 +83,15 @@ class ScriptViewSelector(ViewButtonRow):
         self.list_drop = ElementDropTarget(self, LIST_KEY_PREFIX)
         self.list_drop.element_dropped.connect(self.list_dropped)
         self.button_drag = ElementDragStarter(self, self._get_list_key_of)
+        self.page_finder: Callable[[str], DockableArea] | None = None  # the page of a view (given by the tab)
         self._counts_by_view: dict[str, int] = {}
         self._button_menu_extender: ButtonMenuExtender | None = None
         for view_key, view_button in self.view_buttons.items():
+            view_button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            view_button.customContextMenuRequested.connect(
+                lambda menu_position, key=view_key: self._show_button_menu(key, menu_position)
+            )
             if view_key != SCRIPT_VIEW:
-                view_button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-                view_button.customContextMenuRequested.connect(
-                    lambda menu_position, key=view_key: self._show_button_menu(key, menu_position)
-                )
                 self.button_drag.watch(view_button)  # a list button dragged (not clicked) leaves for the tree
         self._update_colors()
         self.retranslate()
@@ -108,7 +111,9 @@ class ScriptViewSelector(ViewButtonRow):
     def build_button_menu(self, view_key: str) -> QMenu:
         """The right-click menu of a list button (filled by the extender)."""
         button_menu = QMenu(self)
-        if self._button_menu_extender is not None:
+        if self.page_finder is not None:
+            add_docking_action(button_menu, self.page_finder(view_key))
+        if self._button_menu_extender is not None and view_key != SCRIPT_VIEW:
             self._button_menu_extender(button_menu, view_key)
         return button_menu
 

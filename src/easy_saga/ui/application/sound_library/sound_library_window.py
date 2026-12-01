@@ -20,7 +20,6 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, QTimer
-from PySide6.QtGui import QHideEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -34,6 +33,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
 from easy_saga.core.application.sound_library.file_name_words import cut_pieces
@@ -70,6 +71,7 @@ from easy_saga.ui.common.window_display import show_in_front
 
 _WINDOW_SIZE = (1100, 780)
 _TREE_WIDTH, _SOUND_LIST_WIDTH = 320, 780
+_SOUND_SIDE_HEIGHTS = [450, 200]
 AUTO_PLAY_SETTING = "sound_library/auto_play"
 ScriptTextsGetter = Callable[[], tuple[list[str], frozenset[str]]]
 _TAGS_EDITOR_WIDTH = 260
@@ -202,18 +204,23 @@ class SoundLibraryWindow(QDialog):
             button_row.addWidget(button)
         button_row.addWidget(self.drop_hint_label, stretch=1)
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(self.folder_tree)
-        sound_side = QWidget()
-        sound_side_layout = QVBoxLayout(sound_side)
-        sound_side_layout.setContentsMargins(0, 0, 0, 0)
-        sound_side_layout.addWidget(self.sound_list, stretch=1)
-        player_row = QHBoxLayout()
+        self.folders_area = DockableArea("library.folders", content=self.folder_tree)
+        splitter.addWidget(self.folders_area.home)
+        player_widget = QWidget()
+        player_row = QHBoxLayout(player_widget)
+        player_row.setContentsMargins(0, 0, 0, 0)
         player_row.addWidget(self.player, stretch=1)
         self.tags_editor.setFixedWidth(_TAGS_EDITOR_WIDTH)
         player_row.addWidget(self.tags_editor)
-        sound_side_layout.addLayout(player_row)
+        self.sounds_area = DockableArea("library.sounds", content=self.sound_list)
+        self.player_area = DockableArea("library.player", content=player_widget)
+        sound_side = QSplitter(Qt.Orientation.Vertical)
+        sound_side.addWidget(self.sounds_area.home)
+        sound_side.addWidget(self.player_area.home)
+        sound_side.setStretchFactor(0, 1)
+        remember_splitter_sizes(sound_side, "sound_library/player_splitter_state", _SOUND_SIDE_HEIGHTS)
         splitter.addWidget(sound_side)
-        splitter.setSizes([_TREE_WIDTH, _SOUND_LIST_WIDTH])
+        remember_splitter_sizes(splitter, "sound_library/splitter_state", [_TREE_WIDTH, _SOUND_LIST_WIDTH])
         status_row = QHBoxLayout()
         status_row.addWidget(self.summary_label, stretch=1)
         status_row.addWidget(self.analysis_progress_bar)
@@ -274,11 +281,6 @@ class SoundLibraryWindow(QDialog):
             (passage.start_seconds, passage.end_seconds, passage.gain_db) for passage in rush_gain.passages
         )
         self.content.set_gain(sound_path, passages)
-
-    def hideEvent(self, event: QHideEvent) -> None:
-        """Closed or hidden: nothing keeps playing."""
-        self.player.playback.pause()
-        super().hideEvent(event)
 
     def _on_remove_folder_clicked(self) -> None:
         library_folder = self.folder_tree.get_selected_library_folder()

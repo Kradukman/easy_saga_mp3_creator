@@ -12,9 +12,9 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QStackedWidget,
     QVBoxLayout,
-    QWidget,
 )
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
 from easy_saga.ui.common.search_field import SearchField, filter_list_items
@@ -22,7 +22,7 @@ from easy_saga.ui.common.search_field import SearchField, filter_list_items
 _LINE_INDEX_ROLE = Qt.ItemDataRole.UserRole
 
 
-class SceneNavigationPanel(QWidget):
+class SceneNavigationPanel(DockableArea):
     """Scene list, or a hint when the script has no detected scene."""
 
     scene_activated = Signal(int)  # line index of the scene heading
@@ -30,7 +30,7 @@ class SceneNavigationPanel(QWidget):
     scenes_export_requested = Signal(list)  # right-click ▸ Export these scenes…: scene numbers (rows)
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("script.scenes")
         self._scenes: list[ScriptScene] = []
         self.scene_search_field = SearchField()
         self.scene_search_field.textChanged.connect(self._filter_scenes)
@@ -59,7 +59,7 @@ class SceneNavigationPanel(QWidget):
         self.addAction(self.hide_action)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
 
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(self.area_body)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.scene_search_field)
         layout.addWidget(self._content_pages, stretch=1)

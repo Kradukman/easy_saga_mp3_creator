@@ -13,6 +13,17 @@ QFrame[role="card"] {
     border-radius: ${radius}px;
 }
 
+/* The slim title bar of a dockable area. */
+QFrame[role="areaBar"] {
+    background: $surface_alt;
+    border: none;
+    border-bottom: 1px solid $border;
+}
+QFrame[role="areaBar"] QToolButton {
+    border: none;
+    padding: 0 4px;
+}
+
 /* A review row answered with the keyboard: its focus is always visible. */
 #keyboardAnswerRow:focus {
     border: 2px solid $accent;

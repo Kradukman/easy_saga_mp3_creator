@@ -8,8 +8,8 @@ episode receives them.
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
-from PySide6.QtWidgets import QWidget
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import list_cue_highlight_ranges
 from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
@@ -28,18 +28,22 @@ from easy_saga.ui.episode.script.character_renaming import CharacterRenaming
 from easy_saga.ui.episode.script.script_context_menus import ScriptContextMenus
 from easy_saga.ui.episode.script.script_corrections import ScriptCorrections
 from easy_saga.ui.episode.script.script_info import describe_script_format, describe_script_source
+from easy_saga.ui.episode.script.script_docking import ScriptDocking
 from easy_saga.ui.episode.script.script_export_actions import ScriptExportActions
 from easy_saga.ui.episode.script.script_layout_controller import ScriptLayoutController
 from easy_saga.ui.episode.script.script_loading import ScriptLoading
 from easy_saga.ui.episode.script.script_navigator_layout import ScriptNavigatorLayout
 from easy_saga.ui.episode.script.script_picks import ScriptPicks
 from easy_saga.ui.episode.script.script_spelling import ScriptSpelling
-from easy_saga.ui.episode.script.script_tab_widgets import build_script_tab_widgets, retranslate_script_tab_widgets
+from easy_saga.ui.episode.script.script_tab_widgets import (
+    build_script_tab_widgets,
+    retranslate_script_tab_widgets,
+)
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, count_items_per_view
 from easy_saga.ui.episode.script.script_views import EDIT_MODE, ORIGINAL_MODE, ScriptViews
 
 
-class ScriptTab(QWidget):
+class ScriptTab(DockableArea):
     """One episode: the script editor (default), its read view or the original text, the type lists and characters."""
 
     ai_analysis_requested = Signal()  # the user clicked the "download the AI models" link
@@ -53,7 +57,7 @@ class ScriptTab(QWidget):
     characters_merge_requested = Signal(str, str)  # merged name, kept name: the other episodes and the project follow
 
     def __init__(self, episode: Episode | None = None) -> None:
-        super().__init__()
+        super().__init__("script", has_title_bar=False)
         self.setObjectName("ScriptTab")
         # Needed for the stylesheet border to be painted on a plain QWidget.
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
@@ -238,6 +242,7 @@ class ScriptTab(QWidget):
         get_line_lookup = self.state.get_line_lookup
         script_views = (self.script_editor, self.script_text_view)
         self.views = ScriptViews(self)
+        self.docking_of_pages = ScriptDocking(self)
         self.navigator_layout = ScriptNavigatorLayout(self.navigator_button, self.navigator_splitter)
         self.corrections = ScriptCorrections(self, self.state)
         self.export_actions = ScriptExportActions(self, self)

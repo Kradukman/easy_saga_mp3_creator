@@ -15,6 +15,8 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
@@ -37,6 +39,9 @@ class CharacterRow:
     dialog_count: int
     take_count: int
     recorded_count: int  # its dialogs with a take
+
+
+_DEFAULT_LIST_SIZES = [300, 300]
 
 
 @dataclass(frozen=True)
@@ -68,8 +73,13 @@ class CharacterDialogLists(QWidget):
         self.next_missing_button = QPushButton()
         self.next_missing_button.clicked.connect(self._on_next_missing_clicked)
         lists_splitter = QSplitter(Qt.Orientation.Vertical)
-        lists_splitter.addWidget(stack_vertically(self.character_search_field, self.characters_table))
-        lists_splitter.addWidget(stack_vertically(self._build_dialogs_header(), self.dialogs_table))
+        characters_list = stack_vertically(self.character_search_field, self.characters_table)
+        self.characters_area = DockableArea("rushes.characters.list", content=characters_list)
+        dialogs_list = stack_vertically(self._build_dialogs_header(), self.dialogs_table)
+        self.dialogs_area = DockableArea("rushes.characters.dialogs", content=dialogs_list)
+        lists_splitter.addWidget(self.characters_area.home)
+        lists_splitter.addWidget(self.dialogs_area.home)
+        remember_splitter_sizes(lists_splitter, "rushes/dialog_lists_splitter_state", _DEFAULT_LIST_SIZES)
         lists_layout = QVBoxLayout(self)
         lists_layout.setContentsMargins(0, 0, 0, 0)
         lists_layout.addWidget(lists_splitter)

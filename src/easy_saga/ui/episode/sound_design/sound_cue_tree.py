@@ -9,8 +9,9 @@ Cmd/Ctrl+C copies the current cell.
 
 from PySide6.QtCore import QModelIndex, Qt, Signal
 from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
-from PySide6.QtWidgets import QTreeView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QTreeView, QVBoxLayout
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.sound_design.sound_cues import AmbianceSounds, SceneSounds, SoundCue
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
@@ -22,12 +23,12 @@ _SOUND_ROLE = Qt.ItemDataRole.UserRole + 1  # the SoundCue of a sound row
 _LINE_ROLE = Qt.ItemDataRole.UserRole + 2  # the script line of any row (None: no line, e.g. "No ambiance")
 
 
-class SoundCueTree(QWidget):
+class SoundCueTree(DockableArea):
     sound_chosen = Signal(object)  # SoundCue, or None (nothing chosen, or the chosen sound is gone)
     script_line_requested = Signal(int)  # a row double-clicked: show this line in the script
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("sounds.cues")
         self._scene_sounds: list[SceneSounds] = []
         self._sound_counts: dict[int, str] = {}  # by line: the sounds to use of the proposed ones ("2/3")
         self.chosen_sound: SoundCue | None = None
@@ -44,7 +45,7 @@ class SoundCueTree(QWidget):
         self.search_field.textChanged.connect(self._on_search_changed)
         self.cue_view.selectionModel().currentRowChanged.connect(self._on_current_row_changed)
         self.cue_view.doubleClicked.connect(self._on_row_double_clicked)
-        tree_layout = QVBoxLayout(self)
+        tree_layout = QVBoxLayout(self.area_body)
         tree_layout.setContentsMargins(0, 0, 0, 0)
         tree_layout.addWidget(stack_vertically(self.search_field, self.cue_view))
         self.retranslate()

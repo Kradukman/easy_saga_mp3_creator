@@ -9,8 +9,10 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtWidgets import QMenu, QStackedWidget, QTabBar, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.docking.area_stack import AreaStack
+from easy_saga.ui.common.docking.page_buttons import add_docking_action
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
@@ -69,19 +71,8 @@ class EpisodePage(QWidget):
             self.sound_design_tab,
             self.rushes_section.takes_tab,
         )
-        self.section_pages = QStackedWidget()
-        for section_widget in (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_tab):
-            self.section_pages.addWidget(section_widget)
-        self.section_tab_bar = QTabBar()
-        self.section_tab_bar.setDocumentMode(True)
-        self.section_tab_bar.setExpanding(False)
-        self.section_tab_bar.currentChanged.connect(self._on_section_tab_changed)
-        self.section_tab_bar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.section_tab_bar.customContextMenuRequested.connect(self._show_tab_menu)
-        self.tab_drag = ElementDragStarter(self, lambda _tab_bar, position: self._get_section_key_at(position))
-        self.tab_drag.watch(self.section_tab_bar)  # a tab dragged (not clicked) leaves for the tree
-        self._tab_sections: list[str] = []
-        self._tab_menu_extender: TabMenuExtender | None = None
+        self._build_section_pages()
+        self._build_tab_bar()
         page_layout = QVBoxLayout(self)
         page_layout.setContentsMargins(0, 0, 0, 0)
         page_layout.setSpacing(0)
@@ -91,6 +82,30 @@ class EpisodePage(QWidget):
         self.set_tab_sections(list(SECTIONS))
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
+
+    def _build_section_pages(self) -> None:
+        self.section_pages = AreaStack()
+        self._sections = dict(
+            zip(SECTIONS, (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_tab), strict=True)
+        )
+        for section_widget in self._sections.values():
+            self.section_pages.addWidget(section_widget)
+        self.section_pages.page_needed.connect(lambda page: self.show_section(self._get_section_of(page)))
+
+    def _build_tab_bar(self) -> None:
+        self.section_tab_bar = QTabBar()
+        self.section_tab_bar.setDocumentMode(True)
+        self.section_tab_bar.setExpanding(False)
+        self.section_tab_bar.currentChanged.connect(self._on_section_tab_changed)
+        self.section_tab_bar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.section_tab_bar.customContextMenuRequested.connect(self._show_tab_menu)
+        self.tab_drag = ElementDragStarter(self, lambda _tab_bar, position: self._get_section_key_at(position))
+        self.tab_drag.watch(self.section_tab_bar)  # a tab dragged (not clicked) leaves for the tree
+        self.tab_drag.dropped_outside.connect(
+            lambda key, position: self._sections[key.removeprefix(SECTION_KEY_PREFIX)].undock(position)
+        )
+        self._tab_sections: list[str] = []
+        self._tab_menu_extender: TabMenuExtender | None = None
 
     def get_episode(self) -> Episode:
         """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts,
@@ -154,13 +169,16 @@ class EpisodePage(QWidget):
     def build_tab_menu(self, tab_index: int) -> QMenu:
         """The right-click menu of a tab (filled by the extender)."""
         tab_menu = QMenu(self)
+        if 0 <= tab_index < len(self._tab_sections):
+            add_docking_action(tab_menu, self._sections[self._tab_sections[tab_index]])
         if self._tab_menu_extender is not None and 0 <= tab_index < len(self._tab_sections):
             self._tab_menu_extender(tab_menu, self._tab_sections[tab_index])
         return tab_menu
 
     def show_section(self, section: str) -> None:
         """Show Script, Rushes or Montage, whether it is a tab or a tree node."""
-        self.section_pages.setCurrentIndex(SECTIONS.index(section))
+        self.section_pages.setCurrentWidget(self._sections[section])
+        section = self.get_current_section()  # unchanged when the section is open elsewhere: brought to the front
         is_tab = section in self._tab_sections
         if is_tab:
             self.section_tab_bar.blockSignals(True)
@@ -181,7 +199,10 @@ class EpisodePage(QWidget):
         self.show_section(SECTIONS[tab_index])
 
     def get_current_section(self) -> str:
-        return SECTIONS[self.section_pages.currentIndex()]
+        return self._get_section_of(self.section_pages.currentWidget())
+
+    def _get_section_of(self, section_page: QWidget) -> str:
+        return next(section for section, widget in self._sections.items() if widget is section_page)
 
     def get_current_tab_index(self) -> int:
         return self.section_pages.currentIndex()

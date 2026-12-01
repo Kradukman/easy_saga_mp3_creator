@@ -75,11 +75,6 @@ class RecommendationPanel(QWidget):
         self.status_label.setText(status_text)
         self.status_label.setVisible(bool(status_text))
 
-    def release(self) -> None:
-        """Stop the sounds (the tab is hidden)."""
-        for block in self.blocks:
-            block.pause()
-
     def retranslate(self) -> None:
         self.suggest_button.setText(self.tr("Suggest"))
         self.suggest_button.setToolTip(self.tr("Look again in your sound library (e.g. after adding sounds)"))

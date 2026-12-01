@@ -53,10 +53,10 @@ def test_the_find_panel_floats_over_the_text_and_never_widens_it(qtbot, tmp_path
     script_tab.find_button.click()  # 🔍, like Cmd+F
 
     find_bar = script_tab.find_bar
-    assert find_bar.isVisible() and find_bar.parentWidget() is script_tab.script_area
-    assert script_tab.script_area.rect().contains(find_bar.geometry())
-    assert find_bar.geometry().right() > script_tab.script_area.width() / 2  # top right
-    assert script_tab.script_area.minimumSizeHint().width() < 400  # the navigator can take the room
+    assert find_bar.isVisible() and find_bar.parentWidget() is script_tab.text_area.area_body
+    assert script_tab.text_area.area_body.rect().contains(find_bar.geometry())
+    assert find_bar.geometry().right() > script_tab.text_area.area_body.width() / 2  # top right
+    assert script_tab.text_area.area_body.minimumSizeHint().width() < 400  # the navigator can take the room
     find_bar.close_button.click()
     assert not find_bar.isVisible()
 

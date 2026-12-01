@@ -14,14 +14,13 @@ from PySide6.QtGui import QAction, QMouseEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
-    QLabel,
     QListWidget,
     QListWidgetItem,
     QMenu,
     QVBoxLayout,
-    QWidget,
 )
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.color_choice import ColorMenu
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
@@ -37,7 +36,7 @@ _CHARACTER_NAME_ROLE = Qt.ItemDataRole.UserRole
 _JUMP_ON_CLICK_SETTING = "script/character_click_jumps"
 
 
-class CharacterHighlightPanel(QWidget):
+class CharacterHighlightPanel(DockableArea):
     """Character list with multi-selection; emits the color of each selected character."""
 
     highlight_changed = Signal(dict)  # character name -> color, for the selected characters
@@ -50,13 +49,12 @@ class CharacterHighlightPanel(QWidget):
     character_rename_typed = Signal(str, str)  # right-click ▸ X is the same character as ▸ Y: (X, Y), merged
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("script.highlight")
         self._selection_order: list[str] = []  # selected names, in the order the user selected them
         self._own_colors: dict[str, str] = {}
         self._slot_colors = load_slot_colors()
         self._colors_by_name: dict[str, str] = {}
         self._menu_character_name = ""  # character under the mouse when the menu opened
-        self.title_label = QLabel()
         # Hides the names that do not match; the selected characters stay highlighted even when hidden.
         self.character_search_field = SearchField()
         self.character_search_field.textChanged.connect(self._filter_characters)
@@ -73,9 +71,8 @@ class CharacterHighlightPanel(QWidget):
         self.character_list.viewport().installEventFilter(self)
         self._build_menu_actions()
 
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(self.area_body)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.title_label)
         layout.addWidget(self.character_search_field)
         layout.addWidget(self.character_list, stretch=1)
         self.retranslate()
@@ -152,7 +149,6 @@ class CharacterHighlightPanel(QWidget):
 
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
-        self.title_label.setText(self.tr("Characters"))
         self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.character_list.setToolTip(
             self.tr(

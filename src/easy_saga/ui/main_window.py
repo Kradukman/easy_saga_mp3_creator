@@ -17,9 +17,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter, QStackedWidget
+from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter
 
-from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout, build_custom_layout
+from easy_saga.ui.common.docking.area_stack import AreaStack
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
@@ -32,6 +33,8 @@ from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_T
 from easy_saga.ui.common.highlight_colors import save_slot_colors
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.window_display import show_in_front
+from easy_saga.ui.docking_controller import DockingController
+from easy_saga.ui.docking_menu import DockingMenu
 from easy_saga.ui.episode.episode_page import (
     MONTAGE_TAB_INDEX,
     RUSHES_TAB_INDEX,
@@ -41,7 +44,6 @@ from easy_saga.ui.episode.episode_page import (
 )
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
-from easy_saga.ui.episode.script.editor.page_layout_dialog import PageLayoutDialog
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_menus import MainMenus
 from easy_saga.ui.navigation.navigation_layout import (
@@ -58,12 +60,14 @@ from easy_saga.ui.navigation.navigation_layout import (
 from easy_saga.ui.navigation.navigation_layout_controller import NavigationLayoutController
 from easy_saga.ui.navigation.navigation_sidebar import NavigationSidebar
 from easy_saga.ui.navigation.sidebar_panel import SidebarPanel
+from easy_saga.ui.page_layout_editing import PageLayoutEditing
 from easy_saga.ui.project.actors.actors_page import ActorsPage
 from easy_saga.ui.project.characters.project_characters_tab import ProjectCharactersTab
 from easy_saga.ui.project_controller import ProjectController
 from easy_saga.ui.project_file_actions import ProjectFileActions
 
 _SIDEBAR_WIDTH = 220
+_TREE_VISIBLE_SETTING = "window/tree_visible"
 _DEFAULT_WINDOW_SIZE = (1300, 800)
 
 
@@ -89,10 +93,15 @@ class MainWindow(QMainWindow):
         self.appearance = AppearanceController(self.menus, self.settings_dialog)
         self.sound_library_window = SoundLibraryWindow(self, self.episode_pages.list_sound_design_texts)
         self.navigation = NavigationLayoutController(self, self.sidebar, self.episode_pages)
+        self.page_layout_editing = PageLayoutEditing(self, self.project_controller, self.episode_pages)
+        self.docking = DockingController(self, self.episode_pages, self.sound_library_window, self.shortcut_registry)
+        self.docking_menu = DockingMenu(self.menus.undock_menu, self.docking)
         self._connect_menus()
         self._connect_dialogs()
         self._connect_pages()
         self._connect_project()
+        self.menus.toggle_project_tree_action.setChecked(QSettings().value(_TREE_VISIBLE_SETTING, True, type=bool))
+        self._toggle_project_tree()
         self._update_window_title()
         self._refresh_sidebar()
         self._show_current_episode()
@@ -108,10 +117,10 @@ class MainWindow(QMainWindow):
     def show_page(self, page_key: str) -> None:
         """Show a page of the sidebar: project characters, actors, an episode or one of its nodes."""
         episode_page_parts = parse_episode_page_key(page_key)
-        if page_key == CHARACTERS_PAGE_KEY:
-            self.pages_stack.setCurrentWidget(self.characters_tab)
-        elif page_key == ACTORS_PAGE_KEY:
-            self.pages_stack.setCurrentWidget(self.actors_page)
+        project_pages = {CHARACTERS_PAGE_KEY: self.characters_tab, ACTORS_PAGE_KEY: self.actors_page}
+        if page_key in project_pages:
+            if not self.pages_stack.show_page(project_pages[page_key]):
+                return  # open elsewhere: brought to the front, the page shown here does not change
         elif episode_page_parts is not None and self.episode_pages.find_script_tab(episode_page_parts[0]) is not None:
             self._show_episode_node(*episode_page_parts)
         else:
@@ -139,15 +148,17 @@ class MainWindow(QMainWindow):
         self.episode_pages = EpisodePages()
         self.characters_tab = ProjectCharactersTab()
         self.actors_page = ActorsPage()
-        self.pages_stack = QStackedWidget()
+        self.pages_stack = AreaStack()
         for page in (self.episode_pages, self.characters_tab, self.actors_page):
             self.pages_stack.addWidget(page)
         splitter = QSplitter(Qt.Orientation.Horizontal)
         self.sidebar_panel = SidebarPanel(self.sidebar)  # the logo above the tree
-        splitter.addWidget(self.sidebar_panel)
+        splitter.addWidget(self.sidebar_panel.home)
         splitter.addWidget(self.pages_stack)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([_SIDEBAR_WIDTH, _DEFAULT_WINDOW_SIZE[0] - _SIDEBAR_WIDTH])
+        default_sizes = [_SIDEBAR_WIDTH, _DEFAULT_WINDOW_SIZE[0] - _SIDEBAR_WIDTH]
+        remember_splitter_sizes(splitter, "window/splitter_state", default_sizes)
+        self.pages_stack.page_needed.connect(lambda _page: self._show_current_episode())
         self.setCentralWidget(splitter)
 
     def _show_episode_node(self, episode_id: str, element_key: str, scene_line: int | None) -> None:
@@ -196,7 +207,7 @@ class MainWindow(QMainWindow):
     def _refresh_character_details(self) -> None:
         """The selected character's lines and setups, only while the Characters page is shown (cheap otherwise)."""
         selected_character_id = self.characters_tab.get_selected_character_id()
-        if selected_character_id and self.pages_stack.currentWidget() is self.characters_tab:
+        if selected_character_id and self.characters_tab.is_shown_anywhere():
             self._show_character_details(selected_character_id)
 
     def _show_character_details(self, character_id: str) -> None:
@@ -246,12 +257,11 @@ class MainWindow(QMainWindow):
             menus.go_next_episode_action: lambda: self._show_neighbor_episode(1),
             menus.sound_library_action: self.sound_library_window.show_window,
             menus.settings_action: self._show_settings,
-            menus.toggle_project_tree_action: lambda: self.sidebar_panel.setVisible(
-                menus.toggle_project_tree_action.isChecked()
-            ),
+            menus.toggle_project_tree_action: self._toggle_project_tree,
             menus.toggle_navigator_action: lambda: self._toggle_navigator(is_scenes_only=False),
             menus.toggle_scenes_action: lambda: self._toggle_navigator(is_scenes_only=True),
             menus.customize_tree_action: self.navigation.show_layout_dialog,
+            menus.put_everything_back_action: self.docking.put_everything_back,
             menus.ai_analysis_action: self._show_ai_analysis_dialog,
             menus.rush_analysis_action: self._show_rush_analysis_dialog,
             menus.sound_analysis_action: self.sound_library_window.show_analysis_settings,
@@ -282,7 +292,7 @@ class MainWindow(QMainWindow):
         self.rush_analysis_dialog.waiting_rushes_can_start.connect(episode_pages.start_waiting_rushes)
         self.rush_analysis_dialog.matching_settings_changed.connect(episode_pages.link_rushes_again)
         get_rush_transcription().finished.connect(lambda *_result: self.rush_analysis_dialog.show_measured_speeds())
-        episode_pages.layout_editing_requested.connect(self._edit_page_layout)
+        episode_pages.layout_editing_requested.connect(self.page_layout_editing.edit_layout)
         episode_pages.episodes_changed.connect(self._refresh_sidebar)
         episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode
         episode_pages.current_episode_changed.connect(self._on_current_episode_changed)
@@ -362,6 +372,11 @@ class MainWindow(QMainWindow):
         self.episode_pages.import_script_files(script_paths)
         self._show_current_episode()
 
+    def _toggle_project_tree(self) -> None:
+        is_shown = self.menus.toggle_project_tree_action.isChecked()
+        self.sidebar_panel.home.setVisible(is_shown)
+        QSettings().setValue(_TREE_VISIBLE_SETTING, is_shown)
+
     def _toggle_navigator(self, is_scenes_only: bool) -> None:
         """View ▸ Show ▸ Navigator, or ▸ Scenes (a hidden navigator then shows with its scenes), on the Script tab."""
         if self.pages_stack.currentWidget() is not self.episode_pages:
@@ -434,33 +449,14 @@ class MainWindow(QMainWindow):
         if answer == QMessageBox.StandardButton.Yes:
             self.project_controller.remove_actor(actor_id)
 
-    def _edit_page_layout(self, page_layout: ScriptPageLayout, is_new: bool) -> None:
-        """Create a layout (from the current one) or edit one of the user's layouts, then use it."""
-        page_layouts = self.project_controller.get_page_layouts()
-        if is_new:
-            base_layout = US_PODCAST_LAYOUT if page_layout.uses_source_formatting else page_layout
-            page_layout = build_custom_layout(
-                base_layout, page_layouts, self.tr("My layout {0}").format(len(page_layouts) + 1)
-            )
-        layout_dialog = PageLayoutDialog(page_layout, can_delete=not is_new, parent=self)
-        if not layout_dialog.exec():
-            return
-        other_layouts = tuple(existing for existing in page_layouts if existing.key != page_layout.key)
-        if layout_dialog.is_deletion_requested:
-            self.project_controller.set_page_layouts(other_layouts)
-            return
-        edited_layout = layout_dialog.get_page_layout()
-        kept_order_layouts = tuple(
-            edited_layout if existing.key == page_layout.key else existing for existing in page_layouts
-        )
-        self.project_controller.set_page_layouts(kept_order_layouts if not is_new else (*other_layouts, edited_layout))
-        self.episode_pages.get_current_script_tab().show_page_layout(edited_layout.key)
-
     # ----- Window ---------------------------------------------------------------
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Save a saved project, or ask about an untitled one, before quitting."""
+        self.docking.begin_closing()
         if self.project_files.confirm_unsaved_changes():
+            self.docking.close()
             event.accept()
         else:
+            self.docking.cancel_closing()
             event.ignore()

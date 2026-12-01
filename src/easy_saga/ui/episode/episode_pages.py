@@ -25,6 +25,7 @@ class EpisodePages(QStackedWidget):
 
     episodes_changed = Signal()  # an episode was added, removed, renamed or moved
     current_episode_changed = Signal(str)  # episode id now shown
+    page_removal_started = Signal(object)  # EpisodePage, before it is removed
     episode_changed = Signal(str)  # episode id whose content changed
     ai_analysis_requested = Signal()
     speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
@@ -323,6 +324,7 @@ class EpisodePages(QStackedWidget):
 
     def _remove_page_at(self, page_index: int) -> None:
         episode_page = self.get_episode_page(page_index)
+        self.page_removal_started.emit(episode_page)
         episode_page.script_tab.blockSignals(True)  # a removed episode no longer changes the project
         episode_page.script_tab.stop_ai_type_refinement()
         self.removeWidget(episode_page)

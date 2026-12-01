@@ -274,3 +274,23 @@ def test_file_drops_are_watched_one_way():
     ]
 
     assert not hand_made_drops, "Use FileDrop: " + ", ".join(hand_made_drops)
+
+
+# Splitters that hold no area themselves: the layout's own, and the one around the navigator and the script's pages.
+_SPLITTERS_WITHOUT_AREAS = (
+    "ui/common/docking/dock_host.py",
+    "ui/episode/script/script_tab_widgets.py",
+)
+
+
+def test_every_splitter_holds_dockable_areas():
+    """A part of a page is a `DockableArea`, put in its splitter by its home (`expert-gui-pyside-developer` § 1d)."""
+    problems = []
+    for module_path in sorted((SOURCE_ROOT / "ui").rglob("*.py")):
+        relative_path = module_path.relative_to(SOURCE_ROOT).as_posix()
+        source = module_path.read_text(encoding="utf-8")
+        if "QSplitter(" not in source or relative_path in _SPLITTERS_WITHOUT_AREAS:
+            continue
+        if ".home)" not in source or "remember_splitter_sizes(" not in source:
+            problems.append(relative_path)
+    assert not problems, "Use area.home and remember_splitter_sizes: " + ", ".join(problems)

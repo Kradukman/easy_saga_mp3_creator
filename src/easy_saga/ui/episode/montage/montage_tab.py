@@ -20,9 +20,9 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QVBoxLayout,
-    QWidget,
 )
 
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_plan import MontageNames, MontageOptions, MontagePlan, build_montage_plan
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -51,11 +51,11 @@ class MontageInputs:
     gains_by_path: Mapping[str, RushGain]
 
 
-class MontageTab(QWidget):
+class MontageTab(DockableArea):
     """A button that writes the episode's montage as a Reaper project, and what it wrote."""
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
-        super().__init__()
+        super().__init__("montage", has_title_bar=False)
         self._read_inputs = read_inputs
         self._recording_setups = EpisodeRecordingSetups()
         self.title_label = QLabel()
@@ -75,7 +75,7 @@ class MontageTab(QWidget):
         kinds_layout.addStretch(1)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
-        tab_layout = QVBoxLayout(self)
+        tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(self.title_label)
         tab_layout.addWidget(self.explanation_label)

@@ -33,6 +33,20 @@ features must talk, the wire is here. Its collaborators:
 - `ui/appearance_controller.py` (`MainWindow.appearance`): theme, appearance and accent color chosen in View ▸
   Theme / Appearance or Settings ▸ General → applied, saved, shown in both; themes folder and reload.
 
+- `ui/page_layout_editing.py` (`MainWindow.page_layout_editing`): create and edit the user's page layouts.
+
+**Dockable areas** — `ui/common/docking/` + `ui/docking_controller.py` (`MainWindow.docking`)
+Every area inherits `DockableArea` (`dockable_area.py`: title bar `area_title_bar.py`, `home`, shortcuts borrowed while
+away); names in `area_titles.py`. `dock_layout.py` (data: trees of areas per home or window, JSON) is changed by the
+controller (`undock`, `dock`, `put_back`, `put_everything_back`), then drawn by the hosts (`dock_host.py`: `AreaHome`,
+`DockWindow`). Dragging a bar: `area_drag.py`. Pages: `area_stack.py` (speaks in areas, `page_needed`) and
+`page_buttons.py`. Saved in QSettings `docking/layout` at each change and at quit (with the main and library geometry).
+- Episode: `EpisodePages.current_episode_changed` → the previous page's areas go home, the new page's take their place;
+  `page_removal_started` before a page is deleted. Quit: `MainWindow.closeEvent` → `begin_closing` / `close` /
+  `cancel_closing`.
+- View ▸ Undock / Put everything back: `ui/docking_menu.py`. Script pages away: `script_docking.py`, `script_pages.py`.
+- New area: the class or widget (high), `area_titles.py` (high), its page's layout (high); see the GUI skill § 1d.
+
 **Project controller** — `ui/project_controller.py` (owned by the window)
 Holds the open `Project` (core), merges what the episode pages report, autosaves, syncs the global
 characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed` → `ProjectController._on_episode_changed`

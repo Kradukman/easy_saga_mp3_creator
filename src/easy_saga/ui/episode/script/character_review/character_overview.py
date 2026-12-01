@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
@@ -51,9 +53,10 @@ from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
 # A character's lines: what they say and the indications given to them.
 _CHARACTER_LINE_TYPES = set(list_line_types(lambda line_type: line_type.is_dialog or line_type.is_indication))
 _DEFAULT_SPLITTER_SIZES = [650, 450]
+_DEFAULT_LIST_SIZES = [300, 300]
 
 
-class CharacterOverview(QWidget):
+class CharacterOverview(DockableArea):
     """Characters table and their lines on the left; review areas on the right.
 
     Every answer of the user becomes a new CharacterDecisions, sent with
@@ -73,7 +76,7 @@ class CharacterOverview(QWidget):
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character")
 
     def __init__(self) -> None:
-        super().__init__()
+        super().__init__("script.characters", has_title_bar=False)
         self._analyzed_script: AnalyzedScript | None = None
         self._character_decisions = CharacterDecisions()
         self._character_stats: list[CharacterStats] = []
@@ -100,13 +103,19 @@ class CharacterOverview(QWidget):
         self._build_review_panels()
 
         characters_splitter = QSplitter(Qt.Orientation.Vertical)
-        characters_splitter.addWidget(stack_vertically(self.character_search_field, self.characters_tree))
-        characters_splitter.addWidget(stack_vertically(self.lines_search_field, self.character_lines_table))
+        characters_list = stack_vertically(self.character_search_field, self.characters_tree)
+        self.list_area = DockableArea("script.characters.list", content=characters_list)
+        lines_list = stack_vertically(self.lines_search_field, self.character_lines_table)
+        self.lines_area = DockableArea("script.characters.lines", content=lines_list)
+        self.review_area = DockableArea("script.characters.review", content=self._build_review_column())
+        characters_splitter.addWidget(self.list_area.home)
+        characters_splitter.addWidget(self.lines_area.home)
+        remember_splitter_sizes(characters_splitter, "script/characters_lists_splitter_state", _DEFAULT_LIST_SIZES)
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(characters_splitter)
-        main_splitter.addWidget(self._build_review_column())
-        main_splitter.setSizes(_DEFAULT_SPLITTER_SIZES)
-        layout = QVBoxLayout(self)
+        main_splitter.addWidget(self.review_area.home)
+        remember_splitter_sizes(main_splitter, "script/characters_splitter_state", _DEFAULT_SPLITTER_SIZES)
+        layout = QVBoxLayout(self.area_body)
         spacing.apply_page_margins(layout)
         layout.addWidget(main_splitter)
         self.retranslate()

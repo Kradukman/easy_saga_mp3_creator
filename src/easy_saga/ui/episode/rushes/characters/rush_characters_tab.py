@@ -11,9 +11,11 @@ that seem to be one take once joined; Play plays the passage in its rush, Link h
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QHideEvent, QShowEvent
-from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
+from PySide6.QtGui import QShowEvent
+from PySide6.QtWidgets import QSplitter, QVBoxLayout
 
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.new_clip_linking import SplitTake, find_split_takes, list_possible_takes
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -34,11 +36,11 @@ from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_lab
 _SPLITTER_SIZES = [650, 450]  # as Script ▸ Characters
 
 
-class RushCharactersTab(QWidget):
+class RushCharactersTab(DockableArea):
     """The takes of each dialog of the script, by character."""
 
     def __init__(self, rushes_tab: RushesTab) -> None:
-        super().__init__()
+        super().__init__("rushes.characters", has_title_bar=False)
         self._rushes_tab = rushes_tab
         self._dialog_lines: tuple[DialogLine, ...] = ()
         self._takes_by_dialog: dict[int, list[ClipPlace]] = {}
@@ -56,9 +58,10 @@ class RushCharactersTab(QWidget):
         self.takes_panel.similar_clips_table.play_requested.connect(self._play_passage)
         main_splitter = QSplitter(Qt.Orientation.Horizontal)
         main_splitter.addWidget(self.dialog_lists)
-        main_splitter.addWidget(self.takes_panel)
-        main_splitter.setSizes(_SPLITTER_SIZES)
-        tab_layout = QVBoxLayout(self)
+        self.takes_area = DockableArea("rushes.characters.takes", content=self.takes_panel)
+        main_splitter.addWidget(self.takes_area.home)
+        remember_splitter_sizes(main_splitter, "rushes/characters_splitter_state", _SPLITTER_SIZES)
+        tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(main_splitter)
         rushes_tab.rushes_changed.connect(self._on_rushes_changed)
@@ -89,13 +92,11 @@ class RushCharactersTab(QWidget):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
+        self.refresh_if_needed()
+
+    def refresh_if_needed(self) -> None:
         if self._needs_refresh:
             self.refresh()
-
-    def hideEvent(self, event: QHideEvent) -> None:
-        for clip_block in self.takes_panel.clip_blocks:
-            clip_block.pause()
-        super().hideEvent(event)
 
     # ----- Takes ----------------------------------------------------------------------
 
@@ -171,5 +172,5 @@ class RushCharactersTab(QWidget):
         if self.clip_editing.is_writing:
             return
         self._needs_refresh = True
-        if self.isVisible():
+        if self.is_shown_anywhere():
             self.refresh()

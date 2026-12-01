@@ -19,12 +19,14 @@ from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QHideEvent, QShowEvent
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_takes import CharacterTake, list_rush_clips
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.ai_models import get_matching_settings
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -39,13 +41,14 @@ from easy_saga.ui.episode.rushes.takes.takes_table import NOT_LINKED, TakesTable
 FILTER_KINDS: tuple[TakeKind | None, ...] = (*ALL_KINDS_IN_MENU_ORDER, None)  # None: no kind yet
 HIDDEN_AT_FIRST = frozenset({TakeKind.NOT_A_TAKE})  # talk between takes: unchecked until the user asks
 _SPLITTER_SIZES = [420, 260]
+_SPLITTER_STATE_SETTING = "rushes/takes_splitter_state"
 
 
-class RushTakesTab(QWidget):
+class RushTakesTab(DockableArea):
     """All the takes, filtered."""
 
     def __init__(self, rushes_tab: RushesTab) -> None:
-        super().__init__()
+        super().__init__("rushes.takes", has_title_bar=False)
         self._rushes_tab = rushes_tab
         self._needs_refresh = True
         self._takes: list[CharacterTake] = []
@@ -68,6 +71,8 @@ class RushTakesTab(QWidget):
         self.block_layout.setContentsMargins(0, 0, 0, 0)
         self.hint_label = QLabel()
         set_text_role(self.hint_label, "muted")
+        self.table_area = DockableArea("rushes.takes.table", content=self.takes_table)
+        self.player_area = DockableArea("rushes.takes.player", content=self.block_area)
         self.clip_editing = ClipEditing(rushes_tab, self, lambda: [self.clip_block] if self.clip_block else [])
         self.clip_editing.clips_changed.connect(self.refresh)
         self._build_layout()
@@ -102,13 +107,11 @@ class RushTakesTab(QWidget):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
+        self.refresh_if_needed()
+
+    def refresh_if_needed(self) -> None:
         if self._needs_refresh:
             self.refresh()
-
-    def hideEvent(self, event: QHideEvent) -> None:
-        if self.clip_block is not None:
-            self.clip_block.pause()
-        super().hideEvent(event)
 
     def retranslate(self) -> None:
         self.rush_label.setText(self.tr("Rush:"))
@@ -215,12 +218,12 @@ class RushTakesTab(QWidget):
         top_layout.addStretch()
         top_layout.addWidget(self.count_label)
         main_splitter = QSplitter(Qt.Orientation.Vertical)
-        main_splitter.addWidget(self.takes_table)
-        main_splitter.addWidget(self.block_area)
-        main_splitter.setSizes(_SPLITTER_SIZES)
+        main_splitter.addWidget(self.table_area.home)
+        main_splitter.addWidget(self.player_area.home)
+        remember_splitter_sizes(main_splitter, _SPLITTER_STATE_SETTING, _SPLITTER_SIZES)
         self.block_layout.addWidget(self.hint_label)
         self.block_layout.addStretch()
-        tab_layout = QVBoxLayout(self)
+        tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addLayout(top_layout)
         tab_layout.addWidget(main_splitter, stretch=1)
@@ -229,7 +232,7 @@ class RushTakesTab(QWidget):
         if self.clip_editing.is_writing:
             return  # an edit made here: shown already
         self._needs_refresh = True
-        if self.isVisible():
+        if self.is_shown_anywhere():
             self.refresh()
 
 
