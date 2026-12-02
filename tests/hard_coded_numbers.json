@@ -116,7 +116,9 @@
   "inline": 0
  },
  "core/episode/montage/reaper_project.py": {
-  "named": [],
+  "named": [
+   "_CUSTOM_COLOR_FLAG"
+  ],
   "inline": 3
  },
  "core/episode/rushes/dialog_matching.py": {

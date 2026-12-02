@@ -30,6 +30,7 @@ from easy_saga.ui.application.shortcuts_page import ShortcutsPage
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
@@ -83,6 +84,8 @@ class SettingsDialog(QDialog):
         self.sound_design_check_box = QCheckBox()
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.toggled.connect(save_is_sound_design_added)
+        self.character_colors = MontageColorButtons("character_track", "character_folder")
+        self.sound_design_colors = MontageColorButtons("sound_track", "sound_folder")
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()
@@ -103,7 +106,10 @@ class SettingsDialog(QDialog):
         """Show the current language and appearance (without emitting)."""
         self.language_combo.setCurrentIndex(max(self.language_combo.findData(language_code), 0))
         self.color_theme_combo.setCurrentIndex(max(self.color_theme_combo.findData(theme_code), 0))
-        self.sound_design_check_box.setChecked(read_is_sound_design_added())  # the Montage tab may have changed it
+        # The Montage tab may have changed these.
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.character_colors.show_saved_colors()
+        self.sound_design_colors.show_saved_colors()
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
         """List the themes (id -> name), select the current one and show the accent color (without emitting)."""
@@ -140,6 +146,13 @@ class SettingsDialog(QDialog):
         self.other_header.setText(self.tr("Analysis"))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
+        self._retranslate_montage()
+        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
+        for tab_index, tab_title in enumerate(tab_titles):
+            self.settings_tabs.setTabText(tab_index, tab_title)
+
+    def _retranslate_montage(self) -> None:
+        """The Montage rows: clip margin, fades, sound design and colors."""
         self.montage_header.setText(self.tr("Montage"))
         self.clip_margin_label.setText(self.tr("Clip margin:"))
         self.clip_margin_spin_box.setSuffix(self.tr(" s"))
@@ -164,9 +177,8 @@ class SettingsDialog(QDialog):
                 "sound cues (also in the Montage tab)."
             )
         )
-        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
-        for tab_index, tab_title in enumerate(tab_titles):
-            self.settings_tabs.setTabText(tab_index, tab_title)
+        self.character_colors_label.setText(self.tr("Character colors:"))
+        self.sound_design_colors_label.setText(self.tr("Sound design colors:"))
 
     def _build_look_controls(self) -> None:
         """Theme (with its folder and reload buttons), appearance, accent color."""
@@ -193,6 +205,7 @@ class SettingsDialog(QDialog):
         self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
         self.look_header, self.other_header, self.montage_header = QLabel(), QLabel(), QLabel()
         self.clip_margin_label, self.clip_fade_label = QLabel(), QLabel()
+        self.character_colors_label, self.sound_design_colors_label = QLabel(), QLabel()
         for header_label in (self.look_header, self.other_header, self.montage_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
@@ -212,6 +225,8 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
         general_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)
         general_layout.addRow(self.sound_design_check_box)
+        general_layout.addRow(self.character_colors_label, self.character_colors)
+        general_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
         return general_tab
 
     def _show_accent_color(self) -> None:

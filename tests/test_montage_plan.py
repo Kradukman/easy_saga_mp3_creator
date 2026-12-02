@@ -5,6 +5,7 @@ import pytest
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.montage.montage_plan import (
     DIALOG_GAP_SECONDS,
+    MontageColors,
     MontageNames,
     MontageOptions,
     build_montage_plan,
@@ -325,3 +326,45 @@ def test_a_cue_without_a_readable_sound_takes_no_time():
 
     assert plan.sound_design_folder is None
     assert plan.character_folders[1].list_tracks()[0].clips[0].position_seconds == 2 + DIALOG_GAP_SECONDS
+
+
+# ----- Characters folder and colors ----------------------------------------------
+
+
+def _colors_by_depth(folder, depth=0):
+    """(depth, "folder" / "track", color) of a folder and everything inside it."""
+    found = [(depth, "folder", folder.color)]
+    for child in folder.folders:
+        found += _colors_by_depth(child, depth + 1)
+    found += [(depth + 1, "track", track.color) for track in folder.tracks]
+    return found
+
+
+def test_every_character_is_in_the_characters_folder_with_the_character_colors_at_every_depth():
+    transcript, door = _two_dialogs_and_a_door_between()
+    colors = MontageColors("#111111", "#222222", "#333333", "#444444")
+
+    plan = build_montage_plan(
+        DIALOGS,
+        (transcript,),
+        {},
+        EpisodeRecordingSetups(),
+        MontageNames(),
+        MontageOptions(is_sound_design_included=True, colors=colors),
+        (door,),
+        SOUND_LENGTHS,
+    )
+
+    assert [folder.name for folder in plan.list_folders()] == ["Characters", "Sound design"]
+    assert [folder.name for folder in plan.characters_folder.folders] == ["JOE", "NELI"]
+    character_colors = {(kind, color) for _depth, kind, color in _colors_by_depth(plan.characters_folder)}
+    assert character_colors == {("folder", "#222222"), ("track", "#111111")}
+    sound_colors = {(kind, color) for _depth, kind, color in _colors_by_depth(plan.sound_design_folder)}
+    assert sound_colors == {("folder", "#444444"), ("track", "#333333")}
+
+
+def test_the_default_colors_are_yellows_and_greens_and_no_clip_means_no_characters_folder():
+    plan = build_montage_plan(DIALOGS, (), {}, EpisodeRecordingSetups())
+
+    assert plan.characters_folder is None and plan.list_folders() == []
+    assert MontageColors() == MontageColors("#f2c94c", "#b7950b", "#6fcf97", "#219653")

@@ -1,14 +1,17 @@
 """The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
 
-One folder per character of the episode (in order of first speech); inside it one folder per recording setup when the
-character uses more than one in the episode; inside that a Good take, a Bad take and an Improvisation folder. A folder
-without clips is left out (a kind the user did not include, a setup or a character without takes). A tag folder has
-as many tracks as the largest number of its clips for one dialog: the first clip of each dialog goes on track 1, the
-second on track 2…, so the tracks are re-used from dialog to dialog. Every track is muted except the first one of each
-Good take folder: the montage plays one take per dialog.
+A "Characters" folder holds one folder per character of the episode (in order of first speech); inside it one folder
+per recording setup when the character uses more than one in the episode; inside that a Good take, a Bad take and an
+Improvisation folder. A folder without clips is left out (a kind the user did not include, a setup or a character
+without takes). A tag folder has as many tracks as the largest number of its clips for one dialog: the first clip of
+each dialog goes on track 1, the second on track 2…, so the tracks are re-used from dialog to dialog.
+Every track is muted except the first one of each Good take folder: the montage plays one take per dialog.
 
 Sound design (when included): a "Sound design" folder after the characters, its tracks re-used the same way: the first
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
+
+Colors (`MontageColors`): every track inside Characters gets the character track color and every folder (Characters
+included) the character folder color; the same for Sound design with its own two colors.
 
 Time: the dialogs follow the script, all characters together. Every clip of a dialog starts at the same time (the
 user picks one in the editor); the next dialog starts `DIALOG_GAP_SECONDS` after the end of the longest one. A dialog
@@ -20,7 +23,7 @@ whose length is known takes no time.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
@@ -46,11 +49,23 @@ class MontageNames:
     bad_take: str = "Bad take"
     improvisation: str = "Improvisation"
     normal_voice: str = "Normal voice"
+    characters: str = "Characters"
     sound_design: str = "Sound design"
     sound: str = "Sound"
 
 
 DEFAULT_CLIP_FADE_SECONDS = 0.25
+
+
+@dataclass(frozen=True)
+class MontageColors:
+    """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): yellows for the
+    characters, greens for the sound design, the folders darker than their tracks."""
+
+    character_track: str = "#f2c94c"
+    character_folder: str = "#b7950b"
+    sound_track: str = "#6fcf97"
+    sound_folder: str = "#219653"
 
 
 @dataclass(frozen=True)
@@ -62,6 +77,7 @@ class MontageOptions:
         clip_fade_seconds: The fade in and the fade out of every clip.
         is_good_included, is_bad_included, is_improvisation_included: Which kinds of take are placed.
         is_sound_design_included: The sound cues are placed, in a Sound design folder.
+        colors: The colors of the tracks and folders.
     """
 
     clip_margin_seconds: float = 0.0
@@ -70,6 +86,7 @@ class MontageOptions:
     is_bad_included: bool = True
     is_improvisation_included: bool = True
     is_sound_design_included: bool = False
+    colors: MontageColors = MontageColors()
 
     def is_tag_included(self, tag: str) -> bool:
         included_by_tag = {
@@ -103,20 +120,23 @@ class MontageClip:
 
 @dataclass(frozen=True)
 class MontageTrack:
-    """An audio track and its clips, in time order; a muted track is not heard in the montage."""
+    """An audio track and its clips, in time order; a muted track is not heard in the montage. Its color is
+    "#rrggbb", or "" for Reaper's own."""
 
     name: str
     clips: tuple[MontageClip, ...]
     is_muted: bool = False
+    color: str = ""
 
 
 @dataclass(frozen=True)
 class MontageFolder:
-    """A folder track: its folders first, then its tracks."""
+    """A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own."""
 
     name: str
     folders: tuple["MontageFolder", ...] = ()
     tracks: tuple[MontageTrack, ...] = ()
+    color: str = ""
 
     def list_tracks(self) -> list[MontageTrack]:
         """Every audio track inside, at any depth."""
@@ -128,19 +148,22 @@ class MontageFolder:
 
 @dataclass(frozen=True)
 class MontagePlan:
-    """The montage: one folder per character, then the Sound design folder (None when there is none); every clip
-    fades in and out over `clip_fade_seconds`."""
+    """The montage: the Characters folder (one folder per character inside), then the Sound design folder (each None
+    when it has no clip); every clip fades in and out over `clip_fade_seconds`."""
 
-    character_folders: tuple[MontageFolder, ...]
+    characters_folder: MontageFolder | None
     clip_fade_seconds: float = DEFAULT_CLIP_FADE_SECONDS
     sound_design_folder: MontageFolder | None = None
 
+    @property
+    def character_folders(self) -> tuple[MontageFolder, ...]:
+        """The folder of each character, inside Characters."""
+        return self.characters_folder.folders if self.characters_folder is not None else ()
+
     def list_folders(self) -> list[MontageFolder]:
-        """The folders at the top of the montage, in order: the characters, then the sound design."""
-        folders = list(self.character_folders)
-        if self.sound_design_folder is not None:
-            folders.append(self.sound_design_folder)
-        return folders
+        """The folders at the top of the montage, in order: Characters, then Sound design."""
+        top_folders = (self.characters_folder, self.sound_design_folder)
+        return [folder for folder in top_folders if folder is not None]
 
     def list_tracks(self) -> list[MontageTrack]:
         tracks: list[MontageTrack] = []
@@ -188,8 +211,22 @@ def build_montage_plan(
         )
         if character_folder.folders:
             character_folders.append(character_folder)
+    colors = options.colors
+    characters_folder = None
+    if character_folders:
+        characters_folder = MontageFolder(names.characters, tuple(character_folders))
+        characters_folder = _color_folder(characters_folder, colors.character_folder, colors.character_track)
     sound_design_folder = _build_sound_design_folder(clips_by_cue, names)
-    return MontagePlan(tuple(character_folders), options.clip_fade_seconds, sound_design_folder)
+    if sound_design_folder is not None:
+        sound_design_folder = _color_folder(sound_design_folder, colors.sound_folder, colors.sound_track)
+    return MontagePlan(characters_folder, options.clip_fade_seconds, sound_design_folder)
+
+
+def _color_folder(folder: MontageFolder, folder_color: str, track_color: str) -> MontageFolder:
+    """The folder with `folder_color` on it and on every folder inside, and `track_color` on every track inside."""
+    colored_folders = tuple(_color_folder(child, folder_color, track_color) for child in folder.folders)
+    colored_tracks = tuple(replace(track, color=track_color) for track in folder.tracks)
+    return replace(folder, folders=colored_folders, tracks=colored_tracks, color=folder_color)
 
 
 def _place_clips(

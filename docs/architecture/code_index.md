@@ -267,16 +267,17 @@ An episode's montage: its clips laid out by character, setup and kind of take, a
 ## src/easy_saga/core/episode/montage/montage_plan.py
 The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
 - uses: core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
-- used by: core.episode.montage.reaper_project, ui.common.montage_settings, ui.episode.montage.montage_tab
+- used by: core.episode.montage.reaper_project, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
+- class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): yellows for the
 - class `MontageOptions`: What the user chose for the montage.
   - methods: is_tag_included
 - class `MontageClip`: A passage of a rush placed in the montage.
-- class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage.
-- class `MontageFolder`: A folder track: its folders first, then its tracks.
+- class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage. Its color is
+- class `MontageFolder`: A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own.
   - methods: list_tracks
-- class `MontagePlan`: The montage: one folder per character, then the Sound design folder (None when there is none); every clip
-  - methods: list_folders, list_tracks, count_clips, count_sound_clips
+- class `MontagePlan`: The montage: the Characters folder (one folder per character inside), then the Sound design folder (each None
+  - methods: character_folders, list_folders, list_tracks, count_clips, count_sound_clips
 - functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips; with the
 - constants: DIALOG_GAP_SECONDS, DEFAULT_CLIP_FADE_SECONDS
 
@@ -291,7 +292,7 @@ The sound cues of an episode as the montage places them: each sound-design line 
 A montage plan written as a Reaper project (`.rpp`).
 - uses: core.common.reaper_text, core.episode.montage.montage_plan
 - used by: ui.episode.montage.montage_tab
-- class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, and whether it is muted
+- class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
 - constants: REAPER_PROJECT_EXTENSION
 
@@ -1075,11 +1076,11 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Application ▸ Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
-  - methods: __init__, show_choices, show_look, show_tab, retranslate (+5 private)
+  - methods: __init__, show_choices, show_look, show_tab, retranslate (+6 private)
 - constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX
 - connects: close_buttons.rejected → self.close
 - connects: self.accent_button.clicked → self._on_accent_button_clicked
@@ -1427,7 +1428,7 @@ A titled section whose content can be folded by clicking its header.
 ## src/easy_saga/ui/common/color_choice.py
 Choose a color: a menu of color squares (one click), or the system color dialog. The one place for both.
 - uses: ui.common.highlight_colors, ui.common.retranslation
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar
 - class `ColorMenu`: Color squares (a click chooses one and closes the menu), then "Other color…" (the system dialog).
   - signals: color_chosen(str)
   - methods: __init__, retranslate (+2 private)
@@ -1576,7 +1577,7 @@ A layout that wraps: items left to right, on a new line when the next one does n
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight, ui.common.color_icons
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.montage_color_buttons, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
@@ -1677,11 +1678,21 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 - connects: self._model_download.progressed → self._on_progressed
 - connects: self.download_button.clicked → self._on_download_clicked
 
-## src/easy_saga/ui/common/montage_settings.py
-The montage's clip margin, fades and sound design: set in Settings ▸ General, read by the Montage tab when it builds
-- uses: core.episode.montage.montage_plan
+## src/easy_saga/ui/common/montage_color_buttons.py
+The colors of one group of the montage's tracks (the characters, or the sound design): Tracks, Folders and Reset.
+- uses: core.episode.montage.montage_plan, ui.common.color_choice, ui.common.highlight_colors, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`
+- class `MontageColorButtons`: A track color and a folder color of the montage, each a swatch with its color menu, and Reset (the defaults).
+  - signals: colors_changed()
+  - methods: __init__, show_saved_colors, retranslate (+3 private)
+- connects: color_menu.color_chosen → lambda chosen_color: self._on_color_chosen(color_name, chosen_color)
+- connects: self.reset_button.clicked → self._on_reset_clicked
+
+## src/easy_saga/ui/common/montage_settings.py
+The montage's clip margin, fades, sound design and colors: set in Settings ▸ General, read by the Montage tab when it
+- uses: core.episode.montage.montage_plan
+- used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.montage.montage_tab
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`.; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("character_track"…), `color` is "#rrggbb".
 - constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
@@ -1728,7 +1739,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1853,7 +1864,7 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.montage_color_buttons, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
@@ -2031,15 +2042,17 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
-- uses: audio.audio_file_info, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: audio.audio_file_info, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
   - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+10 private)
 - constants: LAST_MONTAGE_FOLDER_SETTING, INCLUDE_GOOD_SETTING, INCLUDE_BAD_SETTING, INCLUDE_IMPROVISATION_SETTING
 - connects: check_box.toggled → lambda is_checked: self._on_kind_toggled(setting_key, is_checked)
+- connects: self.character_colors.colors_changed → self.refresh
 - connects: self.generate_button.clicked → self._on_generate_clicked
 - connects: self.sound_design_check_box.toggled → self._on_sound_design_toggled
+- connects: self.sound_design_colors.colors_changed → self.refresh
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
 The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.

@@ -6,7 +6,9 @@ from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
     read_is_sound_design_added,
+    read_montage_colors,
     save_is_sound_design_added,
+    save_montage_color,
 )
 from main_window_fixtures import (
     _build_window,
@@ -59,6 +61,19 @@ def test_the_montage_row_turns_the_sound_design_off_and_shows_a_change_made_in_t
     save_is_sound_design_added(True)  # checked again in the Montage tab
     settings_dialog.show_choices("en", "system")
     assert sound_design_check_box.isChecked()
+
+
+def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage_tab(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    assert settings_dialog.character_colors_label.text() == "Character colors:"
+    assert settings_dialog.sound_design_colors_label.text() == "Sound design colors:"
+
+    settings_dialog.sound_design_colors.folder_menu.color_chosen.emit("#0000ff")
+    assert read_montage_colors().sound_folder == "#0000ff"
+
+    save_montage_color("character_track", "#ff0000")  # chosen in the Montage tab
+    settings_dialog.show_choices("en", "system")
+    assert settings_dialog.character_colors.track_button.toolTip() == "#ff0000"
 
 
 def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):

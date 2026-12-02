@@ -1,13 +1,16 @@
-"""The montage's clip margin, fades and sound design: set in Settings ▸ General, read by the Montage tab when it builds
-a montage (the sound design is also checked in the tab itself: one value, shown in both)."""
+"""The montage's clip margin, fades, sound design and colors: set in Settings ▸ General, read by the Montage tab when it
+builds a montage (the sound design and the colors are also set in the tab itself: one value, shown in both)."""
+
+from dataclasses import fields, replace
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS
+from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors
 
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
+_MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_track"…)
 
 
 def read_clip_margin_seconds() -> float:
@@ -35,3 +38,20 @@ def read_is_sound_design_added() -> bool:
 
 def save_is_sound_design_added(is_added: bool) -> None:
     QSettings().setValue(MONTAGE_ADD_SOUND_DESIGN_SETTING, is_added)
+
+
+def read_montage_colors() -> MontageColors:
+    """The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`."""
+    default_colors = MontageColors()
+    saved_colors = {
+        color_field.name: QSettings().value(
+            _MONTAGE_COLORS_GROUP + color_field.name, getattr(default_colors, color_field.name), str
+        )
+        for color_field in fields(MontageColors)
+    }
+    return replace(default_colors, **saved_colors)
+
+
+def save_montage_color(color_name: str, color: str) -> None:
+    """Save one color: `color_name` is a field of `MontageColors` ("character_track"…), `color` is "#rrggbb"."""
+    QSettings().setValue(_MONTAGE_COLORS_GROUP + color_name, color)

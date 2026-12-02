@@ -4,7 +4,8 @@ The montage is laid out by `core/episode/montage/montage_plan.py` from the scrip
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
 clicked (the episode page gives it a function for that), so it is never out of date. Two sections, then the button:
 Rushes (three check boxes choose which kinds of take go in, remembered) and Sound design (Add: the sounds to use of the
-script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Montage). The clip margin and
+script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Montage). Each section has the
+colors of its tracks and folders (also in Settings ▸ General ▸ Montage). The clip margin and
 fades are application settings (Settings ▸ General ▸ Montage).
 """
 
@@ -34,10 +35,12 @@ from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
     read_is_sound_design_added,
+    read_montage_colors,
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -96,7 +99,7 @@ class MontageTab(DockableArea):
 
     def refresh(self) -> None:
         """Say what the montage would hold; the button waits for at least one clip (a take or a sound)."""
-        self._show_sound_design_setting()
+        self._show_saved_choices()
         montage_plan = self._build_plan()
         has_clips = montage_plan.count_clips() > 0
         self.generate_button.setEnabled(has_clips)
@@ -140,9 +143,9 @@ class MontageTab(DockableArea):
         self.rushes_title_label.setText(self.tr("Rushes"))
         self.rushes_explanation_label.setText(
             self.tr(
-                "A folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds "
-                "checked below). Every take of a dialog starts at the same time; only the first good take track is "
-                "heard: keep the one you like."
+                "A Characters folder with a folder per character (and per setup), with its good takes, bad takes and "
+                "improvisations (the kinds checked below). Every take of a dialog starts at the same time; only the "
+                "first good take track is heard: keep the one you like."
             )
         )
         self.good_check_box.setText(self.tr("Good takes"))
@@ -189,10 +192,13 @@ class MontageTab(DockableArea):
         for check_box in (self.good_check_box, self.bad_check_box, self.improvisation_check_box):
             kinds_layout.addWidget(check_box)
         kinds_layout.addStretch(1)
+        self.character_colors = MontageColorButtons("character_track", "character_folder")
+        self.character_colors.colors_changed.connect(self.refresh)
         section_layout = QVBoxLayout()
         section_layout.addWidget(self.rushes_title_label)
         section_layout.addWidget(self.rushes_explanation_label)
         section_layout.addLayout(kinds_layout)
+        section_layout.addWidget(self.character_colors)
         return section_layout
 
     def _build_sound_design_section(self) -> QVBoxLayout:
@@ -203,10 +209,13 @@ class MontageTab(DockableArea):
         self.sound_design_check_box = QCheckBox()
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.toggled.connect(self._on_sound_design_toggled)
+        self.sound_design_colors = MontageColorButtons("sound_track", "sound_folder")
+        self.sound_design_colors.colors_changed.connect(self.refresh)
         section_layout = QVBoxLayout()
         section_layout.addWidget(self.sound_design_title_label)
         section_layout.addWidget(self.sound_design_explanation_label)
         section_layout.addWidget(self.sound_design_check_box)
+        section_layout.addWidget(self.sound_design_colors)
         return section_layout
 
     def _build_plan(self) -> MontagePlan:
@@ -216,6 +225,7 @@ class MontageTab(DockableArea):
             bad_take=self.tr("Bad take"),
             improvisation=self.tr("Improvisation"),
             normal_voice=self.tr("Normal voice"),
+            characters=self.tr("Characters"),
             sound_design=self.tr("Sound design"),
             sound=self.tr("Sound"),
         )
@@ -227,6 +237,7 @@ class MontageTab(DockableArea):
             is_bad_included=self.bad_check_box.isChecked(),
             is_improvisation_included=self.improvisation_check_box.isChecked(),
             is_sound_design_included=is_sound_design_included,
+            colors=read_montage_colors(),
         )
         sound_lengths_by_path = _read_sound_lengths(inputs.sound_cues) if is_sound_design_included else {}
         return build_montage_plan(
@@ -255,11 +266,13 @@ class MontageTab(DockableArea):
         save_is_sound_design_added(is_checked)
         self.refresh()
 
-    def _show_sound_design_setting(self) -> None:
-        """Add as saved: it may have been changed in the settings or in another episode's tab."""
+    def _show_saved_choices(self) -> None:
+        """Add and the colors as saved: they may have been changed in the settings or in another episode's tab."""
         self.sound_design_check_box.blockSignals(True)
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.blockSignals(False)
+        self.character_colors.show_saved_colors()
+        self.sound_design_colors.show_saved_colors()
 
     def _describe_plan(self, montage_plan: MontagePlan) -> str:
         description = self.tr("{0} characters, {1} clips on {2} tracks").format(

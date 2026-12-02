@@ -1,5 +1,7 @@
 """The Montage tab: waits for linked clips, writes the Reaper project chosen in the save dialog, says what it wrote."""
 
+import re
+
 import numpy
 import soundfile
 from PySide6.QtCore import QSettings
@@ -11,9 +13,11 @@ from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, R
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.montage_settings import (
     read_is_sound_design_added,
+    read_montage_colors,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
     save_is_sound_design_added,
+    save_montage_color,
 )
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 
@@ -181,3 +185,33 @@ def test_sounds_alone_are_enough_to_generate(qtbot, tmp_path):
     assert montage_tab.generate_button.isEnabled()
     montage_tab.sound_design_check_box.setChecked(False)
     assert not montage_tab.generate_button.isEnabled()
+
+
+def test_each_section_has_its_colors_and_they_are_written_in_the_project(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path, sound_cues=(_door_cue(tmp_path),)))
+    qtbot.addWidget(montage_tab)
+    tab_layout = montage_tab.area_body.layout()
+    rushes_section, sound_design_section = [
+        tab_layout.itemAt(index).layout() for index in range(tab_layout.count()) if tab_layout.itemAt(index).layout()
+    ][:2]
+    assert rushes_section.indexOf(montage_tab.character_colors) >= 0
+    assert sound_design_section.indexOf(montage_tab.sound_design_colors) >= 0
+
+    montage_tab.character_colors.track_menu.color_chosen.emit("#ff0000")
+    project_path = tmp_path / "montage.rpp"
+    montage_tab.generate_reaper_project(project_path)
+
+    written_text = project_path.read_text(encoding="utf-8")
+    assert re.search(r'NAME "Characters"\n\s*ISBUS 1 1\n\s*PEAKCOL', written_text)
+    assert "PEAKCOL 16777471\n" in written_text  # the red chosen for the character tracks
+    assert read_montage_colors().character_track == "#ff0000"
+
+
+def test_a_color_changed_in_the_settings_is_shown_when_the_tab_refreshes(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    save_montage_color("sound_track", "#00ff00")
+
+    montage_tab.refresh()
+
+    assert montage_tab.sound_design_colors.track_button.toolTip() == "#00ff00"

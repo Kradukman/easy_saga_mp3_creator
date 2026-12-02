@@ -390,6 +390,9 @@ Rushes (Good / Bad / Improvisation check boxes, QSettings `montage/include_*`) a
 `montage/add_sound_design`, default on, also in Settings ▸ General ▸ Montage: `ui/common/montage_settings.py`; the tab
 reads it again at each `refresh`; it reads the sounds' lengths, header only, `audio_file_info`). Folder names are
 translated here (`MontageNames`) and passed to the core with `MontageOptions` (with the clip margin and fades).
+Colors: each section has a `ui/common/montage_color_buttons.py` row (Tracks / Folders swatches with `ColorMenu`, Reset),
+also in Settings ▸ General ▸ Montage; saved by `montage_settings.read_montage_colors` / `save_montage_color` (QSettings
+`montage/colors/<MontageColors field>`), shown again by `show_saved_colors` at `refresh` / `show_choices`.
 Core `core/episode/montage/`: `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
 the kinds left out dropped → one slot per dialog in script order, every clip widened by the margin (start clamped at 0,
 speech kept aligned), all its clips start together, next slot after the latest end + `DIALOG_GAP_SECONDS`;
@@ -398,7 +401,9 @@ Good / Bad / Improvisation → tracks re-used by every dialog; any folder withou
 kind); every track `is_muted` except Good take 1; gain = `rush_gain.get_gain_db_at`
 the clip's middle) and `reaper_project.py` (`write_reaper_project`: flat `<TRACK>` list, `ISBUS` opens / closes the
 folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FADEOUT` (`MontagePlan.clip_fade_seconds`, at most half the clip), `SOFFS`,
-`VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`; every folder of `MontagePlan.list_folders()`).
+`VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`; every folder of `MontagePlan.list_folders()`: Characters (holding the
+character folders, `MontagePlan.characters_folder`) then Sound design; `PEAKCOL` for a colored track or folder,
+`MontageColors` applied by `_color_folder` once the folders are built).
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the

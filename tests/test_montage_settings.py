@@ -1,12 +1,15 @@
-"""The montage's clip margin, fades and sound design, application settings."""
+"""The montage's clip margin, fades, sound design and colors, application settings."""
 
+from easy_saga.core.episode.montage.montage_plan import MontageColors
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
     read_is_sound_design_added,
+    read_montage_colors,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
     save_is_sound_design_added,
+    save_montage_color,
 )
 
 
@@ -32,3 +35,11 @@ def test_the_sound_design_is_added_until_the_user_turns_it_off():
     save_is_sound_design_added(False)
 
     assert not read_is_sound_design_added()
+
+
+def test_the_colors_are_the_yellows_and_greens_until_the_user_changes_one():
+    assert read_montage_colors() == MontageColors()
+
+    save_montage_color("sound_folder", "#123456")
+
+    assert read_montage_colors() == MontageColors(sound_folder="#123456")
