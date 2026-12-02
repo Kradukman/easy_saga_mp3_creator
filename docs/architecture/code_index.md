@@ -1476,7 +1476,7 @@ Dragging an area by its title bar onto another one, in any window of the app.
 ## src/easy_saga/ui/common/docking/area_stack.py
 Pages shown one at a time, some (or all) of them dockable areas.
 - uses: ui.common.docking.dock_host, ui.common.docking.dockable_area
-- used by: ui.episode.episode_page, ui.episode.rushes.rushes_section, ui.episode.script.script_pages, ui.main_window
+- used by: ui.episode.episode_page, ui.episode.montage.montage_section, ui.episode.rushes.rushes_section, ui.episode.script.script_pages, ui.main_window
 - class `AreaStack`
   - signals: page_needed(object)
   - methods: addWidget, setCurrentWidget, show_page, currentWidget (+1 private)
@@ -1529,7 +1529,7 @@ Where the areas are (data only, no widgets): the one layout of the app, saved be
 ## src/easy_saga/ui/common/docking/dockable_area.py
 The parent class of every area of the app (tree, table, tab, panel): it can be undocked, merged with others in a
 - uses: ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.dock_layout
-- used by: ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.docking.area_drag, ui.common.docking.area_stack, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.page_buttons, ui.common.line_sounds.line_sounds_area, ui.docking_controller, ui.docking_menu, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.docking.area_drag, ui.common.docking.area_stack, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.page_buttons, ui.common.line_sounds.line_sounds_area, ui.docking_controller, ui.docking_menu, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Docking`: Who decides where the areas go.
   - methods: undock, put_back, dock, can_dock, show_area
 - class `DockableArea`
@@ -1542,7 +1542,7 @@ The parent class of every area of the app (tree, table, tab, panel): it can be u
 ## src/easy_saga/ui/common/docking/page_buttons.py
 Pages reached by a tab or a button have no title bar at home: the button opens them in their own window, by its
 - uses: ui.common.context_menu, ui.common.docking.dockable_area, ui.common.navigation_element_drag
-- used by: ui.episode.episode_page, ui.episode.rushes.rushes_section, ui.episode.script.script_view_selector
+- used by: ui.episode.episode_page, ui.episode.montage.montage_section, ui.episode.rushes.rushes_section, ui.episode.script.script_view_selector
 - class `PageButtons`: The buttons of a row of pages.
   - methods: __init__, watch, build_page_menu (+2 private)
 - functions: `add_docking_action()`: Open in its own window, or Put back.
@@ -1584,7 +1584,7 @@ The character highlight colors of the application settings, and their small colo
 ## src/easy_saga/ui/common/hint_label.py
 The app's secondary text one way: a muted label that wraps (a hint, an explanation, a status).
 - uses: ui.common.theme.style_state
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
 - functions: `build_hint_label()`: `is_centered`: an empty list's hint, in the middle of its space.
 
 ## src/easy_saga/ui/common/keyboard_row.py
@@ -1739,7 +1739,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1864,13 +1864,13 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.montage_color_buttons, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.montage_color_buttons, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -1922,7 +1922,7 @@ A Qt tree model of two levels: top rows (e.g. characters), each with child rows 
 ## src/easy_saga/ui/common/view_button_row.py
 The tabs of a feature as a row of buttons (Script feature: Script, Scenes, Characters…; Rushes: Rushes, Characters).
 - uses: ui.common.flow_layout, ui.common.theme
-- used by: ui.episode.rushes.rushes_section, ui.episode.script.script_view_selector
+- used by: ui.episode.montage.montage_section, ui.episode.rushes.rushes_section, ui.episode.script.script_view_selector
 - class `ViewButtonRow`: One button per view key, in order; the first is checked.
   - signals: view_selected(str)
   - methods: __init__, select_view
@@ -1986,7 +1986,7 @@ Episode level: everything about one episode (its script, later its rushes and mo
 
 ## src/easy_saga/ui/episode/episode_page.py
 One episode's page: its sections Script | Rushes | Montage.
-- uses: core.episode.montage.montage_sound_cues, core.episode.rushes.script_dialogs, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
+- uses: core.episode.montage.montage_sound_cues, core.episode.rushes.script_dialogs, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
 - class `EpisodePage`: The Script, Rushes and Montage sections of the episode.
   - signals: section_dropped(str)
@@ -2040,10 +2040,20 @@ Prepare an episode the first time it is opened, so its tabs switch at once after
 ## src/easy_saga/ui/episode/montage/__init__.py
 The Montage feature of an episode: a rough montage of its rushes, written as a Reaper project.
 
+## src/easy_saga/ui/episode/montage/montage_section.py
+The Montage feature of an episode: its tabs, Before (the rough montage generated before the editing) and Ongoing
+- uses: ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
+- used by: ui.episode.episode_page
+- class `MontageSection`: The view buttons over the Before and Ongoing tabs; Before is shown first.
+  - methods: __init__, show_tab, retranslate (+1 private)
+- constants: BEFORE_VIEW, ONGOING_VIEW, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX
+- connects: self.tab_pages.page_needed → lambda page: self.show_tab(self._pages.index(page))
+- connects: self.view_selector.view_selected → lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key))
+
 ## src/easy_saga/ui/episode/montage/montage_tab.py
-The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
+The Montage feature's Before tab: generate the rough montage of an episode's rushes as a Reaper project.
 - uses: audio.audio_file_info, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
-- used by: ui.episode.episode_page, ui.episode.episode_preparation
+- used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
   - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+10 private)
@@ -2053,6 +2063,13 @@ The Montage tab of an episode: generate the rough montage of its rushes as a Rea
 - connects: self.generate_button.clicked → self._on_generate_clicked
 - connects: self.sound_design_check_box.toggled → self._on_sound_design_toggled
 - connects: self.sound_design_colors.colors_changed → self.refresh
+
+## src/easy_saga/ui/episode/montage/ongoing_montage_tab.py
+The Montage feature's Ongoing tab: the work on an episode whose Reaper project is already being edited (to come).
+- uses: ui.common.docking.dockable_area, ui.common.hint_label, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- used by: ui.episode.montage.montage_section
+- class `OngoingMontageTab`: A title and what the tab will do.
+  - methods: __init__, retranslate
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
 The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.

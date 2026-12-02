@@ -1,4 +1,4 @@
-"""The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
+"""The Montage feature's Before tab: generate the rough montage of an episode's rushes as a Reaper project.
 
 The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
@@ -68,7 +68,7 @@ class MontageTab(DockableArea):
     """The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote."""
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
-        super().__init__("montage", has_title_bar=False)
+        super().__init__("montage.before", has_title_bar=False)
         self._read_inputs = read_inputs
         self._recording_setups = EpisodeRecordingSetups()
         self.title_label = QLabel()

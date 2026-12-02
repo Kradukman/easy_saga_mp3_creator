@@ -32,6 +32,8 @@ _TITLES = {
     "sounds.cues": QT_TRANSLATE_NOOP("AreaTitles", "Sounds of the script"),
     "sounds.proposals": QT_TRANSLATE_NOOP("AreaTitles", "Takes and sounds"),
     "montage": QT_TRANSLATE_NOOP("AreaTitles", "Montage"),
+    "montage.before": QT_TRANSLATE_NOOP("AreaTitles", "Montage before editing"),
+    "montage.ongoing": QT_TRANSLATE_NOOP("AreaTitles", "Ongoing montage"),
     "library.folders": QT_TRANSLATE_NOOP("AreaTitles", "Library folders"),
     "library.sounds": QT_TRANSLATE_NOOP("AreaTitles", "Library sounds"),
     "library.player": QT_TRANSLATE_NOOP("AreaTitles", "Sound player"),

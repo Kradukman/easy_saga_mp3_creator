@@ -264,11 +264,11 @@ def test_a_section_opened_elsewhere_leaves_the_next_one_shown(window):
 
 def test_every_section_open_elsewhere_still_leaves_a_message(window):
     page = window.episode_pages.get_current_episode_page()
-    for section in (page.script_tab, page.rushes_section, page.sound_design_tab, page.montage_tab):
+    for section in (page.script_tab, page.rushes_section, page.sound_design_tab, page.montage_section):
         section.undock()
     assert page.section_pages.currentWidget().home.message.isVisible()
-    page.montage_tab.put_back()
-    assert page.montage_tab.isVisible()
+    page.montage_section.put_back()
+    assert page.montage_section.isVisible()
 
 
 def test_a_project_page_opened_elsewhere_stays_while_an_episode_is_shown(window):

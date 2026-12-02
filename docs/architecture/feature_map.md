@@ -381,7 +381,10 @@ force = the last place line of the scene; English words by `file_name_words.get_
   of `ui/common/sound_models`) → `core/.../library_sound_ranking.py` (`SIMILAR_ENOUGH`, words take turns).
   First showing of a cue searches at once, one search at a time; tune the ranking / threshold there.
 
-## Montage tab — `ui/episode/montage/`
+## Montage — `ui/episode/montage/`
+`montage_section.py` (`MontageSection`, area `montage`): view buttons Before | Ongoing over an `AreaStack`, like
+`RushesSection`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
+`ongoing_montage_tab.py` (area `montage.ongoing`, a "to come" note: analysing a Reaper project being edited, spec 03).
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,

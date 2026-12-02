@@ -358,16 +358,26 @@
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="35"/>
+        <source>Montage before editing</source>
+        <translation>Montage avant l’édition</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="36"/>
+        <source>Ongoing montage</source>
+        <translation>Montage en cours</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="37"/>
         <source>Library folders</source>
         <translation>Dossiers de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="36"/>
+        <location filename="../ui/common/docking/area_titles.py" line="38"/>
         <source>Library sounds</source>
         <translation>Sons de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="37"/>
+        <location filename="../ui/common/docking/area_titles.py" line="39"/>
         <source>Sound player</source>
         <translation>Lecteur de son</translation>
     </message>
@@ -928,22 +938,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="228"/>
+        <location filename="../ui/episode/episode_page.py" line="234"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="229"/>
+        <location filename="../ui/episode/episode_page.py" line="235"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="230"/>
+        <location filename="../ui/episode/episode_page.py" line="236"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="231"/>
+        <location filename="../ui/episode/episode_page.py" line="237"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -1713,6 +1723,19 @@
     </message>
 </context>
 <context>
+    <name>MontageSection</name>
+    <message>
+        <location filename="../ui/episode/montage/montage_section.py" line="52"/>
+        <source>Before</source>
+        <translation>Avant</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_section.py" line="53"/>
+        <source>Ongoing</source>
+        <translation>En cours</translation>
+    </message>
+</context>
+<context>
     <name>MontageTab</name>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="117"/>
@@ -2052,6 +2075,19 @@
         <location filename="../ui/navigation/navigation_sidebar.py" line="280"/>
         <source>Remove from tree</source>
         <translation>Retirer de l’arborescence</translation>
+    </message>
+</context>
+<context>
+    <name>OngoingMontageTab</name>
+    <message>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="32"/>
+        <source>Ongoing montage</source>
+        <translation>Montage en cours</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="35"/>
+        <source>To come: open the Reaper project of an episode being edited, to tidy it (gather each character&apos;s good takes, remove the empty tracks) and find its scenes and ambiances.</source>
+        <translation>À venir : ouvrir le projet Reaper d’un épisode en cours de montage pour le ranger (regrouper les bonnes prises de chaque personnage, supprimer les pistes vides) et retrouver ses scènes et ses ambiances.</translation>
     </message>
 </context>
 <context>

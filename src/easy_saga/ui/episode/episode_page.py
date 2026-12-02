@@ -27,7 +27,8 @@ from easy_saga.ui.common.navigation_element_drag import (
     build_section_key,
 )
 from easy_saga.ui.episode.episode_preparation import EpisodePreparation
-from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
+from easy_saga.ui.episode.montage.montage_section import MontageSection
+from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
@@ -70,7 +71,8 @@ class EpisodePage(QWidget):
         # The area of the chosen lines is in two features: each one shows the takes and the sounds.
         self.rushes_section.characters_tab.takes_area.add_source(self.sound_design_tab.proposals)
         self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
-        self.montage_tab = MontageTab(self._read_montage_inputs)
+        self.montage_section = MontageSection(self._read_montage_inputs)
+        self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
         self.preparation = EpisodePreparation(
             self,
             self.rushes_tab,
@@ -94,7 +96,11 @@ class EpisodePage(QWidget):
     def _build_section_pages(self) -> None:
         self.section_pages = AreaStack()
         self._sections = dict(
-            zip(SECTIONS, (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_tab), strict=True)
+            zip(
+                SECTIONS,
+                (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_section),
+                strict=True,
+            )
         )
         for section_widget in self._sections.values():
             self.section_pages.addWidget(section_widget)
