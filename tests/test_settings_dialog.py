@@ -68,12 +68,18 @@ def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage
     assert settings_dialog.character_colors_label.text() == "Character colors:"
     assert settings_dialog.sound_design_colors_label.text() == "Sound design colors:"
 
-    settings_dialog.sound_design_colors.folder_menu.color_chosen.emit("#0000ff")
+    assert list(settings_dialog.character_colors.swatches) == [
+        "good_track",
+        "bad_track",
+        "improvisation_track",
+        "character_folder",
+    ]
+    settings_dialog.sound_design_colors.swatches["sound_folder"].color_menu.color_chosen.emit("#0000ff")
     assert read_montage_colors().sound_folder == "#0000ff"
 
-    save_montage_color("character_track", "#ff0000")  # chosen in the Montage tab
+    save_montage_color("bad_track", "#ff0000")  # chosen in the Montage tab
     settings_dialog.show_choices("en", "system")
-    assert settings_dialog.character_colors.track_button.toolTip() == "#ff0000"
+    assert settings_dialog.character_colors.swatches["bad_track"].toolTip() == "#ff0000"
 
 
 def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):

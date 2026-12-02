@@ -16,6 +16,7 @@ from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
+from easy_saga.ui.episode.rushes.take_kind_presentation import TAKE_KIND_COLORS
 
 RUSH_PATH = "/rushes/day1.wav"
 DIALOGS = (
@@ -340,9 +341,20 @@ def _colors_by_depth(folder, depth=0):
     return found
 
 
-def test_every_character_is_in_the_characters_folder_with_the_character_colors_at_every_depth():
-    transcript, door = _two_dialogs_and_a_door_between()
-    colors = MontageColors("#111111", "#222222", "#333333", "#444444")
+def _three_kinds_and_a_door():
+    transcript = _transcript(
+        _clip(0, 2, DIALOGS[0], TakeKind.GOOD),
+        _clip(3, 4, DIALOGS[0], TakeKind.BAD),
+        _clip(5, 6, DIALOGS[0], TakeKind.IMPROVISATION),
+        _clip(8, 9, DIALOGS[1], TakeKind.GOOD),
+    )
+    door = MontageSoundCue(3, "[Door]", ("/sounds/door1.wav",))
+    return transcript, door
+
+
+def test_every_character_is_in_the_characters_folder_and_each_kind_of_take_has_its_track_color():
+    transcript, door = _three_kinds_and_a_door()
+    colors = MontageColors("#111111", "#222222", "#333333", "#444444", "#555555", "#666666")
 
     plan = build_montage_plan(
         DIALOGS,
@@ -357,14 +369,49 @@ def test_every_character_is_in_the_characters_folder_with_the_character_colors_a
 
     assert [folder.name for folder in plan.list_folders()] == ["Characters", "Sound design"]
     assert [folder.name for folder in plan.characters_folder.folders] == ["JOE", "NELI"]
-    character_colors = {(kind, color) for _depth, kind, color in _colors_by_depth(plan.characters_folder)}
-    assert character_colors == {("folder", "#222222"), ("track", "#111111")}
+    folder_colors = {color for _depth, kind, color in _colors_by_depth(plan.characters_folder) if kind == "folder"}
+    assert folder_colors == {"#444444"}
+    track_colors = {track.name: track.color for track in plan.list_tracks()}
+    assert track_colors == {
+        "Good take 1": "#111111",
+        "Bad take 1": "#222222",
+        "Improvisation 1": "#333333",
+        "Sound 1": "#555555",
+    }
     sound_colors = {(kind, color) for _depth, kind, color in _colors_by_depth(plan.sound_design_folder)}
-    assert sound_colors == {("folder", "#444444"), ("track", "#333333")}
+    assert sound_colors == {("folder", "#666666"), ("track", "#555555")}
 
 
-def test_the_default_colors_are_yellows_and_greens_and_no_clip_means_no_characters_folder():
+def test_the_kind_colors_are_kept_inside_a_setup_folder():
+    joe = ProjectCharacter("c1", "Joe", script_names=("JOE",), recording_setups=(RecordingSetup("s1", "VO"),))
+    lines = (
+        CharacterLine("e1", "Episode", 1, 2, "JOE", "Hello all.", (), (), ""),
+        CharacterLine("e1", "Episode", 5, 6, "JOE VO", "Wait for me.", ("vo",), ("VO",), "s1"),
+    )
+    recording_setups = EpisodeRecordingSetups(characters=(joe,), lines_by_character_id={"c1": lines})
+    transcript = _transcript(_clip(0, 2, DIALOGS[0], TakeKind.GOOD), _clip(3, 4, DIALOGS[2], TakeKind.BAD))
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, recording_setups)
+
+    assert [folder.name for folder in plan.character_folders[0].folders] == ["Normal voice", "VO"]
+    assert [(track.name, track.color) for track in plan.list_tracks()] == [
+        ("Good take 1", MontageColors().good_track),
+        ("Bad take 1", MontageColors().bad_track),
+    ]
+
+
+def test_the_default_colors_are_the_take_colors_of_the_app_and_no_clip_means_no_characters_folder():
     plan = build_montage_plan(DIALOGS, (), {}, EpisodeRecordingSetups())
 
     assert plan.characters_folder is None and plan.list_folders() == []
-    assert MontageColors() == MontageColors("#f2c94c", "#b7950b", "#6fcf97", "#219653")
+    default_colors = MontageColors()
+    assert (default_colors.good_track, default_colors.bad_track, default_colors.improvisation_track) == (
+        TAKE_KIND_COLORS[TakeKind.GOOD],
+        TAKE_KIND_COLORS[TakeKind.BAD],
+        TAKE_KIND_COLORS[TakeKind.IMPROVISATION],
+    )
+    assert (default_colors.character_folder, default_colors.sound_track, default_colors.sound_folder) == (
+        "#b7950b",
+        "#6fcf97",
+        "#219653",
+    )

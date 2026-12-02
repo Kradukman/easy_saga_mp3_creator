@@ -187,7 +187,7 @@ def test_sounds_alone_are_enough_to_generate(qtbot, tmp_path):
     assert not montage_tab.generate_button.isEnabled()
 
 
-def test_each_section_has_its_colors_and_they_are_written_in_the_project(qtbot, tmp_path):
+def test_each_kind_has_its_track_color_next_to_its_check_box_and_it_is_written_in_the_project(qtbot, tmp_path):
     montage_tab = MontageTab(lambda: _inputs(tmp_path, sound_cues=(_door_cue(tmp_path),)))
     qtbot.addWidget(montage_tab)
     tab_layout = montage_tab.area_body.layout()
@@ -196,15 +196,32 @@ def test_each_section_has_its_colors_and_they_are_written_in_the_project(qtbot, 
     ][:2]
     assert rushes_section.indexOf(montage_tab.character_colors) >= 0
     assert sound_design_section.indexOf(montage_tab.sound_design_colors) >= 0
+    for check_box, swatch in (
+        (montage_tab.good_check_box, montage_tab.good_color_swatch),
+        (montage_tab.bad_check_box, montage_tab.bad_color_swatch),
+        (montage_tab.improvisation_check_box, montage_tab.improvisation_color_swatch),
+    ):
+        assert _find_layout_holding(rushes_section, check_box) is _find_layout_holding(rushes_section, swatch)
 
-    montage_tab.character_colors.track_menu.color_chosen.emit("#ff0000")
+    montage_tab.bad_color_swatch.color_menu.color_chosen.emit("#ff0000")
     project_path = tmp_path / "montage.rpp"
     montage_tab.generate_reaper_project(project_path)
 
     written_text = project_path.read_text(encoding="utf-8")
-    assert re.search(r'NAME "Characters"\n\s*ISBUS 1 1\n\s*PEAKCOL', written_text)
-    assert "PEAKCOL 16777471\n" in written_text  # the red chosen for the character tracks
-    assert read_montage_colors().character_track == "#ff0000"
+    assert re.search(r'NAME "Bad take 1"\n\s*ISBUS -?\d+ -?\d+\n\s*PEAKCOL 16777471\n', written_text)  # red chosen
+    assert re.search(r'NAME "Good take 1"\n\s*ISBUS -?\d+ -?\d+\n\s*PEAKCOL 21274158\n', written_text)  # green
+    assert read_montage_colors().bad_track == "#ff0000"
+
+
+def _find_layout_holding(layout, widget):
+    """The innermost layout, inside `layout`, that holds `widget` (None if none)."""
+    for index in range(layout.count()):
+        child_layout = layout.itemAt(index).layout()
+        if child_layout is not None:
+            found = _find_layout_holding(child_layout, widget)
+            if found is not None:
+                return found
+    return layout if layout.indexOf(widget) >= 0 else None
 
 
 def test_a_color_changed_in_the_settings_is_shown_when_the_tab_refreshes(qtbot, tmp_path):
@@ -214,4 +231,4 @@ def test_a_color_changed_in_the_settings_is_shown_when_the_tab_refreshes(qtbot, 
 
     montage_tab.refresh()
 
-    assert montage_tab.sound_design_colors.track_button.toolTip() == "#00ff00"
+    assert montage_tab.sound_design_colors.swatches["sound_track"].toolTip() == "#00ff00"

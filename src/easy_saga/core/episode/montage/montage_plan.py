@@ -10,8 +10,8 @@ Every track is muted except the first one of each Good take folder: the montage 
 Sound design (when included): a "Sound design" folder after the characters, its tracks re-used the same way: the first
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
 
-Colors (`MontageColors`): every track inside Characters gets the character track color and every folder (Characters
-included) the character folder color; the same for Sound design with its own two colors.
+Colors (`MontageColors`): the tracks of a Good take, Bad take and Improvisation folder get their kind's color, and every
+folder inside Characters (Characters included) the character folder color; Sound design has its own two colors.
 
 Time: the dialogs follow the script, all characters together. Every clip of a dialog starts at the same time (the
 user picks one in the editor); the next dialog starts `DIALOG_GAP_SECONDS` after the end of the longest one. A dialog
@@ -59,10 +59,13 @@ DEFAULT_CLIP_FADE_SECONDS = 0.25
 
 @dataclass(frozen=True)
 class MontageColors:
-    """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): yellows for the
-    characters, greens for the sound design, the folders darker than their tracks."""
+    """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
+    colors of their kind (as the takes' dots in the app: `take_kind_presentation.TAKE_KIND_COLORS`), the character
+    folders dark yellow, the sound design greens (its folder darker than its tracks)."""
 
-    character_track: str = "#f2c94c"
+    good_track: str = "#2e9e44"
+    bad_track: str = "#d64541"
+    improvisation_track: str = "#f08c00"
     character_folder: str = "#b7950b"
     sound_track: str = "#6fcf97"
     sound_folder: str = "#219653"
@@ -207,7 +210,7 @@ def build_montage_plan(
         setup_ids = _find_dialog_setup_ids(speaker_dialogs, character, recording_setups)
         character_name = character.name if character else speaker
         character_folder = _build_character_folder(
-            character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names
+            character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names, options.colors
         )
         if character_folder.folders:
             character_folders.append(character_folder)
@@ -215,17 +218,18 @@ def build_montage_plan(
     characters_folder = None
     if character_folders:
         characters_folder = MontageFolder(names.characters, tuple(character_folders))
-        characters_folder = _color_folder(characters_folder, colors.character_folder, colors.character_track)
+        characters_folder = _color_folder(characters_folder, colors.character_folder)  # the tracks have their kind's
     sound_design_folder = _build_sound_design_folder(clips_by_cue, names)
     if sound_design_folder is not None:
         sound_design_folder = _color_folder(sound_design_folder, colors.sound_folder, colors.sound_track)
     return MontagePlan(characters_folder, options.clip_fade_seconds, sound_design_folder)
 
 
-def _color_folder(folder: MontageFolder, folder_color: str, track_color: str) -> MontageFolder:
-    """The folder with `folder_color` on it and on every folder inside, and `track_color` on every track inside."""
+def _color_folder(folder: MontageFolder, folder_color: str, track_color: str = "") -> MontageFolder:
+    """The folder with `folder_color` on it and on every folder inside, and `track_color` on every track inside (when
+    given: else the tracks keep theirs)."""
     colored_folders = tuple(_color_folder(child, folder_color, track_color) for child in folder.folders)
-    colored_tracks = tuple(replace(track, color=track_color) for track in folder.tracks)
+    colored_tracks = tuple(replace(track, color=track_color or track.color) for track in folder.tracks)
     return replace(folder, folders=colored_folders, tracks=colored_tracks, color=folder_color)
 
 
@@ -372,12 +376,13 @@ def _build_character_folder(
     setup_ids: dict[int, str],
     clips_by_dialog: Mapping[int, _DialogClips],
     names: MontageNames,
+    colors: MontageColors,
 ) -> MontageFolder:
     """A character's folder: its tag folders, inside one folder per setup when it uses more than one."""
     used_setup_ids = _sort_setup_ids(set(setup_ids.values()), character)
     if len(used_setup_ids) == 1:
         dialog_clips = [clips_by_dialog.get(dialog_line.line_index, {}) for dialog_line in speaker_dialogs]
-        return MontageFolder(character_name, _build_tag_folders(dialog_clips, names))
+        return MontageFolder(character_name, _build_tag_folders(dialog_clips, names, colors))
     setup_names = {setup.setup_id: setup.name for setup in character.recording_setups} if character else {}
     setup_folders = []
     for setup_id in used_setup_ids:
@@ -387,7 +392,7 @@ def _build_character_folder(
             if setup_ids[dialog_line.line_index] == setup_id
         ]
         setup_name = setup_names.get(setup_id, names.normal_voice)
-        tag_folders = _build_tag_folders(dialog_clips, names)
+        tag_folders = _build_tag_folders(dialog_clips, names, colors)
         if tag_folders:
             setup_folders.append(MontageFolder(setup_name, tag_folders))
     return MontageFolder(character_name, tuple(setup_folders))
@@ -401,10 +406,13 @@ def _sort_setup_ids(setup_ids: set[str], character: ProjectCharacter | None) -> 
     return [setup_id for setup_id in known_order if setup_id in setup_ids]
 
 
-def _build_tag_folders(dialog_clips: list[_DialogClips], names: MontageNames) -> tuple[MontageFolder, ...]:
-    """Good take, Bad take, Improvisation: the folders that have clips, each with its re-used tracks.
-    Only the first track of Good take is heard."""
+def _build_tag_folders(
+    dialog_clips: list[_DialogClips], names: MontageNames, colors: MontageColors
+) -> tuple[MontageFolder, ...]:
+    """Good take, Bad take, Improvisation: the folders that have clips, each with its re-used tracks in its kind's
+    color. Only the first track of Good take is heard."""
     tag_names = {_GOOD: names.good_take, _BAD: names.bad_take, _IMPROVISATION: names.improvisation}
+    tag_colors = {_GOOD: colors.good_track, _BAD: colors.bad_track, _IMPROVISATION: colors.improvisation_track}
     tag_folders = []
     for tag in _TAGS_IN_ORDER:
         clip_lists = [clips_by_tag[tag] for clips_by_tag in dialog_clips if tag in clips_by_tag]
@@ -416,6 +424,7 @@ def _build_tag_folders(dialog_clips: list[_DialogClips], names: MontageNames) ->
                 f"{tag_names[tag]} {track_number + 1}",
                 _take_clips_at(clip_lists, track_number),
                 is_muted=not (tag == _GOOD and track_number == 0),
+                color=tag_colors[tag],
             )
             for track_number in range(track_count)
         )

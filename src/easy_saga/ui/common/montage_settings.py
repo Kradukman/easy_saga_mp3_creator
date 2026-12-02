@@ -10,7 +10,7 @@ from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECOND
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
-_MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_track"…)
+_MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("good_track"…)
 
 
 def read_clip_margin_seconds() -> float:
@@ -53,5 +53,5 @@ def read_montage_colors() -> MontageColors:
 
 
 def save_montage_color(color_name: str, color: str) -> None:
-    """Save one color: `color_name` is a field of `MontageColors` ("character_track"…), `color` is "#rrggbb"."""
+    """Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb"."""
     QSettings().setValue(_MONTAGE_COLORS_GROUP + color_name, color)

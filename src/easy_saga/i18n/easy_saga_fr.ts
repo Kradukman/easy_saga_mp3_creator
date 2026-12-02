@@ -1692,32 +1692,48 @@
 <context>
     <name>MontageColorButtons</name>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="61"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="93"/>
         <source>Tracks:</source>
         <translation>Pistes :</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="62"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="94"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="95"/>
         <source>Folders:</source>
         <translation>Dossiers :</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="63"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="102"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="64"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="103"/>
         <source>Use the default colors again</source>
         <translation>Revenir aux couleurs par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="65"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="101"/>
         <source>Track color</source>
         <translation>Couleur des pistes</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_color_buttons.py" line="66"/>
+        <location filename="../ui/common/montage_color_buttons.py" line="90"/>
+        <source>Good takes:</source>
+        <translation>Bonnes prises :</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/montage_color_buttons.py" line="91"/>
+        <source>Bad takes:</source>
+        <translation>Prises ratées :</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/montage_color_buttons.py" line="92"/>
+        <source>Improvisations:</source>
+        <translation>Improvisations :</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/montage_color_buttons.py" line="101"/>
         <source>Folder color</source>
         <translation>Couleur des dossiers</translation>
     </message>
@@ -1763,7 +1779,7 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="139"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="296"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="306"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -1804,7 +1820,7 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="154"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="229"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="239"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
@@ -1834,42 +1850,42 @@
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="224"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="234"/>
         <source>Good take</source>
         <translation>Bonne prise</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="235"/>
         <source>Bad take</source>
         <translation>Prise ratée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="226"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="236"/>
         <source>Improvisation</source>
         <translation>Improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="227"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="237"/>
         <source>Normal voice</source>
         <translation>Voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="228"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="238"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="230"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="240"/>
         <source>Sound</source>
         <translation>Son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="278"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="288"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="284"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="294"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
     </message>
@@ -3723,168 +3739,168 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="127"/>
+        <location filename="../ui/application/settings_dialog.py" line="129"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="128"/>
+        <location filename="../ui/application/settings_dialog.py" line="130"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="129"/>
+        <location filename="../ui/application/settings_dialog.py" line="131"/>
         <source>Look</source>
         <translation>Apparence de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="130"/>
+        <location filename="../ui/application/settings_dialog.py" line="132"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="131"/>
+        <location filename="../ui/application/settings_dialog.py" line="133"/>
         <source>Open themes folder</source>
         <translation>Ouvrir le dossier des thèmes</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="133"/>
+        <location filename="../ui/application/settings_dialog.py" line="135"/>
         <source>Add your own theme: put a .json theme file in this folder, then click Reload.</source>
         <translation>Ajoutez votre propre thème : placez un fichier de thème .json dans ce dossier, puis cliquez sur Recharger.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="135"/>
+        <location filename="../ui/application/settings_dialog.py" line="137"/>
         <source>Reload</source>
         <translation>Recharger</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="136"/>
+        <location filename="../ui/application/settings_dialog.py" line="138"/>
         <source>Read the theme files again</source>
         <translation>Relire les fichiers de thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="137"/>
+        <location filename="../ui/application/settings_dialog.py" line="139"/>
         <source>Appearance:</source>
         <translation>Apparence :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="138"/>
+        <location filename="../ui/application/settings_dialog.py" line="140"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="138"/>
+        <location filename="../ui/application/settings_dialog.py" line="140"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="138"/>
+        <location filename="../ui/application/settings_dialog.py" line="140"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="142"/>
+        <location filename="../ui/application/settings_dialog.py" line="144"/>
         <source>Accent color:</source>
         <translation>Couleur d&apos;accent :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="143"/>
+        <location filename="../ui/application/settings_dialog.py" line="145"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="144"/>
+        <location filename="../ui/application/settings_dialog.py" line="146"/>
         <source>Use the accent color of the theme</source>
         <translation>Utiliser la couleur d&apos;accent du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="146"/>
+        <location filename="../ui/application/settings_dialog.py" line="148"/>
         <source>Analysis</source>
         <translation>Analyse</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="147"/>
+        <location filename="../ui/application/settings_dialog.py" line="149"/>
         <source>AI analysis:</source>
         <translation>Analyse IA :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="148"/>
+        <location filename="../ui/application/settings_dialog.py" line="150"/>
         <source>AI analysis settings…</source>
         <translation>Réglages de l’analyse IA…</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="156"/>
+        <location filename="../ui/application/settings_dialog.py" line="158"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="157"/>
+        <location filename="../ui/application/settings_dialog.py" line="159"/>
         <source>Clip margin:</source>
         <translation>Marge des clips :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="158"/>
-        <location filename="../ui/application/settings_dialog.py" line="166"/>
+        <location filename="../ui/application/settings_dialog.py" line="160"/>
+        <location filename="../ui/application/settings_dialog.py" line="168"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="161"/>
+        <location filename="../ui/application/settings_dialog.py" line="163"/>
         <source>Every clip of the montage starts this much earlier and ends this much later than its take, so no breath or word ending is cut.</source>
         <translation>Chaque clip du montage commence autant plus tôt et finit autant plus tard que sa prise, pour ne couper ni respiration ni fin de mot.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="165"/>
+        <location filename="../ui/application/settings_dialog.py" line="167"/>
         <source>Fades:</source>
         <translation>Fondus :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="169"/>
+        <location filename="../ui/application/settings_dialog.py" line="171"/>
         <source>Every clip of the montage fades in and out over this time (0: no fade; never more than half of the clip).</source>
         <translation>Chaque clip du montage apparaît et disparaît en fondu sur cette durée (0 : pas de fondu ; jamais plus de la moitié du clip).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="173"/>
+        <location filename="../ui/application/settings_dialog.py" line="175"/>
         <source>Add the sound design</source>
         <translation>Ajouter le sound design</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="176"/>
+        <location filename="../ui/application/settings_dialog.py" line="178"/>
         <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in the Montage tab).</source>
         <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans l’onglet Montage).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="150"/>
+        <location filename="../ui/application/settings_dialog.py" line="152"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="150"/>
+        <location filename="../ui/application/settings_dialog.py" line="152"/>
         <source>Shortcuts</source>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="150"/>
+        <location filename="../ui/application/settings_dialog.py" line="152"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="180"/>
+        <location filename="../ui/application/settings_dialog.py" line="182"/>
         <source>Character colors:</source>
         <translation>Couleurs des personnages :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="181"/>
+        <location filename="../ui/application/settings_dialog.py" line="183"/>
         <source>Sound design colors:</source>
         <translation>Couleurs du sound design :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="238"/>
+        <location filename="../ui/application/settings_dialog.py" line="240"/>
         <source>Theme default</source>
         <translation>Celle du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="243"/>
+        <location filename="../ui/application/settings_dialog.py" line="245"/>
         <source>Accent color</source>
         <translation>Couleur d&apos;accent</translation>
     </message>

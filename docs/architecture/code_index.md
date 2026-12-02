@@ -269,7 +269,7 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - uses: core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
 - used by: core.episode.montage.reaper_project, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
-- class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): yellows for the
+- class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
 - class `MontageOptions`: What the user chose for the montage.
   - methods: is_tag_included
 - class `MontageClip`: A passage of a rush placed in the montage.
@@ -1679,20 +1679,24 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 - connects: self.download_button.clicked → self._on_download_clicked
 
 ## src/easy_saga/ui/common/montage_color_buttons.py
-The colors of one group of the montage's tracks (the characters, or the sound design): Tracks, Folders and Reset.
+The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
 - uses: core.episode.montage.montage_plan, ui.common.color_choice, ui.common.highlight_colors, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
-- class `MontageColorButtons`: A track color and a folder color of the montage, each a swatch with its color menu, and Reset (the defaults).
+- class `MontageColorSwatch`: One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), shown as a square; a click
+  - signals: color_changed()
+  - methods: __init__, show_saved_color (+1 private)
+- class `MontageColorButtons`: A row of labeled swatches, then Reset: the default colors of its swatches and of `other_swatches` (placed
   - signals: colors_changed()
-  - methods: __init__, show_saved_colors, retranslate (+3 private)
-- connects: color_menu.color_chosen → lambda chosen_color: self._on_color_chosen(color_name, chosen_color)
+  - methods: __init__, show_saved_colors, retranslate (+1 private)
+- connects: self.color_menu.color_chosen → self._on_color_chosen
 - connects: self.reset_button.clicked → self._on_reset_clicked
+- connects: swatch.color_changed → self.colors_changed
 
 ## src/easy_saga/ui/common/montage_settings.py
 The montage's clip margin, fades, sound design and colors: set in Settings ▸ General, read by the Montage tab when it
 - uses: core.episode.montage.montage_plan
 - used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.montage.montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`.; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("character_track"…), `color` is "#rrggbb".
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`.; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb".
 - constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py

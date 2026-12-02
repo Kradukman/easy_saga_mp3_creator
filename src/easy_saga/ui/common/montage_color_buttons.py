@@ -1,8 +1,9 @@
-"""The colors of one group of the montage's tracks (the characters, or the sound design): Tracks, Folders and Reset.
+"""The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
 
-Shown in the Montage tab (its Rushes and Sound design sections) and in Settings ▸ General ▸ Montage: both read and save
-the same values (`montage_settings.py`), and `show_saved_colors` shows a change made in the other place. A swatch opens
-the usual color menu (`ColorMenu`: a palette, then "Other color…").
+Shown in the Montage feature's Before tab (its Rushes and Sound design sections) and in Settings ▸ General ▸ Montage:
+both read and save the same values (`montage_settings.py`), and `show_saved_colors` shows a change made in the other
+place. A swatch opens the usual color menu (`ColorMenu`: a palette, then "Other color…"). A swatch may sit outside its
+row (Rushes: each kind's swatch next to its check box); the row's Reset still covers it.
 """
 
 from PySide6.QtCore import Signal
@@ -16,72 +17,94 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 
 
+class MontageColorSwatch(QToolButton):
+    """One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), shown as a square; a click
+    opens the color menu, and the color chosen is saved and shown."""
+
+    color_changed = Signal()
+
+    def __init__(self, color_name: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.color_name = color_name
+        self.color_menu = ColorMenu(self)
+        self.color_menu.color_chosen.connect(self._on_color_chosen)
+        self.setMenu(self.color_menu)
+        self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.show_saved_color()
+
+    def show_saved_color(self) -> None:
+        color = getattr(read_montage_colors(), self.color_name)
+        self.setIcon(build_color_swatch_icon(color))
+        self.setToolTip(color)
+        self.color_menu.current_color = color  # the system dialog opens on it
+
+    def _on_color_chosen(self, chosen_color: str) -> None:
+        save_montage_color(self.color_name, chosen_color)
+        self.show_saved_color()
+        self.color_changed.emit()
+
+
 class MontageColorButtons(QWidget):
-    """A track color and a folder color of the montage, each a swatch with its color menu, and Reset (the defaults).
+    """A row of labeled swatches, then Reset: the default colors of its swatches and of `other_swatches` (placed
+    elsewhere by the owner) come back.
 
     Args:
-        track_color_name: The field of `MontageColors` the Tracks swatch sets ("character_track", "sound_track").
-        folder_color_name: The field the Folders swatch sets ("character_folder", "sound_folder").
+        color_names: The fields of `MontageColors` shown on the row, in order ("sound_track", "sound_folder").
+        other_swatches: Swatches of the same group shown elsewhere, reset and refreshed with the row.
     """
 
-    colors_changed = Signal()
+    colors_changed = Signal()  # any color of the row or of its other swatches
 
-    def __init__(self, track_color_name: str, folder_color_name: str, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        color_names: tuple[str, ...],
+        other_swatches: tuple[MontageColorSwatch, ...] = (),
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
-        self._track_color_name = track_color_name
-        self._folder_color_name = folder_color_name
-        self.tracks_label, self.folders_label = QLabel(), QLabel()
-        self.track_button, self.track_menu = self._build_swatch(track_color_name)
-        self.folder_button, self.folder_menu = self._build_swatch(folder_color_name)
+        self.swatches = {color_name: MontageColorSwatch(color_name) for color_name in color_names}
+        self.labels = {color_name: QLabel() for color_name in color_names}
+        self._all_swatches = (*self.swatches.values(), *other_swatches)
+        for swatch in self._all_swatches:
+            swatch.color_changed.connect(self.colors_changed)
         self.reset_button = QPushButton()
         self.reset_button.clicked.connect(self._on_reset_clicked)
         row_layout = QHBoxLayout(self)
         row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.setSpacing(SPACING_S)
-        for widget in (self.tracks_label, self.track_button, self.folders_label, self.folder_button, self.reset_button):
-            row_layout.addWidget(widget)
+        for color_name, swatch in self.swatches.items():
+            row_layout.addWidget(self.labels[color_name])
+            row_layout.addWidget(swatch)
+        row_layout.addWidget(self.reset_button)
         row_layout.addStretch(1)
-        self.show_saved_colors()
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_saved_colors(self) -> None:
         """Show the colors as saved (they may have been changed in the other place)."""
-        colors = read_montage_colors()
-        for button, menu, color_name in (
-            (self.track_button, self.track_menu, self._track_color_name),
-            (self.folder_button, self.folder_menu, self._folder_color_name),
-        ):
-            color = getattr(colors, color_name)
-            button.setIcon(build_color_swatch_icon(color))
-            button.setToolTip(color)
-            menu.current_color = color  # the system dialog opens on it
+        for swatch in self._all_swatches:
+            swatch.show_saved_color()
 
     def retranslate(self) -> None:
-        self.tracks_label.setText(self.tr("Tracks:"))
-        self.folders_label.setText(self.tr("Folders:"))
+        label_texts = {
+            "good_track": self.tr("Good takes:"),
+            "bad_track": self.tr("Bad takes:"),
+            "improvisation_track": self.tr("Improvisations:"),
+            "sound_track": self.tr("Tracks:"),
+            "character_folder": self.tr("Folders:"),
+            "sound_folder": self.tr("Folders:"),
+        }
+        for color_name, label in self.labels.items():
+            label.setText(label_texts[color_name])
+        for swatch in self._all_swatches:
+            is_folder = swatch.color_name.endswith("_folder")
+            swatch.color_menu.dialog_title = self.tr("Folder color") if is_folder else self.tr("Track color")
         self.reset_button.setText(self.tr("Reset"))
         self.reset_button.setToolTip(self.tr("Use the default colors again"))
-        self.track_menu.dialog_title = self.tr("Track color")
-        self.folder_menu.dialog_title = self.tr("Folder color")
-
-    def _build_swatch(self, color_name: str) -> tuple[QToolButton, ColorMenu]:
-        """A swatch that opens the color menu; the color chosen is saved and shown."""
-        swatch_button = QToolButton()
-        color_menu = ColorMenu(self)
-        color_menu.color_chosen.connect(lambda chosen_color: self._on_color_chosen(color_name, chosen_color))
-        swatch_button.setMenu(color_menu)
-        swatch_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        return swatch_button, color_menu
-
-    def _on_color_chosen(self, color_name: str, chosen_color: str) -> None:
-        save_montage_color(color_name, chosen_color)
-        self.show_saved_colors()
-        self.colors_changed.emit()
 
     def _on_reset_clicked(self) -> None:
         default_colors = MontageColors()
-        for color_name in (self._track_color_name, self._folder_color_name):
-            save_montage_color(color_name, getattr(default_colors, color_name))
+        for swatch in self._all_swatches:
+            save_montage_color(swatch.color_name, getattr(default_colors, swatch.color_name))
         self.show_saved_colors()
         self.colors_changed.emit()

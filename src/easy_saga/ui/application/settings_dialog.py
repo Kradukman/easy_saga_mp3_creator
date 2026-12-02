@@ -84,8 +84,10 @@ class SettingsDialog(QDialog):
         self.sound_design_check_box = QCheckBox()
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.toggled.connect(save_is_sound_design_added)
-        self.character_colors = MontageColorButtons("character_track", "character_folder")
-        self.sound_design_colors = MontageColorButtons("sound_track", "sound_folder")
+        self.character_colors = MontageColorButtons(
+            ("good_track", "bad_track", "improvisation_track", "character_folder")
+        )
+        self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()

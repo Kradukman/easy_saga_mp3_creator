@@ -35,7 +35,7 @@ from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
+from easy_saga.ui.common.montage_color_buttons import MontageColorButtons, MontageColorSwatch
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
@@ -44,7 +44,7 @@ from easy_saga.ui.common.montage_settings import (
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
+from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_XS, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
@@ -180,19 +180,29 @@ class MontageTab(DockableArea):
             self.generate_reaper_project(Path(chosen_path).with_suffix(f".{REAPER_PROJECT_EXTENSION}"))
 
     def _build_rushes_section(self) -> QVBoxLayout:
-        """Rushes: its title, what it places, and the kinds of take to include."""
+        """Rushes: its title, what it places, the kinds of take to include (each with its track color), and the
+        folders' color."""
         self.rushes_title_label = QLabel()
         set_text_role(self.rushes_title_label, "section")
         self.rushes_explanation_label = build_hint_label()
         self.good_check_box = self._build_kind_check_box(INCLUDE_GOOD_SETTING)
         self.bad_check_box = self._build_kind_check_box(INCLUDE_BAD_SETTING)
         self.improvisation_check_box = self._build_kind_check_box(INCLUDE_IMPROVISATION_SETTING)
+        self.good_color_swatch = MontageColorSwatch("good_track")
+        self.bad_color_swatch = MontageColorSwatch("bad_track")
+        self.improvisation_color_swatch = MontageColorSwatch("improvisation_track")
+        kind_swatches = (self.good_color_swatch, self.bad_color_swatch, self.improvisation_color_swatch)
         kinds_layout = QHBoxLayout()
         kinds_layout.setSpacing(SPACING_M)
-        for check_box in (self.good_check_box, self.bad_check_box, self.improvisation_check_box):
-            kinds_layout.addWidget(check_box)
+        kind_check_boxes = (self.good_check_box, self.bad_check_box, self.improvisation_check_box)
+        for check_box, swatch in zip(kind_check_boxes, kind_swatches, strict=True):
+            kind_layout = QHBoxLayout()
+            kind_layout.setSpacing(SPACING_XS)
+            kind_layout.addWidget(check_box)
+            kind_layout.addWidget(swatch)
+            kinds_layout.addLayout(kind_layout)
         kinds_layout.addStretch(1)
-        self.character_colors = MontageColorButtons("character_track", "character_folder")
+        self.character_colors = MontageColorButtons(("character_folder",), other_swatches=kind_swatches)
         self.character_colors.colors_changed.connect(self.refresh)
         section_layout = QVBoxLayout()
         section_layout.addWidget(self.rushes_title_label)
@@ -209,7 +219,7 @@ class MontageTab(DockableArea):
         self.sound_design_check_box = QCheckBox()
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.toggled.connect(self._on_sound_design_toggled)
-        self.sound_design_colors = MontageColorButtons("sound_track", "sound_folder")
+        self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
         self.sound_design_colors.colors_changed.connect(self.refresh)
         section_layout = QVBoxLayout()
         section_layout.addWidget(self.sound_design_title_label)
