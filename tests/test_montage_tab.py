@@ -1,18 +1,26 @@
 """The Montage tab: waits for linked clips, writes the Reaper project chosen in the save dialog, says what it wrote."""
 
+import numpy
+import soundfile
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.ui.common.montage_settings import save_clip_fade_seconds, save_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import (
+    read_is_sound_design_added,
+    save_clip_fade_seconds,
+    save_clip_margin_seconds,
+    save_is_sound_design_added,
+)
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 
 DIALOG = DialogLine(2, "JOE", "SCENE 1", "Hello all.")
 
 
-def _inputs(rush_folder, is_linked=True):
+def _inputs(rush_folder, is_linked=True, sound_cues=()):
     link = ClipLink(DIALOG.line_index, DIALOG.text) if is_linked else None
     transcript = RushTranscript(
         str(rush_folder / "day1.wav"),
@@ -22,7 +30,14 @@ def _inputs(rush_folder, is_linked=True):
         (SubtitleSegment(1.0, 2.0, "Hello all."), SubtitleSegment(3.0, 4.0, "Hello all!")),
         (ClipMarks(link, TakeKind.GOOD), ClipMarks(link, TakeKind.BAD)),
     )
-    return MontageInputs("Episode 1", (DIALOG,), (transcript,), {})
+    return MontageInputs("Episode 1", (DIALOG,), (transcript,), {}, sound_cues)
+
+
+def _door_cue(sound_folder):
+    """A sound cue after the dialog with a 1.5 s sound to use."""
+    door_path = sound_folder / "door.wav"
+    soundfile.write(door_path, numpy.zeros(int(1.5 * 8000)), 8000)
+    return MontageSoundCue(DIALOG.line_index + 2, "[Door]", (str(door_path),))
 
 
 def test_the_button_waits_for_a_clip_linked_to_a_dialog(qtbot, tmp_path):
@@ -113,3 +128,56 @@ def test_the_fades_of_the_settings_are_written_in_the_project(qtbot, tmp_path):
 
     assert montage_tab.generate_reaper_project(project_path).clip_fade_seconds == 0.4
     assert "FADEIN 1 0.4 0 1 0 0 0" in project_path.read_text(encoding="utf-8")
+
+
+def test_the_takes_and_the_sound_design_have_their_sections_and_the_button_comes_after_them(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    tab_layout = montage_tab.area_body.layout()
+    widget_order = [tab_layout.itemAt(index).widget() for index in range(tab_layout.count())]
+    section_layouts = [tab_layout.itemAt(index).layout() for index in range(tab_layout.count())]
+    rushes_section, sound_design_section = [layout for layout in section_layouts if layout is not None][:2]
+
+    assert montage_tab.rushes_title_label.text() == "Rushes"
+    assert rushes_section.indexOf(montage_tab.rushes_title_label) == 0
+    assert sound_design_section.indexOf(montage_tab.sound_design_check_box) >= 0
+    assert montage_tab.sound_design_check_box.text() == "Add"
+    assert montage_tab.generate_button in widget_order  # outside the sections
+    assert widget_order.index(montage_tab.generate_button) > section_layouts.index(sound_design_section)
+
+
+def test_the_sounds_to_use_are_added_by_default_and_counted(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path, sound_cues=(_door_cue(tmp_path),)))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    assert montage_tab.sound_design_check_box.isChecked()
+    assert "1 characters, 3 clips on 3 tracks, of which 1 sounds" in montage_tab.status_label.text()
+
+    project_path = tmp_path / "montage.rpp"
+    montage_tab.generate_reaper_project(project_path)
+    written_text = project_path.read_text(encoding="utf-8")
+    assert 'NAME "Sound design"' in written_text and 'NAME "Sound 1"' in written_text
+    assert "LENGTH 1.5" in written_text
+
+
+def test_add_unchecked_leaves_the_sounds_out_and_is_the_setting(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path, sound_cues=(_door_cue(tmp_path),)))
+    qtbot.addWidget(montage_tab)
+
+    montage_tab.sound_design_check_box.setChecked(False)
+
+    assert "1 characters, 2 clips on 2 tracks" in montage_tab.status_label.text()
+    assert "sounds" not in montage_tab.status_label.text()
+    assert not read_is_sound_design_added()
+    save_is_sound_design_added(True)  # as from Settings ▸ General ▸ Montage
+    montage_tab.refresh()
+    assert montage_tab.sound_design_check_box.isChecked()
+
+
+def test_sounds_alone_are_enough_to_generate(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path, is_linked=False, sound_cues=(_door_cue(tmp_path),)))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    assert montage_tab.generate_button.isEnabled()
+    montage_tab.sound_design_check_box.setChecked(False)
+    assert not montage_tab.generate_button.isEnabled()

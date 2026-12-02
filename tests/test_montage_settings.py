@@ -1,10 +1,12 @@
-"""The montage's clip margin and fades, application settings."""
+"""The montage's clip margin, fades and sound design, application settings."""
 
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_sound_design_added,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
+    save_is_sound_design_added,
 )
 
 
@@ -22,3 +24,11 @@ def test_the_fades_last_a_quarter_second_until_the_user_sets_them():
     save_clip_fade_seconds(0.1)
 
     assert read_clip_fade_seconds() == 0.1
+
+
+def test_the_sound_design_is_added_until_the_user_turns_it_off():
+    assert read_is_sound_design_added()
+
+    save_is_sound_design_added(False)
+
+    assert not read_is_sound_design_added()

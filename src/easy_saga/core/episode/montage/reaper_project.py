@@ -7,6 +7,7 @@ every setting left out with its defaults. Every clip fades in and out over the p
 half the clip); a muted track has `MUTESOLO 1`. The audio files are referenced, never copied or changed.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,7 +34,7 @@ class _FlatTrack:
 def write_reaper_project(montage_plan: MontagePlan) -> str:
     """The text of the `.rpp` file of the montage."""
     lines = ['<REAPER_PROJECT 0.1 "7.0" 0']
-    for flat_track in _flatten_folders(montage_plan.character_folders):
+    for flat_track in _flatten_folders(montage_plan.list_folders()):
         lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds))
     lines.append(">")
     return "\n".join(lines) + "\n"
@@ -44,7 +45,7 @@ def save_reaper_project(montage_plan: MontagePlan, project_path: Path) -> None:
     project_path.write_text(write_reaper_project(montage_plan), encoding="utf-8")
 
 
-def _flatten_folders(folders: tuple[MontageFolder, ...]) -> list[_FlatTrack]:
+def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:
     """The folders and tracks in Reaper's order; the last track of each folder closes it."""
     flat_tracks: list[_FlatTrack] = []
     for folder in folders:

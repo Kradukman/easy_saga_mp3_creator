@@ -9,6 +9,7 @@ from easy_saga.core.episode.montage.montage_plan import (
     MontageOptions,
     build_montage_plan,
 )
+from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
@@ -247,3 +248,80 @@ def test_without_improvisations_or_good_takes_only_the_other_kinds_are_placed():
     assert [folder.name for folder in without_improvisations.character_folders[0].folders] == ["Good take", "Bad take"]
     assert [folder.name for folder in without_good_takes.character_folders[0].folders] == ["Bad take", "Improvisation"]
     assert all(track.is_muted for track in without_good_takes.list_tracks())  # no good take: nothing is heard
+
+
+# ----- Sound design -------------------------------------------------------------
+
+SOUND_DESIGN = MontageOptions(is_sound_design_included=True)
+SOUND_LENGTHS = {"/sounds/door1.wav": 4.0, "/sounds/door2.wav": 1.0, "/sounds/steps.wav": 2.0}
+
+
+def _two_dialogs_and_a_door_between():
+    transcript = _transcript(_clip(0, 2, DIALOGS[0], TakeKind.GOOD), _clip(8, 9, DIALOGS[1], TakeKind.GOOD))
+    door = MontageSoundCue(3, "[Door]", ("/sounds/door1.wav", "/sounds/door2.wav", "/sounds/missing.wav"))
+    return transcript, door
+
+
+def test_a_sound_cue_takes_its_own_time_between_the_dialogs_around_it():
+    transcript, door = _two_dialogs_and_a_door_between()
+
+    plan = build_montage_plan(
+        DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), MontageNames(), SOUND_DESIGN, (door,), SOUND_LENGTHS
+    )
+
+    door_start = 2 + DIALOG_GAP_SECONDS
+    neli_clip = plan.character_folders[1].list_tracks()[0].clips[0]
+    assert neli_clip.position_seconds == door_start + 4.0 + DIALOG_GAP_SECONDS  # after the longest sound
+    door_clips = [clip for track in plan.sound_design_folder.tracks for clip in track.clips]
+    assert [(clip.rush_path, clip.rush_start_seconds, clip.length_seconds) for clip in door_clips] == [
+        ("/sounds/door1.wav", 0.0, 4.0),
+        ("/sounds/door2.wav", 0.0, 1.0),  # the missing file (no length) is left out
+    ]
+    assert {clip.position_seconds for clip in door_clips} == {door_start}
+    assert {clip.name for clip in door_clips} == {"[Door]"}
+
+
+def test_the_nth_sound_of_every_cue_goes_on_track_n_and_only_the_first_is_heard():
+    transcript, door = _two_dialogs_and_a_door_between()
+    steps = MontageSoundCue(5, "[Steps]", ("/sounds/steps.wav",))
+
+    plan = build_montage_plan(
+        DIALOGS,
+        (transcript,),
+        {},
+        EpisodeRecordingSetups(),
+        MontageNames(),
+        SOUND_DESIGN,
+        (door, steps),
+        SOUND_LENGTHS,
+    )
+
+    assert _tree(plan.sound_design_folder) == ("Sound design", [], ["Sound 1", "Sound 2"])
+    first_track, second_track = plan.sound_design_folder.tracks
+    assert [clip.rush_path for clip in first_track.clips] == ["/sounds/door1.wav", "/sounds/steps.wav"]
+    assert (first_track.is_muted, second_track.is_muted) == (False, True)
+    assert plan.list_folders()[-1] is plan.sound_design_folder  # after the characters
+    assert (plan.count_clips(), plan.count_sound_clips()) == (5, 3)
+
+
+def test_without_the_sound_design_the_cues_change_nothing():
+    transcript, door = _two_dialogs_and_a_door_between()
+
+    plan = build_montage_plan(
+        DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), MontageNames(), MontageOptions(), (door,), SOUND_LENGTHS
+    )
+
+    assert plan.sound_design_folder is None
+    assert plan.character_folders[1].list_tracks()[0].clips[0].position_seconds == 2 + DIALOG_GAP_SECONDS
+
+
+def test_a_cue_without_a_readable_sound_takes_no_time():
+    transcript, _door = _two_dialogs_and_a_door_between()
+    silent = MontageSoundCue(3, "[Door]", ("/sounds/missing.wav",))
+
+    plan = build_montage_plan(
+        DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), MontageNames(), SOUND_DESIGN, (silent,), SOUND_LENGTHS
+    )
+
+    assert plan.sound_design_folder is None
+    assert plan.character_folders[1].list_tracks()[0].clips[0].position_seconds == 2 + DIALOG_GAP_SECONDS

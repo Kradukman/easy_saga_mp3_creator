@@ -2,8 +2,10 @@
 
 The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
-clicked (the episode page gives it a function for that), so it is never out of date. Three check boxes choose which
-kinds of take go in (remembered); the clip margin and fades are application settings (Settings ▸ General ▸ Montage).
+clicked (the episode page gives it a function for that), so it is never out of date. Two sections, then the button:
+Rushes (three check boxes choose which kinds of take go in, remembered) and Sound design (Add: the sounds to use of the
+script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Montage). The clip margin and
+fades are application settings (Settings ▸ General ▸ Montage).
 """
 
 from collections.abc import Callable, Mapping
@@ -22,15 +24,22 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_plan import MontageNames, MontageOptions, MontagePlan, build_montage_plan
+from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.montage_settings import read_clip_fade_seconds, read_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import (
+    read_clip_fade_seconds,
+    read_clip_margin_seconds,
+    read_is_sound_design_added,
+    save_is_sound_design_added,
+)
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
@@ -49,10 +58,11 @@ class MontageInputs:
     dialog_lines: tuple[DialogLine, ...]
     transcripts: tuple[RushTranscript, ...]
     gains_by_path: Mapping[str, RushGain]
+    sound_cues: tuple[MontageSoundCue, ...] = ()
 
 
 class MontageTab(DockableArea):
-    """A button that writes the episode's montage as a Reaper project, and what it wrote."""
+    """The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote."""
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage", has_title_bar=False)
@@ -65,21 +75,15 @@ class MontageTab(DockableArea):
         set_style_role(self.generate_button, "primary")
         self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)
         self.generate_button.clicked.connect(self._on_generate_clicked)
-        self.good_check_box = self._build_kind_check_box(INCLUDE_GOOD_SETTING)
-        self.bad_check_box = self._build_kind_check_box(INCLUDE_BAD_SETTING)
-        self.improvisation_check_box = self._build_kind_check_box(INCLUDE_IMPROVISATION_SETTING)
-        kinds_layout = QHBoxLayout()
-        kinds_layout.setSpacing(SPACING_M)
-        for check_box in (self.good_check_box, self.bad_check_box, self.improvisation_check_box):
-            kinds_layout.addWidget(check_box)
-        kinds_layout.addStretch(1)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(self.title_label)
         tab_layout.addWidget(self.explanation_label)
-        tab_layout.addLayout(kinds_layout)
+        tab_layout.addLayout(self._build_rushes_section())
+        tab_layout.addLayout(self._build_sound_design_section())
+        tab_layout.addSpacing(SPACING_M)
         tab_layout.addWidget(self.generate_button, alignment=Qt.AlignmentFlag.AlignLeft)
         tab_layout.addWidget(self.status_label)
         tab_layout.addStretch(1)
@@ -91,12 +95,20 @@ class MontageTab(DockableArea):
         self._recording_setups = recording_setups
 
     def refresh(self) -> None:
-        """Say what the montage would hold; the button waits for at least one clip linked to a dialog."""
+        """Say what the montage would hold; the button waits for at least one clip (a take or a sound)."""
+        self._show_sound_design_setting()
         montage_plan = self._build_plan()
         has_clips = montage_plan.count_clips() > 0
         self.generate_button.setEnabled(has_clips)
         if has_clips:
             self.status_label.setText(self._describe_plan(montage_plan))
+        elif self.sound_design_check_box.isChecked():
+            self.status_label.setText(
+                self.tr(
+                    "No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no "
+                    "sound is to use (Sound design tab)."
+                )
+            )
         else:
             self.status_label.setText(
                 self.tr("No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.")
@@ -123,16 +135,28 @@ class MontageTab(DockableArea):
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Montage"))
         self.explanation_label.setText(
+            self.tr("A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.")
+        )
+        self.rushes_title_label.setText(self.tr("Rushes"))
+        self.rushes_explanation_label.setText(
             self.tr(
-                "A rough montage of the episode for Reaper: a folder per character (and per setup), with its good "
-                "takes, bad takes and improvisations (the kinds checked below). Every take of a dialog starts at the "
-                "same time, in the order of the script; only the first good take track is heard: keep the one you "
-                "like."
+                "A folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds "
+                "checked below). Every take of a dialog starts at the same time; only the first good take track is "
+                "heard: keep the one you like."
             )
         )
         self.good_check_box.setText(self.tr("Good takes"))
         self.bad_check_box.setText(self.tr("Bad takes"))
         self.improvisation_check_box.setText(self.tr("Improvisations"))
+        self.sound_design_title_label.setText(self.tr("Sound design"))
+        self.sound_design_explanation_label.setText(
+            self.tr(
+                "A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each "
+                "sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 "
+                "is heard."
+            )
+        )
+        self.sound_design_check_box.setText(self.tr("Add"))
         self.generate_button.setText(self.tr("Generate Reaper project…"))
         if self.isVisible():  # else it is read when shown (no work for the tabs never opened)
             self.refresh()
@@ -152,6 +176,39 @@ class MontageTab(DockableArea):
         if chosen_path:
             self.generate_reaper_project(Path(chosen_path).with_suffix(f".{REAPER_PROJECT_EXTENSION}"))
 
+    def _build_rushes_section(self) -> QVBoxLayout:
+        """Rushes: its title, what it places, and the kinds of take to include."""
+        self.rushes_title_label = QLabel()
+        set_text_role(self.rushes_title_label, "section")
+        self.rushes_explanation_label = build_hint_label()
+        self.good_check_box = self._build_kind_check_box(INCLUDE_GOOD_SETTING)
+        self.bad_check_box = self._build_kind_check_box(INCLUDE_BAD_SETTING)
+        self.improvisation_check_box = self._build_kind_check_box(INCLUDE_IMPROVISATION_SETTING)
+        kinds_layout = QHBoxLayout()
+        kinds_layout.setSpacing(SPACING_M)
+        for check_box in (self.good_check_box, self.bad_check_box, self.improvisation_check_box):
+            kinds_layout.addWidget(check_box)
+        kinds_layout.addStretch(1)
+        section_layout = QVBoxLayout()
+        section_layout.addWidget(self.rushes_title_label)
+        section_layout.addWidget(self.rushes_explanation_label)
+        section_layout.addLayout(kinds_layout)
+        return section_layout
+
+    def _build_sound_design_section(self) -> QVBoxLayout:
+        """Sound design: its title, what it places, and Add (the same value as in the settings)."""
+        self.sound_design_title_label = QLabel()
+        set_text_role(self.sound_design_title_label, "section")
+        self.sound_design_explanation_label = build_hint_label()
+        self.sound_design_check_box = QCheckBox()
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.sound_design_check_box.toggled.connect(self._on_sound_design_toggled)
+        section_layout = QVBoxLayout()
+        section_layout.addWidget(self.sound_design_title_label)
+        section_layout.addWidget(self.sound_design_explanation_label)
+        section_layout.addWidget(self.sound_design_check_box)
+        return section_layout
+
     def _build_plan(self) -> MontagePlan:
         inputs = self._read_inputs()
         names = MontageNames(
@@ -159,16 +216,28 @@ class MontageTab(DockableArea):
             bad_take=self.tr("Bad take"),
             improvisation=self.tr("Improvisation"),
             normal_voice=self.tr("Normal voice"),
+            sound_design=self.tr("Sound design"),
+            sound=self.tr("Sound"),
         )
+        is_sound_design_included = self.sound_design_check_box.isChecked()
         options = MontageOptions(
             clip_margin_seconds=read_clip_margin_seconds(),
             clip_fade_seconds=read_clip_fade_seconds(),
             is_good_included=self.good_check_box.isChecked(),
             is_bad_included=self.bad_check_box.isChecked(),
             is_improvisation_included=self.improvisation_check_box.isChecked(),
+            is_sound_design_included=is_sound_design_included,
         )
+        sound_lengths_by_path = _read_sound_lengths(inputs.sound_cues) if is_sound_design_included else {}
         return build_montage_plan(
-            inputs.dialog_lines, inputs.transcripts, inputs.gains_by_path, self._recording_setups, names, options
+            inputs.dialog_lines,
+            inputs.transcripts,
+            inputs.gains_by_path,
+            self._recording_setups,
+            names,
+            options,
+            inputs.sound_cues,
+            sound_lengths_by_path,
         )
 
     def _build_kind_check_box(self, setting_key: str) -> QCheckBox:
@@ -182,10 +251,24 @@ class MontageTab(DockableArea):
         QSettings().setValue(setting_key, is_checked)
         self.refresh()
 
+    def _on_sound_design_toggled(self, is_checked: bool) -> None:
+        save_is_sound_design_added(is_checked)
+        self.refresh()
+
+    def _show_sound_design_setting(self) -> None:
+        """Add as saved: it may have been changed in the settings or in another episode's tab."""
+        self.sound_design_check_box.blockSignals(True)
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.sound_design_check_box.blockSignals(False)
+
     def _describe_plan(self, montage_plan: MontagePlan) -> str:
-        return self.tr("{0} characters, {1} clips on {2} tracks").format(
+        description = self.tr("{0} characters, {1} clips on {2} tracks").format(
             len(montage_plan.character_folders), montage_plan.count_clips(), len(montage_plan.list_tracks())
         )
+        sound_count = montage_plan.count_sound_clips()
+        if sound_count == 0:
+            return description
+        return self.tr("{0}, of which {1} sounds").format(description, sound_count)
 
     def _get_default_project_path(self) -> Path:
         """`<episode title>.rpp` in the last montage folder, else next to the first rush, else at home."""
@@ -199,3 +282,17 @@ class MontageTab(DockableArea):
             folder = Path.home()
         file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Montage")
         return folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}"
+
+
+def _read_sound_lengths(sound_cues: tuple[MontageSoundCue, ...]) -> dict[str, float]:
+    """The length of every sound of the cues (its file's header); a missing or unreadable file is left out."""
+    lengths_by_path: dict[str, float] = {}
+    for sound_cue in sound_cues:
+        for sound_path in sound_cue.sound_paths:
+            if sound_path in lengths_by_path:
+                continue
+            try:
+                lengths_by_path[sound_path] = read_audio_file_info(Path(sound_path)).duration_seconds
+            except (OSError, RuntimeError):  # soundfile's errors are RuntimeErrors
+                continue
+    return lengths_by_path

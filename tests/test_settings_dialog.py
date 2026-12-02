@@ -2,7 +2,12 @@
 
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
-from easy_saga.ui.common.montage_settings import read_clip_fade_seconds, read_clip_margin_seconds
+from easy_saga.ui.common.montage_settings import (
+    read_clip_fade_seconds,
+    read_clip_margin_seconds,
+    read_is_sound_design_added,
+    save_is_sound_design_added,
+)
 from main_window_fixtures import (
     _build_window,
 )
@@ -40,6 +45,20 @@ def test_the_montage_row_sets_the_fades_and_shows_them_again(qtbot):
 
     assert read_clip_fade_seconds() == 0.6
     assert _build_dialog(qtbot).clip_fade_spin_box.value() == 0.6
+
+
+def test_the_montage_row_turns_the_sound_design_off_and_shows_a_change_made_in_the_montage_tab(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    sound_design_check_box = settings_dialog.sound_design_check_box
+    assert sound_design_check_box.text() == "Add the sound design"
+    assert sound_design_check_box.isChecked()
+
+    sound_design_check_box.setChecked(False)
+    assert not read_is_sound_design_added()
+
+    save_is_sound_design_added(True)  # checked again in the Montage tab
+    settings_dialog.show_choices("en", "system")
+    assert sound_design_check_box.isChecked()
 
 
 def test_the_settings_have_the_general_shortcuts_and_highlight_tabs(qtbot):

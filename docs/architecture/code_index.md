@@ -23,7 +23,7 @@ Audio files without Qt: supported formats, file information, waveform peaks, tim
 
 ## src/easy_saga/audio/audio_file_info.py
 What is known about an audio file before reading its samples: rate, length, channels.
-- used by: ui.common.audio_player_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rushes_tab
+- used by: ui.common.audio_player_block, ui.episode.montage.montage_tab, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_transcription, ui.episode.rushes.rushes_tab
 - class `AudioFileInfo`: The header of an audio file.
   - methods: duration_seconds
 - functions: `read_audio_file_info()`: Read the header of `file_path`.
@@ -266,7 +266,7 @@ An episode's montage: its clips laid out by character, setup and kind of take, a
 
 ## src/easy_saga/core/episode/montage/montage_plan.py
 The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
+- uses: core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
 - used by: core.episode.montage.reaper_project, ui.common.montage_settings, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
 - class `MontageOptions`: What the user chose for the montage.
@@ -275,10 +275,17 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage.
 - class `MontageFolder`: A folder track: its folders first, then its tracks.
   - methods: list_tracks
-- class `MontagePlan`: The montage: one folder per character; every clip fades in and out over `clip_fade_seconds`.
-  - methods: list_tracks, count_clips
-- functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips.
+- class `MontagePlan`: The montage: one folder per character, then the Sound design folder (None when there is none); every clip
+  - methods: list_folders, list_tracks, count_clips, count_sound_clips
+- functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips; with the
 - constants: DIALOG_GAP_SECONDS, DEFAULT_CLIP_FADE_SECONDS
+
+## src/easy_saga/core/episode/montage/montage_sound_cues.py
+The sound cues of an episode as the montage places them: each sound-design line of the script with its sounds to use.
+- uses: core.episode.script.classified_script, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations
+- used by: core.episode.montage.montage_plan, ui.episode.episode_page, ui.episode.montage.montage_tab
+- class `MontageSoundCue`: A sound-design line of the script and the audio files to place for it.
+- functions: `list_montage_sound_cues()`: Every sound cue of the script, in reading order, with its sounds to use (none when it has no recommendations).
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
@@ -513,7 +520,7 @@ Suggestions about character names, computed from the analysis: the user only ans
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
 - uses: core.episode.script.analysis.script_format_profile, core.episode.script.line_types, core.episode.script.loaded_script, core.episode.script.script_element_type
-- used by: core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
+- used by: core.episode.montage.montage_sound_cues, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
 - class `ClassifiedSegment`: A part of a line with one type, e.g. "(whispering)" inside a dialog line.
 - class `ClassifiedLine`: Typed segments of one script line, in reading order.
   - methods: cue_segment, is_cue_line, is_scene_heading_line, dialog_segments
@@ -783,7 +790,7 @@ Which sounds of the library fit a sound cue: CLAP compares the cue's words with 
 ## src/easy_saga/core/episode/sound_design/sound_cues.py
 The sound-design lines of an episode, grouped by scene, then by the ambiance they happen in.
 - uses: core.application.sound_library.file_name_words, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: ui.common.episode_selection, ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
+- used by: core.episode.montage.montage_sound_cues, ui.common.episode_selection, ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab
 - class `SoundCue`: A sound-design line: where it is, what it says, and its English words ("[porte]" → door).
 - class `AmbianceSounds`: An ambiance of a scene (None: before any place line of the scene) and the sounds heard in it.
 - class `SceneSounds`: A scene ("" before the first heading) and its ambiances, in reading order.
@@ -793,7 +800,7 @@ The sound-design lines of an episode, grouped by scene, then by the ambiance the
 ## src/easy_saga/core/episode/sound_design/sound_recommendations.py
 The sounds proposed for each sound cue of an episode, and the user's choices: saved with the episode.
 - uses: core.episode.script.line_anchor
-- used by: core.project.project_model, core.project.project_storage, ui.episode.sound_design.proposals_source, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.sound_design_tab
+- used by: core.episode.montage.montage_sound_cues, core.project.project_model, core.project.project_storage, ui.episode.sound_design.proposals_source, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.sound_design_tab
 - class `RecommendedSound`: A sound of the library (or a file the user dropped) for a cue.
   - methods: is_added_by_user
 - class `CueRecommendations`: The recommendations of one cue (its line when last saved), and the sounds the user removed from them.
@@ -1082,6 +1089,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 - connects: self.clip_margin_spin_box.valueChanged → save_clip_margin_seconds
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…
 - connects: self.language_combo.activated → lambda _index: self.language_chosen.emit(self.language_combo.currentD…
+- connects: self.sound_design_check_box.toggled → save_is_sound_design_added
 - connects: self.theme_combo.activated → lambda _index: self.theme_chosen.emit(self.theme_combo.currentData())
 - connects: self.themes_folder_button.clicked → self.themes_folder_requested
 - connects: self.themes_reload_button.clicked → self.themes_reload_requested
@@ -1670,11 +1678,11 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 - connects: self.download_button.clicked → self._on_download_clicked
 
 ## src/easy_saga/ui/common/montage_settings.py
-The montage's clip margin and fades: set in Settings ▸ General, read by the Montage tab when it builds a montage.
+The montage's clip margin, fades and sound design: set in Settings ▸ General, read by the Montage tab when it builds
 - uses: core.episode.montage.montage_plan
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`
-- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`
+- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list), one way.
@@ -1967,7 +1975,7 @@ Episode level: everything about one episode (its script, later its rushes and mo
 
 ## src/easy_saga/ui/episode/episode_page.py
 One episode's page: its sections Script | Rushes | Montage.
-- uses: core.episode.rushes.script_dialogs, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
+- uses: core.episode.montage.montage_sound_cues, core.episode.rushes.script_dialogs, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
 - class `EpisodePage`: The Script, Rushes and Montage sections of the episode.
   - signals: section_dropped(str)
@@ -2023,14 +2031,15 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 The Montage tab of an episode: generate the rough montage of its rushes as a Reaper project.
-- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: audio.audio_file_info, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
-- class `MontageTab`: A button that writes the episode's montage as a Reaper project, and what it wrote.
-  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+6 private)
+- class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
+  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+10 private)
 - constants: LAST_MONTAGE_FOLDER_SETTING, INCLUDE_GOOD_SETTING, INCLUDE_BAD_SETTING, INCLUDE_IMPROVISATION_SETTING
 - connects: check_box.toggled → lambda is_checked: self._on_kind_toggled(setting_key, is_checked)
 - connects: self.generate_button.clicked → self._on_generate_clicked
+- connects: self.sound_design_check_box.toggled → self._on_sound_design_toggled
 
 ## src/easy_saga/ui/episode/rushes/__init__.py
 The Rushes tab of an episode: drop an audio file, see its waveform, play it, seek and zoom.

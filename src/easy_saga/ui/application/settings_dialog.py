@@ -8,6 +8,7 @@ when a montage is built).
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -32,8 +33,10 @@ from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_sound_design_added,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
+    save_is_sound_design_added,
 )
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -77,6 +80,9 @@ class SettingsDialog(QDialog):
         self.clip_fade_spin_box.setDecimals(2)
         self.clip_fade_spin_box.setValue(read_clip_fade_seconds())
         self.clip_fade_spin_box.valueChanged.connect(save_clip_fade_seconds)
+        self.sound_design_check_box = QCheckBox()
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.sound_design_check_box.toggled.connect(save_is_sound_design_added)
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()
@@ -97,6 +103,7 @@ class SettingsDialog(QDialog):
         """Show the current language and appearance (without emitting)."""
         self.language_combo.setCurrentIndex(max(self.language_combo.findData(language_code), 0))
         self.color_theme_combo.setCurrentIndex(max(self.color_theme_combo.findData(theme_code), 0))
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())  # the Montage tab may have changed it
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
         """List the themes (id -> name), select the current one and show the accent color (without emitting)."""
@@ -150,6 +157,13 @@ class SettingsDialog(QDialog):
                 "(0: no fade; never more than half of the clip)."
             )
         )
+        self.sound_design_check_box.setText(self.tr("Add the sound design"))
+        self.sound_design_check_box.setToolTip(
+            self.tr(
+                "The generated Reaper project gets a Sound design folder with the sounds to use of the script's "
+                "sound cues (also in the Montage tab)."
+            )
+        )
         tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
@@ -197,6 +211,7 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.montage_header)
         general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
         general_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)
+        general_layout.addRow(self.sound_design_check_box)
         return general_tab
 
     def _show_accent_color(self) -> None:

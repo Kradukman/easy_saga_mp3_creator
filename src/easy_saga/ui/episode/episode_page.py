@@ -16,6 +16,7 @@ from easy_saga.ui.common.docking.page_buttons import add_docking_action
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.core.episode.montage.montage_sound_cues import list_montage_sound_cues
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -140,12 +141,15 @@ class EpisodePage(QWidget):
         self.script_tab.go_to_line(line_index)
 
     def _read_montage_inputs(self) -> MontageInputs:
-        """The script's dialogs and the rushes as they are now, for the Montage tab."""
+        """The script's dialogs and sound cues and the rushes as they are now, for the Montage tab."""
         return MontageInputs(
             self.script_tab.get_episode().title,
             list_dialog_lines(self.script_tab.state.corrected_script),
             self.rushes_tab.get_rush_transcripts(),
             dict(self.rushes_tab.get_rush_gains()),
+            list_montage_sound_cues(
+                self.script_tab.state.corrected_script, self.sound_design_tab.get_sound_recommendations()
+            ),
         )
 
     def _on_script_changed(self) -> None:

@@ -96,3 +96,23 @@ def test_the_fades_last_the_plans_time_and_at_most_half_of_the_clip():
     assert fade_lines(0.0, _clip()) == ["FADEIN 1 0 0 1 0 0 0", "FADEOUT 1 0 0 1 0 0 0"]
     short_clip = MontageClip("/rushes/day1.wav", 12.5, 0.4, 3.0, 0.0, "Oui.")
     assert fade_lines(1.0, short_clip) == ["FADEIN 1 0.2 0 1 0 0 0", "FADEOUT 1 0.2 0 1 0 0 0"]
+
+
+def test_the_sound_design_folder_comes_after_the_characters():
+    sounds = MontageFolder(
+        "Sound design",
+        tracks=(
+            MontageTrack("Sound 1", (_clip("/sounds/door.wav", name="[Door]"),)),
+            MontageTrack("Sound 2", (), is_muted=True),
+        ),
+    )
+    plan = MontagePlan(_plan().character_folders, sound_design_folder=sounds)
+
+    project_text = write_reaper_project(plan)
+
+    assert _track_names_and_isbus(project_text)[-3:] == [
+        ("Sound design", "1 1"),
+        ("Sound 1", "0 0"),
+        ("Sound 2", "2 -1"),
+    ]
+    assert 'FILE "/sounds/door.wav"' in project_text

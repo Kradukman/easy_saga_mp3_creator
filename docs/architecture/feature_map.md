@@ -385,9 +385,11 @@ force = the last place line of the scene; English words by `file_name_words.get_
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
-`list_dialog_lines` of the corrected script, rush transcripts, gains). Folder names are translated here
-(`MontageNames`) and passed to the core with `MontageOptions` (Good / Bad / Improvisation check boxes, remembered in
-QSettings `montage/include_*`; the clip margin and fades of the settings).
+`list_dialog_lines` of the corrected script, rush transcripts, gains, sound cues). Two sections above the button:
+Rushes (Good / Bad / Improvisation check boxes, QSettings `montage/include_*`) and Sound design (Add = QSettings
+`montage/add_sound_design`, default on, also in Settings ▸ General ▸ Montage: `ui/common/montage_settings.py`; the tab
+reads it again at each `refresh`; it reads the sounds' lengths, header only, `audio_file_info`). Folder names are
+translated here (`MontageNames`) and passed to the core with `MontageOptions` (with the clip margin and fades).
 Core `core/episode/montage/`: `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
 the kinds left out dropped → one slot per dialog in script order, every clip widened by the margin (start clamped at 0,
 speech kept aligned), all its clips start together, next slot after the latest end + `DIALOG_GAP_SECONDS`;
@@ -396,7 +398,12 @@ Good / Bad / Improvisation → tracks re-used by every dialog; any folder withou
 kind); every track `is_muted` except Good take 1; gain = `rush_gain.get_gain_db_at`
 the clip's middle) and `reaper_project.py` (`write_reaper_project`: flat `<TRACK>` list, `ISBUS` opens / closes the
 folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FADEOUT` (`MontagePlan.clip_fade_seconds`, at most half the clip), `SOFFS`,
-`VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`).
+`VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`; every folder of `MontagePlan.list_folders()`).
+Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
++ their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
+dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
+next slot waits for the longest; `MontagePlan.sound_design_folder` (after the characters): "Sound N" tracks, Nth sound of
+each cue, only Sound 1 heard.
 - Another montage format → a writer next to `reaper_project.py` from the same `MontagePlan`; a new folder rule →
   `montage_plan.py`; what the tab shows → `montage_tab.py`.
 
