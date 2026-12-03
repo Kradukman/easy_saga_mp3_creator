@@ -400,7 +400,10 @@ force = the last place line of the scene; English words by `file_name_words.get_
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
 `list_dialog_lines` of the corrected script, rush transcripts, gains, sound cues). Two sections above the button:
-Rushes (Good / Bad / Improvisation check boxes, QSettings `montage/include_*`) and Sound design (Add = QSettings
+Rushes (`montage_takes_choices.py`, `MontageTakesChoices`: a check box + color swatch per kind, Good / Bad /
+Improvisation then Not a take / Outtakes / Bloopers enabled only with a track per rush,
+`montage_settings.read_is_take_kind_included` = QSettings `montage/include_<kind>`; the `TakesLayout` radios,
+`read_takes_layout`; `choices_changed` → `refresh`) and Sound design (Add = QSettings
 `montage/add_sound_design`, default on, also in Settings ▸ General ▸ Montage: `ui/common/montage_settings.py`; the tab
 reads it again at each `refresh`; it reads the sounds' lengths, header only, `audio_file_info`). Folder names are
 translated by `montage_names.build_montage_names` (context MontageTab; also used by Ongoing to know the take folders)
@@ -416,7 +419,10 @@ speech kept aligned), all its clips start together, next slot after the latest e
 folders character → setup (only when it uses more than one: `CharacterLine` ranges of `EpisodeRecordingSetups`) →
 Good / Bad / Improvisation → tracks re-used by every dialog, or with `MontageOptions.takes_layout` COLORED_CLIPS
 (`montage_settings`, the Before tab's Takes radios) plain "<character> N" tracks (`_lay_out_takes`,
-`_build_mixed_tracks`); every take clip named "<kind>: …" and colored by kind (`_mark_take_kinds`, item `COLOR`); any
+`_build_mixed_tracks`), or with TRACK_PER_RUSH a track per (character, rush) straight in the character folder
+(`rush_tracks.build_rush_tracks`: every clip of the included kinds at its rush time; an unlinked clip goes to the
+nearest linked clip's speaker, same voice first; `cut_rush_clip` / `build_clip_name` shared with the other layouts);
+every take clip named "<kind>: …" and colored by kind (`_mark_take_kinds`, item `COLOR`); any
 folder without clips is left out (character, setup, kind); every track `is_muted` except Good take 1 / "<character> 1"; gain = `rush_gain.get_gain_db_at`
 the clip's middle) and `reaper_project.py` (`write_reaper_project`: flat `<TRACK>` list, `ISBUS` opens / closes the
 folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FADEOUT` (`MontagePlan.clip_fade_seconds`, at most half the clip), `SOFFS`,

@@ -1,6 +1,6 @@
-"""The montage's clip margin, fades, sound design, takes layout (a folder per kind or plain tracks) and colors: set in
-Settings ▸ General, read by the Montage tab when it builds a montage (the sound design and the colors are also set in
-the tab itself: one value, shown in both).
+"""The montage's clip margin, fades, sound design, kinds of take placed, takes layout and colors: set in Settings ▸
+General, read by the Montage tab when it builds a montage (the sound design and the colors are also set in the tab
+itself: one value, shown in both; the kinds and the layout in the tab only).
 
 Also how Montage ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the settings),
 and the kinds of tracks tidied with the characters (in the tab only)."""
@@ -22,11 +22,19 @@ _OLD_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"  # before the
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
 _MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_folder"…)
-_TAKE_KINDS_BY_COLOR_NAME = {
-    "good_track": TakeKind.GOOD,
-    "bad_track": TakeKind.BAD,
-    "improvisation_track": TakeKind.IMPROVISATION,
+_MONTAGE_INCLUDED_KINDS_GROUP = "montage/include_"  # + a TakeKind's value ("good"…)
+# The take kinds, in the order the Before tab shows them, and their field of MontageColors.
+MONTAGE_COLOR_NAMES_BY_KIND = {
+    TakeKind.GOOD: "good_track",
+    TakeKind.BAD: "bad_track",
+    TakeKind.IMPROVISATION: "improvisation_track",
+    TakeKind.NOT_A_TAKE: "not_a_take_clip",
+    TakeKind.OUTTAKE: "outtake_clip",
+    TakeKind.BLOOPER: "blooper_clip",
 }
+_TAKE_KINDS_BY_COLOR_NAME = {color_name: take_kind for take_kind, color_name in MONTAGE_COLOR_NAMES_BY_KIND.items()}
+# Placed until the user unchecks them; the others (placed only with a track per rush) until the user checks them.
+_KINDS_INCLUDED_AT_FIRST = frozenset({TakeKind.GOOD, TakeKind.BAD, TakeKind.IMPROVISATION})
 
 
 def read_clip_margin_seconds() -> float:
@@ -54,6 +62,16 @@ def read_is_sound_design_added() -> bool:
 
 def save_is_sound_design_added(is_added: bool) -> None:
     QSettings().setValue(MONTAGE_ADD_SOUND_DESIGN_SETTING, is_added)
+
+
+def read_is_take_kind_included(take_kind: TakeKind) -> bool:
+    """Whether the montage places the clips of this kind (good, bad and improvisation at first, not the others)."""
+    is_included_at_first = take_kind in _KINDS_INCLUDED_AT_FIRST
+    return QSettings().value(_MONTAGE_INCLUDED_KINDS_GROUP + take_kind.value, is_included_at_first, bool)
+
+
+def save_is_take_kind_included(take_kind: TakeKind, is_included: bool) -> None:
+    QSettings().setValue(_MONTAGE_INCLUDED_KINDS_GROUP + take_kind.value, is_included)
 
 
 def read_takes_layout() -> TakesLayout:

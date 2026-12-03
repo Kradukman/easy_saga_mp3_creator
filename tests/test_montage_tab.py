@@ -78,11 +78,11 @@ def test_the_project_is_written_where_the_user_chose_and_the_tab_says_what_it_ho
 def test_an_unchecked_kind_is_left_out_of_the_montage(qtbot, tmp_path):
     montage_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(montage_tab)
-    montage_tab.bad_check_box.setChecked(False)
+    montage_tab.takes_choices.kind_check_boxes[TakeKind.BAD].setChecked(False)
     assert "1 characters, 1 clips on 1 tracks" in montage_tab.status_label.text()
     reopened_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(reopened_tab)
-    assert not reopened_tab.bad_check_box.isChecked()  # remembered
+    assert not reopened_tab.takes_choices.kind_check_boxes[TakeKind.BAD].isChecked()  # remembered
 
 
 def test_each_kind_box_leaves_its_takes_out_and_no_box_leaves_nothing_to_generate(qtbot, tmp_path):
@@ -90,11 +90,13 @@ def test_each_kind_box_leaves_its_takes_out_and_no_box_leaves_nothing_to_generat
     qtbot.addWidget(montage_tab)
     montage_tab.refresh()
 
-    montage_tab.good_check_box.setChecked(False)
+    montage_tab.takes_choices.kind_check_boxes[TakeKind.GOOD].setChecked(False)
     assert "1 characters, 1 clips on 1 tracks" in montage_tab.status_label.text()  # the bad take left
-    montage_tab.bad_check_box.setChecked(False)
+    montage_tab.takes_choices.kind_check_boxes[TakeKind.BAD].setChecked(False)
     assert not montage_tab.generate_button.isEnabled()  # nothing to write
-    montage_tab.improvisation_check_box.setChecked(False)  # no improvisation here: still nothing
+    montage_tab.takes_choices.kind_check_boxes[TakeKind.IMPROVISATION].setChecked(
+        False
+    )  # no improvisation here: still nothing
     assert not montage_tab.generate_button.isEnabled()
 
 
@@ -199,13 +201,23 @@ def test_each_kind_has_its_track_color_next_to_its_check_box_and_it_is_written_i
     assert rushes_section.indexOf(montage_tab.character_colors) >= 0
     assert sound_design_section.indexOf(montage_tab.sound_design_colors) >= 0
     for check_box, swatch in (
-        (montage_tab.good_check_box, montage_tab.good_color_swatch),
-        (montage_tab.bad_check_box, montage_tab.bad_color_swatch),
-        (montage_tab.improvisation_check_box, montage_tab.improvisation_color_swatch),
+        (
+            montage_tab.takes_choices.kind_check_boxes[TakeKind.GOOD],
+            montage_tab.takes_choices.kind_swatches[TakeKind.GOOD],
+        ),
+        (
+            montage_tab.takes_choices.kind_check_boxes[TakeKind.BAD],
+            montage_tab.takes_choices.kind_swatches[TakeKind.BAD],
+        ),
+        (
+            montage_tab.takes_choices.kind_check_boxes[TakeKind.IMPROVISATION],
+            montage_tab.takes_choices.kind_swatches[TakeKind.IMPROVISATION],
+        ),
     ):
-        assert _find_layout_holding(rushes_section, check_box) is _find_layout_holding(rushes_section, swatch)
+        choices_layout = montage_tab.takes_choices.layout()
+        assert _find_layout_holding(choices_layout, check_box) is _find_layout_holding(choices_layout, swatch)
 
-    montage_tab.bad_color_swatch.color_menu.color_chosen.emit("#ff0000")
+    montage_tab.takes_choices.kind_swatches[TakeKind.BAD].color_menu.color_chosen.emit("#ff0000")
     project_path = tmp_path / "montage.rpp"
     montage_tab.generate_reaper_project(project_path)
 
@@ -241,7 +253,7 @@ def test_plain_tracks_with_clips_colored_by_kind_are_written_and_the_choice_is_r
     qtbot.addWidget(montage_tab)
     montage_tab.refresh()
 
-    montage_tab.layout_radios[TakesLayout.COLORED_CLIPS].setChecked(True)
+    montage_tab.takes_choices.layout_radios[TakesLayout.COLORED_CLIPS].setChecked(True)
     montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
 
     written_text = (tmp_path / "montage.rpp").read_text(encoding="utf-8")
@@ -252,4 +264,33 @@ def test_plain_tracks_with_clips_colored_by_kind_are_written_and_the_choice_is_r
     assert read_takes_layout() == TakesLayout.COLORED_CLIPS
     other_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(other_tab)
-    assert other_tab.layout_radios[TakesLayout.COLORED_CLIPS].isChecked()
+    assert other_tab.takes_choices.layout_radios[TakesLayout.COLORED_CLIPS].isChecked()
+
+
+def test_a_track_per_rush_enables_the_other_clips_and_writes_one_track_with_every_clip(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    takes_choices = montage_tab.takes_choices
+    assert not takes_choices.kind_check_boxes[TakeKind.BLOOPER].isEnabled()
+
+    takes_choices.layout_radios[TakesLayout.TRACK_PER_RUSH].setChecked(True)
+    assert takes_choices.kind_check_boxes[TakeKind.BLOOPER].isEnabled()
+    montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+
+    written_text = (tmp_path / "montage.rpp").read_text(encoding="utf-8")
+    assert 'NAME "JOE – day1"' in written_text and "Good take" not in written_text
+    assert 'NAME "Good: Hello all."' in written_text and 'NAME "Bad: Hello all."' in written_text
+    assert "1 characters, 2 clips on 1 tracks" in montage_tab.status_label.text()
+    assert read_takes_layout() == TakesLayout.TRACK_PER_RUSH
+
+
+def test_the_other_clips_count_only_with_a_track_per_rush(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    takes_choices = montage_tab.takes_choices
+
+    takes_choices.kind_check_boxes[TakeKind.OUTTAKE].setChecked(True)
+    assert not takes_choices.is_kind_included(TakeKind.OUTTAKE)  # a folder per kind places dialogs' takes
+    takes_choices.layout_radios[TakesLayout.TRACK_PER_RUSH].setChecked(True)
+    assert takes_choices.is_kind_included(TakeKind.OUTTAKE)

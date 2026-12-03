@@ -456,3 +456,19 @@ def test_without_a_folder_per_kind_each_setup_folder_has_its_own_plain_tracks():
         [("Normal voice", [], ["Joe Normal voice 1"]), ("VO", [], ["Joe VO 1"])],
         [],
     )
+
+
+def test_a_track_per_rush_puts_each_characters_rush_tracks_straight_in_its_folder():
+    transcript = _transcript(
+        _clip(30, 32, DIALOGS[1], TakeKind.GOOD),
+        _clip(10, 12, DIALOGS[0], TakeKind.GOOD),
+    )
+    options = MontageOptions(takes_layout=TakesLayout.TRACK_PER_RUSH)
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), MontageNames(), options)
+
+    assert [_tree(folder) for folder in plan.character_folders] == [
+        ("JOE", [], ["JOE – day1"]),
+        ("NELI", [], ["NELI – day1"]),
+    ]
+    assert [clip.position_seconds for clip in plan.list_tracks()[0].clips] == [10]  # its time in the rush

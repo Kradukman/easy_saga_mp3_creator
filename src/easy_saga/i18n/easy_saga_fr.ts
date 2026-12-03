@@ -1772,118 +1772,83 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="124"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="111"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="135"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="122"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="136"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="123"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="141"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="128"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="146"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="342"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="133"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="272"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="153"/>
-        <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like.</source>
-        <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez.</translation>
+        <location filename="../ui/episode/montage/montage_tab.py" line="140"/>
+        <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
+        <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="162"/>
-        <source>Takes:</source>
-        <translation>Prises :</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="163"/>
-        <source>A folder per kind</source>
-        <translation>Un dossier par type</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="164"/>
-        <source>Colored clips</source>
-        <translation>Clips colorés</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="166"/>
-        <source>Tracks &quot;Joe 1&quot;, &quot;Joe 2&quot;… in the character&apos;s folder; each clip has its kind&apos;s color and name.</source>
-        <translation>Pistes « Joe 1 », « Joe 2 »… dans le dossier du personnage ; chaque clip a la couleur et le nom de son type.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="118"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="105"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="148"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="135"/>
         <source>A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.</source>
         <translation>Un premier montage de l’épisode pour Reaper, dans l’ordre du script, à partir de ce qui est choisi ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="150"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="137"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
-        <source>Good takes</source>
-        <translation>Bonnes prises</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="160"/>
-        <source>Bad takes</source>
-        <translation>Prises ratées</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="161"/>
-        <source>Improvisations</source>
-        <translation>Improvisations</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_names.py" line="22"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="168"/>
+        <location filename="../ui/episode/montage/montage_names.py" line="25"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="147"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="171"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="150"/>
         <source>A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 is heard.</source>
         <translation>Un dossier Sound design avec les sons à utiliser de chaque son du script (onglet Sound design). Chaque son prend sa place entre les dialogues ; ses sons commencent ensemble, une piste chacun : seul Son 1 est audible.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="176"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="155"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="156"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="189"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="168"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="191"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="170"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
@@ -1915,28 +1880,116 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_names.py" line="20"/>
+        <source>Not a take</source>
+        <translation>Hors prise</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_names.py" line="21"/>
+        <source>Outtake</source>
+        <translation>Chute</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_names.py" line="22"/>
+        <source>Blooper</source>
+        <translation>Bêtisier</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_names.py" line="23"/>
         <source>Normal voice</source>
         <translation>Voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_names.py" line="21"/>
+        <location filename="../ui/episode/montage/montage_names.py" line="24"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_names.py" line="23"/>
+        <location filename="../ui/episode/montage/montage_names.py" line="26"/>
         <source>Sound</source>
         <translation>Son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="324"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="254"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="330"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="260"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
+    </message>
+</context>
+<context>
+    <name>MontageTakesChoices</name>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="81"/>
+        <source>Good takes</source>
+        <translation>Bonnes prises</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="82"/>
+        <source>Bad takes</source>
+        <translation>Prises ratées</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="83"/>
+        <source>Improvisations</source>
+        <translation>Improvisations</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="84"/>
+        <source>Not a take</source>
+        <translation>Hors prise</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="85"/>
+        <source>Outtakes</source>
+        <translation>Chutes</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="86"/>
+        <source>Bloopers</source>
+        <translation>Bêtisier</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="90"/>
+        <source>Also:</source>
+        <translation>Aussi :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="91"/>
+        <source>Only with a track per rush</source>
+        <translation>Seulement avec une piste par rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="92"/>
+        <source>Takes:</source>
+        <translation>Prises :</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="93"/>
+        <source>A folder per kind</source>
+        <translation>Un dossier par type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="94"/>
+        <source>Colored clips</source>
+        <translation>Clips colorés</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="96"/>
+        <source>Tracks &quot;Joe 1&quot;, &quot;Joe 2&quot;… in the character&apos;s folder; each clip has its kind&apos;s color and name.</source>
+        <translation>Pistes « Joe 1 », « Joe 2 »… dans le dossier du personnage ; chaque clip a la couleur et le nom de son type.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="98"/>
+        <source>A track per rush</source>
+        <translation>Une piste par rush</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_takes_choices.py" line="101"/>
+        <source>A track per rush in each character&apos;s folder (two characters on one rush: a track in each folder), every clip at its time in the rush, with its kind&apos;s color and name.</source>
+        <translation>Une piste par rush dans le dossier de chaque personnage (deux personnages sur un rush : une piste dans chaque dossier), chaque clip à son moment dans le rush, avec la couleur et le nom de son type.</translation>
     </message>
 </context>
 <context>

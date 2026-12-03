@@ -115,7 +115,12 @@
  },
  "core/episode/montage/montage_plan.py": {
   "named": [
-   "DIALOG_GAP_SECONDS",
+   "DIALOG_GAP_SECONDS"
+  ],
+  "inline": 0
+ },
+ "core/episode/montage/rush_tracks.py": {
+  "named": [
    "_CLIP_NAME_LENGTH"
   ],
   "inline": 0

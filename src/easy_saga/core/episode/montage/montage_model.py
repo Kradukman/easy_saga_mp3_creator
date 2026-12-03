@@ -22,10 +22,25 @@ class MontageNames:
     good_label: str = "Good"  # before a clip's name ("Good: Où étais-tu ?")
     bad_label: str = "Bad"
     improvisation_label: str = "Improvisation"
+    not_a_take_label: str = "Not a take"  # the other kinds, placed only with a track per rush
+    outtake_label: str = "Outtake"
+    blooper_label: str = "Blooper"
     normal_voice: str = "Normal voice"
     characters: str = "Characters"
     sound_design: str = "Sound design"
     sound: str = "Sound"
+
+    def get_kind_label(self, take_kind: TakeKind) -> str:
+        """The word before the name of a clip of this kind ("Good", "Not a take"…)."""
+        labels_by_kind = {
+            TakeKind.GOOD: self.good_label,
+            TakeKind.BAD: self.bad_label,
+            TakeKind.IMPROVISATION: self.improvisation_label,
+            TakeKind.NOT_A_TAKE: self.not_a_take_label,
+            TakeKind.OUTTAKE: self.outtake_label,
+            TakeKind.BLOOPER: self.blooper_label,
+        }
+        return labels_by_kind[take_kind]
 
 
 DEFAULT_CLIP_FADE_SECONDS = 0.25
@@ -36,13 +51,15 @@ class TakesLayout(Enum):
 
     FOLDER_PER_KIND = "folder_per_kind"  # a Good take, Bad take and Improvisation folder
     COLORED_CLIPS = "colored_clips"  # plain tracks "Joe 1"…, the kinds told by the clips' colors
+    TRACK_PER_RUSH = "track_per_rush"  # a track per rush the character speaks in, the clips at their rush times
 
 
 @dataclass(frozen=True)
 class MontageColors:
     """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
     colors of their kind (`take_kind_colors.DEFAULT_TAKE_KIND_COLORS` by default), the character folders dark yellow,
-    the sound design greens (its folder darker than its tracks)."""
+    the sound design greens (its folder darker than its tracks). Not a take, Outtake and Blooper color only clips (a
+    track per rush)."""
 
     good_track: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.GOOD]
     bad_track: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.BAD]
@@ -50,6 +67,21 @@ class MontageColors:
     character_folder: str = "#b7950b"
     sound_track: str = "#6fcf97"
     sound_folder: str = "#219653"
+    not_a_take_clip: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.NOT_A_TAKE]
+    outtake_clip: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.OUTTAKE]
+    blooper_clip: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.BLOOPER]
+
+    def get_kind_color(self, take_kind: TakeKind) -> str:
+        """The color of a clip (or a take track) of this kind."""
+        colors_by_kind = {
+            TakeKind.GOOD: self.good_track,
+            TakeKind.BAD: self.bad_track,
+            TakeKind.IMPROVISATION: self.improvisation_track,
+            TakeKind.NOT_A_TAKE: self.not_a_take_clip,
+            TakeKind.OUTTAKE: self.outtake_clip,
+            TakeKind.BLOOPER: self.blooper_clip,
+        }
+        return colors_by_kind[take_kind]
 
 
 @dataclass(frozen=True)
@@ -60,6 +92,8 @@ class MontageOptions:
         clip_margin_seconds: Added before the start and after the end of every clip.
         clip_fade_seconds: The fade in and the fade out of every clip.
         is_good_included, is_bad_included, is_improvisation_included: Which kinds of take are placed.
+        is_not_a_take_included, is_outtake_included, is_blooper_included: Which other clips are placed (only with a
+            track per rush: the other layouts place the takes of dialogs).
         is_sound_design_included: The sound cues are placed, in a Sound design folder.
         takes_layout: How each character's takes are laid out (`TakesLayout`).
         colors: The colors of the tracks and folders.
@@ -70,6 +104,9 @@ class MontageOptions:
     is_good_included: bool = True
     is_bad_included: bool = True
     is_improvisation_included: bool = True
+    is_not_a_take_included: bool = False
+    is_outtake_included: bool = False
+    is_blooper_included: bool = False
     is_sound_design_included: bool = False
     takes_layout: TakesLayout = TakesLayout.FOLDER_PER_KIND
     colors: MontageColors = MontageColors()
@@ -81,6 +118,18 @@ class MontageOptions:
             IMPROVISATION_TAG: self.is_improvisation_included,
         }
         return included_by_tag[tag]
+
+    def is_kind_included(self, take_kind: TakeKind) -> bool:
+        """Whether the clips of this kind are placed (with a track per rush)."""
+        included_by_kind = {
+            TakeKind.GOOD: self.is_good_included,
+            TakeKind.BAD: self.is_bad_included,
+            TakeKind.IMPROVISATION: self.is_improvisation_included,
+            TakeKind.NOT_A_TAKE: self.is_not_a_take_included,
+            TakeKind.OUTTAKE: self.is_outtake_included,
+            TakeKind.BLOOPER: self.is_blooper_included,
+        }
+        return included_by_kind[take_kind]
 
 
 @dataclass(frozen=True)

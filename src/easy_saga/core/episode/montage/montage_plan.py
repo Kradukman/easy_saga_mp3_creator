@@ -11,8 +11,12 @@ Or, with plain tracks (`MontageOptions.takes_layout` COLORED_CLIPS): the charact
 holds plain tracks "Joe 1", "Joe 2"… (inside a setup "Joe Phone 1"…), re-used the same way, each dialog's clips
 stacked good, then bad, then improvisation; only the first track is heard.
 
-Every take's clip is named "<kind>: <dialog beginning>" ("Good: Où étais-tu ?") and has its kind's color, in both
-layouts.
+Or, with a track per rush (`TakesLayout.TRACK_PER_RUSH`, `rush_tracks.py`): the character's folder holds one track
+per rush it speaks in, the clips at their time in the rush (not aligned with the script), with the other kinds too
+(not a take, outtakes, bloopers) when the user includes them; no setup folders, no track muted.
+
+Every take's clip is named "<kind>: <dialog beginning>" ("Good: Où étais-tu ?") and has its kind's color, in every
+layout.
 
 Sound design (when included): a "Sound design" folder after the characters, its tracks re-used the same way: the first
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
@@ -24,9 +28,9 @@ Time: the dialogs follow the script, all characters together. Every clip of a di
 user picks one in the editor); the next dialog starts `DIALOG_GAP_SECONDS` after the end of the longest one. A dialog
 without any clip takes no time. Each clip is widened by the margin of the options on both sides (never before the
 rush's start), its speech staying aligned with the other takes of its dialog. Outtakes, bloopers, "not a take" and
-clips linked to no dialog are left out. A sound cue takes its own time like a dialog, between the dialogs around its
-line: its sounds (whole files) start together and the next dialog starts after the longest one; a cue without a sound
-whose length is known takes no time.
+clips linked to no dialog are left out (except with a track per rush). A sound cue takes its own time like a dialog,
+between the dialogs around its line: its sounds (whole files) start together and the next dialog starts after the
+longest one; a cue without a sound whose length is known takes no time.
 """
 
 from collections.abc import Mapping
@@ -47,16 +51,16 @@ from easy_saga.core.episode.montage.montage_model import (
     TakesLayout,
 )
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
+from easy_saga.core.episode.montage.rush_tracks import build_clip_name, build_rush_tracks, cut_rush_clip
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_db_at
+from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 
 DIALOG_GAP_SECONDS = 0.5
-_CLIP_NAME_LENGTH = 40  # characters of the dialog shown as the clip's name
 _NORMAL_VOICE_SETUP_ID = ""  # the setup id of the normal voice (see recording_setups.CharacterLine)
 
 
@@ -84,16 +88,9 @@ def build_montage_plan(
         line_index: _mark_take_kinds(dialog_clips, names, options.colors)
         for line_index, dialog_clips in clips_by_dialog.items()
     }
-    character_folders = []
-    for speaker, speaker_dialogs in _group_dialogs_by_speaker(dialog_lines).items():
-        character = find_project_character(recording_setups.characters, speaker)
-        setup_ids = _find_dialog_setup_ids(speaker_dialogs, character, recording_setups)
-        character_name = character.name if character else speaker
-        character_folder = _build_character_folder(
-            character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names, options
-        )
-        if character_folder.folders or character_folder.tracks:
-            character_folders.append(character_folder)
+    character_folders = _build_character_folders(
+        dialog_lines, transcripts, gains_by_path, recording_setups, clips_by_dialog, names, options
+    )
     colors = options.colors
     characters_folder = None
     if character_folders:
@@ -103,6 +100,43 @@ def build_montage_plan(
     if sound_design_folder is not None:
         sound_design_folder = _color_folder(sound_design_folder, colors.sound_folder, colors.sound_track)
     return MontagePlan(characters_folder, options.clip_fade_seconds, sound_design_folder)
+
+
+def _build_character_folders(
+    dialog_lines: tuple[DialogLine, ...],
+    transcripts: tuple[RushTranscript, ...],
+    gains_by_path: Mapping[str, RushGain],
+    recording_setups: EpisodeRecordingSetups,
+    clips_by_dialog: Mapping[int, _DialogClips],
+    names: MontageNames,
+    options: MontageOptions,
+) -> list[MontageFolder]:
+    """The folder of each character that has clips, in order of first speech: its takes laid out by dialog, or (a
+    track per rush) its rushes' tracks."""
+    dialogs_by_speaker = _group_dialogs_by_speaker(dialog_lines)
+    characters = {
+        speaker: find_project_character(recording_setups.characters, speaker) for speaker in dialogs_by_speaker
+    }
+    character_names = {speaker: character.name if character else speaker for speaker, character in characters.items()}
+    is_track_per_rush = options.takes_layout == TakesLayout.TRACK_PER_RUSH
+    rush_tracks_by_speaker = (
+        build_rush_tracks(transcripts, dialog_lines, gains_by_path, names, options, character_names)
+        if is_track_per_rush
+        else {}
+    )
+    character_folders = []
+    for speaker, speaker_dialogs in dialogs_by_speaker.items():
+        character, character_name = characters[speaker], character_names[speaker]
+        if is_track_per_rush:
+            character_folder = MontageFolder(character_name, tracks=tuple(rush_tracks_by_speaker.get(speaker, ())))
+        else:
+            setup_ids = _find_dialog_setup_ids(speaker_dialogs, character, recording_setups)
+            character_folder = _build_character_folder(
+                character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names, options
+            )
+        if character_folder.folders or character_folder.tracks:
+            character_folders.append(character_folder)
+    return character_folders
 
 
 def _color_folder(folder: MontageFolder, folder_color: str, track_color: str = "") -> MontageFolder:
@@ -172,7 +206,7 @@ def _build_cue_clips(
     """The cue's sounds whose length is known, each a whole file starting at `position_seconds`, as it sounds."""
     return [
         MontageClip(
-            sound_path, 0.0, sound_lengths_by_path[sound_path], position_seconds, 0.0, _build_clip_name(sound_cue.text)
+            sound_path, 0.0, sound_lengths_by_path[sound_path], position_seconds, 0.0, build_clip_name(sound_cue.text)
         )
         for sound_path in sound_cue.sound_paths
         if sound_path in sound_lengths_by_path
@@ -190,21 +224,15 @@ def _build_clip(
     """One take of a dialog as a clip of the montage, widened by the margin, with its tag."""
     rush_path, row = clip_place
     transcript = transcripts_by_path[rush_path]
-    segment = transcript.segments[row]
-    middle_seconds = (segment.start_seconds + segment.end_seconds) / 2
-    gain_db = get_gain_db_at(gains_by_path.get(rush_path, RushGain()), middle_seconds)
     margin_seconds = options.clip_margin_seconds
-    clip_start_seconds = max(0.0, segment.start_seconds - margin_seconds)
-    clip_end_seconds = segment.end_seconds + margin_seconds
     # The speech of every take starts `margin` after the dialog's position, even when the rush starts too early.
-    cut_margin_seconds = margin_seconds - (segment.start_seconds - clip_start_seconds)
-    clip = MontageClip(
+    clip = cut_rush_clip(
         rush_path,
-        clip_start_seconds,
-        clip_end_seconds - clip_start_seconds,
-        position_seconds + cut_margin_seconds,
-        gain_db,
-        _build_clip_name(dialog_line.text),
+        transcript.segments[row],
+        gains_by_path.get(rush_path, RushGain()),
+        margin_seconds,
+        position_seconds + margin_seconds,
+        build_clip_name(dialog_line.text),
     )
     return _get_tag(transcript.clip_marks[row].kind), clip
 
@@ -216,12 +244,6 @@ def _get_tag(kind: TakeKind | None) -> str:
     if kind == TakeKind.BAD:
         return BAD_TAG
     return GOOD_TAG
-
-
-def _build_clip_name(dialog_text: str) -> str:
-    if len(dialog_text) <= _CLIP_NAME_LENGTH:
-        return dialog_text
-    return dialog_text[:_CLIP_NAME_LENGTH].rstrip() + "…"
 
 
 def _group_dialogs_by_speaker(dialog_lines: tuple[DialogLine, ...]) -> dict[str, list[DialogLine]]:

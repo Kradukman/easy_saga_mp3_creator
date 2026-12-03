@@ -55,6 +55,14 @@ def test_every_change_is_announced_and_reset_gives_the_defaults_back(qtbot):
     assert read_take_color(TakeKind.OUTTAKE, RUSHES) == DEFAULT_TAKE_KIND_COLORS[TakeKind.OUTTAKE]
 
 
-def test_rushes_shows_every_kind_and_the_montage_its_three_kinds_of_take():
+def test_rushes_and_the_montage_show_every_kind():
     assert set(list_feature_kinds(RUSHES)) == set(TakeKind) == set(list_feature_kinds(None))
-    assert list_feature_kinds(MONTAGE) == (TakeKind.GOOD, TakeKind.BAD, TakeKind.IMPROVISATION)
+    assert set(list_feature_kinds(MONTAGE)) == set(TakeKind)  # a track per rush places them all
+
+
+def test_the_montages_own_color_of_another_kind_is_kept_apart():
+    save_are_take_colors_shared(False)
+    save_take_color(TakeKind.BLOOPER, "#123456", MONTAGE)
+
+    assert read_take_color(TakeKind.BLOOPER, MONTAGE) == "#123456"
+    assert read_take_color(TakeKind.BLOOPER, RUSHES) != "#123456"

@@ -30,7 +30,7 @@ def test_shared_one_row_of_every_kind_and_unchecked_a_row_per_feature(qtbot):
     take_color_settings.shared_check_box.setChecked(False)
 
     assert _shown_rows(take_color_settings) == [RUSHES, MONTAGE]
-    assert list(take_color_settings.rows[MONTAGE].swatches) == [TakeKind.GOOD, TakeKind.BAD, TakeKind.IMPROVISATION]
+    assert len(take_color_settings.rows[MONTAGE].swatches) == len(TakeKind)
 
 
 def test_a_color_picked_in_a_features_row_is_that_features_only_and_reset_gives_the_default(qtbot):

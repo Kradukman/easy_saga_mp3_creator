@@ -1,7 +1,7 @@
 """Settings ▸ General ▸ Take colors: the colors of the kinds of take, the same in every feature or each feature's own.
 
 "Same take colors in every feature" checked (the default): one row of swatches, every kind, used by Rushes and the
-Montage. Unchecked: a row per feature (`TakeColorFeature`: Rushes every kind, Montage good, bad and improvisation).
+Montage. Unchecked: a row per feature (`TakeColorFeature`: Rushes and Montage, every kind).
 Each row has its Reset. The values live in `ui/common/take_colors.py`; a change made elsewhere (the Montage tab's
 swatches) is shown at once.
 """
