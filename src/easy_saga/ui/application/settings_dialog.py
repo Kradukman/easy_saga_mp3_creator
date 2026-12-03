@@ -34,9 +34,11 @@ from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_new_project_created_when_tidying,
     read_is_sound_design_added,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
+    save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
@@ -88,6 +90,10 @@ class SettingsDialog(QDialog):
             ("good_track", "bad_track", "improvisation_track", "character_folder")
         )
         self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
+        self.tidying_combo = QComboBox()
+        self.tidying_combo.addItems(["", ""])  # edit the original, create a new project (texts in retranslate)
+        self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
+        self.tidying_combo.activated.connect(lambda index: save_is_new_project_created_when_tidying(index == 1))
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()
@@ -112,6 +118,7 @@ class SettingsDialog(QDialog):
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
+        self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
         """List the themes (id -> name), select the current one and show the accent color (without emitting)."""
@@ -154,7 +161,7 @@ class SettingsDialog(QDialog):
             self.settings_tabs.setTabText(tab_index, tab_title)
 
     def _retranslate_montage(self) -> None:
-        """The Montage rows: clip margin, fades, sound design and colors."""
+        """The Montage rows: clip margin, fades, sound design, colors and how a Reaper project is tidied."""
         self.montage_header.setText(self.tr("Montage"))
         self.clip_margin_label.setText(self.tr("Clip margin:"))
         self.clip_margin_spin_box.setSuffix(self.tr(" s"))
@@ -181,6 +188,12 @@ class SettingsDialog(QDialog):
         )
         self.character_colors_label.setText(self.tr("Character colors:"))
         self.sound_design_colors_label.setText(self.tr("Sound design colors:"))
+        self.tidying_label.setText(self.tr("Tidying a Reaper project:"))
+        self.tidying_combo.setItemText(0, self.tr("Edit the original project"))
+        self.tidying_combo.setItemText(1, self.tr("Create a new project"))
+        self.tidying_combo.setToolTip(
+            self.tr("Montage ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).")
+        )
 
     def _build_look_controls(self) -> None:
         """Theme (with its folder and reload buttons), appearance, accent color."""
@@ -208,6 +221,7 @@ class SettingsDialog(QDialog):
         self.look_header, self.other_header, self.montage_header = QLabel(), QLabel(), QLabel()
         self.clip_margin_label, self.clip_fade_label = QLabel(), QLabel()
         self.character_colors_label, self.sound_design_colors_label = QLabel(), QLabel()
+        self.tidying_label = QLabel()
         for header_label in (self.look_header, self.other_header, self.montage_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
@@ -229,6 +243,7 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.sound_design_check_box)
         general_layout.addRow(self.character_colors_label, self.character_colors)
         general_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
+        general_layout.addRow(self.tidying_label, self.tidying_combo)
         return general_tab
 
     def _show_accent_color(self) -> None:

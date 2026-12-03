@@ -96,3 +96,14 @@ def test_an_episode_saved_with_a_single_rush_or_none_opens(tmp_path: Path):
     json_episode["rush_path"] = "/rushes/old.wav"  # saved before several rushes
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     assert load_project(project_folder).project.episodes[0].rush_paths == ("/rushes/old.wav",)
+
+
+def test_a_project_saved_before_the_reaper_track_kinds_opens_without_any(tmp_path: Path):
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, _build_project(tmp_path))
+    project_file = project_folder / PROJECT_FILE_NAME
+    json_project = json.loads(project_file.read_text(encoding="utf-8"))
+    del json_project["reaper_track_kinds"]
+    project_file.write_text(json.dumps(json_project), encoding="utf-8")
+
+    assert load_project(project_folder).project.reaper_track_kinds == ()

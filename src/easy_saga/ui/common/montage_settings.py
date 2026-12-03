@@ -1,15 +1,21 @@
 """The montage's clip margin, fades, sound design and colors: set in Settings ▸ General, read by the Montage tab when it
-builds a montage (the sound design and the colors are also set in the tab itself: one value, shown in both)."""
+builds a montage (the sound design and the colors are also set in the tab itself: one value, shown in both).
+
+Also how Montage ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the settings),
+and the kinds of tracks tidied with the characters (in the tab only)."""
 
 from dataclasses import fields, replace
 
 from PySide6.QtCore import QSettings
 
 from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors
+from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
+MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
+_MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
 _MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("good_track"…)
 
 
@@ -55,3 +61,22 @@ def read_montage_colors() -> MontageColors:
 def save_montage_color(color_name: str, color: str) -> None:
     """Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb"."""
     QSettings().setValue(_MONTAGE_COLORS_GROUP + color_name, color)
+
+
+def read_is_new_project_created_when_tidying() -> bool:
+    """Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is
+    edited, after its backup)."""
+    return QSettings().value(MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING, False, bool)
+
+
+def save_is_new_project_created_when_tidying(is_created: bool) -> None:
+    QSettings().setValue(MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING, is_created)
+
+
+def read_is_kind_tidied(kind: TrackKind) -> bool:
+    """Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first)."""
+    return QSettings().value(_MONTAGE_TIDIED_KINDS_GROUP + kind.value, False, bool)
+
+
+def save_is_kind_tidied(kind: TrackKind, is_tidied: bool) -> None:
+    QSettings().setValue(_MONTAGE_TIDIED_KINDS_GROUP + kind.value, is_tidied)

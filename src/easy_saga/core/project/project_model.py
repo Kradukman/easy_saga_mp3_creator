@@ -162,6 +162,8 @@ class Project:
     `dismissed_similar_pairs` holds the pairs of character names said to be different characters
     in the Characters tab (sorted pairs); each episode also keeps its own answers.
     `dictionary_words` are the words the user added to the spelling dictionary (slang, places…), for every episode.
+    `reaper_track_kinds` are the kinds the user gave to Reaper tracks when tidying a project (Montage ▸ Ongoing): each
+    track name, folded and without its number, with its kind ("bruitages", "sound_design"), for every episode.
     """
 
     name: str
@@ -171,6 +173,7 @@ class Project:
     actors: tuple[Actor, ...] = ()
     dismissed_similar_pairs: tuple[tuple[str, str], ...] = ()
     dictionary_words: tuple[str, ...] = ()
+    reaper_track_kinds: tuple[tuple[str, str], ...] = ()
 
     def find_episode(self, episode_id: str) -> Episode | None:
         return next((episode for episode in self.episodes if episode.episode_id == episode_id), None)

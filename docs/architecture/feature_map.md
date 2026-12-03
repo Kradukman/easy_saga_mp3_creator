@@ -384,7 +384,7 @@ force = the last place line of the scene; English words by `file_name_words.get_
 ## Montage — `ui/episode/montage/`
 `montage_section.py` (`MontageSection`, area `montage`): view buttons Before | Ongoing over an `AreaStack`, like
 `RushesSection`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
-`ongoing_montage_tab.py` (area `montage.ongoing`, a "to come" note: analysing a Reaper project being edited, spec 03).
+`ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below).
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
@@ -392,7 +392,8 @@ are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_i
 Rushes (Good / Bad / Improvisation check boxes, QSettings `montage/include_*`) and Sound design (Add = QSettings
 `montage/add_sound_design`, default on, also in Settings ▸ General ▸ Montage: `ui/common/montage_settings.py`; the tab
 reads it again at each `refresh`; it reads the sounds' lengths, header only, `audio_file_info`). Folder names are
-translated here (`MontageNames`) and passed to the core with `MontageOptions` (with the clip margin and fades).
+translated by `montage_names.build_montage_names` (context MontageTab; also used by Ongoing to know the take folders)
+and passed to the core with `MontageOptions` (with the clip margin and fades).
 Colors: `ui/common/montage_color_buttons.py`: `MontageColorSwatch` (one color, `ColorMenu`; Rushes: one per kind next to
 its check box) and `MontageColorButtons` (a row of labeled swatches + Reset, which also resets `other_swatches`), also in
 Settings ▸ General ▸ Montage; saved by `montage_settings.read_montage_colors` / `save_montage_color` (QSettings
@@ -413,8 +414,27 @@ Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound desi
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
 next slot waits for the longest; `MontagePlan.sound_design_folder` (after the characters): "Sound N" tracks, Nth sound of
 each cue, only Sound 1 heard.
+Ongoing (`OngoingMontageTab`): an `.rpp` dropped (`FileDrop`) or chosen → `reaper_project_reading.read_reaper_project`
+→ `reaper_project_tidying.list_project_tracks` in a multi-select `DataTree` (Kind column: `ColumnChoices.choose_rows`,
+Character for folders only; `_Context.recognize`: chosen, saved, a character's name as a whole word
+(`build_whole_word_pattern`), `recognize_track_kind`, then a folder right inside Characters/Personnages; the same
+recognition drives `plan_tidying`), the characters found named above it; "Also tidy" Sound design / Music / Ambiance and Edit the
+original / Create a new project (QSettings `montage/tidy/<kind>`, `montage/tidy_creates_new_project`, the latter also in
+Settings ▸ General ▸ Montage) → Tidy → `reaper_tidying_flow.tidy_reaper_project`: backup (`build_backup_path`:
+`<project>/reaper_backups/<episode id>/<name> <date>.rpp`) → `plan_tidying` → `AskedTracksDialog` for removable tracks
+with effects / sends / automation → `apply_tidying` → `write_text_atomically` (original, or `choose_tidied_project_path`).
+Kinds chosen by hand → asked → `track_kinds_saved` → `EpisodePages.reaper_track_kinds_saved` →
+`ProjectController.add_reaper_track_kinds` (`Project.reaper_track_kinds`, project.json); the controller also pushes the
+project folder and the kinds down (`EpisodePages.set_project_folder` / `set_reaper_track_kinds`, like the dictionary).
+Core: `reaper_project_reading.py` (`ReaperProject`: head lines, `ReaperTrack` own lines + `ReaperItem`s, tail lines;
+written back unchanged but for NAME / ISBUS / MUTESOLO / AUXRECV / items; `build_track_tree` from ISBUS) and
+`reaper_project_tidying.py` (a character folder = a folder named after a project character or a speaker; its take folders
+merged, its other folders packed apart with "<character> <folder>" as prefix; packing = interval partitioning of clip
+blocks (overlaps on one track stay together) → "<prefix> N", unmuted; `_prune` removes leftovers and emptied folders, or
+asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-indexes AUXRECV).
 - Another montage format → a writer next to `reaper_project.py` from the same `MontagePlan`; a new folder rule →
-  `montage_plan.py`; what the tab shows → `montage_tab.py`.
+  `montage_plan.py`; what the tab shows → `montage_tab.py`. A new tidying rule → `reaper_project_tidying.py`; another
+  setting of a Reaper track read or changed → `ReaperTrack` in `reaper_project_reading.py`.
 
 ## Script tab — `ui/episode/script/` (the biggest feature)
 `script_tab.py` (`ScriptTab`, ~390 lines) only assembles and wires: widgets built by `script_tab_widgets.py`
@@ -584,8 +604,10 @@ each cue, only Sound 1 heard.
 
 ## Shared core — `core/common/` (no Qt; `audio/` and `ml/` may use it too)
 - `text_folding.py` (accents, œ/æ/ß, words), `file_writing.py` (written whole: project, transcripts, library list,
-  Reaper list, AI cache, waveform cache; `read_json_or_none`), `vectors.py` (`normalize`, `normalize_rows`, `dot`),
-  `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list), `spelling_dictionaries.py` (loaded once).
+  Reaper list, AI cache, waveform cache; `read_json_or_none`; `format_file_date` for dated copies: configuration
+  history, Reaper backups; `find_free_path`), `vectors.py` (`normalize`, `normalize_rows`, `dot`),
+  `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list; `split_reaper_line` reads a line back),
+  `spelling_dictionaries.py` (loaded once).
 - `core/episode/script/line_anchor.py`: a saved decision found again on its line after edits (structure, types,
   speakers, clip links, sound recommendations). `ml/onnx_session.py`: ONNX models on the CPU.
 

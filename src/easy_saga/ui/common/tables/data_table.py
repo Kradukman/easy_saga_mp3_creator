@@ -332,8 +332,9 @@ class DataTree(DataTable):
         row_key: Callable[[Row], Hashable],
         children: Callable[[Row], list[Row]],
         parent: QWidget | None = None,
+        is_multi_select: bool = False,
     ) -> None:
-        super().__init__(columns, row_key, children, parent)
+        super().__init__(columns, row_key, children, parent, is_multi_select=is_multi_select)
 
 
 class _RowFilterModel(QSortFilterProxyModel):

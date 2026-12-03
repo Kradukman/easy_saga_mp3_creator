@@ -135,9 +135,10 @@ class EpisodePage(QWidget):
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
         """The episode's characters (with their setups and actors): the Script tab shows the setups, the montage gives
-        them folders, the rushes' linking uses who plays whom."""
+        them folders (and knows them when tidying a Reaper project), the rushes' linking uses who plays whom."""
         self.script_tab.set_recording_setups(recording_setups)
         self.montage_tab.set_recording_setups(recording_setups)
+        self.montage_section.ongoing_tab.set_recording_setups(recording_setups)
         self.rushes_tab.set_project_characters(recording_setups.characters)
 
     def show_script_line(self, line_index: int) -> None:
@@ -156,6 +157,7 @@ class EpisodePage(QWidget):
             list_montage_sound_cues(
                 self.script_tab.state.corrected_script, self.sound_design_tab.get_sound_recommendations()
             ),
+            self.script_tab.get_episode().episode_id,
         )
 
     def _on_script_changed(self) -> None:

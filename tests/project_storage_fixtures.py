@@ -102,4 +102,5 @@ def _build_project(tmp_path: Path) -> Project:
         page_layouts=(custom_layout,),
         dismissed_similar_pairs=(("Dupond", "Dupont"),),
         dictionary_words=("glandouille", "Kergaria"),
+        reaper_track_kinds=(("bruitages", "sound_design"),),
     )

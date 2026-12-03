@@ -5,8 +5,10 @@ from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_new_project_created_when_tidying,
     read_is_sound_design_added,
     read_montage_colors,
+    save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
     save_montage_color,
 )
@@ -61,6 +63,24 @@ def test_the_montage_row_turns_the_sound_design_off_and_shows_a_change_made_in_t
     save_is_sound_design_added(True)  # checked again in the Montage tab
     settings_dialog.show_choices("en", "system")
     assert sound_design_check_box.isChecked()
+
+
+def test_the_tidying_choice_is_set_here_and_follows_a_change_made_in_the_ongoing_tab(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    tidying_combo = settings_dialog.tidying_combo
+    assert settings_dialog.tidying_label.text() == "Tidying a Reaper project:"
+    assert [tidying_combo.itemText(index) for index in range(2)] == [
+        "Edit the original project",
+        "Create a new project",
+    ]
+    assert tidying_combo.currentIndex() == 0
+
+    tidying_combo.activated.emit(1)
+    assert read_is_new_project_created_when_tidying()
+
+    save_is_new_project_created_when_tidying(False)  # chosen again in the Ongoing tab
+    settings_dialog.show_choices("en", "system")
+    assert tidying_combo.currentIndex() == 0
 
 
 def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage_tab(qtbot):

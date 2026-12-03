@@ -24,7 +24,7 @@ class MontageSection(DockableArea):
     def __init__(self, read_montage_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage", has_title_bar=False)
         self.before_tab = MontageTab(read_montage_inputs)
-        self.ongoing_tab = OngoingMontageTab()
+        self.ongoing_tab = OngoingMontageTab(read_montage_inputs)
         self._pages = (self.before_tab, self.ongoing_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))

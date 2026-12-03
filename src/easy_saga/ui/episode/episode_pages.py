@@ -41,11 +41,14 @@ class EpisodePages(QStackedWidget):
     character_rename_typed = Signal(str, str)  # old name, new name typed in place (a table cell)
     dictionary_word_added = Signal(str)  # a word added to the project's spelling dictionary (from a script)
     characters_merge_requested = Signal(str, str)  # merged name, kept name ("Same character" in an episode)
+    reaper_track_kinds_saved = Signal(object)  # tuple[(kind key, kind value)]: kinds of Reaper tracks to remember
 
     def __init__(self) -> None:
         super().__init__()
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
         self._dictionary_words: tuple[str, ...] = ()
+        self._project_folder: Path | None = None  # where the Reaper projects' backups go (None: not saved yet)
+        self._reaper_track_kinds: tuple[tuple[str, str], ...] = ()
         self._highlight_own_colors: dict[str, str] = {}  # given to the episodes added later too
         # What the user shows as tabs (the other sections and lists are in the project tree or hidden).
         self._tab_sections: list[str] = list(SECTIONS)
@@ -187,6 +190,18 @@ class EpisodePages(QStackedWidget):
         for tab_index in range(self.count()):
             self.get_script_tab(tab_index).spelling.set_dictionary_words(dictionary_words)
 
+    def set_project_folder(self, project_folder: Path | None) -> None:
+        """The project was opened or saved (None: not saved yet): Montage ▸ Ongoing keeps its backups there."""
+        self._project_folder = project_folder
+        for page_index in range(self.count()):
+            self.get_episode_page(page_index).montage_section.ongoing_tab.set_project_folder(project_folder)
+
+    def set_reaper_track_kinds(self, reaper_track_kinds: tuple[tuple[str, str], ...]) -> None:
+        """The kinds of Reaper tracks the project remembers: every episode's Montage ▸ Ongoing recognizes them."""
+        self._reaper_track_kinds = reaper_track_kinds
+        for page_index in range(self.count()):
+            self.get_episode_page(page_index).montage_section.ongoing_tab.set_saved_track_kinds(reaper_track_kinds)
+
     def set_project_name_knowledge(self, knowledge_by_episode_id: dict[str, ProjectNameKnowledge]) -> None:
         """Give each episode what the other episodes know about character names."""
         for tab_index in range(self.count()):
@@ -283,6 +298,10 @@ class EpisodePages(QStackedWidget):
         script_tab.set_custom_layouts(self._custom_layouts)
         script_tab.spelling.set_dictionary_words(self._dictionary_words)
         script_tab.spelling.dictionary_word_added.connect(self.dictionary_word_added)
+        ongoing_tab = episode_page.montage_section.ongoing_tab
+        ongoing_tab.set_project_folder(self._project_folder)
+        ongoing_tab.set_saved_track_kinds(self._reaper_track_kinds)
+        ongoing_tab.track_kinds_saved.connect(self.reaper_track_kinds_saved)
         script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.rushes_tab.rushes_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.sound_design_tab.recommendations_changed.connect(

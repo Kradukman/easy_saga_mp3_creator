@@ -128,6 +128,7 @@ def load_project(project_folder: Path) -> LoadedProject:
             for first_name, second_name in json_project.get("dismissed_similar_pairs", [])
         )
         dictionary_words = tuple(str(word) for word in json_project.get("dictionary_words", []))
+        reaper_track_kinds = tuple((str(name), str(kind)) for name, kind in json_project.get("reaper_track_kinds", []))
     except (KeyError, TypeError, ValueError) as error:
         raise ProjectFileError(f"Damaged project file: {error}") from error
     episodes, unreadable_episode_files = _load_episodes(project_folder, episode_entries)
@@ -139,6 +140,7 @@ def load_project(project_folder: Path) -> LoadedProject:
         actors=actors,
         dismissed_similar_pairs=dismissed_similar_pairs,
         dictionary_words=dictionary_words,
+        reaper_track_kinds=reaper_track_kinds,
     )
     return LoadedProject(project, unreadable_episode_files)
 
@@ -332,6 +334,7 @@ def _project_to_json(project: Project) -> dict:
         "actors": [_actor_to_json(actor) for actor in project.actors],
         "dismissed_similar_pairs": [list(dismissed_pair) for dismissed_pair in project.dismissed_similar_pairs],
         "dictionary_words": list(project.dictionary_words),
+        "reaper_track_kinds": [list(track_kind) for track_kind in project.reaper_track_kinds],
     }
 
 

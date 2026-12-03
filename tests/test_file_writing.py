@@ -1,9 +1,13 @@
 """Files written whole or not at all, and JSON files read with a fallback."""
 
+from datetime import datetime
+
 import pytest
 
 from easy_saga.core.common.file_writing import (
     TEMPORARY_SUFFIX,
+    find_free_path,
+    format_file_date,
     read_json_or_none,
     write_file_atomically,
     write_json_atomically,
@@ -49,3 +53,20 @@ def test_a_missing_or_broken_json_file_reads_as_none(tmp_path):
 
     assert read_json_or_none(tmp_path / "missing.json", "test file") is None
     assert read_json_or_none(broken_path, "test file") is None
+
+
+def test_a_free_path_is_the_wished_one_or_the_first_number_not_taken(tmp_path):
+    wished_path = tmp_path / "Episode 1.rpp"
+    assert find_free_path(wished_path) == wished_path
+
+    wished_path.write_text("")
+    (tmp_path / "Episode 1 2.rpp").write_text("")
+
+    assert find_free_path(wished_path) == tmp_path / "Episode 1 3.rpp"
+
+
+def test_a_file_date_sorts_in_time_order():
+    earlier = format_file_date(datetime(2026, 12, 3, 9, 5, 7))
+    later = format_file_date(datetime(2026, 12, 3, 10, 0, 0, 1))
+
+    assert earlier == "20261203-090507-000000" and earlier < later

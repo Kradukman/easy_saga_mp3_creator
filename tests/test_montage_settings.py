@@ -1,13 +1,18 @@
-"""The montage's clip margin, fades, sound design and colors, application settings."""
+"""The montage's clip margin, fades, sound design, colors and Reaper tidying choices, application settings."""
 
 from easy_saga.core.episode.montage.montage_plan import MontageColors
+from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_kind_tidied,
+    read_is_new_project_created_when_tidying,
     read_is_sound_design_added,
     read_montage_colors,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
+    save_is_kind_tidied,
+    save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
     save_montage_color,
 )
@@ -43,3 +48,19 @@ def test_the_colors_are_the_yellows_and_greens_until_the_user_changes_one():
     save_montage_color("sound_folder", "#123456")
 
     assert read_montage_colors() == MontageColors(sound_folder="#123456")
+
+
+def test_tidying_edits_the_original_until_the_user_chooses_a_new_project():
+    assert not read_is_new_project_created_when_tidying()
+
+    save_is_new_project_created_when_tidying(True)
+
+    assert read_is_new_project_created_when_tidying()
+
+
+def test_no_other_kind_is_tidied_until_the_user_checks_it():
+    assert not any(read_is_kind_tidied(kind) for kind in TrackKind)
+
+    save_is_kind_tidied(TrackKind.MUSIC, True)
+
+    assert [kind for kind in TrackKind if read_is_kind_tidied(kind)] == [TrackKind.MUSIC]

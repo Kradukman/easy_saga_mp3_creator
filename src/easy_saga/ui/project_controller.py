@@ -98,6 +98,7 @@ class ProjectController(QObject):
         episode_pages.marker_staged.connect(self.stage_marker)
         episode_pages.character_color_chosen.connect(self.set_character_highlight_color)
         episode_pages.dictionary_word_added.connect(self.add_dictionary_word)
+        episode_pages.reaper_track_kinds_saved.connect(self.add_reaper_track_kinds)
 
     # ----- State --------------------------------------------------------------
 
@@ -224,6 +225,7 @@ class ProjectController(QObject):
         self.project_folder = target_folder
         QSettings().setValue(LAST_PROJECT_FOLDER_SETTING, str(target_folder))
         remember_recent_project(target_folder)
+        self._episode_pages.set_project_folder(target_folder)
         self._changed_episode_ids = set()
         self._has_unsaved_changes = False
         self._autosave_timer.stop()
@@ -326,6 +328,13 @@ class ProjectController(QObject):
         self._episode_pages.set_dictionary_words(self._project.dictionary_words)
         self._mark_project_changed()
 
+    def add_reaper_track_kinds(self, track_kinds: tuple[tuple[str, str], ...]) -> None:
+        """Kinds of Reaper tracks (by name) recognized in every episode when tidying (saved in the project)."""
+        kinds_by_key = dict(self._project.reaper_track_kinds) | dict(track_kinds)
+        self._project = replace(self._project, reaper_track_kinds=tuple(kinds_by_key.items()))
+        self._episode_pages.set_reaper_track_kinds(self._project.reaper_track_kinds)
+        self._mark_project_changed()
+
     # ----- Changes ------------------------------------------------------------
 
     def _show_project(self, project: Project) -> None:
@@ -333,6 +342,8 @@ class ProjectController(QObject):
         self._rename_undo_point = None
         self._project = project
         self._episode_pages.set_dictionary_words(project.dictionary_words)
+        self._episode_pages.set_project_folder(self.project_folder)
+        self._episode_pages.set_reaper_track_kinds(project.reaper_track_kinds)
         self._episode_pages.set_episodes(project.episodes, project.page_layouts)
         self._changed_episode_ids = set()
         self._has_unsaved_changes = False

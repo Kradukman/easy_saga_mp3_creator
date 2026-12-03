@@ -1,0 +1,21 @@
+"""The names the montage writes in a Reaper project (folders, tracks), in the user's language.
+
+Used to write a montage (Before tab) and to recognize its take folders when tidying a project (Ongoing tab). They are
+translated in the Before tab's context, where they were first written.
+"""
+
+from PySide6.QtCore import QCoreApplication
+
+from easy_saga.core.episode.montage.montage_plan import MontageNames
+
+
+def build_montage_names() -> MontageNames:
+    return MontageNames(
+        good_take=QCoreApplication.translate("MontageTab", "Good take"),
+        bad_take=QCoreApplication.translate("MontageTab", "Bad take"),
+        improvisation=QCoreApplication.translate("MontageTab", "Improvisation"),
+        normal_voice=QCoreApplication.translate("MontageTab", "Normal voice"),
+        characters=QCoreApplication.translate("MontageTab", "Characters"),
+        sound_design=QCoreApplication.translate("MontageTab", "Sound design"),
+        sound=QCoreApplication.translate("MontageTab", "Sound"),
+    )

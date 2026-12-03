@@ -8,18 +8,20 @@ half the clip); a muted track has `MUTESOLO 1`; a colored track or folder has `P
 plus the color as red | green << 8 | blue << 16). The audio files are referenced, never copied or changed.
 """
 
-from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import TypeVar
 from pathlib import Path
 
 from easy_saga.core.common.reaper_text import quote_for_reaper
-from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan
+from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan, MontageTrack
 
 REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
 _SOURCE_TYPES = {"wav": "WAVE", "aiff": "WAVE", "aif": "WAVE", "mp3": "MP3", "flac": "FLAC", "ogg": "VORBIS"}
 _INDENT = "  "
 _CUSTOM_COLOR_FLAG = 0x1000000  # without it Reaper ignores the color
+_Node = TypeVar("_Node")
 
 
 @dataclass(frozen=True)
@@ -48,27 +50,54 @@ def save_reaper_project(montage_plan: MontagePlan, project_path: Path) -> None:
     project_path.write_text(write_reaper_project(montage_plan), encoding="utf-8")
 
 
+def flatten_tree(nodes: Sequence[_Node], list_children: Callable[[_Node], Sequence[_Node]]) -> list[tuple[_Node, int]]:
+    """The nodes in Reaper's flat order, each with the folder depth change after it (`write_isbus`): a node with
+    children opens a folder (+1) and its last descendant closes it (-1 more); a node without children is a plain
+    track, so a folder left empty is written as a track (a folder must have a last track to close it)."""
+    flat_nodes: list[tuple[_Node, int]] = []
+    for node in nodes:
+        children = flatten_tree(list_children(node), list_children)
+        if not children:
+            flat_nodes.append((node, 0))
+            continue
+        last_child, last_depth_change = children[-1]
+        children[-1] = (last_child, last_depth_change - 1)
+        flat_nodes.append((node, 1))
+        flat_nodes.extend(children)
+    return flat_nodes
+
+
+def write_isbus(depth_change: int) -> str:
+    """The ISBUS line of a track whose folder depth changes by this much after it."""
+    if depth_change > 0:
+        return "ISBUS 1 1"
+    if depth_change < 0:
+        return f"ISBUS 2 {depth_change}"
+    return "ISBUS 0 0"
+
+
 def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:
     """The folders and tracks in Reaper's order; the last track of each folder closes it."""
-    flat_tracks: list[_FlatTrack] = []
-    for folder in folders:
-        children = _flatten_folders(folder.folders) + [
-            _FlatTrack(track.name, track.clips, 0, track.is_muted, track.color) for track in folder.tracks
-        ]
-        if not children:  # an empty folder is written as a plain track: a folder must have a last track to close it
-            flat_tracks.append(_FlatTrack(folder.name, (), 0, color=folder.color))
-            continue
-        children[-1] = replace(children[-1], depth_change=children[-1].depth_change - 1)
-        flat_tracks.append(_FlatTrack(folder.name, (), 1, color=folder.color))
-        flat_tracks.extend(children)
+    flat_tracks = []
+    for node, depth_change in flatten_tree(folders, _list_montage_children):
+        if isinstance(node, MontageFolder):
+            flat_tracks.append(_FlatTrack(node.name, (), depth_change, color=node.color))
+        else:
+            flat_tracks.append(_FlatTrack(node.name, node.clips, depth_change, node.is_muted, node.color))
     return flat_tracks
+
+
+def _list_montage_children(node: MontageFolder | MontageTrack) -> tuple[MontageFolder | MontageTrack, ...]:
+    if isinstance(node, MontageFolder):
+        return (*node.folders, *node.tracks)
+    return ()
 
 
 def _write_track(flat_track: _FlatTrack, fade_seconds: float) -> list[str]:
     lines = [
         f"{_INDENT}<TRACK",
         f"{_INDENT * 2}NAME {quote_for_reaper(flat_track.name)}",
-        f"{_INDENT * 2}{_write_isbus(flat_track)}",
+        f"{_INDENT * 2}{write_isbus(flat_track.depth_change)}",
     ]
     if flat_track.color:
         lines.append(f"{_INDENT * 2}PEAKCOL {_to_reaper_color(flat_track.color)}")
@@ -84,14 +113,6 @@ def _to_reaper_color(color: str) -> int:
     """ "#rrggbb" as Reaper writes a custom color in its projects: red in the low byte, then green, then blue."""
     red_green_blue = bytes.fromhex(color.removeprefix("#"))
     return _CUSTOM_COLOR_FLAG | int.from_bytes(red_green_blue, "little")  # little: red is the low byte
-
-
-def _write_isbus(flat_track: _FlatTrack) -> str:
-    if flat_track.depth_change > 0:
-        return "ISBUS 1 1"
-    if flat_track.depth_change < 0:
-        return f"ISBUS 2 {flat_track.depth_change}"
-    return "ISBUS 0 0"
 
 
 def _write_item(clip: MontageClip, fade_seconds: float) -> list[str]:

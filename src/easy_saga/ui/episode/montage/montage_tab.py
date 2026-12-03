@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.core.episode.montage.montage_plan import MontageNames, MontageOptions, MontagePlan, build_montage_plan
+from easy_saga.core.episode.montage.montage_plan import MontageOptions, MontagePlan, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -46,6 +46,7 @@ from easy_saga.ui.common.montage_settings import (
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_XS, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
+from easy_saga.ui.episode.montage.montage_names import build_montage_names
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
 INCLUDE_GOOD_SETTING = "montage/include_good"
@@ -62,6 +63,7 @@ class MontageInputs:
     transcripts: tuple[RushTranscript, ...]
     gains_by_path: Mapping[str, RushGain]
     sound_cues: tuple[MontageSoundCue, ...] = ()
+    episode_id: str = ""
 
 
 class MontageTab(DockableArea):
@@ -230,15 +232,7 @@ class MontageTab(DockableArea):
 
     def _build_plan(self) -> MontagePlan:
         inputs = self._read_inputs()
-        names = MontageNames(
-            good_take=self.tr("Good take"),
-            bad_take=self.tr("Bad take"),
-            improvisation=self.tr("Improvisation"),
-            normal_voice=self.tr("Normal voice"),
-            characters=self.tr("Characters"),
-            sound_design=self.tr("Sound design"),
-            sound=self.tr("Sound"),
-        )
+        names = build_montage_names()
         is_sound_design_included = self.sound_design_check_box.isChecked()
         options = MontageOptions(
             clip_margin_seconds=read_clip_margin_seconds(),

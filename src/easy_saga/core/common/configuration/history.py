@@ -12,10 +12,10 @@ from enum import Enum
 from pathlib import Path
 
 from easy_saga.core.common.configuration.loading import get_file_path, list_file_names
-from easy_saga.core.common.file_writing import write_file_atomically
+from easy_saga.core.common.file_writing import FILE_DATE_FORMAT, format_file_date, write_file_atomically
 
 HISTORY_FOLDER_NAME = "history"
-_DATE_FORMAT = "%Y%m%d-%H%M%S-%f"
+_DATE_FORMAT = FILE_DATE_FORMAT
 _logger = logging.getLogger(__name__)
 
 
@@ -71,7 +71,7 @@ def keep_version(folder: Path, file_name: str, reason: VersionReason) -> None:
         return
     history_folder = _get_history_folder(folder, file_name)
     history_folder.mkdir(parents=True, exist_ok=True)
-    version_path = history_folder / f"{datetime.now().strftime(_DATE_FORMAT)}_{reason.value}.toml"
+    version_path = history_folder / f"{format_file_date(datetime.now())}_{reason.value}.toml"
     write_file_atomically(version_path, lambda version_file: version_file.write(content))
 
 

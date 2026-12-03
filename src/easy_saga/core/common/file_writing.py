@@ -3,17 +3,22 @@
 A file is written next to itself first (".tmp"), then renamed over the old one: a crash or a full disk while writing
 leaves the old file whole, never half of the new one. Used for the project and episode files, the transcripts, the
 sound library list, the Reaper file list, the AI cache and the waveform cache.
+
+Also how a dated copy is named (`format_file_date`: the configuration's history, the Reaper project backups) and a
+name not taken yet (`find_free_path`: "Episode 1 tidied 2.rpp").
 """
 
 import json
 import logging
 import os
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import IO
 
 _logger = logging.getLogger(__name__)
 TEMPORARY_SUFFIX = ".tmp"
+FILE_DATE_FORMAT = "%Y%m%d-%H%M%S-%f"  # sorts in time order, and never twice the same
 
 
 def write_file_atomically(file_path: Path, write_content: Callable[[IO[bytes]], None]) -> None:
@@ -50,3 +55,18 @@ def read_json_or_none(file_path: Path, description: str) -> object | None:
     except (OSError, ValueError) as error:
         _logger.warning("Cannot read the %s %s: %s", description, file_path, error)
         return None
+
+
+def format_file_date(moment: datetime) -> str:
+    """The moment as written in a file name (`FILE_DATE_FORMAT`)."""
+    return moment.strftime(FILE_DATE_FORMAT)
+
+
+def find_free_path(wished_path: Path) -> Path:
+    """`wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…"""
+    free_path = wished_path
+    number = 2
+    while free_path.exists():
+        free_path = wished_path.with_name(f"{wished_path.stem} {number}{wished_path.suffix}")
+        number += 1
+    return free_path
