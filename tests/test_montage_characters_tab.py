@@ -31,7 +31,7 @@ def _build_tab(qtbot, tmp_path) -> MontageCharactersTab:
 
 
 def _chain_names(characters_tab: MontageCharactersTab) -> list[str]:
-    return [row[0] for row in characters_tab.chain_panel.chain_table.list_shown_rows()]
+    return [row[1] for row in characters_tab.chain_panel.chain_table.list_shown_rows()]  # after the ✕ column
 
 
 def test_a_character_and_a_setup_show_their_own_plugins(qtbot, tmp_path):

@@ -959,5 +959,11 @@
    "_SETTINGS_LINE_BYTES"
   ],
   "inline": 0
+ },
+ "ui/episode/montage/plugin_chain_panel.py": {
+  "named": [
+   "_REMOVE_COLUMN"
+  ],
+  "inline": 0
  }
 }

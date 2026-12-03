@@ -24,11 +24,12 @@ from easy_saga.ui.episode.montage.plugin_catalog_panel import PLUGINS_MIME_TYPE,
 
 CHAIN_MIME_TYPE = "application/x-easy-saga-plugin-chain-position"
 _REMOVE_MARK = "✕"
+_REMOVE_COLUMN = 0
 _ChainRow = tuple[int, ReaperPlugin]  # (position in the chain, the plugin)
 
 
 class PluginChainPanel(QWidget):
-    """The title, a note, and the chain's table (Plugin, Developer, Kind, ✕), ordered by dragging."""
+    """The title, a note, and the chain's table (✕, Plugin, Developer, Kind, Preset), ordered by dragging."""
 
     plugins_changed = Signal(object)  # tuple[ReaperPlugin, ...]: the chain as the user left it
 
@@ -93,6 +94,12 @@ class PluginChainPanel(QWidget):
 
     def _build_columns(self) -> list[TableColumn]:
         return [
+            TableColumn(  # first: the last column stretches, this one keeps the width of its mark
+                title=lambda: "",
+                text=lambda _row: _REMOVE_MARK,
+                tooltip=lambda _row: self.tr("Remove (Delete)"),
+                alignment=Qt.AlignmentFlag.AlignCenter,
+            ),
             TableColumn(title=lambda: self.tr("Plugin"), text=lambda row: row[1].name),
             TableColumn(title=lambda: self.tr("Developer"), text=lambda row: row[1].developer),
             TableColumn(title=lambda: self.tr("Kind"), text=lambda row: row[1].kind.value),
@@ -103,12 +110,6 @@ class PluginChainPanel(QWidget):
                 choices=ColumnChoices(
                     title=lambda: self.tr("Preset"), list_choices=self._list_preset_choices, choose=self._choose_preset
                 ),
-            ),
-            TableColumn(
-                title=lambda: "",
-                text=lambda _row: _REMOVE_MARK,
-                tooltip=lambda _row: self.tr("Remove (Delete)"),
-                alignment=Qt.AlignmentFlag.AlignCenter,
             ),
         ]
 
@@ -147,7 +148,7 @@ class PluginChainPanel(QWidget):
     def _on_cell_clicked(self, proxy_index: QModelIndex) -> None:
         """A click on a row's ✕ removes it."""
         row = self.chain_table.get_row_at(proxy_index)
-        if row is not None and proxy_index.column() == len(self.chain_table.columns) - 1:
+        if row is not None and proxy_index.column() == _REMOVE_COLUMN:
             self._remove_at(row[0])
 
     def _add_row_actions(self, row_menu: QMenu, row: _ChainRow) -> None:

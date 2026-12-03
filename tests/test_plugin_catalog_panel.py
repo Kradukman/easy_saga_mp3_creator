@@ -1,6 +1,7 @@
 """Montage ▸ Characters' Plugins panel: categories, search, and plugins dragged or double-clicked."""
 
 from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
 
 from easy_saga.ui.episode.montage.plugin_catalog_panel import (
     PLUGINS_MIME_TYPE,
@@ -59,3 +60,18 @@ def test_without_reapers_folder_a_hint_and_a_button_to_choose_it(qtbot, tmp_path
 
     assert not panel.folder_hint_label.isHidden() and not panel.choose_folder_button.isHidden()
     assert "nowhere" in panel.folder_hint_label.text()
+
+
+def test_a_double_click_offers_a_plugin_once(qtbot, tmp_path):
+    panel = build_catalog_panel(qtbot, tmp_path)
+    panel.resize(700, 400)
+    panel.show()
+    activated = []
+    panel.plugin_activated.connect(activated.append)
+    view = panel.plugins_table.view
+    cell_center = view.visualRect(panel.plugins_table.proxy_model.index(0, 0)).center()
+
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=cell_center)  # a double-click's first click
+    QTest.mouseDClick(view.viewport(), Qt.MouseButton.LeftButton, pos=cell_center)
+
+    assert len(activated) == 1

@@ -2330,7 +2330,7 @@ Montage ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to dr
 Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
 - uses: core.common.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state, ui.episode.montage.plugin_catalog_panel
 - used by: ui.episode.montage.montage_characters_tab
-- class `PluginChainPanel`: The title, a note, and the chain's table (Plugin, Developer, Kind, ✕), ordered by dragging.
+- class `PluginChainPanel`: The title, a note, and the chain's table (✕, Plugin, Developer, Kind, Preset), ordered by dragging.
   - signals: plugins_changed(object)
   - methods: __init__, set_target, add_plugin, remove_chosen, retranslate (+10 private)
 - constants: CHAIN_MIME_TYPE

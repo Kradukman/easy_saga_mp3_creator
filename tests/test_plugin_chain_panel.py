@@ -56,7 +56,7 @@ def test_a_row_dragged_down_or_up_moves_there(qtbot):
 def test_a_plugin_is_removed_by_its_cross_by_delete_or_by_its_menu(qtbot):
     panel, chains = _build_panel(qtbot, (REAEQ, DELAY, METER))
     table = panel.chain_table
-    cross_index = table.view.model().index(0, len(table.columns) - 1)
+    cross_index = table.view.model().index(0, 0)  # the ✕ column comes first
 
     panel._on_cell_clicked(cross_index)
     panel.show()
@@ -89,7 +89,18 @@ def test_the_list_keeps_the_users_order(qtbot):
     panel, _chains = _build_panel(qtbot, (REAEQ, DELAY))
 
     assert not panel.chain_table.view.isSortingEnabled()
-    assert [row[0] for row in panel.chain_table.list_shown_rows()] == ["ReaEQ", "AUDelay"]
+    assert [row[1] for row in panel.chain_table.list_shown_rows()] == ["ReaEQ", "AUDelay"]
+
+
+def test_the_remove_column_is_first_and_narrow(qtbot):
+    panel, _chains = _build_panel(qtbot, (REAEQ, DELAY))
+    panel.resize(700, 300)
+    panel.show()
+    header = panel.chain_table.view.horizontalHeader()
+
+    assert panel.chain_table.list_shown_rows()[0][0] == "✕"
+    qtbot.waitUntil(lambda: header.sectionSize(0) < header.sectionSize(1))
+    assert header.sectionSize(0) < 60
 
 
 def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
