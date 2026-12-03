@@ -1,10 +1,13 @@
 """How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
 dialog.
 
-Each kind has a color (Good green, Bad red, Improvisation orange, Blooper yellow, Not a take black, Outtake grey),
-shown as a round dot before its name (`get_take_kind_icon`): a colored text would vanish on one of the themes (black
-on dark, yellow on light), a dot with a thin grey outline stays visible on both. No kind: no dot.
+Each kind has a color (by default Good green, Bad red, Improvisation orange, Blooper yellow, Not a take black, Outtake
+grey; the user may change them: `ui/common/take_colors.py`, Rushes' colors), shown as a round dot before its name
+(`get_take_kind_icon`): a colored text would vanish on one of the themes (black on dark, yellow on light), a dot with
+a thin grey outline stays visible on both. No kind: no dot.
 """
+
+from functools import cache
 
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QIcon
@@ -12,29 +15,25 @@ from PySide6.QtGui import QIcon
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.color_icons import DOT, build_color_icon
+from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice
 
 TAKE_KINDS_IN_MENU_ORDER = (TakeKind.GOOD, TakeKind.BAD, TakeKind.NOT_A_TAKE, TakeKind.IMPROVISATION)
 SET_ASIDE_KINDS_IN_MENU_ORDER = (TakeKind.OUTTAKE, TakeKind.BLOOPER)  # after the takes, apart: never takes
 ALL_KINDS_IN_MENU_ORDER = TAKE_KINDS_IN_MENU_ORDER + SET_ASIDE_KINDS_IN_MENU_ORDER
 
-TAKE_KIND_COLORS = {
-    TakeKind.GOOD: "#2e9e44",
-    TakeKind.BAD: "#d64541",
-    TakeKind.IMPROVISATION: "#f08c00",
-    TakeKind.BLOOPER: "#f2c200",
-    TakeKind.NOT_A_TAKE: "#000000",
-    TakeKind.OUTTAKE: "#9aa0a6",
-}
 _DOT_SIZE = 12  # pixels (logical)
 
 
 def get_take_kind_icon(take_kind: TakeKind | None) -> QIcon:
-    """A round dot in the kind's color (an empty icon for no kind)."""
-    return _build_dot_icon(TAKE_KIND_COLORS[take_kind]) if take_kind is not None else QIcon()
+    """A round dot in the kind's color, as Rushes shows it (an empty icon for no kind)."""
+    if take_kind is None:
+        return QIcon()
+    return _build_dot_icon(read_take_color(take_kind, TakeColorFeature.RUSHES))
 
 
-def _build_dot_icon(color_name: str) -> QIcon:
+@cache
+def _build_dot_icon(color_name: str) -> QIcon:  # one icon per color: the tables ask for it at every paint
     return build_color_icon(color_name, _DOT_SIZE, DOT)
 
 

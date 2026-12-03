@@ -23,6 +23,7 @@ from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, TakeKind
 from easy_saga.ui.common.audio_block import AudioBlock
 from easy_saga.ui.common.line_sounds.match_label import MatchLabel
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
@@ -155,11 +156,12 @@ class ClipBlock(AudioBlock):
             kind_button = QToolButton()
             kind_button.setCheckable(True)
             kind_button.setAutoRaise(True)
-            kind_button.setIcon(get_take_kind_icon(button_kind))
             kind_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
             kind_button.setChecked(button_kind == take_kind)
             self.kind_buttons.addButton(kind_button, kind_index)
         self.kind_buttons.idClicked.connect(self._on_kind_clicked)
+        self._show_kind_colors()
+        get_take_colors_notifier().colors_changed.connect(self._show_kind_colors)
         self.unlink_button = QToolButton()
         self.unlink_button.setAutoRaise(True)
         self.unlink_button.clicked.connect(self.unlink_requested)
@@ -176,6 +178,11 @@ class ClipBlock(AudioBlock):
             self.move_button,
         ):
             self.header_layout.addWidget(header_widget)
+
+    def _show_kind_colors(self) -> None:
+        """Each kind button's dot, in the kind's color (again after the user changes the take colors)."""
+        for kind_index, button_kind in enumerate(ALL_KINDS_IN_MENU_ORDER):
+            self.kind_buttons.button(kind_index).setIcon(get_take_kind_icon(button_kind))
 
     def _on_clip_edges_changed(self, start_seconds: float, end_seconds: float) -> None:
         """An edge of the clip was dropped: its new times (rounded to the millisecond, as in the SRT)."""

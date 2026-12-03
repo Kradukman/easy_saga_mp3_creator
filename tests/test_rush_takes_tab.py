@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.ui.common.take_colors import save_take_color
 from easy_saga.ui.common.episode_selection import SelectionFocus
 from easy_saga.ui.episode.rushes.rushes_section import TAKES_TAB_INDEX
 from easy_saga.ui.episode.rushes.takes.rush_takes_tab import FILTER_KINDS
@@ -311,3 +312,18 @@ def test_several_selected_takes_get_one_kind_and_are_unlinked_together(qtbot, tm
     actions_by_text["Unlink"].trigger()
     clip_marks = section.rushes_tab.get_rush_transcripts()[0].clip_marks
     assert clip_marks[good_take.row].link is None and clip_marks[bad_take.row].link is None
+
+
+def test_a_take_color_changed_is_shown_at_once_in_the_block_and_the_kind_filter(qtbot, tmp_path, monkeypatch):
+    _section, takes_tab = _build_takes_tab(qtbot, tmp_path, monkeypatch)
+    takes_tab.select_character("NELI")
+    table = takes_tab.takes_table
+    table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
+
+    save_take_color(TakeKind.BAD, "#123456")
+
+    bad_check_box = takes_tab.kind_filter_button.kind_check_boxes[TakeKind.BAD]
+    bad_button = takes_tab.clip_block.kind_buttons.buttons()[1]  # Good, Bad, …
+    for icon in (bad_check_box.icon(), bad_button.icon()):
+        dot_image = icon.pixmap(12, 12).toImage()
+        assert dot_image.pixelColor(dot_image.width() // 2, dot_image.height() // 2).name() == "#123456"

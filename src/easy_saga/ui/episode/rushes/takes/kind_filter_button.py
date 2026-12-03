@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QWidget, QWidgetAct
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.episode.rushes.take_kind_presentation import get_take_kind_icon
 
@@ -40,7 +41,6 @@ class KindFilterButton(QPushButton):
         self.kind_check_boxes: dict[TakeKind | None, QCheckBox] = {}
         for take_kind in kinds:
             kind_check_box = QCheckBox()
-            kind_check_box.setIcon(get_take_kind_icon(take_kind))  # its color
             kind_check_box.setChecked(True)
             kind_check_box.setContentsMargins(SPACING_S, 0, SPACING_S, 0)
             kind_check_box.toggled.connect(lambda _checked: self._on_kinds_ticked())
@@ -49,6 +49,8 @@ class KindFilterButton(QPushButton):
             self.kind_menu.addAction(kind_entry)
             self.kind_check_boxes[take_kind] = kind_check_box
         self.setMenu(self.kind_menu)
+        self._show_kind_colors()
+        get_take_colors_notifier().colors_changed.connect(self._show_kind_colors)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
@@ -71,6 +73,11 @@ class KindFilterButton(QPushButton):
         for take_kind, kind_check_box in self.kind_check_boxes.items():
             kind_check_box.setText(self._get_kind_text(take_kind))
         self._show_summary()
+
+    def _show_kind_colors(self) -> None:
+        """Each kind's dot, in its color (again after the user changes the take colors)."""
+        for take_kind, kind_check_box in self.kind_check_boxes.items():
+            kind_check_box.setIcon(get_take_kind_icon(take_kind))
 
     def _on_kinds_ticked(self) -> None:
         self._show_summary()

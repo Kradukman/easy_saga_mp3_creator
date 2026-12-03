@@ -23,6 +23,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
 from easy_saga.ui.common.theme.active_theme import current_tokens
@@ -100,6 +101,7 @@ class RushTranscriptView(DataTable):
         edit_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         edit_shortcut.activated.connect(self._edit_current_text)
         follow_changes(self, on_palette_change=self._paint_split_takes)
+        get_take_colors_notifier().colors_changed.connect(self.view.viewport().update)  # the kinds' dots
 
     @property
     def kind_menu(self) -> QMenu | None:

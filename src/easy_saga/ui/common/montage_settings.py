@@ -11,6 +11,8 @@ from PySide6.QtCore import QSettings
 
 from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color, save_take_color
 
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
@@ -18,7 +20,12 @@ MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
 MONTAGE_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
-_MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("good_track"…)
+_MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_folder"…)
+_TAKE_KINDS_BY_COLOR_NAME = {
+    "good_track": TakeKind.GOOD,
+    "bad_track": TakeKind.BAD,
+    "improvisation_track": TakeKind.IMPROVISATION,
+}
 
 
 def read_clip_margin_seconds() -> float:
@@ -59,20 +66,30 @@ def save_is_folder_per_take_kind(is_folder_per_kind: bool) -> None:
 
 
 def read_montage_colors() -> MontageColors:
-    """The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`."""
+    """The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The
+    take kinds' colors are the take colors (`take_colors.py`: shared with Rushes, or the Montage's own)."""
     default_colors = MontageColors()
     saved_colors = {
         color_field.name: QSettings().value(
             _MONTAGE_COLORS_GROUP + color_field.name, getattr(default_colors, color_field.name), str
         )
         for color_field in fields(MontageColors)
+        if color_field.name not in _TAKE_KINDS_BY_COLOR_NAME
     }
-    return replace(default_colors, **saved_colors)
+    take_colors = {
+        color_name: read_take_color(take_kind, TakeColorFeature.MONTAGE)
+        for color_name, take_kind in _TAKE_KINDS_BY_COLOR_NAME.items()
+    }
+    return replace(default_colors, **saved_colors, **take_colors)
 
 
 def save_montage_color(color_name: str, color: str) -> None:
-    """Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb"."""
-    QSettings().setValue(_MONTAGE_COLORS_GROUP + color_name, color)
+    """Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take
+    kind's color is saved as a take color."""
+    if color_name in _TAKE_KINDS_BY_COLOR_NAME:
+        save_take_color(_TAKE_KINDS_BY_COLOR_NAME[color_name], color, TakeColorFeature.MONTAGE)
+    else:
+        QSettings().setValue(_MONTAGE_COLORS_GROUP + color_name, color)
 
 
 def read_is_new_project_created_when_tidying() -> bool:

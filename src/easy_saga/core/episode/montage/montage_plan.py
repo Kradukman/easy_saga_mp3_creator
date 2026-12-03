@@ -37,6 +37,7 @@ from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_db_at
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -70,12 +71,12 @@ DEFAULT_CLIP_FADE_SECONDS = 0.25
 @dataclass(frozen=True)
 class MontageColors:
     """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
-    colors of their kind (as the takes' dots in the app: `take_kind_presentation.TAKE_KIND_COLORS`), the character
-    folders dark yellow, the sound design greens (its folder darker than its tracks)."""
+    colors of their kind (`take_kind_colors.DEFAULT_TAKE_KIND_COLORS` by default), the character folders dark yellow,
+    the sound design greens (its folder darker than its tracks)."""
 
-    good_track: str = "#2e9e44"
-    bad_track: str = "#d64541"
-    improvisation_track: str = "#f08c00"
+    good_track: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.GOOD]
+    bad_track: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.BAD]
+    improvisation_track: str = DEFAULT_TAKE_KIND_COLORS[TakeKind.IMPROVISATION]
     character_folder: str = "#b7950b"
     sound_track: str = "#6fcf97"
     sound_folder: str = "#219653"

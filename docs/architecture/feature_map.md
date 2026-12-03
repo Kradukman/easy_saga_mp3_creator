@@ -71,6 +71,14 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).
+- `ui/common/color_swatch.py`: `ColorSwatch(read_color, save_color)`, a color picked from the color menu (the montage's
+  `MontageColorSwatch` inherits it).
+- **Take colors** — `ui/common/take_colors.py` (defaults: `core/episode/rushes/take_kind_colors.DEFAULT_TAKE_KIND_COLORS`):
+  `TakeColorFeature` (Rushes: every kind; Montage: Good, Bad, Improvisation), `read_take_color(kind, feature)` /
+  `save_take_color`, shared (`take_colors/shared`, default on) or each feature's own; every change →
+  `get_take_colors_notifier().colors_changed` → Rushes' dots repaint (`ClipBlock`, `KindFilterButton`, the takes table,
+  the transcript view); `montage_settings.read_montage_colors` takes its three take colors from it. A new feature
+  showing take colors → a `TakeColorFeature` member, its kinds and keys.
 - **Configuration files** — what may be tuned: `src/easy_saga/config/*.toml` (shipped) < app data `config/` (personal) <
   `MySaga.esaga/config/` (project). `core/common/configuration/`: `sections.py` (a field per value: type, limits),
   `loading.py` (the three levels, problems), `active.py` (`get_configuration()`, read when used, never at import;

@@ -16,7 +16,7 @@ from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
-from easy_saga.ui.episode.rushes.take_kind_presentation import TAKE_KIND_COLORS
+from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 
 RUSH_PATH = "/rushes/day1.wav"
 DIALOGS = (
@@ -408,9 +408,9 @@ def test_the_default_colors_are_the_take_colors_of_the_app_and_no_clip_means_no_
     assert plan.characters_folder is None and plan.list_folders() == []
     default_colors = MontageColors()
     assert (default_colors.good_track, default_colors.bad_track, default_colors.improvisation_track) == (
-        TAKE_KIND_COLORS[TakeKind.GOOD],
-        TAKE_KIND_COLORS[TakeKind.BAD],
-        TAKE_KIND_COLORS[TakeKind.IMPROVISATION],
+        DEFAULT_TAKE_KIND_COLORS[TakeKind.GOOD],
+        DEFAULT_TAKE_KIND_COLORS[TakeKind.BAD],
+        DEFAULT_TAKE_KIND_COLORS[TakeKind.IMPROVISATION],
     )
     assert (default_colors.character_folder, default_colors.sound_track, default_colors.sound_folder) == (
         "#b7950b",

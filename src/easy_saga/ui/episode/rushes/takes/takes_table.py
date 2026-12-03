@@ -16,6 +16,7 @@ from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.rushes.character_takes import CharacterTake
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.tables.data_table import DataTable, RowMenuExtender
 from easy_saga.ui.common.tables.table_column import ColumnChoices, TableColumn
 from easy_saga.ui.episode.rushes.take_kind_presentation import (
@@ -51,6 +52,7 @@ class TakesTable(QWidget):
         table_layout.setContentsMargins(0, 0, 0, 0)
         table_layout.addWidget(self.data_table)
         follow_changes(self, on_language_change=self.data_table.retranslate)
+        get_take_colors_notifier().colors_changed.connect(self.takes_view.viewport().update)  # the kinds' dots
 
     @property
     def chosen_take(self) -> CharacterTake | None:
