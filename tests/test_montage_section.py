@@ -1,8 +1,15 @@
-"""The Montage feature's tabs: Before (the rough montage) first, then Ongoing (tidying a Reaper project)."""
+"""The Montage feature's tabs: Characters (plugins) first, then Before (the rough montage), then Ongoing (tidying a
+Reaper project)."""
 
 from pathlib import Path
 
-from easy_saga.ui.episode.montage.montage_section import BEFORE_VIEW, ONGOING_TAB_INDEX, ONGOING_VIEW, MontageSection
+from easy_saga.ui.episode.montage.montage_section import (
+    BEFORE_VIEW,
+    CHARACTERS_VIEW,
+    ONGOING_TAB_INDEX,
+    ONGOING_VIEW,
+    MontageSection,
+)
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 
 
@@ -12,12 +19,15 @@ def _build_section(qtbot) -> MontageSection:
     return montage_section
 
 
-def test_before_holds_the_montage_generation_and_is_shown_first(qtbot):
+def test_characters_is_the_first_tab_and_shown_first_then_before_then_ongoing(qtbot):
     montage_section = _build_section(qtbot)
     buttons = montage_section.view_selector.view_buttons
 
     assert [button.text() for button in buttons.values()] == ["Characters", "Before", "Ongoing"]
-    assert buttons[BEFORE_VIEW].isChecked()
+    assert buttons[CHARACTERS_VIEW].isChecked()
+    assert montage_section.tab_pages.currentWidget() is montage_section.characters_tab
+
+    buttons[BEFORE_VIEW].click()
     assert montage_section.tab_pages.currentWidget() is montage_section.before_tab
     assert montage_section.before_tab.generate_button.text() == "Generate Reaper project…"
 

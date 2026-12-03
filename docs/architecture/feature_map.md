@@ -395,7 +395,7 @@ force = the last place line of the scene; English words by `file_name_words.get_
 
 ## Montage — `ui/episode/montage/`
 `montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing over an
-`AreaStack`, like `RushesSection` (Before shown first). Characters = `montage_characters_tab.py`
+`AreaStack`, like `RushesSection` (Characters shown first). Characters = `montage_characters_tab.py`
 (`MontageCharactersTab`, area `montage.characters`), three areas: the shared `CharacterSetupList`
 (`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
 row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,

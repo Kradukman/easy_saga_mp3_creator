@@ -2255,7 +2255,7 @@ The names the montage writes in a Reaper project (folders, tracks), in the user'
 The Montage feature of an episode: its tabs, Characters (the plugins of each character and setup), Before (the
 - uses: core.episode.montage.montage_projects, core.episode.montage.plugin_chains, core.episode.script.script_overview, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
 - used by: ui.episode.episode_page
-- class `MontageSection`: The view buttons over the Characters, Before and Ongoing tabs; Before is shown first.
+- class `MontageSection`: The view buttons over the Characters, Before and Ongoing tabs; Characters is shown first.
   - signals: generated_projects_changed()
   - methods: __init__, show_tab, retranslate, set_project_folder (+5 private)
 - constants: CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW, CHARACTERS_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX

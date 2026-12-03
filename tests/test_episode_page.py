@@ -70,7 +70,8 @@ def test_the_episode_page_shows_the_montage_tab_with_its_script_and_rushes(qtbot
     qtbot.addWidget(episode_page)
     episode_page.show_section(MONTAGE_SECTION)
     assert episode_page.section_pages.currentWidget() is episode_page.montage_section
-    assert episode_page.montage_section.tab_pages.currentWidget() is episode_page.montage_tab  # Before, first
+    montage_section = episode_page.montage_section
+    assert montage_section.tab_pages.currentWidget() is montage_section.characters_tab  # Characters, first
     assert not episode_page.montage_tab.generate_button.isEnabled()  # no rush yet
 
 

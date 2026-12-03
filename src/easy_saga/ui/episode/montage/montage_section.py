@@ -1,6 +1,6 @@
 """The Montage feature of an episode: its tabs, Characters (the plugins of each character and setup), Before (the
 rough montage generated before the editing) and Ongoing (the work on a Reaper project being edited), as view buttons
-over the pages, like the Rushes feature. Before is shown first.
+over the pages, like the Rushes feature. Characters is shown first.
 
 The section keeps the Reaper projects the app wrote for the episode (generated in Before, or tidied into a new file
 in Ongoing; saved with the episode): Ongoing lists them to open one again."""
@@ -33,7 +33,7 @@ _VIEW_KEYS = (CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW)
 
 
 class MontageSection(DockableArea):
-    """The view buttons over the Characters, Before and Ongoing tabs; Before is shown first."""
+    """The view buttons over the Characters, Before and Ongoing tabs; Characters is shown first."""
 
     generated_projects_changed = Signal()  # `montage_project_paths` changed: the episode is to save
 
@@ -73,7 +73,6 @@ class MontageSection(DockableArea):
         section_layout.setSpacing(0)
         section_layout.addWidget(self.view_selector)
         section_layout.addWidget(self.tab_pages, stretch=1)
-        self.show_tab(BEFORE_TAB_INDEX)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
