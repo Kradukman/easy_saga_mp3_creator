@@ -2,46 +2,30 @@
 
 Shown in the Montage feature's Before tab (its Rushes and Sound design sections) and in Settings ▸ General ▸ Montage:
 both read and save the same values (`montage_settings.py`), and `show_saved_colors` shows a change made in the other
-place. A swatch opens the usual color menu (`ColorMenu`: a palette, then "Other color…"). A swatch may sit outside its
+place. A swatch is a `ColorSwatch` (the usual color menu). A swatch may sit outside its
 row (Rushes: each kind's swatch next to its check box); the row's Reset still covers it.
 """
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QToolButton, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from easy_saga.core.episode.montage.montage_plan import MontageColors
-from easy_saga.ui.common.color_choice import ColorMenu
-from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.color_swatch import ColorSwatch
 from easy_saga.ui.common.montage_settings import read_montage_colors, save_montage_color
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
 
 
-class MontageColorSwatch(QToolButton):
-    """One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), shown as a square; a click
-    opens the color menu, and the color chosen is saved and shown."""
-
-    color_changed = Signal()
+class MontageColorSwatch(ColorSwatch):
+    """One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), saved in its settings."""
 
     def __init__(self, color_name: str, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
         self.color_name = color_name
-        self.color_menu = ColorMenu(self)
-        self.color_menu.color_chosen.connect(self._on_color_chosen)
-        self.setMenu(self.color_menu)
-        self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.show_saved_color()
-
-    def show_saved_color(self) -> None:
-        color = getattr(read_montage_colors(), self.color_name)
-        self.setIcon(build_color_swatch_icon(color))
-        self.setToolTip(color)
-        self.color_menu.current_color = color  # the system dialog opens on it
-
-    def _on_color_chosen(self, chosen_color: str) -> None:
-        save_montage_color(self.color_name, chosen_color)
-        self.show_saved_color()
-        self.color_changed.emit()
+        super().__init__(
+            lambda: getattr(read_montage_colors(), color_name),
+            lambda color: save_montage_color(color_name, color),
+            parent,
+        )
 
 
 class MontageColorButtons(QWidget):

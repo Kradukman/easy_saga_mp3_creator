@@ -1458,7 +1458,7 @@ A titled section whose content can be folded by clicking its header.
 ## src/easy_saga/ui/common/color_choice.py
 Choose a color: a menu of color squares (one click), or the system color dialog. The one place for both.
 - uses: ui.common.highlight_colors, ui.common.retranslation
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_swatch, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar
 - class `ColorMenu`: Color squares (a click chooses one and closes the menu), then "Other color…" (the system dialog).
   - signals: color_chosen(str)
   - methods: __init__, retranslate (+2 private)
@@ -1472,6 +1472,15 @@ Small color icons, drawn one way for the whole app: sharp on high-density screen
 - used by: ui.common.highlight_colors, ui.episode.rushes.take_kind_presentation, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
 - functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline).; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
 - constants: SQUARE, DOT
+
+## src/easy_saga/ui/common/color_swatch.py
+A color the user picks, shown as a square button: a click opens the usual color menu (`ColorMenu`: a palette, then
+- uses: ui.common.color_choice, ui.common.highlight_colors
+- used by: ui.common.montage_color_buttons
+- class `ColorSwatch`: One color shown as a square, read with `read_color` and saved with `save_color` ("#rrggbb").
+  - signals: color_changed()
+  - methods: __init__, show_saved_color (+1 private)
+- connects: self.color_menu.color_chosen → self._on_color_chosen
 
 ## src/easy_saga/ui/common/color_theme.py
 Light / dark appearance: follow the OS or force one, using Qt's built-in color schemes.
@@ -1607,7 +1616,7 @@ A layout that wraps: items left to right, on a new line when the next one does n
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight, ui.common.color_icons
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.montage_color_buttons, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.color_swatch, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
@@ -1710,15 +1719,13 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 
 ## src/easy_saga/ui/common/montage_color_buttons.py
 The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
-- uses: core.episode.montage.montage_plan, ui.common.color_choice, ui.common.highlight_colors, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
+- uses: core.episode.montage.montage_plan, ui.common.color_swatch, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
-- class `MontageColorSwatch`: One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), shown as a square; a click
-  - signals: color_changed()
-  - methods: __init__, show_saved_color (+1 private)
+- class `MontageColorSwatch`: One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), saved in its settings.
+  - methods: __init__
 - class `MontageColorButtons`: A row of labeled swatches, then Reset: the default colors of its swatches and of `other_swatches` (placed
   - signals: colors_changed()
   - methods: __init__, show_saved_colors, retranslate (+1 private)
-- connects: self.color_menu.color_chosen → self._on_color_chosen
 - connects: self.reset_button.clicked → self._on_reset_clicked
 - connects: swatch.color_changed → self.colors_changed
 
