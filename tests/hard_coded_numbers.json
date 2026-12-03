@@ -732,12 +732,6 @@
   ],
   "inline": 0
  },
- "ui/episode/script/character_review/character_stats_model.py": {
-  "named": [
-   "COLUMN_COUNT"
-  ],
-  "inline": 0
- },
  "ui/episode/script/character_review/group_lines_panel.py": {
   "named": [
    "_CHECKBOX_COLUMN_COUNT"
@@ -921,6 +915,12 @@
   "named": [
    "_ROW_HEIGHT_IN_LINES",
    "_SHOWN_ROW_COUNT"
+  ],
+  "inline": 0
+ },
+ "ui/common/character_setup_tree_model.py": {
+  "named": [
+   "COLUMN_COUNT"
   ],
   "inline": 0
  }

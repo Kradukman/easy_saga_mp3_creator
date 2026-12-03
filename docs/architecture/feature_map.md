@@ -571,7 +571,10 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   find bar, gutter, highlighters, layout popup. Dark mode test: `is_dark_palette` in `ui/common/color_theme.py`.
 - **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`; several
   rows selectable, right-click filled by `set_lines_menu_extender`). Also the Characters tab's line list.
-- **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels). Drag a character
+- **Characters of the episode** — `character_review/` (overview, stats model, shared/group lines panels); the list
+  itself is the shared `ui/common/character_setup_list.py` (`CharacterSetupList`: search + tree, `chosen_changed`) on
+  `character_setup_tree_model.py` (`CharacterSetupTreeModel`, `build_setup_rows_by_name`), which Script's
+  `CharacterStatsTreeModel` inherits (rename in place, drags). Drag a character
   onto another (`CharacterStatsTreeModel.merge_dropped`) → `character_rename_typed` (the rename flow asks once). Drag rows
   of the selected character's lines (`ScriptOccurrenceTable.enable_line_dragging`, data in `script_line_drag.py`) onto
   a character (`lines_dropped` → `CharacterOverview.lines_reassign_requested` → `CharacterActions.reassign_rows`).

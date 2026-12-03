@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QMenu,
     QScrollArea,
     QSplitter,
-    QTreeView,
     QVBoxLayout,
     QWidget,
 )
@@ -34,16 +33,11 @@ from easy_saga.core.episode.script.script_overview import CharacterStats, comput
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.layout_helpers import stack_vertically
-from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
-from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
-from easy_saga.ui.episode.script.character_review.character_stats_model import (
-    COLUMN_COUNT,
-    LINES_COLUMN,
-    NAME_COLUMN,
-    CharacterStatsTreeModel,
-    SetupRowStats,
-)
+from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.character_setup_list import CharacterSetupList
+from easy_saga.ui.common.character_setup_tree_model import LINES_COLUMN, build_setup_rows_by_name
+from easy_saga.ui.episode.script.character_review.character_stats_model import CharacterStatsTreeModel
 from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.ui.episode.script.character_review.chosen_lines import ChosenLines
 from easy_saga.ui.episode.script.character_review.group_lines_panel import GroupLinesPanel
@@ -86,14 +80,12 @@ class CharacterOverview(DockableArea):
         self._selection = selection  # the episode's: followed, and changed by the table and the lines
         self._is_following = False  # rows selected to show the selection: not a choice of the user
         self.character_stats_model = CharacterStatsTreeModel()
-        self._sort_proxy_model = SearchProxyModel(self, NAME_COLUMN, is_recursive=True)
-        self._sort_proxy_model.setSourceModel(self.character_stats_model)
-        # The search keeps a character with all its setup rows.
-        self._sort_proxy_model.setAutoAcceptChildRows(True)
-        self.character_search_field = SearchField()
+        # The shared list (search + characters and setups), the search wired here: the chosen character stays.
+        self.characters_list = CharacterSetupList(self.character_stats_model, is_search_wired=False)
+        self._sort_proxy_model = self.characters_list.proxy_model
+        self.character_search_field = self.characters_list.search_field
         self.character_search_field.textChanged.connect(self._on_character_search_changed)
-        self.characters_tree = QTreeView()
-        self.characters_tree.setModel(self._sort_proxy_model)
+        self.characters_tree = self.characters_list.tree
         _configure_characters_tree(self.characters_tree)
         self.characters_tree.selectionModel().selectionChanged.connect(self._on_character_selection_changed)
         self.characters_tree.customContextMenuRequested.connect(self._show_character_menu)
@@ -108,8 +100,7 @@ class CharacterOverview(DockableArea):
         self._build_review_panels()
 
         characters_splitter = QSplitter(Qt.Orientation.Vertical)
-        characters_list = stack_vertically(self.character_search_field, self.characters_tree)
-        self.list_area = DockableArea("script.characters.list", content=characters_list)
+        self.list_area = DockableArea("script.characters.list", content=self.characters_list)
         lines_list = stack_vertically(self.lines_search_field, self.character_lines_table)
         self.lines_area = DockableArea("script.characters.lines", content=lines_list)
         self.review_area = DockableArea("script.characters.review", content=self._build_review_column())
@@ -193,8 +184,6 @@ class CharacterOverview(DockableArea):
 
     def retranslate(self) -> None:
         """Section titles with the number of items to review."""
-        self.character_stats_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, COLUMN_COUNT - 1)
-        self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.lines_search_field.setPlaceholderText(self.tr("Search scene or text"))
         self.similar_names_section.set_title(
             self.tr("Similar names ({0})").format(self.similar_names_panel.pair_count())
@@ -202,7 +191,6 @@ class CharacterOverview(DockableArea):
         self.recording_setup_section.set_title(
             self.tr("Recording setups ({0})").format(self.recording_setup_panel.suggestion_count())
         )
-        self.character_stats_model.normal_voice_title = self.tr("(normal voice)")
         self.shared_lines_section.set_title(
             self.tr("Shared lines ({0})").format(self.shared_lines_panel.candidate_count())
         )
@@ -276,7 +264,8 @@ class CharacterOverview(DockableArea):
 
     def _refresh_characters_tree(self) -> None:
         """Characters with their setup rows, the most talkative first; the selected character stays selected."""
-        self.character_stats_model.set_character_stats(self._character_stats, self._build_setup_rows_by_name())
+        setup_rows_by_name = build_setup_rows_by_name(self._character_stats, self._recording_setups)
+        self.character_stats_model.set_character_stats(self._character_stats, setup_rows_by_name)
         self.characters_tree.sortByColumn(LINES_COLUMN, Qt.SortOrder.DescendingOrder)
         self.characters_tree.expandAll()  # the only children are the setups: always shown
         self._show_chosen_character()  # lists its lines again
@@ -288,20 +277,6 @@ class CharacterOverview(DockableArea):
             return ""
         character_index = current_index.parent() if current_index.parent().isValid() else current_index
         return self._get_character_name_at(character_index.siblingAtColumn(0))
-
-    def _build_setup_rows_by_name(self) -> dict[str, list[SetupRowStats]]:
-        """For each speaking name whose global character has setups: normal voice, then each setup."""
-        setup_rows_by_name = {}
-        for character_stats in self._character_stats:
-            character = find_project_character(self._recording_setups.characters, character_stats.name)
-            if character is None or not character.recording_setups:
-                continue
-            character_lines = self._recording_setups.lines_by_character_id.get(character.character_id, ())
-            setups = (("", ""), *((setup.setup_id, setup.name) for setup in character.recording_setups))
-            setup_rows_by_name[character_stats.name] = [
-                _build_setup_row(setup_id, setup_name, character_lines) for setup_id, setup_name in setups
-            ]
-        return setup_rows_by_name
 
     def _on_character_selection_changed(self, selected: QItemSelection, _deselected: QItemSelection) -> None:
         """List the dialog and indications of the selected character (or of one of their setups)."""
@@ -332,7 +307,7 @@ class CharacterOverview(DockableArea):
     def _on_character_search_changed(self, search_text: str) -> None:
         """Qt moves the selection when the selected row is hidden: the chosen character stays."""
         self._is_following = True
-        self._sort_proxy_model.set_search_text(search_text)
+        self.characters_list.set_search_text(search_text)
         self._is_following = False
         self._follow_character(self._selection.character_name)
 
@@ -446,19 +421,10 @@ class CharacterOverview(DockableArea):
         self.retranslate()
 
 
-def _build_setup_row(setup_id: str, setup_name: str, character_lines: tuple[CharacterLine, ...]) -> SetupRowStats:
-    """Lines and words of one setup ("" = normal voice) in this episode."""
-    setup_lines = [character_line for character_line in character_lines if character_line.setup_id == setup_id]
-    word_count = sum(len(character_line.dialog_text.split()) for character_line in setup_lines)
-    return SetupRowStats(setup_id, setup_name, len(setup_lines), word_count)
-
-
-def _configure_characters_tree(characters_tree: QTreeView) -> None:
-    """Whole-row selection, sortable headers, compact columns, right-click menu, drag a character onto another."""
-    attach_table_behavior(characters_tree)
-    # Double-click a name to rename the character (Enter renames it everywhere); the setups are always shown.
+def _configure_characters_tree(characters_tree: QAbstractItemView) -> None:
+    """What only Script adds to the shared list: rename in place, right-click menu, drag a character onto another."""
+    # Double-click a name to rename the character (Enter renames it everywhere).
     characters_tree.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
-    characters_tree.setExpandsOnDoubleClick(False)
     characters_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
     # Drag a character onto another one: the same character (the window asks once, then merges everywhere).
     characters_tree.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)

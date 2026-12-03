@@ -807,7 +807,7 @@ Questions about the lines of an analyzed script: is it a cue, who speaks, which 
 ## src/easy_saga/core/episode/script/script_overview.py
 Overviews of an analyzed script: scenes, lists of elements per type, character statistics.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
-- used by: core.episode.rushes.script_dialogs, core.episode.script.character_suggestions, core.episode.sound_design.sound_cues, core.project.project_characters, ui.episode.episode_pages, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.character_stats_model, ui.episode.script.scene_navigation_panel, ui.episode.script.script_context_menus, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector
+- used by: core.episode.rushes.script_dialogs, core.episode.script.character_suggestions, core.episode.sound_design.sound_cues, core.project.project_characters, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.episode.episode_pages, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_context_menus, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - class `ScriptScene`: A scene heading and the lines it covers.
 - class `ScriptOccurrence`: One classified segment, with its context, for list views.
 - class `CharacterStats`: How much a character speaks.
@@ -897,7 +897,7 @@ Actors of the saga: who voices which character, and how to reach them.
 ## src/easy_saga/core/project/project_characters.py
 The saga's characters across episodes: link the names found in each script to one global character.
 - uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_overview, core.project.project_model
-- used by: core.episode.montage.montage_plan, core.project.recording_setups, ui.episode.rushes.dialog_linking, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, core.project.recording_setups, ui.common.character_setup_tree_model, ui.episode.rushes.dialog_linking, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterAppearance`: A character in one episode: how much they speak there.
 - class `EpisodeCharacterSummary`: What an episode says about its characters, computed once from its corrected analysis.
 - functions: `summarize_episodes()`: One summary per episode, in episode order (the slow part: each episode's corrections are applied once).; `find_project_character()`: The global character with this name, or with it among its script names.; `map_actor_ids_by_speaker()`: The casting of a script's speakers: the actor id of the global character each name is ("" when not cast or; `sync_project_characters()`: Add a global character for each new speaking name; drop empty ones no episode uses any more.; `list_character_appearances()`: For each global character id, the episodes they speak in, in episode order.; `with_character_changed()`: Rename or describe a character; an old name stays a script name, so the scripts still match.; `with_character_highlight_color()`: Give the character with this script name its own highlight color ("" goes back to the selection colors).; `list_highlight_colors()`: Script name -> own highlight color, for the names whose global character has one.; `with_characters_merged()`: The merged character becomes the kept one: its names, description, setups and staging markers go to it.; `list_project_name_knowledge()`: For each episode id, what the *other* episodes know about names (their names, merges, "different" answers).; `find_similar_project_characters()`: Global characters that may be the same one written differently (for the Characters tab).; `find_other_character()`: The global character already called `new_name`, when it is not the one called `old_name` (renaming merges them).; `with_character_renamed()`: The global character called `old_name` is now called `new_name` (the scripts are rewritten by the caller).; `with_similar_characters_dismissed()`: The user said these two characters are different: no episode or tab proposes them again.
@@ -929,7 +929,7 @@ Save and load a project folder.
 ## src/easy_saga/core/project/recording_setups.py
 Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, recorded two ways.
 - uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_structure, core.project.project_characters, core.project.project_model
-- used by: core.episode.montage.montage_plan, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.script.character_review.character_overview, ui.episode.script.script_formatting, ui.episode.script.script_tab, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterLine`: One speech of a character, in one episode.
 - class `SetupSuggestion`: A marker that may be a recording setup of the character.
 - class `EpisodeRecordingSetups`: The recording setups as one episode's Characters view shows them.
@@ -1493,6 +1493,26 @@ Right-click actions about characters, the same in every menu that offers them (t
 - used by: ui.episode.script.character_actions, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_tab
 - functions: `add_character_rename_actions()`: Add the actions; nothing when there is no speaker and no cue line.; `add_character_actions()`: One character's actions, worded the same in every menu: "Rename X…", "X is the same character as ▸",; `add_same_character_menu()`: Add "X is the same character as ▸ name…" (nothing when no other name is known).
 
+## src/easy_saga/ui/common/character_setup_list.py
+The list of an episode's characters with their recording setups, and its search: one look in every feature.
+- uses: core.episode.script.script_overview, core.project.recording_setups, ui.common.character_setup_tree_model, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior
+- used by: ui.episode.script.character_review.character_overview
+- class `CharacterSetupList`: The search field and the tree of the characters and their setups.
+  - signals: chosen_changed(str, object)
+  - methods: __init__, show_characters, get_chosen, choose, set_search_text, retranslate (+3 private)
+- connects: self.search_field.textChanged → self.set_search_text
+- connects: self.tree.selectionModel().selectionChanged → self._on_selection_changed
+
+## src/easy_saga/ui/common/character_setup_tree_model.py
+An episode's characters as a two-level tree: each character, then its recording setups.
+- uses: core.episode.script.script_overview, core.project.project_characters, core.project.recording_setups, ui.common.two_level_tree_model
+- used by: ui.common.character_setup_list, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.character_stats_model
+- class `SetupRowStats`: One setup of a character in this episode ("" setup id for the normal voice).
+- class `CharacterSetupTreeModel`: Rows of CharacterStats (name, lines, words, first scene), with setup child rows.
+  - methods: __init__, set_character_stats, get_character_name, get_character_name_at, get_setup_id_at, count_top_rows, count_child_rows, columnCount, data, headerData (+1 private)
+- functions: `build_setup_rows_by_name()`: For each speaking name whose project character has setups: normal voice, then each setup.
+- constants: COLUMN_COUNT, NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN, NORMAL_VOICE_SETUP_ID
+
 ## src/easy_saga/ui/common/collapsible_section.py
 A titled section whose content can be folded by clicking its header.
 - used by: ui.common.line_sounds.line_section, ui.episode.rushes.characters.takes_source, ui.episode.rushes.rush_voices_panel, ui.episode.script.character_review.character_overview, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
@@ -1831,7 +1851,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1846,7 +1866,7 @@ A picture that fits the width it is given (the app's logo above the project tree
 ## src/easy_saga/ui/common/search_field.py
 Searching a list, the same everywhere: the search field (a clear button, Esc empties it) and the filtering.
 - uses: core.common.text_folding
-- used by: ui.application.shortcuts_page, ui.common.tables.data_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.application.shortcuts_page, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `SearchField`: One-line search text; the owner filters its list on `textChanged`.
   - methods: __init__, keyPressEvent
 - class `SearchProxyModel`: Keeps the rows containing the search in `filter_column` (-1: any column); sorts like any proxy.
@@ -1906,7 +1926,7 @@ The table of the app: every list with columns is a `DataTable` (or a `DataTree`,
 ## src/easy_saga/ui/common/tables/table_behavior.py
 How every table of the app behaves, whatever builds its rows: given to its view once.
 - uses: ui.common.tables.table_column
-- used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.tables.data_table, ui.episode.script.character_review.character_overview, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `TableBehavior`
   - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, copy_current_cell (+4 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
@@ -2024,7 +2044,7 @@ The controller under a waveform (rush, clip, library sound): Play / Pause, Stop,
 
 ## src/easy_saga/ui/common/two_level_tree_model.py
 A Qt tree model of two levels: top rows (e.g. characters), each with child rows (e.g. its recording setups).
-- used by: ui.episode.script.character_review.character_stats_model, ui.project.characters.project_characters_model
+- used by: ui.common.character_setup_tree_model, ui.episode.script.character_review.character_stats_model, ui.project.characters.project_characters_model
 - class `TwoLevelTreeModel`
   - methods: count_top_rows, count_child_rows, is_top_row, get_top_row, index, parent, rowCount
 
@@ -2717,11 +2737,11 @@ Characters view of an episode: who speaks, similar names, shared lines and group
 
 ## src/easy_saga/ui/episode/script/character_review/character_overview.py
 Characters view of an episode: statistics per character (and per recording setup), the
-- uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview, core.project.project_characters, core.project.recording_setups, ui.common.character_menu, ui.common.collapsible_section, ui.common.context_menu, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.layout_helpers, ui.common.recording_setup_panel, ui.common.remembered_splitter, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.tables.table_behavior, ui.common.theme, ui.episode.script.character_review.character_stats_model, ui.episode.script.character_review.chosen_lines, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.script_occurrence_table
+- uses: core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview, core.project.project_characters, core.project.recording_setups, ui.common.character_menu, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.common.collapsible_section, ui.common.context_menu, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.layout_helpers, ui.common.recording_setup_panel, ui.common.remembered_splitter, ui.common.retranslation, ui.common.search_field, ui.common.similar_names_panel, ui.common.theme, ui.episode.script.character_review.character_stats_model, ui.episode.script.character_review.chosen_lines, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.script_occurrence_table
 - used by: ui.episode.script.script_tab_widgets
 - class `CharacterOverview`: Characters table and their lines on the left; review areas on the right.
   - signals: line_activated(int), character_decisions_requested(object), setup_created(str, str, str), marker_added_to_setup(str, str, str), marker_staged(str, str), character_rename_requested(str), character_export_requested(str), character_rename_typed(str, str), lines_reassign_requested(list, str), characters_merge_requested(str, str)
-  - methods: __init__, set_analyzed_script, set_recording_setups, focus_character_search, select_character, select_character_named, retranslate, get_current_character_name (+21 private)
+  - methods: __init__, set_analyzed_script, set_recording_setups, focus_character_search, select_character, select_character_named, retranslate, get_current_character_name (+20 private)
 - connects: selection.character_changed → self._follow_character
 - connects: self.character_lines_table.line_activated → self.line_activated
 - connects: self.character_search_field.textChanged → self._on_character_search_changed
@@ -2742,14 +2762,12 @@ Characters view of an episode: statistics per character (and per recording setup
 - connects: self.similar_names_panel.pair_dismissed → lambda first_name, second_name: self._request_decisions(self._charact…
 
 ## src/easy_saga/ui/episode/script/character_review/character_stats_model.py
-An episode's characters as a two-level tree: each character, then its recording setups.
-- uses: core.episode.script.script_overview, ui.common.two_level_tree_model, ui.episode.script.script_line_drag
+Script ▸ Characters' tree of the episode's characters and their setups (`CharacterSetupTreeModel`), with what
+- uses: ui.common.character_setup_tree_model, ui.common.two_level_tree_model, ui.episode.script.script_line_drag
 - used by: ui.episode.script.character_review.character_overview
-- class `SetupRowStats`: One setup of a character in this episode ("" setup id for the normal voice).
-- class `CharacterStatsTreeModel`: Rows of CharacterStats (name, lines, words, first scene), with setup child rows.
+- class `CharacterStatsTreeModel`: The characters and their setups, renamed in place, merged or given lines by a drop.
   - signals: character_name_edited(str, str), merge_dropped(str, str), lines_dropped(list, str)
-  - methods: __init__, set_character_stats, get_character_name, get_character_name_at, get_setup_id_at, count_top_rows, count_child_rows, columnCount, flags, mimeTypes, mimeData, supportedDropActions, canDropMimeData, dropMimeData, setData, data, headerData (+2 private)
-- constants: COLUMN_COUNT, NAME_COLUMN, LINES_COLUMN, WORDS_COLUMN, FIRST_SCENE_COLUMN
+  - methods: flags, mimeTypes, mimeData, supportedDropActions, canDropMimeData, dropMimeData, setData, data (+1 private)
 
 ## src/easy_saga/ui/episode/script/character_review/chosen_lines.py
 The lines of a character and the dialogs chosen in the episode: the rows selected choose them, and show them.

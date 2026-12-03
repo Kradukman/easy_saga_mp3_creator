@@ -84,6 +84,8 @@ src/easy_saga/ui/
 - **The shared homes of the UI** (search them first; most are checked by `tests/test_code_quality.py`):
   - a search over a list or table (Esc empties it) → `search_field.py` (`SearchField`, `filter_list_items`,
     `filter_table_rows`, `SearchProxyModel`);
+  - an episode's characters with their recording setups (search + tree, Lines, Words, First scene) →
+    `character_setup_list.py` (`CharacterSetupList`, model `character_setup_tree_model.py`; Script inherits the model);
   - files dropped from the computer → `file_drop.py` (`FileDrop`, `list_local_dropped_paths`); a tab, a list button or
     a tree node dragged → `navigation_element_drag.py` (`ElementDragStarter`, `ElementDropTarget`);
   - a right-click or choice menu → built by a `build_…_menu` method (tests read it), shown by

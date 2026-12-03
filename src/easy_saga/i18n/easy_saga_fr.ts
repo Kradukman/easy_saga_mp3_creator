@@ -638,67 +638,57 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="197"/>
-        <source>Search a character</source>
-        <translation>Rechercher un personnage</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="188"/>
         <source>Search scene or text</source>
         <translation>Rechercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="200"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="190"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="203"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="193"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="205"/>
-        <source>(normal voice)</source>
-        <translation>(voix normale)</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="207"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="209"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="370"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="346"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="411"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="387"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="414"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="390"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="425"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="401"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="430"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="406"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="438"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="414"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -785,27 +775,43 @@
     </message>
 </context>
 <context>
-    <name>CharacterStatsTreeModel</name>
+    <name>CharacterSetupList</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="159"/>
+        <location filename="../ui/common/character_setup_list.py" line="109"/>
+        <source>Search a character</source>
+        <translation>Rechercher un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/character_setup_list.py" line="110"/>
+        <source>(normal voice)</source>
+        <translation>(voix normale)</translation>
+    </message>
+</context>
+<context>
+    <name>CharacterSetupTreeModel</name>
+    <message>
+        <location filename="../ui/common/character_setup_tree_model.py" line="95"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="159"/>
+        <location filename="../ui/common/character_setup_tree_model.py" line="96"/>
         <source>Lines</source>
         <translation>Répliques</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="159"/>
+        <location filename="../ui/common/character_setup_tree_model.py" line="97"/>
         <source>Words</source>
         <translation>Mots</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_stats_model.py" line="159"/>
+        <location filename="../ui/common/character_setup_tree_model.py" line="98"/>
         <source>First scene</source>
         <translation>Première scène</translation>
     </message>
+</context>
+<context>
+    <name>CharacterStatsTreeModel</name>
 </context>
 <context>
     <name>ClipBlock</name>
