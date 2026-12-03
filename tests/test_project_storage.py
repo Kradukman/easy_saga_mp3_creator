@@ -107,3 +107,18 @@ def test_a_project_saved_before_the_reaper_track_kinds_opens_without_any(tmp_pat
     project_file.write_text(json.dumps(json_project), encoding="utf-8")
 
     assert load_project(project_folder).project.reaper_track_kinds == ()
+
+
+def test_the_generated_reaper_projects_are_saved_with_their_episode(tmp_path: Path):
+    project = _build_project(tmp_path)
+    episode = replace(project.episodes[0], montage_project_paths=("/montage/Episode 1.rpp", "/montage/old.rpp"))
+    project = replace(project, episodes=(episode, *project.episodes[1:]))
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    assert load_project(project_folder).project.episodes[0].montage_project_paths == episode.montage_project_paths
+
+    episode_file = project_folder / EPISODES_FOLDER_NAME / f"{episode.episode_id}.json"
+    json_episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    del json_episode["montage_projects"]  # saved before they were remembered
+    episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
+    assert load_project(project_folder).project.episodes[0].montage_project_paths == ()

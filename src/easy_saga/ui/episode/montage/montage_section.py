@@ -1,10 +1,20 @@
 """The Montage feature of an episode: its tabs, Before (the rough montage generated before the editing) and Ongoing
-(the work on a Reaper project being edited), as view buttons over the pages, like the Rushes feature."""
+(the work on a Reaper project being edited), as view buttons over the pages, like the Rushes feature.
+
+The section keeps the Reaper projects the app wrote for the episode (generated in Before, or tidied into a new file
+in Ongoing; saved with the episode): Ongoing lists them to open one again."""
 
 from collections.abc import Callable
+from pathlib import Path
 
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from easy_saga.core.episode.montage.montage_projects import (
+    forget_montage_project,
+    remember_montage_project,
+    replace_montage_project,
+)
 from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.docking.page_buttons import PageButtons
@@ -21,10 +31,21 @@ _VIEW_KEYS = (BEFORE_VIEW, ONGOING_VIEW)
 class MontageSection(DockableArea):
     """The view buttons over the Before and Ongoing tabs; Before is shown first."""
 
-    def __init__(self, read_montage_inputs: Callable[[], MontageInputs]) -> None:
+    generated_projects_changed = Signal()  # `montage_project_paths` changed: the episode is to save
+
+    def __init__(
+        self, read_montage_inputs: Callable[[], MontageInputs], montage_project_paths: tuple[str, ...] = ()
+    ) -> None:
         super().__init__("montage", has_title_bar=False)
+        self.montage_project_paths = montage_project_paths
         self.before_tab = MontageTab(read_montage_inputs)
         self.ongoing_tab = OngoingMontageTab(read_montage_inputs)
+        self.ongoing_tab.set_generated_projects(montage_project_paths)
+        self.before_tab.show_generated_project(Path(montage_project_paths[0]) if montage_project_paths else None)
+        self.before_tab.project_generated.connect(self._on_project_written)
+        self.ongoing_tab.project_written.connect(self._on_project_written)
+        self.ongoing_tab.generated_projects.project_forgotten.connect(self._on_project_forgotten)
+        self.ongoing_tab.project_relocated.connect(self._on_project_relocated)
         self._pages = (self.before_tab, self.ongoing_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
@@ -51,6 +72,26 @@ class MontageSection(DockableArea):
     def retranslate(self) -> None:
         self.view_selector.view_buttons[BEFORE_VIEW].setText(self.tr("Before"))
         self.view_selector.view_buttons[ONGOING_VIEW].setText(self.tr("Ongoing"))
+
+    def set_project_folder(self, project_folder: Path | None) -> None:
+        """The Easy Saga project's folder (None: not saved yet): its backups, for both tabs."""
+        self.before_tab.set_project_folder(project_folder)
+        self.ongoing_tab.set_project_folder(project_folder)
+
+    def _on_project_relocated(self, old_path: Path, new_path: Path) -> None:
+        """A missing project found again (Browse…) or restored from a backup: the list points to it, in its place."""
+        self._set_project_paths(replace_montage_project(self.montage_project_paths, str(old_path), str(new_path)))
+
+    def _on_project_written(self, project_path: Path) -> None:
+        self._set_project_paths(remember_montage_project(self.montage_project_paths, str(project_path)))
+
+    def _on_project_forgotten(self, project_path: Path) -> None:
+        self._set_project_paths(forget_montage_project(self.montage_project_paths, str(project_path)))
+
+    def _set_project_paths(self, project_paths: tuple[str, ...]) -> None:
+        self.montage_project_paths = project_paths
+        self.ongoing_tab.set_generated_projects(project_paths)
+        self.generated_projects_changed.emit()
 
     def _find_page_of(self, view_button: QWidget) -> DockableArea:
         return self._pages[list(self.view_selector.view_buttons.values()).index(view_button)]

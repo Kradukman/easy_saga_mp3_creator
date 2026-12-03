@@ -63,6 +63,8 @@ class Episode:
         rush_gains: The volume changes of the rushes that have some (rush path, gain); never in the audio files.
         sound_recommendations: The library's sounds proposed for the sound cues, and which are to use.
         linking_signature: What the rushes' links were last computed from (`linking_signature.py`; "": never).
+        montage_project_paths: The Reaper projects the app wrote for the episode (generated, or tidied into a new
+            file), the latest first.
     """
 
     episode_id: str
@@ -82,6 +84,7 @@ class Episode:
     rush_gains: tuple[tuple[str, RushGain], ...] = ()
     sound_recommendations: tuple[CueRecommendations, ...] = ()
     linking_signature: str = ""
+    montage_project_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

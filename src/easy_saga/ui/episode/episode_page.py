@@ -71,7 +71,7 @@ class EpisodePage(QWidget):
         # The area of the chosen lines is in two features: each one shows the takes and the sounds.
         self.rushes_section.characters_tab.takes_area.add_source(self.sound_design_tab.proposals)
         self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
-        self.montage_section = MontageSection(self._read_montage_inputs)
+        self.montage_section = MontageSection(self._read_montage_inputs, episode.montage_project_paths)
         self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
         self.preparation = EpisodePreparation(
             self,
@@ -123,7 +123,7 @@ class EpisodePage(QWidget):
 
     def get_episode(self) -> Episode:
         """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts,
-        the sounds proposed for its sound cues."""
+        the sounds proposed for its sound cues, the Reaper projects written for it."""
         return replace(
             self.script_tab.get_episode(),
             rush_paths=self.rushes_tab.get_rush_paths(),
@@ -131,6 +131,7 @@ class EpisodePage(QWidget):
             rush_gains=self.rushes_tab.get_rush_gains(),
             linking_signature=self.rushes_tab.dialog_linking.saved_signature,
             sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
+            montage_project_paths=self.montage_section.montage_project_paths,
         )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:

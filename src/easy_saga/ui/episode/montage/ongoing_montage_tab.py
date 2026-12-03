@@ -20,7 +20,6 @@ from PySide6.QtGui import QDragEnterEvent, QDropEvent, QShowEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
@@ -29,6 +28,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from easy_saga.core.episode.montage.reaper_backups import ProjectBackup, list_project_backups
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION
 from easy_saga.core.episode.montage.reaper_project_reading import ReaperProject, read_reaper_project
 from easy_saga.core.episode.montage.reaper_project_tidying import (
@@ -55,6 +55,8 @@ from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, Table
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
+from easy_saga.ui.episode.montage.generated_projects_list import GeneratedProjectsList
+from easy_saga.ui.episode.montage.reaper_project_recovery import ask_reaper_project_path, restore_backup
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.montage.reaper_tidying_flow import TidyingOutcome, TidyingRequest, tidy_reaper_project
 
@@ -75,6 +77,8 @@ class OngoingMontageTab(DockableArea):
     the Tidy button and what it did."""
 
     track_kinds_saved = Signal(object)  # tuple[tuple[str, str], ...]: (kind key, kind value) to remember
+    project_written = Signal(object)  # the Path of a new Reaper project Tidy wrote
+    project_relocated = Signal(object, object)  # (old Path, new Path): a listed project found again or restored
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage.ongoing", has_title_bar=False)
@@ -96,6 +100,11 @@ class OngoingMontageTab(DockableArea):
         self.file_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.drop = FileDrop(self, _get_dropped_reaper_projects)
         self.drop.files_dropped.connect(lambda paths: self.open_reaper_project(paths[0]))
+        self.generated_projects = GeneratedProjectsList()
+        self.generated_projects.project_chosen.connect(self.open_reaper_project)
+        self.generated_projects.find_backups = self._find_backups
+        self.generated_projects.reconnect_requested.connect(self._on_reconnect_requested)
+        self.generated_projects.restore_requested.connect(self._on_restore_requested)
         tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(self.title_label)
@@ -104,6 +113,7 @@ class OngoingMontageTab(DockableArea):
         file_row.addWidget(self.choose_button)
         file_row.addWidget(self.file_label, stretch=1)
         tab_layout.addLayout(file_row)
+        tab_layout.addWidget(self.generated_projects)
         tab_layout.addLayout(self._build_choices())
         tab_layout.addWidget(self.tracks_label)
         tab_layout.addWidget(self.characters_label)
@@ -139,6 +149,10 @@ class OngoingMontageTab(DockableArea):
             self._show_tracks()
 
     # ----- The project to tidy -------------------------------------------------------------
+
+    def set_generated_projects(self, project_paths: tuple[str, ...]) -> None:
+        """The Reaper projects the app wrote for the episode, the latest first: a double-click opens one."""
+        self.generated_projects.set_project_paths(project_paths)
 
     def open_reaper_project(self, reaper_project_path: Path) -> None:
         """Read the project and list its tracks with their kinds (nothing is changed yet)."""
@@ -176,6 +190,8 @@ class OngoingMontageTab(DockableArea):
         if outcome is None:
             return None
         self._offer_to_save_kinds()
+        if outcome.written_path != request.reaper_project_path:  # a new project: listed with the generated ones
+            self.project_written.emit(outcome.written_path)
         self.open_reaper_project(outcome.written_path)
         self.status_label.setText(self._describe_outcome(outcome))
         return outcome
@@ -184,7 +200,8 @@ class OngoingMontageTab(DockableArea):
         self.title_label.setText(self.tr("Ongoing montage"))
         self.explanation_label.setText(
             self.tr(
-                "Drop here the Reaper project of the episode being edited (or choose it). Tidy gathers each "
+                "Drop here the Reaper project of the episode being edited (or choose it, or double-click one the app "
+                "wrote below). Tidy gathers each "
                 'character\'s clips on the fewest tracks ("Joe 1", "Joe 2"…, all heard; a folder per setup stays) '
                 "and removes the empty tracks and folders. A character's folder is found by its name, or because it "
                 "is in the Characters folder; choose Character for the others. Close the project in Reaper first."
@@ -386,14 +403,43 @@ class OngoingMontageTab(DockableArea):
         )
 
     def _on_choose_clicked(self) -> None:
-        chosen_path, _selected_filter = QFileDialog.getOpenFileName(
-            self,
-            self.tr("Tidy a Reaper project"),
-            QSettings().value(LAST_TIDIED_FOLDER_SETTING, "", str),
-            self.tr("Reaper projects (*.rpp)"),
+        last_folder = QSettings().value(LAST_TIDIED_FOLDER_SETTING, "", str)
+        chosen_path = ask_reaper_project_path(self, self.tr("Tidy a Reaper project"), last_folder)
+        if chosen_path is not None:
+            self.open_reaper_project(chosen_path)
+
+    # ----- A listed project found again --------------------------------------------------------
+
+    def _find_backups(self, project_path: Path) -> list[ProjectBackup]:
+        """The copies the Easy Saga project keeps of a listed project (none while the project is not saved)."""
+        if self._project_folder is None:
+            return []
+        return list_project_backups(self._project_folder, self._read_inputs().episode_id, project_path)
+
+    def _on_reconnect_requested(self, project_path: Path) -> None:
+        """Browse…: where the project is now (from its old folder, if it is still there)."""
+        is_old_folder_there = project_path.parent.is_dir()
+        start_folder = (
+            str(project_path.parent) if is_old_folder_there else QSettings().value(LAST_TIDIED_FOLDER_SETTING, "", str)
         )
-        if chosen_path:
-            self.open_reaper_project(Path(chosen_path))
+        chosen_path = ask_reaper_project_path(
+            self, self.tr("Where is {0} now?").format(project_path.name), start_folder
+        )
+        if chosen_path is not None:
+            self._relocate(project_path, chosen_path)
+
+    def _on_restore_requested(self, project_path: Path, backup: ProjectBackup) -> None:
+        if self._project_folder is None:
+            return
+        episode_id = self._read_inputs().episode_id
+        restored_path = restore_backup(self, self._project_folder, episode_id, project_path, backup)
+        if restored_path is not None:
+            self._relocate(project_path, restored_path)
+
+    def _relocate(self, old_path: Path, new_path: Path) -> None:
+        """The list points to the project's new place, and the project is opened there."""
+        self.project_relocated.emit(old_path, new_path)
+        self.open_reaper_project(new_path)
 
     def showEvent(self, event: QShowEvent) -> None:
         """The result choice as saved: it may have been changed in the settings meanwhile."""

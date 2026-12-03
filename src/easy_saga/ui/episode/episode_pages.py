@@ -194,7 +194,7 @@ class EpisodePages(QStackedWidget):
         """The project was opened or saved (None: not saved yet): Montage ▸ Ongoing keeps its backups there."""
         self._project_folder = project_folder
         for page_index in range(self.count()):
-            self.get_episode_page(page_index).montage_section.ongoing_tab.set_project_folder(project_folder)
+            self.get_episode_page(page_index).montage_section.set_project_folder(project_folder)
 
     def set_reaper_track_kinds(self, reaper_track_kinds: tuple[tuple[str, str], ...]) -> None:
         """The kinds of Reaper tracks the project remembers: every episode's Montage ▸ Ongoing recognizes them."""
@@ -299,12 +299,15 @@ class EpisodePages(QStackedWidget):
         script_tab.spelling.set_dictionary_words(self._dictionary_words)
         script_tab.spelling.dictionary_word_added.connect(self.dictionary_word_added)
         ongoing_tab = episode_page.montage_section.ongoing_tab
-        ongoing_tab.set_project_folder(self._project_folder)
+        episode_page.montage_section.set_project_folder(self._project_folder)
         ongoing_tab.set_saved_track_kinds(self._reaper_track_kinds)
         ongoing_tab.track_kinds_saved.connect(self.reaper_track_kinds_saved)
         script_tab.episode_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.rushes_tab.rushes_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.sound_design_tab.recommendations_changed.connect(
+            lambda page=episode_page: self._on_episode_page_changed(page)
+        )
+        episode_page.montage_section.generated_projects_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )
         episode_page.sound_design_tab.sound_library_requested.connect(self.sound_library_requested)

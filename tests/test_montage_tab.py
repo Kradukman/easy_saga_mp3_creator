@@ -1,15 +1,18 @@
 """The Montage tab: waits for linked clips, writes the Reaper project chosen in the save dialog, says what it wrote."""
 
 import re
+from dataclasses import replace
+from pathlib import Path
 
 import numpy
 import soundfile
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QFileDialog
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.montage.montage_model import TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
+from easy_saga.core.episode.montage.reaper_backups import list_project_backups
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.montage_settings import (
@@ -150,8 +153,11 @@ def test_the_takes_and_the_sound_design_have_their_sections_and_the_button_comes
     assert rushes_section.indexOf(montage_tab.rushes_title_label) == 0
     assert sound_design_section.indexOf(montage_tab.sound_design_check_box) >= 0
     assert montage_tab.sound_design_check_box.text() == "Add"
-    assert montage_tab.generate_button in widget_order  # outside the sections
-    assert widget_order.index(montage_tab.generate_button) > section_layouts.index(sound_design_section)
+    buttons_row = [layout for layout in section_layouts if layout is not None][2]  # Generate, then Open in Reaper
+    assert section_layouts.index(buttons_row) > section_layouts.index(sound_design_section)
+    assert buttons_row.indexOf(montage_tab.generate_button) == 0
+    assert buttons_row.indexOf(montage_tab.open_in_reaper_button) == 1
+    assert montage_tab.status_label in widget_order
 
 
 def test_the_sounds_to_use_are_added_by_default_and_counted(qtbot, tmp_path):
@@ -294,3 +300,79 @@ def test_the_other_clips_count_only_with_a_track_per_rush(qtbot, tmp_path):
     assert not takes_choices.is_kind_included(TakeKind.OUTTAKE)  # a folder per kind places dialogs' takes
     takes_choices.layout_radios[TakesLayout.TRACK_PER_RUSH].setChecked(True)
     assert takes_choices.is_kind_included(TakeKind.OUTTAKE)
+
+
+def test_a_written_project_is_announced_to_be_remembered(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+
+    with qtbot.waitSignal(montage_tab.project_generated) as generated:
+        montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+
+    assert generated.args == [tmp_path / "montage.rpp"]
+
+
+def test_open_in_reaper_appears_once_the_project_is_written_and_opens_it(qtbot, tmp_path, monkeypatch):
+    opened_urls = []
+    monkeypatch.setattr(
+        "easy_saga.ui.episode.montage.montage_tab.QDesktopServices.openUrl",
+        lambda url: opened_urls.append(url) or True,
+    )
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    assert montage_tab.open_in_reaper_button.isHidden()
+
+    montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+    assert not montage_tab.open_in_reaper_button.isHidden()
+    montage_tab.open_in_reaper_button.click()
+
+    assert [url.toLocalFile() for url in opened_urls] == [str(tmp_path / "montage.rpp")]
+
+
+def test_open_in_reaper_warns_when_the_file_is_gone_or_nothing_opens_it(qtbot, tmp_path, monkeypatch):
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, text: warnings.append(text))
+    monkeypatch.setattr("easy_saga.ui.episode.montage.montage_tab.QDesktopServices.openUrl", lambda _url: False)
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+
+    montage_tab.open_in_reaper_button.click()
+    assert "is Reaper installed?" in warnings[-1]
+
+    (tmp_path / "montage.rpp").unlink()
+    montage_tab.open_in_reaper_button.click()
+    assert "no longer exists" in warnings[-1]
+    assert montage_tab.open_in_reaper_button.isHidden()
+
+
+def test_a_generated_project_is_backed_up_in_the_easy_saga_project_once_it_is_saved(qtbot, tmp_path):
+    montage_tab = MontageTab(lambda: replace(_inputs(tmp_path), episode_id="e1"))
+    qtbot.addWidget(montage_tab)
+    montage_tab.generate_reaper_project(tmp_path / "unsaved.rpp")  # no Easy Saga project folder yet: no copy
+    assert not (tmp_path / "saga").exists()
+
+    montage_tab.set_project_folder(tmp_path / "saga")
+    montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+
+    (backup,) = list_project_backups(tmp_path / "saga", "e1", tmp_path / "montage.rpp")
+    assert backup.path.read_text(encoding="utf-8") == (tmp_path / "montage.rpp").read_text(encoding="utf-8")
+
+
+def test_a_montage_generated_again_is_suggested_as_the_next_version_beside_the_first(qtbot, tmp_path, monkeypatch):
+    montage_folder = tmp_path / "montages"
+    montage_folder.mkdir()
+    QSettings().setValue(LAST_MONTAGE_FOLDER_SETTING, str(montage_folder))
+    montage_tab = MontageTab(lambda: _inputs(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    asked_paths = []
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName", lambda _parent, _caption, path, _filter: asked_paths.append(path) or (path, "")
+    )
+
+    for _version in range(3):
+        montage_tab.generate_button.click()
+
+    assert [Path(path).name for path in asked_paths] == ["Episode 1.rpp", "Episode 1_v2.rpp", "Episode 1_v3.rpp"]
+    assert {Path(path).parent for path in asked_paths} == {montage_folder}

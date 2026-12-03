@@ -113,6 +113,12 @@
   ],
   "inline": 0
  },
+ "core/episode/montage/montage_projects.py": {
+  "named": [
+   "_REMEMBERED_PROJECT_COUNT"
+  ],
+  "inline": 0
+ },
  "core/episode/montage/montage_plan.py": {
   "named": [
    "DIALOG_GAP_SECONDS"
@@ -908,6 +914,13 @@
  "ui/application/take_color_settings.py": {
   "named": [
    "_SWATCHES_PER_LINE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/generated_projects_list.py": {
+  "named": [
+   "_ROW_HEIGHT_IN_LINES",
+   "_SHOWN_ROW_COUNT"
   ],
   "inline": 0
  }

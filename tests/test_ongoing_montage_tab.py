@@ -3,11 +3,13 @@
 What the tidying does to the tracks is tested in `test_reaper_project_tidying.py`; here, the tab's wiring: the
 project read, the kinds listed and chosen, the backup, the result written where the user chose, the questions."""
 
+from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project
 from easy_saga.core.episode.montage.reaper_project_tidying import REAPER_BACKUPS_FOLDER_NAME, TrackKind
@@ -125,8 +127,10 @@ def test_a_new_project_leaves_the_original_as_it_was_and_is_the_setting(qtbot, t
     ongoing_tab.open_reaper_project(project_path)
 
     ongoing_tab.new_project_radio.setChecked(True)
-    outcome = ongoing_tab.tidy()
+    with qtbot.waitSignal(ongoing_tab.project_written) as written:
+        outcome = ongoing_tab.tidy()
 
+    assert written.args == [outcome.written_path]  # listed with the generated projects
     assert read_is_new_project_created_when_tidying()
     assert project_path.read_text(encoding="utf-8") == original_text
     assert outcome.written_path == tmp_path / "Episode 1 tidied.rpp"
@@ -201,3 +205,59 @@ def _list_rows(ongoing_tab):
         rows.append(row)
         pending[:0] = row.children
     return rows
+
+
+def test_browse_points_the_list_to_where_a_missing_project_is_now_and_opens_it(qtbot, tmp_path, monkeypatch):
+    moved_path = _write_project(tmp_path)
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_args: (str(moved_path), ""))
+    relocations = []
+    ongoing_tab.project_relocated.connect(lambda old, new: relocations.append((old, new)))
+
+    ongoing_tab.generated_projects.reconnect_requested.emit(tmp_path / "gone" / "Episode 1.rpp")
+
+    assert relocations == [(tmp_path / "gone" / "Episode 1.rpp", moved_path)]
+    assert ongoing_tab.file_label.text() == str(moved_path)
+
+
+def test_a_backup_is_restored_where_the_project_was_and_stays_as_it_is(qtbot, tmp_path):
+    project_path = _write_project(tmp_path)
+    original_text = project_path.read_text(encoding="utf-8")
+    backup_path = back_up_reaper_project(tmp_path / "saga", "e1", project_path, datetime(2026, 12, 1, 9, 0))
+    project_path.unlink()
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+    (backup,) = ongoing_tab.generated_projects.find_backups(project_path)
+    relocations = []
+    ongoing_tab.project_relocated.connect(lambda old, new: relocations.append((old, new)))
+
+    ongoing_tab.generated_projects.restore_requested.emit(project_path, backup)
+
+    assert project_path.read_text(encoding="utf-8") == original_text
+    assert backup_path.read_text(encoding="utf-8") == original_text
+    assert relocations == [(project_path, project_path)]
+    assert ongoing_tab.file_label.text() == str(project_path)
+
+
+def test_restoring_over_a_project_still_there_asks_first_and_backs_it_up(qtbot, tmp_path, monkeypatch):
+    project_path = _write_project(tmp_path)
+    back_up_reaper_project(tmp_path / "saga", "e1", project_path, datetime(2026, 12, 1, 9, 0))
+    project_path.write_text("changed since", encoding="utf-8")
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+    backups = ongoing_tab.generated_projects.find_backups(project_path)
+    questions = []
+    monkeypatch.setattr(
+        QMessageBox, "question", lambda *args: questions.append(args[2]) or QMessageBox.StandardButton.No
+    )
+
+    ongoing_tab.generated_projects.restore_requested.emit(project_path, backups[0])
+    assert project_path.read_text(encoding="utf-8") == "changed since"  # the user said no
+    assert "Replace Episode 1.rpp" in questions[0]
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes)
+    ongoing_tab.generated_projects.restore_requested.emit(project_path, backups[0])
+
+    assert project_path.read_text(encoding="utf-8") != "changed since"
+    kept_texts = [
+        backup.path.read_text(encoding="utf-8") for backup in ongoing_tab.generated_projects.find_backups(project_path)
+    ]
+    assert "changed since" in kept_texts  # the project as it was, backed up first

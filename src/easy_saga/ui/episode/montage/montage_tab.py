@@ -12,17 +12,20 @@ settings (Settings ▸ General ▸ Montage).
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QCheckBox, QFileDialog, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from PySide6.QtCore import QSettings, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QShowEvent
+from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
+from easy_saga.core.common.file_writing import find_free_path
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlan
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
+from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
@@ -44,6 +47,7 @@ from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
+_VERSION_FORMAT = "_v{0}"  # a montage generated again: "Episode 1_v2.rpp", "Episode 1_v3.rpp"…
 
 
 @dataclass(frozen=True)
@@ -61,10 +65,13 @@ class MontageInputs:
 class MontageTab(DockableArea):
     """The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote."""
 
+    project_generated = Signal(object)  # the Path of the Reaper project just written
+
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage.before", has_title_bar=False)
         self._read_inputs = read_inputs
         self._recording_setups = EpisodeRecordingSetups()
+        self._project_folder: Path | None = None
         self.title_label = QLabel()
         set_text_role(self.title_label, "title")
         self.explanation_label = build_hint_label()
@@ -72,6 +79,10 @@ class MontageTab(DockableArea):
         set_style_role(self.generate_button, "primary")
         self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)
         self.generate_button.clicked.connect(self._on_generate_clicked)
+        self._generated_project_path: Path | None = None
+        self.open_in_reaper_button = QPushButton()
+        self.open_in_reaper_button.setVisible(False)  # until a project is written
+        self.open_in_reaper_button.clicked.connect(self._on_open_in_reaper_clicked)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         tab_layout = QVBoxLayout(self.area_body)
@@ -81,11 +92,20 @@ class MontageTab(DockableArea):
         tab_layout.addLayout(self._build_rushes_section())
         tab_layout.addLayout(self._build_sound_design_section())
         tab_layout.addSpacing(SPACING_M)
-        tab_layout.addWidget(self.generate_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        buttons_row = QHBoxLayout()
+        buttons_row.addWidget(self.generate_button)
+        buttons_row.addWidget(self.open_in_reaper_button)
+        buttons_row.addStretch(1)
+        tab_layout.addLayout(buttons_row)
         tab_layout.addWidget(self.status_label)
         tab_layout.addStretch(1)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
+
+    def set_project_folder(self, project_folder: Path | None) -> None:
+        """The Easy Saga project's folder: a copy of every generated project goes in its backups (None: not saved
+        yet, no copy)."""
+        self._project_folder = project_folder
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
         """The setups of the episode's characters: a character with several gets a folder per setup."""
@@ -127,6 +147,9 @@ class MontageTab(DockableArea):
         self.status_label.setText(
             self.tr("Written: {0}\n{1}").format(str(project_path), self._describe_plan(montage_plan))
         )
+        self._back_up(project_path)
+        self.show_generated_project(project_path)
+        self.project_generated.emit(project_path)
         return montage_plan
 
     def retranslate(self) -> None:
@@ -154,6 +177,7 @@ class MontageTab(DockableArea):
         )
         self.sound_design_check_box.setText(self.tr("Add"))
         self.generate_button.setText(self.tr("Generate Reaper project…"))
+        self.open_in_reaper_button.setText(self.tr("Open in Reaper"))
         if self.isVisible():  # else it is read when shown (no work for the tabs never opened)
             self.refresh()
 
@@ -161,6 +185,41 @@ class MontageTab(DockableArea):
         """Read the episode when the tab is shown: the rushes may have been analysed meanwhile."""
         super().showEvent(event)
         self.refresh()
+
+    def _back_up(self, project_path: Path) -> None:
+        """A copy in the Easy Saga project's backups, to restore the project if it is lost (the project is written
+        even when the copy fails: the status says so)."""
+        if self._project_folder is None:
+            return
+        try:
+            back_up_reaper_project(self._project_folder, self._read_inputs().episode_id, project_path, datetime.now())
+        except OSError as error:
+            self.status_label.setText(self.status_label.text() + "\n" + self.tr("No backup: {0}").format(error))
+
+    def show_generated_project(self, project_path: Path | None) -> None:
+        """The project Open in Reaper opens (the one just written, or the latest the episode remembers); the button
+        is hidden without one, or when its file is gone."""
+        self._generated_project_path = project_path if project_path is not None and project_path.is_file() else None
+        self.open_in_reaper_button.setVisible(self._generated_project_path is not None)
+        self.open_in_reaper_button.setToolTip(str(self._generated_project_path or ""))
+
+    def _on_open_in_reaper_clicked(self) -> None:
+        """Open the project with the app the system gives `.rpp` files: Reaper once it is installed."""
+        project_path = self._generated_project_path
+        if project_path is None:
+            return
+        if not project_path.is_file():
+            QMessageBox.warning(
+                self, self.tr("Open in Reaper"), self.tr("{0} no longer exists.").format(str(project_path))
+            )
+            self.show_generated_project(None)
+            return
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(project_path))):
+            QMessageBox.warning(
+                self,
+                self.tr("Open in Reaper"),
+                self.tr("No application opens Reaper projects on this computer: is Reaper installed?"),
+            )
 
     def _on_generate_clicked(self) -> None:
         chosen_path, _selected_filter = QFileDialog.getSaveFileName(
@@ -260,17 +319,21 @@ class MontageTab(DockableArea):
         return self.tr("{0}, of which {1} sounds").format(description, sound_count)
 
     def _get_default_project_path(self) -> Path:
-        """`<episode title>.rpp` in the last montage folder, else next to the first rush, else at home."""
+        """`<episode title>.rpp`, then `<episode title>_v2.rpp`, `_v3`… when it is generated again; beside the latest
+        project generated for the episode, else in the last montage folder, else next to the first rush, else at
+        home."""
         inputs = self._read_inputs()
         last_folder = QSettings().value(LAST_MONTAGE_FOLDER_SETTING, "", str)
-        if last_folder and Path(last_folder).is_dir():
+        if self._generated_project_path is not None and self._generated_project_path.parent.is_dir():
+            folder = self._generated_project_path.parent
+        elif last_folder and Path(last_folder).is_dir():
             folder = Path(last_folder)
         elif inputs.transcripts:
             folder = Path(inputs.transcripts[0].rush_path).parent
         else:
             folder = Path.home()
         file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Montage")
-        return folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}"
+        return find_free_path(folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}", _VERSION_FORMAT)
 
 
 def _read_sound_lengths(sound_cues: tuple[MontageSoundCue, ...]) -> dict[str, float]:

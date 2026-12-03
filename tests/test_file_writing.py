@@ -63,6 +63,7 @@ def test_a_free_path_is_the_wished_one_or_the_first_number_not_taken(tmp_path):
     (tmp_path / "Episode 1 2.rpp").write_text("")
 
     assert find_free_path(wished_path) == tmp_path / "Episode 1 3.rpp"
+    assert find_free_path(wished_path, "_v{0}") == tmp_path / "Episode 1_v2.rpp"
 
 
 def test_a_file_date_sorts_in_time_order():

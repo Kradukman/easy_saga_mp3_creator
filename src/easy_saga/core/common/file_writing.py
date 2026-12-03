@@ -62,11 +62,12 @@ def format_file_date(moment: datetime) -> str:
     return moment.strftime(FILE_DATE_FORMAT)
 
 
-def find_free_path(wished_path: Path) -> Path:
-    """`wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…"""
+def find_free_path(wished_path: Path, number_format: str = " {0}") -> Path:
+    """`wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
+    (`number_format` writes the number after the stem: "_v{0}" gives "<stem>_v2<suffix>")."""
     free_path = wished_path
     number = 2
     while free_path.exists():
-        free_path = wished_path.with_name(f"{wished_path.stem} {number}{wished_path.suffix}")
+        free_path = wished_path.with_name(f"{wished_path.stem}{number_format.format(number)}{wished_path.suffix}")
         number += 1
     return free_path

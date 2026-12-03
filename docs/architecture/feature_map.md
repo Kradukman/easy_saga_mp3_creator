@@ -125,7 +125,7 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `file_drop.py` (files dropped), `navigation_element_drag.py` (`ElementDragStarter` / `ElementDropTarget`: tabs, list
   buttons, tree), `context_menu.py` (`show_menu`), `character_menu.py`, `color_icons.py`, `hint_label.py`,
   `model_download_box.py` (on `model_download.py`), `background_queue.py` (`CancellableTaskQueue`: transcripts,
-  voices), `app_folders.py` (data / cache folders), `remembered_splitter.py`, `scaled_image_label.py` (a picture
+  voices), `app_folders.py` (data / cache folders), `file_reveal.py` (Show in Finder / File Explorer: a file selected), `remembered_splitter.py`, `scaled_image_label.py` (a picture
   fitted to its width). Kept in their place by
   `tests/test_code_quality.py`.
 - New tree element: `NAVIGATION_ELEMENTS` + `get_element_title` (high), sidebar `_rebuild_tree` (high),
@@ -396,8 +396,11 @@ force = the last place line of the scene; English words by `file_name_words.get_
 `montage_section.py` (`MontageSection`, area `montage`): view buttons Before | Ongoing over an `AreaStack`, like
 `RushesSection`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
 `ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below).
-`montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, last montage folder
-in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; the summary and the button's state
+`montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, then `_v2`, `_v3`… when taken:
+`file_writing.find_free_path(…, "_v{0}")`; beside the latest generated project, else the last montage folder
+in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; then Open in Reaper
+(`show_generated_project`, also given the episode's latest remembered project by `MontageSection`) →
+`QDesktopServices.openUrl` (the system's app for `.rpp`); the summary and the button's state
 are read when the tab is shown (`refresh`), through `EpisodePage._read_montage_inputs` (`MontageInputs`: title,
 `list_dialog_lines` of the corrected script, rush transcripts, gains, sound cues). Two sections above the button:
 Rushes (`montage_takes_choices.py`, `MontageTakesChoices`: a check box + color swatch per kind, Good / Bad /
@@ -434,6 +437,19 @@ Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound desi
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
 next slot waits for the longest; `MontagePlan.sound_design_folder` (after the characters): "Sound N" tracks, Nth sound of
 each cue, only Sound 1 heard.
+Generated projects: `MontageTab.project_generated` and `OngoingMontageTab.project_written` (Tidy into a new file) →
+`MontageSection._on_project_written` (`core/.../montage_projects.remember_montage_project`: latest first, max 20) →
+`MontageSection.montage_project_paths` (saved as `Episode.montage_project_paths`, `"montage_projects"`; read back by
+`EpisodePage.get_episode`; `generated_projects_changed` → `EpisodePages._on_episode_page_changed`) →
+`OngoingMontageTab.set_generated_projects` → `generated_projects_list.py` (`GeneratedProjectsList`, a `DataTable`;
+`row_activated` → `project_chosen` → `open_reaper_project`; a missing file in italics; menu Show in Finder →
+`file_reveal.reveal_in_file_manager`, Remove → `project_forgotten`,
+Browse… → `reconnect_requested`, Use a backup ▸ → `restore_requested`) → `OngoingMontageTab` with
+`reaper_project_recovery.py` (`ask_reaper_project_path`, shared with Choose…; `restore_backup`: copy back where it
+was, the current file backed up first) → `project_relocated` → `montage_projects.replace_montage_project`.
+Backups: `core/.../reaper_backups.py` (`back_up_reaper_project`: Tidy's flow, Generate, a restore over a project;
+`list_project_backups`: reads `build_backup_path`'s names, newest first); `MontageSection.set_project_folder` gives
+both tabs the Easy Saga project's folder.
 Ongoing (`OngoingMontageTab`): an `.rpp` dropped (`FileDrop`) or chosen → `reaper_project_reading.read_reaper_project`
 → `reaper_project_tidying.list_project_tracks` in a multi-select `DataTree` (Kind column: `ColumnChoices.choose_rows`,
 Character for folders only; `_Context.recognize`: chosen, saved, a character's name as a whole word

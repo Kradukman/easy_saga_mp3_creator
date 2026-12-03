@@ -184,6 +184,7 @@ def episode_to_json(episode: Episode) -> dict:
         },
         "sound_recommendations": sound_recommendations_to_json(episode.sound_recommendations),
         "linking_signature": episode.linking_signature,
+        "montage_projects": list(episode.montage_project_paths),
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -225,6 +226,7 @@ def episode_from_json(json_episode: dict) -> Episode:
             rush_gains=_rush_gains_from_json(json_episode.get("rush_gains", {})),
             sound_recommendations=sound_recommendations_from_json(json_episode.get("sound_recommendations")),
             linking_signature=str(json_episode.get("linking_signature", "")),
+            montage_project_paths=tuple(str(path) for path in json_episode.get("montage_projects", [])),
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error

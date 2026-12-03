@@ -7,7 +7,6 @@
 4. The result is written over the original, or as "<name> tidied.rpp" beside it (the user's choice).
 """
 
-import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -16,13 +15,13 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QMessageBox, QVBoxLayout, QWidget
 
 from easy_saga.core.common.file_writing import write_text_atomically
+from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project, write_reaper_project_text
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     AskedTrack,
     TidyingChoices,
     TidyingSummary,
     apply_tidying,
-    build_backup_path,
     choose_tidied_project_path,
     plan_tidying,
 )
@@ -52,10 +51,10 @@ class TidyingOutcome:
 def tidy_reaper_project(parent: QWidget, request: TidyingRequest) -> TidyingOutcome | None:
     """Back up, tidy and write the project; None when it failed (the user was told) or the user cancelled."""
     reaper_project_path = request.reaper_project_path
-    backup_path = build_backup_path(request.project_folder, request.episode_id, reaper_project_path, datetime.now())
     try:
-        backup_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(reaper_project_path, backup_path)
+        backup_path = back_up_reaper_project(
+            request.project_folder, request.episode_id, reaper_project_path, datetime.now()
+        )
         project = read_reaper_project(reaper_project_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as error:
         _warn(
