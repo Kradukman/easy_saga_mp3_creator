@@ -73,4 +73,27 @@ def test_a_preset_no_longer_there_leaves_the_plugin_with_its_defaults(tmp_path):
 
     assert not any("PRESETNAME" in line for line in lines)
     opening = next(index for index, line in enumerate(lines) if line.strip().startswith("<VST"))
-    assert lines[opening + 1].strip() == ">"
+    assert [line.strip() for line in lines[opening + 1 : opening + 4]] == [*REAEQ_EMPTY_BLOCK, ">"]
+
+
+# The empty block that loaded in Reaper (the user's test project, folder 2 for ReaComp, 6 for ReaEQ): 2 inputs,
+# 2 outputs, no settings, then the "no preset" line.
+REACOMP_EMPTY_BLOCK = ["bWNlcu9e7f4CAAAAAQAAAAAAAAACAAAAAAAAAAIAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAABAA", "AAAQAAAA"]
+REAEQ_EMPTY_BLOCK = ["cWVlcu9e7f4CAAAAAQAAAAAAAAACAAAAAAAAAAIAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAABAA", "AAAQAAAA"]
+
+
+def test_a_vst_without_a_preset_gets_the_empty_block_reaper_loads_and_keeps_its_defaults():
+    reacomp = ReaperPlugin(PluginKind.VST, "ReaComp", "Cockos", "reacomp.vst.dylib", "1919247213")
+
+    lines = [line.strip() for line in write_fx_chain((reacomp,), "", "  ")]
+
+    opening = lines.index('<VST "VST: ReaComp (Cockos)" "reacomp.vst.dylib" 0 "" 1919247213 ""')
+    assert lines[opening + 1 : opening + 4] == [*REACOMP_EMPTY_BLOCK, ">"]
+    assert not any(line.startswith("PRESETNAME") for line in lines)
+
+
+def test_the_other_kinds_are_written_without_a_block():
+    lines = [line.strip() for line in write_fx_chain((DELAY, LOUDNESS), "", "  ")]
+
+    for opening in ('<AU "AU: AUDelay (Apple)" "Apple: AUDelay" ""', '<JS "analysis/loudness_meter" ""'):
+        assert lines[lines.index(opening) + 1] == ">"

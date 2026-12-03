@@ -2,8 +2,12 @@
 
 Each plugin is written as Reaper names and finds it (`core/common/reaper_plugins.py`). Per plugin: `BYPASS 0 0 0`, its
 chunk (`<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "" 1919247729 "">`, `<AU "AU: AUDelay (Apple)" "Apple: AUDelay"
-"">`, `<JS path "">`), then `FLOATPOS 0 0 0 0`, its `FXID {guid}` and `WAK 0 0`. A plugin without a preset has no
-saved settings: Reaper loads it with its defaults.
+"">`, `<JS path "">`), then `FLOATPOS 0 0 0 0`, its `FXID {guid}` and `WAK 0 0`.
+
+A VST always needs a settings block: written without one, Reaper says it is "not available". Without a preset (or a
+preset no longer there) it gets an empty block (`write_empty_state_lines`): a header with 2 inputs, 2 outputs and no
+settings, then Reaper's "no preset" line. The plugin keeps its own defaults: checked in Reaper with ReaComp, ReaPitch
+and ReaEQ (the user's test project, 2026-12-04).
 
 A VST with a preset (`core/common/reaper_presets.py`) carries the preset's data inside its chunk, as Reaper writes it
 (seen in a project saved by Reaper with ReaEQ's "stock - Mud Free"): one base64 line for the header (the plugin's pins
@@ -12,6 +16,7 @@ and the size of its settings), the settings in base64 lines of 96 bytes, a line 
 """
 
 import base64
+import struct
 import uuid
 from collections.abc import Callable
 
@@ -26,6 +31,10 @@ _PIN_MASK_BYTES = 8  # each input or output pin's channel mask
 _HEADER_MAGIC_BYTES = 8  # the plugin's id in the header
 _HEADER_TAIL_BYTES = 8  # after the settings' size
 _NAME_PADDING = bytes(4)  # after the preset's name in its line
+_HEADER_VERSION = bytes.fromhex("ef5eedfe")  # after the plugin's id, as Reaper writes it
+_STEREO_PIN_MASKS = (1, 2)  # left, right: Reaper adapts the pins when the plugin has more
+_EMPTY_HEADER_TAIL = bytes.fromhex("0000000000001000")  # after a settings size of 0
+_NO_PRESET_LINE = bytes.fromhex("000010000000")  # no preset name, then Reaper's flag
 
 
 def write_fx_chain(
@@ -39,7 +48,12 @@ def write_fx_chain(
     lines = [f"{indent}<FXCHAIN", f"{inner_indent}SHOW 0", f"{inner_indent}LASTSEL 0", f"{inner_indent}DOCKED 0"]
     for plugin in plugins:
         preset = find_preset(plugin) if find_preset is not None and plugin.kind == PluginKind.VST else None
-        state_lines = write_preset_lines(preset) if preset is not None else []
+        if preset is not None:
+            state_lines = write_preset_lines(preset)
+        elif plugin.kind == PluginKind.VST:
+            state_lines = write_empty_state_lines(plugin)
+        else:
+            state_lines = []
         lines.extend(
             [
                 f"{inner_indent}BYPASS 0 0 0",
@@ -54,6 +68,16 @@ def write_fx_chain(
         )
     lines.append(f"{indent}>")
     return lines
+
+
+def write_empty_state_lines(plugin: ReaperPlugin) -> list[str]:
+    """A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the
+    plugin keeps its defaults."""
+    pins = struct.pack("<I", len(_STEREO_PIN_MASKS)) + b"".join(struct.pack("<Q", mask) for mask in _STEREO_PIN_MASKS)
+    header = (
+        struct.pack("<I", int(plugin.uid)) + _HEADER_VERSION + pins + pins + struct.pack("<I", 0) + _EMPTY_HEADER_TAIL
+    )
+    return [_encode(header), _encode(_NO_PRESET_LINE)]
 
 
 def write_preset_lines(preset: ReaperPreset) -> list[str]:

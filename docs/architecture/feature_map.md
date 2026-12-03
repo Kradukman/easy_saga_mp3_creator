@@ -452,7 +452,8 @@ Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plu
 `MontageOptions.folder_plugins` (`MontageFolder.plugins`); `reaper_project._write_track` adds `reaper_fx_chain.write_fx_chain`
 (`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin; a VST's chosen preset, `ReaperPlugin.preset_name`, found by
 `core/common/reaper_presets.find_preset` in Reaper's `presets/vst-*.ini` through `MontageTab._find_preset`, is written as
-Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; else the plugin's defaults).
+Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; a VST without one gets
+`write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a block).
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
