@@ -8,11 +8,12 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.montage.montage_plan import TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.montage_settings import (
-    read_is_folder_per_take_kind,
+    read_takes_layout,
     read_is_sound_design_added,
     read_montage_colors,
     save_clip_fade_seconds,
@@ -240,7 +241,7 @@ def test_plain_tracks_with_clips_colored_by_kind_are_written_and_the_choice_is_r
     qtbot.addWidget(montage_tab)
     montage_tab.refresh()
 
-    montage_tab.colored_clips_radio.setChecked(True)
+    montage_tab.layout_radios[TakesLayout.COLORED_CLIPS].setChecked(True)
     montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
 
     written_text = (tmp_path / "montage.rpp").read_text(encoding="utf-8")
@@ -248,7 +249,7 @@ def test_plain_tracks_with_clips_colored_by_kind_are_written_and_the_choice_is_r
     assert "Good take" not in written_text and 'NAME "Bad: Hello all."' in written_text
     assert written_text.count(" B\n") == 2  # each clip has its kind's color
     assert "1 characters, 2 clips on 2 tracks" in montage_tab.status_label.text()
-    assert not read_is_folder_per_take_kind()
+    assert read_takes_layout() == TakesLayout.COLORED_CLIPS
     other_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(other_tab)
-    assert other_tab.colored_clips_radio.isChecked()
+    assert other_tab.layout_radios[TakesLayout.COLORED_CLIPS].isChecked()

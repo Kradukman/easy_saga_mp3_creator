@@ -7,7 +7,7 @@ without takes). A tag folder has as many tracks as the largest number of its cli
 each dialog goes on track 1, the second on track 2…, so the tracks are re-used from dialog to dialog.
 Every track is muted except the first one of each Good take folder: the montage plays one take per dialog.
 
-Or, without a folder per kind (`MontageOptions.is_folder_per_take_kind` off): the character's (or setup's) folder
+Or, with plain tracks (`MontageOptions.takes_layout` COLORED_CLIPS): the character's (or setup's) folder
 holds plain tracks "Joe 1", "Joe 2"… (inside a setup "Joe Phone 1"…), re-used the same way, each dialog's clips
 stacked good, then bad, then improvisation; only the first track is heard.
 
@@ -31,6 +31,7 @@ whose length is known takes no time.
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from enum import Enum
 
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
@@ -68,6 +69,13 @@ class MontageNames:
 DEFAULT_CLIP_FADE_SECONDS = 0.25
 
 
+class TakesLayout(Enum):
+    """How a character's takes are laid out in its folder."""
+
+    FOLDER_PER_KIND = "folder_per_kind"  # a Good take, Bad take and Improvisation folder
+    COLORED_CLIPS = "colored_clips"  # plain tracks "Joe 1"…, the kinds told by the clips' colors
+
+
 @dataclass(frozen=True)
 class MontageColors:
     """The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
@@ -91,8 +99,7 @@ class MontageOptions:
         clip_fade_seconds: The fade in and the fade out of every clip.
         is_good_included, is_bad_included, is_improvisation_included: Which kinds of take are placed.
         is_sound_design_included: The sound cues are placed, in a Sound design folder.
-        is_folder_per_take_kind: A Good take, Bad take and Improvisation folder per character (else plain tracks in
-            the character's folder, the kinds told by the clips' colors).
+        takes_layout: How each character's takes are laid out (`TakesLayout`).
         colors: The colors of the tracks and folders.
     """
 
@@ -102,7 +109,7 @@ class MontageOptions:
     is_bad_included: bool = True
     is_improvisation_included: bool = True
     is_sound_design_included: bool = False
-    is_folder_per_take_kind: bool = True
+    takes_layout: TakesLayout = TakesLayout.FOLDER_PER_KIND
     colors: MontageColors = MontageColors()
 
     def is_tag_included(self, tag: str) -> bool:
@@ -426,7 +433,7 @@ def _lay_out_takes(
     options: MontageOptions,
 ) -> MontageFolder:
     """A folder of takes: a folder per kind of take, or plain tracks named "<track_prefix> N"."""
-    if options.is_folder_per_take_kind:
+    if options.takes_layout == TakesLayout.FOLDER_PER_KIND:
         return MontageFolder(folder_name, _build_tag_folders(dialog_clips, names, options.colors))
     return MontageFolder(folder_name, tracks=_build_mixed_tracks(track_prefix, dialog_clips))
 

@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.core.episode.montage.montage_plan import MontageOptions, MontagePlan, build_montage_plan
+from easy_saga.core.episode.montage.montage_plan import MontageOptions, MontagePlan, TakesLayout, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -42,11 +42,11 @@ from easy_saga.ui.common.montage_color_buttons import MontageColorButtons, Monta
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
-    read_is_folder_per_take_kind,
     read_is_sound_design_added,
     read_montage_colors,
-    save_is_folder_per_take_kind,
+    read_takes_layout,
     save_is_sound_design_added,
+    save_takes_layout,
 )
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_XS, apply_page_margins
@@ -160,9 +160,9 @@ class MontageTab(DockableArea):
         self.bad_check_box.setText(self.tr("Bad takes"))
         self.improvisation_check_box.setText(self.tr("Improvisations"))
         self.takes_layout_label.setText(self.tr("Takes:"))
-        self.folder_per_kind_radio.setText(self.tr("A folder per kind"))
-        self.colored_clips_radio.setText(self.tr("Colored clips"))
-        self.colored_clips_radio.setToolTip(
+        self.layout_radios[TakesLayout.FOLDER_PER_KIND].setText(self.tr("A folder per kind"))
+        self.layout_radios[TakesLayout.COLORED_CLIPS].setText(self.tr("Colored clips"))
+        self.layout_radios[TakesLayout.COLORED_CLIPS].setToolTip(
             self.tr('Tracks "Joe 1", "Joe 2"… in the character\'s folder; each clip has its kind\'s color and name.')
         )
         self.sound_design_title_label.setText(self.tr("Sound design"))
@@ -229,26 +229,33 @@ class MontageTab(DockableArea):
     def _build_takes_layout_row(self) -> QHBoxLayout:
         """Takes: a folder per kind of take, or plain tracks whose clips are colored by kind (remembered)."""
         self.takes_layout_label = QLabel()
-        self.folder_per_kind_radio, self.colored_clips_radio = QRadioButton(), QRadioButton()
+        self.layout_radios = {takes_layout: QRadioButton() for takes_layout in TakesLayout}
         self.takes_layout_group = QButtonGroup(self)
         row_layout = QHBoxLayout()
         row_layout.setSpacing(SPACING_M)
         row_layout.addWidget(self.takes_layout_label)
-        for radio in (self.folder_per_kind_radio, self.colored_clips_radio):
+        for radio in self.layout_radios.values():
             self.takes_layout_group.addButton(radio)
             row_layout.addWidget(radio)
         row_layout.addStretch(1)
         self._show_saved_takes_layout()
-        self.folder_per_kind_radio.toggled.connect(self._on_takes_layout_toggled)
+        self.takes_layout_group.buttonToggled.connect(self._on_takes_layout_toggled)
         return row_layout
 
-    def _show_saved_takes_layout(self) -> None:
-        is_folder_per_kind = read_is_folder_per_take_kind()
-        (self.folder_per_kind_radio if is_folder_per_kind else self.colored_clips_radio).setChecked(True)
+    def get_takes_layout(self) -> TakesLayout:
+        """The layout whose radio is checked."""
+        for takes_layout, radio in self.layout_radios.items():
+            if radio.isChecked():
+                return takes_layout
+        return TakesLayout.FOLDER_PER_KIND
 
-    def _on_takes_layout_toggled(self, is_folder_per_kind: bool) -> None:
-        save_is_folder_per_take_kind(is_folder_per_kind)
-        self.refresh()
+    def _show_saved_takes_layout(self) -> None:
+        self.layout_radios[read_takes_layout()].setChecked(True)
+
+    def _on_takes_layout_toggled(self, _radio: QRadioButton, is_checked: bool) -> None:
+        if is_checked:  # the radio unchecked at the same time says nothing
+            save_takes_layout(self.get_takes_layout())
+            self.refresh()
 
     def _build_sound_design_section(self) -> QVBoxLayout:
         """Sound design: its title, what it places, and Add (the same value as in the settings)."""
@@ -278,7 +285,7 @@ class MontageTab(DockableArea):
             is_bad_included=self.bad_check_box.isChecked(),
             is_improvisation_included=self.improvisation_check_box.isChecked(),
             is_sound_design_included=is_sound_design_included,
-            is_folder_per_take_kind=self.folder_per_kind_radio.isChecked(),
+            takes_layout=self.get_takes_layout(),
             colors=read_montage_colors(),
         )
         sound_lengths_by_path = _read_sound_lengths(inputs.sound_cues) if is_sound_design_included else {}
@@ -314,9 +321,9 @@ class MontageTab(DockableArea):
         self.sound_design_check_box.blockSignals(True)
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.blockSignals(False)
-        self.folder_per_kind_radio.blockSignals(True)
+        self.takes_layout_group.blockSignals(True)
         self._show_saved_takes_layout()
-        self.folder_per_kind_radio.blockSignals(False)
+        self.takes_layout_group.blockSignals(False)
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
 

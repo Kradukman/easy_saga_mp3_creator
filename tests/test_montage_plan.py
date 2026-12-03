@@ -8,6 +8,7 @@ from easy_saga.core.episode.montage.montage_plan import (
     MontageColors,
     MontageNames,
     MontageOptions,
+    TakesLayout,
     build_montage_plan,
 )
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
@@ -419,7 +420,7 @@ def test_the_default_colors_are_the_take_colors_of_the_app_and_no_clip_means_no_
     )
 
 
-_COLORED_TRACKS = MontageOptions(is_folder_per_take_kind=False)
+_COLORED_TRACKS = MontageOptions(takes_layout=TakesLayout.COLORED_CLIPS)
 
 
 def test_without_a_folder_per_kind_the_takes_go_on_plain_tracks_told_apart_by_their_clips_colors():

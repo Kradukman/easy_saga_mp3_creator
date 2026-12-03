@@ -413,7 +413,7 @@ Core `core/episode/montage/`: `montage_plan.py` (`build_montage_plan`: `list_tak
 the kinds left out dropped → one slot per dialog in script order, every clip widened by the margin (start clamped at 0,
 speech kept aligned), all its clips start together, next slot after the latest end + `DIALOG_GAP_SECONDS`;
 folders character → setup (only when it uses more than one: `CharacterLine` ranges of `EpisodeRecordingSetups`) →
-Good / Bad / Improvisation → tracks re-used by every dialog, or with `MontageOptions.is_folder_per_take_kind` off
+Good / Bad / Improvisation → tracks re-used by every dialog, or with `MontageOptions.takes_layout` COLORED_CLIPS
 (`montage_settings`, the Before tab's Takes radios) plain "<character> N" tracks (`_lay_out_takes`,
 `_build_mixed_tracks`); every take clip named "<kind>: …" and colored by kind (`_mark_take_kinds`, item `COLOR`); any
 folder without clips is left out (character, setup, kind); every track `is_muted` except Good take 1 / "<character> 1"; gain = `rush_gain.get_gain_db_at`

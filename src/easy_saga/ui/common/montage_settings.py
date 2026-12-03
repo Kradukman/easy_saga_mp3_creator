@@ -9,7 +9,7 @@ from dataclasses import fields, replace
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors
+from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors, TakesLayout
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color, save_take_color
@@ -17,7 +17,8 @@ from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color, s
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
-MONTAGE_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"
+MONTAGE_TAKES_LAYOUT_SETTING = "montage/takes_layout"
+_OLD_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"  # before the layouts: a bool
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
 _MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_folder"…)
@@ -55,14 +56,19 @@ def save_is_sound_design_added(is_added: bool) -> None:
     QSettings().setValue(MONTAGE_ADD_SOUND_DESIGN_SETTING, is_added)
 
 
-def read_is_folder_per_take_kind() -> bool:
-    """Whether the montage gives each character a Good take, Bad take and Improvisation folder (on until the user
-    chooses plain tracks, the kinds told by the clips' colors)."""
-    return QSettings().value(MONTAGE_FOLDER_PER_TAKE_KIND_SETTING, True, bool)
+def read_takes_layout() -> TakesLayout:
+    """How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a
+    choice saved before the layouts existed, plain tracks, is kept)."""
+    saved_value = QSettings().value(MONTAGE_TAKES_LAYOUT_SETTING, "", str)
+    if saved_value in {layout.value for layout in TakesLayout}:
+        return TakesLayout(saved_value)
+    if not QSettings().value(_OLD_FOLDER_PER_TAKE_KIND_SETTING, True, bool):
+        return TakesLayout.COLORED_CLIPS
+    return TakesLayout.FOLDER_PER_KIND
 
 
-def save_is_folder_per_take_kind(is_folder_per_kind: bool) -> None:
-    QSettings().setValue(MONTAGE_FOLDER_PER_TAKE_KIND_SETTING, is_folder_per_kind)
+def save_takes_layout(takes_layout: TakesLayout) -> None:
+    QSettings().setValue(MONTAGE_TAKES_LAYOUT_SETTING, takes_layout.value)
 
 
 def read_montage_colors() -> MontageColors:

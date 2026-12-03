@@ -1,22 +1,24 @@
 """The montage's clip margin, fades, sound design, colors and Reaper tidying choices, application settings."""
 
-from easy_saga.core.episode.montage.montage_plan import MontageColors
+from PySide6.QtCore import QSettings
+
+from easy_saga.core.episode.montage.montage_plan import MontageColors, TakesLayout
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
-    read_is_folder_per_take_kind,
     read_is_kind_tidied,
     read_is_new_project_created_when_tidying,
     read_is_sound_design_added,
     read_montage_colors,
+    read_takes_layout,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
-    save_is_folder_per_take_kind,
     save_is_kind_tidied,
     save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
     save_montage_color,
+    save_takes_layout,
 )
 
 
@@ -68,7 +70,12 @@ def test_no_other_kind_is_tidied_until_the_user_checks_it():
     assert [kind for kind in TrackKind if read_is_kind_tidied(kind)] == [TrackKind.MUSIC]
 
 
-def test_each_kind_of_take_has_its_folder_until_the_user_chooses_plain_tracks():
-    assert read_is_folder_per_take_kind()
-    save_is_folder_per_take_kind(False)
-    assert not read_is_folder_per_take_kind()
+def test_each_kind_of_take_has_its_folder_until_the_user_chooses_another_layout():
+    assert read_takes_layout() == TakesLayout.FOLDER_PER_KIND
+    save_takes_layout(TakesLayout.COLORED_CLIPS)
+    assert read_takes_layout() == TakesLayout.COLORED_CLIPS
+
+
+def test_plain_tracks_chosen_before_the_layouts_existed_are_kept():
+    QSettings().setValue("montage/folder_per_take_kind", False)
+    assert read_takes_layout() == TakesLayout.COLORED_CLIPS

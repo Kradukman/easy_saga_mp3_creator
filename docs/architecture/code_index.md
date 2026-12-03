@@ -269,6 +269,7 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - uses: core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.rushes.take_kind_colors, core.project.project_characters, core.project.project_model, core.project.recording_setups
 - used by: core.episode.montage.reaper_project, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_names, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
+- class `TakesLayout`: How a character's takes are laid out in its folder.
 - class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
 - class `MontageOptions`: What the user chose for the montage.
   - methods: is_tag_included
@@ -1752,8 +1753,8 @@ The colors of the montage's tracks and folders: a swatch per color, and rows of 
 The montage's clip margin, fades, sound design, takes layout (a folder per kind or plain tracks) and colors: set in
 - uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project_tidying, core.episode.rushes.rush_transcript, ui.common.take_colors
 - used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_is_folder_per_take_kind()`: Whether the montage gives each character a Good take, Bad take and Improvisation folder (on until the user; `save_is_folder_per_take_kind()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`
-- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_FOLDER_PER_TAKE_KIND_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`
+- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_TAKES_LAYOUT_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list), one way.
@@ -2140,14 +2141,14 @@ The Montage feature's Before tab: generate the rough montage of an episode's rus
 - used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.ongoing_montage_tab
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
-  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent (+13 private)
+  - methods: __init__, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent, get_takes_layout (+13 private)
 - constants: LAST_MONTAGE_FOLDER_SETTING, INCLUDE_GOOD_SETTING, INCLUDE_BAD_SETTING, INCLUDE_IMPROVISATION_SETTING
 - connects: check_box.toggled → lambda is_checked: self._on_kind_toggled(setting_key, is_checked)
 - connects: self.character_colors.colors_changed → self.refresh
-- connects: self.folder_per_kind_radio.toggled → self._on_takes_layout_toggled
 - connects: self.generate_button.clicked → self._on_generate_clicked
 - connects: self.sound_design_check_box.toggled → self._on_sound_design_toggled
 - connects: self.sound_design_colors.colors_changed → self.refresh
+- connects: self.takes_layout_group.buttonToggled → self._on_takes_layout_toggled
 
 ## src/easy_saga/ui/episode/montage/ongoing_montage_tab.py
 The Montage feature's Ongoing tab: tidy the Reaper project of an episode being edited.
