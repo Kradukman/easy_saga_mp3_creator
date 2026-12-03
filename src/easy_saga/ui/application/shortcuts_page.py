@@ -26,11 +26,13 @@ from easy_saga.ui.common.search_field import SearchField, filter_table_rows
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 
-_ACTION_COLUMN, _SHORTCUT_COLUMN, _DEFAULT_COLUMN, _RESET_COLUMN = range(4)
+# The reset icon beside the shortcut it resets; Default, text, last: the table stretches its last column.
+_ACTION_COLUMN, _SHORTCUT_COLUMN, _RESET_COLUMN, _DEFAULT_COLUMN = range(4)
+_RESET_COLUMN_WIDTH = 36  # the reset icon's button and its margins, in pixels
 
 
 class ShortcutsPage(QWidget):
-    """One row per action: name, shortcut (editable), default, reset."""
+    """One row per action: name, shortcut (editable), reset icon, default."""
 
     def __init__(self, shortcut_registry: ShortcutRegistry) -> None:
         super().__init__()
@@ -41,7 +43,7 @@ class ShortcutsPage(QWidget):
         self.shortcuts_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.shortcuts_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.shortcuts_table.verticalHeader().hide()
-        attach_table_behavior(self.shortcuts_table)
+        attach_table_behavior(self.shortcuts_table, width_caps={_RESET_COLUMN: _RESET_COLUMN_WIDTH})
         self.shortcuts_table.setSortingEnabled(False)  # the menus' order
         self.reset_all_button = QPushButton()
         self.reset_all_button.clicked.connect(self._reset_all)
@@ -89,7 +91,7 @@ class ShortcutsPage(QWidget):
         self.refresh_rows()  # the action names are translated
 
     def retranslate(self) -> None:
-        self.shortcuts_table.setHorizontalHeaderLabels([self.tr("Action"), self.tr("Shortcut"), self.tr("Default"), ""])
+        self.shortcuts_table.setHorizontalHeaderLabels([self.tr("Action"), self.tr("Shortcut"), "", self.tr("Default")])
         self.search_field.setPlaceholderText(self.tr("Search an action…"))
         self.reset_all_button.setText(self.tr("Reset all"))
 

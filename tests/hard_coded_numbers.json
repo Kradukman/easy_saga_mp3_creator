@@ -385,7 +385,9 @@
   "inline": 4
  },
  "ui/application/shortcuts_page.py": {
-  "named": [],
+  "named": [
+   "_RESET_COLUMN_WIDTH"
+  ],
   "inline": 1
  },
  "ui/application/sound_library/library_content.py": {
@@ -956,7 +958,8 @@
    "_HEADER_TAIL_BYTES",
    "_INT_BYTES",
    "_PIN_MASK_BYTES",
-   "_SETTINGS_LINE_BYTES"
+   "_SETTINGS_LINE_BYTES",
+   "_STEREO_PIN_MASKS"
   ],
   "inline": 0
  },

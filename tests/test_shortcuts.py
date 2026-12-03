@@ -62,12 +62,24 @@ def test_each_row_resets_its_shortcut_with_an_icon(qtbot, qapp):
     save_row_edit.editingFinished.emit()
     default_shortcut = registry.list_shortcuts()[0].default_sequence
 
-    reset_button = shortcuts_page.shortcuts_table.cellWidget(0, 3)
+    reset_button = shortcuts_page.shortcuts_table.cellWidget(0, 2)  # beside the shortcut it resets
     assert reset_button.text() == "" and not reset_button.icon().isNull()
     assert reset_button.toolTip() == "Reset to the default shortcut"
     reset_button.click()
 
     assert save_action.shortcut() == default_shortcut
+
+
+def test_the_reset_column_stays_narrow(qtbot, qapp):
+    registry, _save_action, _export_action = _build_registry(qapp)
+    shortcuts_page = ShortcutsPage(registry)
+    qtbot.addWidget(shortcuts_page)
+    shortcuts_page.resize(700, 400)
+    shortcuts_page.show()
+    header = shortcuts_page.shortcuts_table.horizontalHeader()
+
+    qtbot.waitUntil(lambda: header.sectionSize(2) < 80)  # the columns are fitted a moment after the rows are shown
+    assert header.sectionSize(2) < header.sectionSize(3)
 
 
 def test_a_shortcut_saved_under_an_old_action_id_is_still_applied(qapp):

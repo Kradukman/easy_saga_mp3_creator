@@ -344,7 +344,7 @@ The copies of Reaper projects the Easy Saga project keeps (`reaper_backups/<epis
 A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
 - uses: core.common.reaper_plugins, core.common.reaper_presets, core.common.reaper_text
 - used by: core.episode.montage.reaper_project
-- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins); a VST's; `write_preset_lines()`: A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name.
+- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins); a VST's; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name.
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
@@ -1207,7 +1207,7 @@ Keyboard shortcuts of the app's actions, editable by the user (Application ▸ S
 Shortcuts page of the settings: change, reset (each row's reset icon, or Reset all) or search the shortcut of every
 - uses: ui.application.shortcuts, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.theme
 - used by: ui.application.settings_dialog
-- class `ShortcutsPage`: One row per action: name, shortcut (editable), default, reset.
+- class `ShortcutsPage`: One row per action: name, shortcut (editable), reset icon, default.
   - methods: __init__, refresh_rows, retranslate (+6 private)
 - connects: reset_button.clicked → lambda _checked=False, shown_id=action_id: self._reset(shown_id)
 - connects: self.reset_all_button.clicked → self._reset_all
