@@ -107,9 +107,14 @@
   ],
   "inline": 0
  },
+ "core/episode/montage/montage_model.py": {
+  "named": [
+   "DEFAULT_CLIP_FADE_SECONDS"
+  ],
+  "inline": 0
+ },
  "core/episode/montage/montage_plan.py": {
   "named": [
-   "DEFAULT_CLIP_FADE_SECONDS",
    "DIALOG_GAP_SECONDS",
    "_CLIP_NAME_LENGTH"
   ],

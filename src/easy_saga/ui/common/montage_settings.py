@@ -9,7 +9,7 @@ from dataclasses import fields, replace
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.episode.montage.montage_plan import DEFAULT_CLIP_FADE_SECONDS, MontageColors, TakesLayout
+from easy_saga.core.episode.montage.montage_model import DEFAULT_CLIP_FADE_SECONDS, MontageColors, TakesLayout
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color, save_take_color

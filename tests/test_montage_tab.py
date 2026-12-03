@@ -8,7 +8,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.montage.montage_plan import TakesLayout
+from easy_saga.core.episode.montage.montage_model import TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine

@@ -5,7 +5,7 @@ makes, to check that the writer still closes every folder."""
 
 import re
 
-from easy_saga.core.episode.montage.montage_plan import (
+from easy_saga.core.episode.montage.montage_model import (
     DEFAULT_CLIP_FADE_SECONDS,
     MontageClip,
     MontageFolder,

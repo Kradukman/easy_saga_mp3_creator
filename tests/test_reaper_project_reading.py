@@ -2,7 +2,7 @@
 
 import pytest
 
-from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.episode.montage.reaper_project_reading import (
     TrackNode,

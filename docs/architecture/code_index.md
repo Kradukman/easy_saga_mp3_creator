@@ -264,10 +264,10 @@ Go through places one after the other, back to the first after the last (a name 
 ## src/easy_saga/core/episode/montage/__init__.py
 An episode's montage: its clips laid out by character, setup and kind of take, and written for Reaper.
 
-## src/easy_saga/core/episode/montage/montage_plan.py
-The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
-- uses: core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.rushes.take_kind_colors, core.project.project_characters, core.project.project_model, core.project.recording_setups
-- used by: core.episode.montage.reaper_project, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_names, ui.episode.montage.montage_tab
+## src/easy_saga/core/episode/montage/montage_model.py
+The montage's data: what the user chooses (names, colors, options) and what the montage holds (folders, tracks,
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.take_kind_colors
+- used by: core.episode.montage.montage_plan, core.episode.montage.reaper_project, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_names, ui.episode.montage.montage_tab
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
 - class `TakesLayout`: How a character's takes are laid out in its folder.
 - class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
@@ -279,8 +279,14 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
   - methods: list_tracks
 - class `MontagePlan`: The montage: the Characters folder (one folder per character inside), then the Sound design folder (each None
   - methods: character_folders, list_folders, list_tracks, count_clips, count_sound_clips
+- constants: GOOD_TAG, BAD_TAG, IMPROVISATION_TAG, TAGS_IN_ORDER, DEFAULT_CLIP_FADE_SECONDS
+
+## src/easy_saga/core/episode/montage/montage_plan.py
+The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
+- uses: core.episode.montage.montage_model, core.episode.montage.montage_sound_cues, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
+- used by: ui.episode.montage.montage_tab
 - functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips; with the
-- constants: DIALOG_GAP_SECONDS, DEFAULT_CLIP_FADE_SECONDS
+- constants: DIALOG_GAP_SECONDS
 
 ## src/easy_saga/core/episode/montage/montage_sound_cues.py
 The sound cues of an episode as the montage places them: each sound-design line of the script with its sounds to use.
@@ -291,7 +297,7 @@ The sound cues of an episode as the montage places them: each sound-design line 
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
-- uses: core.common.reaper_text, core.episode.montage.montage_plan
+- uses: core.common.reaper_text, core.episode.montage.montage_model
 - used by: core.episode.montage.reaper_project_reading, core.episode.montage.reaper_project_tidying, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage.; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.; `flatten_tree()`: The nodes in Reaper's flat order, each with the folder depth change after it (`write_isbus`): a node with; `write_isbus()`: The ISBUS line of a track whose folder depth changes by this much after it.
@@ -407,7 +413,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file, core.episode.script.line_anchor
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- used by: core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -425,7 +431,7 @@ The script's dialogs as the rushes' clips are linked to them: one per speech (co
 ## src/easy_saga/core/episode/rushes/take_kind_colors.py
 The default color of each kind of take: Good green, Bad red, Improvisation orange, Blooper yellow, Not a take black,
 - uses: core.episode.rushes.rush_transcript
-- used by: core.episode.montage.montage_plan, ui.common.take_colors
+- used by: core.episode.montage.montage_model, ui.common.take_colors
 - constants: DEFAULT_TAKE_KIND_COLORS
 
 ## src/easy_saga/core/episode/rushes/voice_grouping.py
@@ -1738,7 +1744,7 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 
 ## src/easy_saga/ui/common/montage_color_buttons.py
 The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
-- uses: core.episode.montage.montage_plan, ui.common.color_swatch, ui.common.montage_settings, ui.common.retranslation, ui.common.take_colors, ui.common.theme.spacing
+- uses: core.episode.montage.montage_model, ui.common.color_swatch, ui.common.montage_settings, ui.common.retranslation, ui.common.take_colors, ui.common.theme.spacing
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
 - class `MontageColorSwatch`: One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), saved in its settings.
   - methods: __init__
@@ -1751,7 +1757,7 @@ The colors of the montage's tracks and folders: a swatch per color, and rows of 
 
 ## src/easy_saga/ui/common/montage_settings.py
 The montage's clip margin, fades, sound design, takes layout (a folder per kind or plain tracks) and colors: set in
-- uses: core.episode.montage.montage_plan, core.episode.montage.reaper_project_tidying, core.episode.rushes.rush_transcript, ui.common.take_colors
+- uses: core.episode.montage.montage_model, core.episode.montage.reaper_project_tidying, core.episode.rushes.rush_transcript, ui.common.take_colors
 - used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
 - functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`
 - constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_TAKES_LAYOUT_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING
@@ -2121,7 +2127,7 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 
 ## src/easy_saga/ui/episode/montage/montage_names.py
 The names the montage writes in a Reaper project (folders, tracks), in the user's language.
-- uses: core.episode.montage.montage_plan
+- uses: core.episode.montage.montage_model
 - used by: ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
 - functions: `build_montage_names()`
 
@@ -2137,7 +2143,7 @@ The Montage feature of an episode: its tabs, Before (the rough montage generated
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 The Montage feature's Before tab: generate the rough montage of an episode's rushes as a Reaper project.
-- uses: audio.audio_file_info, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names
+- uses: audio.audio_file_info, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names
 - used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.ongoing_montage_tab
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.

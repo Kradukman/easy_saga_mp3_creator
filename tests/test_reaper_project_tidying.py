@@ -6,7 +6,7 @@ removed. Clips are named by their time so the tests read which clip went where."
 from datetime import datetime
 from pathlib import Path
 
-from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.episode.montage.reaper_project_reading import (
     ReaperProject,

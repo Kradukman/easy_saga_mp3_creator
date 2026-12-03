@@ -15,7 +15,7 @@ from typing import TypeVar
 from pathlib import Path
 
 from easy_saga.core.common.reaper_text import quote_for_reaper
-from easy_saga.core.episode.montage.montage_plan import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 
 REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).

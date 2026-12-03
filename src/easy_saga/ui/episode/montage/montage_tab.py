@@ -30,7 +30,8 @@ from PySide6.QtWidgets import (
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.core.episode.montage.montage_plan import MontageOptions, MontagePlan, TakesLayout, build_montage_plan
+from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlan, TakesLayout
+from easy_saga.core.episode.montage.montage_plan import build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine

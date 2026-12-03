@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.episode.montage.montage_plan import MontageColors, TakesLayout
+from easy_saga.core.episode.montage.montage_model import MontageColors, TakesLayout
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,

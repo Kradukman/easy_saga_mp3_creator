@@ -6,7 +6,7 @@ translated in the Before tab's context, where they were first written.
 
 from PySide6.QtCore import QCoreApplication
 
-from easy_saga.core.episode.montage.montage_plan import MontageNames
+from easy_saga.core.episode.montage.montage_model import MontageNames
 
 
 def build_montage_names() -> MontageNames:

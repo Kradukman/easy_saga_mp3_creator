@@ -3,14 +3,8 @@
 import pytest
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.montage.montage_plan import (
-    DIALOG_GAP_SECONDS,
-    MontageColors,
-    MontageNames,
-    MontageOptions,
-    TakesLayout,
-    build_montage_plan,
-)
+from easy_saga.core.episode.montage.montage_model import MontageColors, MontageNames, MontageOptions, TakesLayout
+from easy_saga.core.episode.montage.montage_plan import DIALOG_GAP_SECONDS, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain

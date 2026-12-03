@@ -1,7 +1,7 @@
 """The montage's color swatches and their rows: a color from the menu is saved and shown, Reset gives the defaults back
 (also to the swatches placed outside the row)."""
 
-from easy_saga.core.episode.montage.montage_plan import MontageColors
+from easy_saga.core.episode.montage.montage_model import MontageColors
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons, MontageColorSwatch
 from easy_saga.ui.common.montage_settings import read_montage_colors, save_montage_color
 

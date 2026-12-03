@@ -9,7 +9,7 @@ row (Rushes: each kind's swatch next to its check box); the row's Reset still co
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
-from easy_saga.core.episode.montage.montage_plan import MontageColors
+from easy_saga.core.episode.montage.montage_model import MontageColors
 from easy_saga.ui.common.color_swatch import ColorSwatch
 from easy_saga.ui.common.montage_settings import read_montage_colors, save_montage_color
 from easy_saga.ui.common.retranslation import follow_changes
