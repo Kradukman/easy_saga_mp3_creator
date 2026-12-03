@@ -933,20 +933,20 @@
  },
  "ui/episode/montage/montage_characters_tab.py": {
   "named": [
-   "_DEFAULT_SPLITTER_SIZES"
-  ],
-  "inline": 0
- },
- "ui/episode/montage/plugin_picker.py": {
-  "named": [
-   "_CATALOG_STRETCH",
-   "_PLUGINS_STRETCH"
+   "_DEFAULT_SIZES",
+   "_DEFAULT_TOP_SIZES"
   ],
   "inline": 0
  },
  "ui/common/tables/row_drag.py": {
   "named": [
    "_INDICATOR_HEIGHT"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/plugin_catalog_panel.py": {
+  "named": [
+   "_PLUGINS_STRETCH"
   ],
   "inline": 0
  }

@@ -396,10 +396,14 @@ force = the last place line of the scene; English words by `file_name_words.get_
 ## Montage — `ui/episode/montage/`
 `montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing over an
 `AreaStack`, like `RushesSection` (Before shown first). Characters = `montage_characters_tab.py`
-(`MontageCharactersTab`, area `montage.characters`): the shared `CharacterSetupList` (stats from
-`EpisodePage._read_character_stats`, setups from `set_recording_setups`) beside `plugin_picker.py` (`PluginPicker`:
-search, categories `QListWidget`, plugins `DataTable`, the chosen row's chain with Add / Remove / Move; catalog read
-on first show from `read_reaper_resource_folder`, QSettings `reaper/resource_folder`). The lists are per episode:
+(`MontageCharactersTab`, area `montage.characters`), three areas: the shared `CharacterSetupList`
+(`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
+row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,
+`montage.characters.chain`: the chosen row's chain, `DataTable(is_sortable=False)`, ✕ / Delete / menu Remove, drops
+of `PLUGINS_MIME_TYPE` inserted at the position and of `CHAIN_MIME_TYPE` moved), above `plugin_catalog_panel.py`
+(`PluginCatalogPanel`, `montage.characters.plugins`: search, categories `QListWidget`, plugins `DataTable` with
+`enable_row_drag`; double-click → `plugin_activated` → `add_plugin`; catalog read on first show from
+`read_reaper_resource_folder`, QSettings `reaper/resource_folder`). The lists are per episode:
 `MontageCharactersTab.plugin_chains` (`Episode.plugin_chains`, `"plugin_chains"`; `plugin_chains_changed` →
 `EpisodePages._on_episode_page_changed`), a row without its own re-uses the closest earlier episode's
 (`core/episode/montage/plugin_chains.py`: `find_plugin_chain`, `list_reusable_chains`, `with_chain`;

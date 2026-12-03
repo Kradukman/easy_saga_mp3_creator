@@ -235,7 +235,7 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 ## src/easy_saga/core/common/reaper_plugins.py
 The effect plugins installed in Reaper, read from the lists Reaper keeps in its resource folder.
 - uses: core.common.reaper_text, core.common.text_folding
-- used by: core.episode.montage.montage_model, core.episode.montage.plugin_chains, core.episode.montage.reaper_fx_chain, core.episode.montage.reaper_project, core.project.project_storage, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.plugin_picker
+- used by: core.episode.montage.montage_model, core.episode.montage.plugin_chains, core.episode.montage.reaper_fx_chain, core.episode.montage.reaper_project, core.project.project_storage, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
 - class `PluginKind`: The plugin formats Reaper loads, with the prefix of their names in Reaper ("VST: ReaEQ (Cockos)").
 - class `ReaperPlugin`: An effect plugin, as Reaper names and finds it.
   - methods: display_name
@@ -1530,7 +1530,7 @@ The list of an episode's characters with their recording setups, and its search:
 - used by: ui.episode.montage.montage_characters_tab, ui.episode.script.character_review.character_overview
 - class `CharacterSetupList`: The search field and the tree of the characters and their setups.
   - signals: chosen_changed(str, object)
-  - methods: __init__, show_characters, get_chosen, choose, set_search_text, retranslate (+3 private)
+  - methods: __init__, show_characters, get_chosen, choose, set_search_text, retranslate (+4 private)
 - connects: self.search_field.textChanged → self.set_search_text
 - connects: self.tree.selectionModel().selectionChanged → self._on_selection_changed
 
@@ -1724,7 +1724,7 @@ The character highlight colors of the application settings, and their small colo
 ## src/easy_saga/ui/common/hint_label.py
 The app's secondary text one way: a muted label that wraps (a hint, an explanation, a status).
 - uses: ui.common.theme.style_state
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
 - functions: `build_hint_label()`: `is_centered`: an empty list's hint, in the middle of its space.
 
 ## src/easy_saga/ui/common/keyboard_row.py
@@ -1882,7 +1882,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1897,7 +1897,7 @@ A picture that fits the width it is given (the app's logo above the project tree
 ## src/easy_saga/ui/common/search_field.py
 Searching a list, the same everywhere: the search field (a clear button, Esc empties it) and the filtering.
 - uses: core.common.text_folding
-- used by: ui.application.shortcuts_page, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.application.shortcuts_page, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.montage.plugin_catalog_panel, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab_widgets, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `SearchField`: One-line search text; the owner filters its list on `textChanged`.
   - methods: __init__, keyPressEvent
 - class `SearchProxyModel`: Keeps the rows containing the search in `filter_column` (-1: any column); sorts like any proxy.
@@ -1941,7 +1941,7 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 ## src/easy_saga/ui/common/tables/data_table.py
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
 - uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
-- used by: ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
+- used by: ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - class `DataTable`
   - signals: row_chosen(object), row_activated(object)
   - methods: __init__, set_rows, append_row, replace_row, get_source_item, choose_row_by_key, set_row_filter, set_search_text, count_shown, list_shown_rows, get_row_at, retranslate, refresh_hidden_columns, enable_row_drag, enable_row_drop, add_row_actions, add_row_actions, choice_menu, fit_columns, build_choice_menu, build_row_menu, keyPressEvent (+11 private)
@@ -1983,7 +1983,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 
 ## src/easy_saga/ui/common/tables/table_column.py
 What a column of a `DataTable` shows and lets the user do, described once per table.
-- used by: ui.common.tables.data_table, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.common.tables.data_table, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Choice`: One entry of a re-assign list.
 - class `ColumnChoices`: The re-assign list of a column: its title (the submenu's, in the right-click menu), its entries for a row, and
 - class `TableColumn`: One column: how its cell reads a row, and how the user may change it (`choices` or `edit_text`).
@@ -2039,7 +2039,7 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
 - constants: TEXT_ROLES
 
@@ -2228,14 +2228,16 @@ Montage ▸ Ongoing: the Reaper projects the app wrote for the episode, to open 
 - connects: self.projects_table.row_activated → self._on_row_activated
 
 ## src/easy_saga/ui/episode/montage/montage_characters_tab.py
-Montage ▸ Characters: the plugins of each character and of each of its recording setups.
-- uses: core.common.reaper_plugins, core.episode.montage.plugin_chains, core.episode.script.script_overview, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.common.docking.dockable_area, ui.common.montage_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.plugin_picker
+Montage ▸ Characters: the plugins of each character and of each of its recording setups, in this episode.
+- uses: core.common.reaper_plugins, core.episode.montage.plugin_chains, core.episode.script.script_overview, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.common.docking.dockable_area, ui.common.montage_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
 - used by: ui.episode.montage.montage_section
-- class `MontageCharactersTab`: The characters and their setups, and the effects panel of the chosen one.
+- class `MontageCharactersTab`: The characters and their setups, the chosen row's plugins, and the plugins to drag onto it.
   - signals: plugin_chains_changed()
-  - methods: __init__, set_recording_setups, refresh, build_folder_plugins, retranslate, showEvent, find_chain (+3 private)
+  - methods: __init__, set_recording_setups, refresh, build_folder_plugins, retranslate, showEvent, find_chain (+8 private)
+- connects: reuse_action.triggered → lambda _checked=False, plugins=chain.plugins: self._copy_chain(row, p…
+- connects: self.catalog_panel.plugin_activated → self.chain_panel.add_plugin
+- connects: self.chain_panel.plugins_changed → self._on_plugins_changed
 - connects: self.characters_list.chosen_changed → self._show_chosen_plugins
-- connects: self.plugin_picker.plugins_changed → self._on_plugins_changed
 
 ## src/easy_saga/ui/episode/montage/montage_names.py
 The names the montage writes in a Reaper project (folders, tracks), in the user's language.
@@ -2303,25 +2305,32 @@ The Montage feature's Ongoing tab: tidy the Reaper project of an episode being e
 - connects: self.new_project_radio.toggled → save_is_new_project_created_when_tidying
 - connects: self.tidy_button.clicked → self.tidy
 
-## src/easy_saga/ui/episode/montage/plugin_picker.py
-Montage ▸ Characters' effects panel: choose the plugins of a character (or of one of its setups), as Reaper's
-- uses: core.common.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state
-- used by: ui.episode.montage.montage_characters_tab
-- class `PluginPicker`: Search, categories, plugins; then the chosen row's chain with Add, Remove, Move up, Move down.
-  - signals: plugins_changed(object)
-  - methods: __init__, set_target, load_catalog, retranslate, showEvent (+14 private)
-- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.
-- constants: REAPER_RESOURCE_FOLDER_SETTING
-- connects: self.add_button.clicked → lambda: self._add_plugin(self.plugins_table.chosen_row)
+## src/easy_saga/ui/episode/montage/plugin_catalog_panel.py
+Montage ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
+- uses: core.common.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column
+- used by: ui.episode.montage.montage_characters_tab, ui.episode.montage.plugin_chain_panel
+- class `PluginCatalogPanel`: Search, Refresh, the categories and the plugins Reaper found.
+  - signals: plugin_activated(object)
+  - methods: __init__, load_catalog, retranslate, showEvent (+7 private)
+- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.; `encode_plugins()`: Plugins as a drag carries them.; `decode_plugins()`
+- constants: REAPER_RESOURCE_FOLDER_SETTING, PLUGINS_MIME_TYPE
 - connects: self.categories_list.currentItemChanged → self._show_plugins
-- connects: self.chain_table.row_activated → lambda _row: self._remove_chosen()
 - connects: self.choose_folder_button.clicked → self._on_choose_folder_clicked
-- connects: self.move_down_button.clicked → lambda: self._move_chosen(1)
-- connects: self.move_up_button.clicked → lambda: self._move_chosen(-1)
-- connects: self.plugins_table.row_activated → self._add_plugin
+- connects: self.plugins_table.row_activated → self.plugin_activated
 - connects: self.refresh_button.clicked → self.load_catalog
-- connects: self.remove_button.clicked → self._remove_chosen
 - connects: self.search_field.textChanged → self._show_plugins
+
+## src/easy_saga/ui/episode/montage/plugin_chain_panel.py
+Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
+- uses: core.common.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state, ui.episode.montage.plugin_catalog_panel
+- used by: ui.episode.montage.montage_characters_tab
+- class `PluginChainPanel`: The title, a note, and the chain's table (Plugin, Developer, Kind, ✕), ordered by dragging.
+  - signals: plugins_changed(object)
+  - methods: __init__, set_target, add_plugin, remove_chosen, retranslate (+8 private)
+- constants: CHAIN_MIME_TYPE
+- connects: remove_action.triggered → lambda: self._remove_at(row[0])
+- connects: remove_shortcut.activated → self.remove_chosen
+- connects: self.chain_table.view.clicked → self._on_cell_clicked
 
 ## src/easy_saga/ui/episode/montage/reaper_project_recovery.py
 Finding a Reaper project again from Montage ▸ Ongoing: choosing one (Choose…, Browse… for a project that is gone)

@@ -6,8 +6,10 @@ setups has a row per setup under it, always shown), the most talkative first. Sc
 Characters uses it as it is and follows `chosen_changed`.
 """
 
-from PySide6.QtCore import QItemSelection, Qt, Signal
-from PySide6.QtWidgets import QTreeView, QVBoxLayout, QWidget
+from collections.abc import Callable
+
+from PySide6.QtCore import QItemSelection, QModelIndex, Qt, Signal
+from PySide6.QtWidgets import QMenu, QTreeView, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.script.script_overview import CharacterStats
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -32,9 +34,12 @@ class CharacterSetupList(QWidget):
         self,
         tree_model: CharacterSetupTreeModel | None = None,
         is_search_wired: bool = True,
+        add_row_actions: Callable[[QMenu, tuple[str, str | None]], None] | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        """`is_search_wired` False: the owner filters (`set_search_text`) when the field changes."""
+        """`is_search_wired` False: the owner filters (`set_search_text`) when the field changes. `add_row_actions`:
+        the owner's actions in a row's right-click menu, given the row as (character name, setup id or None); without
+        it the owner may keep its own menu."""
         super().__init__(parent)
         self.tree_model = tree_model or CharacterSetupTreeModel()
         self.proxy_model = SearchProxyModel(self, NAME_COLUMN, is_recursive=True)
@@ -43,7 +48,7 @@ class CharacterSetupList(QWidget):
         self.search_field = SearchField()
         self.tree = QTreeView()
         self.tree.setModel(self.proxy_model)
-        attach_table_behavior(self.tree)
+        self.behavior = attach_table_behavior(self.tree, self._get_row_at, add_row_actions=add_row_actions)
         self.tree.setExpandsOnDoubleClick(False)  # the setups are always shown
         self.tree.selectionModel().selectionChanged.connect(self._on_selection_changed)
         self._is_filtering = False
@@ -113,6 +118,13 @@ class CharacterSetupList(QWidget):
     def _on_selection_changed(self, _selected: QItemSelection, _deselected: QItemSelection) -> None:
         if not self._is_filtering:
             self.chosen_changed.emit(*self.get_chosen())
+
+    def _get_row_at(self, proxy_index: QModelIndex) -> tuple[str, str | None] | None:
+        """(character name, setup id or None) of a row, for the right-click menu."""
+        if not proxy_index.isValid():
+            return None
+        source_index = self.proxy_model.mapToSource(proxy_index.siblingAtColumn(0))
+        return self.tree_model.get_character_name_at(source_index), self.tree_model.get_setup_id_at(source_index)
 
     def _get_character_name_at(self, proxy_index) -> str:
         return self.tree_model.get_character_name_at(self.proxy_model.mapToSource(proxy_index))
