@@ -17,7 +17,7 @@ from pathlib import Path
 from easy_saga.core.common.reaper_plugins import ReaperPlugin
 from easy_saga.core.common.reaper_text import quote_for_reaper
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
-from easy_saga.core.episode.montage.reaper_fx_chain import write_fx_chain
+from easy_saga.core.episode.montage.reaper_fx_chain import FindPreset, write_fx_chain
 
 REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
@@ -40,18 +40,18 @@ class _FlatTrack:
     plugins: tuple[ReaperPlugin, ...] = ()
 
 
-def write_reaper_project(montage_plan: MontagePlan) -> str:
-    """The text of the `.rpp` file of the montage."""
+def write_reaper_project(montage_plan: MontagePlan, find_preset: FindPreset | None = None) -> str:
+    """The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets)."""
     lines = ['<REAPER_PROJECT 0.1 "7.0" 0']
     for flat_track in _flatten_folders(montage_plan.list_folders()):
-        lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds))
+        lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds, find_preset))
     lines.append(">")
     return "\n".join(lines) + "\n"
 
 
-def save_reaper_project(montage_plan: MontagePlan, project_path: Path) -> None:
+def save_reaper_project(montage_plan: MontagePlan, project_path: Path, find_preset: FindPreset | None = None) -> None:
     """Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written."""
-    project_path.write_text(write_reaper_project(montage_plan), encoding="utf-8")
+    project_path.write_text(write_reaper_project(montage_plan, find_preset), encoding="utf-8")
 
 
 def flatten_tree(nodes: Sequence[_Node], list_children: Callable[[_Node], Sequence[_Node]]) -> list[tuple[_Node, int]]:
@@ -97,7 +97,7 @@ def _list_montage_children(node: MontageFolder | MontageTrack) -> tuple[MontageF
     return ()
 
 
-def _write_track(flat_track: _FlatTrack, fade_seconds: float) -> list[str]:
+def _write_track(flat_track: _FlatTrack, fade_seconds: float, find_preset: FindPreset | None = None) -> list[str]:
     lines = [
         f"{_INDENT}<TRACK",
         f"{_INDENT * 2}NAME {quote_for_reaper(flat_track.name)}",
@@ -107,7 +107,7 @@ def _write_track(flat_track: _FlatTrack, fade_seconds: float) -> list[str]:
         lines.append(f"{_INDENT * 2}PEAKCOL {_to_reaper_color(flat_track.color)}")
     if flat_track.is_muted:
         lines.append(f"{_INDENT * 2}MUTESOLO 1 0 0")
-    lines.extend(write_fx_chain(flat_track.plugins, _INDENT * 2, _INDENT))
+    lines.extend(write_fx_chain(flat_track.plugins, _INDENT * 2, _INDENT, find_preset))
     for clip in flat_track.clips:
         lines.extend(_write_item(clip, fade_seconds))
     lines.append(f"{_INDENT}>")

@@ -399,7 +399,8 @@ force = the last place line of the scene; English words by `file_name_words.get_
 (`MontageCharactersTab`, area `montage.characters`), three areas: the shared `CharacterSetupList`
 (`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
 row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,
-`montage.characters.chain`: the chosen row's chain, `DataTable(is_sortable=False)`, ✕ / Delete / menu Remove, drops
+`montage.characters.chain`: the chosen row's chain, `DataTable(is_sortable=False)`, Preset column (`ColumnChoices`,
+`list_preset_names` from `reaper_presets.list_presets`), ✕ / Delete / menu Remove, drops
 of `PLUGINS_MIME_TYPE` inserted at the position and of `CHAIN_MIME_TYPE` moved), above `plugin_catalog_panel.py`
 (`PluginCatalogPanel`, `montage.characters.plugins`: search, categories `QListWidget`, plugins `DataTable` with
 `enable_row_drag`; double-click → `plugin_activated` → `add_plugin`; catalog read on first show from
@@ -449,7 +450,9 @@ character folders, `MontagePlan.characters_folder`) then Sound design; `PEAKCOL`
 Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plugins on character folder track",
 `montage_settings.read_is_plugins_on_folders`) a character's and a setup's folder get their plugins from
 `MontageOptions.folder_plugins` (`MontageFolder.plugins`); `reaper_project._write_track` adds `reaper_fx_chain.write_fx_chain`
-(`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin, no saved state).
+(`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin; a VST's chosen preset, `ReaperPlugin.preset_name`, found by
+`core/common/reaper_presets.find_preset` in Reaper's `presets/vst-*.ini` through `MontageTab._find_preset`, is written as
+Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; else the plugin's defaults).
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the

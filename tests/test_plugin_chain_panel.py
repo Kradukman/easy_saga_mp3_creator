@@ -90,3 +90,23 @@ def test_the_list_keeps_the_users_order(qtbot):
 
     assert not panel.chain_table.view.isSortingEnabled()
     assert [row[0] for row in panel.chain_table.list_shown_rows()] == ["ReaEQ", "AUDelay"]
+
+
+def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
+    panel, chains = _build_panel(qtbot, (REAEQ, DELAY))
+    panel.list_preset_names = lambda plugin: ["stock - Mud Free", "Tiny"] if plugin == REAEQ else []
+    table = panel.chain_table
+    preset_column = [column.title() for column in table.columns].index("Preset")
+    reaeq_row, delay_row = table.rows
+
+    choices = table.columns[preset_column].choices.list_choices(reaeq_row)
+    assert [(choice.text, choice.is_current) for choice in choices] == [
+        ("Default", True),
+        ("stock - Mud Free", False),
+        ("Tiny", False),
+    ]
+    table.columns[preset_column].choices.choose(reaeq_row, "stock - Mud Free")
+    assert chains[-1][0].preset_name == "stock - Mud Free"
+    assert table.list_shown_rows()[0][preset_column] == "stock - Mud Free"
+    delay_choices = table.columns[preset_column].choices.list_choices(delay_row)
+    assert not delay_choices[-1].is_enabled  # presets of VST plugins only, for now

@@ -21,6 +21,7 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QMenu, QSplitter, QVBoxLayout
 
 from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.common.reaper_presets import list_presets
 from easy_saga.core.episode.montage.plugin_chains import (
     CHARACTER_FOLDER_SETUP_ID,
     EpisodeChains,
@@ -41,11 +42,16 @@ from easy_saga.ui.common.montage_settings import read_is_plugins_reused
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_page_margins
-from easy_saga.ui.episode.montage.plugin_catalog_panel import PluginCatalogPanel
+from easy_saga.ui.episode.montage.plugin_catalog_panel import PluginCatalogPanel, read_reaper_resource_folder
 from easy_saga.ui.episode.montage.plugin_chain_panel import PluginChainPanel
 
 _DEFAULT_TOP_SIZES = [350, 650]  # the characters list beside the chosen row's plugins
 _DEFAULT_SIZES = [450, 350]  # those above the Plugins panel
+
+
+def _list_preset_names(plugin: ReaperPlugin) -> list[str]:
+    """The presets Reaper saved for the plugin, in its resource folder."""
+    return [preset.name for preset in list_presets(read_reaper_resource_folder(), plugin)]
 
 
 class MontageCharactersTab(DockableArea):
@@ -71,6 +77,7 @@ class MontageCharactersTab(DockableArea):
         self.characters_list = CharacterSetupList(add_row_actions=self._add_reuse_actions)
         self.characters_list.chosen_changed.connect(self._show_chosen_plugins)
         self.chain_panel = PluginChainPanel()
+        self.chain_panel.list_preset_names = _list_preset_names
         self.chain_panel.plugins_changed.connect(self._on_plugins_changed)
         self.catalog_panel = PluginCatalogPanel()
         self.catalog_panel.plugin_activated.connect(self.chain_panel.add_plugin)

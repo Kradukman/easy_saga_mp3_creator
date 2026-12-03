@@ -949,5 +949,15 @@
    "_PLUGINS_STRETCH"
   ],
   "inline": 0
+ },
+ "core/episode/montage/reaper_fx_chain.py": {
+  "named": [
+   "_HEADER_MAGIC_BYTES",
+   "_HEADER_TAIL_BYTES",
+   "_INT_BYTES",
+   "_PIN_MASK_BYTES",
+   "_SETTINGS_LINE_BYTES"
+  ],
+  "inline": 0
  }
 }

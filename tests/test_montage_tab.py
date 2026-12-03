@@ -28,7 +28,9 @@ from easy_saga.ui.common.montage_settings import (
     save_is_sound_design_added,
     save_montage_color,
 )
+from easy_saga.ui.episode.montage.plugin_catalog_panel import REAPER_RESOURCE_FOLDER_SETTING
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
+from reaper_plugins_fixtures import write_reaeq_presets
 
 DIALOG = DialogLine(2, "JOE", "SCENE 1", "Hello all.")
 
@@ -396,3 +398,20 @@ def test_the_characters_plugins_go_on_their_folder_only_when_the_box_is_checked(
     assert '<VST "VST: ReaEQ (Cockos)"' in (tmp_path / "with.rpp").read_text(encoding="utf-8")
     assert "<FXCHAIN" not in (tmp_path / "without.rpp").read_text(encoding="utf-8")
     assert not read_is_plugins_on_folders()  # remembered
+
+
+def test_a_chosen_preset_is_written_and_a_missing_one_is_said(qtbot, tmp_path):
+    QSettings().setValue(REAPER_RESOURCE_FOLDER_SETTING, str(write_reaeq_presets(tmp_path / "REAPER")))
+    reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
+    chains = {("c1", ""): (replace(reaeq, preset_name="stock - Mud Free"), replace(reaeq, preset_name="Gone"))}
+    montage_tab = MontageTab(lambda: replace(_inputs(tmp_path), folder_plugins=chains))
+    qtbot.addWidget(montage_tab)
+    montage_tab.set_recording_setups(EpisodeRecordingSetups((ProjectCharacter("c1", "Joe", script_names=("JOE",)),)))
+
+    montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
+
+    written_text = (tmp_path / "montage.rpp").read_text(encoding="utf-8")
+    assert written_text.count('PRESETNAME "stock - Mud Free"') == 1 and "Gone" not in written_text
+    assert (
+        "Presets not found in Reaper's folder (default settings used): ReaEQ: Gone" in montage_tab.status_label.text()
+    )

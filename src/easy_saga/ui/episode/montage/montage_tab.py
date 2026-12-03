@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMess
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.core.common.file_writing import find_free_path
 from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.common.reaper_presets import ReaperPreset, find_preset
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlan
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
@@ -48,6 +49,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
+from easy_saga.ui.episode.montage.plugin_catalog_panel import read_reaper_resource_folder
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
 _VERSION_FORMAT = "_v{0}"  # a montage generated again: "Episode 1_v2.rpp", "Episode 1_v3.rpp"…
@@ -139,8 +141,9 @@ class MontageTab(DockableArea):
     def generate_reaper_project(self, project_path: Path) -> MontagePlan | None:
         """Write the montage to `project_path`; None (and a message) when it cannot be written."""
         montage_plan = self._build_plan()
+        missing_presets: list[str] = []
         try:
-            save_reaper_project(montage_plan, project_path)
+            save_reaper_project(montage_plan, project_path, lambda plugin: _find_preset(plugin, missing_presets))
         except OSError as error:
             QMessageBox.warning(
                 self,
@@ -152,6 +155,11 @@ class MontageTab(DockableArea):
         self.status_label.setText(
             self.tr("Written: {0}\n{1}").format(str(project_path), self._describe_plan(montage_plan))
         )
+        if missing_presets:
+            missing_text = self.tr("Presets not found in Reaper's folder (default settings used): {0}").format(
+                ", ".join(dict.fromkeys(missing_presets))
+            )
+            self.status_label.setText(self.status_label.text() + "\n" + missing_text)
         self._back_up(project_path)
         self.show_generated_project(project_path)
         self.project_generated.emit(project_path)
@@ -355,6 +363,14 @@ class MontageTab(DockableArea):
             folder = Path.home()
         file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Montage")
         return find_free_path(folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}", _VERSION_FORMAT)
+
+
+def _find_preset(plugin: ReaperPlugin, missing_presets: list[str]) -> ReaperPreset | None:
+    """The chosen preset's data, from Reaper's folder; a preset no longer there is noted ("ReaEQ: Mud Free")."""
+    preset = find_preset(read_reaper_resource_folder(), plugin)
+    if preset is None and plugin.preset_name:
+        missing_presets.append(f"{plugin.name}: {plugin.preset_name}")
+    return preset
 
 
 def _read_sound_lengths(sound_cues: tuple[MontageSoundCue, ...]) -> dict[str, float]:

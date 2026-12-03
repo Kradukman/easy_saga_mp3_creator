@@ -1,12 +1,16 @@
-"""A folder track's effects written as Reaper's <FXCHAIN> chunk, one plugin of each kind."""
+"""A folder track's effects written as Reaper's <FXCHAIN> chunk, one plugin of each kind, and a VST's preset."""
 
+import base64
 import re
+from dataclasses import replace
 
 from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.common.reaper_presets import find_preset
 from easy_saga.core.episode.montage.montage_model import MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project, write_reaper_project_text
+from reaper_plugins_fixtures import MUD_FREE_HEX, write_reaeq_presets
 
 REAEQ = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
 PRO_Q = ReaperPlugin(PluginKind.VST3, "Pro-Q 3", "FabFilter", "Pro-Q 3.vst3", "1234{ABCDEF0123456789ABCDEF0123456789}")
@@ -40,3 +44,33 @@ def test_a_folder_with_plugins_carries_them_and_the_project_reads_back_the_same(
     assert project_text.count("<FXCHAIN") == 1
     assert re.search(r'NAME "Joe"\n\s*ISBUS 1 1\n\s*<FXCHAIN\n', project_text)
     assert write_reaper_project_text(read_reaper_project(project_text)) == project_text
+
+
+def test_a_vst_preset_is_written_in_its_chunk_as_reaper_writes_it(tmp_path):
+    mud_free = replace(REAEQ, preset_name="stock - Mud Free")
+    resource_folder = write_reaeq_presets(tmp_path)
+
+    lines = [
+        line.strip()
+        for line in write_fx_chain((mud_free,), "", "  ", lambda plugin: find_preset(resource_folder, plugin))
+    ]
+
+    opening = lines.index('<VST "VST: ReaEQ (Cockos)" "reaeq.vst.dylib" 0 "" 1919247729 ""')
+    closing = lines.index(">", opening)
+    header_line, *settings_lines, name_line = lines[opening + 1 : closing]
+    data = bytes.fromhex(MUD_FREE_HEX)[:212]
+    assert base64.b64decode(header_line) == data[:60]  # 2 inputs and 2 outputs: a 60-byte header, as in Reaper's
+    assert b"".join(base64.b64decode(line) for line in settings_lines) == data[60:]
+    assert all(len(base64.b64decode(line)) == 96 for line in settings_lines[:-1])
+    assert name_line == "AHN0b2NrIC0gTXVkIEZyZWUAAAAAAA=="  # the very line Reaper wrote for this preset
+    assert lines[closing + 1] == 'PRESETNAME "stock - Mud Free"'
+
+
+def test_a_preset_no_longer_there_leaves_the_plugin_with_its_defaults(tmp_path):
+    gone = replace(REAEQ, preset_name="Gone")
+
+    lines = write_fx_chain((gone,), "", "  ", lambda plugin: find_preset(write_reaeq_presets(tmp_path), plugin))
+
+    assert not any("PRESETNAME" in line for line in lines)
+    opening = next(index for index, line in enumerate(lines) if line.strip().startswith("<VST"))
+    assert lines[opening + 1].strip() == ">"

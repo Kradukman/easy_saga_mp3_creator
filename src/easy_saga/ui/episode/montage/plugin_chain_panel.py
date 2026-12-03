@@ -1,20 +1,24 @@
 """Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
 
 A plugin dragged from the "Plugins" panel lands where it is dropped (a line shows where); a row dragged inside the
-list moves there. A plugin is removed by its ✕, by Delete (or Backspace), or by right-click ▸ Remove. A note says
-when the list is re-used from an earlier episode (a change makes it this episode's own), or why a row cannot hold
-plugins. Every change is told by `plugins_changed`; the owner keeps it.
+list moves there. A plugin is removed by its ✕, by Delete (or Backspace), or by right-click ▸ Remove. Its Preset
+cell opens the presets Reaper saved for it (VST plugins: `list_preset_names`, given by the owner), "Default" first.
+A note says when the list is re-used from an earlier episode (a change makes it this episode's own), or why a row
+cannot hold plugins. Every change is told by `plugins_changed`; the owner keeps it.
 """
+
+from collections.abc import Callable
+from dataclasses import replace
 
 from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
 
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.tables.data_table import DataTable
-from easy_saga.ui.common.tables.table_column import TableColumn
+from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
 from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.episode.montage.plugin_catalog_panel import PLUGINS_MIME_TYPE, decode_plugins
 
@@ -32,6 +36,8 @@ class PluginChainPanel(QWidget):
         super().__init__(parent)
         self._chain: tuple[ReaperPlugin, ...] = ()
         self._can_hold_plugins = False
+        # The presets Reaper saved for a plugin, by name (the owner gives where they are read).
+        self.list_preset_names: Callable[[ReaperPlugin], list[str]] = lambda _plugin: []
         self.title_label = QLabel()
         set_text_role(self.title_label, "section")
         self.note_label = build_hint_label()
@@ -91,12 +97,46 @@ class PluginChainPanel(QWidget):
             TableColumn(title=lambda: self.tr("Developer"), text=lambda row: row[1].developer),
             TableColumn(title=lambda: self.tr("Kind"), text=lambda row: row[1].kind.value),
             TableColumn(
+                title=lambda: self.tr("Preset"),
+                text=lambda row: row[1].preset_name or self.tr("Default"),
+                is_italic=lambda row: not row[1].preset_name,
+                choices=ColumnChoices(
+                    title=lambda: self.tr("Preset"), list_choices=self._list_preset_choices, choose=self._choose_preset
+                ),
+            ),
+            TableColumn(
                 title=lambda: "",
                 text=lambda _row: _REMOVE_MARK,
                 tooltip=lambda _row: self.tr("Remove (Delete)"),
                 alignment=Qt.AlignmentFlag.AlignCenter,
             ),
         ]
+
+    def _list_preset_choices(self, row: _ChainRow) -> list[Choice]:
+        """Default, then the presets Reaper saved for the plugin (VST plugins only, for now)."""
+        plugin = row[1]
+        choices = [Choice(self.tr("Default"), "", is_current=not plugin.preset_name)]
+        choices.extend(
+            Choice(preset_name, preset_name, is_current=preset_name == plugin.preset_name)
+            for preset_name in self.list_preset_names(plugin)
+        )
+        if plugin.kind != PluginKind.VST:
+            choices.append(
+                Choice(
+                    self.tr("Presets: VST plugins only, for now"),
+                    None,
+                    is_enabled=False,
+                    tooltip=self.tr("The other kinds of plugin keep their presets in another form"),
+                )
+            )
+        return choices
+
+    def _choose_preset(self, row: _ChainRow, preset_name: str | None) -> None:
+        if preset_name is None or preset_name == row[1].preset_name:
+            return
+        chain = list(self._chain)
+        chain[row[0]] = replace(row[1], preset_name=preset_name)
+        self._change_chain(tuple(chain), row[0])
 
     def _show_chain(self, chosen_position: int | None = None) -> None:
         rows: list[_ChainRow] = list(enumerate(self._chain))
