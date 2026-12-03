@@ -206,7 +206,7 @@ class DataTable(QWidget):
         view.selectionModel().currentRowChanged.connect(
             lambda current, _previous: self._is_filling or self._set_chosen_row(self.get_row_at(current))
         )
-        view.doubleClicked.connect(self._on_cell_activated)
+        # A double-click and Enter both emit `activated` (`doubleClicked` too: listening to both acts twice).
         view.activated.connect(self._on_cell_activated)
         self.behavior = TableBehavior(
             view,

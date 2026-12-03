@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QHeaderView
 
 from easy_saga.ui.common.tables.data_table import DataTable, DataTree
@@ -105,9 +106,14 @@ def test_the_owners_actions_follow_the_lists_and_double_click_activates(qtbot):
     table = _build(qtbot, chosen=[])
     table.add_row_actions = lambda menu, fruit: menu.addAction(f"Eat the {fruit.name}")
     assert [action.text() for action in table.build_row_menu(FRUITS[1]).actions()][-1] == "Eat the apple"
-    with qtbot.waitSignal(table.row_activated) as activated:
-        table.view.doubleClicked.emit(table.proxy_model.index(1, 2))
-    assert activated.args[0].name == "apple"
+    activated = []
+    table.row_activated.connect(activated.append)
+    cell_center = table.view.visualRect(table.proxy_model.index(1, 2)).center()
+
+    QTest.mouseClick(table.view.viewport(), Qt.MouseButton.LeftButton, pos=cell_center)  # a double-click's first
+    QTest.mouseDClick(table.view.viewport(), Qt.MouseButton.LeftButton, pos=cell_center)
+
+    assert [fruit.name for fruit in activated] == ["apple"]  # once, not twice
 
 
 def test_text_typed_in_place_goes_to_its_column(qtbot):

@@ -1295,7 +1295,7 @@ def test_a_character_of_a_rush_shows_its_completeness_and_its_missing_dialogs(qt
     assert missing_dialogs_dialog.dialogs_table.list_shown_rows()[0][2] == "Tout le monde dehors, maintenant !"
     missing_line = missing_request.args[0].missing[0].line_index
     with qtbot.waitSignal(rushes_tab.script_line_requested) as line_request:
-        missing_dialogs_dialog.dialogs_table.view.doubleClicked.emit(
+        missing_dialogs_dialog.dialogs_table.view.activated.emit(  # what a double-click emits
             missing_dialogs_dialog.dialogs_table.proxy_model.index(0, 2)
         )
     assert line_request.args == [missing_line]

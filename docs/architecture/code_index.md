@@ -1958,7 +1958,6 @@ The table of the app: every list with columns is a `DataTable` (or a `DataTree`,
   - methods: __init__, set_row_filter, set_search_text, filterAcceptsRow, lessThan
 - connects: self.model.itemChanged → self._on_item_changed
 - connects: view.activated → self._on_cell_activated
-- connects: view.doubleClicked → self._on_cell_activated
 - connects: view.selectionModel().currentRowChanged → lambda current, _previous: self._is_filling or self._set_chosen_row(s…
 
 ## src/easy_saga/ui/common/tables/row_drag.py
