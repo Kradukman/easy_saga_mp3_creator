@@ -2686,64 +2686,64 @@ Sauvegarde : {4}</translation>
 <context>
     <name>PluginChainPanel</name>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="68"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="69"/>
         <source>Plugins of {0}</source>
         <translation>Plugins de {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="68"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="69"/>
         <source>Plugins of a character</source>
         <translation>Plugins d&apos;un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="91"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="92"/>
         <source>Drag plugins here from the Plugins panel; drag a row to move it; Delete removes it</source>
         <translation>Glissez ici des plugins depuis le panneau Plugins ; glissez une ligne pour la déplacer ; Suppr la retire</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="96"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="103"/>
         <source>Plugin</source>
         <translation>Plugin</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="97"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="104"/>
         <source>Developer</source>
         <translation>Développeur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="98"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="105"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="100"/>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="104"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="107"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="111"/>
         <source>Preset</source>
         <translation>Préréglage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="101"/>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="118"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="108"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="119"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="110"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="100"/>
         <source>Remove (Delete)</source>
         <translation>Retirer (Suppr)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="126"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="127"/>
         <source>Presets: VST plugins only, for now</source>
         <translation>Préréglages : plugins VST seulement, pour l&apos;instant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="129"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="130"/>
         <source>The other kinds of plugin keep their presets in another form</source>
         <translation>Les autres types de plugins gardent leurs préréglages sous une autre forme</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="154"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="155"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
@@ -4551,42 +4551,42 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ShortcutsPage</name>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="76"/>
-        <source>Reset</source>
-        <translation>Rétablir</translation>
+        <location filename="../ui/application/shortcuts_page.py" line="82"/>
+        <source>Reset to the default shortcut</source>
+        <translation>Rétablir le raccourci par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="86"/>
+        <location filename="../ui/application/shortcuts_page.py" line="92"/>
         <source>Action</source>
         <translation>Action</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="86"/>
+        <location filename="../ui/application/shortcuts_page.py" line="92"/>
         <source>Shortcut</source>
         <translation>Raccourci</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="86"/>
+        <location filename="../ui/application/shortcuts_page.py" line="92"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="87"/>
+        <location filename="../ui/application/shortcuts_page.py" line="93"/>
         <source>Search an action…</source>
         <translation>Chercher une action…</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="88"/>
+        <location filename="../ui/application/shortcuts_page.py" line="94"/>
         <source>Reset all</source>
         <translation>Tout rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="111"/>
+        <location filename="../ui/application/shortcuts_page.py" line="117"/>
         <source>Shortcut already used</source>
         <translation>Raccourci déjà utilisé</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="112"/>
+        <location filename="../ui/application/shortcuts_page.py" line="118"/>
         <source>{0} is already the shortcut of “{1}”. Use it here instead?</source>
         <translation>{0} est déjà le raccourci de « {1} ». L’utiliser ici à la place ?</translation>
     </message>

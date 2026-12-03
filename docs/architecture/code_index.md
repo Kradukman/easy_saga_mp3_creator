@@ -1204,12 +1204,12 @@ Keyboard shortcuts of the app's actions, editable by the user (Application ▸ S
   - methods: __init__, register, list_shortcuts, get_sequence, set_shortcut, reset, reset_all, find_conflicts, get_action_name
 
 ## src/easy_saga/ui/application/shortcuts_page.py
-Shortcuts page of the settings: change, reset or search the shortcut of every action.
+Shortcuts page of the settings: change, reset (each row's reset icon, or Reset all) or search the shortcut of every
 - uses: ui.application.shortcuts, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.theme
 - used by: ui.application.settings_dialog
 - class `ShortcutsPage`: One row per action: name, shortcut (editable), default, reset.
   - methods: __init__, refresh_rows, retranslate (+6 private)
-- connects: reset_button.clicked → lambda _checked, shown_id=action_id: self._reset(shown_id)
+- connects: reset_button.clicked → lambda _checked=False, shown_id=action_id: self._reset(shown_id)
 - connects: self.reset_all_button.clicked → self._reset_all
 - connects: self.search_field.textChanged → self._filter_rows
 - connects: sequence_edit.editingFinished → lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edit…

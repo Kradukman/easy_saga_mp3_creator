@@ -53,6 +53,23 @@ def test_the_shortcuts_page_changes_an_action_and_takes_a_used_shortcut_when_agr
     assert shortcuts_page.shortcuts_table.isRowHidden(0) and not shortcuts_page.shortcuts_table.isRowHidden(1)
 
 
+def test_each_row_resets_its_shortcut_with_an_icon(qtbot, qapp):
+    registry, save_action, _export_action = _build_registry(qapp)
+    shortcuts_page = ShortcutsPage(registry)
+    qtbot.addWidget(shortcuts_page)
+    save_row_edit = shortcuts_page.shortcuts_table.cellWidget(0, 1)
+    save_row_edit.setKeySequence(QKeySequence("Ctrl+K"))
+    save_row_edit.editingFinished.emit()
+    default_shortcut = registry.list_shortcuts()[0].default_sequence
+
+    reset_button = shortcuts_page.shortcuts_table.cellWidget(0, 3)
+    assert reset_button.text() == "" and not reset_button.icon().isNull()
+    assert reset_button.toolTip() == "Reset to the default shortcut"
+    reset_button.click()
+
+    assert save_action.shortcut() == default_shortcut
+
+
 def test_a_shortcut_saved_under_an_old_action_id_is_still_applied(qapp):
     QSettings().setValue("shortcuts/view.toggle_chapter_panel", "Ctrl+Shift+J")
     toggle_action = QAction("Scenes", qapp)

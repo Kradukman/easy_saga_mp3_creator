@@ -1,4 +1,5 @@
-"""Shortcuts page of the settings: change, reset or search the shortcut of every action.
+"""Shortcuts page of the settings: change, reset (each row's reset icon, or Reset all) or search the shortcut of every
+action.
 
 Click a shortcut cell (or select a row and press Return) and type the new keys. A shortcut
 already used by another action is shown, and taken only if the user agrees.
@@ -11,8 +12,10 @@ from PySide6.QtWidgets import (
     QKeySequenceEdit,
     QMessageBox,
     QPushButton,
+    QStyle,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -73,8 +76,11 @@ class ShortcutsPage(QWidget):
             self.shortcuts_table.setCellWidget(row, _SHORTCUT_COLUMN, sequence_edit)
             default_text = registered_shortcut.default_sequence.toString(QKeySequence.SequenceFormat.NativeText)
             self.shortcuts_table.setItem(row, _DEFAULT_COLUMN, QTableWidgetItem(default_text))
-            reset_button = QPushButton(self.tr("Reset"))
-            reset_button.clicked.connect(lambda _checked, shown_id=action_id: self._reset(shown_id))
+            reset_button = QToolButton()  # an icon: a word on every row took room and said the same thing
+            reset_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
+            reset_button.setAutoRaise(True)
+            reset_button.setToolTip(self.tr("Reset to the default shortcut"))
+            reset_button.clicked.connect(lambda _checked=False, shown_id=action_id: self._reset(shown_id))
             self.shortcuts_table.setCellWidget(row, _RESET_COLUMN, reset_button)
         self._filter_rows(self.search_field.text())
 
