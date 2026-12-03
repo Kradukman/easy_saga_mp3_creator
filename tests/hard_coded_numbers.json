@@ -894,5 +894,11 @@
    "LARGEST_RECENT_PROJECT_COUNT"
   ],
   "inline": 0
+ },
+ "ui/application/take_color_settings.py": {
+  "named": [
+   "_SWATCHES_PER_LINE"
+  ],
+  "inline": 0
  }
 }

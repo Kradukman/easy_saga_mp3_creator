@@ -1,6 +1,7 @@
 """Application ▸ Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, look: theme, appearance, accent color; AI analysis; montage: the clip margin and fades),
+Tabs: General (language, look: theme, appearance, accent color; AI analysis; take colors, shared or per feature;
+montage: the clip margin and fades),
 Shortcuts, and Highlight (the colors of the characters selected in a Script tab). The dialog only emits the choices:
 the window applies them; the montage's clip margin and fades are only stored values, so the dialog saves them (read
 when a montage is built).
@@ -27,6 +28,7 @@ from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.shortcuts_page import ShortcutsPage
+from easy_saga.ui.application.take_color_settings import TakeColorSettings
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
@@ -90,6 +92,7 @@ class SettingsDialog(QDialog):
             ("good_track", "bad_track", "improvisation_track", "character_folder")
         )
         self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
+        self.take_color_settings = TakeColorSettings()
         self.tidying_combo = QComboBox()
         self.tidying_combo.addItems(["", ""])  # edit the original, create a new project (texts in retranslate)
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
@@ -118,6 +121,7 @@ class SettingsDialog(QDialog):
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
+        self.take_color_settings.show_saved_colors()
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
@@ -155,6 +159,7 @@ class SettingsDialog(QDialog):
         self.other_header.setText(self.tr("Analysis"))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
+        self.take_colors_header.setText(self.tr("Take colors"))
         self._retranslate_montage()
         tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
         for tab_index, tab_title in enumerate(tab_titles):
@@ -219,10 +224,11 @@ class SettingsDialog(QDialog):
         self.language_label, self.theme_label, self.color_theme_label = QLabel(), QLabel(), QLabel()
         self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
         self.look_header, self.other_header, self.montage_header = QLabel(), QLabel(), QLabel()
+        self.take_colors_header = QLabel()
         self.clip_margin_label, self.clip_fade_label = QLabel(), QLabel()
         self.character_colors_label, self.sound_design_colors_label = QLabel(), QLabel()
         self.tidying_label = QLabel()
-        for header_label in (self.look_header, self.other_header, self.montage_header):
+        for header_label in (self.look_header, self.other_header, self.take_colors_header, self.montage_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
         general_layout = QFormLayout(general_tab)
@@ -237,6 +243,8 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.accent_label, accent_row)
         general_layout.addRow(self.other_header)
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
+        general_layout.addRow(self.take_colors_header)
+        general_layout.addRow(self.take_color_settings)
         general_layout.addRow(self.montage_header)
         general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
         general_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)

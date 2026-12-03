@@ -406,7 +406,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file, core.episode.script.line_anchor
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -1111,7 +1111,7 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Application ▸ Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: i18n, ui.application.highlight_colors_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
@@ -1333,6 +1333,18 @@ Words to check, in Tools ▸ Sound analysis…: the words of the library's file 
 - connects: self.add_button.clicked → self.add_checked_words
 - connects: self.find_button.clicked → self.find_words
 
+## src/easy_saga/ui/application/take_color_settings.py
+Settings ▸ General ▸ Take colors: the colors of the kinds of take, the same in every feature or each feature's own.
+- uses: core.episode.rushes.rush_transcript, ui.common.color_swatch, ui.common.retranslation, ui.common.take_colors, ui.common.take_kind_presentation, ui.common.theme.spacing
+- used by: ui.application.settings_dialog
+- class `TakeColorSettings`: The Same colors check box, then the shared row or a row per feature.
+  - methods: __init__, show_saved_colors, retranslate
+- class `TakeColorRow`: A feature's take colors (None: the shared set): a named swatch per kind, then Reset.
+  - methods: __init__, show_saved_colors, retranslate (+1 private)
+- connects: get_take_colors_notifier().colors_changed → self.show_saved_colors
+- connects: self.reset_button.clicked → lambda: reset_take_colors(self.feature)
+- connects: self.shared_check_box.toggled → save_are_take_colors_shared
+
 ## src/easy_saga/ui/character_rename_flow.py
 Rename a character of the project everywhere: ask the new name, ask before merging, then rename; and undo it.
 - uses: core.episode.script.name_matching, ui.episode.episode_pages, ui.navigation.navigation_sidebar, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
@@ -1482,7 +1494,7 @@ Small color icons, drawn one way for the whole app: sharp on high-density screen
 ## src/easy_saga/ui/common/color_swatch.py
 A color the user picks, shown as a square button: a click opens the usual color menu (`ColorMenu`: a palette, then
 - uses: ui.common.color_choice, ui.common.highlight_colors
-- used by: ui.common.montage_color_buttons
+- used by: ui.application.take_color_settings, ui.common.montage_color_buttons
 - class `ColorSwatch`: One color shown as a square, read with `read_color` and saved with `save_color` ("#rrggbb").
   - signals: color_changed()
   - methods: __init__, show_saved_color (+1 private)
@@ -1725,13 +1737,14 @@ How a group of models is shown in a Tools dialog, the same everywhere (AI analys
 
 ## src/easy_saga/ui/common/montage_color_buttons.py
 The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
-- uses: core.episode.montage.montage_plan, ui.common.color_swatch, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
+- uses: core.episode.montage.montage_plan, ui.common.color_swatch, ui.common.montage_settings, ui.common.retranslation, ui.common.take_colors, ui.common.theme.spacing
 - used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
 - class `MontageColorSwatch`: One color of the montage (`color_name`: a field of `MontageColors`, "good_track"…), saved in its settings.
   - methods: __init__
 - class `MontageColorButtons`: A row of labeled swatches, then Reset: the default colors of its swatches and of `other_swatches` (placed
   - signals: colors_changed()
   - methods: __init__, show_saved_colors, retranslate (+1 private)
+- connects: get_take_colors_notifier().colors_changed → self.show_saved_colors
 - connects: self.reset_button.clicked → self._on_reset_clicked
 - connects: swatch.color_changed → self.colors_changed
 
@@ -1786,7 +1799,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -1888,7 +1901,7 @@ What a column of a `DataTable` shows and lets the user do, described once per ta
 ## src/easy_saga/ui/common/take_colors.py
 The colors of the kinds of take, shared by every feature that shows them, or each feature's own.
 - uses: core.episode.rushes.rush_transcript, core.episode.rushes.take_kind_colors
-- used by: ui.common.montage_settings, ui.common.take_kind_presentation, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
+- used by: ui.application.take_color_settings, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.take_kind_presentation, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
 - class `TakeColorFeature`: A feature that shows the colors of the kinds of take.
 - class `_TakeColorsNotifier`
   - signals: colors_changed()
@@ -1898,7 +1911,7 @@ The colors of the kinds of take, shared by every feature that shows them, or eac
 ## src/easy_saga/ui/common/take_kind_presentation.py
 How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
 - uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
-- used by: ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- used by: ui.application.take_color_settings, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
 - constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
 
@@ -1928,7 +1941,7 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
-- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.montage_color_buttons, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog, ui.application.take_color_settings, ui.common.audio_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.montage_color_buttons, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_design_tab
 - functions: `apply_page_margins()`: A page or a panel of the main window: room around the content, a regular gap between blocks.; `apply_dialog_margins()`: A dialog window: wider margins, more air between blocks.; `apply_toolbar_margins()`: A toolbar row: tight vertically, a gap between its controls.; `apply_form_spacing()`: Label / field rows: room between rows and between a label and its field.
 - constants: SPACING_XS, SPACING_S, SPACING_M, SPACING_L, SPACING_XL
 

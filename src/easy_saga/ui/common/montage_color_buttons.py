@@ -13,6 +13,7 @@ from easy_saga.core.episode.montage.montage_plan import MontageColors
 from easy_saga.ui.common.color_swatch import ColorSwatch
 from easy_saga.ui.common.montage_settings import read_montage_colors, save_montage_color
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.theme.spacing import SPACING_S
 
 
@@ -61,6 +62,7 @@ class MontageColorButtons(QWidget):
             row_layout.addWidget(swatch)
         row_layout.addWidget(self.reset_button)
         row_layout.addStretch(1)
+        get_take_colors_notifier().colors_changed.connect(self.show_saved_colors)  # its take colors, changed elsewhere
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 

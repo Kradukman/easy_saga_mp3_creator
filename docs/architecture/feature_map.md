@@ -78,7 +78,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `save_take_color`, shared (`take_colors/shared`, default on) or each feature's own; every change →
   `get_take_colors_notifier().colors_changed` → Rushes' dots repaint (`ClipBlock`, `KindFilterButton`, the takes table,
   the transcript view); `montage_settings.read_montage_colors` takes its three take colors from it. A new feature
-  showing take colors → a `TakeColorFeature` member, its kinds and keys.
+  showing take colors → a `TakeColorFeature` member, its kinds and keys. Set in Settings ▸ General ▸ Take colors
+  (`ui/application/take_color_settings.py`: the Same check box, one `TakeColorRow` while shared, else one per feature);
+  `MontageColorButtons` also follows the notifier.
 - **Configuration files** — what may be tuned: `src/easy_saga/config/*.toml` (shipped) < app data `config/` (personal) <
   `MySaga.esaga/config/` (project). `core/common/configuration/`: `sections.py` (a field per value: type, limits),
   `loading.py` (the three levels, problems), `active.py` (`get_configuration()`, read when used, never at import;
