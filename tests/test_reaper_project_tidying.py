@@ -291,3 +291,11 @@ def test_the_backup_is_dated_in_the_episodes_folder_and_a_new_project_never_repl
 
 def _add_lines(track, *lines):
     return type(track)((*track.lines[:-1], *lines, track.lines[-1]), track.items)
+
+
+def test_a_montage_with_plain_tracks_per_character_is_tidied_too():
+    joe = MontageFolder("Joe", tracks=(_track("Joe 1", 0), _track("Joe 2", 4, is_muted=True), _track("Joe 3", 8)))
+
+    tidied, _summary = _tidy(_project(joe))
+
+    assert _describe(tidied) == [("Characters", [], False), ("Joe", [], False), ("Joe 1", [0, 4, 8], False)]

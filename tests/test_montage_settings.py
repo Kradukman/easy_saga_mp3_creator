@@ -5,12 +5,14 @@ from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_folder_per_take_kind,
     read_is_kind_tidied,
     read_is_new_project_created_when_tidying,
     read_is_sound_design_added,
     read_montage_colors,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
+    save_is_folder_per_take_kind,
     save_is_kind_tidied,
     save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
@@ -64,3 +66,9 @@ def test_no_other_kind_is_tidied_until_the_user_checks_it():
     save_is_kind_tidied(TrackKind.MUSIC, True)
 
     assert [kind for kind in TrackKind if read_is_kind_tidied(kind)] == [TrackKind.MUSIC]
+
+
+def test_each_kind_of_take_has_its_folder_until_the_user_chooses_plain_tracks():
+    assert read_is_folder_per_take_kind()
+    save_is_folder_per_take_kind(False)
+    assert not read_is_folder_per_take_kind()

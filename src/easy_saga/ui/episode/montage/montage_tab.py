@@ -3,7 +3,8 @@
 The montage is laid out by `core/episode/montage/montage_plan.py` from the script's dialogs and the rushes' linked
 clips, then written by `reaper_project.py`. The tab reads what it needs when it is shown and when the button is
 clicked (the episode page gives it a function for that), so it is never out of date. Two sections, then the button:
-Rushes (three check boxes choose which kinds of take go in, remembered) and Sound design (Add: the sounds to use of the
+Rushes (three check boxes choose which kinds of take go in, and the takes' layout: a folder per kind, or plain tracks
+"Joe 1"… whose clips are colored by kind; both remembered) and Sound design (Add: the sounds to use of the
 script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Montage). Each section has the
 colors of its tracks and folders (also in Settings ▸ General ▸ Montage). The clip margin and
 fades are application settings (Settings ▸ General ▸ Montage).
@@ -16,12 +17,14 @@ from pathlib import Path
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
+    QButtonGroup,
     QCheckBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
+    QRadioButton,
     QVBoxLayout,
 )
 
@@ -39,8 +42,10 @@ from easy_saga.ui.common.montage_color_buttons import MontageColorButtons, Monta
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
+    read_is_folder_per_take_kind,
     read_is_sound_design_added,
     read_montage_colors,
+    save_is_folder_per_take_kind,
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -146,13 +151,20 @@ class MontageTab(DockableArea):
         self.rushes_explanation_label.setText(
             self.tr(
                 "A Characters folder with a folder per character (and per setup), with its good takes, bad takes and "
-                "improvisations (the kinds checked below). Every take of a dialog starts at the same time; only the "
-                "first good take track is heard: keep the one you like."
+                "improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip "
+                'has its kind\'s color and name ("Good: …"). Every take of a dialog starts at the same time; only '
+                "the first track is heard: keep the take you like."
             )
         )
         self.good_check_box.setText(self.tr("Good takes"))
         self.bad_check_box.setText(self.tr("Bad takes"))
         self.improvisation_check_box.setText(self.tr("Improvisations"))
+        self.takes_layout_label.setText(self.tr("Takes:"))
+        self.folder_per_kind_radio.setText(self.tr("A folder per kind"))
+        self.colored_clips_radio.setText(self.tr("Colored clips"))
+        self.colored_clips_radio.setToolTip(
+            self.tr('Tracks "Joe 1", "Joe 2"… in the character\'s folder; each clip has its kind\'s color and name.')
+        )
         self.sound_design_title_label.setText(self.tr("Sound design"))
         self.sound_design_explanation_label.setText(
             self.tr(
@@ -210,8 +222,33 @@ class MontageTab(DockableArea):
         section_layout.addWidget(self.rushes_title_label)
         section_layout.addWidget(self.rushes_explanation_label)
         section_layout.addLayout(kinds_layout)
+        section_layout.addLayout(self._build_takes_layout_row())
         section_layout.addWidget(self.character_colors)
         return section_layout
+
+    def _build_takes_layout_row(self) -> QHBoxLayout:
+        """Takes: a folder per kind of take, or plain tracks whose clips are colored by kind (remembered)."""
+        self.takes_layout_label = QLabel()
+        self.folder_per_kind_radio, self.colored_clips_radio = QRadioButton(), QRadioButton()
+        self.takes_layout_group = QButtonGroup(self)
+        row_layout = QHBoxLayout()
+        row_layout.setSpacing(SPACING_M)
+        row_layout.addWidget(self.takes_layout_label)
+        for radio in (self.folder_per_kind_radio, self.colored_clips_radio):
+            self.takes_layout_group.addButton(radio)
+            row_layout.addWidget(radio)
+        row_layout.addStretch(1)
+        self._show_saved_takes_layout()
+        self.folder_per_kind_radio.toggled.connect(self._on_takes_layout_toggled)
+        return row_layout
+
+    def _show_saved_takes_layout(self) -> None:
+        is_folder_per_kind = read_is_folder_per_take_kind()
+        (self.folder_per_kind_radio if is_folder_per_kind else self.colored_clips_radio).setChecked(True)
+
+    def _on_takes_layout_toggled(self, is_folder_per_kind: bool) -> None:
+        save_is_folder_per_take_kind(is_folder_per_kind)
+        self.refresh()
 
     def _build_sound_design_section(self) -> QVBoxLayout:
         """Sound design: its title, what it places, and Add (the same value as in the settings)."""
@@ -241,6 +278,7 @@ class MontageTab(DockableArea):
             is_bad_included=self.bad_check_box.isChecked(),
             is_improvisation_included=self.improvisation_check_box.isChecked(),
             is_sound_design_included=is_sound_design_included,
+            is_folder_per_take_kind=self.folder_per_kind_radio.isChecked(),
             colors=read_montage_colors(),
         )
         sound_lengths_by_path = _read_sound_lengths(inputs.sound_cues) if is_sound_design_included else {}
@@ -271,10 +309,14 @@ class MontageTab(DockableArea):
         self.refresh()
 
     def _show_saved_choices(self) -> None:
-        """Add and the colors as saved: they may have been changed in the settings or in another episode's tab."""
+        """Add, the takes' layout and the colors as saved: they may have been changed in the settings or in another
+        episode's tab."""
         self.sound_design_check_box.blockSignals(True)
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.blockSignals(False)
+        self.folder_per_kind_radio.blockSignals(True)
+        self._show_saved_takes_layout()
+        self.folder_per_kind_radio.blockSignals(False)
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
 

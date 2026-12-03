@@ -153,7 +153,7 @@ def test_a_clip_takes_the_gain_of_its_rush_at_its_middle():
 
     clip = plan.list_tracks()[0].clips[0]
     assert clip.gain_db == pytest.approx(-6.0)
-    assert (clip.rush_start_seconds, clip.length_seconds, clip.name) == (0, 4, "Hello all.")
+    assert (clip.rush_start_seconds, clip.length_seconds, clip.name) == (0, 4, "Good: Hello all.")
 
 
 def test_a_kind_left_out_has_no_folder_and_takes_no_time():
@@ -230,7 +230,9 @@ def test_a_take_whose_kind_is_not_decided_yet_is_a_good_one_and_its_name_is_the_
     plan = build_montage_plan((long_dialog,), (transcript,), {}, EpisodeRecordingSetups())
 
     assert [_tree(folder) for folder in plan.character_folders] == [("JOE", [("Good take", [], ["Good take 1"])], [])]
-    assert plan.list_tracks()[0].clips[0].name == "Et maintenant, où allons-nous passer la…"  # 40 characters at most
+    assert (
+        plan.list_tracks()[0].clips[0].name == "Good: Et maintenant, où allons-nous passer la…"
+    )  # 40 characters at most
 
 
 def test_without_improvisations_or_good_takes_only_the_other_kinds_are_placed():
@@ -414,4 +416,48 @@ def test_the_default_colors_are_the_take_colors_of_the_app_and_no_clip_means_no_
         "#b7950b",
         "#6fcf97",
         "#219653",
+    )
+
+
+_COLORED_TRACKS = MontageOptions(is_folder_per_take_kind=False)
+
+
+def test_without_a_folder_per_kind_the_takes_go_on_plain_tracks_told_apart_by_their_clips_colors():
+    transcript = _transcript(
+        _clip(10, 11, DIALOGS[0], TakeKind.IMPROVISATION),
+        _clip(6, 7, DIALOGS[0], TakeKind.BAD),
+        _clip(0, 2, DIALOGS[0], TakeKind.GOOD),
+        _clip(3, 5, DIALOGS[0], TakeKind.GOOD),
+        _clip(12, 13, DIALOGS[2], TakeKind.BAD),
+    )
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups(), options=_COLORED_TRACKS)
+
+    assert _tree(plan.character_folders[0]) == ("JOE", [], ["JOE 1", "JOE 2", "JOE 3", "JOE 4"])
+    tracks = plan.list_tracks()
+    colors = MontageColors()
+    assert [[(clip.name, clip.color) for clip in track.clips] for track in tracks] == [
+        [("Good: Hello all.", colors.good_track), ("Bad: Wait for me.", colors.bad_track)],  # re-used by the next one
+        [("Good: Hello all.", colors.good_track)],
+        [("Bad: Hello all.", colors.bad_track)],
+        [("Improvisation: Hello all.", colors.improvisation_track)],
+    ]
+    assert [(track.is_muted, track.color) for track in tracks] == [(False, ""), (True, ""), (True, ""), (True, "")]
+
+
+def test_without_a_folder_per_kind_each_setup_folder_has_its_own_plain_tracks():
+    joe = ProjectCharacter("c1", "Joe", script_names=("JOE",), recording_setups=(RecordingSetup("s1", "VO"),))
+    lines = (
+        CharacterLine("e1", "Episode", 1, 2, "JOE", "Hello all.", (), (), ""),
+        CharacterLine("e1", "Episode", 5, 6, "JOE VO", "Wait for me.", ("vo",), ("VO",), "s1"),
+    )
+    recording_setups = EpisodeRecordingSetups(characters=(joe,), lines_by_character_id={"c1": lines})
+    transcript = _transcript(_clip(0, 2, DIALOGS[0], TakeKind.GOOD), _clip(3, 5, DIALOGS[2], TakeKind.BAD))
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, recording_setups, options=_COLORED_TRACKS)
+
+    assert _tree(plan.character_folders[0]) == (
+        "Joe",
+        [("Normal voice", [], ["Joe Normal voice 1"]), ("VO", [], ["Joe VO 1"])],
+        [],
     )

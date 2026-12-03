@@ -1,5 +1,6 @@
-"""The montage's clip margin, fades, sound design and colors: set in Settings ▸ General, read by the Montage tab when it
-builds a montage (the sound design and the colors are also set in the tab itself: one value, shown in both).
+"""The montage's clip margin, fades, sound design, takes layout (a folder per kind or plain tracks) and colors: set in
+Settings ▸ General, read by the Montage tab when it builds a montage (the sound design and the colors are also set in
+the tab itself: one value, shown in both).
 
 Also how Montage ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the settings),
 and the kinds of tracks tidied with the characters (in the tab only)."""
@@ -14,6 +15,7 @@ from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
+MONTAGE_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
 _MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("good_track"…)
@@ -44,6 +46,16 @@ def read_is_sound_design_added() -> bool:
 
 def save_is_sound_design_added(is_added: bool) -> None:
     QSettings().setValue(MONTAGE_ADD_SOUND_DESIGN_SETTING, is_added)
+
+
+def read_is_folder_per_take_kind() -> bool:
+    """Whether the montage gives each character a Good take, Bad take and Improvisation folder (on until the user
+    chooses plain tracks, the kinds told by the clips' colors)."""
+    return QSettings().value(MONTAGE_FOLDER_PER_TAKE_KIND_SETTING, True, bool)
+
+
+def save_is_folder_per_take_kind(is_folder_per_kind: bool) -> None:
+    QSettings().setValue(MONTAGE_FOLDER_PER_TAKE_KIND_SETTING, is_folder_per_kind)
 
 
 def read_montage_colors() -> MontageColors:

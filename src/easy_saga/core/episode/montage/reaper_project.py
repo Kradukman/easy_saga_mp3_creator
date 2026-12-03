@@ -5,7 +5,8 @@ nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the
 (`ISBUS 1 1` opens a folder, `ISBUS 2 -n` is the last track of n folders, `ISBUS 0 0` changes nothing). Reaper fills
 every setting left out with its defaults. Every clip fades in and out over the plan's `clip_fade_seconds` (at most
 half the clip); a muted track has `MUTESOLO 1`; a colored track or folder has `PEAKCOL` (Reaper's custom color flag
-plus the color as red | green << 8 | blue << 16). The audio files are referenced, never copied or changed.
+plus the color as red | green << 8 | blue << 16), a colored clip `COLOR <same value> B`. The audio files are
+referenced, never copied or changed.
 """
 
 from collections.abc import Callable, Sequence
@@ -122,6 +123,7 @@ def _write_item(clip: MontageClip, fade_seconds: float) -> list[str]:
     item_fade_seconds = _format_number(min(fade_seconds, clip.length_seconds / 2))
     volume = 10 ** (clip.gain_db / 20)
     extension = Path(clip.rush_path).suffix.lower().removeprefix(".")
+    color_lines = [f"{item_indent}COLOR {_to_reaper_color(clip.color)} B"] if clip.color else []
     return [
         f"{_INDENT * 2}<ITEM",
         f"{item_indent}POSITION {_format_number(clip.position_seconds)}",
@@ -131,6 +133,7 @@ def _write_item(clip: MontageClip, fade_seconds: float) -> list[str]:
         f"{item_indent}SOFFS {_format_number(clip.rush_start_seconds)}",
         f"{item_indent}VOLPAN {_format_number(volume)} 0 1 -1",
         f"{item_indent}NAME {quote_for_reaper(clip.name)}",
+        *color_lines,
         f"{item_indent}<SOURCE {_SOURCE_TYPES.get(extension, 'WAVE')}",
         f"{item_indent}{_INDENT}FILE {quote_for_reaper(clip.rush_path)}",
         f"{item_indent}>",

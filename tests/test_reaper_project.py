@@ -140,3 +140,13 @@ def test_a_colored_track_or_folder_has_reapers_custom_color_and_the_others_none(
     assert "PEAKCOL 16777471\n" in project_text  # 0x1000000 | red 255
     assert _to_reaper_color("#00ff00") == 0x1000000 | 0xFF00
     assert _to_reaper_color("#0000ff") == 0x1000000 | 0xFF0000
+
+
+def test_a_colored_clip_has_reapers_item_color_and_the_others_none():
+    colored_clip = MontageClip("/rushes/day1.wav", 0.0, 1.0, 0.0, 0.0, "Bad: Hello all.", color="#ff0000")
+    plan = MontagePlan(MontageFolder("Characters", tracks=(MontageTrack("Joe 1", (colored_clip, _clip())),)))
+
+    project_text = write_reaper_project(plan)
+
+    assert project_text.count("COLOR 16777471 B") == 1
+    assert project_text.count("PEAKCOL") == 0
