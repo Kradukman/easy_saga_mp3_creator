@@ -393,8 +393,17 @@ force = the last place line of the scene; English words by `file_name_words.get_
   First showing of a cue searches at once, one search at a time; tune the ranking / threshold there.
 
 ## Montage — `ui/episode/montage/`
-`montage_section.py` (`MontageSection`, area `montage`): view buttons Before | Ongoing over an `AreaStack`, like
-`RushesSection`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
+`montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing over an
+`AreaStack`, like `RushesSection` (Before shown first). Characters = `montage_characters_tab.py`
+(`MontageCharactersTab`, area `montage.characters`): the shared `CharacterSetupList` (stats from
+`EpisodePage._read_character_stats`, setups from `set_recording_setups`) beside `plugin_picker.py` (`PluginPicker`:
+search, categories `QListWidget`, plugins `DataTable`, the chosen row's chain with Add / Remove / Move; catalog read
+on first show from `read_reaper_resource_folder`, QSettings `reaper/resource_folder`). The lists are per episode:
+`MontageCharactersTab.plugin_chains` (`Episode.plugin_chains`, `"plugin_chains"`; `plugin_chains_changed` →
+`EpisodePages._on_episode_page_changed`), a row without its own re-uses the closest earlier episode's
+(`core/episode/montage/plugin_chains.py`: `find_plugin_chain`, `list_reusable_chains`, `with_chain`;
+`EpisodePages._list_episodes_chains` → `read_episodes_chains`; setting `montage_settings.read_is_plugins_reused`,
+Settings ▸ General ▸ Montage); `build_folder_plugins` → `MontageInputs.folder_plugins` → `MontageOptions.folder_plugins`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
 `ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below).
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, then `_v2`, `_v3`… when taken:
 `file_writing.find_free_path(…, "_v{0}")`; beside the latest generated project, else the last montage folder
@@ -432,6 +441,10 @@ folders, `MUTESOLO 1` on muted tracks, one `<ITEM>` per clip with `FADEIN` / `FA
 `VOLPAN`, `<SOURCE WAVE|MP3|FLAC|VORBIS>`; every folder of `MontagePlan.list_folders()`: Characters (holding the
 character folders, `MontagePlan.characters_folder`) then Sound design; `PEAKCOL` for a colored track or folder,
 `MontageColors`: take tracks by kind in `_build_tag_folders`, folders and sound tracks by `_color_folder`).
+Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plugins on character folder track",
+`montage_settings.read_is_plugins_on_folders`) a character's and a setup's folder get their plugins from
+`MontageOptions.folder_plugins` (`MontageFolder.plugins`); `reaper_project._write_track` adds `reaper_fx_chain.write_fx_chain`
+(`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin, no saved state).
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
@@ -646,6 +659,9 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   Reaper list, AI cache, waveform cache; `read_json_or_none`; `format_file_date` for dated copies: configuration
   history, Reaper backups; `find_free_path`), `vectors.py` (`normalize`, `normalize_rows`, `dot`),
   `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list; `split_reaper_line` reads a line back),
+  `reaper_plugins.py` (`ReaperPlugin`, `read_plugin_catalog` from Reaper's resource folder: VST/VST3, AU, JS, tags;
+  `PluginCatalog.list_categories` / `filter_plugins`; `find_reaper_resource_folder`; chosen per episode in
+  `plugin_chains.py`),
   `spelling_dictionaries.py` (loaded once).
 - `core/episode/script/line_anchor.py`: a saved decision found again on its line after edits (structure, types,
   speakers, clip links, sound recommendations). `ml/onnx_session.py`: ONNX models on the CPU.

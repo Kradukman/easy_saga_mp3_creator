@@ -1,9 +1,11 @@
 """The montage's data: what the user chooses (names, colors, options) and what the montage holds (folders, tracks,
 clips), built by `montage_plan.py` and written by `reaper_project.py`."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from enum import Enum
 
+from easy_saga.core.common.reaper_plugins import ReaperPlugin
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 
@@ -96,6 +98,9 @@ class MontageOptions:
             track per rush: the other layouts place the takes of dialogs).
         is_sound_design_included: The sound cues are placed, in a Sound design folder.
         takes_layout: How each character's takes are laid out (`TakesLayout`).
+        is_plugins_on_folders: Each character's plugins on its folder track, each setup's on its setup folder.
+        folder_plugins: The plugins of each folder, by (character id, setup id; "" for the character's own folder):
+            the episode's chains, or those re-used from an earlier episode (`plugin_chains.py`).
         colors: The colors of the tracks and folders.
     """
 
@@ -109,6 +114,8 @@ class MontageOptions:
     is_blooper_included: bool = False
     is_sound_design_included: bool = False
     takes_layout: TakesLayout = TakesLayout.FOLDER_PER_KIND
+    is_plugins_on_folders: bool = False
+    folder_plugins: Mapping[tuple[str, str], tuple[ReaperPlugin, ...]] = field(default_factory=dict)
     colors: MontageColors = MontageColors()
 
     def is_tag_included(self, tag: str) -> bool:
@@ -174,6 +181,7 @@ class MontageFolder:
     folders: tuple["MontageFolder", ...] = ()
     tracks: tuple[MontageTrack, ...] = ()
     color: str = ""
+    plugins: tuple[ReaperPlugin, ...] = ()  # effects on the folder track, in chain order
 
     def list_tracks(self) -> list[MontageTrack]:
         """Every audio track inside, at any depth."""

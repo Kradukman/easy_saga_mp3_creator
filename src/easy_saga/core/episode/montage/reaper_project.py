@@ -5,8 +5,8 @@ nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the
 (`ISBUS 1 1` opens a folder, `ISBUS 2 -n` is the last track of n folders, `ISBUS 0 0` changes nothing). Reaper fills
 every setting left out with its defaults. Every clip fades in and out over the plan's `clip_fade_seconds` (at most
 half the clip); a muted track has `MUTESOLO 1`; a colored track or folder has `PEAKCOL` (Reaper's custom color flag
-plus the color as red | green << 8 | blue << 16), a colored clip `COLOR <same value> B`. The audio files are
-referenced, never copied or changed.
+plus the color as red | green << 8 | blue << 16), a colored clip `COLOR <same value> B`; a folder with plugins its
+`<FXCHAIN>` (`reaper_fx_chain.py`). The audio files are referenced, never copied or changed.
 """
 
 from collections.abc import Callable, Sequence
@@ -14,8 +14,10 @@ from dataclasses import dataclass
 from typing import TypeVar
 from pathlib import Path
 
+from easy_saga.core.common.reaper_plugins import ReaperPlugin
 from easy_saga.core.common.reaper_text import quote_for_reaper
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.reaper_fx_chain import write_fx_chain
 
 REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
@@ -28,13 +30,14 @@ _Node = TypeVar("_Node")
 @dataclass(frozen=True)
 class _FlatTrack:
     """A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
-    (never a folder: it would mute its tracks) and its color ("" for Reaper's own)."""
+    (never a folder: it would mute its tracks), its color ("" for Reaper's own) and its effects."""
 
     name: str
     clips: tuple[MontageClip, ...]
     depth_change: int
     is_muted: bool = False
     color: str = ""
+    plugins: tuple[ReaperPlugin, ...] = ()
 
 
 def write_reaper_project(montage_plan: MontagePlan) -> str:
@@ -82,7 +85,7 @@ def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:
     flat_tracks = []
     for node, depth_change in flatten_tree(folders, _list_montage_children):
         if isinstance(node, MontageFolder):
-            flat_tracks.append(_FlatTrack(node.name, (), depth_change, color=node.color))
+            flat_tracks.append(_FlatTrack(node.name, (), depth_change, color=node.color, plugins=node.plugins))
         else:
             flat_tracks.append(_FlatTrack(node.name, node.clips, depth_change, node.is_muted, node.color))
     return flat_tracks
@@ -104,6 +107,7 @@ def _write_track(flat_track: _FlatTrack, fade_seconds: float) -> list[str]:
         lines.append(f"{_INDENT * 2}PEAKCOL {_to_reaper_color(flat_track.color)}")
     if flat_track.is_muted:
         lines.append(f"{_INDENT * 2}MUTESOLO 1 0 0")
+    lines.extend(write_fx_chain(flat_track.plugins, _INDENT * 2, _INDENT))
     for clip in flat_track.clips:
         lines.extend(_write_item(clip, fade_seconds))
     lines.append(f"{_INDENT}>")

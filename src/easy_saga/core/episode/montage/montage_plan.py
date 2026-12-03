@@ -21,6 +21,9 @@ layout.
 Sound design (when included): a "Sound design" folder after the characters, its tracks re-used the same way: the first
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
 
+Plugins (`MontageOptions.is_plugins_on_folders`): each character's folder gets the character's plugins, each setup
+folder the setup's (`MontageOptions.folder_plugins`: the episode's chains, chosen in Montage ▸ Characters).
+
 Colors (`MontageColors`): the tracks of a Good take, Bad take and Improvisation folder get their kind's color, and every
 folder inside Characters (Characters included) the character folder color; Sound design has its own two colors.
 
@@ -51,6 +54,7 @@ from easy_saga.core.episode.montage.montage_model import (
     TakesLayout,
 )
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
+from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID
 from easy_saga.core.episode.montage.rush_tracks import build_clip_name, build_rush_tracks, cut_rush_clip
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -134,6 +138,9 @@ def _build_character_folders(
             character_folder = _build_character_folder(
                 character_name, character, speaker_dialogs, setup_ids, clips_by_dialog, names, options
             )
+        if character is not None and options.is_plugins_on_folders:
+            folder_plugins = options.folder_plugins.get((character.character_id, CHARACTER_FOLDER_SETUP_ID), ())
+            character_folder = replace(character_folder, plugins=folder_plugins)
         if character_folder.folders or character_folder.tracks:
             character_folders.append(character_folder)
     return character_folders
@@ -285,7 +292,7 @@ def _build_character_folder(
     if len(used_setup_ids) == 1:
         dialog_clips = [clips_by_dialog.get(dialog_line.line_index, {}) for dialog_line in speaker_dialogs]
         return _lay_out_takes(character_name, character_name, dialog_clips, names, options)
-    setup_names = {setup.setup_id: setup.name for setup in character.recording_setups} if character else {}
+    setups_by_id = {setup.setup_id: setup for setup in character.recording_setups} if character else {}
     setup_folders = []
     for setup_id in used_setup_ids:
         dialog_clips = [
@@ -293,8 +300,12 @@ def _build_character_folder(
             for dialog_line in speaker_dialogs
             if setup_ids[dialog_line.line_index] == setup_id
         ]
-        setup_name = setup_names.get(setup_id, names.normal_voice)
+        setup = setups_by_id.get(setup_id)
+        setup_name = setup.name if setup else names.normal_voice
         setup_folder = _lay_out_takes(setup_name, f"{character_name} {setup_name}", dialog_clips, names, options)
+        if setup is not None and options.is_plugins_on_folders:
+            setup_plugins = options.folder_plugins.get((character.character_id, setup.setup_id), ())
+            setup_folder = replace(setup_folder, plugins=setup_plugins)
         if setup_folder.folders or setup_folder.tracks:
             setup_folders.append(setup_folder)
     return MontageFolder(character_name, tuple(setup_folders))

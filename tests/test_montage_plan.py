@@ -3,6 +3,7 @@
 import pytest
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import MontageColors, MontageNames, MontageOptions, TakesLayout
 from easy_saga.core.episode.montage.montage_plan import DIALOG_GAP_SECONDS, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
@@ -472,3 +473,39 @@ def test_a_track_per_rush_puts_each_characters_rush_tracks_straight_in_its_folde
         ("NELI", [], ["NELI – day1"]),
     ]
     assert [clip.position_seconds for clip in plan.list_tracks()[0].clips] == [10]  # its time in the rush
+
+
+def test_with_plugins_on_folders_each_character_and_setup_folder_gets_its_own():
+    reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
+    delay = ReaperPlugin(PluginKind.AU, "AUDelay", "Apple", "Apple: AUDelay")
+    joe = ProjectCharacter("c1", "JOE", recording_setups=(RecordingSetup("s1", "Phone"),))
+    folder_plugins = {("c1", ""): (reaeq,), ("c1", "s1"): (delay,)}
+    setups = EpisodeRecordingSetups(
+        (joe,),
+        {
+            "c1": (
+                CharacterLine("e1", "E", 2, 2, "JOE", "Hello all.", (), (), ""),
+                CharacterLine("e1", "E", 6, 6, "JOE", "Wait for me.", (), (), "s1"),
+            )
+        },
+    )
+    transcript = _transcript(_clip(0, 1, DIALOGS[0], TakeKind.GOOD), _clip(2, 3, DIALOGS[2], TakeKind.GOOD))
+
+    with_plugins = build_montage_plan(
+        DIALOGS,
+        (transcript,),
+        {},
+        setups,
+        MontageNames(),
+        MontageOptions(is_plugins_on_folders=True, folder_plugins=folder_plugins),
+    )
+    without = build_montage_plan(
+        DIALOGS, (transcript,), {}, setups, MontageNames(), MontageOptions(folder_plugins=folder_plugins)
+    )
+
+    (joe_folder,) = with_plugins.character_folders
+    assert joe_folder.plugins == (reaeq,)
+    assert {folder.name: folder.plugins for folder in joe_folder.folders} == {"Normal voice": (), "Phone": (delay,)}
+    assert without.character_folders[0].plugins == () and all(
+        not folder.plugins for folder in without.character_folders[0].folders
+    )

@@ -11,7 +11,7 @@ settings (Settings ▸ General ▸ Montage).
 """
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMess
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.core.common.file_writing import find_free_path
+from easy_saga.core.common.reaper_plugins import ReaperPlugin
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlan
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
@@ -37,7 +38,9 @@ from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
     read_is_sound_design_added,
+    read_is_plugins_on_folders,
     read_montage_colors,
+    save_is_plugins_on_folders,
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -60,6 +63,8 @@ class MontageInputs:
     gains_by_path: Mapping[str, RushGain]
     sound_cues: tuple[MontageSoundCue, ...] = ()
     episode_id: str = ""
+    # The plugins of each folder by (character id, setup id), the episode's own or re-used (Montage ▸ Characters).
+    folder_plugins: Mapping[tuple[str, str], tuple[ReaperPlugin, ...]] = field(default_factory=dict)
 
 
 class MontageTab(DockableArea):
@@ -167,6 +172,13 @@ class MontageTab(DockableArea):
                 "the rush, with the other clips too if you like (not a take, outtakes, bloopers)."
             )
         )
+        self.plugins_check_box.setText(self.tr("Set plugins on character folder track"))
+        self.plugins_check_box.setToolTip(
+            self.tr(
+                "Each character's plugins on its folder track, and each setup's on its setup folder: chosen in "
+                "Montage ▸ Characters. Reaper loads them with their default settings."
+            )
+        )
         self.sound_design_title_label.setText(self.tr("Sound design"))
         self.sound_design_explanation_label.setText(
             self.tr(
@@ -239,6 +251,9 @@ class MontageTab(DockableArea):
         self.rushes_explanation_label = build_hint_label()
         self.takes_choices = MontageTakesChoices()
         self.takes_choices.choices_changed.connect(self.refresh)
+        self.plugins_check_box = QCheckBox()
+        self.plugins_check_box.setChecked(read_is_plugins_on_folders())
+        self.plugins_check_box.toggled.connect(save_is_plugins_on_folders)
         kind_swatches = tuple(self.takes_choices.kind_swatches.values())
         self.character_colors = MontageColorButtons(("character_folder",), other_swatches=kind_swatches)
         self.character_colors.colors_changed.connect(self.refresh)
@@ -246,6 +261,7 @@ class MontageTab(DockableArea):
         section_layout.addWidget(self.rushes_title_label)
         section_layout.addWidget(self.rushes_explanation_label)
         section_layout.addWidget(self.takes_choices)
+        section_layout.addWidget(self.plugins_check_box)
         section_layout.addWidget(self.character_colors)
         return section_layout
 
@@ -281,6 +297,8 @@ class MontageTab(DockableArea):
             is_blooper_included=self.takes_choices.is_kind_included(TakeKind.BLOOPER),
             is_sound_design_included=is_sound_design_included,
             takes_layout=self.takes_choices.get_takes_layout(),
+            is_plugins_on_folders=self.plugins_check_box.isChecked(),
+            folder_plugins=inputs.folder_plugins,
             colors=read_montage_colors(),
         )
         sound_lengths_by_path = _read_sound_lengths(inputs.sound_cues) if is_sound_design_included else {}
@@ -306,6 +324,9 @@ class MontageTab(DockableArea):
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.sound_design_check_box.blockSignals(False)
         self.takes_choices.show_saved_choices()
+        self.plugins_check_box.blockSignals(True)
+        self.plugins_check_box.setChecked(read_is_plugins_on_folders())
+        self.plugins_check_box.blockSignals(False)
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
 

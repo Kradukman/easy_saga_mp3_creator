@@ -16,7 +16,7 @@ def test_before_holds_the_montage_generation_and_is_shown_first(qtbot):
     montage_section = _build_section(qtbot)
     buttons = montage_section.view_selector.view_buttons
 
-    assert [button.text() for button in buttons.values()] == ["Before", "Ongoing"]
+    assert [button.text() for button in buttons.values()] == ["Characters", "Before", "Ongoing"]
     assert buttons[BEFORE_VIEW].isChecked()
     assert montage_section.tab_pages.currentWidget() is montage_section.before_tab
     assert montage_section.before_tab.generate_button.text() == "Generate Reaper project…"

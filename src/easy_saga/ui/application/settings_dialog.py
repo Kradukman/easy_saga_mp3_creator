@@ -37,10 +37,12 @@ from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
     read_is_new_project_created_when_tidying,
+    read_is_plugins_reused,
     read_is_sound_design_added,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
     save_is_new_project_created_when_tidying,
+    save_is_plugins_reused,
     save_is_sound_design_added,
 )
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
@@ -73,30 +75,7 @@ class SettingsDialog(QDialog):
         self._build_look_controls()
         self.ai_analysis_button = QPushButton()
         self.ai_analysis_button.clicked.connect(self.ai_analysis_requested)
-        self.clip_margin_spin_box = QDoubleSpinBox()
-        self.clip_margin_spin_box.setRange(0.0, _MAX_CLIP_MARGIN_SECONDS)
-        self.clip_margin_spin_box.setSingleStep(0.1)
-        self.clip_margin_spin_box.setDecimals(2)
-        self.clip_margin_spin_box.setValue(read_clip_margin_seconds())
-        self.clip_margin_spin_box.valueChanged.connect(save_clip_margin_seconds)
-        self.clip_fade_spin_box = QDoubleSpinBox()
-        self.clip_fade_spin_box.setRange(0.0, _MAX_CLIP_FADE_SECONDS)
-        self.clip_fade_spin_box.setSingleStep(0.05)
-        self.clip_fade_spin_box.setDecimals(2)
-        self.clip_fade_spin_box.setValue(read_clip_fade_seconds())
-        self.clip_fade_spin_box.valueChanged.connect(save_clip_fade_seconds)
-        self.sound_design_check_box = QCheckBox()
-        self.sound_design_check_box.setChecked(read_is_sound_design_added())
-        self.sound_design_check_box.toggled.connect(save_is_sound_design_added)
-        self.character_colors = MontageColorButtons(
-            ("good_track", "bad_track", "improvisation_track", "character_folder")
-        )
-        self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
-        self.take_color_settings = TakeColorSettings()
-        self.tidying_combo = QComboBox()
-        self.tidying_combo.addItems(["", ""])  # edit the original, create a new project (texts in retranslate)
-        self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
-        self.tidying_combo.activated.connect(lambda index: save_is_new_project_created_when_tidying(index == 1))
+        self._build_montage_controls()
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
         self.settings_tabs = QTabWidget()
@@ -113,12 +92,43 @@ class SettingsDialog(QDialog):
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
+    def _build_montage_controls(self) -> None:
+        """General ▸ Montage: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
+        self.clip_margin_spin_box = QDoubleSpinBox()
+        self.clip_margin_spin_box.setRange(0.0, _MAX_CLIP_MARGIN_SECONDS)
+        self.clip_margin_spin_box.setSingleStep(0.1)
+        self.clip_margin_spin_box.setDecimals(2)
+        self.clip_margin_spin_box.setValue(read_clip_margin_seconds())
+        self.clip_margin_spin_box.valueChanged.connect(save_clip_margin_seconds)
+        self.clip_fade_spin_box = QDoubleSpinBox()
+        self.clip_fade_spin_box.setRange(0.0, _MAX_CLIP_FADE_SECONDS)
+        self.clip_fade_spin_box.setSingleStep(0.05)
+        self.clip_fade_spin_box.setDecimals(2)
+        self.clip_fade_spin_box.setValue(read_clip_fade_seconds())
+        self.clip_fade_spin_box.valueChanged.connect(save_clip_fade_seconds)
+        self.sound_design_check_box = QCheckBox()
+        self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.sound_design_check_box.toggled.connect(save_is_sound_design_added)
+        self.reuse_plugins_check_box = QCheckBox()
+        self.reuse_plugins_check_box.setChecked(read_is_plugins_reused())
+        self.reuse_plugins_check_box.toggled.connect(save_is_plugins_reused)
+        self.character_colors = MontageColorButtons(
+            ("good_track", "bad_track", "improvisation_track", "character_folder")
+        )
+        self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
+        self.take_color_settings = TakeColorSettings()
+        self.tidying_combo = QComboBox()
+        self.tidying_combo.addItems(["", ""])  # edit the original, create a new project (texts in retranslate)
+        self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
+        self.tidying_combo.activated.connect(lambda index: save_is_new_project_created_when_tidying(index == 1))
+
     def show_choices(self, language_code: str, theme_code: str) -> None:
         """Show the current language and appearance (without emitting)."""
         self.language_combo.setCurrentIndex(max(self.language_combo.findData(language_code), 0))
         self.color_theme_combo.setCurrentIndex(max(self.color_theme_combo.findData(theme_code), 0))
         # The Montage tab may have changed these.
         self.sound_design_check_box.setChecked(read_is_sound_design_added())
+        self.reuse_plugins_check_box.setChecked(read_is_plugins_reused())
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
         self.take_color_settings.show_saved_colors()
@@ -182,6 +192,13 @@ class SettingsDialog(QDialog):
             self.tr(
                 "Every clip of the montage fades in and out over this time "
                 "(0: no fade; never more than half of the clip)."
+            )
+        )
+        self.reuse_plugins_check_box.setText(self.tr("Re-use the plugins of earlier episodes"))
+        self.reuse_plugins_check_box.setToolTip(
+            self.tr(
+                "A character (or setup) without plugins of its own in an episode uses those of the closest earlier "
+                "episode (Montage ▸ Characters)."
             )
         )
         self.sound_design_check_box.setText(self.tr("Add the sound design"))
@@ -249,6 +266,7 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
         general_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)
         general_layout.addRow(self.sound_design_check_box)
+        general_layout.addRow(self.reuse_plugins_check_box)
         general_layout.addRow(self.character_colors_label, self.character_colors)
         general_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
         general_layout.addRow(self.tidying_label, self.tidying_combo)

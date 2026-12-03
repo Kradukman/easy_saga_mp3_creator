@@ -18,6 +18,8 @@ MONTAGE_CLIP_MARGIN_SETTING = "montage/clip_margin_seconds"
 MONTAGE_CLIP_FADE_SETTING = "montage/clip_fade_seconds"
 MONTAGE_ADD_SOUND_DESIGN_SETTING = "montage/add_sound_design"
 MONTAGE_TAKES_LAYOUT_SETTING = "montage/takes_layout"
+MONTAGE_PLUGINS_ON_FOLDERS_SETTING = "montage/plugins_on_folders"
+MONTAGE_REUSE_PLUGINS_SETTING = "montage/reuse_plugins"
 _OLD_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"  # before the layouts: a bool
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
@@ -72,6 +74,25 @@ def read_is_take_kind_included(take_kind: TakeKind) -> bool:
 
 def save_is_take_kind_included(take_kind: TakeKind, is_included: bool) -> None:
     QSettings().setValue(_MONTAGE_INCLUDED_KINDS_GROUP + take_kind.value, is_included)
+
+
+def read_is_plugins_on_folders() -> bool:
+    """Whether the montage puts each character's (and setup's) plugins on its folder track (on until unchecked)."""
+    return QSettings().value(MONTAGE_PLUGINS_ON_FOLDERS_SETTING, True, bool)
+
+
+def save_is_plugins_on_folders(is_on_folders: bool) -> None:
+    QSettings().setValue(MONTAGE_PLUGINS_ON_FOLDERS_SETTING, is_on_folders)
+
+
+def read_is_plugins_reused() -> bool:
+    """Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier
+    episode (on until the user turns it off in Settings ▸ General ▸ Montage)."""
+    return QSettings().value(MONTAGE_REUSE_PLUGINS_SETTING, True, bool)
+
+
+def save_is_plugins_reused(is_reused: bool) -> None:
+    QSettings().setValue(MONTAGE_REUSE_PLUGINS_SETTING, is_reused)
 
 
 def read_takes_layout() -> TakesLayout:

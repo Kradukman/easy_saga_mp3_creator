@@ -8,6 +8,7 @@ import secrets
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations
@@ -65,6 +66,7 @@ class Episode:
         linking_signature: What the rushes' links were last computed from (`linking_signature.py`; "": never).
         montage_project_paths: The Reaper projects the app wrote for the episode (generated, or tidied into a new
             file), the latest first.
+        plugin_chains: The plugins of the characters' and setups' folder tracks in this episode's montage.
     """
 
     episode_id: str
@@ -85,6 +87,7 @@ class Episode:
     sound_recommendations: tuple[CueRecommendations, ...] = ()
     linking_signature: str = ""
     montage_project_paths: tuple[str, ...] = ()
+    plugin_chains: tuple[PluginChain, ...] = ()
 
 
 @dataclass(frozen=True)

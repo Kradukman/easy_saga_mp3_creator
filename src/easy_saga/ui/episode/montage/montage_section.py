@@ -1,5 +1,6 @@
-"""The Montage feature of an episode: its tabs, Before (the rough montage generated before the editing) and Ongoing
-(the work on a Reaper project being edited), as view buttons over the pages, like the Rushes feature.
+"""The Montage feature of an episode: its tabs, Characters (the plugins of each character and setup), Before (the
+rough montage generated before the editing) and Ongoing (the work on a Reaper project being edited), as view buttons
+over the pages, like the Rushes feature. Before is shown first.
 
 The section keeps the Reaper projects the app wrote for the episode (generated in Before, or tidied into a new file
 in Ongoing; saved with the episode): Ongoing lists them to open one again."""
@@ -20,24 +21,35 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.docking.page_buttons import PageButtons
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
+from easy_saga.core.episode.montage.plugin_chains import PluginChain
+from easy_saga.core.episode.script.script_overview import CharacterStats
+from easy_saga.ui.episode.montage.montage_characters_tab import MontageCharactersTab
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.ui.episode.montage.ongoing_montage_tab import OngoingMontageTab
 
-BEFORE_VIEW, ONGOING_VIEW = "before", "ongoing"
-BEFORE_TAB_INDEX, ONGOING_TAB_INDEX = range(2)
-_VIEW_KEYS = (BEFORE_VIEW, ONGOING_VIEW)
+CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW = "characters", "before", "ongoing"
+CHARACTERS_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX = range(3)
+_VIEW_KEYS = (CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW)
 
 
 class MontageSection(DockableArea):
-    """The view buttons over the Before and Ongoing tabs; Before is shown first."""
+    """The view buttons over the Characters, Before and Ongoing tabs; Before is shown first."""
 
     generated_projects_changed = Signal()  # `montage_project_paths` changed: the episode is to save
 
     def __init__(
-        self, read_montage_inputs: Callable[[], MontageInputs], montage_project_paths: tuple[str, ...] = ()
+        self,
+        read_montage_inputs: Callable[[], MontageInputs],
+        montage_project_paths: tuple[str, ...] = (),
+        read_character_stats: Callable[[], list[CharacterStats]] = list,
+        plugin_chains: tuple[PluginChain, ...] = (),
+        read_episode_id: Callable[[], str] = str,
     ) -> None:
+        """`read_episode_id`: the episode's id (not through `read_montage_inputs`, which asks the Characters tab for its
+        plugins)."""
         super().__init__("montage", has_title_bar=False)
         self.montage_project_paths = montage_project_paths
+        self.characters_tab = MontageCharactersTab(read_character_stats, plugin_chains, read_episode_id)
         self.before_tab = MontageTab(read_montage_inputs)
         self.ongoing_tab = OngoingMontageTab(read_montage_inputs)
         self.ongoing_tab.set_generated_projects(montage_project_paths)
@@ -46,7 +58,7 @@ class MontageSection(DockableArea):
         self.ongoing_tab.project_written.connect(self._on_project_written)
         self.ongoing_tab.generated_projects.project_forgotten.connect(self._on_project_forgotten)
         self.ongoing_tab.project_relocated.connect(self._on_project_relocated)
-        self._pages = (self.before_tab, self.ongoing_tab)
+        self._pages = (self.characters_tab, self.before_tab, self.ongoing_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
         self.tab_pages = AreaStack()
@@ -61,6 +73,7 @@ class MontageSection(DockableArea):
         section_layout.setSpacing(0)
         section_layout.addWidget(self.view_selector)
         section_layout.addWidget(self.tab_pages, stretch=1)
+        self.show_tab(BEFORE_TAB_INDEX)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 
@@ -70,6 +83,7 @@ class MontageSection(DockableArea):
         self.view_selector.select_view(_VIEW_KEYS[self._pages.index(self.tab_pages.currentWidget())])
 
     def retranslate(self) -> None:
+        self.view_selector.view_buttons[CHARACTERS_VIEW].setText(self.tr("Characters"))
         self.view_selector.view_buttons[BEFORE_VIEW].setText(self.tr("Before"))
         self.view_selector.view_buttons[ONGOING_VIEW].setText(self.tr("Ongoing"))
 

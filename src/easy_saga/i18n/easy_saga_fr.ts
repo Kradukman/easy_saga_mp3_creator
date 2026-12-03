@@ -358,26 +358,41 @@
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="35"/>
+        <source>Montage characters</source>
+        <translation>Personnages du montage</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="36"/>
+        <source>Montage characters list</source>
+        <translation>Liste des personnages du montage</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="37"/>
+        <source>Characters&apos; effects</source>
+        <translation>Effets des personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="38"/>
         <source>Montage before editing</source>
         <translation>Montage avant l’édition</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="36"/>
+        <location filename="../ui/common/docking/area_titles.py" line="39"/>
         <source>Ongoing montage</source>
         <translation>Montage en cours</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="37"/>
+        <location filename="../ui/common/docking/area_titles.py" line="40"/>
         <source>Library folders</source>
         <translation>Dossiers de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="38"/>
+        <location filename="../ui/common/docking/area_titles.py" line="41"/>
         <source>Library sounds</source>
         <translation>Sons de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="39"/>
+        <location filename="../ui/common/docking/area_titles.py" line="42"/>
         <source>Sound player</source>
         <translation>Lecteur de son</translation>
     </message>
@@ -638,57 +653,57 @@
 <context>
     <name>CharacterOverview</name>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="188"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="187"/>
         <source>Search scene or text</source>
         <translation>Rechercher une scène ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="190"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="189"/>
         <source>Similar names ({0})</source>
         <translation>Noms similaires ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="193"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="192"/>
         <source>Recording setups ({0})</source>
         <translation>Setups d’enregistrement ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="196"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="195"/>
         <source>Shared lines ({0})</source>
         <translation>Répliques partagées ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="198"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="197"/>
         <source>Group lines ({0})</source>
         <translation>Répliques de groupe ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="346"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="345"/>
         <source>normal voice</source>
         <translation>voix normale</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="387"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="386"/>
         <source>Split…</source>
         <translation>Séparer…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="390"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="389"/>
         <source>Is a group</source>
         <translation>Est un groupe</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="401"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="400"/>
         <source>Undo merge</source>
         <translation>Annuler la fusion</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="406"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="405"/>
         <source>Undo split of “{0}”</source>
         <translation>Annuler la séparation de « {0} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/character_review/character_overview.py" line="414"/>
+        <location filename="../ui/episode/script/character_review/character_overview.py" line="413"/>
         <source>Undo group line choices</source>
         <translation>Annuler les choix de répliques de groupe</translation>
     </message>
@@ -809,9 +824,6 @@
         <source>First scene</source>
         <translation>Première scène</translation>
     </message>
-</context>
-<context>
-    <name>CharacterStatsTreeModel</name>
 </context>
 <context>
     <name>ClipBlock</name>
@@ -962,22 +974,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="237"/>
+        <location filename="../ui/episode/episode_page.py" line="251"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="238"/>
+        <location filename="../ui/episode/episode_page.py" line="252"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="239"/>
+        <location filename="../ui/episode/episode_page.py" line="253"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="240"/>
+        <location filename="../ui/episode/episode_page.py" line="254"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
@@ -985,18 +997,18 @@
 <context>
     <name>EpisodePages</name>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="270"/>
+        <location filename="../ui/episode/episode_pages.py" line="271"/>
         <source>Remove episode</source>
         <translation>Retirer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="272"/>
+        <location filename="../ui/episode/episode_pages.py" line="273"/>
         <source>Remove “{0}” from the project? Its script and analysis will be deleted at the next save.</source>
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="361"/>
-        <location filename="../ui/episode/episode_pages.py" line="363"/>
+        <location filename="../ui/episode/episode_pages.py" line="376"/>
+        <location filename="../ui/episode/episode_pages.py" line="378"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -1800,6 +1812,24 @@
     </message>
 </context>
 <context>
+    <name>MontageCharactersTab</name>
+    <message>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="112"/>
+        <source>Choose a character or one of its setups.</source>
+        <translation>Choisissez un personnage ou l&apos;un de ses réglages.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="114"/>
+        <source>{0} is not a character of the project yet: add it to give it plugins.</source>
+        <translation>{0} n&apos;est pas encore un personnage du projet : ajoutez-le pour lui donner des plugins.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="119"/>
+        <source>The normal voice uses the plugins of {0}&apos;s own row.</source>
+        <translation>La voix normale utilise les plugins de la ligne de {0}.</translation>
+    </message>
+</context>
+<context>
     <name>MontageColorButtons</name>
     <message>
         <location filename="../ui/common/montage_color_buttons.py" line="79"/>
@@ -1851,12 +1881,17 @@
 <context>
     <name>MontageSection</name>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="73"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="86"/>
+        <source>Characters</source>
+        <translation>Personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_section.py" line="87"/>
         <source>Before</source>
         <translation>Avant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="74"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="88"/>
         <source>Ongoing</source>
         <translation>En cours</translation>
     </message>
@@ -1864,105 +1899,115 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="131"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="136"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="142"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="147"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="143"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="148"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="148"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="153"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="156"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="335"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="161"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="356"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="163"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="168"/>
         <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
         <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="125"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="130"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="158"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="163"/>
         <source>A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.</source>
         <translation>Un premier montage de l’épisode pour Reaper, dans l’ordre du script, à partir de ce qui est choisi ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="160"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="165"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_names.py" line="25"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="170"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="182"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="173"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="175"/>
+        <source>Set plugins on character folder track</source>
+        <translation>Placer les plugins sur la piste dossier du personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
+        <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Montage ▸ Characters. Reaper loads them with their default settings.</source>
+        <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="185"/>
         <source>A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 is heard.</source>
         <translation>Un dossier Sound design avec les sons à utiliser de chaque son du script (onglet Sound design). Chaque son prend sa place entre les dialogues ; ses sons commencent ensemble, une piste chacun : seul Son 1 est audible.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="190"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="179"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="191"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="180"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="213"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="220"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="192"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="232"/>
         <source>Open in Reaper</source>
         <translation>Ouvrir dans Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="197"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="209"/>
         <source>No backup: {0}</source>
         <translation>Pas de sauvegarde : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="213"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
         <source>{0} no longer exists.</source>
         <translation>{0} n&apos;existe plus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="221"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="233"/>
         <source>No application opens Reaper projects on this computer: is Reaper installed?</source>
         <translation>Aucune application n&apos;ouvre les projets Reaper sur cet ordinateur : Reaper est-il installé ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="227"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="239"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="229"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="241"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
@@ -2023,12 +2068,12 @@
         <translation>Son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="313"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="334"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="319"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="340"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
     </message>
@@ -2548,6 +2593,99 @@ Sauvegarde : {4}</translation>
         <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="119"/>
         <source>Direction inside a speech</source>
         <translation>Indication dans une réplique</translation>
+    </message>
+</context>
+<context>
+    <name>PluginPicker</name>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="99"/>
+        <source>Plugins of {0}</source>
+        <translation>Plugins de {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="99"/>
+        <source>Plugins</source>
+        <translation>Plugins</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="115"/>
+        <source>No plugin found in Reaper&apos;s folder ({0}). Is Reaper installed? Choose its folder.</source>
+        <translation>Aucun plugin trouvé dans le dossier de Reaper ({0}). Reaper est-il installé ? Choisissez son dossier.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="122"/>
+        <source>Search a plugin</source>
+        <translation>Rechercher un plugin</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="123"/>
+        <source>Choose Reaper&apos;s folder…</source>
+        <translation>Choisir le dossier de Reaper…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="124"/>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="125"/>
+        <source>Read the plugins Reaper found again (after a new install or scan)</source>
+        <translation>Relire les plugins trouvés par Reaper (après une installation ou une analyse)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="126"/>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="127"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="128"/>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="129"/>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="146"/>
+        <source>Plugin</source>
+        <translation>Plugin</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="147"/>
+        <source>Developer</source>
+        <translation>Développeur</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="148"/>
+        <source>Kind</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="156"/>
+        <source>Developers</source>
+        <translation>Développeurs</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="157"/>
+        <source>Categories</source>
+        <translation>Catégories</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="176"/>
+        <source>All plugins</source>
+        <translation>Tous les plugins</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_picker.py" line="191"/>
+        <source>Choose Reaper&apos;s folder</source>
+        <translation>Choisir le dossier de Reaper</translation>
     </message>
 </context>
 <context>
@@ -4141,193 +4279,203 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="140"/>
+        <location filename="../ui/application/settings_dialog.py" line="146"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="141"/>
+        <location filename="../ui/application/settings_dialog.py" line="147"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="142"/>
+        <location filename="../ui/application/settings_dialog.py" line="148"/>
         <source>Look</source>
         <translation>Apparence de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="143"/>
+        <location filename="../ui/application/settings_dialog.py" line="149"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="144"/>
+        <location filename="../ui/application/settings_dialog.py" line="150"/>
         <source>Open themes folder</source>
         <translation>Ouvrir le dossier des thèmes</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="146"/>
+        <location filename="../ui/application/settings_dialog.py" line="152"/>
         <source>Add your own theme: put a .json theme file in this folder, then click Reload.</source>
         <translation>Ajoutez votre propre thème : placez un fichier de thème .json dans ce dossier, puis cliquez sur Recharger.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="148"/>
+        <location filename="../ui/application/settings_dialog.py" line="154"/>
         <source>Reload</source>
         <translation>Recharger</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="149"/>
+        <location filename="../ui/application/settings_dialog.py" line="155"/>
         <source>Read the theme files again</source>
         <translation>Relire les fichiers de thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="150"/>
+        <location filename="../ui/application/settings_dialog.py" line="156"/>
         <source>Appearance:</source>
         <translation>Apparence :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="151"/>
+        <location filename="../ui/application/settings_dialog.py" line="157"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="151"/>
+        <location filename="../ui/application/settings_dialog.py" line="157"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="151"/>
+        <location filename="../ui/application/settings_dialog.py" line="157"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="155"/>
+        <location filename="../ui/application/settings_dialog.py" line="161"/>
         <source>Accent color:</source>
         <translation>Couleur d&apos;accent :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="156"/>
+        <location filename="../ui/application/settings_dialog.py" line="162"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="157"/>
+        <location filename="../ui/application/settings_dialog.py" line="163"/>
         <source>Use the accent color of the theme</source>
         <translation>Utiliser la couleur d&apos;accent du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="159"/>
+        <location filename="../ui/application/settings_dialog.py" line="165"/>
         <source>Analysis</source>
         <translation>Analyse</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="160"/>
+        <location filename="../ui/application/settings_dialog.py" line="166"/>
         <source>AI analysis:</source>
         <translation>Analyse IA :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="161"/>
+        <location filename="../ui/application/settings_dialog.py" line="167"/>
         <source>AI analysis settings…</source>
         <translation>Réglages de l’analyse IA…</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="162"/>
+        <location filename="../ui/application/settings_dialog.py" line="168"/>
         <source>Take colors</source>
         <translation>Couleurs des prises</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="170"/>
+        <location filename="../ui/application/settings_dialog.py" line="176"/>
         <source>Montage</source>
         <translation>Montage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="171"/>
+        <location filename="../ui/application/settings_dialog.py" line="177"/>
         <source>Clip margin:</source>
         <translation>Marge des clips :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="172"/>
-        <location filename="../ui/application/settings_dialog.py" line="180"/>
+        <location filename="../ui/application/settings_dialog.py" line="178"/>
+        <location filename="../ui/application/settings_dialog.py" line="186"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="175"/>
+        <location filename="../ui/application/settings_dialog.py" line="181"/>
         <source>Every clip of the montage starts this much earlier and ends this much later than its take, so no breath or word ending is cut.</source>
         <translation>Chaque clip du montage commence autant plus tôt et finit autant plus tard que sa prise, pour ne couper ni respiration ni fin de mot.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="179"/>
+        <location filename="../ui/application/settings_dialog.py" line="185"/>
         <source>Fades:</source>
         <translation>Fondus :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="183"/>
+        <location filename="../ui/application/settings_dialog.py" line="189"/>
         <source>Every clip of the montage fades in and out over this time (0: no fade; never more than half of the clip).</source>
         <translation>Chaque clip du montage apparaît et disparaît en fondu sur cette durée (0 : pas de fondu ; jamais plus de la moitié du clip).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="187"/>
+        <location filename="../ui/application/settings_dialog.py" line="193"/>
+        <source>Re-use the plugins of earlier episodes</source>
+        <translation>Réutiliser les plugins des épisodes précédents</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="196"/>
+        <source>A character (or setup) without plugins of its own in an episode uses those of the closest earlier episode (Montage ▸ Characters).</source>
+        <translation>Un personnage (ou un réglage) sans plugins propres dans un épisode utilise ceux de l&apos;épisode précédent le plus proche (Montage ▸ Personnages).</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="200"/>
         <source>Add the sound design</source>
         <translation>Ajouter le sound design</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="190"/>
+        <location filename="../ui/application/settings_dialog.py" line="203"/>
         <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in the Montage tab).</source>
         <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans l’onglet Montage).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="164"/>
+        <location filename="../ui/application/settings_dialog.py" line="170"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="164"/>
+        <location filename="../ui/application/settings_dialog.py" line="170"/>
         <source>Shortcuts</source>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="164"/>
+        <location filename="../ui/application/settings_dialog.py" line="170"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="194"/>
+        <location filename="../ui/application/settings_dialog.py" line="207"/>
         <source>Character colors:</source>
         <translation>Couleurs des personnages :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="195"/>
+        <location filename="../ui/application/settings_dialog.py" line="208"/>
         <source>Sound design colors:</source>
         <translation>Couleurs du sound design :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="196"/>
+        <location filename="../ui/application/settings_dialog.py" line="209"/>
         <source>Tidying a Reaper project:</source>
         <translation>Rangement d&apos;un projet Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="197"/>
+        <location filename="../ui/application/settings_dialog.py" line="210"/>
         <source>Edit the original project</source>
         <translation>Modifier le projet d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="198"/>
+        <location filename="../ui/application/settings_dialog.py" line="211"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="200"/>
+        <location filename="../ui/application/settings_dialog.py" line="213"/>
         <source>Montage ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).</source>
         <translation>Montage ▸ En cours : une sauvegarde est toujours gardée dans le projet Easy Saga (aussi dans l&apos;onglet).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="263"/>
+        <location filename="../ui/application/settings_dialog.py" line="277"/>
         <source>Theme default</source>
         <translation>Celle du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="268"/>
+        <location filename="../ui/application/settings_dialog.py" line="282"/>
         <source>Accent color</source>
         <translation>Couleur d&apos;accent</translation>
     </message>

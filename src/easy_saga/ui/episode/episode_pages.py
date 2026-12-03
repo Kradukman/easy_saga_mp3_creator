@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMessageBox, QStackedWidget
 
+from easy_saga.core.episode.montage.plugin_chains import EpisodeChains
 from easy_saga.core.episode.script.script_overview import list_sound_design_texts
 from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -281,6 +282,17 @@ class EpisodePages(QStackedWidget):
 
     # ----- Pages ------------------------------------------------------------
 
+    def _list_episodes_chains(self) -> list[EpisodeChains]:
+        """Every episode's plugin lists, in the project's order (Montage ▸ Characters re-uses them)."""
+        return [
+            EpisodeChains(
+                self.get_script_tab(page_index).get_episode().episode_id,
+                self.get_script_tab(page_index).get_title(),
+                self.get_episode_page(page_index).montage_section.characters_tab.plugin_chains,
+            )
+            for page_index in range(self.count())
+        ]
+
     def _find_episode_page(self, episode_id: str) -> EpisodePage | None:
         for page_index in range(self.count()):
             if self.get_script_tab(page_index).get_episode().episode_id == episode_id:
@@ -307,6 +319,9 @@ class EpisodePages(QStackedWidget):
         episode_page.sound_design_tab.recommendations_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )
+        characters_tab = episode_page.montage_section.characters_tab
+        characters_tab.read_episodes_chains = self._list_episodes_chains  # re-use across episodes
+        characters_tab.plugin_chains_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.montage_section.generated_projects_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )

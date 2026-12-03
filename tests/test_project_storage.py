@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
     PROJECT_FILE_NAME,
@@ -122,3 +124,47 @@ def test_the_generated_reaper_projects_are_saved_with_their_episode(tmp_path: Pa
     del json_episode["montage_projects"]  # saved before they were remembered
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     assert load_project(project_folder).project.episodes[0].montage_project_paths == ()
+
+
+def test_the_plugin_lists_are_saved_with_their_episode_with_their_presets(tmp_path: Path):
+    reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729", "stock - Mud Free")
+    delay = ReaperPlugin(PluginKind.AU, "AUDelay", "Apple", "Apple: AUDelay")
+    project = _build_project(tmp_path)
+    chains = (PluginChain("c1", "", (reaeq,)), PluginChain("c1", "s1", (delay, reaeq)), PluginChain("c2", "", ()))
+    episode = replace(project.episodes[0], plugin_chains=chains)
+    project = replace(project, episodes=(episode, *project.episodes[1:]))
+    project_folder = tmp_path / "Ma saga.esaga"
+
+    save_project(project_folder, project)
+
+    assert load_project(project_folder).project.episodes[0].plugin_chains == chains
+
+
+def test_plugins_saved_with_the_characters_by_an_earlier_version_go_to_every_episode(tmp_path: Path):
+    project = _build_project(tmp_path)
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    project_file = project_folder / PROJECT_FILE_NAME
+    json_project = json.loads(project_file.read_text(encoding="utf-8"))
+    json_project["characters"] = [
+        {
+            "id": "c9",
+            "name": "Joe",
+            "plugins": [{"kind": "VST", "name": "ReaEQ", "developer": "Cockos", "key": "reaeq.vst.dylib"}],
+            "recording_setups": [
+                {"id": "s9", "name": "Phone", "plugins": [{"kind": "JS", "name": "Delay", "key": "delay/delay"}]}
+            ],
+        }
+    ]
+    project_file.write_text(json.dumps(json_project), encoding="utf-8")
+
+    episodes = load_project(project_folder).project.episodes
+
+    for episode in episodes:
+        assert [
+            (chain.character_id, chain.setup_id, [plugin.name for plugin in chain.plugins])
+            for chain in episode.plugin_chains
+        ] == [
+            ("c9", "", ["ReaEQ"]),
+            ("c9", "s9", ["Delay"]),
+        ]

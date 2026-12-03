@@ -17,6 +17,8 @@ import shutil
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.common.file_writing import write_json_atomically
 from easy_saga.core.project.analyzed_script_json import (
     AnalyzedScriptJsonError,
@@ -129,9 +131,11 @@ def load_project(project_folder: Path) -> LoadedProject:
         )
         dictionary_words = tuple(str(word) for word in json_project.get("dictionary_words", []))
         reaper_track_kinds = tuple((str(name), str(kind)) for name, kind in json_project.get("reaper_track_kinds", []))
+        older_chains = _read_project_level_chains(json_project.get("characters", []))
     except (KeyError, TypeError, ValueError) as error:
         raise ProjectFileError(f"Damaged project file: {error}") from error
     episodes, unreadable_episode_files = _load_episodes(project_folder, episode_entries)
+    episodes = tuple(_with_older_chains(episode, older_chains) for episode in episodes)
     project = Project(
         name=project_name,
         episodes=episodes,
@@ -185,6 +189,10 @@ def episode_to_json(episode: Episode) -> dict:
         "sound_recommendations": sound_recommendations_to_json(episode.sound_recommendations),
         "linking_signature": episode.linking_signature,
         "montage_projects": list(episode.montage_project_paths),
+        "plugin_chains": [
+            {"character_id": chain.character_id, "setup_id": chain.setup_id, "plugins": _plugins_to_json(chain.plugins)}
+            for chain in episode.plugin_chains
+        ],
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -227,6 +235,14 @@ def episode_from_json(json_episode: dict) -> Episode:
             sound_recommendations=sound_recommendations_from_json(json_episode.get("sound_recommendations")),
             linking_signature=str(json_episode.get("linking_signature", "")),
             montage_project_paths=tuple(str(path) for path in json_episode.get("montage_projects", [])),
+            plugin_chains=tuple(
+                PluginChain(
+                    str(json_chain["character_id"]),
+                    str(json_chain.get("setup_id", "")),
+                    _plugins_from_json(json_chain.get("plugins", [])),
+                )
+                for json_chain in json_episode.get("plugin_chains", [])
+            ),
         )
     except (KeyError, TypeError, ValueError, AttributeError, AnalyzedScriptJsonError) as error:
         raise ProjectFileError(f"Damaged episode: {error}") from error
@@ -347,7 +363,11 @@ def _character_to_json(character: ProjectCharacter) -> dict:
         "description": character.description,
         "script_names": list(character.script_names),
         "recording_setups": [
-            {"id": setup.setup_id, "name": setup.name, "markers": list(setup.markers)}
+            {
+                "id": setup.setup_id,
+                "name": setup.name,
+                "markers": list(setup.markers),
+            }
             for setup in character.recording_setups
         ],
         "staging_markers": list(character.staging_markers),
@@ -373,6 +393,54 @@ def _character_from_json(json_character: dict) -> ProjectCharacter:
         staging_markers=tuple(str(marker) for marker in json_character.get("staging_markers", [])),
         actor_id=str(json_character.get("actor_id", "")),
         highlight_color=str(json_character.get("highlight_color", "")),
+    )
+
+
+def _read_project_level_chains(json_characters: list) -> list[PluginChain]:
+    """The plugins a project saved with its characters and setups before they were kept per episode."""
+    older_chains = []
+    for json_character in json_characters:
+        character_id = str(json_character["id"])
+        older_chains.append(PluginChain(character_id, "", _plugins_from_json(json_character.get("plugins", []))))
+        for json_setup in json_character.get("recording_setups", []):
+            setup_plugins = _plugins_from_json(json_setup.get("plugins", []))
+            older_chains.append(PluginChain(character_id, str(json_setup["id"]), setup_plugins))
+    return [chain for chain in older_chains if chain.plugins]
+
+
+def _with_older_chains(episode: Episode, older_chains: list[PluginChain]) -> Episode:
+    """The episode with the project-level plugins of the rows it has no chain for (once: then saved per episode)."""
+    own_rows = {(chain.character_id, chain.setup_id) for chain in episode.plugin_chains}
+    added_chains = tuple(chain for chain in older_chains if (chain.character_id, chain.setup_id) not in own_rows)
+    return replace(episode, plugin_chains=episode.plugin_chains + added_chains) if added_chains else episode
+
+
+def _plugins_to_json(plugins: tuple[ReaperPlugin, ...]) -> list[dict]:
+    return [
+        {
+            "kind": plugin.kind.value,
+            "name": plugin.name,
+            "developer": plugin.developer,
+            "key": plugin.key,
+            "uid": plugin.uid,
+            "preset": plugin.preset_name,
+        }
+        for plugin in plugins
+    ]
+
+
+def _plugins_from_json(json_plugins: list) -> tuple[ReaperPlugin, ...]:
+    """The plugins of a chain as saved (an older project has none; an older chain no preset)."""
+    return tuple(
+        ReaperPlugin(
+            PluginKind(str(json_plugin["kind"])),
+            str(json_plugin["name"]),
+            str(json_plugin.get("developer", "")),
+            str(json_plugin.get("key", "")),
+            str(json_plugin.get("uid", "")),
+            str(json_plugin.get("preset", "")),
+        )
+        for json_plugin in json_plugins
     )
 
 

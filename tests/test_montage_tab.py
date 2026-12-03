@@ -10,12 +10,16 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_backups import list_project_backups
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.core.project.project_model import ProjectCharacter
+from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.montage_settings import (
+    read_is_plugins_on_folders,
     read_takes_layout,
     read_is_sound_design_added,
     read_montage_colors,
@@ -376,3 +380,19 @@ def test_a_montage_generated_again_is_suggested_as_the_next_version_beside_the_f
 
     assert [Path(path).name for path in asked_paths] == ["Episode 1.rpp", "Episode 1_v2.rpp", "Episode 1_v3.rpp"]
     assert {Path(path).parent for path in asked_paths} == {montage_folder}
+
+
+def test_the_characters_plugins_go_on_their_folder_only_when_the_box_is_checked(qtbot, tmp_path):
+    reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
+    montage_tab = MontageTab(lambda: replace(_inputs(tmp_path), folder_plugins={("c1", ""): (reaeq,)}))
+    qtbot.addWidget(montage_tab)
+    montage_tab.set_recording_setups(EpisodeRecordingSetups((ProjectCharacter("c1", "Joe", script_names=("JOE",)),)))
+    assert montage_tab.plugins_check_box.isChecked()  # checked at first
+
+    montage_tab.generate_reaper_project(tmp_path / "with.rpp")
+    montage_tab.plugins_check_box.setChecked(False)
+    montage_tab.generate_reaper_project(tmp_path / "without.rpp")
+
+    assert '<VST "VST: ReaEQ (Cockos)"' in (tmp_path / "with.rpp").read_text(encoding="utf-8")
+    assert "<FXCHAIN" not in (tmp_path / "without.rpp").read_text(encoding="utf-8")
+    assert not read_is_plugins_on_folders()  # remembered

@@ -11,6 +11,7 @@ from dataclasses import replace
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
 
+from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats
 from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.docking.page_buttons import add_docking_action
 from easy_saga.ui.common.context_menu import show_menu
@@ -71,7 +72,7 @@ class EpisodePage(QWidget):
         # The area of the chosen lines is in two features: each one shows the takes and the sounds.
         self.rushes_section.characters_tab.takes_area.add_source(self.sound_design_tab.proposals)
         self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
-        self.montage_section = MontageSection(self._read_montage_inputs, episode.montage_project_paths)
+        self.montage_section = self._build_montage_section(episode)
         self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
         self.preparation = EpisodePreparation(
             self,
@@ -132,6 +133,7 @@ class EpisodePage(QWidget):
             linking_signature=self.rushes_tab.dialog_linking.saved_signature,
             sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
             montage_project_paths=self.montage_section.montage_project_paths,
+            plugin_chains=self.montage_section.characters_tab.plugin_chains,
         )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
@@ -140,6 +142,7 @@ class EpisodePage(QWidget):
         self.script_tab.set_recording_setups(recording_setups)
         self.montage_tab.set_recording_setups(recording_setups)
         self.montage_section.ongoing_tab.set_recording_setups(recording_setups)
+        self.montage_section.characters_tab.set_recording_setups(recording_setups)
         self.rushes_tab.set_project_characters(recording_setups.characters)
 
     def show_script_line(self, line_index: int) -> None:
@@ -147,6 +150,19 @@ class EpisodePage(QWidget):
         self.show_section(SCRIPT_SECTION)
         self.script_tab.show_script_tab()
         self.script_tab.go_to_line(line_index)
+
+    def _build_montage_section(self, episode: Episode) -> MontageSection:
+        return MontageSection(
+            self._read_montage_inputs,
+            episode.montage_project_paths,
+            self._read_character_stats,
+            episode.plugin_chains,
+            lambda: self.script_tab.get_episode().episode_id,
+        )
+
+    def _read_character_stats(self) -> list[CharacterStats]:
+        """The episode's characters as the script has them now (Montage ▸ Characters)."""
+        return compute_character_stats(self.script_tab.state.corrected_script)
 
     def _read_montage_inputs(self) -> MontageInputs:
         """The script's dialogs and sound cues and the rushes as they are now, for the Montage tab."""
@@ -159,6 +175,7 @@ class EpisodePage(QWidget):
                 self.script_tab.state.corrected_script, self.sound_design_tab.get_sound_recommendations()
             ),
             self.script_tab.get_episode().episode_id,
+            self.montage_section.characters_tab.build_folder_plugins(),
         )
 
     def _on_script_changed(self) -> None:

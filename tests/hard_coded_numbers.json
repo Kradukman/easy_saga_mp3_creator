@@ -923,5 +923,25 @@
    "COLUMN_COUNT"
   ],
   "inline": 0
+ },
+ "core/common/reaper_plugins.py": {
+  "named": [
+   "_JS_WORD_COUNT",
+   "_VST_FIELD_COUNT"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/montage_characters_tab.py": {
+  "named": [
+   "_DEFAULT_SPLITTER_SIZES"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/plugin_picker.py": {
+  "named": [
+   "_CATALOG_STRETCH",
+   "_PLUGINS_STRETCH"
+  ],
+  "inline": 0
  }
 }
