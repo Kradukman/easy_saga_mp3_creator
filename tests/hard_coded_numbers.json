@@ -680,7 +680,7 @@
   ],
   "inline": 0
  },
- "ui/episode/rushes/take_kind_presentation.py": {
+ "ui/common/take_kind_presentation.py": {
   "named": [
    "_DOT_SIZE"
   ],

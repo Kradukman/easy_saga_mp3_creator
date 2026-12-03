@@ -27,7 +27,7 @@ from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
 from easy_saga.ui.common.theme.active_theme import current_tokens
-from easy_saga.ui.episode.rushes.take_kind_presentation import (
+from easy_saga.ui.common.take_kind_presentation import (
     get_take_kind_icon,
     get_take_kind_name,
     list_kind_choices,

@@ -38,7 +38,7 @@ from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
-from easy_saga.ui.episode.rushes.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER
+from easy_saga.ui.common.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER
 from easy_saga.ui.episode.rushes.takes.kind_filter_button import KindFilterButton
 from easy_saga.ui.episode.rushes.takes.takes_table import NOT_LINKED, TakesTable, get_kind_text
 

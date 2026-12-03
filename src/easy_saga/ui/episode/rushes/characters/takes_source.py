@@ -25,7 +25,7 @@ from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarCl
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
-from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
+from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 
 
 class TakesSource(LineSoundsSource):

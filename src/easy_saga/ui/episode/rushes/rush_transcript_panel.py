@@ -55,7 +55,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_split_takes import RushSplitTakes
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
-from easy_saga.ui.episode.rushes.take_kind_presentation import format_dialog_label
+from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 
 MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE = "model_needed", "waiting", "transcribing", "stopped", "done"
 NOT_STARTED = "not_started"  # not analysed (or its file changed): Analyse starts it

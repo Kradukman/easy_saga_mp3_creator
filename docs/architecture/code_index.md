@@ -406,7 +406,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file, core.episode.script.line_anchor
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.project.project_model, core.project.transcript_storage, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -417,7 +417,7 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
 The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.episode_selection, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_cursor_selection
+- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.episode_selection, ui.common.take_kind_presentation, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.script_cursor_selection
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialogs_at()`: The speeches these script lines are a part of, in script order.; `find_dialog_in_speech()`: The dialog of a character line or an indication of a speech (its first and last lines): the next one of the
 
@@ -1475,7 +1475,7 @@ Choose a color: a menu of color squares (one click), or the system color dialog.
 
 ## src/easy_saga/ui/common/color_icons.py
 Small color icons, drawn one way for the whole app: sharp on high-density screens, outlined so a light or dark
-- used by: ui.common.highlight_colors, ui.episode.rushes.take_kind_presentation, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
+- used by: ui.common.highlight_colors, ui.common.take_kind_presentation, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
 - functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline).; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
 - constants: SQUARE, DOT
 
@@ -1878,7 +1878,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 
 ## src/easy_saga/ui/common/tables/table_column.py
 What a column of a `DataTable` shows and lets the user do, described once per table.
-- used by: ui.common.tables.data_table, ui.common.tables.table_behavior, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.common.tables.data_table, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.ongoing_montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Choice`: One entry of a re-assign list.
 - class `ColumnChoices`: The re-assign list of a column: its title (the submenu's, in the right-click menu), its entries for a row, and
 - class `TableColumn`: One column: how its cell reads a row, and how the user may change it (`choices` or `edit_text`).
@@ -1888,12 +1888,19 @@ What a column of a `DataTable` shows and lets the user do, described once per ta
 ## src/easy_saga/ui/common/take_colors.py
 The colors of the kinds of take, shared by every feature that shows them, or each feature's own.
 - uses: core.episode.rushes.rush_transcript, core.episode.rushes.take_kind_colors
-- used by: ui.common.montage_settings, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
+- used by: ui.common.montage_settings, ui.common.take_kind_presentation, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
 - class `TakeColorFeature`: A feature that shows the colors of the kinds of take.
 - class `_TakeColorsNotifier`
   - signals: colors_changed()
 - functions: `get_take_colors_notifier()`: The object announcing every change of the take colors (a color, a reset, sharing turned on or off).; `list_feature_kinds()`: The kinds a feature colors; None: the shared set, every kind.; `read_are_take_colors_shared()`; `save_are_take_colors_shared()`; `read_take_color()`: The color a feature shows for a kind ("#rrggbb"): the shared one while shared, else its own. None: the shared; `save_take_color()`: Save the color of a kind where `read_take_color` reads it for the same feature.; `reset_take_colors()`: The default colors again for every kind of the feature (of the shared set when it is shared, or None).
 - constants: TAKE_COLORS_SHARED_SETTING, ALL_TAKE_KINDS
+
+## src/easy_saga/ui/common/take_kind_presentation.py
+How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
+- used by: ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
+- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
+- constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
 
 ## src/easy_saga/ui/common/text_scrolling.py
 Scrolling helpers shared by the text views (QTextEdit scrolls in pixels, QPlainTextEdit in lines).
@@ -2213,7 +2220,7 @@ Clips whose text is close to the chosen dialog but which are not its takes: wher
 
 ## src/easy_saga/ui/episode/rushes/characters/takes_source.py
 The takes of the script's dialogs, for the area of the chosen lines: one clip block per take, in recording order;
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.collapsible_section, ui.common.episode_selection, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_source, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.collapsible_section, ui.common.episode_selection, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_source, ui.common.take_kind_presentation, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab
 - used by: ui.episode.rushes.characters.rush_characters_tab
 - class `TakesSource`
   - methods: __init__, get_dialog_lines, get_takes_by_dialog, reload, has_sounds_for, list_sounds, get_player_key, build_player, update_player, get_title, get_empty_text, build_bottom, list_similar_clips, has_takes (+6 private)
@@ -2227,7 +2234,7 @@ The takes of the script's dialogs, for the area of the chosen lines: one clip bl
 
 ## src/easy_saga/ui/episode/rushes/clip_block.py
 One take of a dialog in Rushes ▸ Characters and Rushes ▸ Takes: a clip of a rush, shown and played on its own.
-- uses: audio.srt_file, audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, ui.common.audio_block, ui.common.line_sounds.match_label, ui.common.take_colors, ui.common.theme.style_state, ui.episode.rushes.take_kind_presentation
+- uses: audio.srt_file, audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, ui.common.audio_block, ui.common.line_sounds.match_label, ui.common.take_colors, ui.common.take_kind_presentation, ui.common.theme.style_state
 - used by: ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.takes.rush_takes_tab
 - class `ClipBlock`: A clip (rush path + row in its transcript) with its waveform, controller, kind and text.
   - signals: kind_chosen(object), unlink_requested(), move_requested(), text_edited(str), times_changed(float, float), gain_changed(object, bool)
@@ -2348,7 +2355,7 @@ The rush transcript panel's help with clips the speech to text cut or the user m
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_panel.py
 The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
-- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.retranslation, ui.common.theme.spacing, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.take_kind_presentation
+- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.retranslation, ui.common.take_kind_presentation, ui.common.theme.spacing, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
   - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
@@ -2368,7 +2375,7 @@ The speech-to-text part of a rush's block: its state, one action button, and the
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_view.py
 The transcript of a rush as a short scrolling table: Start | End | Text | Voice | Kind | Dialog, one row per clip.
-- uses: audio.srt_file, audio.time_code, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.theme.active_theme, ui.episode.rushes.take_kind_presentation
+- uses: audio.srt_file, audio.time_code, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.take_kind_presentation, ui.common.theme.active_theme
 - used by: ui.episode.rushes.rush_transcript_panel
 - class `TranscriptRow`: One clip as the table shows it (`row`: its place in the transcript, the row's key).
   - methods: is_set_aside_by_voice, shown_kind
@@ -2512,19 +2519,12 @@ Voices of a rush that may be one person (the grouping split an actor in two): Sa
 - connects: self.different_requested → lambda first, second: self.voices_said_different.emit(first, second)
 - connects: self.same_requested → lambda merged, kept: self.voices_merge_requested.emit(merged, kept)
 
-## src/easy_saga/ui/episode/rushes/take_kind_presentation.py
-How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
-- used by: ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
-- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
-- constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
-
 ## src/easy_saga/ui/episode/rushes/takes/__init__.py
 The Takes tab of the Rushes feature: every take of a character, filtered on kind, played below.
 
 ## src/easy_saga/ui/episode/rushes/takes/kind_filter_button.py
 The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (several at once).
-- uses: core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.take_colors, ui.common.theme.spacing, ui.episode.rushes.take_kind_presentation
+- uses: core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.take_colors, ui.common.take_kind_presentation, ui.common.theme.spacing
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `KindFilterButton`
   - signals: shown_kinds_changed(set)
@@ -2538,7 +2538,7 @@ The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (
 
 ## src/easy_saga/ui/episode/rushes/takes/rush_takes_tab.py
 Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, character and kind, the chosen take played
-- uses: core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.flow_layout, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.take_kind_presentation, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
+- uses: core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.flow_layout, ui.common.remembered_splitter, ui.common.retranslation, ui.common.take_kind_presentation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.takes_table
 - used by: ui.episode.episode_preparation, ui.episode.rushes.rushes_section
 - class `RushTakesTab`: All the takes, filtered.
   - methods: __init__, refresh, get_chosen_rush, get_chosen_speaker, select_rush, select_character, set_shown_kinds, showEvent, refresh_if_needed, retranslate (+20 private)
@@ -2561,7 +2561,7 @@ Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, charact
 
 ## src/easy_saga/ui/episode/rushes/takes/takes_table.py
 The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rush, Start, one row per take.
-- uses: audio.time_code, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.episode.rushes.take_kind_presentation
+- uses: audio.time_code, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.take_kind_presentation
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `TakesTable`
   - signals: take_chosen(object), kinds_chosen(list, object)

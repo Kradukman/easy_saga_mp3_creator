@@ -25,7 +25,7 @@ from easy_saga.ui.common.audio_block import AudioBlock
 from easy_saga.ui.common.line_sounds.match_label import MatchLabel
 from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.theme.style_state import set_text_role
-from easy_saga.ui.episode.rushes.take_kind_presentation import (
+from easy_saga.ui.common.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
     get_take_kind_icon,
     get_take_kind_name,

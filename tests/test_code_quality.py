@@ -173,7 +173,7 @@ def test_ruff_finds_nothing():
 CONTENT_COLOR_HOMES = (
     "ui/common/theme/",  # the theme files and their tokens
     "ui/episode/script/line_type_presentation.py",  # the color of each line type
-    "ui/episode/rushes/take_kind_presentation.py",  # the color of each kind of take (and its dot's outline)
+    "ui/common/take_kind_presentation.py",  # the color of each kind of take (and its dot's outline)
     "ui/episode/script/editor/text_format_toolbar.py",  # the user's default text and background colors
     "ui/episode/script/layout_saving.py",  # a color in an example of a docstring
     "ui/common/color_choice.py",  # the swatches the user picks from
