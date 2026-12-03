@@ -113,7 +113,8 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   (`AudioPlayerBlock`) → `sound_design/recommendation_block.py` (`RecommendationBlock`). A feature for every block →
   `AudioBlock`; for one kind of audio → that block (`expert-gui-pyside-developer` § 1c).
 - **Tables** — `ui/common/tables/`: `table_column.py` (`TableColumn`, `ColumnChoices`, `Choice`, `SEPARATOR`),
-  `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`),
+  `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`,
+  `is_sortable`), `row_drag.py` (`enable_row_drag` / `enable_row_drop`: rows dragged out, dropped at a position),
   `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a
   choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C). Every table uses one of
   them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →

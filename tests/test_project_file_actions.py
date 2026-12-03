@@ -275,7 +275,14 @@ def test_an_actor_and_a_contact_kind_are_picked_from_lists_like_in_every_table(q
     actor_menu = characters_tab.table_behavior.choice_menu
     assert [action.text() for action in actor_menu.actions() if not action.isSeparator()] == ["(no actor)", "Alice"]
     next(action for action in actor_menu.actions() if action.text() == "Alice").trigger()
-    qtbot.waitUntil(lambda: jerefa_index.data() == "Alice")
+    # Look the row up again: the table is filled again when the casting changes (an old index would be dangling).
+    qtbot.waitUntil(
+        lambda: any(
+            characters_tree.model().index(row, 0).data() == "Jerefa"
+            and characters_tree.model().index(row, 4).data() == "Alice"
+            for row in range(characters_tree.model().rowCount())
+        )
+    )
 
 
 def test_each_project_has_its_configuration_and_the_personal_one_comes_back(qtbot, tmp_path):

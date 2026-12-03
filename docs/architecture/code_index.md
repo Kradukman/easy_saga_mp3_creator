@@ -1940,11 +1940,11 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 
 ## src/easy_saga/ui/common/tables/data_table.py
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
-- uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column
+- uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
 - used by: ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - class `DataTable`
   - signals: row_chosen(object), row_activated(object)
-  - methods: __init__, set_rows, append_row, replace_row, get_source_item, choose_row_by_key, set_row_filter, set_search_text, count_shown, list_shown_rows, get_row_at, retranslate, refresh_hidden_columns, add_row_actions, add_row_actions, choice_menu, fit_columns, build_choice_menu, build_row_menu, keyPressEvent (+11 private)
+  - methods: __init__, set_rows, append_row, replace_row, get_source_item, choose_row_by_key, set_row_filter, set_search_text, count_shown, list_shown_rows, get_row_at, retranslate, refresh_hidden_columns, enable_row_drag, enable_row_drop, add_row_actions, add_row_actions, choice_menu, fit_columns, build_choice_menu, build_row_menu, keyPressEvent (+11 private)
 - class `DataTree`: A `DataTable` whose rows have child rows (`children(row)`), shown as a tree, expanded.
   - methods: __init__
 - class `_RowFilterModel`: Filters on the owner's predicate and the search text; sorts on the cells' sort values (insertion order at
@@ -1953,6 +1953,15 @@ The table of the app: every list with columns is a `DataTable` (or a `DataTree`,
 - connects: view.activated → self._on_cell_activated
 - connects: view.doubleClicked → self._on_cell_activated
 - connects: view.selectionModel().currentRowChanged → lambda current, _previous: self._is_filling or self._set_chosen_row(s…
+
+## src/easy_saga/ui/common/tables/row_drag.py
+Rows dragged out of a table and dropped into a table at a place: the shared drag and drop of `DataTable`.
+- uses: ui.common.tables.table_column
+- used by: ui.common.tables.data_table
+- class `RowDragSource`: Starts a drag of the row under the mouse, with its data in `mime_type`.
+  - methods: __init__, build_mime_data, eventFilter (+2 private)
+- class `RowDropTarget`: Accepts rows of the given types and tells where they were dropped (an insertion position).
+  - methods: __init__, accepts, find_position, drop, eventFilter (+2 private)
 
 ## src/easy_saga/ui/common/tables/table_behavior.py
 How every table of the app behaves, whatever builds its rows: given to its view once.
@@ -1974,7 +1983,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 
 ## src/easy_saga/ui/common/tables/table_column.py
 What a column of a `DataTable` shows and lets the user do, described once per table.
-- used by: ui.common.tables.data_table, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.common.tables.data_table, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Choice`: One entry of a re-assign list.
 - class `ColumnChoices`: The re-assign list of a column: its title (the submenu's, in the right-click menu), its entries for a row, and
 - class `TableColumn`: One column: how its cell reads a row, and how the user may change it (`choices` or `edit_text`).

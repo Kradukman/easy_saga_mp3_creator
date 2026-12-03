@@ -943,5 +943,11 @@
    "_PLUGINS_STRETCH"
   ],
   "inline": 0
+ },
+ "ui/common/tables/row_drag.py": {
+  "named": [
+   "_INDICATOR_HEIGHT"
+  ],
+  "inline": 0
  }
 }

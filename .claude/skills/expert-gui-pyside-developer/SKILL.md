@@ -131,6 +131,9 @@ All tables look and act alike; `tests/test_code_quality.py` checks that every ta
 - **Free text** (a name, a description, a line's text, a contact) is typed in place: double-click or F2
   (`TableColumn.edit_text`).
 - Cmd/Ctrl+C copies the current cell in every table (the behavior gives it).
+- **Rows dragged between tables** (a catalog into a list, a list reordered): `DataTable.enable_row_drag(mime_type,
+  encode_rows)` and `enable_row_drop(mime_types, on_drop(data, position))` (`row_drag.py`: a line shows where they
+  land); a list the user orders is `DataTable(..., is_sortable=False)`. Never a hand-made drag on a table.
 
 ## 1c. Every audio block inherits `AudioBlock` (`ui/common/audio_block.py`)
 

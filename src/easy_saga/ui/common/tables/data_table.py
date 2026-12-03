@@ -12,12 +12,13 @@ the same everywhere:
 - free text: a column with `edit_text` is edited in place by a double-click or F2;
 - filters: `set_row_filter(predicate)` and `set_search_text(text)` (any column's text, ignoring case and accents;
   a parent row stays when one of its children matches);
-- Cmd/Ctrl+C copies the current cell.
+- Cmd/Ctrl+C copies the current cell;
+- rows dragged out (`enable_row_drag`) and dropped in at a place (`enable_row_drop`): `row_drag.py`.
 """
 
 from collections.abc import Callable, Hashable
 
-from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, Qt, Signal
+from PySide6.QtCore import QMimeData, QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QKeyEvent, QKeySequence, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -30,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import is_found
+from easy_saga.ui.common.tables.row_drag import RowDragSource, RowDropTarget
 from easy_saga.ui.common.tables.table_behavior import RowMenuExtender, TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import ColumnChoices, Row, TableColumn
 
@@ -52,10 +54,13 @@ class DataTable(QWidget):
         parent: QWidget | None = None,
         row_colors: RowColors | None = None,
         is_multi_select: bool = False,
+        is_sortable: bool = True,
     ) -> None:
         """`is_multi_select`: several rows can be selected (Shift, Cmd/Ctrl-click); a re-assign then changes them all
-        (`ColumnChoices.choose_rows`)."""
+        (`ColumnChoices.choose_rows`). `is_sortable` False: the rows keep the order the owner gives (a header click
+        does not sort): a list the user orders, by dragging rows."""
         super().__init__(parent)
+        self._is_sortable = is_sortable
         self.columns = columns
         self._is_multi_select = is_multi_select
         self._row_key = row_key
@@ -194,6 +199,8 @@ class DataTable(QWidget):
         )
         view.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed)
         view.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # the rows' order until a header is clicked
+        if not self._is_sortable:
+            view.setSortingEnabled(False)
         if isinstance(view, QTableView):
             view.verticalHeader().hide()
         view.selectionModel().currentRowChanged.connect(
@@ -208,6 +215,18 @@ class DataTable(QWidget):
             width_caps={number: column.width_cap for number, column in enumerate(self.columns)},
             copy_host=self,
         )
+
+    # ----- Drag and drop of rows (`row_drag.py`) ----------------------------------------------
+
+    def enable_row_drag(self, mime_type: str, encode_rows: Callable[[list[Row]], bytes]) -> RowDragSource:
+        """Let the user drag a row out of the table, carrying `encode_rows([row])` as `mime_type`."""
+        self.row_drag = RowDragSource(self.view, self.get_row_at, mime_type, encode_rows)
+        return self.row_drag
+
+    def enable_row_drop(self, mime_types: tuple[str, ...], on_drop: Callable[[QMimeData, int], None]) -> RowDropTarget:
+        """Accept rows of these types, dropped between the rows: `on_drop(data, insertion position)`."""
+        self.row_drop = RowDropTarget(self.view, mime_types, on_drop)
+        return self.row_drop
 
     # ----- What every table does (`table_behavior.py`) ------------------------------------
 
