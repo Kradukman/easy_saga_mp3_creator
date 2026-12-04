@@ -152,7 +152,7 @@ class ProposalsSource(LineSoundsSource):
         words = ", ".join(sound_cue.english_words)
         if library_search.analysed_count == 0:
             self._notices[sound_cue] = self.tr(
-                "Your sound library has no analysed sound yet: Application ▸ Sound library…, then Analyze."
+                "Your sound library has no analysed sound yet: View ▸ Sound library…, then Analyze."
             )
         elif not library_search.found:
             self._notices[sound_cue] = (

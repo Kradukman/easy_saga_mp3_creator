@@ -1,5 +1,5 @@
-"""The main window: language switch, the first episode, importing scripts as episodes, the menus (Tools, View),
-the project tree beside the pages, the window title and the shortcuts that work outside text editing."""
+"""The main window: language switch, the first episode, importing scripts as episodes, the menus (File, Go, Language,
+View, Tools), the project tree beside the pages, the window title and the shortcuts that work outside text editing."""
 
 from pathlib import Path
 
@@ -234,3 +234,23 @@ def test_the_pages_never_block_widening_the_project_tree(qtbot):
     window = _build_window(qtbot)
 
     assert window.pages_stack.minimumSizeHint().width() < 600
+
+
+def test_sound_library_is_in_the_view_menu_settings_in_file_and_there_is_no_application_menu(qtbot):
+    window = _build_window(qtbot)
+    menus = window.menus
+
+    assert [menu_action.text() for menu_action in window.menuBar().actions()] == [
+        "&File",
+        "&Go",
+        "&Language",
+        "&View",
+        "&Tools",
+    ]
+    assert menus.view_menu.actions()[0] is menus.sound_library_action
+    assert menus.sound_library_action.text() == "Sound library…"
+    assert menus.settings_action in menus.file_menu.actions()
+
+    menus.sound_library_action.trigger()
+    assert window.sound_library_window.isVisible()
+    window.sound_library_window.close()

@@ -24,7 +24,7 @@ src/easy_saga/ui/
 ├── project_controller.py    # the open project (shared by every page)
 ├── main_menus.py, project_file_actions.py, appearance_controller.py, character_rename_flow.py
 │                            #   window-level: menus, File actions, theme switch, rename across episodes
-├── application/             # APPLICATION level (top menu "Application"): settings, shortcuts, AI analysis
+├── application/             # APPLICATION level (Settings…, View ▸ Sound library…): settings, shortcuts, AI
 │                            #   later: sound_library/ (its algorithms will move to a shared core package)
 ├── project/                 # PROJECT level (sidebar, under the project)
 │   ├── characters/          # the saga's characters across episodes, recording setups

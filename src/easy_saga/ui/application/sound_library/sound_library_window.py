@@ -1,4 +1,4 @@
-"""Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
+"""View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
 
 The user adds folders (Add folder…, or a drop of folders or audio files anywhere on the window); they are remembered
 (`library_folders_setting.py`). What they hold (`library_content.py`) is shown at once from the saved list, then

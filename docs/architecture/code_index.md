@@ -1227,7 +1227,7 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 - connects: self.matching_box.matching_settings_changed → self.matching_settings_changed
 
 ## src/easy_saga/ui/application/settings_dialog.py
-Application ▸ Settings…: what belongs to the app, not to a project.
+Settings…: what belongs to the app, not to a project.
 - uses: i18n, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
@@ -1250,7 +1250,7 @@ Application ▸ Settings…: what belongs to the app, not to a project.
 - connects: self.tidying_combo.activated → lambda index: save_is_new_project_created_when_tidying(index == 1)
 
 ## src/easy_saga/ui/application/shortcuts.py
-Keyboard shortcuts of the app's actions, editable by the user (Application ▸ Settings ▸ Shortcuts).
+Keyboard shortcuts of the app's actions, editable by the user (Settings ▸ Shortcuts).
 - used by: ui.application.settings_dialog, ui.application.shortcuts_page, ui.docking_controller, ui.main_menus, ui.main_window
 - class `RegisteredShortcut`: An action with its default shortcut (the action's text is its translated name).
 - class `ShortcutRegistry`: The editable actions, their default and current shortcuts.
@@ -1268,7 +1268,7 @@ Shortcuts page of the settings: change, reset (each row's reset icon, or Reset a
 - connects: sequence_edit.editingFinished → lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edit…
 
 ## src/easy_saga/ui/application/sound_library/__init__.py
-Application ▸ Sound library…: the window, its folder tree, its list of sounds and its remembered folders.
+View ▸ Sound library…: the window, its folder tree, its list of sounds and its remembered folders.
 
 ## src/easy_saga/ui/application/sound_library/analyze_action.py
 The "Analyze" action of the library's right-click menus (a folder, the chosen sounds), one way.
@@ -1357,7 +1357,7 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 - connects: analysis_task.signals.succeeded → partial(self._on_analysed, self._running_sound)
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
-Application ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
+View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.dockable_area, ui.common.file_drop, ui.common.remembered_splitter, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.docking_controller, ui.main_window
 - class `SoundLibraryWindow`
@@ -3583,8 +3583,8 @@ The Sound design feature tab of an episode (between Rushes and Montage): its sou
 The menu bar of the main window: its menus and actions, their shortcuts and their texts.
 - uses: i18n, ui.application.shortcuts, ui.common.color_theme, ui.common.retranslation
 - used by: ui.appearance_controller, ui.main_window
-- class `MainMenus`: File, Go, Application, Language, View, Tools: the actions are attributes (`new_project_action`…).
-  - methods: __init__, check_language, check_color_theme, set_theme_choices, retranslate (+8 private)
+- class `MainMenus`: File, Go, Language, View, Tools: the actions are attributes (`new_project_action`…).
+  - methods: __init__, check_language, check_color_theme, set_theme_choices, retranslate (+7 private)
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.

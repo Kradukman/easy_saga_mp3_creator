@@ -20,7 +20,8 @@ saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, M
 The page stack (episode pages, Characters, Actors), window title, routing of every page key (`show_page`).
 It connects everything (`_connect_menus` / `_connect_dialogs` / `_connect_pages` / `_connect_project`): when two
 features must talk, the wire is here. Its collaborators:
-- `ui/main_menus.py` (`MainWindow.menus`): menus and actions, registered shortcuts, texts. New menu action:
+- `ui/main_menus.py` (`MainWindow.menus`): menus (File with Settings… before Quit, shown in the app's menu on macOS;
+  Go; Language; View, starting with Sound library…; Tools) and actions, registered shortcuts, texts. New menu action:
   `_add_action(menu, "id", QKeySequence)` + text in `MainMenus.retranslate` + handler in `MainWindow._connect_menus`;
   shortcuts registry: `ui/application/shortcuts.py`.
 - `ui/project_file_actions.py` (`MainWindow.project_files`): new / open / save / save as, unsaved changes, reopen;
@@ -29,7 +30,7 @@ features must talk, the wire is here. Its collaborators:
 - `ui/character_rename_flow.py` (`MainWindow.rename_flow`): rename dialog, merge question, Rename shortcut.
 - `ui/navigation/navigation_layout_controller.py` (`MainWindow.navigation`): the tree layout (one place where it
   changes), "Move to tree / Hide" menus, Customize tree dialog.
-- `ui/application/sound_library/sound_library_window.py`: Application ▸ Sound library… (see Application level).
+- `ui/application/sound_library/sound_library_window.py`: View ▸ Sound library… (see Application level).
 - `ui/appearance_controller.py` (`MainWindow.appearance`): theme, appearance and accent color chosen in View ▸
   Theme / Appearance or Settings ▸ General → applied, saved, shown in both; themes folder and reload.
 

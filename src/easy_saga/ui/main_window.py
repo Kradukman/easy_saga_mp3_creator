@@ -3,7 +3,7 @@
 Three levels, as in `features_txt/00_architecture.txt`:
 - the project (sidebar top): its characters across episodes, its actors;
 - each episode (sidebar, under "Episodes"): its page with the Script | Rushes | Montage tabs;
-- the application (top menu "Application"): sound library, settings (shortcuts, language…).
+- the application (View ▸ Sound library…, Settings…): sound library, settings (shortcuts, language…).
 The File menu works on the project (a folder holding every episode, the characters, the actors
 and the layouts): new, open, save. A saved project is also saved automatically after each
 change. The last project is reopened at startup.
@@ -401,7 +401,7 @@ class MainWindow(QMainWindow):
         self.menus.toggle_scenes_action.setChecked(is_navigator_shown and script_tab.navigator.is_scenes_shown())
 
     def _show_settings(self) -> None:
-        """Application ▸ Settings…: non-modal, changes apply at once."""
+        """Settings…: non-modal, changes apply at once."""
         current_appearance = QSettings().value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME)
         self.settings_dialog.show_choices(self._languages.current, current_appearance)
         self.appearance.show_current_choices()

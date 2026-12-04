@@ -1,7 +1,7 @@
 """The menu bar of the main window: its menus and actions, their shortcuts and their texts.
 
 `MainMenus` creates the actions (registered in the shortcut registry, so the user can change their shortcuts in
-Application ▸ Settings ▸ Shortcuts) and translates them; it connects nothing: the window wires `triggered`.
+Settings ▸ Shortcuts) and translates them; it connects nothing: the window wires `triggered`.
 """
 
 import sys
@@ -20,7 +20,7 @@ _RENAME_CHARACTER_SHORTCUT = QKeySequence("Ctrl+Shift+R") if sys.platform == "da
 
 
 class MainMenus(QObject):
-    """File, Go, Application, Language, View, Tools: the actions are attributes (`new_project_action`…)."""
+    """File, Go, Language, View, Tools: the actions are attributes (`new_project_action`…)."""
 
     def __init__(self, window: QMainWindow, shortcut_registry: ShortcutRegistry, current_language: str) -> None:
         super().__init__(window)
@@ -28,7 +28,6 @@ class MainMenus(QObject):
         self._shortcut_registry = shortcut_registry
         self._build_file_menu()
         self._build_go_menu()
-        self._build_application_menu()
         self._build_language_menu(current_language)
         self._build_view_menu()
         self._build_tools_menu()
@@ -68,6 +67,9 @@ class MainMenus(QObject):
         self.export_fountain_action = self._add_action(menu, "file.export_fountain", QKeySequence("Ctrl+E"))
         self.close_episode_action = self._add_action(menu, "file.close_episode", QKeySequence.StandardKey.Close)
         menu.addSeparator()
+        # On macOS, Qt shows it in the app's own menu (Easy Saga ▸ Settings…) instead.
+        self.settings_action = self._add_action(menu, "file.settings", QKeySequence.StandardKey.Preferences)
+        self.settings_action.setMenuRole(QAction.MenuRole.PreferencesRole)
         self.quit_action = self._add_action(menu, "file.quit", QKeySequence.StandardKey.Quit)
 
     def _build_go_menu(self) -> None:
@@ -84,13 +86,6 @@ class MainMenus(QObject):
         self.go_previous_episode_action = self._add_action(menu, "go.previous_episode", QKeySequence("Ctrl+PgUp"))
         self.go_next_episode_action = self._add_action(menu, "go.next_episode", QKeySequence("Ctrl+PgDown"))
 
-    def _build_application_menu(self) -> None:
-        """What belongs to the app, not to a project: sound library, settings."""
-        self.application_menu = menu = self._window.menuBar().addMenu("")
-        self.sound_library_action = self._add_action(menu, "application.sound_library")
-        self.settings_action = self._add_action(menu, "application.settings", QKeySequence.StandardKey.Preferences)
-        self.settings_action.setMenuRole(QAction.MenuRole.PreferencesRole)
-
     def _build_language_menu(self, current_language: str) -> None:
         self.language_menu = self._window.menuBar().addMenu("")
         language_group = QActionGroup(self)
@@ -104,6 +99,8 @@ class MainMenus(QObject):
 
     def _build_view_menu(self) -> None:
         self.view_menu = self._window.menuBar().addMenu("")
+        self.sound_library_action = self._add_action(self.view_menu, "view.sound_library")
+        self.view_menu.addSeparator()
         self.show_menu = self.view_menu.addMenu("")
         # A single key: text fields keep it while the user types, so it acts only outside text editing.
         self.toggle_project_tree_action = self._add_action(
@@ -162,6 +159,7 @@ class MainMenus(QObject):
             self.import_script_action: self.tr("&Import script…"),
             self.export_fountain_action: self.tr("&Export…"),
             self.close_episode_action: self.tr("&Close episode"),
+            self.settings_action: self.tr("Settings…"),
             self.quit_action: self.tr("&Quit"),
             self.go_menu: self.tr("&Go"),
             self.go_characters_action: self.tr("Characters"),
@@ -172,9 +170,6 @@ class MainMenus(QObject):
             self.go_montage_action: self.tr("Montage of the episode"),
             self.go_previous_episode_action: self.tr("Previous episode"),
             self.go_next_episode_action: self.tr("Next episode"),
-            self.application_menu: self.tr("&Application"),
-            self.sound_library_action: self.tr("Sound library…"),
-            self.settings_action: self.tr("Settings…"),
             self.language_menu: self.tr("&Language"),
             **self._list_view_texts(),
             self.tools_menu: self.tr("&Tools"),
@@ -194,6 +189,7 @@ class MainMenus(QObject):
     def _list_view_texts(self) -> dict[QMenu | QAction, str]:
         return {
             self.view_menu: self.tr("&View"),
+            self.sound_library_action: self.tr("Sound library…"),
             self.show_menu: self.tr("Show"),
             self.toggle_project_tree_action: self.tr("Project tree"),
             self.toggle_navigator_action: self.tr("Navigator"),

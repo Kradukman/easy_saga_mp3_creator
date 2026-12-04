@@ -1,4 +1,4 @@
-"""Application ▸ Settings…: what belongs to the app, not to a project.
+"""Settings…: what belongs to the app, not to a project.
 
 Tabs: General (language, look: theme, appearance, accent color; AI analysis; take colors, shared or per feature;
 montage: the clip margin and fades),

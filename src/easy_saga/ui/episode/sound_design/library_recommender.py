@@ -1,6 +1,6 @@
 """Search the sound library for a sound cue, in the background (the window never waits).
 
-The search reads the library's saved list (Application ▸ Sound library…), gives each analysed sound its tags as the
+The search reads the library's saved list (View ▸ Sound library…), gives each analysed sound its tags as the
 library does, and lets CLAP rank them (`library_sound_ranking.py`). The first search loads CLAP's text model (about
 a second); the words' vectors are cached on disk, so the next searches take tens of milliseconds.
 

@@ -89,3 +89,12 @@ def test_a_shortcut_saved_under_an_old_action_id_is_still_applied(qapp):
     ShortcutRegistry().register("view.toggle_navigator", toggle_action, QKeySequence("C"))
 
     assert toggle_action.shortcut() == QKeySequence("Ctrl+Shift+J")
+
+
+def test_the_shortcuts_of_the_removed_application_menu_follow_its_actions(qapp):
+    QSettings().setValue("shortcuts/application.sound_library", "Ctrl+Shift+L")
+    sound_library_action = QAction("Sound library…", qapp)
+
+    ShortcutRegistry().register("view.sound_library", sound_library_action, QKeySequence())
+
+    assert sound_library_action.shortcut() == QKeySequence("Ctrl+Shift+L")

@@ -1,4 +1,4 @@
-"""Keyboard shortcuts of the app's actions, editable by the user (Application ▸ Settings ▸ Shortcuts).
+"""Keyboard shortcuts of the app's actions, editable by the user (Settings ▸ Shortcuts).
 
 Each action is registered once with its default shortcut; the user's own shortcut, if any, is
 saved in QSettings ("shortcuts/<action id>") and applied at startup. Typing keys of the script
@@ -12,7 +12,11 @@ from PySide6.QtGui import QAction, QKeySequence
 
 _SETTING_PREFIX = "shortcuts/"
 # Action ids renamed since a shortcut may have been saved: current id -> old id, read when nothing is saved.
-_OLD_ACTION_IDS = {"view.toggle_navigator": "view.toggle_chapter_panel"}
+_OLD_ACTION_IDS = {
+    "view.toggle_navigator": "view.toggle_chapter_panel",
+    "view.sound_library": "application.sound_library",  # the Application menu, removed
+    "file.settings": "application.settings",
+}
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Application ▸ Settings…: its tabs, and the General tab's rows the window does not apply itself."""
+"""Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry

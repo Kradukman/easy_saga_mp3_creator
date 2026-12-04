@@ -1,4 +1,4 @@
-"""Application ▸ Sound library…: folders added (button or drop), scanned, remembered, listed with their sounds."""
+"""View ▸ Sound library…: folders added (button or drop), scanned, remembered, listed with their sounds."""
 
 import numpy
 import pytest
