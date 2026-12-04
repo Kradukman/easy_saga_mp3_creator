@@ -1,4 +1,7 @@
-"""Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back."""
+"""Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back; and
+the nested chunks of a project (`<TRACK` … `>`): where one ends, how a line is indented."""
+
+from collections.abc import Sequence
 
 _QUOTES = ('"', "'", "`")
 
@@ -36,3 +39,23 @@ def split_reaper_line(line: str) -> list[str]:
         words.append(text[position:end])
         position = end
     return words
+
+
+def find_chunk_end(lines: Sequence[str], start_index: int) -> int:
+    """The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when
+    the chunk is not closed."""
+    depth = 0
+    for line_index in range(start_index, len(lines)):
+        stripped = lines[line_index].strip()
+        if stripped.startswith("<"):
+            depth += 1
+        elif stripped == ">":
+            depth -= 1
+            if depth == 0:
+                return line_index
+    return len(lines) - 1
+
+
+def indent_of(line: str) -> str:
+    """The spaces before a line's setting."""
+    return line[: len(line) - len(line.lstrip())]

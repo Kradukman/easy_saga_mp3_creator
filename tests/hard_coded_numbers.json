@@ -1009,5 +1009,16 @@
    "_DEFAULT_TOP_SIZES"
   ],
   "inline": 0
+ },
+ "core/reaper/reaper_envelopes.py": {
+  "named": [
+   "CONTAINER_PARAMETER_COUNT",
+   "EFFECT_BYPASSED",
+   "EFFECT_PLAYS",
+   "SEND_HEARD",
+   "SEND_SILENT",
+   "_SQUARE_SHAPE"
+  ],
+  "inline": 0
  }
 }

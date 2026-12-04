@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split_developer
-from easy_saga.core.reaper.reaper_text import split_reaper_line
+from easy_saga.core.reaper.reaper_text import find_chunk_end, split_reaper_line
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID, ChainTarget, build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace, match_place
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject, TrackNode, build_track_tree
@@ -77,7 +77,7 @@ def read_fx_chain(
     while line_index < len(chain_lines) - 1:
         line = chain_lines[line_index]
         if line.startswith("<"):
-            end_index = _find_chunk_end(chain_lines, line_index)
+            end_index = find_chunk_end(chain_lines, line_index)
             chunk_lines = chain_lines[line_index : end_index + 1]
             tag = line.split(maxsplit=1)[0].removeprefix("<")
             is_last_read = False
@@ -199,26 +199,21 @@ def _match_setup(track_name: str, character: ProjectCharacter) -> str:
     return CHARACTER_FOLDER_SETUP_ID
 
 
-def _find_chunk_end(lines: Sequence[str], start_index: int) -> int:
-    """The index of the `>` closing the chunk opened at `start_index`."""
-    depth = 0
-    for line_index in range(start_index, len(lines)):
-        if lines[line_index].startswith("<"):
-            depth += 1
-        elif lines[line_index] == ">":
-            depth -= 1
-            if depth == 0:
-                return line_index
-    return len(lines) - 1
+def read_container_name(opening_line: str) -> str:
+    """The name of a container from its first line (`<CONTAINER Container Taverne`): the user's, else Reaper's kind
+    ("Container"); "" for a line that opens no container."""
+    words = split_reaper_line(opening_line)
+    if not words or words[0] != f"<{_CONTAINER_TAG}":
+        return ""
+    given_name = words[_CONTAINER_NAME_WORD] if len(words) > _CONTAINER_NAME_WORD else ""
+    kind_name = words[1] if len(words) > 1 else ""
+    return given_name or kind_name
 
 
 def _read_container(chunk_lines: Sequence[str]) -> FxContainer:
-    """A container's chunk: its name (Reaper's kind "Container" when the user gave none) and its plugins."""
-    words = split_reaper_line(chunk_lines[0])
-    given_name = words[_CONTAINER_NAME_WORD] if len(words) > _CONTAINER_NAME_WORD else ""
-    kind_name = words[1] if len(words) > 1 else ""
+    """A container's chunk: its name and its plugins."""
     plugins, skipped_count = read_fx_chain(chunk_lines)
-    return FxContainer(given_name or kind_name, tuple(plugins), skipped_count)
+    return FxContainer(read_container_name(chunk_lines[0]), tuple(plugins), skipped_count)
 
 
 def _read_plugin(chunk_lines: Sequence[str]) -> ReaperPlugin | None:

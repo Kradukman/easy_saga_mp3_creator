@@ -1,5 +1,6 @@
 """Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
+from easy_saga.core.episode.montage.montage_model import PlacesLayout
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.montage_settings import (
@@ -11,6 +12,7 @@ from easy_saga.ui.common.montage_settings import (
     save_is_new_project_created_when_tidying,
     save_is_sound_design_added,
     save_montage_color,
+    save_places_layout,
 )
 from main_window_fixtures import (
     _build_window,
@@ -113,3 +115,14 @@ def test_the_settings_have_the_general_shortcuts_highlight_and_reaper_tabs(qtbot
         "Highlight",
         "Reaper",
     ]
+
+
+def test_the_places_choices_are_here_and_follow_a_change_made_in_before(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    places_choices = settings_dialog.places_choices
+    assert places_choices.add_check_box.text() == "Add the places"
+
+    save_places_layout(PlacesLayout.ONE_TRACK)  # chosen in Before, or asked by Generate
+    settings_dialog.show_choices("en", "system")
+
+    assert places_choices.layout_combo.currentData() == PlacesLayout.ONE_TRACK

@@ -7,13 +7,14 @@ from pathlib import Path
 import numpy
 import soundfile
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
-from easy_saga.core.episode.montage.montage_model import TakesLayout
+from easy_saga.core.episode.montage.montage_model import MontagePlace, PlacesLayout, TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_backups import list_project_backups
+from easy_saga.core.episode.montage.script_places import PlaceLines
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.project.project_model import ProjectCharacter
@@ -23,6 +24,7 @@ from easy_saga.ui.common.montage_settings import (
     read_takes_layout,
     read_is_sound_design_added,
     read_montage_colors,
+    read_places_layout,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
     save_is_sound_design_added,
@@ -147,10 +149,10 @@ def test_the_fades_of_the_settings_are_written_in_the_project(qtbot, tmp_path):
     assert "FADEIN 1 0.4 0 1 0 0 0" in project_path.read_text(encoding="utf-8")
 
 
-def test_the_takes_and_the_sound_design_have_their_sections_and_the_button_comes_after_them(qtbot, tmp_path):
+def test_the_takes_the_sound_design_and_the_places_have_their_sections_and_the_button_comes_after_them(qtbot, tmp_path):
     montage_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(montage_tab)
-    tab_layout = montage_tab.area_body.layout()
+    tab_layout = montage_tab.content_layout
     widget_order = [tab_layout.itemAt(index).widget() for index in range(tab_layout.count())]
     section_layouts = [tab_layout.itemAt(index).layout() for index in range(tab_layout.count())]
     rushes_section, sound_design_section = [layout for layout in section_layouts if layout is not None][:2]
@@ -159,8 +161,10 @@ def test_the_takes_and_the_sound_design_have_their_sections_and_the_button_comes
     assert rushes_section.indexOf(montage_tab.rushes_title_label) == 0
     assert sound_design_section.indexOf(montage_tab.sound_design_check_box) >= 0
     assert montage_tab.sound_design_check_box.text() == "Add"
-    buttons_row = [layout for layout in section_layouts if layout is not None][2]  # Generate, then Open in Reaper
-    assert section_layouts.index(buttons_row) > section_layouts.index(sound_design_section)
+    places_section = [layout for layout in section_layouts if layout is not None][2]
+    assert places_section.indexOf(montage_tab.places_choices) >= 0 and montage_tab.places_title_label.text() == "Places"
+    buttons_row = [layout for layout in section_layouts if layout is not None][3]  # Generate, then Open in Reaper
+    assert section_layouts.index(buttons_row) > section_layouts.index(places_section)
     assert buttons_row.indexOf(montage_tab.generate_button) == 0
     assert buttons_row.indexOf(montage_tab.open_in_reaper_button) == 1
     assert montage_tab.status_label in widget_order
@@ -206,7 +210,7 @@ def test_sounds_alone_are_enough_to_generate(qtbot, tmp_path):
 def test_each_kind_has_its_track_color_next_to_its_check_box_and_it_is_written_in_the_project(qtbot, tmp_path):
     montage_tab = MontageTab(lambda: _inputs(tmp_path, sound_cues=(_door_cue(tmp_path),)))
     qtbot.addWidget(montage_tab)
-    tab_layout = montage_tab.area_body.layout()
+    tab_layout = montage_tab.content_layout
     rushes_section, sound_design_section = [
         tab_layout.itemAt(index).layout() for index in range(tab_layout.count()) if tab_layout.itemAt(index).layout()
     ][:2]
@@ -415,3 +419,49 @@ def test_a_chosen_preset_is_written_and_a_missing_one_is_said(qtbot, tmp_path):
     assert (
         "Presets not found in Reaper's folder (default settings used): ReaEQ: Gone" in montage_tab.status_label.text()
     )
+
+
+def _inputs_with_places(rush_folder):
+    """The dialog (line 2) in the Taverne (line 1), whose container gets a reverb."""
+    reverb = ReaperPlugin(PluginKind.AU, "AUMatrixReverb", "Apple", "Apple: AUMatrixReverb")
+    return replace(
+        _inputs(rush_folder),
+        places=(MontagePlace("taverne", "Taverne", (reverb,)),),
+        place_lines=PlaceLines({1: "taverne"}, (0,)),
+    )
+
+
+def test_the_places_are_asked_once_then_their_containers_are_written(qtbot, tmp_path, monkeypatch):
+    montage_tab = MontageTab(lambda: _inputs_with_places(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    questions = []
+
+    def answer(_parent, _title, question, items, _current, _editable):
+        questions.append(question.splitlines()[0])
+        return items[0], True  # the first choice: a track per place, then a send heard only in its place
+
+    monkeypatch.setattr(QInputDialog, "getItem", answer)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_arguments: (str(tmp_path / "places.rpp"), ""))
+    assert "1 places" in montage_tab.status_label.text()
+
+    montage_tab.generate_button.click()
+    montage_tab.generate_button.click()  # remembered: not asked again
+
+    assert questions == ["How should the places be laid out?", "How do the voices reach each place?"]
+    assert read_places_layout() == PlacesLayout.TRACK_PER_PLACE
+    project_text = (tmp_path / "places.rpp").read_text(encoding="utf-8")
+    assert '<CONTAINER Container "Taverne"' in project_text and "AUXRECV 0" in project_text
+    assert '<PARMENV 0:bypass 0 1 0.5 "Bypass / Taverne"' in project_text
+
+
+def test_cancelling_the_places_question_writes_nothing(qtbot, tmp_path, monkeypatch):
+    montage_tab = MontageTab(lambda: _inputs_with_places(tmp_path))
+    qtbot.addWidget(montage_tab)
+    montage_tab.refresh()
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *_arguments: ("", False))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_arguments: (str(tmp_path / "places.rpp"), ""))
+
+    montage_tab.generate_button.click()
+
+    assert not (tmp_path / "places.rpp").exists() and read_places_layout() is None

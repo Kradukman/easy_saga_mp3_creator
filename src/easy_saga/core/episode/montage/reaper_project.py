@@ -6,18 +6,27 @@ nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the
 every setting left out with its defaults. Every clip fades in and out over the plan's `clip_fade_seconds` (at most
 half the clip); a muted track has `MUTESOLO 1`; a colored track or folder has `PEAKCOL` (Reaper's custom color flag
 plus the color as red | green << 8 | blue << 16), a colored clip `COLOR <same value> B`; a folder with plugins its
-`<FXCHAIN>` (`reaper_fx_chain.py`). The audio files are referenced, never copied or changed.
+`<FXCHAIN>` (`reaper_fx_chain.py`), a place's track or folder its containers there too; a track receiving a send
+from a folder (a place's) has `AUXRECV <the folder's index>` and, when its volume is automated, its `<AUXVOLENV>`
+(`core/reaper/reaper_envelopes.py`). The audio files are referenced, never copied or changed.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from easy_saga.core.reaper.reaper_envelopes import write_send_volume_envelope
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.reaper.reaper_text import quote_for_reaper
-from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.montage_model import (
+    MontageClip,
+    MontageFolder,
+    MontagePlan,
+    MontageReceive,
+    MontageTrack,
+)
 from easy_saga.core.reaper.reaper_folders import flatten_tree, write_isbus
-from easy_saga.core.reaper.reaper_fx_chain import FindPreset, write_fx_chain
+from easy_saga.core.reaper.reaper_fx_chain import FindPreset, ReaperContainer, write_fx_chain
 
 REAPER_PROJECT_EXTENSION = "rpp"
 # Reaper's source type for each audio file extension the rushes may have (audio_formats.SUPPORTED_AUDIO_EXTENSIONS).
@@ -37,13 +46,18 @@ class _FlatTrack:
     is_muted: bool = False
     color: str = ""
     plugins: tuple[ReaperPlugin, ...] = ()
+    containers: tuple[ReaperContainer, ...] = ()
+    receives: tuple[MontageReceive, ...] = ()
+    is_folder: bool = False
 
 
 def write_reaper_project(montage_plan: MontagePlan, find_preset: FindPreset | None = None) -> str:
     """The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets)."""
     lines = ['<REAPER_PROJECT 0.1 "7.0" 0']
-    for flat_track in _flatten_folders(montage_plan.list_folders()):
-        lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds, find_preset))
+    flat_tracks = _flatten_folders(montage_plan.list_folders())
+    folder_indexes = _index_folders(flat_tracks)
+    for flat_track in flat_tracks:
+        lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds, find_preset, folder_indexes))
     lines.append(">")
     return "\n".join(lines) + "\n"
 
@@ -58,10 +72,39 @@ def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:
     flat_tracks = []
     for node, depth_change in flatten_tree(folders, _list_montage_children):
         if isinstance(node, MontageFolder):
-            flat_tracks.append(_FlatTrack(node.name, (), depth_change, color=node.color, plugins=node.plugins))
+            flat_tracks.append(
+                _FlatTrack(
+                    node.name,
+                    (),
+                    depth_change,
+                    color=node.color,
+                    plugins=node.plugins,
+                    containers=node.containers,
+                    is_folder=True,
+                )
+            )
         else:
-            flat_tracks.append(_FlatTrack(node.name, node.clips, depth_change, node.is_muted, node.color))
+            flat_tracks.append(
+                _FlatTrack(
+                    node.name,
+                    node.clips,
+                    depth_change,
+                    node.is_muted,
+                    node.color,
+                    containers=node.containers,
+                    receives=node.receives,
+                )
+            )
     return flat_tracks
+
+
+def _index_folders(flat_tracks: Sequence[_FlatTrack]) -> dict[str, int]:
+    """Each folder's index in Reaper's flat list, by name (the first folder of a name), for the sends."""
+    folder_indexes: dict[str, int] = {}
+    for index, flat_track in enumerate(flat_tracks):
+        if flat_track.is_folder:
+            folder_indexes.setdefault(flat_track.name, index)
+    return folder_indexes
 
 
 def _list_montage_children(node: MontageFolder | MontageTrack) -> tuple[MontageFolder | MontageTrack, ...]:
@@ -70,7 +113,12 @@ def _list_montage_children(node: MontageFolder | MontageTrack) -> tuple[MontageF
     return ()
 
 
-def _write_track(flat_track: _FlatTrack, fade_seconds: float, find_preset: FindPreset | None = None) -> list[str]:
+def _write_track(
+    flat_track: _FlatTrack,
+    fade_seconds: float,
+    find_preset: FindPreset | None = None,
+    folder_indexes: dict[str, int] | None = None,
+) -> list[str]:
     lines = [
         f"{_INDENT}<TRACK",
         f"{_INDENT * 2}NAME {quote_for_reaper(flat_track.name)}",
@@ -80,11 +128,24 @@ def _write_track(flat_track: _FlatTrack, fade_seconds: float, find_preset: FindP
         lines.append(f"{_INDENT * 2}PEAKCOL {_to_reaper_color(flat_track.color)}")
     if flat_track.is_muted:
         lines.append(f"{_INDENT * 2}MUTESOLO 1 0 0")
-    lines.extend(write_fx_chain(flat_track.plugins, _INDENT * 2, _INDENT, find_preset))
+    for receive in flat_track.receives:
+        lines.extend(_write_receive(receive, (folder_indexes or {}).get(receive.source_name)))
+    lines.extend(write_fx_chain(flat_track.plugins, _INDENT * 2, _INDENT, find_preset, flat_track.containers))
     for clip in flat_track.clips:
         lines.extend(_write_item(clip, fade_seconds))
     lines.append(f"{_INDENT}>")
     return lines
+
+
+def _write_receive(receive: MontageReceive, source_index: int | None) -> list[str]:
+    """A send received from the folder at `source_index` (as Reaper saves it), its volume envelope after it when
+    automated; nothing when the folder is not in the project."""
+    if source_index is None:
+        return []
+    volume_lines = (
+        write_send_volume_envelope(receive.volume_points, _INDENT * 2, _INDENT) if receive.volume_points else []
+    )
+    return [f"{_INDENT * 2}AUXRECV {source_index} 0 1 0 0 0 0 0 0 -1:U 0 -1 ''", *volume_lines]
 
 
 def _to_reaper_color(color: str) -> int:

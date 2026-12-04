@@ -23,7 +23,8 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.docking.page_buttons import PageButtons
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
-from easy_saga.core.episode.montage.plugin_chains import PluginChain
+from easy_saga.core.episode.montage.montage_model import MontagePlace
+from easy_saga.core.episode.montage.plugin_chains import PluginChain, build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace
 from easy_saga.core.episode.script.script_overview import CharacterStats
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -111,6 +112,13 @@ class MontageSection(DockableArea):
         self.before_tab.set_project_folder(project_folder)
         self.ongoing_tab.set_project_folder(project_folder)
         self.mapping_tab.set_project_folder(project_folder)
+
+    def build_montage_places(self, places: list[ScriptPlace]) -> tuple[MontagePlace, ...]:
+        """The script's places with their plugins in this episode (their own, or re-used), for Before."""
+        return tuple(
+            MontagePlace(place.key, place.name, self.plugin_chains.find(build_place_target(place.key)).plugins)
+            for place in places
+        )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
         """The project's characters of the episode with their setups, for the tabs that list them."""

@@ -21,6 +21,9 @@ layout.
 Sound design (when included): a "Sound design" folder after the characters, its tracks re-used the same way: the first
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
 
+Places (when included, not with a track per rush: its clips do not follow the script): `montage_places.py`, each place's
+plugins in a container switched on while the montage is in that place (`place_ranges.py`).
+
 Plugins (`MontageOptions.is_plugins_on_folders`): each character's folder gets the character's plugins, each setup
 folder the setup's (`MontageOptions.folder_plugins`: the episode's chains, chosen in Edit and Mix ▸ Characters).
 
@@ -53,7 +56,9 @@ from easy_saga.core.episode.montage.montage_model import (
     MontageTrack,
     TakesLayout,
 )
+from easy_saga.core.episode.montage.montage_places import build_places_folder
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
+from easy_saga.core.episode.montage.place_ranges import PlacedSlot
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID
 from easy_saga.core.episode.montage.rush_tracks import build_clip_name, build_rush_tracks, cut_rush_clip
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
@@ -85,7 +90,7 @@ def build_montage_plan(
     """The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips; with the
     sound design included, its sound cues too (a sound whose length is not in `sound_lengths_by_path` is left out)."""
     included_cues = sound_cues if options.is_sound_design_included else ()
-    clips_by_dialog, clips_by_cue = _place_clips(
+    clips_by_dialog, clips_by_cue, placed_slots = _place_clips(
         dialog_lines, transcripts, gains_by_path, included_cues, sound_lengths_by_path or {}, options
     )
     clips_by_dialog = {
@@ -103,7 +108,10 @@ def build_montage_plan(
     sound_design_folder = _build_sound_design_folder(clips_by_cue, names)
     if sound_design_folder is not None:
         sound_design_folder = _color_folder(sound_design_folder, colors.sound_folder, colors.sound_track)
-    return MontagePlan(characters_folder, options.clip_fade_seconds, sound_design_folder)
+    places_folder = None
+    if options.places is not None and options.takes_layout != TakesLayout.TRACK_PER_RUSH:
+        places_folder = build_places_folder(characters_folder, placed_slots, options.places, names)
+    return MontagePlan(characters_folder, options.clip_fade_seconds, sound_design_folder, places_folder)
 
 
 def _build_character_folders(
@@ -161,14 +169,16 @@ def _place_clips(
     sound_cues: tuple[MontageSoundCue, ...],
     sound_lengths_by_path: Mapping[str, float],
     options: MontageOptions,
-) -> tuple[dict[int, _DialogClips], list[list[MontageClip]]]:
+) -> tuple[dict[int, _DialogClips], list[list[MontageClip]], list[PlacedSlot]]:
     """Every dialog's included clips by tag, and every cue's sounds (cues without one left out), placed in time in
-    the script's order: each dialog or cue starts after the longest clip (its end) of the one before."""
+    the script's order: each dialog or cue starts after the longest clip (its end) of the one before; and the time
+    each placed dialog or cue takes (its slot: where the places are heard)."""
     transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
     takes_by_dialog = list_takes_by_dialog(transcripts, dialog_lines, is_improvisation_included=True)
     slots: list[DialogLine | MontageSoundCue] = sorted([*dialog_lines, *sound_cues], key=lambda slot: slot.line_index)
     clips_by_dialog: dict[int, _DialogClips] = {}
     clips_by_cue: list[list[MontageClip]] = []
+    placed_slots: list[PlacedSlot] = []
     position_seconds = 0.0
     for slot in slots:
         if isinstance(slot, MontageSoundCue):
@@ -186,8 +196,9 @@ def _place_clips(
         if slot_clips:
             # A clip whose start was cut by the rush's start begins later: the slot lasts until the latest end.
             slot_end_seconds = max(clip.position_seconds + clip.length_seconds for clip in slot_clips)
+            placed_slots.append(PlacedSlot(slot.line_index, position_seconds, slot_end_seconds))
             position_seconds = slot_end_seconds + DIALOG_GAP_SECONDS
-    return clips_by_dialog, clips_by_cue
+    return clips_by_dialog, clips_by_cue, placed_slots
 
 
 def _build_dialog_clips(

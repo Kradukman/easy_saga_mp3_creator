@@ -34,6 +34,7 @@ from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
+from easy_saga.ui.common.montage_places_choices import MontagePlacesChoices
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
@@ -120,6 +121,7 @@ class SettingsDialog(QDialog):
         )
         self.sound_design_colors = MontageColorButtons(("sound_track", "sound_folder"))
         self.take_color_settings = TakeColorSettings()
+        self.places_choices = MontagePlacesChoices()
         self.tidying_combo = QComboBox()
         self.tidying_combo.addItems(["", ""])  # edit the original, create a new project (texts in retranslate)
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
@@ -137,6 +139,7 @@ class SettingsDialog(QDialog):
         self.take_color_settings.show_saved_colors()
         self.reaper_page.show_choices()
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
+        self.places_choices.show_saved_choices()
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
         """List the themes (id -> name), select the current one and show the accent color (without emitting)."""
@@ -273,6 +276,7 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.reuse_plugins_check_box)
         general_layout.addRow(self.character_colors_label, self.character_colors)
         general_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
+        general_layout.addRow(self.places_choices)
         general_layout.addRow(self.tidying_label, self.tidying_combo)
         return general_tab
 

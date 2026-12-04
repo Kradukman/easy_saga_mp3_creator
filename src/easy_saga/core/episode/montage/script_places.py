@@ -13,7 +13,7 @@ from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_place_types
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
-from easy_saga.core.episode.script.script_overview import list_occurrences
+from easy_saga.core.episode.script.script_overview import list_occurrences, list_scenes
 
 _FRAMING = " []()"  # around a place's name in a script: "[Ambiance taverne]"
 
@@ -25,6 +25,24 @@ class ScriptPlace:
     key: str
     name: str
     line_indexes: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class PlaceLines:
+    """Where the script says each place starts (line → place key) and where its scenes start: a place lasts until
+    the next place line or the next scene."""
+
+    place_keys_by_line: dict[int, str]
+    scene_line_indexes: tuple[int, ...] = ()
+
+
+def list_place_lines(analyzed_script: AnalyzedScript) -> PlaceLines:
+    """The place lines and scene lines of the script."""
+    place_keys_by_line = {
+        line_index: place.key for place in list_places(analyzed_script) for line_index in place.line_indexes
+    }
+    scene_line_indexes = tuple(scene.line_index for scene in list_scenes(analyzed_script))
+    return PlaceLines(place_keys_by_line, scene_line_indexes)
 
 
 def build_place_key(place_name: str) -> str:

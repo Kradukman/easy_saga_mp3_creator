@@ -22,7 +22,9 @@ import base64
 import struct
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 
+from easy_saga.core.reaper.reaper_envelopes import CONTAINER_PARAMETER_COUNT, EnvelopePoint, write_bypass_envelope
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.reaper.reaper_presets import ReaperPreset
 from easy_saga.core.reaper.reaper_text import quote_for_reaper
@@ -40,15 +42,73 @@ _EMPTY_HEADER_TAIL = bytes.fromhex("0000000000001000")  # after a settings size 
 _NO_PRESET_LINE = bytes.fromhex("000010000000")  # no preset name, then Reaper's flag
 
 
+@dataclass(frozen=True)
+class ReaperContainer:
+    """A Reaper 7 container in a chain: its name (Reaper shows it in the chain and its automation lanes), its plugins,
+    and its bypass automation (no points: never automated)."""
+
+    name: str
+    plugins: tuple[ReaperPlugin, ...] = ()
+    bypass_points: tuple[EnvelopePoint, ...] = ()
+
+
 def write_fx_chain(
-    plugins: tuple[ReaperPlugin, ...], indent: str, indent_step: str, find_preset: FindPreset | None = None
+    plugins: tuple[ReaperPlugin, ...],
+    indent: str,
+    indent_step: str,
+    find_preset: FindPreset | None = None,
+    containers: tuple[ReaperContainer, ...] = (),
 ) -> list[str]:
-    """The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins); a VST's
-    chosen preset is written with it when `find_preset` finds its data."""
-    if not plugins:
+    """The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor
+    containers): its plugins, then its containers; a VST's chosen preset is written with it when `find_preset` finds
+    its data."""
+    if not plugins and not containers:
         return []
     inner_indent = indent + indent_step
     lines = [f"{indent}<FXCHAIN", f"{inner_indent}SHOW 0", f"{inner_indent}LASTSEL 0", f"{inner_indent}DOCKED 0"]
+    lines.extend(_write_plugins(plugins, inner_indent, indent_step, find_preset))
+    for container in containers:
+        lines.extend(_write_container(container, inner_indent, indent_step, find_preset))
+    lines.append(f"{indent}>")
+    return lines
+
+
+def _write_container(
+    container: ReaperContainer, indent: str, indent_step: str, find_preset: FindPreset | None
+) -> list[str]:
+    """A container as Reaper writes it (`<CONTAINER Container <name>`, its pins, its plugins), then its bypass
+    automation (a container's bypass is parameter 0) before `WAK`."""
+    inner_indent = indent + indent_step
+    bypass_lines = (
+        write_bypass_envelope(CONTAINER_PARAMETER_COUNT, container.name, container.bypass_points, indent, indent_step)
+        if container.bypass_points
+        else []
+    )
+    return [
+        f"{indent}BYPASS 0 0 0",
+        f"{indent}<CONTAINER Container {quote_for_reaper(container.name)}",
+        f"{inner_indent}CONTAINER_CFG 2 2 2 0",
+        f"{inner_indent}<IN_PINS",
+        f"{inner_indent}>",
+        f"{inner_indent}<OUT_PINS",
+        f"{inner_indent}>",
+        f"{inner_indent}SHOW 0",
+        f"{inner_indent}LASTSEL 0",
+        f"{inner_indent}DOCKED 0",
+        *_write_plugins(container.plugins, inner_indent, indent_step, find_preset),
+        f"{indent}>",
+        f"{indent}FLOATPOS 0 0 0 0",
+        f"{indent}FXID {{{str(uuid.uuid4()).upper()}}}",
+        *bypass_lines,
+        f"{indent}WAK 0 0",
+    ]
+
+
+def _write_plugins(
+    plugins: tuple[ReaperPlugin, ...], inner_indent: str, indent_step: str, find_preset: FindPreset | None
+) -> list[str]:
+    """Each plugin of a chain or a container: `BYPASS`, its chunk, its preset's name, `FLOATPOS`, `FXID`, `WAK`."""
+    lines: list[str] = []
     for plugin in plugins:
         if plugin.chunk_lines:
             lines.extend(_write_saved_chunk(plugin, inner_indent, indent_step))
@@ -72,7 +132,6 @@ def write_fx_chain(
                 f"{inner_indent}WAK 0 0",
             ]
         )
-    lines.append(f"{indent}>")
     return lines
 
 

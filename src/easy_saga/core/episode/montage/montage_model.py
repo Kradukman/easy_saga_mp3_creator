@@ -5,6 +5,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
+from easy_saga.core.episode.montage.script_places import PlaceLines
+from easy_saga.core.reaper.reaper_envelopes import EnvelopePoint
+from easy_saga.core.reaper.reaper_fx_chain import ReaperContainer
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
@@ -31,6 +34,7 @@ class MontageNames:
     characters: str = "Characters"
     sound_design: str = "Sound design"
     sound: str = "Sound"
+    places: str = "Places"
 
     def get_kind_label(self, take_kind: TakeKind) -> str:
         """The word before the name of a clip of this kind ("Good", "Not a take"…)."""
@@ -54,6 +58,49 @@ class TakesLayout(Enum):
     FOLDER_PER_KIND = "folder_per_kind"  # a Good take, Bad take and Improvisation folder
     COLORED_CLIPS = "colored_clips"  # plain tracks "Joe 1"…, the kinds told by the clips' colors
     TRACK_PER_RUSH = "track_per_rush"  # a track per rush the character speaks in, the clips at their rush times
+
+
+class PlacesLayout(Enum):
+    """Where the places' effects go: a track per place in a Places folder, or every place on one track."""
+
+    TRACK_PER_PLACE = "track_per_place"
+    ONE_TRACK = "one_track"
+
+
+class OneTrackRouting(Enum):
+    """How the voices reach the places' one track."""
+
+    AROUND_CHARACTERS = "around_characters"  # a Places folder holds Characters: the voices go through its containers
+    SEND = "send"  # a Places track receives a send from Characters
+
+
+class PlaceTrackRouting(Enum):
+    """How the voices reach each place's track."""
+
+    SEND_AND_VOLUME = "send_and_volume"  # a send from Characters, heard only in its place (its volume automated)
+    SEND = "send"  # a send from Characters, always heard (only the effects' bypass automated)
+    NO_SEND = "no_send"  # no send: the user routes the voices
+
+
+@dataclass(frozen=True)
+class MontagePlace:
+    """A place of the script and the plugins of its container (Edit and Mix ▸ Places)."""
+
+    key: str
+    name: str
+    plugins: tuple[ReaperPlugin, ...] = ()
+
+
+@dataclass(frozen=True)
+class MontagePlacesOptions:
+    """The places put in the montage: each with its plugins, where the script says each place starts (and its
+    scenes), and the layout and routing the user chose."""
+
+    places: tuple[MontagePlace, ...]
+    place_lines: PlaceLines
+    layout: PlacesLayout = PlacesLayout.TRACK_PER_PLACE
+    one_track_routing: OneTrackRouting = OneTrackRouting.AROUND_CHARACTERS
+    track_routing: PlaceTrackRouting = PlaceTrackRouting.SEND_AND_VOLUME
 
 
 @dataclass(frozen=True)
@@ -102,6 +149,7 @@ class MontageOptions:
         folder_plugins: The plugins of each folder, by (character id, setup id; "" for the character's own folder):
             the episode's chains, or those re-used from an earlier episode (`plugin_chains.py`).
         colors: The colors of the tracks and folders.
+        places: The places, their plugins and how they are laid out; None: no places in the montage.
     """
 
     clip_margin_seconds: float = 0.0
@@ -117,6 +165,7 @@ class MontageOptions:
     is_plugins_on_folders: bool = False
     folder_plugins: Mapping[tuple[str, str], tuple[ReaperPlugin, ...]] = field(default_factory=dict)
     colors: MontageColors = MontageColors()
+    places: MontagePlacesOptions | None = None
 
     def is_tag_included(self, tag: str) -> bool:
         included_by_tag = {
@@ -163,14 +212,25 @@ class MontageClip:
 
 
 @dataclass(frozen=True)
+class MontageReceive:
+    """A send a track receives from a folder of the montage (by its name), its volume automated when there are
+    points (else always heard)."""
+
+    source_name: str
+    volume_points: tuple[EnvelopePoint, ...] = ()
+
+
+@dataclass(frozen=True)
 class MontageTrack:
     """An audio track and its clips, in time order; a muted track is not heard in the montage. Its color is
-    "#rrggbb", or "" for Reaper's own."""
+    "#rrggbb", or "" for Reaper's own. It may hold containers of effects (a place's) and receive sends."""
 
     name: str
     clips: tuple[MontageClip, ...]
     is_muted: bool = False
     color: str = ""
+    containers: tuple[ReaperContainer, ...] = ()
+    receives: tuple[MontageReceive, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -182,6 +242,7 @@ class MontageFolder:
     tracks: tuple[MontageTrack, ...] = ()
     color: str = ""
     plugins: tuple[ReaperPlugin, ...] = ()  # effects on the folder track, in chain order
+    containers: tuple[ReaperContainer, ...] = ()  # containers of effects after them (the places')
 
     def list_tracks(self) -> list[MontageTrack]:
         """Every audio track inside, at any depth."""
@@ -193,12 +254,14 @@ class MontageFolder:
 
 @dataclass(frozen=True)
 class MontagePlan:
-    """The montage: the Characters folder (one folder per character inside), then the Sound design folder (each None
-    when it has no clip); every clip fades in and out over `clip_fade_seconds`."""
+    """The montage: the Characters folder (one folder per character inside), then the Sound design folder, then the
+    Places folder (each None when it has nothing); every clip fades in and out over `clip_fade_seconds`. The Places
+    folder may hold the Characters folder (the voices go through its containers): it is then first."""
 
     characters_folder: MontageFolder | None
     clip_fade_seconds: float = DEFAULT_CLIP_FADE_SECONDS
     sound_design_folder: MontageFolder | None = None
+    places_folder: MontageFolder | None = None
 
     @property
     def character_folders(self) -> tuple[MontageFolder, ...]:
@@ -206,8 +269,12 @@ class MontagePlan:
         return self.characters_folder.folders if self.characters_folder is not None else ()
 
     def list_folders(self) -> list[MontageFolder]:
-        """The folders at the top of the montage, in order: Characters, then Sound design."""
-        top_folders = (self.characters_folder, self.sound_design_folder)
+        """The folders at the top of the montage, in order: Characters, Sound design, Places; or Places (holding
+        Characters), then Sound design."""
+        if self.places_folder is not None and self.characters_folder in self.places_folder.folders:
+            top_folders = (self.places_folder, self.sound_design_folder)
+        else:
+            top_folders = (self.characters_folder, self.sound_design_folder, self.places_folder)
         return [folder for folder in top_folders if folder is not None]
 
     def list_tracks(self) -> list[MontageTrack]:

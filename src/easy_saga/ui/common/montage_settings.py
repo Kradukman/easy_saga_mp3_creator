@@ -3,13 +3,26 @@ General, read by the Montage tab when it builds a montage (the sound design and 
 itself: one value, shown in both; the kinds and the layout in the tab only).
 
 Also how Edit and Mix ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the
-settings), and the kinds of tracks tidied with the characters (in the tab only)."""
+settings), and the kinds of tracks tidied with the characters (in the tab only).
+
+The places (Before ▸ Places and Settings ▸ General ▸ Edit and Mix): whether they are added, and how they are laid out
+and reached by the voices; a layout or routing never chosen reads None: the app asks it the first time it is needed
+(`montage_places_choices.ask_places_choices`), then remembers it."""
 
 from dataclasses import fields, replace
+from enum import Enum
+from typing import TypeVar
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.episode.montage.montage_model import DEFAULT_CLIP_FADE_SECONDS, MontageColors, TakesLayout
+from easy_saga.core.episode.montage.montage_model import (
+    DEFAULT_CLIP_FADE_SECONDS,
+    MontageColors,
+    OneTrackRouting,
+    PlacesLayout,
+    PlaceTrackRouting,
+    TakesLayout,
+)
 from easy_saga.core.episode.montage.reaper_project_tidying import TrackKind
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color, save_take_color
@@ -22,6 +35,11 @@ MONTAGE_PLUGINS_ON_FOLDERS_SETTING = "montage/plugins_on_folders"
 MONTAGE_REUSE_PLUGINS_SETTING = "montage/reuse_plugins"
 _OLD_FOLDER_PER_TAKE_KIND_SETTING = "montage/folder_per_take_kind"  # before the layouts: a bool
 MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING = "montage/tidy_creates_new_project"
+MONTAGE_ADD_PLACES_SETTING = "montage/add_places"
+MONTAGE_PLACES_LAYOUT_SETTING = "montage/places_layout"
+MONTAGE_ONE_TRACK_ROUTING_SETTING = "montage/places_one_track_routing"
+MONTAGE_PLACE_TRACK_ROUTING_SETTING = "montage/places_track_routing"
+_Choice = TypeVar("_Choice", bound=Enum)
 _MONTAGE_TIDIED_KINDS_GROUP = "montage/tidy/"  # + a TrackKind's value ("music"…)
 _MONTAGE_COLORS_GROUP = "montage/colors/"  # + a field of MontageColors ("character_folder"…)
 _MONTAGE_INCLUDED_KINDS_GROUP = "montage/include_"  # + a TakeKind's value ("good"…)
@@ -154,3 +172,42 @@ def read_is_kind_tidied(kind: TrackKind) -> bool:
 
 def save_is_kind_tidied(kind: TrackKind, is_tidied: bool) -> None:
     QSettings().setValue(_MONTAGE_TIDIED_KINDS_GROUP + kind.value, is_tidied)
+
+
+def read_is_places_added() -> bool:
+    """Whether the generated montage has the places (on until the user unchecks it)."""
+    return QSettings().value(MONTAGE_ADD_PLACES_SETTING, True, bool)
+
+
+def save_is_places_added(is_added: bool) -> None:
+    QSettings().setValue(MONTAGE_ADD_PLACES_SETTING, is_added)
+
+
+def read_places_layout() -> PlacesLayout | None:
+    return _read_choice(MONTAGE_PLACES_LAYOUT_SETTING, PlacesLayout)
+
+
+def save_places_layout(layout: PlacesLayout) -> None:
+    QSettings().setValue(MONTAGE_PLACES_LAYOUT_SETTING, layout.value)
+
+
+def read_one_track_routing() -> OneTrackRouting | None:
+    return _read_choice(MONTAGE_ONE_TRACK_ROUTING_SETTING, OneTrackRouting)
+
+
+def save_one_track_routing(routing: OneTrackRouting) -> None:
+    QSettings().setValue(MONTAGE_ONE_TRACK_ROUTING_SETTING, routing.value)
+
+
+def read_place_track_routing() -> PlaceTrackRouting | None:
+    return _read_choice(MONTAGE_PLACE_TRACK_ROUTING_SETTING, PlaceTrackRouting)
+
+
+def save_place_track_routing(routing: PlaceTrackRouting) -> None:
+    QSettings().setValue(MONTAGE_PLACE_TRACK_ROUTING_SETTING, routing.value)
+
+
+def _read_choice(setting: str, choice_type: type[_Choice]) -> _Choice | None:
+    """A saved choice, or None when never chosen (or saved by another version)."""
+    saved_value = QSettings().value(setting, "", str)
+    return next((choice for choice in choice_type if choice.value == saved_value), None)
