@@ -5,9 +5,9 @@ clips, then written by `reaper_project.py`. The tab reads what it needs when it 
 clicked (the episode page gives it a function for that), so it is never out of date. Two sections, then the button:
 Rushes (`montage_takes_choices.py`: which kinds of clip go in, and the takes' layout: a folder per kind, plain tracks
 "Joe 1"… whose clips are colored by kind, or a track per rush; all remembered) and Sound design (Add: the sounds to use
-of the script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Montage). Each section has
-the colors of its tracks and folders (also in Settings ▸ General ▸ Montage). The clip margin and fades are application
-settings (Settings ▸ General ▸ Montage).
+of the script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Edit and Mix). Each
+section has the colors of its tracks and folders (also in Settings ▸ General ▸ Edit and Mix). The clip margin and fades
+are application settings (Settings ▸ General ▸ Edit and Mix).
 """
 
 from collections.abc import Callable, Mapping
@@ -65,7 +65,7 @@ class MontageInputs:
     gains_by_path: Mapping[str, RushGain]
     sound_cues: tuple[MontageSoundCue, ...] = ()
     episode_id: str = ""
-    # The plugins of each folder by (character id, setup id), the episode's own or re-used (Montage ▸ Characters).
+    # The plugins of each folder by (character id, setup id), the episode's own or re-used (Edit and Mix ▸ Characters).
     folder_plugins: Mapping[tuple[str, str], tuple[ReaperPlugin, ...]] = field(default_factory=dict)
 
 
@@ -166,7 +166,7 @@ class MontageTab(DockableArea):
         return montage_plan
 
     def retranslate(self) -> None:
-        self.title_label.setText(self.tr("Montage"))
+        self.title_label.setText(self.tr("Edit and Mix"))
         self.explanation_label.setText(
             self.tr("A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.")
         )
@@ -184,7 +184,7 @@ class MontageTab(DockableArea):
         self.plugins_check_box.setToolTip(
             self.tr(
                 "Each character's plugins on its folder track, and each setup's on its setup folder: chosen in "
-                "Montage ▸ Characters. Reaper loads them with their default settings."
+                "Edit and Mix ▸ Characters. Reaper loads them with their default settings."
             )
         )
         self.sound_design_title_label.setText(self.tr("Sound design"))
@@ -361,7 +361,7 @@ class MontageTab(DockableArea):
             folder = Path(inputs.transcripts[0].rush_path).parent
         else:
             folder = Path.home()
-        file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Montage")
+        file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Edit and Mix")
         return find_free_path(folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}", _VERSION_FORMAT)
 
 

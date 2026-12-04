@@ -138,7 +138,7 @@ def test_the_sound_design_tab_is_between_rushes_and_montage(qtbot):
         "Script",
         "Rushes",
         "Sound design",
-        "Montage",
+        "Edit and Mix",
     ]
     window.menus.go_sound_design_action.trigger()
     assert episode_page.section_pages.currentWidget() is episode_page.sound_design_tab

@@ -96,7 +96,7 @@ class SettingsDialog(QDialog):
         follow_changes(self, on_language_change=self.retranslate)
 
     def _build_montage_controls(self) -> None:
-        """General ▸ Montage: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
+        """General ▸ Edit and Mix: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
         self.clip_margin_spin_box = QDoubleSpinBox()
         self.clip_margin_spin_box.setRange(0.0, _MAX_CLIP_MARGIN_SECONDS)
         self.clip_margin_spin_box.setSingleStep(0.1)
@@ -181,7 +181,7 @@ class SettingsDialog(QDialog):
 
     def _retranslate_montage(self) -> None:
         """The Montage rows: clip margin, fades, sound design, colors and how a Reaper project is tidied."""
-        self.montage_header.setText(self.tr("Montage"))
+        self.montage_header.setText(self.tr("Edit and Mix"))
         self.clip_margin_label.setText(self.tr("Clip margin:"))
         self.clip_margin_spin_box.setSuffix(self.tr(" s"))
         self.clip_margin_spin_box.setToolTip(
@@ -202,14 +202,14 @@ class SettingsDialog(QDialog):
         self.reuse_plugins_check_box.setToolTip(
             self.tr(
                 "A character (or setup) without plugins of its own in an episode uses those of the closest earlier "
-                "episode (Montage ▸ Characters)."
+                "episode (Edit and Mix ▸ Characters)."
             )
         )
         self.sound_design_check_box.setText(self.tr("Add the sound design"))
         self.sound_design_check_box.setToolTip(
             self.tr(
                 "The generated Reaper project gets a Sound design folder with the sounds to use of the script's "
-                "sound cues (also in the Montage tab)."
+                "sound cues (also in Edit and Mix ▸ Before)."
             )
         )
         self.character_colors_label.setText(self.tr("Character colors:"))
@@ -218,7 +218,7 @@ class SettingsDialog(QDialog):
         self.tidying_combo.setItemText(0, self.tr("Edit the original project"))
         self.tidying_combo.setItemText(1, self.tr("Create a new project"))
         self.tidying_combo.setToolTip(
-            self.tr("Montage ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).")
+            self.tr("Edit and Mix ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).")
         )
 
     def _build_look_controls(self) -> None:

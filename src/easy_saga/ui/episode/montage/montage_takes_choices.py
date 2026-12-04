@@ -1,4 +1,4 @@
-"""Montage ▸ Before ▸ Rushes: which clips go in the montage and how each character's takes are laid out.
+"""Edit and Mix ▸ Before ▸ Rushes: which clips go in the montage and how each character's takes are laid out.
 
 Two rows of kinds, each a check box with its color next to it: the takes (Good, Bad, Improvisation) and the other
 clips (Not a take, Outtakes, Bloopers), these placed only with a track per rush (else disabled). Then the layout:

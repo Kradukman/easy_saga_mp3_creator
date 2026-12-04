@@ -2,7 +2,7 @@
 
 Columns: Character, Lines, Words, First scene. A character with recording setups (from the project's Characters tab)
 has child rows: "(normal voice)" and one row per setup, with the lines and words of that setup in this episode.
-Shown by Script ▸ Characters (which adds renaming and drags: `character_stats_model.py`) and Montage ▸ Characters,
+Shown by Script ▸ Characters (which adds renaming and drags: `character_stats_model.py`) and Edit and Mix ▸ Characters,
 through `character_setup_list.py`. `build_setup_rows_by_name` gives the setup rows from the project's setups.
 """
 

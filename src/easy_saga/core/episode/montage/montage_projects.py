@@ -1,4 +1,4 @@
-"""The Reaper projects the app wrote for an episode, remembered so that Montage ▸ Ongoing can open them again."""
+"""The Reaper projects the app wrote for an episode, remembered so that Edit and Mix ▸ Ongoing can open them again."""
 
 _REMEMBERED_PROJECT_COUNT = 20
 

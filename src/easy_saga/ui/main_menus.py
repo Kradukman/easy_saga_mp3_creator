@@ -167,7 +167,7 @@ class MainMenus(QObject):
             self.go_script_action: self.tr("Script of the episode"),
             self.go_rushes_action: self.tr("Rushes of the episode"),
             self.go_sound_design_action: self.tr("Sound design of the episode"),
-            self.go_montage_action: self.tr("Montage of the episode"),
+            self.go_montage_action: self.tr("Edit and Mix of the episode"),
             self.go_previous_episode_action: self.tr("Previous episode"),
             self.go_next_episode_action: self.tr("Next episode"),
             self.language_menu: self.tr("&Language"),

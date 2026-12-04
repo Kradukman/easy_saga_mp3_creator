@@ -2,7 +2,7 @@
 
 A search field over a tree (`character_setup_tree_model.py`: Character, Lines, Words, First scene; a character with
 setups has a row per setup under it, always shown), the most talkative first. Script ▸ Characters gives its own model
-(renaming, drags) and wires the search itself (it keeps the episode's chosen character while filtering); Montage ▸
+(renaming, drags) and wires the search itself (it keeps the episode's chosen character while filtering); Edit and Mix ▸
 Characters uses it as it is and follows `chosen_changed`.
 """
 

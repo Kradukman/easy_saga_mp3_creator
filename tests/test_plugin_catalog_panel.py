@@ -1,4 +1,4 @@
-"""Montage ▸ Characters' Plugins panel: categories, search, and plugins dragged or double-clicked."""
+"""Edit and Mix ▸ Characters' Plugins panel: categories, search, and plugins dragged or double-clicked."""
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest

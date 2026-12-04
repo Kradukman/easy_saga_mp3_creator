@@ -1,4 +1,4 @@
-"""Montage ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
+"""Edit and Mix ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
 
 As Reaper's "Add FX" window: a search (Esc empties it) and Refresh at the top; then, side by side, the categories
 (All plugins, each kind: VST, VST3, AU, JS, then the developers and the categories Reaper knows) and the plugins of

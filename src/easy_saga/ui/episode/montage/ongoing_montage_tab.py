@@ -6,8 +6,8 @@ Sound design, Music and Ambiance folders too when checked. The project's tracks 
 (a character's folder by its name or its place in the Characters folder, the others by their name), or chosen by the
 user (several rows at once: Shift or Cmd click, then a click on the Kind cell or a right-click). The characters
 found are named above the list. A backup goes into the Easy Saga project first, so the project must be saved; the
-result is written over the original or as a new project beside it (the same choice as Settings ▸ General ▸ Montage).
-After a tidying with kinds chosen by hand, the user is asked whether the project should remember them
+result is written over the original or as a new project beside it (the same choice as Settings ▸ General ▸ Edit and
+Mix). After a tidying with kinds chosen by hand, the user is asked whether the project should remember them
 (`track_kinds_saved`).
 """
 
@@ -204,7 +204,7 @@ class OngoingMontageTab(DockableArea):
         return outcome
 
     def retranslate(self) -> None:
-        self.title_label.setText(self.tr("Ongoing montage"))
+        self.title_label.setText(self.tr("Edit and Mix ▸ Ongoing"))
         self.explanation_label.setText(
             self.tr(
                 "Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one "

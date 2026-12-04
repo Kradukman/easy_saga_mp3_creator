@@ -1,8 +1,8 @@
 """The colors of the montage's tracks and folders: a swatch per color, and rows of them with Reset.
 
-Shown in the Montage feature's Before tab (its Rushes and Sound design sections) and in Settings ▸ General ▸ Montage:
-both read and save the same values (`montage_settings.py`), and `show_saved_colors` shows a change made in the other
-place. A swatch is a `ColorSwatch` (the usual color menu). A swatch may sit outside its
+Shown in the Montage feature's Before tab (its Rushes and Sound design sections) and in Settings ▸ General ▸ Edit and
+Mix: both read and save the same values (`montage_settings.py`), and `show_saved_colors` shows a change made in the
+other place. A swatch is a `ColorSwatch` (the usual color menu). A swatch may sit outside its
 row (Rushes: each kind's swatch next to its check box); the row's Reset still covers it.
 """
 

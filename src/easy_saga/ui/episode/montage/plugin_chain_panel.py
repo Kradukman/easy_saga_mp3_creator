@@ -1,4 +1,4 @@
-"""Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
+"""Edit and Mix ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
 
 A plugin dragged from the "Plugins" panel lands where it is dropped (a line shows where); a row dragged inside the
 list moves there. A plugin is removed by its ✕, by Delete (or Backspace), or by right-click ▸ Remove. Its Preset

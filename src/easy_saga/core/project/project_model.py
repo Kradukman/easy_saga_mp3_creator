@@ -170,8 +170,8 @@ class Project:
     `dismissed_similar_pairs` holds the pairs of character names said to be different characters
     in the Characters tab (sorted pairs); each episode also keeps its own answers.
     `dictionary_words` are the words the user added to the spelling dictionary (slang, places…), for every episode.
-    `reaper_track_kinds` are the kinds the user gave to Reaper tracks when tidying a project (Montage ▸ Ongoing): each
-    track name, folded and without its number, with its kind ("bruitages", "sound_design"), for every episode.
+    `reaper_track_kinds` are the kinds the user gave to Reaper tracks when tidying a project (Edit and Mix ▸ Ongoing):
+    each track name, folded and without its number, with its kind ("bruitages", "sound_design"), for every episode.
     """
 
     name: str

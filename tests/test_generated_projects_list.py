@@ -1,4 +1,4 @@
-"""Montage ▸ Ongoing: the Reaper projects the app wrote, opened again by a double-click, removed from the list."""
+"""Edit and Mix ▸ Ongoing: the Reaper projects the app wrote, opened again by a double-click, removed from the list."""
 
 from datetime import datetime
 from pathlib import Path

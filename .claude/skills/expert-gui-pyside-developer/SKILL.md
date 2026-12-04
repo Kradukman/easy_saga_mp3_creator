@@ -30,7 +30,7 @@ src/easy_saga/ui/
 │   ├── characters/          # the saga's characters across episodes, recording setups
 │   └── actors/              # actors and their contacts, who plays whom
 ├── episode/                 # EPISODE level: episode_pages.py, episode_page.py (the feature tabs:
-│                            #   Script | Rushes | Montage; inside a feature, "the feature's tabs")
+│                            #   Script | Rushes | Sound design | Edit and Mix (code: montage); inside a feature, "the feature's tabs")
 │   ├── script/              # the Script tab: ScriptTab, read view, lists, menus
 │   │   ├── editor/          # script editor, its toolbar, highlighting, page layouts and layout dialog
 │   │   └── character_review/  # the episode's characters: similar names, setups, shared and group lines

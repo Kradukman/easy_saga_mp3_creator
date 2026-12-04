@@ -1,8 +1,8 @@
 """The copies of Reaper projects the Easy Saga project keeps (`reaper_backups/<episode id>/<name> <date>.rpp`).
 
-A copy is made before Montage ▸ Ongoing tidies a project, when Montage ▸ Before generates one, and before a backup is
-restored over a project. `list_project_backups` finds a project's copies again (newest first), so a project that was
-lost or spoiled can be restored.
+A copy is made before Edit and Mix ▸ Ongoing tidies a project, when Edit and Mix ▸ Before generates one, and before a
+backup is restored over a project. `list_project_backups` finds a project's copies again (newest first), so a project
+that was lost or spoiled can be restored.
 """
 
 import shutil

@@ -353,18 +353,28 @@
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="34"/>
-        <source>Montage</source>
-        <translation>Montage</translation>
+        <source>Edit and Mix</source>
+        <translation>Montage et mixage</translation>
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="35"/>
-        <source>Montage characters</source>
-        <translation>Personnages du montage</translation>
+        <source>Edit and Mix ▸ Characters</source>
+        <translation>Montage et mixage ▸ Personnages</translation>
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="36"/>
-        <source>Montage characters list</source>
-        <translation>Liste des personnages du montage</translation>
+        <source>Edit and Mix ▸ Characters list</source>
+        <translation>Montage et mixage ▸ Liste des personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="39"/>
+        <source>Edit and Mix ▸ Before</source>
+        <translation>Montage et mixage ▸ Avant</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="40"/>
+        <source>Edit and Mix ▸ Ongoing</source>
+        <translation>Montage et mixage ▸ En cours</translation>
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="37"/>
@@ -375,16 +385,6 @@
         <location filename="../ui/common/docking/area_titles.py" line="38"/>
         <source>Plugins</source>
         <translation>Plugins</translation>
-    </message>
-    <message>
-        <location filename="../ui/common/docking/area_titles.py" line="39"/>
-        <source>Montage before editing</source>
-        <translation>Montage avant l’édition</translation>
-    </message>
-    <message>
-        <location filename="../ui/common/docking/area_titles.py" line="40"/>
-        <source>Ongoing montage</source>
-        <translation>Montage en cours</translation>
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="41"/>
@@ -995,8 +995,8 @@
     </message>
     <message>
         <location filename="../ui/episode/episode_page.py" line="267"/>
-        <source>Montage</source>
-        <translation>Montage</translation>
+        <source>Edit and Mix</source>
+        <translation>Montage et mixage</translation>
     </message>
 </context>
 <context>
@@ -1556,11 +1556,6 @@
         <translation>Sound design de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="170"/>
-        <source>Montage of the episode</source>
-        <translation>Montage de l’épisode</translation>
-    </message>
-    <message>
         <location filename="../ui/main_menus.py" line="171"/>
         <source>Previous episode</source>
         <translation>Épisode précédent</translation>
@@ -1579,6 +1574,11 @@
         <location filename="../ui/main_menus.py" line="162"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="170"/>
+        <source>Edit and Mix of the episode</source>
+        <translation>Montage et mixage de l’épisode</translation>
     </message>
     <message>
         <location filename="../ui/main_menus.py" line="173"/>
@@ -1938,12 +1938,6 @@
         <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="169"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="364"/>
-        <source>Montage</source>
-        <translation>Montage</translation>
-    </message>
-    <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="176"/>
         <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
         <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
@@ -1952,6 +1946,12 @@
         <location filename="../ui/episode/montage/montage_tab.py" line="132"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_tab.py" line="169"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="364"/>
+        <source>Edit and Mix</source>
+        <translation>Montage et mixage</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="171"/>
@@ -1976,8 +1976,8 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="186"/>
-        <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Montage ▸ Characters. Reaper loads them with their default settings.</source>
-        <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
+        <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Edit and Mix ▸ Characters. Reaper loads them with their default settings.</source>
+        <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage et mixage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="193"/>
@@ -2189,11 +2189,6 @@
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_layout.py" line="103"/>
-        <source>Montage</source>
-        <translation>Montage</translation>
-    </message>
-    <message>
         <location filename="../ui/navigation/navigation_layout.py" line="104"/>
         <source>Scenes</source>
         <translation>Scènes</translation>
@@ -2223,6 +2218,11 @@
         <location filename="../ui/navigation/navigation_layout.py" line="109"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
+    </message>
+    <message>
+        <location filename="../ui/navigation/navigation_layout.py" line="103"/>
+        <source>Edit and Mix</source>
+        <translation>Montage et mixage</translation>
     </message>
     <message>
         <location filename="../ui/navigation/navigation_layout.py" line="110"/>
@@ -2385,8 +2385,8 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="207"/>
-        <source>Ongoing montage</source>
-        <translation>Montage en cours</translation>
+        <source>Edit and Mix ▸ Ongoing</source>
+        <translation>Montage et mixage ▸ En cours</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="210"/>
@@ -2815,8 +2815,8 @@ Sauvegarde : {4}</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/plugin_import_dialog.py" line="70"/>
-        <source>The plugins of each linked track replace the episode&apos;s plugins of that character or setup, with their presets and settings (Montage ▸ Characters). Click a Character cell to change the link.</source>
-        <translation>Les plugins de chaque piste liée remplacent ceux de ce personnage ou de ce réglage dans l&apos;épisode, avec leurs préréglages et réglages (Montage ▸ Personnages). Cliquez sur une cellule Personnage pour changer le lien.</translation>
+        <source>The plugins of each linked track replace the episode&apos;s plugins of that character or setup, with their presets and settings (Edit and Mix ▸ Characters). Click a Character cell to change the link.</source>
+        <translation>Les plugins de chaque piste liée remplacent ceux de ce personnage ou de ce réglage dans l&apos;épisode, avec leurs préréglages et réglages (Montage et mixage ▸ Personnages). Cliquez sur une cellule Personnage pour changer le lien.</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/plugin_import_dialog.py" line="80"/>
@@ -4636,9 +4636,9 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <translation>Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="184"/>
-        <source>Montage</source>
-        <translation>Montage</translation>
+        <location filename="../ui/application/settings_dialog.py" line="221"/>
+        <source>Edit and Mix ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).</source>
+        <translation>Montage et mixage ▸ En cours : une sauvegarde est toujours gardée dans le projet Easy Saga (aussi dans l&apos;onglet).</translation>
     </message>
     <message>
         <location filename="../ui/application/settings_dialog.py" line="185"/>
@@ -4672,19 +4672,9 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <translation>Réutiliser les plugins des épisodes précédents</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="204"/>
-        <source>A character (or setup) without plugins of its own in an episode uses those of the closest earlier episode (Montage ▸ Characters).</source>
-        <translation>Un personnage (ou un réglage) sans plugins propres dans un épisode utilise ceux de l&apos;épisode précédent le plus proche (Montage ▸ Personnages).</translation>
-    </message>
-    <message>
         <location filename="../ui/application/settings_dialog.py" line="208"/>
         <source>Add the sound design</source>
         <translation>Ajouter le sound design</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/settings_dialog.py" line="211"/>
-        <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in the Montage tab).</source>
-        <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans l’onglet Montage).</translation>
     </message>
     <message>
         <location filename="../ui/application/settings_dialog.py" line="178"/>
@@ -4700,6 +4690,21 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/application/settings_dialog.py" line="178"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="184"/>
+        <source>Edit and Mix</source>
+        <translation>Montage et mixage</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="204"/>
+        <source>A character (or setup) without plugins of its own in an episode uses those of the closest earlier episode (Edit and Mix ▸ Characters).</source>
+        <translation>Un personnage (ou un réglage) sans plugins propres dans un épisode utilise ceux de l&apos;épisode précédent le plus proche (Montage et mixage ▸ Personnages).</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="211"/>
+        <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in Edit and Mix ▸ Before).</source>
+        <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans Montage et mixage ▸ Avant).</translation>
     </message>
     <message>
         <location filename="../ui/application/settings_dialog.py" line="215"/>
@@ -4725,11 +4730,6 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
         <location filename="../ui/application/settings_dialog.py" line="219"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/settings_dialog.py" line="221"/>
-        <source>Montage ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).</source>
-        <translation>Montage ▸ En cours : une sauvegarde est toujours gardée dans le projet Easy Saga (aussi dans l&apos;onglet).</translation>
     </message>
     <message>
         <location filename="../ui/application/settings_dialog.py" line="285"/>
@@ -5429,8 +5429,8 @@ grincement = creak</translation>
     <name>TakeColorSettings</name>
     <message>
         <location filename="../ui/application/take_color_settings.py" line="69"/>
-        <source>Same take colors in every feature (Rushes, Montage)</source>
-        <translation>Mêmes couleurs de prise partout (Rushes, Montage)</translation>
+        <source>Same take colors in every feature (Rushes, Edit and Mix)</source>
+        <translation>Mêmes couleurs de prise partout (Rushes, Montage et mixage)</translation>
     </message>
     <message>
         <location filename="../ui/application/take_color_settings.py" line="71"/>
@@ -5444,8 +5444,8 @@ grincement = creak</translation>
     </message>
     <message>
         <location filename="../ui/application/take_color_settings.py" line="73"/>
-        <source>Montage:</source>
-        <translation>Montage :</translation>
+        <source>Edit and Mix:</source>
+        <translation>Montage et mixage :</translation>
     </message>
 </context>
 <context>

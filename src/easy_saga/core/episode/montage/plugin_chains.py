@@ -1,9 +1,9 @@
 """The plugin chains of an episode: the effects on each character's folder track and each setup's, in the montage.
 
-Each episode keeps its own chains (`Episode.plugin_chains`), chosen in Montage ▸ Characters. A row without a chain of
-its own in an episode re-uses the closest earlier episode's (project order) when the user lets it ("Re-use the plugins
-of earlier episodes", on by default); a chain of its own, even empty, is never replaced. A chain can also be copied by
-hand from any other episode that has one for the same row (`list_reusable_chains`).
+Each episode keeps its own chains (`Episode.plugin_chains`), chosen in Edit and Mix ▸ Characters. A row without a chain
+of its own in an episode re-uses the closest earlier episode's (project order) when the user lets it ("Re-use the
+plugins of earlier episodes", on by default); a chain of its own, even empty, is never replaced. A chain can also be
+copied by hand from any other episode that has one for the same row (`list_reusable_chains`).
 """
 
 from collections.abc import Sequence

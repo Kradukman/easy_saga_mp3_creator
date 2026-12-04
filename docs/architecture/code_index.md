@@ -286,7 +286,7 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 - constants: DIALOG_GAP_SECONDS
 
 ## src/easy_saga/core/episode/montage/montage_projects.py
-The Reaper projects the app wrote for an episode, remembered so that Montage ▸ Ongoing can open them again.
+The Reaper projects the app wrote for an episode, remembered so that Edit and Mix ▸ Ongoing can open them again.
 - used by: ui.episode.montage.montage_section
 - functions: `remember_montage_project()`: The paths with `project_path` first (moved there if it was already in), the oldest dropped past 20.; `forget_montage_project()`: The paths without `project_path`.; `replace_montage_project()`: The paths with `new_path` in `old_path`'s place (and nowhere else).
 
@@ -2299,7 +2299,7 @@ Prepare an episode the first time it is opened, so its tabs switch at once after
 The Montage feature of an episode: a rough montage of its rushes, written as a Reaper project.
 
 ## src/easy_saga/ui/episode/montage/generated_projects_list.py
-Montage ▸ Ongoing: the Reaper projects the app wrote for the episode, to open one again without looking for it.
+Edit and Mix ▸ Ongoing: the Reaper projects the app wrote for the episode, to open one again without looking for it.
 - uses: core.episode.montage.reaper_backups, ui.common.file_reveal, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state
 - used by: ui.episode.montage.ongoing_montage_tab
 - class `_ProjectRow`
@@ -2315,7 +2315,7 @@ Montage ▸ Ongoing: the Reaper projects the app wrote for the episode, to open 
 - connects: self.projects_table.row_activated → self._on_row_activated
 
 ## src/easy_saga/ui/episode/montage/montage_characters_tab.py
-Montage ▸ Characters: the plugins of each character and of each of its recording setups, in this episode.
+Edit and Mix ▸ Characters: the plugins of each character and of each of its recording setups, in this episode.
 - uses: core.episode.montage.plugin_chains, core.episode.montage.reaper_fx_reading, core.episode.script.script_overview, core.project.project_characters, core.project.project_model, core.project.recording_setups, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.common.docking.dockable_area, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
 - used by: ui.episode.montage.montage_section
 - class `MontageCharactersTab`: The characters and their setups, the chosen row's plugins, and the plugins to drag onto it.
@@ -2366,7 +2366,7 @@ The Montage feature's Before tab: generate the rough montage of an episode's rus
 - connects: self.takes_choices.choices_changed → self.refresh
 
 ## src/easy_saga/ui/episode/montage/montage_takes_choices.py
-Montage ▸ Before ▸ Rushes: which clips go in the montage and how each character's takes are laid out.
+Edit and Mix ▸ Before ▸ Rushes: which clips go in the montage and how each character's takes are laid out.
 - uses: core.episode.montage.montage_model, core.episode.rushes.rush_transcript, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing
 - used by: ui.episode.montage.montage_tab
 - class `MontageTakesChoices`: The kinds of clip placed (each with its color) and the takes' layout.
@@ -2395,7 +2395,7 @@ The Montage feature's Ongoing tab: tidy the Reaper project of an episode being e
 - connects: self.tidy_button.clicked → self.tidy
 
 ## src/easy_saga/ui/episode/montage/plugin_catalog_panel.py
-Montage ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
+Edit and Mix ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
 - uses: core.reaper.reaper_plugins, ui.common.hint_label, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column
 - used by: ui.episode.montage.montage_characters_tab, ui.episode.montage.plugin_chain_panel
 - class `PluginCatalogPanel`: Search, Refresh, the categories and the plugins Reaper found.
@@ -2410,7 +2410,7 @@ Montage ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to dr
 - connects: self.search_field.textChanged → self._show_plugins
 
 ## src/easy_saga/ui/episode/montage/plugin_chain_panel.py
-Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
+Edit and Mix ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
 - uses: core.reaper.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state, ui.episode.montage.plugin_catalog_panel
 - used by: ui.episode.montage.montage_characters_tab
 - class `PluginChainPanel`: The title, a note, and the chain's table (✕, Plugin, Developer, Kind, Preset), ordered by dragging.
@@ -2422,7 +2422,7 @@ Montage ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins
 - connects: self.chain_table.view.clicked → self._on_cell_clicked
 
 ## src/easy_saga/ui/episode/montage/plugin_import_dialog.py
-Montage ▸ Ongoing ▸ Import plugins…: link each track of a Reaper project that has plugins to a character (or one of
+Edit and Mix ▸ Ongoing ▸ Import plugins…: link each track of a Reaper project that has plugins to a character (or
 - uses: core.episode.montage.reaper_fx_reading, core.project.project_model, core.reaper.reaper_plugins, core.reaper.reaper_project_reading, ui.common.hint_label, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
 - used by: ui.episode.montage.ongoing_montage_tab
 - class `_ImportRow`
@@ -2433,13 +2433,13 @@ Montage ▸ Ongoing ▸ Import plugins…: link each track of a Reaper project t
 - connects: buttons.rejected → self.reject
 
 ## src/easy_saga/ui/episode/montage/reaper_project_recovery.py
-Finding a Reaper project again from Montage ▸ Ongoing: choosing one (Choose…, Browse… for a project that is gone)
+Finding a Reaper project again from Edit and Mix ▸ Ongoing: choosing one (Choose…, Browse… for a project that is
 - uses: core.episode.montage.reaper_backups
 - used by: ui.episode.montage.ongoing_montage_tab
 - functions: `ask_reaper_project_path()`: A Reaper project the user picks (None: cancelled).; `restore_backup()`: Copy `backup` back to `project_path` (or where the user chooses when its folder is gone); the restored path, or
 
 ## src/easy_saga/ui/episode/montage/reaper_tidying_flow.py
-Tidying a Reaper project from Montage ▸ Ongoing, step by step, with the user's answers.
+Tidying a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers.
 - uses: core.common.file_writing, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_reading, ui.common.hint_label, ui.common.theme, ui.common.theme.spacing
 - used by: ui.episode.montage.ongoing_montage_tab
 - class `TidyingRequest`: What to tidy and where: the Reaper project, the Easy Saga project's folder (for the backup), the episode.

@@ -100,7 +100,7 @@ def get_element_title(element_key: str) -> str:
         SCRIPT_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Script"),
         RUSHES_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Rushes"),
         SOUND_DESIGN_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Sound design"),
-        MONTAGE_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Montage"),
+        MONTAGE_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Edit and Mix"),
         SCENES_ELEMENT_KEY: QCoreApplication.translate("NavigationLayout", "Scenes"),
         build_list_key("scene"): QCoreApplication.translate("NavigationLayout", "Scene list"),
         build_list_key("character"): QCoreApplication.translate("NavigationLayout", "Characters of the episode"),

@@ -1,4 +1,4 @@
-"""Montage ▸ Characters: the plugins of each character and of each of its recording setups, in this episode.
+"""Edit and Mix ▸ Characters: the plugins of each character and of each of its recording setups, in this episode.
 
 Three panels: on the left the episode's characters with their setups (`ui/common/character_setup_list.py`, as in
 Script ▸ Characters); on the right "Plugins of <character>" (`plugin_chain_panel.py`), the chosen row's chain; at the
@@ -7,11 +7,11 @@ go on its folder track, a setup's on its setup folder, when Before generates the
 character folder track".
 
 Each episode keeps its own lists (`plugin_chains`, saved with the episode: `plugin_chains_changed`). A row without a
-list of its own re-uses the closest earlier episode's when Settings ▸ General ▸ Montage lets it (the chain panel says
-so; a change makes it this episode's own); right-click a row ▸ "Re-use the plugins of" copies another episode's list
-(`core/episode/montage/plugin_chains.py`; `read_episodes_chains` gives every episode's lists, in project order). The
-normal voice row has none of its own (the character's row holds them), nor a speaker that is not one of the project's
-characters.
+list of its own re-uses the closest earlier episode's when Settings ▸ General ▸ Edit and Mix lets it (the chain panel
+says so; a change makes it this episode's own); right-click a row ▸ "Re-use the plugins of" copies another episode's
+list (`core/episode/montage/plugin_chains.py`; `read_episodes_chains` gives every episode's lists, in project order).
+The normal voice row has none of its own (the character's row holds them), nor a speaker that is not one of the
+project's characters.
 """
 
 from collections.abc import Callable

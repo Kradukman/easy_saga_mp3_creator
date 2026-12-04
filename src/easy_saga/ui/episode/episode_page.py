@@ -171,7 +171,7 @@ class EpisodePage(QWidget):
         )
 
     def _read_character_stats(self) -> list[CharacterStats]:
-        """The episode's characters as the script has them now (Montage ▸ Characters)."""
+        """The episode's characters as the script has them now (Edit and Mix ▸ Characters)."""
         return compute_character_stats(self.script_tab.state.corrected_script)
 
     def _read_montage_inputs(self) -> MontageInputs:
@@ -264,7 +264,7 @@ class EpisodePage(QWidget):
             SCRIPT_SECTION: self.tr("Script"),
             RUSHES_SECTION: self.tr("Rushes"),
             SOUND_DESIGN_SECTION: self.tr("Sound design"),
-            MONTAGE_SECTION: self.tr("Montage"),
+            MONTAGE_SECTION: self.tr("Edit and Mix"),
         }
         for tab_index, section in enumerate(self._tab_sections):
             self.section_tab_bar.setTabText(tab_index, section_titles[section])

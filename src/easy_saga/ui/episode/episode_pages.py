@@ -193,13 +193,13 @@ class EpisodePages(QStackedWidget):
             self.get_script_tab(tab_index).spelling.set_dictionary_words(dictionary_words)
 
     def set_project_folder(self, project_folder: Path | None) -> None:
-        """The project was opened or saved (None: not saved yet): Montage ▸ Ongoing keeps its backups there."""
+        """The project was opened or saved (None: not saved yet): Edit and Mix ▸ Ongoing keeps its backups there."""
         self._project_folder = project_folder
         for page_index in range(self.count()):
             self.get_episode_page(page_index).montage_section.set_project_folder(project_folder)
 
     def set_reaper_track_kinds(self, reaper_track_kinds: tuple[tuple[str, str], ...]) -> None:
-        """The kinds of Reaper tracks the project remembers: every episode's Montage ▸ Ongoing recognizes them."""
+        """The kinds of Reaper tracks the project remembers: every episode's Edit and Mix ▸ Ongoing recognizes them."""
         self._reaper_track_kinds = reaper_track_kinds
         for page_index in range(self.count()):
             self.get_episode_page(page_index).montage_section.ongoing_tab.set_saved_track_kinds(reaper_track_kinds)
@@ -284,7 +284,7 @@ class EpisodePages(QStackedWidget):
     # ----- Pages ------------------------------------------------------------
 
     def _list_episodes_chains(self) -> list[EpisodeChains]:
-        """Every episode's plugin lists, in the project's order (Montage ▸ Characters re-uses them)."""
+        """Every episode's plugin lists, in the project's order (Edit and Mix ▸ Characters re-uses them)."""
         return [
             EpisodeChains(
                 self.get_script_tab(page_index).get_episode().episode_id,

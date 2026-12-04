@@ -27,7 +27,7 @@ def test_the_montage_row_sets_the_clip_margin_and_shows_it_again(qtbot):
     settings_dialog = _build_dialog(qtbot)
     margin_spin_box = settings_dialog.clip_margin_spin_box
     assert (settings_dialog.montage_header.text(), settings_dialog.clip_margin_label.text()) == (
-        "Montage",
+        "Edit and Mix",
         "Clip margin:",
     )
     assert (margin_spin_box.minimum(), margin_spin_box.maximum(), margin_spin_box.suffix()) == (0.0, 5.0, " s")

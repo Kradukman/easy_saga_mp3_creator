@@ -22,7 +22,7 @@ Sound design (when included): a "Sound design" folder after the characters, its 
 sound to use of each cue on "Sound 1", the second on "Sound 2"…; only "Sound 1" is heard.
 
 Plugins (`MontageOptions.is_plugins_on_folders`): each character's folder gets the character's plugins, each setup
-folder the setup's (`MontageOptions.folder_plugins`: the episode's chains, chosen in Montage ▸ Characters).
+folder the setup's (`MontageOptions.folder_plugins`: the episode's chains, chosen in Edit and Mix ▸ Characters).
 
 Colors (`MontageColors`): the tracks of a Good take, Bad take and Improvisation folder get their kind's color, and every
 folder inside Characters (Characters included) the character folder color; Sound design has its own two colors.

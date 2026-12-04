@@ -1,4 +1,4 @@
-"""Montage ▸ Characters: the shared characters list, and the plugins of the chosen character or setup."""
+"""Edit and Mix ▸ Characters: the shared characters list, and the plugins of the chosen character or setup."""
 
 from PySide6.QtCore import QSettings
 

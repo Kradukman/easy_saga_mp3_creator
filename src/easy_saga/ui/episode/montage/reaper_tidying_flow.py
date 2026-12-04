@@ -1,4 +1,4 @@
-"""Tidying a Reaper project from Montage ▸ Ongoing, step by step, with the user's answers.
+"""Tidying a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers.
 
 1. The project is copied into the Easy Saga project's backups (`reaper_backups/<episode>/<name> <date>.rpp`) before
    anything else: if that fails, nothing is written.

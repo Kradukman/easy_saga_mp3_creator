@@ -1,5 +1,5 @@
-"""Finding a Reaper project again from Montage ▸ Ongoing: choosing one (Choose…, Browse… for a project that is gone)
-and restoring one of the copies the Easy Saga project keeps (`core/episode/montage/reaper_backups.py`).
+"""Finding a Reaper project again from Edit and Mix ▸ Ongoing: choosing one (Choose…, Browse… for a project that is
+gone) and restoring one of the copies the Easy Saga project keeps (`core/episode/montage/reaper_backups.py`).
 
 Restoring copies the backup back where the project was (the backup stays as it is); if that folder is gone too, the
 user chooses where. A project still there is replaced only after the user agrees, and is copied into the backups

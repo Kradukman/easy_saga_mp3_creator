@@ -1,4 +1,4 @@
-"""Montage ▸ Characters' "Plugins of <character>": plugins dropped at a place, moved by dragging, removed."""
+"""Edit and Mix ▸ Characters' "Plugins of <character>": plugins dropped at a place, moved by dragging, removed."""
 
 from dataclasses import replace
 

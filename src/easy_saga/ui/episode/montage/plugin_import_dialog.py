@@ -1,5 +1,5 @@
-"""Montage ▸ Ongoing ▸ Import plugins…: link each track of a Reaper project that has plugins to a character (or one of
-its setups), then import their plugins into the episode (Montage ▸ Characters).
+"""Edit and Mix ▸ Ongoing ▸ Import plugins…: link each track of a Reaper project that has plugins to a character (or
+one of its setups), then import their plugins into the episode (Edit and Mix ▸ Characters).
 
 One row per track or folder with plugins (`core/episode/montage/reaper_fx_reading.py`): its name (indented as in
 Reaper), its plugins (with their preset), the character or setup it goes to, and what that row has in the episode now.
@@ -68,7 +68,7 @@ class PluginImportDialog(QDialog):
         self.hint_label.setText(
             self.tr(
                 "The plugins of each linked track replace the episode's plugins of that character or setup, with their "
-                "presets and settings (Montage ▸ Characters). Click a Character cell to change the link."
+                "presets and settings (Edit and Mix ▸ Characters). Click a Character cell to change the link."
             )
         )
         self.duplicates_label = build_hint_label()

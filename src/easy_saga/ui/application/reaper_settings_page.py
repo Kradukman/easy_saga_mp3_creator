@@ -4,7 +4,7 @@
   a live status (receiving, nothing yet, port taken).
 - **Follow the script with Reaper's playhead:** Script ▸ Script highlights the lines under the playhead, in the color
   chosen here.
-- **Reaper's folder:** where Reaper keeps its plugin lists and presets (the Plugins panel of Montage ▸ Characters).
+- **Reaper's folder:** where Reaper keeps its plugin lists and presets (the Plugins panel of Edit and Mix ▸ Characters).
 """
 
 from PySide6.QtWidgets import (

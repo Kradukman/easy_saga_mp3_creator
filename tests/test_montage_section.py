@@ -38,7 +38,7 @@ def test_ongoing_is_the_second_tab_and_tidies_a_reaper_project(qtbot):
     montage_section.view_selector.view_buttons[ONGOING_VIEW].click()
 
     assert montage_section.tab_pages.currentWidget() is montage_section.ongoing_tab
-    assert montage_section.ongoing_tab.title_label.text() == "Ongoing montage"
+    assert montage_section.ongoing_tab.title_label.text() == "Edit and Mix ▸ Ongoing"
     assert montage_section.ongoing_tab.tidy_button.text() == "Tidy the Reaper project"
     montage_section.show_tab(ONGOING_TAB_INDEX)
     assert montage_section.view_selector.view_buttons[ONGOING_VIEW].isChecked()

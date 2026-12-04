@@ -1,4 +1,4 @@
-"""Montage ▸ Ongoing: a Reaper project dropped, its other tracks' kinds, then tidied with a backup in the project.
+"""Edit and Mix ▸ Ongoing: a Reaper project dropped, its other tracks' kinds, then tidied with a backup in the project.
 
 What the tidying does to the tracks is tested in `test_reaper_project_tidying.py`; here, the tab's wiring: the
 project read, the kinds listed and chosen, the backup, the result written where the user chose, the questions."""

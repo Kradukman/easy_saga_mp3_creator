@@ -1,4 +1,5 @@
-"""The shared list of an episode's characters and their recording setups (Script ▸ Characters, Montage ▸ Characters)."""
+"""The shared list of an episode's characters and their recording setups (Script ▸ Characters, Edit and Mix ▸
+Characters)."""
 
 from easy_saga.core.episode.script.script_overview import CharacterStats
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup

@@ -325,7 +325,7 @@ def test_the_view_menu_lists_the_areas_shown_and_away(window):
     menu = window.menus.undock_menu
     window.docking_menu.fill()
     actions = {action.text(): action for action in menu.actions()}
-    assert "Takes table" in actions and "Montage" not in actions
+    assert "Takes table" in actions and "Edit and Mix" not in actions
     actions["Takes table"].trigger()
     assert _get_area(window, TABLE).is_away()
     window.show_page(ACTORS_PAGE_KEY)

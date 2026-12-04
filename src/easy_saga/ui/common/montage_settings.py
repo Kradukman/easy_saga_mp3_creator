@@ -2,8 +2,8 @@
 General, read by the Montage tab when it builds a montage (the sound design and the colors are also set in the tab
 itself: one value, shown in both; the kinds and the layout in the tab only).
 
-Also how Montage ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the settings),
-and the kinds of tracks tidied with the characters (in the tab only)."""
+Also how Edit and Mix ▸ Ongoing tidies a Reaper project: the original edited or a new one written (also in the
+settings), and the kinds of tracks tidied with the characters (in the tab only)."""
 
 from dataclasses import fields, replace
 
@@ -87,7 +87,7 @@ def save_is_plugins_on_folders(is_on_folders: bool) -> None:
 
 def read_is_plugins_reused() -> bool:
     """Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier
-    episode (on until the user turns it off in Settings ▸ General ▸ Montage)."""
+    episode (on until the user turns it off in Settings ▸ General ▸ Edit and Mix)."""
     return QSettings().value(MONTAGE_REUSE_PLUGINS_SETTING, True, bool)
 
 

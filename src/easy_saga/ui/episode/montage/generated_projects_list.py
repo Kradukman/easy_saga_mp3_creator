@@ -1,4 +1,4 @@
-"""Montage ▸ Ongoing: the Reaper projects the app wrote for the episode, to open one again without looking for it.
+"""Edit and Mix ▸ Ongoing: the Reaper projects the app wrote for the episode, to open one again without looking for it.
 
 The list holds the projects generated in the Before tab and those Tidy wrote as new files (`Episode.
 montage_project_paths`, the latest first). A double-click or Enter opens one (`project_chosen`); a project whose file

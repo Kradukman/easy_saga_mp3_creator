@@ -66,11 +66,11 @@ class TakeColorSettings(QWidget):
             row.show_saved_colors()
 
     def retranslate(self) -> None:
-        self.shared_check_box.setText(self.tr("Same take colors in every feature (Rushes, Montage)"))
+        self.shared_check_box.setText(self.tr("Same take colors in every feature (Rushes, Edit and Mix)"))
         row_titles = {
             None: self.tr("Every feature:"),
             TakeColorFeature.RUSHES: self.tr("Rushes:"),
-            TakeColorFeature.MONTAGE: self.tr("Montage:"),
+            TakeColorFeature.MONTAGE: self.tr("Edit and Mix:"),
         }
         for feature, row in self.rows.items():
             row.title_label.setText(row_titles[feature])
