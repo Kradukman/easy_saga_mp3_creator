@@ -1066,67 +1066,67 @@
 <context>
     <name>GeneratedProjectsList</name>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="69"/>
-        <source>Generated Reaper projects (double-click to open)</source>
-        <translation>Projets Reaper générés (double-cliquez pour ouvrir)</translation>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="74"/>
+        <source>Generated Reaper projects (double-click or drag to open)</source>
+        <translation>Projets Reaper générés (double-cliquez ou glissez pour ouvrir)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="74"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="79"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="80"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="85"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="83"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="88"/>
         <source>Written</source>
         <translation>Écrit le</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="90"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="95"/>
         <source>File not found: {0}</source>
         <translation>Fichier introuvable : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="94"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="99"/>
         <source>File not found</source>
         <translation>Fichier introuvable</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="100"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="105"/>
         <source>Open</source>
         <translation>Ouvrir</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="106"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="111"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="107"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="112"/>
         <source>Show where the project is now</source>
         <translation>Indiquer où se trouve le projet maintenant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="111"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="116"/>
         <source>Remove from the list</source>
         <translation>Retirer de la liste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="125"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="130"/>
         <source>{0} could not be shown.</source>
         <translation>{0} n&apos;a pas pu être affiché.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="129"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="134"/>
         <source>Use a backup</source>
         <translation>Utiliser une sauvegarde</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/generated_projects_list.py" line="138"/>
+        <location filename="../ui/episode/montage/generated_projects_list.py" line="143"/>
         <source>No backup</source>
         <translation>Aucune sauvegarde</translation>
     </message>
@@ -1896,17 +1896,17 @@
 <context>
     <name>MontageSection</name>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="86"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="85"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="87"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="86"/>
         <source>Before</source>
         <translation>Avant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="88"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="87"/>
         <source>Ongoing</source>
         <translation>En cours</translation>
     </message>
@@ -2395,8 +2395,8 @@
     </message>
     <message>
         <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="203"/>
-        <source>Drop here the Reaper project of the episode being edited (or choose it, or double-click one the app wrote below). Tidy gathers each character&apos;s clips on the fewest tracks (&quot;Joe 1&quot;, &quot;Joe 2&quot;…, all heard; a folder per setup stays) and removes the empty tracks and folders. A character&apos;s folder is found by its name, or because it is in the Characters folder; choose Character for the others. Close the project in Reaper first.</source>
-        <translation>Déposez ici le projet Reaper de l&apos;épisode en cours de montage (ou choisissez-le, ou double-cliquez sur un projet écrit par l&apos;application, ci-dessous). Ranger regroupe les clips de chaque personnage sur le moins de pistes possible (« Joe 1 », « Joe 2 »…, toutes audibles ; un dossier par dispositif reste) et supprime les pistes et dossiers vides. Le dossier d&apos;un personnage est trouvé par son nom, ou parce qu&apos;il est dans le dossier Personnages ; choisissez Personnage pour les autres. Fermez d&apos;abord le projet dans Reaper.</translation>
+        <source>Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one the app wrote below). Tidy gathers each character&apos;s clips on the fewest tracks (&quot;Joe 1&quot;, &quot;Joe 2&quot;…, all heard; a folder per setup stays) and removes the empty tracks and folders. A character&apos;s folder is found by its name, or because it is in the Characters folder; choose Character for the others. Close the project in Reaper first.</source>
+        <translation>Déposez ici le projet Reaper de l&apos;épisode en cours de montage (ou choisissez-le, ou double-cliquez sur un projet écrit par l&apos;application, ci-dessous, ou glissez-le). Ranger regroupe les clips de chaque personnage sur le moins de pistes possible (« Joe 1 », « Joe 2 »…, toutes audibles ; un dossier par dispositif reste) et supprime les pistes et dossiers vides. Le dossier d&apos;un personnage est trouvé par son nom, ou parce qu&apos;il est dans le dossier Personnages ; choisissez Personnage pour les autres. Fermez d&apos;abord le projet dans Reaper.</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="210"/>
@@ -4551,42 +4551,42 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ShortcutsPage</name>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="82"/>
+        <location filename="../ui/application/shortcuts_page.py" line="84"/>
         <source>Reset to the default shortcut</source>
         <translation>Rétablir le raccourci par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="92"/>
+        <location filename="../ui/application/shortcuts_page.py" line="94"/>
         <source>Action</source>
         <translation>Action</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="92"/>
+        <location filename="../ui/application/shortcuts_page.py" line="94"/>
         <source>Shortcut</source>
         <translation>Raccourci</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="92"/>
+        <location filename="../ui/application/shortcuts_page.py" line="94"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="93"/>
+        <location filename="../ui/application/shortcuts_page.py" line="95"/>
         <source>Search an action…</source>
         <translation>Chercher une action…</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="94"/>
+        <location filename="../ui/application/shortcuts_page.py" line="96"/>
         <source>Reset all</source>
         <translation>Tout rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="117"/>
+        <location filename="../ui/application/shortcuts_page.py" line="119"/>
         <source>Shortcut already used</source>
         <translation>Raccourci déjà utilisé</translation>
     </message>
     <message>
-        <location filename="../ui/application/shortcuts_page.py" line="118"/>
+        <location filename="../ui/application/shortcuts_page.py" line="120"/>
         <source>{0} is already the shortcut of “{1}”. Use it here instead?</source>
         <translation>{0} est déjà le raccourci de « {1} ». L’utiliser ici à la place ?</translation>
     </message>

@@ -6,7 +6,9 @@ project read, the kinds listed and chosen, the backup, the result written where 
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
@@ -261,3 +263,27 @@ def test_restoring_over_a_project_still_there_asks_first_and_backs_it_up(qtbot, 
         backup.path.read_text(encoding="utf-8") for backup in ongoing_tab.generated_projects.find_backups(project_path)
     ]
     assert "changed since" in kept_texts  # the project as it was, backed up first
+
+
+def test_a_project_dragged_from_the_list_and_dropped_on_the_tab_opens_there(qtbot, tmp_path):
+    project_path = _write_project(tmp_path)
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+    ongoing_tab.resize(800, 600)
+    ongoing_tab.show()
+    ongoing_tab.set_generated_projects((str(project_path),))
+    projects_table = ongoing_tab.generated_projects.projects_table
+    mime_data = projects_table.row_drag.build_mime_data(projects_table.rows)
+    drop_point = QPointF(ongoing_tab.rect().center())
+    actions = Qt.DropAction.CopyAction | Qt.DropAction.MoveAction
+
+    QApplication.sendEvent(
+        ongoing_tab,
+        QDragEnterEvent(drop_point, actions, mime_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier),
+    )
+    QApplication.sendEvent(
+        ongoing_tab,
+        QDropEvent(drop_point, actions, mime_data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier),
+    )
+
+    assert ongoing_tab.file_label.text() == str(project_path)
+    assert _track_names(project_path)[0] == "Characters"

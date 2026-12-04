@@ -112,3 +112,14 @@ def test_show_in_finder_shows_the_project_or_the_folder_of_one_that_is_gone(qtbo
 
     assert [reveal_action.isEnabled() for reveal_action in reveal_actions] == [True, True, False]
     assert shown == [written_path, tmp_path]
+
+
+def test_a_project_is_dragged_as_its_file_and_one_that_is_gone_carries_nothing(qtbot, tmp_path):
+    written_path = tmp_path / "Episode 1.rpp"
+    written_path.write_text("<REAPER_PROJECT\n>\n", encoding="utf-8")
+    projects_list = _build_list(qtbot, (written_path, tmp_path / "gone.rpp"))
+    written_row, missing_row = projects_list.projects_table.rows
+    drag = projects_list.projects_table.row_drag
+
+    assert [Path(url.toLocalFile()) for url in drag.build_mime_data([written_row]).urls()] == [written_path]
+    assert drag.build_mime_data([missing_row]).urls() == []

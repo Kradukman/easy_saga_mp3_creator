@@ -200,8 +200,8 @@ class OngoingMontageTab(DockableArea):
         self.title_label.setText(self.tr("Ongoing montage"))
         self.explanation_label.setText(
             self.tr(
-                "Drop here the Reaper project of the episode being edited (or choose it, or double-click one the app "
-                "wrote below). Tidy gathers each "
+                "Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one "
+                "the app wrote below). Tidy gathers each "
                 'character\'s clips on the fewest tracks ("Joe 1", "Joe 2"…, all heard; a folder per setup stays) '
                 "and removes the empty tracks and folders. A character's folder is found by its name, or because it "
                 "is in the Characters folder; choose Character for the others. Close the project in Reaper first."

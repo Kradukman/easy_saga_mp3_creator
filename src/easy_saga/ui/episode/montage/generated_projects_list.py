@@ -5,7 +5,9 @@ montage_project_paths`, the latest first). A double-click or Enter opens one (`p
 is gone is in italics and does not open. Its right-click menu: Open; Show in Finder / File Explorer
 (`file_reveal.py`; a project that is gone: its folder); Browse… for a file that is gone (`reconnect_requested`); Use a
 backup ▸ the copies the Easy Saga project keeps of it, newest first (`restore_requested`; the owner gives
-`find_backups`); Remove from the list (`project_forgotten`). The list is hidden while it is empty.
+`find_backups`); Remove from the list (`project_forgotten`). A row is dragged as its file (a file URL, as Finder
+drags it): dropped on the Ongoing tab it opens there (the tab's `FileDrop`), on Finder or Reaper too. The list is hidden
+while it is empty.
 """
 
 from collections.abc import Callable
@@ -13,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QDateTime, QLocale, Signal
+from PySide6.QtCore import QDateTime, QLocale, QUrl, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QLabel, QMenu, QMessageBox, QVBoxLayout, QWidget
 
@@ -24,6 +26,7 @@ from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
 from easy_saga.ui.common.theme.style_state import set_text_role
 
+FILE_URLS_MIME_TYPE = "text/uri-list"  # files dragged as Finder drags them
 _SHOWN_ROW_COUNT = 4  # the list's height, in rows (with its header): the tracks' list below gets the rest
 _ROW_HEIGHT_IN_LINES = 2  # a row with its padding, in lines of text
 
@@ -49,6 +52,8 @@ class GeneratedProjectsList(QWidget):
         self.projects_table = DataTable(self._build_columns(), row_key=lambda row: row.path)
         self.projects_table.row_activated.connect(self._on_row_activated)
         self.projects_table.add_row_actions = self._add_project_actions
+        # Dragged as a file (as from Finder): dropped on the Ongoing tab it opens there; on Finder or Reaper too.
+        self.projects_table.enable_row_drag(FILE_URLS_MIME_TYPE, _encode_project_urls)
         self.find_backups: Callable[[Path], list[ProjectBackup]] = lambda _project_path: []
         row_height = self.fontMetrics().height() * _ROW_HEIGHT_IN_LINES
         self.projects_table.setMaximumHeight(row_height * (_SHOWN_ROW_COUNT + 1))
@@ -66,7 +71,7 @@ class GeneratedProjectsList(QWidget):
         self.setVisible(bool(project_paths))
 
     def retranslate(self) -> None:
-        self.title_label.setText(self.tr("Generated Reaper projects (double-click to open)"))
+        self.title_label.setText(self.tr("Generated Reaper projects (double-click or drag to open)"))
 
     def _build_columns(self) -> list[TableColumn]:
         return [
@@ -146,6 +151,15 @@ class GeneratedProjectsList(QWidget):
 def _format_moment(moment: datetime) -> str:
     """A date and time as the user's language writes them, short."""
     return QLocale().toString(QDateTime(moment), QLocale.FormatType.ShortFormat)
+
+
+def _encode_project_urls(rows: list[_ProjectRow]) -> bytes:
+    """The dragged projects as file URLs, one per line; a project whose file is gone carries nothing (refused)."""
+    return b"".join(
+        bytes(QUrl.fromLocalFile(str(row.path)).toEncoded()) + b"\r\n"
+        for row in rows
+        if row.modified_seconds is not None
+    )
 
 
 def _read_project_row(project_path: Path) -> _ProjectRow:

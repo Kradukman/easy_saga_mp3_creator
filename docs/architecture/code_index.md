@@ -2226,6 +2226,7 @@ Montage ▸ Ongoing: the Reaper projects the app wrote for the episode, to open 
 - class `GeneratedProjectsList`: The section title and the table of the episode's generated Reaper projects.
   - signals: project_chosen(object), project_forgotten(object), reconnect_requested(object), restore_requested(object, object)
   - methods: __init__, set_project_paths, retranslate (+8 private)
+- constants: FILE_URLS_MIME_TYPE
 - connects: backup_action.triggered → lambda _checked=False, backup=backup: self.restore_requested.emit(pro…
 - connects: browse_action.triggered → lambda: self.reconnect_requested.emit(row.path)
 - connects: forget_action.triggered → lambda: self.project_forgotten.emit(row.path)

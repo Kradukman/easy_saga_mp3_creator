@@ -464,7 +464,8 @@ Generated projects: `MontageTab.project_generated` and `OngoingMontageTab.projec
 `MontageSection.montage_project_paths` (saved as `Episode.montage_project_paths`, `"montage_projects"`; read back by
 `EpisodePage.get_episode`; `generated_projects_changed` → `EpisodePages._on_episode_page_changed`) →
 `OngoingMontageTab.set_generated_projects` → `generated_projects_list.py` (`GeneratedProjectsList`, a `DataTable`;
-`row_activated` → `project_chosen` → `open_reaper_project`; a missing file in italics; menu Show in Finder →
+`row_activated` → `project_chosen` → `open_reaper_project`; a row dragged as a file URL (`enable_row_drag("text/uri-list")`)
+→ the tab's `FileDrop` → `open_reaper_project`; a missing file in italics; menu Show in Finder →
 `file_reveal.reveal_in_file_manager`, Remove → `project_forgotten`,
 Browse… → `reconnect_requested`, Use a backup ▸ → `restore_requested`) → `OngoingMontageTab` with
 `reaper_project_recovery.py` (`ask_reaper_project_path`, shared with Choose…; `restore_backup`: copy back where it
