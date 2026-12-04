@@ -10,7 +10,13 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
+from easy_saga.core.episode.montage.montage_model import (
+    MontageClip,
+    MontageFolder,
+    MontagePlace,
+    MontagePlan,
+    MontageTrack,
+)
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
@@ -23,6 +29,7 @@ from easy_saga.ui.episode.montage import reaper_tidying_flow
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.montage.ongoing_montage_tab import OngoingMontageTab
 from easy_saga.ui.main_window import MainWindow
+from place_fixtures import DIALOGS, PLACE_LINES, SCRIPT_PLACES, generate_places_project, swap_the_clips
 
 
 def _clip(position):
@@ -287,3 +294,34 @@ def test_a_project_dragged_from_the_list_and_dropped_on_the_tab_opens_there(qtbo
 
     assert ongoing_tab.file_label.text() == str(project_path)
     assert _track_names(project_path)[0] == "Characters"
+
+
+def test_the_places_automation_moves_to_the_dialogs_new_times_on_its_own_button(qtbot, tmp_path):
+    project_path = tmp_path / "Episode 1.rpp"
+    project_path.write_text(
+        swap_the_clips(generate_places_project()), encoding="utf-8"
+    )  # the user put Forêt's dialog first
+    places = tuple(MontagePlace(place.key, place.name) for place in SCRIPT_PLACES)
+    ongoing_tab = OngoingMontageTab(
+        lambda: MontageInputs("Episode 1", DIALOGS, (), {}, episode_id="e1", places=places, place_lines=PLACE_LINES)
+    )
+    qtbot.addWidget(ongoing_tab)
+    ongoing_tab.set_project_folder(tmp_path / "saga")
+    assert not ongoing_tab.move_places_button.isEnabled()  # no project yet
+
+    ongoing_tab.open_reaper_project(project_path)
+    assert ongoing_tab.move_places_button.isEnabled() and ongoing_tab.tidy_button.isEnabled()
+    move = ongoing_tab.move_places_automation()
+
+    assert move.moved_place_names == ("Taverne", "Forêt")
+    assert "PT 3.00000000 0 1" in project_path.read_text(encoding="utf-8")  # the Taverne plays from 3 s now
+    assert ongoing_tab.status_label.text().startswith("Places' automation moved: Taverne, Forêt.")
+    assert list((tmp_path / "saga" / REAPER_BACKUPS_FOLDER_NAME / "e1").iterdir())  # backed up first
+
+
+def test_a_project_without_place_containers_has_no_automation_to_move(qtbot, tmp_path):
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+
+    ongoing_tab.open_reaper_project(_write_project(tmp_path))
+
+    assert ongoing_tab.tidy_button.isEnabled() and not ongoing_tab.move_places_button.isEnabled()

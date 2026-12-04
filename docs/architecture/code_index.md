@@ -228,7 +228,7 @@ The values of the configuration files: a class per file, a class per table of th
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
-- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, ml.model_result_cache, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
+- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, ml.model_result_cache, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
@@ -261,26 +261,38 @@ An episode's montage: its clips laid out by character, setup and kind of take, a
 
 ## src/easy_saga/core/episode/montage/montage_model.py
 The montage's data: what the user chooses (names, colors, options) and what the montage holds (folders, tracks,
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.take_kind_colors, core.reaper.reaper_plugins
-- used by: core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.montage.rush_tracks, ui.common.montage_color_buttons, ui.common.montage_settings, ui.episode.montage.montage_names, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices
+- uses: core.episode.montage.script_places, core.episode.rushes.rush_transcript, core.episode.rushes.take_kind_colors, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins
+- used by: core.episode.montage.montage_places, core.episode.montage.montage_plan, core.episode.montage.reaper_project, core.episode.montage.rush_tracks, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.episode.montage.montage_names, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
   - methods: get_kind_label
 - class `TakesLayout`: How a character's takes are laid out in its folder.
+- class `PlacesLayout`: Where the places' effects go: a track per place in a Places folder, or every place on one track.
+- class `OneTrackRouting`: How the voices reach the places' one track.
+- class `PlaceTrackRouting`: How the voices reach each place's track.
+- class `MontagePlace`: A place of the script and the plugins of its container (Edit and Mix ▸ Places).
+- class `MontagePlacesOptions`: The places put in the montage: each with its plugins, where the script says each place starts (and its
 - class `MontageColors`: The colors of the montage's tracks and folders, "#rrggbb" ("" leaves Reaper's own color): the take tracks in the
   - methods: get_kind_color
 - class `MontageOptions`: What the user chose for the montage.
   - methods: is_tag_included, is_kind_included
 - class `MontageClip`: A passage of a rush placed in the montage.
+- class `MontageReceive`: A send a track receives from a folder of the montage (by its name), its volume automated when there are
 - class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage. Its color is
 - class `MontageFolder`: A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own.
   - methods: list_tracks
-- class `MontagePlan`: The montage: the Characters folder (one folder per character inside), then the Sound design folder (each None
+- class `MontagePlan`: The montage: the Characters folder (one folder per character inside), then the Sound design folder, then the
   - methods: character_folders, list_folders, list_tracks, count_clips, count_sound_clips
 - constants: GOOD_TAG, BAD_TAG, IMPROVISATION_TAG, TAGS_IN_ORDER, DEFAULT_CLIP_FADE_SECONDS
 
+## src/easy_saga/core/episode/montage/montage_places.py
+The Places folder of a montage: each place's plugins in a container named after it, played only in that place.
+- uses: core.episode.montage.montage_model, core.episode.montage.place_ranges, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain
+- used by: core.episode.montage.montage_plan
+- functions: `build_places_folder()`: The Places folder (see the module's docstring); None without places or without voices.
+
 ## src/easy_saga/core/episode/montage/montage_plan.py
 The rough montage of an episode: its rushes' clips laid out as folders and tracks, before any file format.
-- uses: core.episode.montage.montage_model, core.episode.montage.montage_sound_cues, core.episode.montage.plugin_chains, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
+- uses: core.episode.montage.montage_model, core.episode.montage.montage_places, core.episode.montage.montage_sound_cues, core.episode.montage.place_ranges, core.episode.montage.plugin_chains, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.project_characters, core.project.project_model, core.project.recording_setups
 - used by: ui.episode.montage.montage_tab
 - functions: `build_montage_plan()`: The montage of an episode from its script's dialogs (in reading order) and its rushes' linked clips; with the
 - constants: DIALOG_GAP_SECONDS
@@ -296,6 +308,22 @@ The sound cues of an episode as the montage places them: each sound-design line 
 - used by: core.episode.montage.montage_plan, ui.episode.episode_page, ui.episode.montage.montage_tab
 - class `MontageSoundCue`: A sound-design line of the script and the audio files to place for it.
 - functions: `list_montage_sound_cues()`: Every sound cue of the script, in reading order, with its sounds to use (none when it has no recommendations).
+
+## src/easy_saga/core/episode/montage/place_automation.py
+Edit and Mix ▸ Ongoing ▸ Move the places' automation: a project being edited gets its places' switching again.
+- uses: core.common.file_writing, core.episode.montage.place_ranges, core.episode.montage.reaper_fx_reading, core.episode.montage.script_places, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.playhead_lines, core.reaper.reaper_envelopes, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading, core.reaper.reaper_text
+- used by: ui.episode.montage.ongoing_montage_tab
+- class `PlaceScript`: What the script says of its places: the places, where each starts, and the dialogs the clips are linked to.
+- class `AutomationMove`: The project with its places' automation moved, the places moved and those without a container.
+- functions: `choose_places_project_path()`: The new project written next to the original: "<name> places.rpp" ("<name> places 2.rpp" if taken).; `has_place_containers()`: Whether a track of the project has a container named after one of the places.; `move_place_automation()`: The project with each place's switching where its dialogs are now (see the module's docstring).
+
+## src/easy_saga/core/episode/montage/place_ranges.py
+When each place is heard in a montage: from the script's place lines and the dialogs placed in time.
+- uses: core.episode.montage.script_places
+- used by: core.episode.montage.montage_places, core.episode.montage.montage_plan, core.episode.montage.place_automation
+- class `PlacedSlot`: A dialog (or sound cue) of the script placed in time: its line, its start and its end in seconds.
+- class `PlaceRange`: A time when a place is heard.
+- functions: `find_place_of_line()`: The place a line of the script is in: the last place line before it in its scene, else None.; `build_place_ranges()`: The places' times, in time order (see the module's docstring).; `list_place_times()`: The (start, end) times of one place.
 
 ## src/easy_saga/core/episode/montage/plugin_chains.py
 The plugin chains of an episode: the effects on each character's folder track, each setup's and each place's.
@@ -320,16 +348,16 @@ The copies of Reaper projects the Easy Saga project keeps (`reaper_backups/<epis
 ## src/easy_saga/core/episode/montage/reaper_fx_reading.py
 The plugins of a Reaper project's tracks, read back with their settings, and what each track is for.
 - uses: core.episode.montage.plugin_chains, core.episode.montage.script_places, core.episode.script.name_matching, core.project.project_model, core.reaper.reaper_plugins, core.reaper.reaper_project_reading, core.reaper.reaper_text
-- used by: ui.episode.montage.mapping_tab, ui.episode.montage.plugin_mapping_table
+- used by: core.episode.montage.place_automation, ui.episode.montage.mapping_tab, ui.episode.montage.plugin_mapping_table
 - class `FxContainer`: A container of a chain: its name, its plugins, and how many of them could not be read.
 - class `TrackPlugins`: A track (or folder) with plugins, or one of its containers (`container_name`): where it is, its plugins, how many
   - methods: row_key
 - class `_Names`: What the tracks' and containers' names are matched to.
-- functions: `read_fx_chain()`: The plugins of an `<FXCHAIN>` chunk's stripped lines, in order, and the number of plugins of another kind.; `match_track()`: The character (and setup) a track's name is for, or None.; `match_name()`: The character (and setup) a track's or container's name is for, else the place, else None.; `has_plugins()`: Whether a track of the project has effects.; `list_tracks_with_plugins()`: Every track or folder of the project with plugins, in order, each followed by its containers; each row with
+- functions: `read_fx_chain()`: The plugins of an `<FXCHAIN>` chunk's stripped lines, in order, and the number of plugins of another kind.; `match_track()`: The character (and setup) a track's name is for, or None.; `match_name()`: The character (and setup) a track's or container's name is for, else the place, else None.; `has_plugins()`: Whether a track of the project has effects.; `list_tracks_with_plugins()`: Every track or folder of the project with plugins, in order, each followed by its containers; each row with; `read_container_name()`: The name of a container from its first line (`<CONTAINER Container Taverne`): the user's, else Reaper's kind
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
-- uses: core.episode.montage.montage_model, core.reaper.reaper_folders, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_text
+- uses: core.episode.montage.montage_model, core.reaper.reaper_envelopes, core.reaper.reaper_folders, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_text
 - used by: ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets).; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
@@ -361,9 +389,10 @@ The montage's "track per rush" layout, and the cutting of a rush's clip shared b
 ## src/easy_saga/core/episode/montage/script_places.py
 The places of an episode's script: its "Place and ambience" lines, grouped by the place they name.
 - uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_overview
-- used by: core.episode.montage.reaper_fx_reading, ui.episode.episode_page, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.places_tab, ui.episode.montage.plugin_mapping_table
+- used by: core.episode.montage.montage_model, core.episode.montage.place_automation, core.episode.montage.place_ranges, core.episode.montage.reaper_fx_reading, ui.common.montage_places_choices, ui.episode.episode_page, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab, ui.episode.montage.plugin_mapping_table
 - class `ScriptPlace`: A place of the script: its key, its name as first written, and the lines that name it, in reading order.
-- functions: `build_place_key()`: The key of a place's name: its folded words ("[Pont d'atterrissage]" → "pont d atterrissage").; `list_places()`: The script's places, in order of first appearance.; `match_place()`: The place a Reaper track or container is named after: the same words, else the place's name inside it.
+- class `PlaceLines`: Where the script says each place starts (line → place key) and where its scenes start: a place lasts until
+- functions: `list_place_lines()`: The place lines and scene lines of the script.; `build_place_key()`: The key of a place's name: its folded words ("[Pont d'atterrissage]" → "pont d atterrissage").; `list_places()`: The script's places, in order of first appearance.; `match_place()`: The place a Reaper track or container is named after: the same words, else the place's name inside it.
 
 ## src/easy_saga/core/episode/rushes/__init__.py
 An episode's rushes: what the project keeps about each audio file (its transcript).
@@ -446,7 +475,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file, core.episode.script.line_anchor
-- used by: core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.playhead_follow
+- used by: core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.place_automation, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_transcription, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.playhead_follow
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -457,7 +486,7 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
 The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.montage.montage_plan, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, ui.common.episode_selection, ui.common.take_kind_presentation, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.playhead_follow, ui.episode.script.script_cursor_selection
+- used by: core.episode.montage.montage_plan, core.episode.montage.place_automation, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, ui.common.episode_selection, ui.common.take_kind_presentation, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.playhead_follow, ui.episode.script.script_cursor_selection
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
 - functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialogs_at()`: The speeches these script lines are a part of, in script order.; `find_dialog_in_speech()`: The dialog of a character line or an indication of a speech (its first and last lines): the next one of the
 
@@ -797,7 +826,7 @@ When two character names are the same name, and where a name is written in a tex
 ## src/easy_saga/core/episode/script/playhead_lines.py
 The script's lines under Reaper's playhead: the dialog a heard clip plays, or what lies between two dialogs.
 - uses: core.common.text_folding, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.episode.script.line_types, core.reaper.reaper_project_clips
-- used by: ui.episode.script.playhead_follow
+- used by: core.episode.montage.place_automation, ui.episode.script.playhead_follow
 - class `DialogClip`: A heard clip of the project and the dialog it plays (its first script line).
 - class `PlayheadLines`: The script lines to highlight: those of the dialogs played, or those between two dialogs.
 - functions: `map_dialog_clips()`: The heard clips that play a dialog, with it, in project order.; `find_playhead_lines()`: The lines to highlight when the playhead is at `seconds` (see the module's docstring).; `list_between_line_indexes()`: The lines highlighted between two dialogs: those holding a direction (indication, sound design, music, place)
@@ -966,6 +995,13 @@ The rushes' transcripts in the project folder: one .srt file each, listed in the
 ## src/easy_saga/core/reaper/__init__.py
 Reaper's formats and protocols, without any feature's logic: its project files (`.rpp`: reading, folder depths,
 
+## src/easy_saga/core/reaper/reaper_envelopes.py
+Automation envelopes in a Reaper project: an effect's bypass, a send's volume.
+- uses: core.reaper.reaper_text
+- used by: core.episode.montage.montage_model, core.episode.montage.montage_places, core.episode.montage.place_automation, core.episode.montage.reaper_project, core.reaper.reaper_fx_chain
+- functions: `write_bypass_envelope()`: The `<PARMENV>` of an effect's bypass (`parameter_count`: its parameters; a container: 0).; `write_send_volume_envelope()`: The `<AUXVOLENV>` of a send, after its `AUXRECV` line (amplitudes: 1 for 0 dB, 0 silent).; `build_switch_points()`: Square points: `inside_value` during each (start, end) range, `outside_value` before, between and after.; `replace_envelope_points()`: An envelope chunk with new points: its `PT` lines replaced where the first one was (before its closing `>`
+- constants: EFFECT_PLAYS, EFFECT_BYPASSED, SEND_HEARD, SEND_SILENT, CONTAINER_PARAMETER_COUNT
+
 ## src/easy_saga/core/reaper/reaper_folders.py
 Reaper's folders in a project file: tracks are a flat list, and each track's `ISBUS` says how the folder depth
 - used by: core.episode.montage.reaper_project, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_reading
@@ -973,9 +1009,10 @@ Reaper's folders in a project file: tracks are a flat list, and each track's `IS
 
 ## src/easy_saga/core/reaper/reaper_fx_chain.py
 A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
-- uses: core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_text
-- used by: core.episode.montage.reaper_project
-- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins); a VST's; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name.
+- uses: core.reaper.reaper_envelopes, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_text
+- used by: core.episode.montage.montage_model, core.episode.montage.montage_places, core.episode.montage.reaper_project
+- class `ReaperContainer`: A Reaper 7 container in a chain: its name (Reaper shows it in the chain and its automation lanes), its plugins,
+- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name.
 
 ## src/easy_saga/core/reaper/reaper_install.py
 Reaper on this computer: where it keeps its settings, plugin lists, presets and Media Explorer databases (its
@@ -1011,7 +1048,7 @@ The presets Reaper saved for a plugin, read from its resource folder, as a plugi
 ## src/easy_saga/core/reaper/reaper_project_clips.py
 The clips heard in a Reaper project: where each is in the project, and which part of which audio file it plays.
 - uses: core.reaper.reaper_project_reading, core.reaper.reaper_text
-- used by: core.episode.script.playhead_lines, ui.episode.script.playhead_follow
+- used by: core.episode.montage.place_automation, core.episode.script.playhead_lines, ui.episode.script.playhead_follow
 - class `ProjectClip`: A heard clip: its place and length in the project, its audio file and where it starts in it, its name.
   - methods: end
 - functions: `list_heard_clips()`: Every heard clip with an audio file, in project order (by position).
@@ -1019,7 +1056,7 @@ The clips heard in a Reaper project: where each is in the project, and which par
 ## src/easy_saga/core/reaper/reaper_project_reading.py
 A Reaper project (`.rpp`) read to be changed and written back: its tracks, their clips and their folders.
 - uses: core.reaper.reaper_folders, core.reaper.reaper_text
-- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_clips, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.montage.reaper_tidying_flow, ui.episode.script.playhead_follow
+- used by: core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_clips, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.montage.reaper_tidying_flow, ui.episode.script.playhead_follow
 - class `ReaperItem`: A clip: where it starts, how long it lasts (seconds) and its chunk's lines, moved whole.
   - methods: end
 - class `ReaperTrack`: A track: its own lines (`<TRACK` to `>`, its items left out) and its items.
@@ -1029,9 +1066,9 @@ A Reaper project (`.rpp`) read to be changed and written back: its tracks, their
 - functions: `read_reaper_project()`: The project of an `.rpp` file's text. Raises ValueError when it is not a Reaper project.; `write_reaper_project_text()`: The `.rpp` text of the project: each track's own lines, its items before its closing `>`.; `build_track_tree()`: The tracks as Reaper shows them: each folder with its tracks. A depth closing more folders than are open; `build_empty_track()`: A new track with only its name: Reaper gives it its defaults (and an id) when it opens the project.
 
 ## src/easy_saga/core/reaper/reaper_text.py
-Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back.
-- used by: core.application.sound_library.reaper_file_list, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
-- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double
+Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back; and
+- used by: core.application.sound_library.reaper_file_list, core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
+- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `indent_of()`: The spaces before a line's setting.
 
 ## src/easy_saga/i18n/__init__.py
 UI translations (Qt Linguist .ts sources compiled to .qm).
@@ -1240,7 +1277,7 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: i18n, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
@@ -1903,12 +1940,23 @@ The colors of the montage's tracks and folders: a swatch per color, and rows of 
 - connects: self.reset_button.clicked → self._on_reset_clicked
 - connects: swatch.color_changed → self.colors_changed
 
+## src/easy_saga/ui/common/montage_places_choices.py
+The montage's places choices: whether the places are added, how they are laid out, how the voices reach them.
+- uses: core.episode.montage.montage_model, core.episode.montage.script_places, ui.common.montage_settings, ui.common.retranslation
+- used by: ui.application.settings_dialog, ui.episode.montage.montage_tab
+- class `MontagePlacesChoices`: Add the places, their layout, and the routing of that layout.
+  - signals: choices_changed()
+  - methods: __init__, show_saved_choices, retranslate (+3 private)
+- functions: `describe_places_choice()`: What a layout or routing does, in the user's language.; `build_places_options()`: The places for the montage as the user chose them; None when they are not added or the script has none. A; `ask_places_choices()`: Ask the places' layout, then its routing, when never chosen, and remember them; False when the user cancels.
+- connects: combo.activated → lambda _index, combo=combo: self._on_combo_activated(combo)
+- connects: self.add_check_box.toggled → self._on_add_toggled
+
 ## src/easy_saga/ui/common/montage_settings.py
 The montage's clip margin, fades, sound design, kinds of take placed, takes layout and colors: set in Settings ▸
 - uses: core.episode.montage.montage_model, core.episode.montage.reaper_project_tidying, core.episode.rushes.rush_transcript, ui.common.take_colors
-- used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_is_take_kind_included()`: Whether the montage places the clips of this kind (good, bad and improvisation at first, not the others).; `save_is_take_kind_included()`; `read_is_plugins_on_folders()`: Whether the montage puts each character's (and setup's) plugins on its folder track (on until unchecked).; `save_is_plugins_on_folders()`; `read_is_plugins_reused()`: Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier; `save_is_plugins_reused()`; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`
-- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_TAKES_LAYOUT_SETTING, MONTAGE_PLUGINS_ON_FOLDERS_SETTING, MONTAGE_REUSE_PLUGINS_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING, MONTAGE_COLOR_NAMES_BY_KIND
+- used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_is_take_kind_included()`: Whether the montage places the clips of this kind (good, bad and improvisation at first, not the others).; `save_is_take_kind_included()`; `read_is_plugins_on_folders()`: Whether the montage puts each character's (and setup's) plugins on its folder track (on until unchecked).; `save_is_plugins_on_folders()`; `read_is_plugins_reused()`: Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier; `save_is_plugins_reused()`; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`; `read_is_places_added()`: Whether the generated montage has the places (on until the user unchecks it).; `save_is_places_added()`; `read_places_layout()`; `save_places_layout()`; `read_one_track_routing()`; `save_one_track_routing()`; `read_place_track_routing()`; `save_place_track_routing()`
+- constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_TAKES_LAYOUT_SETTING, MONTAGE_PLUGINS_ON_FOLDERS_SETTING, MONTAGE_REUSE_PLUGINS_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING, MONTAGE_ADD_PLACES_SETTING, MONTAGE_PLACES_LAYOUT_SETTING, MONTAGE_ONE_TRACK_ROUTING_SETTING, MONTAGE_PLACE_TRACK_ROUTING_SETTING, MONTAGE_COLOR_NAMES_BY_KIND
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
 Dragging an element between the tabs and the project tree (an episode section, a Script list), one way.
@@ -1978,7 +2026,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -2359,11 +2407,11 @@ The names the montage writes in a Reaper project (folders, tracks), in the user'
 
 ## src/easy_saga/ui/episode/montage/montage_section.py
 Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Places
-- uses: core.episode.montage.montage_projects, core.episode.montage.plugin_chains, core.episode.montage.script_places, core.episode.script.script_overview, core.project.recording_setups, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.episode_plugin_chains, ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab
+- uses: core.episode.montage.montage_model, core.episode.montage.montage_projects, core.episode.montage.plugin_chains, core.episode.montage.script_places, core.episode.script.script_overview, core.project.recording_setups, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.episode_plugin_chains, ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab
 - used by: ui.episode.episode_page
 - class `MontageSection`: The view buttons over the Characters, Places, Before, Ongoing and Mapping tabs; Characters is shown first.
   - signals: generated_projects_changed()
-  - methods: __init__, show_tab, retranslate, set_project_folder, set_recording_setups (+5 private)
+  - methods: __init__, show_tab, retranslate, set_project_folder, build_montage_places, set_recording_setups (+5 private)
 - constants: CHARACTERS_VIEW, PLACES_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW, CHARACTERS_TAB_INDEX, PLACES_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX, MAPPING_TAB_INDEX
 - connects: picker.generated_projects.project_forgotten → self._on_project_forgotten
 - connects: picker.project_relocated → self._on_project_relocated
@@ -2373,17 +2421,18 @@ Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of ea
 - connects: self.view_selector.view_selected → lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key))
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
-The Montage feature's Before tab: generate the rough montage of an episode's rushes as a Reaper project.
-- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices
+Edit and Mix ▸ Before: generate the rough montage of an episode's rushes as a Reaper project.
+- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.script_places, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices
 - used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.ongoing_montage_tab
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
   - signals: project_generated(object)
-  - methods: __init__, set_project_folder, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent, show_generated_project (+10 private)
+  - methods: __init__, set_project_folder, set_recording_setups, refresh, generate_reaper_project, retranslate, showEvent, show_generated_project (+11 private)
 - constants: LAST_MONTAGE_FOLDER_SETTING
 - connects: self.character_colors.colors_changed → self.refresh
 - connects: self.generate_button.clicked → self._on_generate_clicked
 - connects: self.open_in_reaper_button.clicked → self._on_open_in_reaper_clicked
+- connects: self.places_choices.choices_changed → self.refresh
 - connects: self.plugins_check_box.toggled → save_is_plugins_on_folders
 - connects: self.sound_design_check_box.toggled → self._on_sound_design_toggled
 - connects: self.sound_design_colors.colors_changed → self.refresh
@@ -2401,13 +2450,14 @@ Edit and Mix ▸ Before ▸ Rushes: which clips go in the montage and how each c
 
 ## src/easy_saga/ui/episode/montage/ongoing_montage_tab.py
 Edit and Mix ▸ Ongoing: tidy the Reaper project of an episode being edited.
-- uses: core.episode.montage.reaper_project_tidying, core.project.recording_setups, core.reaper.reaper_project_reading, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.montage.reaper_tidying_flow
+- uses: core.episode.montage.place_automation, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.project.recording_setups, core.reaper.reaper_project_reading, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_settings, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.montage.reaper_tidying_flow
 - used by: ui.episode.montage.montage_section
 - class `_TrackRow`: A row of the tracks' list: the track (with its kind), the tracks of its folder.
 - class `OngoingMontageTab`: The Reaper project to tidy (dropped or chosen), what to tidy with the characters, the other tracks' kinds,
   - signals: track_kinds_saved(object), project_written(object), project_relocated(object, object)
-  - methods: __init__, set_recording_setups, set_project_folder, set_saved_track_kinds, set_generated_projects, open_reaper_project, tidy, retranslate, showEvent (+15 private)
+  - methods: __init__, set_recording_setups, set_project_folder, set_saved_track_kinds, set_generated_projects, open_reaper_project, tidy, move_places_automation, retranslate, showEvent (+16 private)
 - connects: check_box.toggled → lambda is_checked, kind=kind: self._on_kind_toggled(kind, is_checked)
+- connects: self.move_places_button.clicked → self.move_places_automation
 - connects: self.new_project_radio.toggled → save_is_new_project_created_when_tidying
 - connects: self.picker.project_opened → self._on_project_opened
 - connects: self.picker.project_relocated → self.project_relocated
@@ -2490,14 +2540,15 @@ Finding a Reaper project again from Edit and Mix ▸ Ongoing: choosing one (Choo
 - functions: `ask_reaper_project_path()`: A Reaper project the user picks (None: cancelled).; `restore_backup()`: Copy `backup` back to `project_path` (or where the user chooses when its folder is gone); the restored path, or
 
 ## src/easy_saga/ui/episode/montage/reaper_tidying_flow.py
-Tidying a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers.
+Changing a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers (Tidy, Move the places'
 - uses: core.common.file_writing, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_reading, ui.common.hint_label, ui.common.theme, ui.common.theme.spacing
 - used by: ui.episode.montage.ongoing_montage_tab
 - class `TidyingRequest`: What to tidy and where: the Reaper project, the Easy Saga project's folder (for the backup), the episode.
 - class `TidyingOutcome`
+- class `ProjectChange`: A change to write in a Reaper project: the project, the Easy Saga project's folder (for the backup), the
 - class `AskedTracksDialog`: One check box per track or folder left empty that carries effects, sends or automation: checked, removed.
   - methods: __init__, get_kept_indexes
-- functions: `tidy_reaper_project()`: Back up, tidy and write the project; None when it failed (the user was told) or the user cancelled.; `ask_kept_tracks()`: The tracks the user keeps among those carrying effects, sends or automation; None: cancelled.
+- functions: `change_reaper_project()`: Back up, read, change (`change` gives None when the user cancelled) and write the project; (written path,; `tidy_reaper_project()`: Back up, tidy and write the project; None when it failed (the user was told) or the user cancelled.; `ask_kept_tracks()`: The tracks the user keeps among those carrying effects, sends or automation; None: cancelled.
 - connects: dialog_buttons.accepted → self.accept
 - connects: dialog_buttons.rejected → self.reject
 

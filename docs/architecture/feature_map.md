@@ -482,6 +482,22 @@ Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound desi
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
 next slot waits for the longest; `MontagePlan.sound_design_folder` (after the characters): "Sound N" tracks, Nth sound of
 each cue, only Sound 1 heard.
+Places (Before ▸ Places, `ui/common/montage_places_choices.py`: `MontagePlacesChoices` also in Settings ▸ General ▸
+Edit and Mix; QSettings `montage/add_places`, `montage/places_layout`, `montage/places_one_track_routing`,
+`montage/places_track_routing`, None until chosen → `ask_places_choices` (`QInputDialog.getItem`) at the first Generate;
+`build_places_options` → `MontageOptions.places`, `MontagePlacesOptions`). `EpisodePage._read_montage_inputs` gives
+`MontageSection.build_montage_places` (each place's chain) and `script_places.list_place_lines`.
+`montage_plan._place_clips` also returns the `PlacedSlot`s → `montage_places.build_places_folder`
+(`place_ranges.build_place_ranges`: a slot's place = last place line in its scene; a place lasts until the next slot
+elsewhere) → `MontagePlan.places_folder` (a track per place with `MontageReceive` from Characters, or one track:
+a folder around Characters, or a track with a send) with `ReaperContainer`s (`reaper_fx_chain.write_container` via
+`write_fx_chain(..., containers)`) whose bypass is `core/reaper/reaper_envelopes.py` (`0:bypass`,
+`build_switch_points`); `reaper_project._write_receive` writes `AUXRECV` + `<AUXVOLENV>`.
+Ongoing ▸ Move the places' automation (`OngoingMontageTab.move_places_automation`, enabled by
+`place_automation.has_place_containers`) → `reaper_tidying_flow.change_reaper_project` (shared with Tidy: backup,
+change, write over or `choose_places_project_path`) → `place_automation.move_place_automation` (`list_heard_clips` →
+`map_dialog_clips` → `build_place_ranges`; each container named after a place: its bypass `PT` lines replaced by
+`replace_envelope_points`, or one added; a single-place track's `<AUXVOLENV>` too).
 Generated projects: `MontageTab.project_generated` and `OngoingMontageTab.project_written` (Tidy into a new file) →
 `MontageSection._on_project_written` (`core/.../montage_projects.remember_montage_project`: latest first, max 20) →
 `MontageSection.montage_project_paths` (saved as `Episode.montage_project_paths`, `"montage_projects"`; read back by

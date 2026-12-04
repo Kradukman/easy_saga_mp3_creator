@@ -1,12 +1,15 @@
-"""Tidying a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers.
+"""Changing a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers (Tidy, Move the places'
+automation: `change_reaper_project`).
 
 1. The project is copied into the Easy Saga project's backups (`reaper_backups/<episode>/<name> <date>.rpp`) before
    anything else: if that fails, nothing is written.
-2. It is read and tidied (`reaper_project_tidying.py`).
-3. The tracks to remove that carry effects, sends or automation are listed: the user checks those to remove.
-4. The result is written over the original, or as "<name> tidied.rpp" beside it (the user's choice).
+2. It is read and changed: tidied (`reaper_project_tidying.py`; the tracks to remove that carry effects, sends or
+   automation are listed: the user checks those to remove), or its places' automation moved (`place_automation.py`).
+3. The result is written over the original, or beside it as a new project ("<name> tidied.rpp", "<name> places.rpp"),
+   the user's choice.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -16,7 +19,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QMessageBox,
 
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
-from easy_saga.core.reaper.reaper_project_reading import read_reaper_project, write_reaper_project_text
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject, read_reaper_project, write_reaper_project_text
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     AskedTrack,
     TidyingChoices,
@@ -48,8 +51,24 @@ class TidyingOutcome:
     summary: TidyingSummary
 
 
-def tidy_reaper_project(parent: QWidget, request: TidyingRequest) -> TidyingOutcome | None:
-    """Back up, tidy and write the project; None when it failed (the user was told) or the user cancelled."""
+@dataclass(frozen=True)
+class ProjectChange:
+    """A change to write in a Reaper project: the project, the Easy Saga project's folder (for the backup), the
+    episode, over the original or as a new project (named by `choose_new_path`), and what a failure is called."""
+
+    reaper_project_path: Path
+    project_folder: Path
+    episode_id: str
+    is_new_project_created: bool
+    choose_new_path: Callable[[Path], Path]
+    failure_title: str
+
+
+def change_reaper_project(
+    parent: QWidget, request: ProjectChange, change: Callable[[ReaperProject], ReaperProject | None]
+) -> tuple[Path, Path] | None:
+    """Back up, read, change (`change` gives None when the user cancelled) and write the project; (written path,
+    backup path), or None when it failed (the user was told) or was cancelled."""
     reaper_project_path = request.reaper_project_path
     try:
         backup_path = back_up_reaper_project(
@@ -57,32 +76,50 @@ def tidy_reaper_project(parent: QWidget, request: TidyingRequest) -> TidyingOutc
         )
         project = read_reaper_project(reaper_project_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as error:
-        _warn(
-            parent,
-            QCoreApplication.translate("ReaperTidyingFlow", "{0} could not be read or backed up:\n{1}").format(
-                reaper_project_path.name, error
-            ),
-        )
+        message = QCoreApplication.translate("ReaperTidyingFlow", "{0} could not be read or backed up:\n{1}")
+        _warn(parent, request.failure_title, message.format(reaper_project_path.name, error))
         return None
-    plan = plan_tidying(project, request.choices)
-    kept_indexes = ask_kept_tracks(parent, plan.asked_tracks) if plan.asked_tracks else frozenset()
-    if kept_indexes is None:
+    changed_project = change(project)
+    if changed_project is None:
         return None
-    tidied_project, summary = apply_tidying(plan, kept_indexes)
     written_path = (
-        choose_tidied_project_path(reaper_project_path) if request.is_new_project_created else reaper_project_path
+        request.choose_new_path(reaper_project_path) if request.is_new_project_created else reaper_project_path
     )
     try:
-        write_text_atomically(written_path, write_reaper_project_text(tidied_project))
+        write_text_atomically(written_path, write_reaper_project_text(changed_project))
     except OSError as error:
-        _warn(
-            parent,
-            QCoreApplication.translate("ReaperTidyingFlow", "{0} could not be written:\n{1}").format(
-                written_path.name, error
-            ),
-        )
+        message = QCoreApplication.translate("ReaperTidyingFlow", "{0} could not be written:\n{1}")
+        _warn(parent, request.failure_title, message.format(written_path.name, error))
         return None
-    return TidyingOutcome(written_path, backup_path, summary)
+    return written_path, backup_path
+
+
+def tidy_reaper_project(parent: QWidget, request: TidyingRequest) -> TidyingOutcome | None:
+    """Back up, tidy and write the project; None when it failed (the user was told) or the user cancelled."""
+    summaries: list[TidyingSummary] = []
+
+    def tidy(project: ReaperProject) -> ReaperProject | None:
+        plan = plan_tidying(project, request.choices)
+        kept_indexes = ask_kept_tracks(parent, plan.asked_tracks) if plan.asked_tracks else frozenset()
+        if kept_indexes is None:
+            return None
+        tidied_project, summary = apply_tidying(plan, kept_indexes)
+        summaries.append(summary)
+        return tidied_project
+
+    change = ProjectChange(
+        request.reaper_project_path,
+        request.project_folder,
+        request.episode_id,
+        request.is_new_project_created,
+        choose_tidied_project_path,
+        QCoreApplication.translate("ReaperTidyingFlow", "Cannot tidy the Reaper project"),
+    )
+    written = change_reaper_project(parent, change, tidy)
+    if written is None:
+        return None
+    written_path, backup_path = written
+    return TidyingOutcome(written_path, backup_path, summaries[0])
 
 
 def ask_kept_tracks(parent: QWidget, asked_tracks: tuple[AskedTrack, ...]) -> frozenset[int] | None:
@@ -130,7 +167,5 @@ class AskedTracksDialog(QDialog):
         )
 
 
-def _warn(parent: QWidget, message: str) -> None:
-    QMessageBox.warning(
-        parent, QCoreApplication.translate("ReaperTidyingFlow", "Cannot tidy the Reaper project"), message
-    )
+def _warn(parent: QWidget, title: str, message: str) -> None:
+    QMessageBox.warning(parent, title, message)
