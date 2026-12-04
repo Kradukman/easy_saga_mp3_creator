@@ -300,7 +300,7 @@ The sound cues of an episode as the montage places them: each sound-design line 
 ## src/easy_saga/core/episode/montage/plugin_chains.py
 The plugin chains of an episode: the effects on each character's folder track, each setup's and each place's.
 - uses: core.reaper.reaper_plugins
-- used by: core.episode.montage.montage_plan, core.episode.montage.reaper_fx_reading, core.project.project_model, core.project.project_storage, ui.episode.episode_pages, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table
+- used by: core.episode.montage.montage_plan, core.episode.montage.reaper_fx_reading, core.project.project_model, core.project.project_storage, ui.episode.episode_pages, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.places_tab, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table
 - class `ChainTarget`: What a chain's plugins are for: a character's folder (`setup_id` ""), one of its setups, or a place.
   - methods: is_place
 - class `PluginChain`: The plugins of a character's folder (`setup_id` ""), of one of its setups' folders or of a place, in chain
@@ -361,7 +361,7 @@ The montage's "track per rush" layout, and the cutting of a rush's clip shared b
 ## src/easy_saga/core/episode/montage/script_places.py
 The places of an episode's script: its "Place and ambience" lines, grouped by the place they name.
 - uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_overview
-- used by: core.episode.montage.reaper_fx_reading, ui.episode.episode_page, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.plugin_mapping_table
+- used by: core.episode.montage.reaper_fx_reading, ui.episode.episode_page, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.places_tab, ui.episode.montage.plugin_mapping_table
 - class `ScriptPlace`: A place of the script: its key, its name as first written, and the lines that name it, in reading order.
 - functions: `build_place_key()`: The key of a place's name: its folded words ("[Pont d'atterrissage]" → "pont d atterrissage").; `list_places()`: The script's places, in order of first appearance.; `match_place()`: The place a Reaper track or container is named after: the same words, else the place's name inside it.
 
@@ -1796,7 +1796,7 @@ The character highlight colors of the application settings, and their small colo
 ## src/easy_saga/ui/common/hint_label.py
 The app's secondary text one way: a muted label that wraps (a hint, an explanation, a status).
 - uses: ui.common.theme.style_state
-- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.reaper_settings_page, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.mapping_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
+- used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.reaper_settings_page, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.mapping_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
 - functions: `build_hint_label()`: `is_centered`: an empty list's hint, in the middle of its space.
 
 ## src/easy_saga/ui/common/keyboard_row.py
@@ -2037,7 +2037,7 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 ## src/easy_saga/ui/common/tables/data_table.py
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
 - uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
-- used by: ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
+- used by: ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - class `DataTable`
   - signals: row_chosen(object), row_activated(object)
   - methods: __init__, set_rows, append_row, replace_row, get_source_item, choose_row_by_key, set_row_filter, set_search_text, count_shown, list_shown_rows, get_row_at, retranslate, refresh_hidden_columns, enable_row_drag, enable_row_drop, add_row_actions, add_row_actions, choice_menu, fit_columns, build_choice_menu, build_row_menu, keyPressEvent (+11 private)
@@ -2078,7 +2078,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 
 ## src/easy_saga/ui/common/tables/table_column.py
 What a column of a `DataTable` shows and lets the user do, described once per table.
-- used by: ui.common.tables.data_table, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.common.tables.data_table, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.take_kind_presentation, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table, ui.episode.script.script_occurrence_table, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Choice`: One entry of a re-assign list.
 - class `ColumnChoices`: The re-assign list of a column: its title (the submenu's, in the right-click menu), its entries for a row, and
 - class `TableColumn`: One column: how its cell reads a row, and how the user may change it (`choices` or `edit_text`).
@@ -2313,7 +2313,7 @@ The Montage feature of an episode: a rough montage of its rushes, written as a R
 ## src/easy_saga/ui/episode/montage/episode_plugin_chains.py
 The plugin chains of one episode, shared by Edit and Mix ▸ Characters, Places and Mapping.
 - uses: core.episode.montage.plugin_chains, core.reaper.reaper_plugins, ui.common.montage_settings
-- used by: ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.plugin_chains_tab
+- used by: ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.montage.places_tab, ui.episode.montage.plugin_chains_tab
 - class `EpisodePluginChains`: This episode's chains: found, changed, imported and described by row.
   - signals: changed()
   - methods: __init__, find, set_plugins, import_chains, list_reusable, describe
@@ -2358,13 +2358,13 @@ The names the montage writes in a Reaper project (folders, tracks), in the user'
 - functions: `build_montage_names()`
 
 ## src/easy_saga/ui/episode/montage/montage_section.py
-Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Before
-- uses: core.episode.montage.montage_projects, core.episode.montage.plugin_chains, core.episode.montage.script_places, core.episode.script.script_overview, core.project.recording_setups, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.episode_plugin_chains, ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
+Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Places
+- uses: core.episode.montage.montage_projects, core.episode.montage.plugin_chains, core.episode.montage.script_places, core.episode.script.script_overview, core.project.recording_setups, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.montage.episode_plugin_chains, ui.episode.montage.mapping_tab, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.places_tab
 - used by: ui.episode.episode_page
-- class `MontageSection`: The view buttons over the Characters, Before, Ongoing and Mapping tabs; Characters is shown first.
+- class `MontageSection`: The view buttons over the Characters, Places, Before, Ongoing and Mapping tabs; Characters is shown first.
   - signals: generated_projects_changed()
   - methods: __init__, show_tab, retranslate, set_project_folder, set_recording_setups (+5 private)
-- constants: CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW, CHARACTERS_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX, MAPPING_TAB_INDEX
+- constants: CHARACTERS_VIEW, PLACES_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW, CHARACTERS_TAB_INDEX, PLACES_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX, MAPPING_TAB_INDEX
 - connects: picker.generated_projects.project_forgotten → self._on_project_forgotten
 - connects: picker.project_relocated → self._on_project_relocated
 - connects: self.before_tab.project_generated → self._on_project_written
@@ -2413,6 +2413,14 @@ Edit and Mix ▸ Ongoing: tidy the Reaper project of an episode being edited.
 - connects: self.picker.project_relocated → self.project_relocated
 - connects: self.tidy_button.clicked → self.tidy
 
+## src/easy_saga/ui/episode/montage/places_tab.py
+Edit and Mix ▸ Places: the plugins of each place of the script, in this episode.
+- uses: core.episode.montage.plugin_chains, core.episode.montage.script_places, ui.common.hint_label, ui.common.tables.data_table, ui.common.tables.table_column, ui.episode.montage.episode_plugin_chains, ui.episode.montage.plugin_chains_tab
+- used by: ui.episode.montage.montage_section
+- class `PlacesTab`: The script's places, the chosen place's plugins, and the plugins to drag onto it.
+  - methods: __init__, refresh, get_chosen_row (+2 private)
+- connects: self.places_table.row_chosen → lambda _place: self.show_chosen_plugins()
+
 ## src/easy_saga/ui/episode/montage/plugin_catalog_panel.py
 Edit and Mix ▸ Characters' "Plugins" panel: the plugins installed for Reaper, to drag onto a character's list.
 - uses: core.reaper.reaper_plugins, ui.common.hint_label, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column
@@ -2443,7 +2451,7 @@ Edit and Mix ▸ Characters' "Plugins of <character>" panel: the chosen row's pl
 ## src/easy_saga/ui/episode/montage/plugin_chains_tab.py
 The parent of Edit and Mix ▸ Characters and Places: a list of rows, the chosen row's plugins, the plugins to add.
 - uses: core.episode.montage.plugin_chains, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.reaper.reaper_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.episode_plugin_chains, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
-- used by: ui.episode.montage.montage_characters_tab
+- used by: ui.episode.montage.montage_characters_tab, ui.episode.montage.places_tab
 - class `ChosenRow`: The row chosen in the list: its title, what its plugins are for (None: it can have none), a note.
 - class `PluginChainsTab`: The rows of a child, the chosen row's plugins, and the plugins to drag onto it.
   - methods: __init__, get_chosen_row, refresh, show_chosen_plugins, add_reuse_actions, showEvent (+5 private)

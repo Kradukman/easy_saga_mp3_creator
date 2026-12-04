@@ -23,7 +23,7 @@ def test_characters_is_the_first_tab_and_shown_first_then_before_then_ongoing(qt
     montage_section = _build_section(qtbot)
     buttons = montage_section.view_selector.view_buttons
 
-    assert [button.text() for button in buttons.values()] == ["Characters", "Before", "Ongoing", "Mapping"]
+    assert [button.text() for button in buttons.values()] == ["Characters", "Places", "Before", "Ongoing", "Mapping"]
     assert buttons[CHARACTERS_VIEW].isChecked()
     assert montage_section.tab_pages.currentWidget() is montage_section.characters_tab
 

@@ -1,11 +1,11 @@
-"""Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Before
-(the rough montage generated before the editing), Ongoing (the work on a Reaper project being edited) and Mapping (a
-Reaper project's effects given to characters, setups and places), as view buttons over the pages, like the Rushes
-feature. Characters is shown first.
+"""Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Places
+(the plugins of each place of the script), Before (the rough montage generated before the editing), Ongoing (the work
+on a Reaper project being edited) and Mapping (a Reaper project's effects given to characters, setups and places), as
+view buttons over the pages, like the Rushes feature. Characters is shown first.
 
 The section keeps the Reaper projects the app wrote for the episode (generated in Before, or tidied into a new file
 in Ongoing; saved with the episode): Ongoing and Mapping list them to open one again. It owns the episode's plugin
-chains (`plugin_chains`, `episode_plugin_chains.py`), shared by Characters and Mapping."""
+chains (`plugin_chains`, `episode_plugin_chains.py`), shared by Characters, Places and Mapping."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -32,14 +32,21 @@ from easy_saga.ui.episode.montage.mapping_tab import MappingTab
 from easy_saga.ui.episode.montage.montage_characters_tab import MontageCharactersTab
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs, MontageTab
 from easy_saga.ui.episode.montage.ongoing_montage_tab import OngoingMontageTab
+from easy_saga.ui.episode.montage.places_tab import PlacesTab
 
-CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW = "characters", "before", "ongoing", "mapping"
-CHARACTERS_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX, MAPPING_TAB_INDEX = range(4)
-_VIEW_KEYS = (CHARACTERS_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW)
+CHARACTERS_VIEW, PLACES_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW = (
+    "characters",
+    "places",
+    "before",
+    "ongoing",
+    "mapping",
+)
+CHARACTERS_TAB_INDEX, PLACES_TAB_INDEX, BEFORE_TAB_INDEX, ONGOING_TAB_INDEX, MAPPING_TAB_INDEX = range(5)
+_VIEW_KEYS = (CHARACTERS_VIEW, PLACES_VIEW, BEFORE_VIEW, ONGOING_VIEW, MAPPING_VIEW)
 
 
 class MontageSection(DockableArea):
-    """The view buttons over the Characters, Before, Ongoing and Mapping tabs; Characters is shown first."""
+    """The view buttons over the Characters, Places, Before, Ongoing and Mapping tabs; Characters is shown first."""
 
     generated_projects_changed = Signal()  # `montage_project_paths` changed: the episode is to save
 
@@ -58,6 +65,7 @@ class MontageSection(DockableArea):
         self.montage_project_paths = montage_project_paths
         self.plugin_chains = EpisodePluginChains(plugin_chains, read_episode_id)
         self.characters_tab = MontageCharactersTab(read_character_stats, self.plugin_chains)
+        self.places_tab = PlacesTab(read_places, self.plugin_chains)
         self.before_tab = MontageTab(read_montage_inputs)
         self.ongoing_tab = OngoingMontageTab(read_montage_inputs)
         self.mapping_tab = MappingTab(self.plugin_chains, read_places, read_episode_id)
@@ -68,7 +76,7 @@ class MontageSection(DockableArea):
             picker.set_generated_projects(montage_project_paths)
             picker.generated_projects.project_forgotten.connect(self._on_project_forgotten)
             picker.project_relocated.connect(self._on_project_relocated)
-        self._pages = (self.characters_tab, self.before_tab, self.ongoing_tab, self.mapping_tab)
+        self._pages = (self.characters_tab, self.places_tab, self.before_tab, self.ongoing_tab, self.mapping_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))
         self.tab_pages = AreaStack()
@@ -94,6 +102,7 @@ class MontageSection(DockableArea):
     def retranslate(self) -> None:
         self.view_selector.view_buttons[CHARACTERS_VIEW].setText(self.tr("Characters"))
         self.view_selector.view_buttons[BEFORE_VIEW].setText(self.tr("Before"))
+        self.view_selector.view_buttons[PLACES_VIEW].setText(self.tr("Places"))
         self.view_selector.view_buttons[ONGOING_VIEW].setText(self.tr("Ongoing"))
         self.view_selector.view_buttons[MAPPING_VIEW].setText(self.tr("Mapping"))
 

@@ -368,11 +368,31 @@
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="39"/>
+        <source>Edit and Mix ▸ Places</source>
+        <translation>Montage et mixage ▸ Lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="40"/>
+        <source>Edit and Mix ▸ Places list</source>
+        <translation>Montage et mixage ▸ Liste des lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="41"/>
+        <source>Plugins of a place</source>
+        <translation>Plugins d’un lieu</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="42"/>
+        <source>Plugins for places</source>
+        <translation>Plugins pour les lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="43"/>
         <source>Edit and Mix ▸ Before</source>
         <translation>Montage et mixage ▸ Avant</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="40"/>
+        <location filename="../ui/common/docking/area_titles.py" line="44"/>
         <source>Edit and Mix ▸ Ongoing</source>
         <translation>Montage et mixage ▸ En cours</translation>
     </message>
@@ -387,22 +407,22 @@
         <translation>Plugins</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="41"/>
+        <location filename="../ui/common/docking/area_titles.py" line="45"/>
         <source>Edit and Mix ▸ Mapping</source>
         <translation>Montage et mixage ▸ Correspondances</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="42"/>
+        <location filename="../ui/common/docking/area_titles.py" line="46"/>
         <source>Library folders</source>
         <translation>Dossiers de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="43"/>
+        <location filename="../ui/common/docking/area_titles.py" line="47"/>
         <source>Library sounds</source>
         <translation>Sons de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="44"/>
+        <location filename="../ui/common/docking/area_titles.py" line="48"/>
         <source>Sound player</source>
         <translation>Lecteur de son</translation>
     </message>
@@ -1924,22 +1944,27 @@
 <context>
     <name>MontageSection</name>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="95"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="103"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="96"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="104"/>
         <source>Before</source>
         <translation>Avant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="97"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="105"/>
+        <source>Places</source>
+        <translation>Lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_section.py" line="106"/>
         <source>Ongoing</source>
         <translation>En cours</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="98"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="107"/>
         <source>Mapping</source>
         <translation>Correspondances</translation>
     </message>
@@ -2622,6 +2647,29 @@ Sauvegarde : {4}</translation>
     </message>
 </context>
 <context>
+    <name>PlacesTab</name>
+    <message>
+        <location filename="../ui/episode/montage/places_tab.py" line="49"/>
+        <source>The script has no place yet: in Script, give a line the type &quot;Place and ambience&quot; (AMB) where a scene happens somewhere.</source>
+        <translation>Le script n’a pas encore de lieu : dans Script, donnez à une ligne le type « Lieu et ambiance » (AMB) là où une scène se passe quelque part.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/places_tab.py" line="59"/>
+        <source>Choose a place.</source>
+        <translation>Choisissez un lieu.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/places_tab.py" line="64"/>
+        <source>Place</source>
+        <translation>Lieu</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/places_tab.py" line="66"/>
+        <source>Lines</source>
+        <translation>Lignes</translation>
+    </message>
+</context>
+<context>
     <name>PlayheadFollow</name>
     <message>
         <location filename="../ui/episode/script/playhead_follow.py" line="150"/>
@@ -2819,9 +2867,6 @@ Sauvegarde : {4}</translation>
         <source>Re-used from {0} (earlier episode); a change makes it this episode&apos;s own.</source>
         <translation>Réutilisés de {0} (épisode précédent) ; une modification les rend propres à cet épisode.</translation>
     </message>
-</context>
-<context>
-    <name>PluginImportDialog</name>
 </context>
 <context>
     <name>PluginMappingTable</name>

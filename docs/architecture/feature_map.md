@@ -395,14 +395,16 @@ force = the last place line of the scene; English words by `file_name_words.get_
   First showing of a cue searches at once, one search at a time; tune the ranking / threshold there.
 
 ## Edit and Mix (code: montage) — `ui/episode/montage/`
-`montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing | Mapping over an
+`montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Places | Before | Ongoing | Mapping over an
 `AreaStack`, like `RushesSection` (Characters shown first). It owns the episode's plugin chains,
 `episode_plugin_chains.py` (`EpisodePluginChains`: `chains` = `Episode.plugin_chains`, `find` / `set_plugins` /
 `import_chains` / `list_reusable` / `describe` by `ChainTarget`; `changed` → `EpisodePages._on_episode_page_changed`;
 `read_episodes_chains` ← `EpisodePages._list_episodes_chains`), shared by Characters and Mapping.
 `plugin_chains_tab.py` (`PluginChainsTab`, the parent of the tabs that give rows plugins): three areas
 `<key>.list` / `.chain` / `.plugins`, `get_chosen_row` → `ChosenRow(title, target, note)` from the child,
-`add_reuse_actions`. Characters = `montage_characters_tab.py`
+`add_reuse_actions`. Places = `places_tab.py` (`PlacesTab(PluginChainsTab)`, area `montage.places`: a `DataTable` of
+`script_places.list_places` from `EpisodePage`, a row's target `build_place_target(place.key)`). Characters =
+`montage_characters_tab.py`
 (`MontageCharactersTab(PluginChainsTab)`, area `montage.characters`), three areas: the shared `CharacterSetupList`
 (`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
 row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,
