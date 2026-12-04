@@ -18,6 +18,7 @@ from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.montage.montage_sound_cues import list_montage_sound_cues
+from easy_saga.core.episode.montage.script_places import list_places
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
@@ -134,7 +135,7 @@ class EpisodePage(QWidget):
             linking_signature=self.rushes_tab.dialog_linking.saved_signature,
             sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
             montage_project_paths=self.montage_section.montage_project_paths,
-            plugin_chains=self.montage_section.characters_tab.plugin_chains,
+            plugin_chains=self.montage_section.plugin_chains.chains,
             followed_reaper_project=self.script_tab.playhead_follow.followed_path,
         )
 
@@ -144,7 +145,7 @@ class EpisodePage(QWidget):
         self.script_tab.set_recording_setups(recording_setups)
         self.montage_tab.set_recording_setups(recording_setups)
         self.montage_section.ongoing_tab.set_recording_setups(recording_setups)
-        self.montage_section.characters_tab.set_recording_setups(recording_setups)
+        self.montage_section.set_recording_setups(recording_setups)
         self.rushes_tab.set_project_characters(recording_setups.characters)
 
     def show_script_line(self, line_index: int) -> None:
@@ -168,6 +169,7 @@ class EpisodePage(QWidget):
             self._read_character_stats,
             episode.plugin_chains,
             lambda: self.script_tab.get_episode().episode_id,
+            lambda: list_places(self.script_tab.state.corrected_script),
         )
 
     def _read_character_stats(self) -> list[CharacterStats]:

@@ -289,7 +289,7 @@ class EpisodePages(QStackedWidget):
             EpisodeChains(
                 self.get_script_tab(page_index).get_episode().episode_id,
                 self.get_script_tab(page_index).get_title(),
-                self.get_episode_page(page_index).montage_section.characters_tab.plugin_chains,
+                self.get_episode_page(page_index).montage_section.plugin_chains.chains,
             )
             for page_index in range(self.count())
         ]
@@ -320,9 +320,9 @@ class EpisodePages(QStackedWidget):
         episode_page.sound_design_tab.recommendations_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )
-        characters_tab = episode_page.montage_section.characters_tab
-        characters_tab.read_episodes_chains = self._list_episodes_chains  # re-use across episodes
-        characters_tab.plugin_chains_changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
+        plugin_chains = episode_page.montage_section.plugin_chains
+        plugin_chains.read_episodes_chains = self._list_episodes_chains  # re-use across episodes
+        plugin_chains.changed.connect(lambda page=episode_page: self._on_episode_page_changed(page))
         episode_page.montage_section.generated_projects_changed.connect(
             lambda page=episode_page: self._on_episode_page_changed(page)
         )

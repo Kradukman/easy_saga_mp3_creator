@@ -23,7 +23,7 @@ def test_characters_is_the_first_tab_and_shown_first_then_before_then_ongoing(qt
     montage_section = _build_section(qtbot)
     buttons = montage_section.view_selector.view_buttons
 
-    assert [button.text() for button in buttons.values()] == ["Characters", "Before", "Ongoing"]
+    assert [button.text() for button in buttons.values()] == ["Characters", "Before", "Ongoing", "Mapping"]
     assert buttons[CHARACTERS_VIEW].isChecked()
     assert montage_section.tab_pages.currentWidget() is montage_section.characters_tab
 
@@ -82,9 +82,11 @@ def test_a_project_found_again_keeps_its_place_in_the_list_and_is_saved(qtbot, t
     moved_path = tmp_path / "moved.rpp"
 
     with qtbot.waitSignal(montage_section.generated_projects_changed):
-        montage_section.ongoing_tab.project_relocated.emit(Path("/gone.rpp"), moved_path)
+        montage_section.ongoing_tab.picker.project_relocated.emit(Path("/gone.rpp"), moved_path)
 
     assert montage_section.montage_project_paths == ("/a.rpp", str(moved_path), "/c.rpp")
+    mapping_list = montage_section.mapping_tab.picker.generated_projects  # Mapping lists the same projects
+    assert [str(row.path) for row in mapping_list.projects_table.rows][1] == str(moved_path)
 
 
 def test_the_project_folder_goes_to_both_tabs(qtbot, tmp_path):

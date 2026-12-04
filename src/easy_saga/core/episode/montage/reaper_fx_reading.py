@@ -1,14 +1,20 @@
-"""The plugins of a Reaper project's tracks, read back with their settings, and the character each track is for.
+"""The plugins of a Reaper project's tracks, read back with their settings, and what each track is for.
 
 A track's effects are its `<FXCHAIN>` chunk: per plugin `BYPASS`, its chunk (`<VST …>`, `<AU …>`, `<JS …>`: its first
 line, then its settings as Reaper saved them), then `PRESETNAME "…"` when a preset was chosen, `FLOATPOS`, `FXID`,
-`WAK`. Each plugin is read as a `ReaperPlugin` whose `chunk_lines` keep its chunk as it was: written back unchanged
-(`reaper_fx_chain.py`), every adjustment comes back. Other kinds (CLAP, DX…) are not read: they are counted.
+an automation envelope or more (`<PARMENV …>`, not a plugin: left out), `WAK`. Each plugin is read as a
+`ReaperPlugin` whose `chunk_lines` keep its chunk as it was: written back unchanged (`reaper_fx_chain.py`), every
+adjustment comes back. Other kinds (CLAP, DX…) are not read: they are counted. A Reaper 7 container
+(`<CONTAINER Container <name>`: its pins, then its own plugins) is a row of its own, under its track
+(`TrackPlugins.container_name`).
 
-A track is matched to a character of the project (`match_track`): a character's name or script name in the track's name
-as a whole word (as the tidying finds characters' folders), and a setup's name or markers for one of its setups ("Joe
-Phone", or a folder "Phone" inside Joe's). A track inside a character's folder without a match of its own is that
-character's (or the setup its name says).
+Each row gets a proposed `ChainTarget`:
+- a character of the project (`match_track`): a character's name or script name in the name as a whole word (as the
+  tidying finds characters' folders), and a setup's name or markers for one of its setups ("Joe Phone", or a folder
+  "Phone" inside Joe's). A track inside a character's folder without a match of its own is that character's (or the
+  setup its name says);
+- else a place of the script, by its name (`script_places.match_place`): a container the app named after a place;
+- a container named after neither goes where its track goes, when the track has no plugins of its own.
 """
 
 from collections.abc import Sequence
@@ -16,7 +22,8 @@ from dataclasses import dataclass, replace
 
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split_developer
 from easy_saga.core.reaper.reaper_text import split_reaper_line
-from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID
+from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID, ChainTarget, build_place_target
+from easy_saga.core.episode.montage.script_places import ScriptPlace, match_place
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject, TrackNode, build_track_tree
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.project.project_model import ProjectCharacter
@@ -25,19 +32,24 @@ from easy_saga.core.project.project_model import ProjectCharacter
 _KEY_WORD = 2
 _UID_WORD = 5
 _NAME_PREFIXES = {"VST3": PluginKind.VST3, "VST3i": PluginKind.VST3, "VST": PluginKind.VST, "VSTi": PluginKind.VST}
+_CONTAINER_TAG = "CONTAINER"
+_CONTAINER_NAME_WORD = 2  # `<CONTAINER Container Taverne`: Reaper's kind, then the name the user gave
+_NOT_PLUGIN_TAGS = ("IN_PINS", "OUT_PINS")  # a container's pins; an envelope's tag ends with "ENV"
 
 
 @dataclass(frozen=True)
-class TrackMatch:
-    """The row a track's plugins go to: a character's own folder (`setup_id` "") or one of its setups."""
+class FxContainer:
+    """A container of a chain: its name, its plugins, and how many of them could not be read."""
 
-    character_id: str
-    setup_id: str = CHARACTER_FOLDER_SETUP_ID
+    name: str
+    plugins: tuple[ReaperPlugin, ...]
+    skipped_count: int
 
 
 @dataclass(frozen=True)
 class TrackPlugins:
-    """A track (or folder) with plugins: where it is, its plugins, how many could not be read, the row proposed."""
+    """A track (or folder) with plugins, or one of its containers (`container_name`): where it is, its plugins, how many
+    could not be read, what they are proposed for."""
 
     track_index: int
     name: str
@@ -45,11 +57,19 @@ class TrackPlugins:
     is_folder: bool
     plugins: tuple[ReaperPlugin, ...]
     skipped_count: int
-    proposed_match: TrackMatch | None
+    proposed_match: ChainTarget | None
+    container_name: str = ""
+
+    @property
+    def row_key(self) -> tuple[int, str]:
+        return (self.track_index, self.container_name)
 
 
-def read_fx_chain(chain_lines: Sequence[str]) -> tuple[list[ReaperPlugin], int]:
-    """The plugins of an `<FXCHAIN>` chunk's stripped lines, in order, and the number of plugins of another kind."""
+def read_fx_chain(
+    chain_lines: Sequence[str], containers: list[FxContainer] | None = None
+) -> tuple[list[ReaperPlugin], int]:
+    """The plugins of an `<FXCHAIN>` chunk's stripped lines, in order, and the number of plugins of another kind.
+    A container's plugins are among them, unless `containers` is given: each container is then added to it."""
     plugins: list[ReaperPlugin] = []
     skipped_count = 0
     is_last_read = False  # whether the chunk just closed was read (its PRESETNAME follows it)
@@ -58,12 +78,23 @@ def read_fx_chain(chain_lines: Sequence[str]) -> tuple[list[ReaperPlugin], int]:
         line = chain_lines[line_index]
         if line.startswith("<"):
             end_index = _find_chunk_end(chain_lines, line_index)
-            plugin = _read_plugin(chain_lines[line_index:end_index])
-            is_last_read = plugin is not None
-            if plugin is None:
-                skipped_count += 1
-            else:
-                plugins.append(plugin)
+            chunk_lines = chain_lines[line_index : end_index + 1]
+            tag = line.split(maxsplit=1)[0].removeprefix("<")
+            is_last_read = False
+            if tag == _CONTAINER_TAG:
+                container = _read_container(chunk_lines)
+                if containers is None:
+                    plugins.extend(container.plugins)
+                    skipped_count += container.skipped_count
+                else:
+                    containers.append(container)
+            elif not tag.endswith("ENV") and tag not in _NOT_PLUGIN_TAGS:
+                plugin = _read_plugin(chain_lines[line_index:end_index])
+                is_last_read = plugin is not None
+                if plugin is None:
+                    skipped_count += 1
+                else:
+                    plugins.append(plugin)
             line_index = end_index + 1
             continue
         if line.startswith("PRESETNAME") and is_last_read:
@@ -72,12 +103,21 @@ def read_fx_chain(chain_lines: Sequence[str]) -> tuple[list[ReaperPlugin], int]:
     return plugins, skipped_count
 
 
-def match_track(track_name: str, characters: Sequence[ProjectCharacter]) -> TrackMatch | None:
+def match_track(track_name: str, characters: Sequence[ProjectCharacter]) -> ChainTarget | None:
     """The character (and setup) a track's name is for, or None."""
     for character in characters:
         if build_whole_word_pattern([character.name, *character.script_names]).search(track_name):
-            return TrackMatch(character.character_id, _match_setup(track_name, character))
+            return ChainTarget(character.character_id, _match_setup(track_name, character))
     return None
+
+
+def match_name(name: str, characters: Sequence[ProjectCharacter], places: Sequence[ScriptPlace]) -> ChainTarget | None:
+    """The character (and setup) a track's or container's name is for, else the place, else None."""
+    character_match = match_track(name, characters)
+    if character_match is not None:
+        return character_match
+    place = match_place(name, places)
+    return build_place_target(place.key) if place is not None else None
 
 
 def has_plugins(project: ReaperProject) -> bool:
@@ -85,41 +125,71 @@ def has_plugins(project: ReaperProject) -> bool:
     return any(track.list_fx_chain_lines() for track in project.tracks)
 
 
-def list_tracks_with_plugins(project: ReaperProject, characters: Sequence[ProjectCharacter]) -> list[TrackPlugins]:
-    """Every track or folder of the project with plugins, in order, each with the row proposed for it."""
+def list_tracks_with_plugins(
+    project: ReaperProject, characters: Sequence[ProjectCharacter], places: Sequence[ScriptPlace] = ()
+) -> list[TrackPlugins]:
+    """Every track or folder of the project with plugins, in order, each followed by its containers; each row with
+    what it is proposed for. A track without plugins (nor containers) is not listed."""
     found: list[TrackPlugins] = []
-    _walk(project, build_track_tree(project.tracks), characters, None, 0, found)
-    return sorted(found, key=lambda track_plugins: track_plugins.track_index)
+    _walk(project, build_track_tree(project.tracks), _Names(tuple(characters), tuple(places)), None, 0, found)
+    return sorted(found, key=lambda track_plugins: (track_plugins.track_index, bool(track_plugins.container_name)))
+
+
+@dataclass(frozen=True)
+class _Names:
+    """What the tracks' and containers' names are matched to."""
+
+    characters: tuple[ProjectCharacter, ...]
+    places: tuple[ScriptPlace, ...]
 
 
 def _walk(
     project: ReaperProject,
     nodes: Sequence[TrackNode],
-    characters: Sequence[ProjectCharacter],
-    parent_match: TrackMatch | None,
+    names: _Names,
+    parent_match: ChainTarget | None,
     depth: int,
     found: list[TrackPlugins],
 ) -> None:
     for node in nodes:
         track = project.tracks[node.index]
-        match = match_track(track.name, characters) or _inherit_match(track.name, parent_match, characters)
-        plugins, skipped_count = read_fx_chain(track.list_fx_chain_lines())
+        match = match_name(track.name, names.characters, names.places) or _inherit_match(
+            track.name, parent_match, names.characters
+        )
+        containers: list[FxContainer] = []
+        plugins, skipped_count = read_fx_chain(track.list_fx_chain_lines(), containers)
+        is_folder = bool(node.children)
         if plugins or skipped_count:
+            found.append(TrackPlugins(node.index, track.name, depth, is_folder, tuple(plugins), skipped_count, match))
+        for container in containers:
+            # A container named after nothing is for its track, when the track has no plugins of its own.
+            container_match = match_name(container.name, names.characters, names.places)
+            if container_match is None and not plugins:
+                container_match = match
             found.append(
-                TrackPlugins(node.index, track.name, depth, bool(node.children), tuple(plugins), skipped_count, match)
+                TrackPlugins(
+                    node.index,
+                    container.name,
+                    depth + 1,
+                    is_folder,
+                    container.plugins,
+                    container.skipped_count,
+                    container_match,
+                    container.name,
+                )
             )
-        _walk(project, node.children, characters, match, depth + 1, found)
+        _walk(project, node.children, names, match if match is None or not match.is_place else None, depth + 1, found)
 
 
 def _inherit_match(
-    track_name: str, parent_match: TrackMatch | None, characters: Sequence[ProjectCharacter]
-) -> TrackMatch | None:
+    track_name: str, parent_match: ChainTarget | None, characters: Sequence[ProjectCharacter]
+) -> ChainTarget | None:
     """Inside a character's folder: that character, and the setup the track's name says (else the folder's)."""
-    if parent_match is None:
+    if parent_match is None or parent_match.is_place:
         return None
     character = next(character for character in characters if character.character_id == parent_match.character_id)
     setup_id = _match_setup(track_name, character)
-    return TrackMatch(parent_match.character_id, setup_id or parent_match.setup_id)
+    return ChainTarget(parent_match.character_id, setup_id or parent_match.setup_id)
 
 
 def _match_setup(track_name: str, character: ProjectCharacter) -> str:
@@ -140,6 +210,15 @@ def _find_chunk_end(lines: Sequence[str], start_index: int) -> int:
             if depth == 0:
                 return line_index
     return len(lines) - 1
+
+
+def _read_container(chunk_lines: Sequence[str]) -> FxContainer:
+    """A container's chunk: its name (Reaper's kind "Container" when the user gave none) and its plugins."""
+    words = split_reaper_line(chunk_lines[0])
+    given_name = words[_CONTAINER_NAME_WORD] if len(words) > _CONTAINER_NAME_WORD else ""
+    kind_name = words[1] if len(words) > 1 else ""
+    plugins, skipped_count = read_fx_chain(chunk_lines)
+    return FxContainer(given_name or kind_name, tuple(plugins), skipped_count)
 
 
 def _read_plugin(chunk_lines: Sequence[str]) -> ReaperPlugin | None:

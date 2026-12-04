@@ -60,3 +60,75 @@ PROJECT_TEXT = (
     )
     + "\n"
 )
+
+
+def _bypass_envelope(parameter_number, name):
+    """A plugin's bypass automation, as Reaper saves it after the plugin."""
+    return [
+        f'      <PARMENV {parameter_number}:bypass 0 1 0.5 "Bypass / {name}"',
+        "        EGUID {00000000-0000-0000-0000-0000000000E0}",
+        "        ACT 1 -1",
+        "        DEFSHAPE 1 -1 -1",
+        "        PT 0 0 1",
+        "        PT 15 1 1",
+        "      >",
+    ]
+
+
+def _container(name, *chunks):
+    """A Reaper 7 container named by the user, holding these plugins, its bypass automated (as in Tasheman08_v4)."""
+    lines = [
+        "      BYPASS 0 0 0",
+        f"      <CONTAINER Container {name}",
+        "        CONTAINER_CFG 2 2 2 0",
+        "        <IN_PINS",
+        "        >",
+        "        <OUT_PINS",
+        "        >",
+        "        SHOW 0",
+    ]
+    for chunk in chunks:
+        lines += [
+            "        BYPASS 0 0 0",
+            f"        {chunk[0]}",
+            *(f"          {line}" for line in chunk[1:]),
+            "        >",
+        ]
+        lines += ["        FLOATPOS 0 0 0 0", "        FXID {00000000-0000-0000-0000-0000000000C1}", "        WAK 0 0"]
+    return [
+        *lines,
+        "      >",
+        "      FXID {00000000-0000-0000-0000-0000000000C0}",
+        *_bypass_envelope(0, name),
+        "      WAK 0 0",
+    ]
+
+
+def _chain_of(*parts):
+    return ["    <FXCHAIN", "      SHOW 0", *(line for part in parts for line in part), "    >"]
+
+
+# A "Places" track with a container per place, and Obiwan's folder with one plugin whose bypass is automated.
+PLACES_PROJECT_TEXT = "\n".join(
+    [
+        '<REAPER_PROJECT 0.1 "7.61" 0',
+        *_track("Places", "0 0", _chain_of(_container("Taverne", REAEQ_WITH_PRESET), _container("Forêt", AU_DELAY))),
+        *_track(
+            "Obiwan",
+            "1 1",
+            _chain_of(
+                [
+                    "      BYPASS 0 0 0",
+                    f"      {REAPITCH_DEFAULT[0]}",
+                    *(f"        {line}" for line in REAPITCH_DEFAULT[1:]),
+                ],
+                ["      >", "      FXID {00000000-0000-0000-0000-0000000000D0}"],
+                _bypass_envelope(2, "ReaPitch"),
+                ["      WAK 0 0"],
+            ),
+        ),
+        *_track("Obiwan 1", "2 -1"),
+        *_track("Music", "0 0"),
+        ">",
+    ]
+)

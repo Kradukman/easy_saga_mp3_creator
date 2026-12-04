@@ -1,6 +1,7 @@
-"""The Montage feature's Ongoing tab: tidy the Reaper project of an episode being edited.
+"""Edit and Mix ▸ Ongoing: tidy the Reaper project of an episode being edited.
 
-The user drops a Reaper project (`.rpp`) on the tab, or chooses it. Each character's clips are then gathered on the
+The user drops a Reaper project (`.rpp`) on the tab, chooses it, or opens one the app wrote
+(`reaper_project_picker.py`, shared with Mapping). Each character's clips are then gathered on the
 fewest tracks and the empty tracks and folders removed (`core/episode/montage/reaper_project_tidying.py`); the
 Sound design, Music and Ambiance folders too when checked. The project's tracks are listed with their kind: found
 (a character's folder by its name or its place in the Characters folder, the others by their name), or chosen by the
@@ -15,8 +16,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QShowEvent
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -28,10 +29,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, has_plugins
-from easy_saga.core.episode.montage.reaper_backups import ProjectBackup, list_project_backups
-from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION
-from easy_saga.core.reaper.reaper_project_reading import ReaperProject, read_reaper_project
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     FoundBy,
     ProjectTrack,
@@ -42,7 +40,6 @@ from easy_saga.core.episode.montage.reaper_project_tidying import (
 )
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.file_drop import FileDrop, list_local_dropped_paths
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_settings import (
     read_is_kind_tidied,
@@ -56,13 +53,10 @@ from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, Table
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
-from easy_saga.ui.episode.montage.generated_projects_list import GeneratedProjectsList
-from easy_saga.ui.episode.montage.plugin_import_dialog import ask_plugins_to_import
-from easy_saga.ui.episode.montage.reaper_project_recovery import ask_reaper_project_path, restore_backup
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
+from easy_saga.ui.episode.montage.reaper_project_picker import ReaperProjectPicker
 from easy_saga.ui.episode.montage.reaper_tidying_flow import TidyingOutcome, TidyingRequest, tidy_reaper_project
 
-LAST_TIDIED_FOLDER_SETTING = "montage/last_tidied_folder"
 _KINDS_TO_TIDY = (TrackKind.SOUND_DESIGN, TrackKind.MUSIC, TrackKind.AMBIANCE)
 
 
@@ -81,7 +75,6 @@ class OngoingMontageTab(DockableArea):
     track_kinds_saved = Signal(object)  # tuple[tuple[str, str], ...]: (kind key, kind value) to remember
     project_written = Signal(object)  # the Path of a new Reaper project Tidy wrote
     project_relocated = Signal(object, object)  # (old Path, new Path): a listed project found again or restored
-    plugins_imported = Signal(object)  # {(character id, setup id): plugins}: the project's plugins for the episode
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage.ongoing", has_title_bar=False)
@@ -96,27 +89,21 @@ class OngoingMontageTab(DockableArea):
         self.title_label = QLabel()
         set_text_role(self.title_label, "title")
         self.explanation_label = build_hint_label()
-        self.choose_button = QPushButton()
-        self.choose_button.clicked.connect(self._on_choose_clicked)
-        self.file_label = QLabel()
-        self.file_label.setWordWrap(True)
-        self.file_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.drop = FileDrop(self, _get_dropped_reaper_projects)
-        self.drop.files_dropped.connect(lambda paths: self.open_reaper_project(paths[0]))
-        self.generated_projects = GeneratedProjectsList()
-        self.generated_projects.project_chosen.connect(self.open_reaper_project)
-        self.generated_projects.find_backups = self._find_backups
-        self.generated_projects.reconnect_requested.connect(self._on_reconnect_requested)
-        self.generated_projects.restore_requested.connect(self._on_restore_requested)
+        self.picker = ReaperProjectPicker(
+            self, lambda: self._read_inputs().episode_id, lambda: self.tr("Tidy a Reaper project")
+        )
+        self.picker.project_opened.connect(self._on_project_opened)
+        self.picker.project_relocated.connect(self.project_relocated)
+        self.file_label, self.drop, self.generated_projects = (
+            self.picker.file_label,
+            self.picker.drop,
+            self.picker.generated_projects,
+        )
         tab_layout = QVBoxLayout(self.area_body)
         apply_page_margins(tab_layout)
         tab_layout.addWidget(self.title_label)
         tab_layout.addWidget(self.explanation_label)
-        file_row = QHBoxLayout()
-        file_row.addWidget(self.choose_button)
-        file_row.addWidget(self.file_label, stretch=1)
-        tab_layout.addLayout(file_row)
-        tab_layout.addWidget(self.generated_projects)
+        tab_layout.addWidget(self.picker)
         tab_layout.addLayout(self._build_choices())
         tab_layout.addWidget(self.tracks_label)
         tab_layout.addWidget(self.characters_label)
@@ -125,7 +112,6 @@ class OngoingMontageTab(DockableArea):
         tab_layout.addSpacing(SPACING_M)
         actions_row = QHBoxLayout()
         actions_row.addWidget(self.tidy_button)
-        actions_row.addWidget(self.import_plugins_button)
         actions_row.addStretch(1)
         tab_layout.addLayout(actions_row)
         tab_layout.addWidget(self.status_label)
@@ -143,6 +129,7 @@ class OngoingMontageTab(DockableArea):
     def set_project_folder(self, project_folder: Path | None) -> None:
         """Where the backups go; None: the project is not saved yet (nothing can be tidied)."""
         self._project_folder = project_folder
+        self.picker.set_project_folder(project_folder)
         self._update_tidy_button()
 
     def set_saved_track_kinds(self, track_kinds: tuple[tuple[str, str], ...]) -> None:
@@ -159,24 +146,16 @@ class OngoingMontageTab(DockableArea):
 
     def set_generated_projects(self, project_paths: tuple[str, ...]) -> None:
         """The Reaper projects the app wrote for the episode, the latest first: a double-click opens one."""
-        self.generated_projects.set_project_paths(project_paths)
+        self.picker.set_generated_projects(project_paths)
 
     def open_reaper_project(self, reaper_project_path: Path) -> None:
         """Read the project and list its tracks with their kinds (nothing is changed yet)."""
-        try:
-            reaper_project = read_reaper_project(reaper_project_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, ValueError) as error:
-            QMessageBox.warning(
-                self,
-                self.tr("Cannot open the Reaper project"),
-                self.tr("{0} could not be read:\n{1}").format(reaper_project_path.name, error),
-            )
-            return
-        QSettings().setValue(LAST_TIDIED_FOLDER_SETTING, str(reaper_project_path.parent))
-        self._reaper_project_path = reaper_project_path
-        self._reaper_project = reaper_project
+        self.picker.open_reaper_project(reaper_project_path)
+
+    def _on_project_opened(self) -> None:
+        self._reaper_project_path = self.picker.project_path
+        self._reaper_project = self.picker.project
         self._chosen_kinds = {}
-        self.file_label.setText(str(reaper_project_path))
         self.status_label.clear()
         self._show_tracks()
         self._update_tidy_button()
@@ -214,9 +193,6 @@ class OngoingMontageTab(DockableArea):
                 "is in the Characters folder; choose Character for the others. Close the project in Reaper first."
             )
         )
-        self.choose_button.setText(self.tr("Choose…"))
-        if self._reaper_project_path is None:
-            self.file_label.setText(self.tr("No Reaper project yet."))
         self.also_tidy_label.setText(self.tr("Also tidy:"))
         for kind, check_box in self.kind_check_boxes.items():
             check_box.setText(self._get_kind_name(kind))
@@ -224,10 +200,6 @@ class OngoingMontageTab(DockableArea):
         self.new_project_radio.setText(self.tr("Create a new project"))
         self.tracks_label.setText(self.tr("Tracks of the Reaper project"))
         self.tidy_button.setText(self.tr("Tidy the Reaper project"))
-        self.import_plugins_button.setText(self.tr("Import plugins…"))
-        self.import_plugins_button.setToolTip(
-            self.tr("Give the characters of this episode the plugins of their tracks, with their presets and settings")
-        )
         if self._reaper_project is not None:
             self._show_tracks()
         self._update_tidy_button()
@@ -266,9 +238,6 @@ class OngoingMontageTab(DockableArea):
         self.tidy_button = QPushButton()
         set_style_role(self.tidy_button, "primary")
         self.tidy_button.clicked.connect(self.tidy)
-        self.import_plugins_button = QPushButton()
-        self.import_plugins_button.clicked.connect(self.import_plugins)
-        self.describe_current_plugins: Callable[[TrackMatch], str] = lambda _match: ""  # given by the section
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -398,22 +367,9 @@ class OngoingMontageTab(DockableArea):
         is_new_project_created = read_is_new_project_created_when_tidying()
         (self.new_project_radio if is_new_project_created else self.edit_original_radio).setChecked(True)
 
-    def import_plugins(self) -> None:
-        """Import plugins…: the user links the tracks with plugins to characters; their plugins go to the episode."""
-        if self._reaper_project is None:
-            return
-        project_name, characters = self._reaper_project_path.name, self._recording_setups.characters
-        chains = ask_plugins_to_import(
-            self, project_name, self._reaper_project, characters, self.describe_current_plugins
-        )
-        if chains:
-            self.plugins_imported.emit(chains)
-            self.status_label.setText(self.tr("Plugins imported for {0} characters or setups.").format(len(chains)))
-
     def _update_tidy_button(self) -> None:
         is_ready = self._reaper_project is not None and self._project_folder is not None
         self.tidy_button.setEnabled(is_ready)
-        self.import_plugins_button.setEnabled(self._reaper_project is not None and has_plugins(self._reaper_project))
         if self._project_folder is None:
             self.tidy_button.setToolTip(self.tr("Save the Easy Saga project first: the backup goes in it."))
         else:
@@ -429,59 +385,12 @@ class OngoingMontageTab(DockableArea):
             outcome.backup_path,
         )
 
-    def _on_choose_clicked(self) -> None:
-        last_folder = QSettings().value(LAST_TIDIED_FOLDER_SETTING, "", str)
-        chosen_path = ask_reaper_project_path(self, self.tr("Tidy a Reaper project"), last_folder)
-        if chosen_path is not None:
-            self.open_reaper_project(chosen_path)
-
-    # ----- A listed project found again --------------------------------------------------------
-
-    def _find_backups(self, project_path: Path) -> list[ProjectBackup]:
-        """The copies the Easy Saga project keeps of a listed project (none while the project is not saved)."""
-        if self._project_folder is None:
-            return []
-        return list_project_backups(self._project_folder, self._read_inputs().episode_id, project_path)
-
-    def _on_reconnect_requested(self, project_path: Path) -> None:
-        """Browse…: where the project is now (from its old folder, if it is still there)."""
-        is_old_folder_there = project_path.parent.is_dir()
-        start_folder = (
-            str(project_path.parent) if is_old_folder_there else QSettings().value(LAST_TIDIED_FOLDER_SETTING, "", str)
-        )
-        chosen_path = ask_reaper_project_path(
-            self, self.tr("Where is {0} now?").format(project_path.name), start_folder
-        )
-        if chosen_path is not None:
-            self._relocate(project_path, chosen_path)
-
-    def _on_restore_requested(self, project_path: Path, backup: ProjectBackup) -> None:
-        if self._project_folder is None:
-            return
-        episode_id = self._read_inputs().episode_id
-        restored_path = restore_backup(self, self._project_folder, episode_id, project_path, backup)
-        if restored_path is not None:
-            self._relocate(project_path, restored_path)
-
-    def _relocate(self, old_path: Path, new_path: Path) -> None:
-        """The list points to the project's new place, and the project is opened there."""
-        self.project_relocated.emit(old_path, new_path)
-        self.open_reaper_project(new_path)
-
     def showEvent(self, event: QShowEvent) -> None:
         """The result choice as saved: it may have been changed in the settings meanwhile."""
         super().showEvent(event)
         self.new_project_radio.blockSignals(True)
         self._show_saved_result_choice()
         self.new_project_radio.blockSignals(False)
-
-
-def _get_dropped_reaper_projects(event: QDragEnterEvent | QDropEvent) -> list[Path]:
-    """One Reaper project file dragged (several: refused)."""
-    dropped_paths = list_local_dropped_paths(
-        event, lambda path: path.suffix.lower() == f".{REAPER_PROJECT_EXTENSION}" and path.is_file()
-    )
-    return dropped_paths if len(dropped_paths) == 1 else []
 
 
 def _build_track_rows(project_tracks: tuple[ProjectTrack, ...]) -> list[_TrackRow]:

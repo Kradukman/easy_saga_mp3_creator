@@ -2,10 +2,19 @@
 
 from easy_saga.core.reaper.reaper_plugins import PluginKind
 from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
-from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, list_tracks_with_plugins, match_track
+from easy_saga.core.episode.montage.plugin_chains import ChainTarget, build_place_target
+from easy_saga.core.episode.montage.reaper_fx_reading import list_tracks_with_plugins, match_track
+from easy_saga.core.episode.montage.script_places import ScriptPlace
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
-from reaper_fx_fixtures import AU_DELAY, JS_METER, PROJECT_TEXT, REAEQ_WITH_PRESET, REAPITCH_DEFAULT
+from reaper_fx_fixtures import (
+    AU_DELAY,
+    JS_METER,
+    PLACES_PROJECT_TEXT,
+    PROJECT_TEXT,
+    REAEQ_WITH_PRESET,
+    REAPITCH_DEFAULT,
+)
 
 OBIWAN = ProjectCharacter("c1", "Obiwan", recording_setups=(RecordingSetup("s1", "Phone", ("phone",)),))
 LUKE = ProjectCharacter("c2", "Luke", script_names=("LUKE",), recording_setups=(RecordingSetup("s2", "Phone"),))
@@ -40,12 +49,12 @@ def test_each_track_is_matched_to_its_character_and_setup():
     matches = {track.name: track.proposed_match for track in _tracks()}
 
     assert matches == {
-        "Obiwan": TrackMatch("c1"),
-        "Phone": TrackMatch("c1", "s1"),  # inside Obiwan's folder: Obiwan ▸ Phone
-        "Luke Phone": TrackMatch("c2", "s2"),
+        "Obiwan": ChainTarget("c1"),
+        "Phone": ChainTarget("c1", "s1"),  # inside Obiwan's folder: Obiwan ▸ Phone
+        "Luke Phone": ChainTarget("c2", "s2"),
         "Ambiance": None,
     }
-    assert match_track("LUKE (radio)", (OBIWAN, LUKE)) == TrackMatch("c2")
+    assert match_track("LUKE (radio)", (OBIWAN, LUKE)) == ChainTarget("c2")
 
 
 def test_a_read_plugin_is_written_back_as_it_was():
@@ -72,3 +81,35 @@ def test_a_chunk_without_settings_is_not_kept_so_the_plugin_gets_its_defaults():
     )
 
     assert phone.plugins[0].chunk_lines == ()
+
+
+TAVERNE = ScriptPlace("taverne", "Taverne", (3,))
+FORET = ScriptPlace("foret", "Forêt", (9,))
+
+
+def test_each_container_is_a_row_under_its_track_proposed_for_the_place_it_is_named_after():
+    tracks = list_tracks_with_plugins(read_reaper_project(PLACES_PROJECT_TEXT), (OBIWAN,), (TAVERNE, FORET))
+
+    assert [(track.name, track.container_name, track.depth, track.proposed_match) for track in tracks] == [
+        ("Taverne", "Taverne", 1, build_place_target("taverne")),
+        ("Forêt", "Forêt", 1, build_place_target("foret")),  # accents ignored
+        ("Obiwan", "", 0, ChainTarget("c1")),
+    ]  # "Places" has no plugin outside its containers: no row of its own; a track without effects: none
+    taverne, foret, obiwan = tracks
+    assert [plugin.name for plugin in taverne.plugins] == ["ReaEQ"] and taverne.plugins[0].chunk_lines
+    assert [plugin.name for plugin in foret.plugins] == ["AUDelay"]
+    # A bypass automation after a plugin is not a plugin: nothing skipped.
+    assert ([plugin.name for plugin in obiwan.plugins], obiwan.skipped_count) == (["ReaPitch"], 0)
+
+
+def test_a_container_named_after_nothing_goes_where_its_track_goes():
+    project_text = PLACES_PROJECT_TEXT.replace("Container Taverne", "Container Container").replace(
+        'NAME "Places"', 'NAME "Obiwan FX"'
+    )
+
+    tracks = list_tracks_with_plugins(read_reaper_project(project_text), (OBIWAN,), (FORET,))
+
+    assert [(track.name, track.proposed_match) for track in tracks][:2] == [
+        ("Container", ChainTarget("c1")),  # Reaper's own name: the track's (Obiwan's)
+        ("Forêt", build_place_target("foret")),
+    ]

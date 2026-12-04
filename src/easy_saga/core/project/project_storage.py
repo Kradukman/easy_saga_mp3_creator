@@ -190,10 +190,7 @@ def episode_to_json(episode: Episode) -> dict:
         "linking_signature": episode.linking_signature,
         "montage_projects": list(episode.montage_project_paths),
         "followed_reaper_project": episode.followed_reaper_project,
-        "plugin_chains": [
-            {"character_id": chain.character_id, "setup_id": chain.setup_id, "plugins": _plugins_to_json(chain.plugins)}
-            for chain in episode.plugin_chains
-        ],
+        "plugin_chains": [_plugin_chain_to_json(chain) for chain in episode.plugin_chains],
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -242,6 +239,7 @@ def episode_from_json(json_episode: dict) -> Episode:
                     str(json_chain["character_id"]),
                     str(json_chain.get("setup_id", "")),
                     _plugins_from_json(json_chain.get("plugins", [])),
+                    str(json_chain.get("place_key", "")),
                 )
                 for json_chain in json_episode.get("plugin_chains", [])
             ),
@@ -412,9 +410,21 @@ def _read_project_level_chains(json_characters: list) -> list[PluginChain]:
 
 def _with_older_chains(episode: Episode, older_chains: list[PluginChain]) -> Episode:
     """The episode with the project-level plugins of the rows it has no chain for (once: then saved per episode)."""
-    own_rows = {(chain.character_id, chain.setup_id) for chain in episode.plugin_chains}
-    added_chains = tuple(chain for chain in older_chains if (chain.character_id, chain.setup_id) not in own_rows)
+    own_rows = {chain.target for chain in episode.plugin_chains}
+    added_chains = tuple(chain for chain in older_chains if chain.target not in own_rows)
     return replace(episode, plugin_chains=episode.plugin_chains + added_chains) if added_chains else episode
+
+
+def _plugin_chain_to_json(chain: PluginChain) -> dict:
+    """A character's, setup's or place's chain (a place's has its key, saved only when set)."""
+    json_chain = {
+        "character_id": chain.character_id,
+        "setup_id": chain.setup_id,
+        "plugins": _plugins_to_json(chain.plugins),
+    }
+    if chain.place_key:
+        json_chain["place_key"] = chain.place_key
+    return json_chain
 
 
 def _plugins_to_json(plugins: tuple[ReaperPlugin, ...]) -> list[dict]:

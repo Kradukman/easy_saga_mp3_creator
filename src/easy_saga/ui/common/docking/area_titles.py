@@ -38,6 +38,7 @@ _TITLES = {
     "montage.characters.plugins": QT_TRANSLATE_NOOP("AreaTitles", "Plugins"),
     "montage.before": QT_TRANSLATE_NOOP("AreaTitles", "Edit and Mix ▸ Before"),
     "montage.ongoing": QT_TRANSLATE_NOOP("AreaTitles", "Edit and Mix ▸ Ongoing"),
+    "montage.mapping": QT_TRANSLATE_NOOP("AreaTitles", "Edit and Mix ▸ Mapping"),
     "library.folders": QT_TRANSLATE_NOOP("AreaTitles", "Library folders"),
     "library.sounds": QT_TRANSLATE_NOOP("AreaTitles", "Library sounds"),
     "library.player": QT_TRANSLATE_NOOP("AreaTitles", "Sound player"),

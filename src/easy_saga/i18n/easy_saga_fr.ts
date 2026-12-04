@@ -388,16 +388,21 @@
     </message>
     <message>
         <location filename="../ui/common/docking/area_titles.py" line="41"/>
+        <source>Edit and Mix ▸ Mapping</source>
+        <translation>Montage et mixage ▸ Correspondances</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_titles.py" line="42"/>
         <source>Library folders</source>
         <translation>Dossiers de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="42"/>
+        <location filename="../ui/common/docking/area_titles.py" line="43"/>
         <source>Library sounds</source>
         <translation>Sons de la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_titles.py" line="43"/>
+        <location filename="../ui/common/docking/area_titles.py" line="44"/>
         <source>Sound player</source>
         <translation>Lecteur de son</translation>
     </message>
@@ -979,22 +984,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="264"/>
+        <location filename="../ui/episode/episode_page.py" line="266"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="265"/>
+        <location filename="../ui/episode/episode_page.py" line="267"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="266"/>
+        <location filename="../ui/episode/episode_page.py" line="268"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="267"/>
+        <location filename="../ui/episode/episode_page.py" line="269"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
@@ -1730,6 +1735,44 @@
     </message>
 </context>
 <context>
+    <name>MappingTab</name>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="46"/>
+        <source>Map a Reaper project&apos;s plugins</source>
+        <translation>Faire correspondre les plugins d&apos;un projet Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="89"/>
+        <source>No track of this project has effects.</source>
+        <translation>Aucune piste de ce projet n&apos;a d&apos;effets.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="97"/>
+        <source>Map a row to a character, a setup or a place first.</source>
+        <translation>Associez d&apos;abord une ligne à un personnage, un réglage ou un lieu.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="100"/>
+        <source>Plugins imported for {0} characters, setups or places.</source>
+        <translation>Plugins importés pour {0} personnages, réglages ou lieux.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="103"/>
+        <source>Edit and Mix ▸ Mapping</source>
+        <translation>Montage et mixage ▸ Correspondances</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="106"/>
+        <source>Drop here a Reaper project (or choose it, or double-click one the app wrote below). Every track, folder and container with effects is listed with what its name says it is for: a character, one of its setups, or a place of the script. Click a cell of Maps to to change it. Import gives them their plugins in this episode, with their presets and settings (Edit and Mix ▸ Characters and Places).</source>
+        <translation>Déposez ici un projet Reaper (ou choisissez-le, ou double-cliquez sur un projet écrit par l&apos;app ci-dessous). Chaque piste, dossier et conteneur avec des effets est listé avec ce que son nom indique : un personnage, l&apos;un de ses réglages, ou un lieu du script. Cliquez sur une cellule de Correspond à pour le changer. Importer leur donne leurs plugins dans cet épisode, avec leurs préréglages et réglages (Montage et mixage ▸ Personnages et Lieux).</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/mapping_tab.py" line="112"/>
+        <source>Import the plugins</source>
+        <translation>Importer les plugins</translation>
+    </message>
+</context>
+<context>
     <name>MatchLabel</name>
     <message>
         <location filename="../ui/common/line_sounds/match_label.py" line="15"/>
@@ -1814,29 +1857,19 @@
 <context>
     <name>MontageCharactersTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_characters_tab.py" line="139"/>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="62"/>
         <source>Choose a character or one of its setups.</source>
         <translation>Choisissez un personnage ou l&apos;un de ses réglages.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_characters_tab.py" line="141"/>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="64"/>
         <source>{0} is not a character of the project yet: add it to give it plugins.</source>
         <translation>{0} n&apos;est pas encore un personnage du projet : ajoutez-le pour lui donner des plugins.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_characters_tab.py" line="146"/>
+        <location filename="../ui/episode/montage/montage_characters_tab.py" line="67"/>
         <source>The normal voice uses the plugins of {0}&apos;s own row.</source>
         <translation>La voix normale utilise les plugins de la ligne de {0}.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_characters_tab.py" line="162"/>
-        <source>Re-used from {0} (earlier episode); a change makes it this episode&apos;s own.</source>
-        <translation>Réutilisés de {0} (épisode précédent) ; une modification les rend propres à cet épisode.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_characters_tab.py" line="170"/>
-        <source>Re-use the plugins of</source>
-        <translation>Réutiliser les plugins de</translation>
     </message>
 </context>
 <context>
@@ -1891,19 +1924,24 @@
 <context>
     <name>MontageSection</name>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="88"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="95"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="89"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="96"/>
         <source>Before</source>
         <translation>Avant</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_section.py" line="90"/>
+        <location filename="../ui/episode/montage/montage_section.py" line="97"/>
         <source>Ongoing</source>
         <translation>En cours</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_section.py" line="98"/>
+        <source>Mapping</source>
+        <translation>Correspondances</translation>
     </message>
 </context>
 <context>
@@ -2372,150 +2410,113 @@
 <context>
     <name>OngoingMontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="171"/>
-        <source>Cannot open the Reaper project</source>
-        <translation>Impossible d&apos;ouvrir le projet Reaper</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="172"/>
-        <source>{0} could not be read:
-{1}</source>
-        <translation>{0} n&apos;a pas pu être lu :
-{1}</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="207"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="186"/>
         <source>Edit and Mix ▸ Ongoing</source>
         <translation>Montage et mixage ▸ En cours</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="210"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="189"/>
         <source>Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one the app wrote below). Tidy gathers each character&apos;s clips on the fewest tracks (&quot;Joe 1&quot;, &quot;Joe 2&quot;…, all heard; a folder per setup stays) and removes the empty tracks and folders. A character&apos;s folder is found by its name, or because it is in the Characters folder; choose Character for the others. Close the project in Reaper first.</source>
         <translation>Déposez ici le projet Reaper de l&apos;épisode en cours de montage (ou choisissez-le, ou double-cliquez sur un projet écrit par l&apos;application, ci-dessous, ou glissez-le). Ranger regroupe les clips de chaque personnage sur le moins de pistes possible (« Joe 1 », « Joe 2 »…, toutes audibles ; un dossier par dispositif reste) et supprime les pistes et dossiers vides. Le dossier d&apos;un personnage est trouvé par son nom, ou parce qu&apos;il est dans le dossier Personnages ; choisissez Personnage pour les autres. Fermez d&apos;abord le projet dans Reaper.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="217"/>
-        <source>Choose…</source>
-        <translation>Choisir…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="219"/>
-        <source>No Reaper project yet.</source>
-        <translation>Pas encore de projet Reaper.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="220"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="196"/>
         <source>Also tidy:</source>
         <translation>Ranger aussi :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="223"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="199"/>
         <source>Edit the original project</source>
         <translation>Modifier le projet d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="224"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="200"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="225"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="201"/>
         <source>Tracks of the Reaper project</source>
         <translation>Pistes du projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="226"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="202"/>
         <source>Tidy the Reaper project</source>
         <translation>Ranger le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="227"/>
-        <source>Import plugins…</source>
-        <translation>Importer les plugins…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="229"/>
-        <source>Give the characters of this episode the plugins of their tracks, with their presets and settings</source>
-        <translation>Donner aux personnages de cet épisode les plugins de leurs pistes, avec leurs préréglages et réglages</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="282"/>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="289"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="251"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="258"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="287"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="256"/>
         <source>Track</source>
         <translation>Piste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="310"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="279"/>
         <source>Characters found ({0}): {1}</source>
         <translation>Personnages trouvés ({0}) : {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="314"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="283"/>
         <source>No character folder found: select their folders below, then choose Character.</source>
         <translation>Aucun dossier de personnage trouvé : sélectionnez leurs dossiers ci-dessous, puis choisissez Personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="352"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="321"/>
         <source>No track found for: {0}. Select its tracks below (Shift or Cmd click), then choose their kind.</source>
         <translation>Aucune piste trouvée pour : {0}. Sélectionnez ses pistes ci-dessous (clic avec Maj ou Cmd), puis choisissez leur type.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="370"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="339"/>
         <source>Remember the kinds</source>
         <translation>Retenir les types</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="372"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="341"/>
         <source>Remember the kinds you chose in the Easy Saga project? The tracks with these names will then be recognized in every episode.</source>
         <translation>Retenir dans le projet Easy Saga les types que vous avez choisis ? Les pistes de ces noms seront alors reconnues dans tous les épisodes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="386"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="355"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="387"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="356"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="388"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="357"/>
         <source>Music</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="389"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="358"/>
         <source>Ambiance</source>
         <translation>Ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="390"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="359"/>
         <source>None</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="411"/>
-        <source>Plugins imported for {0} characters or setups.</source>
-        <translation>Plugins importés pour {0} personnages ou réglages.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="418"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="374"/>
         <source>Save the Easy Saga project first: the backup goes in it.</source>
         <translation>Enregistrez d&apos;abord le projet Easy Saga : la sauvegarde y est rangée.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="420"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="376"/>
         <source>A backup of the Reaper project is kept in the Easy Saga project.</source>
         <translation>Une sauvegarde du projet Reaper est gardée dans le projet Easy Saga.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="424"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="380"/>
         <source>{0} clips moved, {1} tracks and {2} folders removed.
 Written: {3}
 Backup: {4}</source>
@@ -2524,14 +2525,9 @@ Backup: {4}</source>
 Sauvegarde : {4}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="434"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="93"/>
         <source>Tidy a Reaper project</source>
         <translation>Ranger un projet Reaper</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="453"/>
-        <source>Where is {0} now?</source>
-        <translation>Où se trouve {0} maintenant ?</translation>
     </message>
 </context>
 <context>
@@ -2807,62 +2803,77 @@ Sauvegarde : {4}</translation>
     </message>
 </context>
 <context>
+    <name>PluginChainsTab</name>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="73"/>
+        <source>Choose a row.</source>
+        <translation>Choisissez une ligne.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="92"/>
+        <source>Re-use the plugins of</source>
+        <translation>Réutiliser les plugins de</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="124"/>
+        <source>Re-used from {0} (earlier episode); a change makes it this episode&apos;s own.</source>
+        <translation>Réutilisés de {0} (épisode précédent) ; une modification les rend propres à cet épisode.</translation>
+    </message>
+</context>
+<context>
     <name>PluginImportDialog</name>
+</context>
+<context>
+    <name>PluginMappingTable</name>
     <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="66"/>
-        <source>Import the plugins of {0}</source>
-        <translation>Importer les plugins de {0}</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="70"/>
-        <source>The plugins of each linked track replace the episode&apos;s plugins of that character or setup, with their presets and settings (Edit and Mix ▸ Characters). Click a Character cell to change the link.</source>
-        <translation>Les plugins de chaque piste liée remplacent ceux de ce personnage ou de ce réglage dans l&apos;épisode, avec leurs préréglages et réglages (Montage et mixage ▸ Personnages). Cliquez sur une cellule Personnage pour changer le lien.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="80"/>
-        <source>Import</source>
-        <translation>Importer</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="110"/>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="112"/>
-        <source>Track</source>
-        <translation>Piste</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="112"/>
-        <source>Folder</source>
-        <translation>Dossier</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="114"/>
-        <source>Plugins</source>
-        <translation>Plugins</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="116"/>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="120"/>
-        <source>Character</source>
-        <translation>Personnage</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="126"/>
-        <source>Now in the episode</source>
-        <translation>Actuellement dans l&apos;épisode</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="137"/>
-        <source>{0} of another kind, not imported</source>
-        <translation>{0} d&apos;un autre type, non importés</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="142"/>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="149"/>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="84"/>
         <source>(not imported)</source>
         <translation>(non importé)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_import_dialog.py" line="163"/>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="87"/>
+        <source>{0} (place)</source>
+        <translation>{0} (lieu)</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="103"/>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="127"/>
+        <source>Track</source>
+        <translation>Piste</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="107"/>
+        <source>Plugins</source>
+        <translation>Plugins</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="109"/>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="113"/>
+        <source>Maps to</source>
+        <translation>Correspond à</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="119"/>
+        <source>Now in the episode</source>
+        <translation>Actuellement dans l&apos;épisode</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="126"/>
+        <source>Container</source>
+        <translation>Conteneur</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="127"/>
+        <source>Folder</source>
+        <translation>Dossier</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="135"/>
+        <source>{0} of another kind, not imported</source>
+        <translation>{0} d&apos;un autre type, non importés</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_mapping_table.py" line="154"/>
         <source>{0}: {1} is used, not {2}</source>
         <translation>{0} : {1} est utilisé, pas {2}</translation>
     </message>
@@ -3083,6 +3094,36 @@ Sauvegarde : {4}</translation>
         <location filename="../ui/episode/sound_design/proposals_source.py" line="169"/>
         <source>The search failed: {0}</source>
         <translation>La recherche a échoué : {0}</translation>
+    </message>
+</context>
+<context>
+    <name>ReaperProjectPicker</name>
+    <message>
+        <location filename="../ui/episode/montage/reaper_project_picker.py" line="89"/>
+        <source>Cannot open the Reaper project</source>
+        <translation>Impossible d&apos;ouvrir le projet Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/reaper_project_picker.py" line="90"/>
+        <source>{0} could not be read:
+{1}</source>
+        <translation>{0} n&apos;a pas pu être lu :
+{1}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/reaper_project_picker.py" line="100"/>
+        <source>Choose…</source>
+        <translation>Choisir…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/reaper_project_picker.py" line="102"/>
+        <source>No Reaper project yet.</source>
+        <translation>Pas encore de projet Reaper.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/reaper_project_picker.py" line="123"/>
+        <source>Where is {0} now?</source>
+        <translation>Où se trouve {0} maintenant ?</translation>
     </message>
 </context>
 <context>

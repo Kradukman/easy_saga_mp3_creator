@@ -922,13 +922,6 @@
   ],
   "inline": 0
  },
- "ui/episode/montage/montage_characters_tab.py": {
-  "named": [
-   "_DEFAULT_SIZES",
-   "_DEFAULT_TOP_SIZES"
-  ],
-  "inline": 0
- },
  "ui/common/tables/row_drag.py": {
   "named": [
    "_INDICATOR_HEIGHT"
@@ -949,15 +942,9 @@
  },
  "core/episode/montage/reaper_fx_reading.py": {
   "named": [
+   "_CONTAINER_NAME_WORD",
    "_KEY_WORD",
    "_UID_WORD"
-  ],
-  "inline": 0
- },
- "ui/episode/montage/plugin_import_dialog.py": {
-  "named": [
-   "_DIALOG_HEIGHT",
-   "_DIALOG_WIDTH"
   ],
   "inline": 0
  },
@@ -1013,6 +1000,13 @@
   "named": [
    "_REREAD_DELAY_MS",
    "_USER_PAUSE_SECONDS"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/plugin_chains_tab.py": {
+  "named": [
+   "_DEFAULT_SIZES",
+   "_DEFAULT_TOP_SIZES"
   ],
   "inline": 0
  }

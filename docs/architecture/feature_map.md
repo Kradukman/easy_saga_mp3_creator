@@ -395,9 +395,15 @@ force = the last place line of the scene; English words by `file_name_words.get_
   First showing of a cue searches at once, one search at a time; tune the ranking / threshold there.
 
 ## Edit and Mix (code: montage) — `ui/episode/montage/`
-`montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing over an
-`AreaStack`, like `RushesSection` (Characters shown first). Characters = `montage_characters_tab.py`
-(`MontageCharactersTab`, area `montage.characters`), three areas: the shared `CharacterSetupList`
+`montage_section.py` (`MontageSection`, area `montage`): view buttons Characters | Before | Ongoing | Mapping over an
+`AreaStack`, like `RushesSection` (Characters shown first). It owns the episode's plugin chains,
+`episode_plugin_chains.py` (`EpisodePluginChains`: `chains` = `Episode.plugin_chains`, `find` / `set_plugins` /
+`import_chains` / `list_reusable` / `describe` by `ChainTarget`; `changed` → `EpisodePages._on_episode_page_changed`;
+`read_episodes_chains` ← `EpisodePages._list_episodes_chains`), shared by Characters and Mapping.
+`plugin_chains_tab.py` (`PluginChainsTab`, the parent of the tabs that give rows plugins): three areas
+`<key>.list` / `.chain` / `.plugins`, `get_chosen_row` → `ChosenRow(title, target, note)` from the child,
+`add_reuse_actions`. Characters = `montage_characters_tab.py`
+(`MontageCharactersTab(PluginChainsTab)`, area `montage.characters`), three areas: the shared `CharacterSetupList`
 (`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
 row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,
 `montage.characters.chain`: the chosen row's chain, `DataTable(is_sortable=False)`, Preset column (`ColumnChoices`,
@@ -405,13 +411,16 @@ row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_c
 of `PLUGINS_MIME_TYPE` inserted at the position and of `CHAIN_MIME_TYPE` moved), above `plugin_catalog_panel.py`
 (`PluginCatalogPanel`, `montage.characters.plugins`: search, categories `QListWidget`, plugins `DataTable` with
 `enable_row_drag`; double-click → `plugin_activated` → `add_plugin`; catalog read on first show from
-`read_reaper_resource_folder`, QSettings `reaper/resource_folder`). The lists are per episode:
-`MontageCharactersTab.plugin_chains` (`Episode.plugin_chains`, `"plugin_chains"`; `plugin_chains_changed` →
-`EpisodePages._on_episode_page_changed`), a row without its own re-uses the closest earlier episode's
-(`core/episode/montage/plugin_chains.py`: `find_plugin_chain`, `list_reusable_chains`, `with_chain`;
+`read_reaper_resource_folder`, QSettings `reaper/resource_folder`). The lists are per episode
+(`Episode.plugin_chains`, `"plugin_chains"`, a place's with `"place_key"`), a row without its own re-uses the closest
+earlier episode's (`core/episode/montage/plugin_chains.py`: `ChainTarget` = a character's folder, a setup or a place
+(`place_key`, `script_places.py`); `find_plugin_chain`, `list_reusable_chains`, `with_chain`;
 `EpisodePages._list_episodes_chains` → `read_episodes_chains`; setting `montage_settings.read_is_plugins_reused`,
 Settings ▸ General ▸ Edit and Mix); `build_folder_plugins` → `MontageInputs.folder_plugins` → `MontageOptions.folder_plugins`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
-`ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below).
+`ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below); Mapping =
+`mapping_tab.py` (area `montage.mapping`, below). Ongoing and Mapping choose their project with
+`reaper_project_picker.py` (`ReaperProjectPicker`: Choose…, a `FileDrop` on the tab, the `GeneratedProjectsList` and its
+recovery menus; `project_opened`, `project_relocated`).
 `montage_tab.py` (`MontageTab`): Generate Reaper project… → save dialog (`<episode title>.rpp`, then `_v2`, `_v3`… when taken:
 `file_writing.find_free_path(…, "_v{0}")`; beside the latest generated project, else the last montage folder
 in QSettings, else the first rush's folder) → `reaper_project.save_reaper_project`; then Open in Reaper
@@ -456,13 +465,16 @@ Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plu
 Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; a VST without one gets
 `write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a block).
 Plugins read back from a project: `core/.../reaper_fx_reading.py` (`ReaperTrack.list_fx_chain_lines` →
-`read_fx_chain`: VST/AU/JS kept with their chunk, `ReaperPlugin.chunk_lines`, and `PRESETNAME`; `match_track` /
-`list_tracks_with_plugins`: a track's character and setup by name, inherited inside a character's folder); a plugin
-with `chunk_lines` is written back unchanged (`reaper_fx_chain._write_saved_chunk`).
-Ongoing ▸ Import plugins… (`OngoingMontageTab.import_plugins`, enabled by `reaper_fx_reading.has_plugins`) →
-`plugin_import_dialog.ask_plugins_to_import` (`PluginImportDialog`: a `DataTable` of the tracks with plugins, their link
-proposed by `match_track` and changed from a `ColumnChoices` list) → `plugins_imported` → `MontageCharactersTab.import_chains`
-(`with_chain`, saved with the episode); the chain panel's Preset cell shows "Settings from Reaper" for `chunk_lines`.
+`read_fx_chain`: VST/AU/JS kept with their chunk, `ReaperPlugin.chunk_lines`, and `PRESETNAME`; envelopes
+(`<PARMENV>`) and pins skipped; a `<CONTAINER Container <name>` read as `FxContainer`; `list_tracks_with_plugins`: one
+`TrackPlugins` per track with plugins and one per container under it (`container_name`, `row_key`), each proposed a
+`ChainTarget` by `match_name`: a character and setup by name (`match_track`, inherited inside a character's folder),
+else a place (`script_places.match_place`)); a plugin with `chunk_lines` is written back unchanged
+(`reaper_fx_chain._write_saved_chunk`).
+Mapping (`MappingTab`): the picker's project → `list_tracks_with_plugins(project, characters, places)` (places from
+`EpisodePage` → `script_places.list_places`) → `plugin_mapping_table.py` (`PluginMappingTable`: a `DataTable`, Maps to
+column = `ColumnChoices` of characters, setups, places; duplicates said; `get_chains`) → Import →
+`EpisodePluginChains.import_chains`; the chain panel's Preset cell shows "Settings from Reaper" for `chunk_lines`.
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
@@ -472,11 +484,12 @@ Generated projects: `MontageTab.project_generated` and `OngoingMontageTab.projec
 `MontageSection._on_project_written` (`core/.../montage_projects.remember_montage_project`: latest first, max 20) →
 `MontageSection.montage_project_paths` (saved as `Episode.montage_project_paths`, `"montage_projects"`; read back by
 `EpisodePage.get_episode`; `generated_projects_changed` → `EpisodePages._on_episode_page_changed`) →
-`OngoingMontageTab.set_generated_projects` → `generated_projects_list.py` (`GeneratedProjectsList`, a `DataTable`;
+`OngoingMontageTab.set_generated_projects` / `MappingTab.set_generated_projects` → the picker's
+`generated_projects_list.py` (`GeneratedProjectsList`, a `DataTable`;
 `row_activated` → `project_chosen` → `open_reaper_project`; a row dragged as a file URL (`enable_row_drag("text/uri-list")`)
 → the tab's `FileDrop` → `open_reaper_project`; a missing file in italics; menu Show in Finder →
 `file_reveal.reveal_in_file_manager`, Remove → `project_forgotten`,
-Browse… → `reconnect_requested`, Use a backup ▸ → `restore_requested`) → `OngoingMontageTab` with
+Browse… → `reconnect_requested`, Use a backup ▸ → `restore_requested`) → `ReaperProjectPicker` with
 `reaper_project_recovery.py` (`ask_reaper_project_path`, shared with Choose…; `restore_backup`: copy back where it
 was, the current file backed up first) → `project_relocated` → `montage_projects.replace_montage_project`.
 Backups: `core/.../reaper_backups.py` (`back_up_reaper_project`: Tidy's flow, Generate, a restore over a project;
