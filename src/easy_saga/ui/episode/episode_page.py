@@ -73,6 +73,7 @@ class EpisodePage(QWidget):
         self.rushes_section.characters_tab.takes_area.add_source(self.sound_design_tab.proposals)
         self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
         self.montage_section = self._build_montage_section(episode)
+        self._give_sources_to_playhead_follow(episode)
         self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
         self.preparation = EpisodePreparation(
             self,
@@ -134,6 +135,7 @@ class EpisodePage(QWidget):
             sound_recommendations=self.sound_design_tab.get_sound_recommendations(),
             montage_project_paths=self.montage_section.montage_project_paths,
             plugin_chains=self.montage_section.characters_tab.plugin_chains,
+            followed_reaper_project=self.script_tab.playhead_follow.followed_path,
         )
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
@@ -150,6 +152,14 @@ class EpisodePage(QWidget):
         self.show_section(SCRIPT_SECTION)
         self.script_tab.show_script_tab()
         self.script_tab.go_to_line(line_index)
+
+    def _give_sources_to_playhead_follow(self, episode: Episode) -> None:
+        """Script follows the playhead of the episode's Reaper projects, its clips linked through the rushes."""
+        self.script_tab.playhead_follow.set_sources(
+            episode.followed_reaper_project,
+            lambda: self.montage_section.montage_project_paths,
+            self.rushes_tab.get_rush_transcripts,
+        )
 
     def _build_montage_section(self, episode: Episode) -> MontageSection:
         return MontageSection(

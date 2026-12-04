@@ -134,7 +134,7 @@ def test_the_tags_are_written_to_reaper(qtbot, tmp_path, analysed_paths, monkeyp
     reaper_folder = tmp_path / "REAPER"
     reaper_folder.mkdir()
     (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
-    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: reaper_folder)
+    monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: reaper_folder)
     monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: False)
     _write_files(tmp_path, "Sons/horse.wav")
     add_library_folder(tmp_path / "Sons")
@@ -150,7 +150,7 @@ def test_reaper_open_waits_for_it_to_be_closed(qtbot, tmp_path, analysed_paths, 
     reaper_folder = tmp_path / "REAPER"
     reaper_folder.mkdir()
     (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
-    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: reaper_folder)
+    monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: reaper_folder)
     monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: True)
     window = _build_window(qtbot)
     window.analysis_dialog.write_reaper_button.click()

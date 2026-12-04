@@ -75,6 +75,11 @@ class ScriptTextView(QPlainTextEdit):
         highlight_selections = build_highlight_selections(highlight_ranges, self.document().findBlockByNumber)
         self._selection_layers.set_highlight_selections(highlight_selections)
 
+    def set_playhead_ranges(self, playhead_ranges: list[HighlightRange]) -> None:
+        """Color the lines under Reaper's playhead (between the character highlight and the find matches)."""
+        playhead_selections = build_highlight_selections(playhead_ranges, self.document().findBlockByNumber)
+        self._selection_layers.set_playhead_selections(playhead_selections)
+
     def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
         """The matches of the find bar, drawn over the character highlight."""
         self._selection_layers.set_find_selections(find_selections)

@@ -25,7 +25,7 @@ from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
-from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, SettingsDialog
+from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
 from easy_saga.ui.character_rename_flow import CharacterRenameFlow
@@ -298,6 +298,7 @@ class MainWindow(QMainWindow):
         episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode
         episode_pages.current_episode_changed.connect(self._on_current_episode_changed)
         episode_pages.highlight_settings_requested.connect(self._show_highlight_settings)
+        episode_pages.reaper_settings_requested.connect(self.show_reaper_settings)
         episode_pages.character_rename_requested.connect(self.rename_character)
         episode_pages.character_rename_typed.connect(self.rename_character)
         episode_pages.characters_merge_requested.connect(self.project_controller.rename_character)
@@ -406,6 +407,11 @@ class MainWindow(QMainWindow):
         self.appearance.show_current_choices()
         self.settings_dialog.shortcuts_page.refresh_rows()
         show_in_front(self.settings_dialog)
+
+    def show_reaper_settings(self) -> None:
+        """Script's "Nothing comes from Reaper" message: the settings, on the Reaper tab."""
+        self._show_settings()
+        self.settings_dialog.show_tab(REAPER_TAB_INDEX)
 
     def _show_highlight_settings(self) -> None:
         """The navigator's right-click ▸ Highlight colors…: the settings, on the Highlight tab."""

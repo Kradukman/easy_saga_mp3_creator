@@ -31,6 +31,7 @@ from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 from easy_saga.ui.episode.script.format_scope_choice import FormatScopeChoice
+from easy_saga.ui.episode.script.playhead_follow import attach_playhead_follow
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
@@ -75,6 +76,7 @@ def build_script_tab_widgets(script_tab: "ScriptTab", selection: EpisodeSelectio
     main_layout.setSpacing(0)
     main_layout.addWidget(script_tab.script_page, stretch=1)
     main_layout.addWidget(_build_info_row(script_tab))
+    script_tab.playhead_follow = attach_playhead_follow(script_tab)  # Reaper's playhead followed in the script
 
 
 def retranslate_script_tab_widgets(script_tab: "ScriptTab") -> None:

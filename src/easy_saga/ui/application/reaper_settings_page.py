@@ -1,0 +1,154 @@
+"""Settings ▸ Reaper: how Reaper talks to the app, and what the app does with it.
+
+- **Reaper's playhead (OSC):** the steps to add an OSC device in Reaper, the port Reaper sends to (9000 at first), and
+  a live status (receiving, nothing yet, port taken).
+- **Follow the script with Reaper's playhead:** Script ▸ Script highlights the lines under the playhead, in the color
+  chosen here.
+- **Reaper's folder:** where Reaper keeps its plugin lists and presets (the Plugins panel of Montage ▸ Characters).
+"""
+
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from easy_saga.ui.common.color_swatch import ColorSwatch
+from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener, read_osc_port, save_osc_port
+from easy_saga.ui.common.reaper.reaper_settings import (
+    read_is_playhead_followed,
+    read_playhead_color,
+    read_reaper_resource_folder,
+    save_is_playhead_followed,
+    save_playhead_color,
+    save_reaper_resource_folder,
+)
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing
+from easy_saga.ui.common.theme.style_state import set_text_role
+
+_LOWEST_PORT = 1024  # below: the system's ports
+_HIGHEST_PORT = 65535
+
+
+class ReaperSettingsPage(QWidget):
+    """The OSC steps, port and status; the follow check box and its color; Reaper's folder."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.osc_header = QLabel()
+        set_text_role(self.osc_header, "section")
+        self.osc_steps_label = build_hint_label()
+        self.port_spin_box = QSpinBox()
+        self.port_spin_box.setRange(_LOWEST_PORT, _HIGHEST_PORT)
+        self.port_spin_box.setValue(read_osc_port())
+        self.port_spin_box.valueChanged.connect(self._on_port_changed)
+        self.status_label = QLabel()
+        self.follow_header = QLabel()
+        set_text_role(self.follow_header, "section")
+        self.follow_check_box = QCheckBox()
+        self.follow_check_box.setChecked(read_is_playhead_followed())
+        self.follow_check_box.toggled.connect(save_is_playhead_followed)
+        self.color_swatch = ColorSwatch(read_playhead_color, save_playhead_color)
+        self.folder_label = QLabel()
+        self.folder_label.setWordWrap(True)
+        self.choose_folder_button = QPushButton()
+        self.choose_folder_button.clicked.connect(self._on_choose_folder_clicked)
+        self._lay_out()
+        get_osc_listener().receiving_changed.connect(self.show_status)
+        self.show_choices()
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate)
+
+    def show_choices(self) -> None:
+        """The settings as saved (they may have changed elsewhere), and the listener's status."""
+        self.follow_check_box.blockSignals(True)
+        self.follow_check_box.setChecked(read_is_playhead_followed())
+        self.follow_check_box.blockSignals(False)
+        self.color_swatch.show_saved_color()
+        self.folder_label.setText(str(read_reaper_resource_folder()))
+        self.show_status()
+
+    def show_status(self) -> None:
+        listener = get_osc_listener()
+        if listener.port_error:
+            text = self.tr("Port {0} can't be opened (another program uses it?): {1}").format(
+                read_osc_port(), listener.port_error
+            )
+        elif listener.is_receiving:
+            text = self.tr("Receiving Reaper's playhead.")
+        elif listener.is_listening:
+            text = self.tr("Listening on port {0}: nothing from Reaper yet. Press play in Reaper to check.").format(
+                read_osc_port()
+            )
+        else:
+            text = self.tr('Not listening: turn on "Follow the script" below.')
+        self.status_label.setText(text)
+
+    def retranslate(self) -> None:
+        self.osc_header.setText(self.tr("Reaper's playhead (OSC)"))
+        self.osc_steps_label.setText(
+            self.tr(
+                "Once in Reaper: Preferences ▸ Control/OSC/web ▸ Add. Control surface mode: OSC (Open Sound Control); "
+                "pattern config: Default; mode: Configure device IP + local port; device IP: 127.0.0.1; device port: "
+                "the port below; local listen port: 8000. OK, then OK."
+            )
+        )
+        self.port_label.setText(self.tr("Port Reaper sends to:"))
+        self.status_title_label.setText(self.tr("Status:"))
+        self.follow_header.setText(self.tr("Script"))
+        self.follow_check_box.setText(self.tr("Follow the script with Reaper's playhead"))
+        self.follow_check_box.setToolTip(
+            self.tr(
+                "Script ▸ Script highlights the dialog Reaper plays, and between two dialogs the indications, sounds, "
+                "music, places and notes between them"
+            )
+        )
+        self.color_label.setText(self.tr("Highlight color:"))
+        self.folder_title_label.setText(self.tr("Reaper's folder:"))
+        self.choose_folder_button.setText(self.tr("Choose…"))
+        self.show_status()
+
+    def _lay_out(self) -> None:
+        self.port_label, self.status_title_label = QLabel(), QLabel()
+        self.color_label, self.folder_title_label = QLabel(), QLabel()
+        folder_row = QHBoxLayout()
+        folder_row.addWidget(self.folder_label, stretch=1)
+        folder_row.addWidget(self.choose_folder_button)
+        form_layout = QFormLayout()
+        form_layout.addRow(self.port_label, self.port_spin_box)
+        form_layout.addRow(self.status_title_label, self.status_label)
+        follow_layout = QFormLayout()
+        follow_layout.addRow(self.follow_check_box)
+        follow_layout.addRow(self.color_label, self.color_swatch)
+        follow_layout.addRow(self.folder_title_label, folder_row)
+        page_layout = QVBoxLayout(self)
+        spacing.apply_page_margins(page_layout)
+        page_layout.addWidget(self.osc_header)
+        page_layout.addWidget(self.osc_steps_label)
+        page_layout.addLayout(form_layout)
+        page_layout.addWidget(self.follow_header)
+        page_layout.addLayout(follow_layout)
+        page_layout.addStretch(1)
+
+    def _on_port_changed(self, port: int) -> None:
+        save_osc_port(port)
+        listener = get_osc_listener()
+        if listener.is_listening or listener.port_error:
+            listener.start(port)  # again, on the new port
+        self.show_status()
+
+    def _on_choose_folder_clicked(self) -> None:
+        chosen_folder = QFileDialog.getExistingDirectory(
+            self, self.tr("Choose Reaper's folder"), str(read_reaper_resource_folder())
+        )
+        if chosen_folder:
+            save_reaper_resource_folder(chosen_folder)
+            self.folder_label.setText(chosen_folder)

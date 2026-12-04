@@ -1,0 +1,263 @@
+"""Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.
+
+Shown only while Settings ▸ Reaper's "Follow the script with Reaper's playhead" is on. A bar above the script:
+- which Reaper project to follow: the episode's projects (those written from Montage) or Browse… (remembered with the
+  episode, `followed_project_changed`);
+- a message when nothing comes from Reaper (its OSC is not set up, or the port is taken): a click asks for Settings ▸
+  Reaper (`reaper_settings_requested`); or when no project is chosen.
+The project is read when chosen and again each time Reaper saves it (a file watcher: Reaper replaces the file, so the
+watch is set again). Its heard clips are linked to the script's dialogs once per reading
+(`core/episode/script/playhead_lines.py`); at each playhead time from Reaper (`ui/common/reaper/reaper_osc_listener.py`)
+the dialog played, or the directions and notes between two dialogs, get the setting's color in the editor and the
+read view, and stay in view unless the user scrolled or typed in the last seconds.
+"""
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import QFileSystemWatcher, QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QPushButton, QWidget
+
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
+from easy_saga.core.episode.script.character_highlight import HighlightRange
+from easy_saga.core.episode.script.playhead_lines import (
+    DialogClip,
+    find_playhead_lines,
+    list_between_line_indexes,
+    map_dialog_clips,
+)
+from easy_saga.core.reaper.reaper_project_clips import list_heard_clips
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
+from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener
+from easy_saga.ui.common.reaper.reaper_settings import (
+    get_reaper_settings_notifier,
+    read_is_playhead_followed,
+    read_playhead_color,
+)
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.text_view_selections import keep_block_in_view
+from easy_saga.ui.common.theme.style_state import set_text_role
+
+_USER_PAUSE_SECONDS = 3.0  # the view does not scroll on its own this long after the user scrolled or typed
+_REREAD_DELAY_MS = 300  # Reaper writes a saved project in steps: read it a moment after the last change
+_BROWSE = "browse"
+
+
+def attach_playhead_follow(script_tab: "QWidget") -> "PlayheadFollow":
+    """The Script tab's follower, its bar placed above the script, below the toolbars."""
+    playhead_follow = PlayheadFollow(script_tab)
+    script_page_layout = script_tab.script_page.layout()
+    script_page_layout.insertWidget(script_page_layout.indexOf(script_tab.navigator_splitter), playhead_follow.bar)
+    return playhead_follow
+
+
+class PlayheadFollow(QObject):
+    """The Follow Reaper bar of Script ▸ Script, and the highlight of the lines Reaper plays."""
+
+    followed_project_changed = Signal()  # the episode is to save
+    reaper_settings_requested = Signal()
+
+    def __init__(self, script_tab: "QWidget") -> None:
+        super().__init__(script_tab)
+        self._tab = script_tab
+        self.followed_path = ""
+        self._read_project_paths: Callable[[], tuple[str, ...]] = tuple
+        self._read_transcripts: Callable[[], tuple[RushTranscript, ...]] = tuple
+        self._dialog_clips: list[DialogClip] = []
+        self._script_lines: _ScriptLines | None = None  # the script's dialogs and between lines, until it changes
+        self._last_user_move = 0.0
+        self._watcher = QFileSystemWatcher(self)
+        self._watcher.fileChanged.connect(lambda _path: self._reread_timer.start())
+        self._reread_timer = QTimer(self)
+        self._reread_timer.setSingleShot(True)
+        self._reread_timer.setInterval(_REREAD_DELAY_MS)
+        self._reread_timer.timeout.connect(self.read_project)
+        self._build_bar()
+        listener = get_osc_listener()
+        listener.time_changed.connect(self.show_time)
+        listener.receiving_changed.connect(self._show_message)
+        get_reaper_settings_notifier().changed.connect(self.apply_setting)
+        script_tab.episode_changed.connect(self._on_script_changed)
+        for script_view in (script_tab.script_editor, script_tab.script_text_view):
+            script_view.verticalScrollBar().sliderMoved.connect(self._note_user_move)
+            script_view.textChanged.connect(lambda view=script_view: self._note_typing(view))
+        self.retranslate()
+        follow_changes(self.bar, on_language_change=self.retranslate)
+        self.apply_setting()
+
+    def set_sources(
+        self,
+        followed_path: str,
+        read_project_paths: Callable[[], tuple[str, ...]],
+        read_transcripts: Callable[[], tuple[RushTranscript, ...]],
+    ) -> None:
+        """What the episode gives: the project followed so far, its Reaper projects, its rushes' transcripts."""
+        self.followed_path = followed_path
+        self._read_project_paths = read_project_paths
+        self._read_transcripts = read_transcripts
+        self.apply_setting()
+
+    def apply_setting(self) -> None:
+        """Following on: the bar shows and the project is read; off: no bar, no highlight."""
+        is_followed = read_is_playhead_followed()
+        self.bar.setVisible(is_followed)
+        get_osc_listener().follow_setting()
+        if is_followed:
+            self._show_projects()
+            self.read_project()
+        else:
+            self._dialog_clips = []
+            self._show_lines([])
+        self._show_message()
+
+    def read_project(self) -> None:
+        """Read the followed project (again) and link its heard clips to the script's dialogs."""
+        if self._watcher.files():
+            self._watcher.removePaths(self._watcher.files())
+        project_path = Path(self.followed_path) if self.followed_path else None
+        if project_path is None or not project_path.is_file():
+            self._dialog_clips = []
+            self._show_message()
+            return
+        self._watcher.addPath(str(project_path))  # again: Reaper replaces the file when it saves
+        try:
+            project = read_reaper_project(project_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            self._dialog_clips = []
+            return
+        dialog_lines = self._get_script_lines().dialog_lines
+        self._dialog_clips = map_dialog_clips(list_heard_clips(project), self._read_transcripts(), dialog_lines)
+        self._show_message()
+
+    def show_time(self, seconds: float) -> None:
+        """Reaper's playhead is here: highlight the lines it plays (or those between two dialogs)."""
+        if not read_is_playhead_followed() or not self._dialog_clips:
+            return
+        script_lines = self._get_script_lines()
+        playhead_lines = find_playhead_lines(
+            self._dialog_clips,
+            seconds,
+            script_lines.dialog_lines,
+            script_lines.between_line_indexes,
+            script_lines.count,
+        )
+        self._show_lines(list(playhead_lines.line_indexes))
+
+    def retranslate(self) -> None:
+        self.title_label.setText(self.tr("Follow Reaper:"))
+        self.message_button.setToolTip(self.tr("Open Settings ▸ Reaper"))
+        self._show_projects()
+        self._show_message()
+
+    # ----- Inside ------------------------------------------------------------------------
+
+    def _build_bar(self) -> None:
+        self.bar = QWidget()
+        self.title_label = QLabel()
+        self.project_combo = QComboBox()
+        self.project_combo.activated.connect(self._on_project_chosen)
+        self.message_button = QPushButton()
+        self.message_button.setFlat(True)
+        set_text_role(self.message_button, "muted")
+        self.message_button.clicked.connect(self._on_message_clicked)
+        bar_layout = QHBoxLayout(self.bar)
+        bar_layout.setContentsMargins(0, 0, 0, 0)
+        bar_layout.addWidget(self.title_label)
+        bar_layout.addWidget(self.project_combo)
+        bar_layout.addWidget(self.message_button)
+        bar_layout.addStretch(1)
+
+    def _show_projects(self) -> None:
+        """The episode's projects (the followed one first if it is not among them), then Browse…."""
+        project_paths = list(self._read_project_paths())
+        if self.followed_path and self.followed_path not in project_paths:
+            project_paths.insert(0, self.followed_path)
+        self.project_combo.blockSignals(True)
+        self.project_combo.clear()
+        if not self.followed_path:
+            self.project_combo.addItem(self.tr("Choose the project…"), "")
+        for project_path in project_paths:
+            self.project_combo.addItem(Path(project_path).name, project_path)
+            self.project_combo.setItemData(self.project_combo.count() - 1, project_path, Qt.ItemDataRole.ToolTipRole)
+        self.project_combo.addItem(self.tr("Browse…"), _BROWSE)
+        self.project_combo.setCurrentIndex(max(0, self.project_combo.findData(self.followed_path)))
+        self.project_combo.blockSignals(False)
+
+    def _on_project_chosen(self, item_index: int) -> None:
+        chosen = self.project_combo.itemData(item_index)
+        if chosen == _BROWSE:
+            chosen, _selected_filter = QFileDialog.getOpenFileName(
+                self.bar, self.tr("Reaper project to follow"), self.followed_path, self.tr("Reaper projects (*.rpp)")
+            )
+        if chosen and chosen != self.followed_path:
+            self.followed_path = chosen
+            self.followed_project_changed.emit()
+        self._show_projects()
+        self.read_project()
+
+    def _show_message(self) -> None:
+        listener = get_osc_listener()
+        if listener.port_error or not listener.is_receiving:
+            text = self.tr("Nothing comes from Reaper yet: set up its OSC (click)")
+        elif not self.followed_path:
+            text = self.tr("Choose the Reaper project to follow")
+        else:
+            text = ""
+        self.message_button.setText(text)
+        self.message_button.setVisible(bool(text))
+
+    def _on_message_clicked(self) -> None:
+        if get_osc_listener().is_receiving and not get_osc_listener().port_error:
+            self.project_combo.showPopup()
+        else:
+            self.reaper_settings_requested.emit()
+
+    def _show_lines(self, line_indexes: list[int]) -> None:
+        """The lines in the setting's color in both views; the first one kept in view (unless the user moved)."""
+        tab = self._tab
+        lines = tab.state.corrected_script.loaded_script.lines
+        color = read_playhead_color()
+        line_ranges = [
+            HighlightRange(index, 0, len(lines[index].text), color) for index in line_indexes if index < len(lines)
+        ]
+        tab.script_text_view.set_playhead_ranges(line_ranges)
+        tab.script_editor.set_playhead_ranges(tab.state.get_line_lookup().move_ranges_to_elements(line_ranges))
+        if line_ranges and time.monotonic() - self._last_user_move > _USER_PAUSE_SECONDS:
+            first_line = line_ranges[0].line_index
+            keep_block_in_view(tab.script_text_view, tab.script_text_view.document().findBlockByNumber(first_line))
+            element_index = tab.state.get_line_lookup().line_to_element(first_line)
+            element_blocks = tab.script_editor.list_element_blocks()
+            if element_index < len(element_blocks):
+                keep_block_in_view(tab.script_editor, element_blocks[element_index])
+
+    def _note_user_move(self, *_arguments: object) -> None:
+        self._last_user_move = time.monotonic()
+
+    def _note_typing(self, script_view: QWidget) -> None:
+        """Text changed while the view has the focus: the user typed (a script loaded or replaced does not count)."""
+        if script_view.hasFocus():
+            self._note_user_move()
+
+    def _get_script_lines(self) -> "_ScriptLines":
+        if self._script_lines is None:
+            script = self._tab.state.corrected_script
+            self._script_lines = _ScriptLines(
+                list_dialog_lines(script), list_between_line_indexes(script), len(script.loaded_script.lines)
+            )
+        return self._script_lines
+
+    def _on_script_changed(self) -> None:
+        """The script changed: its dialogs are found again, and linked again to the project's clips."""
+        self._script_lines = None
+        if read_is_playhead_followed():
+            self.read_project()
+
+
+@dataclass(frozen=True)
+class _ScriptLines:
+    dialog_lines: tuple[DialogLine, ...]
+    between_line_indexes: frozenset[int]
+    count: int

@@ -8,14 +8,13 @@ from enum import Enum
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder
 from easy_saga.core.application.sound_library.reaper_database import (
     get_database_path,
-    get_reaper_resource_folder,
     is_database_registered,
-    is_reaper_installed,
-    is_reaper_running,
     register_database,
 )
 from easy_saga.core.application.sound_library.reaper_file_list import write_reaper_file_list
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
+from easy_saga.core.reaper.reaper_install import is_reaper_installed, is_reaper_running
+from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 
 
 class ReaperExportState(Enum):
@@ -26,7 +25,7 @@ class ReaperExportState(Enum):
 
 def export_to_reaper(library_folders: list[LibraryFolder], tagging: SoundTagging) -> ReaperExportState:
     """Write the database (every sound, with its tags) and list it in Reaper if possible."""
-    resource_folder = get_reaper_resource_folder()
+    resource_folder = read_reaper_resource_folder()  # the one chosen in Settings ▸ Reaper, else Reaper's own
     if not is_reaper_installed(resource_folder):
         return ReaperExportState.NOT_INSTALLED
     tags_by_path = {

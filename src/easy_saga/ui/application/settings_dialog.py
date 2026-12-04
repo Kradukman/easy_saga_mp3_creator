@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.i18n import LANGUAGES
+from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
 from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.shortcuts_page import ShortcutsPage
@@ -48,7 +49,7 @@ from easy_saga.ui.common.montage_settings import (
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 
-GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX = range(3)
+GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX = range(4)
 _MAX_CLIP_MARGIN_SECONDS = 5.0
 _MAX_CLIP_FADE_SECONDS = 2.0
 
@@ -82,6 +83,8 @@ class SettingsDialog(QDialog):
         self.settings_tabs.addTab(self._build_general_tab(), "")
         self.settings_tabs.addTab(self.shortcuts_page, "")
         self.settings_tabs.addTab(self.highlight_colors_page, "")
+        self.reaper_page = ReaperSettingsPage()
+        self.settings_tabs.addTab(self.reaper_page, "")
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
@@ -132,6 +135,7 @@ class SettingsDialog(QDialog):
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
         self.take_color_settings.show_saved_colors()
+        self.reaper_page.show_choices()
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
 
     def show_look(self, theme_names: dict[str, str], theme_id: str, accent_color: str) -> None:
@@ -171,7 +175,7 @@ class SettingsDialog(QDialog):
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
         self.take_colors_header.setText(self.tr("Take colors"))
         self._retranslate_montage()
-        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"))
+        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"), self.tr("Reaper"))
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
 

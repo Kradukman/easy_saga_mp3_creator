@@ -6,9 +6,6 @@ Reaper rewrites reaper.ini when it quits: the file is only changed while Reaper 
 lost). Every other line is kept as it was, with its line endings.
 """
 
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 DATABASE_FILE_NAME = "EasySaga.ReaperFileList"
@@ -17,21 +14,8 @@ _EXPLORER_SECTION = "[reaper_sexplorer]"
 _SHORTCUT_COUNT_KEY = "NbShortcuts="
 
 
-def get_reaper_resource_folder() -> Path:
-    """Where Reaper keeps reaper.ini and MediaDB/ on this computer (it may not exist: Reaper not installed)."""
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "REAPER"
-    if sys.platform == "win32":
-        return Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "REAPER"
-    return Path.home() / ".config" / "REAPER"
-
-
 def get_database_path(resource_folder: Path) -> Path:
     return resource_folder / "MediaDB" / DATABASE_FILE_NAME
-
-
-def is_reaper_installed(resource_folder: Path) -> bool:
-    return (resource_folder / "reaper.ini").is_file()
 
 
 def is_database_registered(resource_folder: Path) -> bool:
@@ -76,18 +60,3 @@ def add_database_to_ini(ini_text: str) -> str | None:
         f"ShortcutT{shortcut_number}={DATABASE_TITLE}",
     ]
     return line_ending.join(lines) + line_ending
-
-
-def is_reaper_running() -> bool:
-    """Whether a Reaper process runs on this computer (False when it cannot be told)."""
-    if sys.platform == "win32":
-        command = ["tasklist", "/FI", "IMAGENAME eq reaper.exe", "/NH"]
-    else:
-        command = ["pgrep", "-x", "REAPER" if sys.platform == "darwin" else "reaper"]
-    try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=5, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return False
-    if sys.platform == "win32":
-        return "reaper.exe" in completed.stdout.lower()
-    return completed.returncode == 0

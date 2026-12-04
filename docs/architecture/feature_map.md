@@ -525,6 +525,15 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
 - **The feature's tabs** — `script_view_selector.py`: Script + one button per list (colors = legend, counts;
   `list_view_occurrences`, `count_items_per_view` say what each list shows),
   list drag/drop to the tree.
+- **Follows Reaper's playhead** — `playhead_follow.py` (`PlayheadFollow`, `ScriptTab.playhead_follow`, placed by
+  `attach_playhead_follow` at the end of `build_script_tab_widgets`): shown while Settings ▸ Reaper's follow is on; a
+  bar (project combo: the episode's `montage_project_paths` + Browse…, saved as `Episode.followed_reaper_project`
+  through `followed_project_changed`; a message whose click → `reaper_settings_requested` → `EpisodePages` →
+  `MainWindow.show_reaper_settings`). The project is read when chosen and when Reaper saves it (`QFileSystemWatcher`);
+  `core/episode/script/playhead_lines.py` (`map_dialog_clips`: heard clip → dialog by its rush's transcript, else by
+  its name; `find_playhead_lines`: the dialogs played, or the directions and notes between) → a third
+  `SelectionLayers` layer (`set_playhead_ranges` in both views), kept in view unless the user scrolled or typed < 3 s.
+  `EpisodePage._give_sources_to_playhead_follow` gives the projects and the transcripts.
 - **Tools row of the Script tab** — `script_tab_widgets._build_tools`: ☰ navigator toggle + editor toolbar
   (editor only). `ScriptViews.update_tools_visibility`: the row and the navigator show on the Script tab only.
 - **Formatting (WYSIWYG)** — data: `core/episode/script/text_format.py` (`TextFormat`, `FormatRun` in `ScriptLine` /
@@ -685,7 +694,14 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `reaper_plugins.py` (`ReaperPlugin`, `read_plugin_catalog` from Reaper's resource folder: VST/VST3, AU, JS, tags;
   `PluginCatalog.list_categories` / `filter_plugins`; `find_reaper_resource_folder`; chosen per episode in
   `plugin_chains.py`), `reaper_presets.py` (VST presets).
-- `ui/common/reaper/reaper_settings.py` (Reaper's folder, QSettings `reaper/…`).
+- `reaper_install.py` (`find_reaper_resource_folder` / `get_reaper_resource_folder`, `is_reaper_installed`,
+  `is_reaper_running`: shared by the plugins and the sound library's Media Explorer database), `reaper_osc.py`
+  (`decode_osc_packet`), `reaper_project_clips.py` (`list_heard_clips`: a project's heard clips, their rush and offset).
+- `ui/common/reaper/reaper_settings.py` (QSettings `reaper/…`: Reaper's folder, `read_is_playhead_followed`,
+  `read_playhead_color`; `get_reaper_settings_notifier`), `reaper_osc_listener.py` (`get_osc_listener`: a
+  `QUdpSocket` on 127.0.0.1:`reaper/osc_port`, `time_changed` / `playing_changed`, `is_receiving`, `port_error`;
+  `follow_setting` starts it while following is on). Settings ▸ Reaper: `ui/application/reaper_settings_page.py`
+  (`SettingsDialog.REAPER_TAB_INDEX`, `MainWindow.show_reaper_settings`).
 - The montage's own Reaper logic stays in montage: `reaper_project.py` (writer of a `MontagePlan`), tidying, backups,
   `reaper_fx_reading.py` (plugins matched to characters).
 - `core/episode/script/line_anchor.py`: a saved decision found again on its line after edits (structure, types,

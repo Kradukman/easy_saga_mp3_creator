@@ -67,6 +67,7 @@ class Episode:
         montage_project_paths: The Reaper projects the app wrote for the episode (generated, or tidied into a new
             file), the latest first.
         plugin_chains: The plugins of the characters' and setups' folder tracks in this episode's montage.
+        followed_reaper_project: The Reaper project whose playhead Script ▸ Script follows ("" when none chosen).
     """
 
     episode_id: str
@@ -88,6 +89,7 @@ class Episode:
     linking_signature: str = ""
     montage_project_paths: tuple[str, ...] = ()
     plugin_chains: tuple[PluginChain, ...] = ()
+    followed_reaper_project: str = ""
 
 
 @dataclass(frozen=True)

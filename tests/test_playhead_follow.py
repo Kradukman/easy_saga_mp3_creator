@@ -1,0 +1,120 @@
+"""Script ▸ Script follows Reaper's playhead: the bar, its message, the lines highlighted, the project read again."""
+
+from PySide6.QtNetwork import QHostAddress, QUdpSocket
+
+from easy_saga.ui.common.reaper.reaper_osc_listener import save_osc_port
+from easy_saga.ui.common.reaper.reaper_settings import save_is_playhead_followed
+from script_tab_fixtures import _open_script_with_scenes
+
+# The script's lines (script_tab_fixtures): 1 "Tyfus - Bien dormi.", 2-3 two dialogs, 4 "[Bruitage de porte]",
+# 6 "SEQUENCE 02", 7-66 one dialog of Thuna ("Réplique 0." … "Réplique 59.").
+
+
+def _project_text(clips: list[tuple[float, float, str]]) -> str:
+    """A Reaper project with one heard track holding these clips (position, length, name)."""
+    item_lines = [
+        line
+        for position, length, name in clips
+        for line in (
+            "    <ITEM",
+            f"      POSITION {position}",
+            f"      LENGTH {length}",
+            f'      NAME "{name}"',
+            "      <SOURCE WAVE",
+            '        FILE "/rushes/thuna.wav"',
+            "      >",
+            "    >",
+        )
+    ]
+    return "\n".join(['<REAPER_PROJECT 0.1 "7.0" 0', "  <TRACK", '    NAME "Voices"', *item_lines, "  >", ">"])
+
+
+def _use_a_free_port() -> None:
+    """Never Reaper's real port: the user's Reaper may be sending to it."""
+    probe = QUdpSocket()
+    probe.bind(QHostAddress(QHostAddress.SpecialAddress.LocalHost), 0)
+    save_osc_port(probe.localPort())
+    probe.close()
+
+
+def _follow(qtbot, tmp_path, clips):
+    _use_a_free_port()
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    project_path = tmp_path / "episode.rpp"
+    project_path.write_text(_project_text(clips), encoding="utf-8")
+    playhead_follow = script_tab.playhead_follow
+    playhead_follow.set_sources(str(project_path), lambda: (str(project_path),), tuple)
+    save_is_playhead_followed(True)
+    return script_tab, playhead_follow, project_path
+
+
+def _highlighted_lines(script_tab) -> list[int]:
+    return [selection.cursor.blockNumber() for selection in script_tab.script_text_view.extraSelections()]
+
+
+def test_while_following_is_off_there_is_no_bar_and_no_highlight(qtbot, tmp_path):
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    playhead_follow = script_tab.playhead_follow
+
+    playhead_follow.show_time(10.5)
+
+    assert playhead_follow.bar.isHidden()
+    assert _highlighted_lines(script_tab) == []
+
+
+def test_with_nothing_from_reaper_the_bar_says_so_and_its_click_asks_for_the_reaper_settings(qtbot, tmp_path):
+    _use_a_free_port()
+    script_tab = _open_script_with_scenes(qtbot, tmp_path)
+    playhead_follow = script_tab.playhead_follow
+    save_is_playhead_followed(True)
+
+    assert not playhead_follow.bar.isHidden()
+    assert playhead_follow.message_button.text() == "Nothing comes from Reaper yet: set up its OSC (click)"
+    with qtbot.waitSignal(playhead_follow.reaper_settings_requested):
+        playhead_follow.message_button.click()
+    assert [
+        playhead_follow.project_combo.itemText(index) for index in range(playhead_follow.project_combo.count())
+    ] == ["Choose the project…", "Browse…"]
+
+
+def test_the_dialog_reaper_plays_is_highlighted_and_between_two_dialogs_the_sound(qtbot, tmp_path):
+    script_tab, playhead_follow, _project_path = _follow(
+        qtbot, tmp_path, [(10, 2, "Good: Bien dormi."), (20, 2, "Good: Réplique 0.")]
+    )
+    assert playhead_follow.project_combo.currentText() == "episode.rpp"
+
+    playhead_follow.show_time(10.5)
+    assert _highlighted_lines(script_tab) == [1]
+
+    playhead_follow.show_time(15.0)
+    assert _highlighted_lines(script_tab) == [4]  # the sound between the two dialogs, not the dialogs between
+
+    save_is_playhead_followed(False)
+    assert _highlighted_lines(script_tab) == []
+
+
+def test_the_project_is_read_again_when_reaper_saves_it(qtbot, tmp_path):
+    script_tab, playhead_follow, project_path = _follow(qtbot, tmp_path, [(10, 2, "Good: Bien dormi.")])
+
+    project_path.write_text(_project_text([(30, 2, "Good: Bien dormi.")]), encoding="utf-8")
+
+    def is_clip_moved() -> bool:
+        playhead_follow.show_time(31.0)
+        return _highlighted_lines(script_tab) == [1]
+
+    qtbot.waitUntil(is_clip_moved, timeout=5000)
+
+
+def test_the_view_follows_the_playhead_unless_the_user_just_scrolled(qtbot, tmp_path):
+    script_tab, playhead_follow, _project_path = _follow(qtbot, tmp_path, [(10, 2, "Good: Bien dormi.")])
+    script_tab.show()
+    scroll_bar = script_tab.script_text_view.verticalScrollBar()
+    scroll_bar.setValue(scroll_bar.maximum())  # the script's end in view, the dialog played out of it
+
+    playhead_follow.show_time(10.5)
+    assert scroll_bar.value() < scroll_bar.maximum()
+
+    scroll_bar.setValue(scroll_bar.maximum())
+    scroll_bar.sliderMoved.emit(scroll_bar.maximum())  # the user scrolls
+    playhead_follow.show_time(11.0)
+    assert scroll_bar.value() == scroll_bar.maximum()

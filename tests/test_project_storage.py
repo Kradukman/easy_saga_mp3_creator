@@ -126,6 +126,21 @@ def test_the_generated_reaper_projects_are_saved_with_their_episode(tmp_path: Pa
     assert load_project(project_folder).project.episodes[0].montage_project_paths == ()
 
 
+def test_the_reaper_project_script_follows_is_saved_with_its_episode(tmp_path: Path):
+    project = _build_project(tmp_path)
+    episode = replace(project.episodes[0], followed_reaper_project="/montage/Episode 1_v2.rpp")
+    project = replace(project, episodes=(episode, *project.episodes[1:]))
+    project_folder = tmp_path / "Ma saga.esaga"
+    save_project(project_folder, project)
+    assert load_project(project_folder).project.episodes[0].followed_reaper_project == "/montage/Episode 1_v2.rpp"
+
+    episode_file = project_folder / EPISODES_FOLDER_NAME / f"{episode.episode_id}.json"
+    json_episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    del json_episode["followed_reaper_project"]  # saved before it was remembered
+    episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
+    assert load_project(project_folder).project.episodes[0].followed_reaper_project == ""
+
+
 def test_the_plugin_lists_are_saved_with_their_episode_with_their_presets(tmp_path: Path):
     reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729", "stock - Mud Free")
     delay = ReaperPlugin(

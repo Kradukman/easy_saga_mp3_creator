@@ -189,6 +189,7 @@ def episode_to_json(episode: Episode) -> dict:
         "sound_recommendations": sound_recommendations_to_json(episode.sound_recommendations),
         "linking_signature": episode.linking_signature,
         "montage_projects": list(episode.montage_project_paths),
+        "followed_reaper_project": episode.followed_reaper_project,
         "plugin_chains": [
             {"character_id": chain.character_id, "setup_id": chain.setup_id, "plugins": _plugins_to_json(chain.plugins)}
             for chain in episode.plugin_chains
@@ -235,6 +236,7 @@ def episode_from_json(json_episode: dict) -> Episode:
             sound_recommendations=sound_recommendations_from_json(json_episode.get("sound_recommendations")),
             linking_signature=str(json_episode.get("linking_signature", "")),
             montage_project_paths=tuple(str(path) for path in json_episode.get("montage_projects", [])),
+            followed_reaper_project=str(json_episode.get("followed_reaper_project", "")),
             plugin_chains=tuple(
                 PluginChain(
                     str(json_chain["character_id"]),

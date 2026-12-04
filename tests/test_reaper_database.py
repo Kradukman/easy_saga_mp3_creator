@@ -1,11 +1,11 @@
 """The sound library's database added to Reaper's Media Explorer (reaper.ini), once, other lines untouched."""
 
+from easy_saga.core.reaper.reaper_install import is_reaper_installed
 from easy_saga.core.application.sound_library.reaper_database import (
     DATABASE_FILE_NAME,
     add_database_to_ini,
     get_database_path,
     is_database_registered,
-    is_reaper_installed,
     register_database,
 )
 

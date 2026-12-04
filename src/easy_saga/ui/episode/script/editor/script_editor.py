@@ -243,14 +243,18 @@ class ScriptEditor(QTextEdit):
 
     def set_highlight_ranges(self, element_ranges: list[HighlightRange]) -> None:
         """Color these parts of the elements (the highlighted characters' names); `line_index` is the element index."""
+        self._selection_layers.set_highlight_selections(self._build_element_selections(element_ranges))
+
+    def set_playhead_ranges(self, element_ranges: list[HighlightRange]) -> None:
+        """Color the elements under Reaper's playhead (between the character highlight and the find matches)."""
+        self._selection_layers.set_playhead_selections(self._build_element_selections(element_ranges))
+
+    def _build_element_selections(self, element_ranges: list[HighlightRange]) -> list[QTextEdit.ExtraSelection]:
         element_blocks = self.list_element_blocks()
-        highlight_selections = build_highlight_selections(
+        return build_highlight_selections(
             element_ranges,
-            lambda element_index: (
-                element_blocks[element_index] if element_index < len(element_blocks) else QTextBlock()
-            ),
+            lambda index: element_blocks[index] if index < len(element_blocks) else QTextBlock(),
         )
-        self._selection_layers.set_highlight_selections(highlight_selections)
 
     def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
         """The matches of the find bar, drawn over the character highlight."""

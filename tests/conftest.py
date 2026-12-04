@@ -20,6 +20,7 @@ from easy_saga.ml.model_files import (
 from easy_saga.ui.application.sound_library import reaper_export
 from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
+from easy_saga.ui.common.reaper import reaper_osc_listener, reaper_settings
 from easy_saga.ui.common.theme import active_theme
 from easy_saga.ui.episode.rushes import rush_transcription
 
@@ -96,7 +97,17 @@ def no_real_ai_models(monkeypatch):
 @pytest.fixture(autouse=True)
 def no_real_reaper(monkeypatch, tmp_path):
     """Tests never write to the Reaper of this computer: its resource folder is an empty temporary one."""
-    monkeypatch.setattr(reaper_export, "get_reaper_resource_folder", lambda: tmp_path / "no_reaper")
+    monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: tmp_path / "no_reaper")
+
+
+@pytest.fixture(autouse=True)
+def fresh_reaper_osc_listener():
+    """Each test gets its own Reaper listener (one for the whole app): the port is closed after the test."""
+    yield
+    if reaper_osc_listener._listener is not None:
+        reaper_osc_listener._listener.stop()
+    reaper_osc_listener._listener = None
+    reaper_settings._notifier = None
 
 
 @pytest.fixture(autouse=True, scope="session")

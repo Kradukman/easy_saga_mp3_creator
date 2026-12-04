@@ -1,6 +1,6 @@
 """The effect plugins installed in Reaper, read from the lists Reaper keeps in its resource folder.
 
-Reaper's resource folder (`find_reaper_resource_folder`: macOS `~/Library/Application Support/REAPER`, Windows
+Reaper's resource folder (`reaper_install.py`: macOS `~/Library/Application Support/REAPER`, Windows
 `%APPDATA%\\REAPER`, Linux `~/.config/REAPER`) holds what it found when it scanned the plugins:
 - `reaper-vstplugins*.ini`, `[vstcache]`: `file=hash,uid,Name (Vendor)`; a `.vst3` file is a VST3; a name ending in
   "!!!VSTi" is an instrument (left out: the montage puts effects on voices). Reaper's own Rea plugins are VSTs of
@@ -127,16 +127,6 @@ class PluginCatalog:
         if category.group == CategoryGroup.CATEGORY:
             return category.value in self.categories_by_key.get(plugin.key, ())
         return True
-
-
-def find_reaper_resource_folder(platform: str, home: Path, environment: dict[str, str]) -> Path:
-    """Where Reaper keeps its settings and plugin lists on this system (`sys.platform`, the home folder, the
-    environment variables)."""
-    if platform == "darwin":
-        return home / "Library" / "Application Support" / "REAPER"
-    if platform == "win32":
-        return Path(environment.get("APPDATA", str(home / "AppData" / "Roaming"))) / "REAPER"
-    return Path(environment.get("XDG_CONFIG_HOME", str(home / ".config"))) / "REAPER"
 
 
 def read_plugin_catalog(resource_folder: Path) -> PluginCatalog:

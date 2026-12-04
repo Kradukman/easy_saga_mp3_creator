@@ -38,6 +38,7 @@ class EpisodePages(QStackedWidget):
     element_dropped_as_tab = Signal(str)  # element key of a tree node dropped on a page or the list buttons
     character_color_chosen = Signal(str, str)  # character name, own highlight color ("" for the selection colors)
     highlight_settings_requested = Signal()
+    reaper_settings_requested = Signal()  # Script's "Nothing comes from Reaper" message
     character_rename_requested = Signal(str)  # character name: "Rename…" in an episode
     character_rename_typed = Signal(str, str)  # old name, new name typed in place (a table cell)
     dictionary_word_added = Signal(str)  # a word added to the project's spelling dictionary (from a script)
@@ -333,6 +334,10 @@ class EpisodePages(QStackedWidget):
         script_tab.set_highlight_own_colors(self._highlight_own_colors)
         script_tab.character_color_chosen.connect(self.character_color_chosen)
         script_tab.highlight_settings_requested.connect(self.highlight_settings_requested)
+        script_tab.playhead_follow.reaper_settings_requested.connect(self.reaper_settings_requested)
+        script_tab.playhead_follow.followed_project_changed.connect(
+            lambda page=episode_page: self._on_episode_page_changed(page)
+        )
         script_tab.character_rename_requested.connect(self.character_rename_requested)
         script_tab.character_rename_typed.connect(self.character_rename_typed)
         script_tab.characters_merge_requested.connect(self.characters_merge_requested)

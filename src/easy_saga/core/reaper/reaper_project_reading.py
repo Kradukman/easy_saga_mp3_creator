@@ -47,6 +47,12 @@ class ReaperTrack:
         return int(words[2]) if len(words) > 2 else 0
 
     @property
+    def is_muted(self) -> bool:
+        """Muted in Reaper (`MUTESOLO 1 …`): it is not heard, nor are a folder's tracks."""
+        words = self._find_words("MUTESOLO")
+        return len(words) > 1 and words[1] != "0"
+
+    @property
     def receive_sources(self) -> tuple[int, ...]:
         """The index of each track sending to this one."""
         receive_lines = [line for line in self._list_own_lines() if _is_setting(line, "AUXRECV")]

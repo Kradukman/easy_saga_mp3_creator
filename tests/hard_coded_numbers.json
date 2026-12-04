@@ -43,10 +43,6 @@
   ],
   "inline": 1
  },
- "core/application/sound_library/reaper_database.py": {
-  "named": [],
-  "inline": 1
- },
  "core/application/sound_library/reaper_file_list.py": {
   "named": [
    "DESCRIPTION_TAG_COUNT",
@@ -980,6 +976,43 @@
    "_PIN_MASK_BYTES",
    "_SETTINGS_LINE_BYTES",
    "_STEREO_PIN_MASKS"
+  ],
+  "inline": 0
+ },
+ "core/reaper/reaper_osc.py": {
+  "named": [
+   "_BUNDLE_TIME_TAG_END",
+   "_WORD"
+  ],
+  "inline": 0
+ },
+ "ui/common/reaper/reaper_osc_listener.py": {
+  "named": [
+   "DEFAULT_OSC_PORT"
+  ],
+  "inline": 0
+ },
+ "core/reaper/reaper_install.py": {
+  "named": [],
+  "inline": 1
+ },
+ "ui/application/reaper_settings_page.py": {
+  "named": [
+   "_HIGHEST_PORT",
+   "_LOWEST_PORT"
+  ],
+  "inline": 0
+ },
+ "ui/common/text_view_selections.py": {
+  "named": [
+   "_VIEW_TOP_SHARE"
+  ],
+  "inline": 0
+ },
+ "ui/episode/script/playhead_follow.py": {
+  "named": [
+   "_REREAD_DELAY_MS",
+   "_USER_PAUSE_SECONDS"
   ],
   "inline": 0
  }
