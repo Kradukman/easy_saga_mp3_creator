@@ -50,6 +50,8 @@ class ReaperPlugin:
         key: How Reaper finds it: the file (VST, VST3), "Vendor: Name" (AU), the effect's path (JS).
         uid: The VST's unique id ("1919247729"; a VST3's ends in its {GUID}), "" for the other kinds.
         preset_name: In a chain, the preset chosen for it ("" for its default settings); "" in the catalog.
+        chunk_lines: A plugin read from a Reaper project: its chunk as Reaper saved it (its first line, then its
+            settings: every adjustment), written back unchanged; empty otherwise.
     """
 
     kind: PluginKind
@@ -58,6 +60,7 @@ class ReaperPlugin:
     key: str = ""
     uid: str = ""
     preset_name: str = ""
+    chunk_lines: tuple[str, ...] = ()
 
     @property
     def display_name(self) -> str:
@@ -174,7 +177,7 @@ def _read_vst_plugins(vst_list: Path) -> list[ReaperPlugin]:
         _hash, uid, full_name = fields
         if not full_name or full_name.endswith(_INSTRUMENT_SUFFIX):
             continue
-        name, developer = _split_developer(full_name)
+        name, developer = split_developer(full_name)
         kind = PluginKind.VST3 if file_name.lower().endswith(".vst3") else PluginKind.VST
         plugins.append(ReaperPlugin(kind, name, developer, file_name, uid))
     return plugins
@@ -197,7 +200,7 @@ def _read_js_plugins(js_list: Path, known_developers: set[str]) -> list[ReaperPl
         if len(words) < _JS_WORD_COUNT or words[0] != "NAME":
             continue
         full_name = words[2].removeprefix(f"{PluginKind.JS.value}: ")
-        name, developer = _split_developer(full_name)
+        name, developer = split_developer(full_name)
         if developer not in known_developers:  # a description in brackets, not who made it
             name, developer = full_name, ""
         plugins.append(ReaperPlugin(PluginKind.JS, name, developer, words[1]))
@@ -225,7 +228,7 @@ def _read_lines(text_path: Path) -> list[str]:
         return []
 
 
-def _split_developer(full_name: str) -> tuple[str, str]:
+def split_developer(full_name: str) -> tuple[str, str]:  # also used to read a plugin's name in a project
     """ "ReaFir (FFT EQ+Dynamics Processor) (Cockos)" gives ("ReaFir (FFT EQ+Dynamics Processor)", "Cockos")."""
     match = _TRAILING_DEVELOPER.match(full_name.strip())
     if match is None:

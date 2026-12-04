@@ -128,7 +128,13 @@ def test_the_generated_reaper_projects_are_saved_with_their_episode(tmp_path: Pa
 
 def test_the_plugin_lists_are_saved_with_their_episode_with_their_presets(tmp_path: Path):
     reaeq = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729", "stock - Mud Free")
-    delay = ReaperPlugin(PluginKind.AU, "AUDelay", "Apple", "Apple: AUDelay")
+    delay = ReaperPlugin(
+        PluginKind.AU,
+        "AUDelay",
+        "Apple",
+        "Apple: AUDelay",
+        chunk_lines=('<AU "AU: AUDelay (Apple)" "Apple: AUDelay" ""', "YXU="),
+    )  # read from a Reaper project: its chunk kept as it was
     project = _build_project(tmp_path)
     chains = (PluginChain("c1", "", (reaeq,)), PluginChain("c1", "s1", (delay, reaeq)), PluginChain("c2", "", ()))
     episode = replace(project.episodes[0], plugin_chains=chains)

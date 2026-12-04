@@ -24,6 +24,7 @@ from easy_saga.ui.episode.montage.plugin_catalog_panel import PLUGINS_MIME_TYPE,
 
 CHAIN_MIME_TYPE = "application/x-easy-saga-plugin-chain-position"
 _REMOVE_MARK = "✕"
+_SAVED_SETTINGS = object()  # the Preset list's entry for settings imported from a Reaper project: kept as they are
 _REMOVE_COLUMN = 0
 _ChainRow = tuple[int, ReaperPlugin]  # (position in the chain, the plugin)
 
@@ -105,20 +106,32 @@ class PluginChainPanel(QWidget):
             TableColumn(title=lambda: self.tr("Kind"), text=lambda row: row[1].kind.value),
             TableColumn(
                 title=lambda: self.tr("Preset"),
-                text=lambda row: row[1].preset_name or self.tr("Default"),
-                is_italic=lambda row: not row[1].preset_name,
+                text=lambda row: self._describe_preset(row[1]),
+                is_italic=lambda row: not row[1].preset_name or bool(row[1].chunk_lines),
                 choices=ColumnChoices(
                     title=lambda: self.tr("Preset"), list_choices=self._list_preset_choices, choose=self._choose_preset
                 ),
             ),
         ]
 
+    def _describe_preset(self, plugin: ReaperPlugin) -> str:
+        """The preset's name; the settings imported from a Reaper project (with the preset they started from)."""
+        if plugin.chunk_lines:
+            saved_text = self.tr("Settings from Reaper")
+            return f"{saved_text} ({plugin.preset_name})" if plugin.preset_name else saved_text
+        return plugin.preset_name or self.tr("Default")
+
     def _list_preset_choices(self, row: _ChainRow) -> list[Choice]:
-        """Default, then the presets Reaper saved for the plugin (VST plugins only, for now)."""
+        """The settings imported from Reaper (when there are), Default, then the presets Reaper saved for the plugin
+        (VST plugins only, for now)."""
         plugin = row[1]
-        choices = [Choice(self.tr("Default"), "", is_current=not plugin.preset_name)]
+        has_saved_settings = bool(plugin.chunk_lines)
+        choices = (
+            [Choice(self._describe_preset(plugin), _SAVED_SETTINGS, is_current=True)] if has_saved_settings else []
+        )
+        choices.append(Choice(self.tr("Default"), "", is_current=not has_saved_settings and not plugin.preset_name))
         choices.extend(
-            Choice(preset_name, preset_name, is_current=preset_name == plugin.preset_name)
+            Choice(preset_name, preset_name, is_current=not has_saved_settings and preset_name == plugin.preset_name)
             for preset_name in self.list_preset_names(plugin)
         )
         if plugin.kind != PluginKind.VST:
@@ -133,10 +146,14 @@ class PluginChainPanel(QWidget):
         return choices
 
     def _choose_preset(self, row: _ChainRow, preset_name: str | None) -> None:
-        if preset_name is None or preset_name == row[1].preset_name:
+        """Default or a preset (the settings imported from Reaper, if any, are dropped)."""
+        plugin = row[1]
+        if preset_name is None or preset_name is _SAVED_SETTINGS:
+            return
+        if preset_name == plugin.preset_name and not plugin.chunk_lines:
             return
         chain = list(self._chain)
-        chain[row[0]] = replace(row[1], preset_name=preset_name)
+        chain[row[0]] = replace(plugin, preset_name=preset_name, chunk_lines=())
         self._change_chain(tuple(chain), row[0])
 
     def _show_chain(self, chosen_position: int | None = None) -> None:

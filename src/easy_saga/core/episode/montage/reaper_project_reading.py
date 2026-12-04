@@ -117,6 +117,10 @@ class ReaperTrack:
             depth += _count_depth_change(stripped)
         return own_line_indexes
 
+    def list_fx_chain_lines(self) -> list[str]:
+        """The stripped lines of the track's effects chunk (`<FXCHAIN` to its `>`), or [] without effects."""
+        return next((chunk for chunk in self._list_sub_chunks() if chunk[0].split()[0] == "<FXCHAIN"), [])
+
     def _list_sub_chunks(self) -> list[list[str]]:
         """The stripped lines of each chunk directly inside the track (effects, envelopes…)."""
         chunks: list[list[str]] = []

@@ -424,6 +424,7 @@ def _plugins_to_json(plugins: tuple[ReaperPlugin, ...]) -> list[dict]:
             "key": plugin.key,
             "uid": plugin.uid,
             "preset": plugin.preset_name,
+            "chunk": list(plugin.chunk_lines),
         }
         for plugin in plugins
     ]
@@ -439,6 +440,7 @@ def _plugins_from_json(json_plugins: list) -> tuple[ReaperPlugin, ...]:
             str(json_plugin.get("key", "")),
             str(json_plugin.get("uid", "")),
             str(json_plugin.get("preset", "")),
+            tuple(str(line) for line in json_plugin.get("chunk", [])),
         )
         for json_plugin in json_plugins
     )

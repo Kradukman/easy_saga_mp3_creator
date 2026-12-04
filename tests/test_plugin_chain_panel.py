@@ -1,5 +1,7 @@
 """Montage ▸ Characters' "Plugins of <character>": plugins dropped at a place, moved by dragging, removed."""
 
+from dataclasses import replace
+
 from PySide6.QtCore import QMimeData
 from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
@@ -121,3 +123,26 @@ def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
     assert table.list_shown_rows()[0][preset_column] == "stock - Mud Free"
     delay_choices = table.columns[preset_column].choices.list_choices(delay_row)
     assert not delay_choices[-1].is_enabled  # presets of VST plugins only, for now
+
+
+def test_settings_imported_from_reaper_are_shown_and_a_preset_picked_drops_them(qtbot):
+    imported = replace(
+        REAEQ,
+        preset_name="stock - Mud Free",
+        chunk_lines=('<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "" 1 ""', "cWVlcg=="),
+    )
+    panel, chains = _build_panel(qtbot, (imported,))
+    panel.list_preset_names = lambda plugin: ["stock - Mud Free", "Tiny"]
+    table = panel.chain_table
+    preset_column = [column.title() for column in table.columns].index("Preset")
+
+    assert table.list_shown_rows()[0][preset_column] == "Settings from Reaper (stock - Mud Free)"
+    choices = table.columns[preset_column].choices.list_choices(table.rows[0])
+    assert [(choice.text, choice.is_current) for choice in choices][:2] == [
+        ("Settings from Reaper (stock - Mud Free)", True),
+        ("Default", False),
+    ]
+    table.columns[preset_column].choices.choose(table.rows[0], choices[0].value)  # kept: nothing changes
+    assert chains == []
+    table.columns[preset_column].choices.choose(table.rows[0], "Tiny")
+    assert (chains[-1][0].preset_name, chains[-1][0].chunk_lines) == ("Tiny", ())

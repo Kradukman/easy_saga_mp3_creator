@@ -454,6 +454,14 @@ Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plu
 `core/common/reaper_presets.find_preset` in Reaper's `presets/vst-*.ini` through `MontageTab._find_preset`, is written as
 Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; a VST without one gets
 `write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a block).
+Plugins read back from a project: `core/.../reaper_fx_reading.py` (`ReaperTrack.list_fx_chain_lines` →
+`read_fx_chain`: VST/AU/JS kept with their chunk, `ReaperPlugin.chunk_lines`, and `PRESETNAME`; `match_track` /
+`list_tracks_with_plugins`: a track's character and setup by name, inherited inside a character's folder); a plugin
+with `chunk_lines` is written back unchanged (`reaper_fx_chain._write_saved_chunk`).
+Ongoing ▸ Import plugins… (`OngoingMontageTab.import_plugins`, enabled by `reaper_fx_reading.has_plugins`) →
+`plugin_import_dialog.ask_plugins_to_import` (`PluginImportDialog`: a `DataTable` of the tracks with plugins, their link
+proposed by `match_track` and changed from a `ColumnChoices` list) → `plugins_imported` → `MontageCharactersTab.import_chains`
+(`with_chain`, saved with the episode); the chain panel's Preset cell shows "Settings from Reaper" for `chunk_lines`.
 Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound design tab's cues, `sound_cues.list_sound_cues`,
 + their "To use" recommendations, `find_cue_recommendations`) → `build_montage_plan(..., sound_cues, sound_lengths_by_path)`:
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the

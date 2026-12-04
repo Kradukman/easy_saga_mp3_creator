@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, has_plugins
 from easy_saga.core.episode.montage.reaper_backups import ProjectBackup, list_project_backups
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION
 from easy_saga.core.episode.montage.reaper_project_reading import ReaperProject, read_reaper_project
@@ -56,6 +57,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.generated_projects_list import GeneratedProjectsList
+from easy_saga.ui.episode.montage.plugin_import_dialog import ask_plugins_to_import
 from easy_saga.ui.episode.montage.reaper_project_recovery import ask_reaper_project_path, restore_backup
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.montage.reaper_tidying_flow import TidyingOutcome, TidyingRequest, tidy_reaper_project
@@ -79,6 +81,7 @@ class OngoingMontageTab(DockableArea):
     track_kinds_saved = Signal(object)  # tuple[tuple[str, str], ...]: (kind key, kind value) to remember
     project_written = Signal(object)  # the Path of a new Reaper project Tidy wrote
     project_relocated = Signal(object, object)  # (old Path, new Path): a listed project found again or restored
+    plugins_imported = Signal(object)  # {(character id, setup id): plugins}: the project's plugins for the episode
 
     def __init__(self, read_inputs: Callable[[], MontageInputs]) -> None:
         super().__init__("montage.ongoing", has_title_bar=False)
@@ -120,7 +123,11 @@ class OngoingMontageTab(DockableArea):
         tab_layout.addWidget(self.kinds_hint_label)
         tab_layout.addWidget(self.tracks_table, stretch=1)
         tab_layout.addSpacing(SPACING_M)
-        tab_layout.addWidget(self.tidy_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        actions_row = QHBoxLayout()
+        actions_row.addWidget(self.tidy_button)
+        actions_row.addWidget(self.import_plugins_button)
+        actions_row.addStretch(1)
+        tab_layout.addLayout(actions_row)
         tab_layout.addWidget(self.status_label)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
@@ -217,6 +224,10 @@ class OngoingMontageTab(DockableArea):
         self.new_project_radio.setText(self.tr("Create a new project"))
         self.tracks_label.setText(self.tr("Tracks of the Reaper project"))
         self.tidy_button.setText(self.tr("Tidy the Reaper project"))
+        self.import_plugins_button.setText(self.tr("Import plugins…"))
+        self.import_plugins_button.setToolTip(
+            self.tr("Give the characters of this episode the plugins of their tracks, with their presets and settings")
+        )
         if self._reaper_project is not None:
             self._show_tracks()
         self._update_tidy_button()
@@ -255,6 +266,9 @@ class OngoingMontageTab(DockableArea):
         self.tidy_button = QPushButton()
         set_style_role(self.tidy_button, "primary")
         self.tidy_button.clicked.connect(self.tidy)
+        self.import_plugins_button = QPushButton()
+        self.import_plugins_button.clicked.connect(self.import_plugins)
+        self.describe_current_plugins: Callable[[TrackMatch], str] = lambda _match: ""  # given by the section
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -384,9 +398,22 @@ class OngoingMontageTab(DockableArea):
         is_new_project_created = read_is_new_project_created_when_tidying()
         (self.new_project_radio if is_new_project_created else self.edit_original_radio).setChecked(True)
 
+    def import_plugins(self) -> None:
+        """Import plugins…: the user links the tracks with plugins to characters; their plugins go to the episode."""
+        if self._reaper_project is None:
+            return
+        project_name, characters = self._reaper_project_path.name, self._recording_setups.characters
+        chains = ask_plugins_to_import(
+            self, project_name, self._reaper_project, characters, self.describe_current_plugins
+        )
+        if chains:
+            self.plugins_imported.emit(chains)
+            self.status_label.setText(self.tr("Plugins imported for {0} characters or setups.").format(len(chains)))
+
     def _update_tidy_button(self) -> None:
         is_ready = self._reaper_project is not None and self._project_folder is not None
         self.tidy_button.setEnabled(is_ready)
+        self.import_plugins_button.setEnabled(self._reaper_project is not None and has_plugins(self._reaper_project))
         if self._project_folder is None:
             self.tidy_button.setToolTip(self.tr("Save the Easy Saga project first: the backup goes in it."))
         else:

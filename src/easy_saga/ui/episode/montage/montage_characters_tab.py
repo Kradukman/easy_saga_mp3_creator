@@ -31,6 +31,7 @@ from easy_saga.core.episode.montage.plugin_chains import (
     list_reusable_chains,
     with_chain,
 )
+from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch
 from easy_saga.core.episode.script.script_overview import CharacterStats
 from easy_saga.core.project.project_characters import find_project_character
 from easy_saga.core.project.project_model import ProjectCharacter
@@ -198,6 +199,17 @@ class MontageCharactersTab(DockableArea):
             self.plugin_chains_changed.emit()
             if self.chain_panel.note_label.text():  # it was re-used: now this episode's own, the note goes
                 self._show_chosen_plugins(character_name, setup_id)
+
+    def import_chains(self, chains: dict[tuple[str, str], tuple[ReaperPlugin, ...]]) -> None:
+        """Plugins imported from a Reaper project (Ongoing): each becomes this episode's list for its row."""
+        for (character_id, setup_id), plugins in chains.items():
+            self.plugin_chains = with_chain(self.plugin_chains, character_id, setup_id, plugins)
+        self.plugin_chains_changed.emit()
+        self._show_chosen_plugins(*self.characters_list.get_chosen())
+
+    def describe_plugins(self, match: TrackMatch) -> str:
+        """A row's plugins in this episode now ("ReaEQ, ReaComp"; "" without any)."""
+        return ", ".join(plugin.name for plugin in self.find_chain(match.character_id, match.setup_id).plugins)
 
     def find_chain(self, character_id: str, setup_id: str) -> FoundChain:
         """The row's plugins in this episode: its own list, or (when the setting lets it) an earlier episode's."""

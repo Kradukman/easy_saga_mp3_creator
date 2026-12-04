@@ -58,6 +58,9 @@ class MontageSection(DockableArea):
         self.ongoing_tab.project_written.connect(self._on_project_written)
         self.ongoing_tab.generated_projects.project_forgotten.connect(self._on_project_forgotten)
         self.ongoing_tab.project_relocated.connect(self._on_project_relocated)
+        # Plugins imported from a Reaper project in Ongoing become the episode's (Characters).
+        self.ongoing_tab.plugins_imported.connect(self.characters_tab.import_chains)
+        self.ongoing_tab.describe_current_plugins = self.characters_tab.describe_plugins
         self._pages = (self.characters_tab, self.before_tab, self.ongoing_tab)
         self.view_selector = ViewButtonRow(_VIEW_KEYS)
         self.view_selector.view_selected.connect(lambda view_key: self.show_tab(_VIEW_KEYS.index(view_key)))

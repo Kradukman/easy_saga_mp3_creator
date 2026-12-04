@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox
 
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
@@ -21,8 +21,11 @@ from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.montage_settings import read_is_new_project_created_when_tidying
 from easy_saga.ui.episode.montage import reaper_tidying_flow
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
+from easy_saga.ui.episode.montage.montage_section import MontageSection
 from easy_saga.ui.episode.montage.ongoing_montage_tab import OngoingMontageTab
+from easy_saga.ui.episode.montage.plugin_import_dialog import PluginImportDialog
 from easy_saga.ui.main_window import MainWindow
+from reaper_fx_fixtures import PROJECT_TEXT
 
 
 def _clip(position):
@@ -287,3 +290,36 @@ def test_a_project_dragged_from_the_list_and_dropped_on_the_tab_opens_there(qtbo
 
     assert ongoing_tab.file_label.text() == str(project_path)
     assert _track_names(project_path)[0] == "Characters"
+
+
+def test_the_plugins_of_a_projects_tracks_are_imported_into_the_episodes_characters(qtbot, tmp_path, monkeypatch):
+    project_path = tmp_path / "Episode 8.rpp"
+    project_path.write_text(PROJECT_TEXT, encoding="utf-8")
+    obiwan = ProjectCharacter("c1", "Obiwan")
+    montage_section = MontageSection(lambda: MontageInputs("Episode 1", (), (), {}, episode_id="e1"))
+    qtbot.addWidget(montage_section)
+    montage_section.ongoing_tab.set_recording_setups(EpisodeRecordingSetups((obiwan,)))
+    montage_section.characters_tab.set_recording_setups(EpisodeRecordingSetups((obiwan,)))
+    ongoing_tab = montage_section.ongoing_tab
+    assert not ongoing_tab.import_plugins_button.isEnabled()  # no project yet
+    monkeypatch.setattr(PluginImportDialog, "exec", lambda _dialog: QDialog.DialogCode.Accepted)
+
+    ongoing_tab.open_reaper_project(project_path)
+    assert ongoing_tab.import_plugins_button.isEnabled()
+    with qtbot.waitSignal(montage_section.characters_tab.plugin_chains_changed):
+        ongoing_tab.import_plugins_button.click()
+
+    (chain,) = montage_section.characters_tab.plugin_chains  # Obiwan's folder; the Phone track inside it goes to
+    assert chain.character_id == "c1" and chain.setup_id == ""  # Obiwan too, the folder comes first
+    assert [plugin.name for plugin in chain.plugins] == ["ReaEQ", "ReaPitch", "AUDelay", "analysis/loudness_meter"]
+    assert chain.plugins[0].preset_name == "stock - Move to the Back" and chain.plugins[0].chunk_lines
+    assert ongoing_tab.status_label.text() == "Plugins imported for 1 characters or setups."
+
+
+def test_a_project_without_plugins_has_nothing_to_import(qtbot, tmp_path):
+    project_path = _write_project(tmp_path)
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+
+    ongoing_tab.open_reaper_project(project_path)
+
+    assert not ongoing_tab.import_plugins_button.isEnabled()

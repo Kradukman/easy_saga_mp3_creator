@@ -4,6 +4,9 @@ Each plugin is written as Reaper names and finds it (`core/common/reaper_plugins
 chunk (`<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "" 1919247729 "">`, `<AU "AU: AUDelay (Apple)" "Apple: AUDelay"
 "">`, `<JS path "">`), then `FLOATPOS 0 0 0 0`, its `FXID {guid}` and `WAK 0 0`.
 
+A plugin read from a Reaper project (`reaper_fx_reading.py`) is written with its chunk as Reaper saved it
+(`ReaperPlugin.chunk_lines`: every adjustment), then its `PRESETNAME`.
+
 A VST always needs a settings block: written without one, Reaper says it is "not available". Without a preset (or a
 preset no longer there) it gets an empty block (`write_empty_state_lines`): a header with 2 inputs, 2 outputs and no
 settings, then Reaper's "no preset" line. The plugin keeps its own defaults: checked in Reaper with ReaComp, ReaPitch
@@ -47,6 +50,9 @@ def write_fx_chain(
     inner_indent = indent + indent_step
     lines = [f"{indent}<FXCHAIN", f"{inner_indent}SHOW 0", f"{inner_indent}LASTSEL 0", f"{inner_indent}DOCKED 0"]
     for plugin in plugins:
+        if plugin.chunk_lines:
+            lines.extend(_write_saved_chunk(plugin, inner_indent, indent_step))
+            continue
         preset = find_preset(plugin) if find_preset is not None and plugin.kind == PluginKind.VST else None
         if preset is not None:
             state_lines = write_preset_lines(preset)
@@ -68,6 +74,21 @@ def write_fx_chain(
         )
     lines.append(f"{indent}>")
     return lines
+
+
+def _write_saved_chunk(plugin: ReaperPlugin, inner_indent: str, indent_step: str) -> list[str]:
+    """A plugin read from a Reaper project: its chunk as Reaper saved it (every adjustment), then its preset's name."""
+    opening, *settings_lines = plugin.chunk_lines
+    return [
+        f"{inner_indent}BYPASS 0 0 0",
+        f"{inner_indent}{opening}",
+        *(f"{inner_indent}{indent_step}{settings_line}" for settings_line in settings_lines),
+        f"{inner_indent}>",
+        *([f"{inner_indent}PRESETNAME {quote_for_reaper(plugin.preset_name)}"] if plugin.preset_name else []),
+        f"{inner_indent}FLOATPOS 0 0 0 0",
+        f"{inner_indent}FXID {{{str(uuid.uuid4()).upper()}}}",
+        f"{inner_indent}WAK 0 0",
+    ]
 
 
 def write_empty_state_lines(plugin: ReaperPlugin) -> list[str]:

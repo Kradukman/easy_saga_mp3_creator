@@ -968,5 +968,19 @@
    "_REMOVE_COLUMN"
   ],
   "inline": 0
+ },
+ "core/episode/montage/reaper_fx_reading.py": {
+  "named": [
+   "_KEY_WORD",
+   "_UID_WORD"
+  ],
+  "inline": 0
+ },
+ "ui/episode/montage/plugin_import_dialog.py": {
+  "named": [
+   "_DIALOG_HEIGHT",
+   "_DIALOG_WIDTH"
+  ],
+  "inline": 0
  }
 }
