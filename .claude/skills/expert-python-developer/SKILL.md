@@ -116,9 +116,10 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
   - text folding, accents and ligatures (œ, æ, ß), words of a text → `core/common/text_folding.py`;
   - a file written whole or not at all, a JSON file read with a fallback → `core/common/file_writing.py`;
   - unit vectors and their dot product (embeddings) → `core/common/vectors.py`;
-  - text quoted for Reaper's files (.rpp, media explorer list) → `core/common/reaper_text.py`;
-  - the effect plugins Reaper has installed (VST, VST3, AU, JS; categories, search) and Reaper's folder →
-    `core/common/reaper_plugins.py`;
+  - Reaper's formats (`core/reaper/`): text quoted for its files → `reaper_text.py`; a project read back →
+    `reaper_project_reading.py`; folder depths (ISBUS) → `reaper_folders.py`; effect chains → `reaper_fx_chain.py`;
+  - the effect plugins Reaper has installed and their presets → `core/reaper/reaper_plugins.py`, `reaper_presets.py`;
+    Reaper's folder setting → `ui/common/reaper/reaper_settings.py`;
   - the French / English spelling dictionaries, loaded once → `core/common/spelling_dictionaries.py`;
   - a saved decision found again on its script line after edits → `core/episode/script/line_anchor.py`;
   - an ONNX model and its tokenizer on the CPU → `ml/onnx_session.py`;

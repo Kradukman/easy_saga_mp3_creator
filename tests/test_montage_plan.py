@@ -3,7 +3,7 @@
 import pytest
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import MontageColors, MontageNames, MontageOptions, TakesLayout
 from easy_saga.core.episode.montage.montage_plan import DIALOG_GAP_SECONDS, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue

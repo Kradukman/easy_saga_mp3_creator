@@ -1,9 +1,9 @@
 """The plugins of a Reaper project's tracks read back with their settings, and the character each track is for."""
 
-from easy_saga.core.common.reaper_plugins import PluginKind
-from easy_saga.core.episode.montage.reaper_fx_chain import write_fx_chain
+from easy_saga.core.reaper.reaper_plugins import PluginKind
+from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, list_tracks_with_plugins, match_track
-from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from reaper_fx_fixtures import AU_DELAY, JS_METER, PROJECT_TEXT, REAEQ_WITH_PRESET, REAPITCH_DEFAULT
 

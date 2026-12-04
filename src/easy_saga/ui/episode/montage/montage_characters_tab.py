@@ -20,8 +20,8 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QMenu, QSplitter, QVBoxLayout
 
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
-from easy_saga.core.common.reaper_presets import list_presets
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import list_presets
 from easy_saga.core.episode.montage.plugin_chains import (
     CHARACTER_FOLDER_SETUP_ID,
     EpisodeChains,
@@ -43,7 +43,8 @@ from easy_saga.ui.common.montage_settings import read_is_plugins_reused
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_page_margins
-from easy_saga.ui.episode.montage.plugin_catalog_panel import PluginCatalogPanel, read_reaper_resource_folder
+from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
+from easy_saga.ui.episode.montage.plugin_catalog_panel import PluginCatalogPanel
 from easy_saga.ui.episode.montage.plugin_chain_panel import PluginChainPanel
 
 _DEFAULT_TOP_SIZES = [350, 650]  # the characters list beside the chosen row's plugins

@@ -10,7 +10,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_backups import list_project_backups
@@ -28,7 +28,7 @@ from easy_saga.ui.common.montage_settings import (
     save_is_sound_design_added,
     save_montage_color,
 )
-from easy_saga.ui.episode.montage.plugin_catalog_panel import REAPER_RESOURCE_FOLDER_SETTING
+from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING
 from easy_saga.ui.episode.montage.montage_tab import LAST_MONTAGE_FOLDER_SETTING, MontageInputs, MontageTab
 from reaper_plugins_fixtures import write_reaeq_presets
 

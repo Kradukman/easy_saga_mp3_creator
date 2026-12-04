@@ -2,8 +2,8 @@
 
 from dataclasses import replace
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
-from easy_saga.core.common.reaper_presets import find_preset, list_presets
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import find_preset, list_presets
 from reaper_plugins_fixtures import MUD_FREE_HEX, write_reaeq_presets
 
 REAEQ = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from easy_saga.core.common.reaper_plugins import (
+from easy_saga.core.reaper.reaper_plugins import (
     ALL_PLUGINS,
     CategoryGroup,
     PluginCategory,

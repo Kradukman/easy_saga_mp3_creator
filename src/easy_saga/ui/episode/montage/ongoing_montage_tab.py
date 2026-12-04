@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, has_plugins
 from easy_saga.core.episode.montage.reaper_backups import ProjectBackup, list_project_backups
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION
-from easy_saga.core.episode.montage.reaper_project_reading import ReaperProject, read_reaper_project
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject, read_reaper_project
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     FoundBy,
     ProjectTrack,

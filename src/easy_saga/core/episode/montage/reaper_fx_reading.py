@@ -14,10 +14,10 @@ character's (or the setup its name says).
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin, split_developer
-from easy_saga.core.common.reaper_text import split_reaper_line
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split_developer
+from easy_saga.core.reaper.reaper_text import split_reaper_line
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID
-from easy_saga.core.episode.montage.reaper_project_reading import ReaperProject, TrackNode, build_track_tree
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject, TrackNode, build_track_tree
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.project.project_model import ProjectCharacter
 

@@ -13,7 +13,7 @@ from pathlib import Path
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import TAG_SEPARATOR
 from easy_saga.core.common.file_writing import write_text_atomically
-from easy_saga.core.common.reaper_text import quote_for_reaper
+from easy_saga.core.reaper.reaper_text import quote_for_reaper
 
 DESCRIPTION_TAG_COUNT = 3
 SOUND_GENRE = "SFX"

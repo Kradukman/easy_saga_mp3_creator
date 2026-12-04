@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 
 _PRESET_SECTION = re.compile(r"Preset\d+")
 _DATA_CONTINUATION = re.compile(r"Data_(\d+)")

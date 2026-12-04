@@ -17,7 +17,7 @@ import shutil
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.common.file_writing import write_json_atomically
 from easy_saga.core.project.analyzed_script_json import (

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
-from easy_saga.core.episode.montage.reaper_project_reading import (
+from easy_saga.core.reaper.reaper_project_reading import (
     ReaperProject,
     build_track_tree,
     read_reaper_project,

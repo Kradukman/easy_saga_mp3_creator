@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,

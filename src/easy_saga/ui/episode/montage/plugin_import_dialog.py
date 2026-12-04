@@ -13,9 +13,9 @@ from dataclasses import dataclass, replace
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, TrackPlugins, list_tracks_with_plugins
-from easy_saga.core.episode.montage.reaper_project_reading import ReaperProject
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.tables.data_table import DataTable

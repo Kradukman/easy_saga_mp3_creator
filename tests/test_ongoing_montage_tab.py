@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFolder, MontagePlan, MontageTrack
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
-from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.episode.montage.reaper_project_tidying import REAPER_BACKUPS_FOLDER_NAME, TrackKind
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups

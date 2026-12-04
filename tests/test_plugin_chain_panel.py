@@ -6,7 +6,7 @@ from PySide6.QtCore import QMimeData
 from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.ui.episode.montage.plugin_catalog_panel import PLUGINS_MIME_TYPE, encode_plugins
 from easy_saga.ui.episode.montage.plugin_chain_panel import CHAIN_MIME_TYPE, PluginChainPanel
 

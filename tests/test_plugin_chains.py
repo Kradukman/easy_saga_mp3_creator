@@ -1,6 +1,6 @@
 """An episode's plugin lists: its own first, else the closest earlier episode's when re-used; copied by hand."""
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import (
     EpisodeChains,
     PluginChain,

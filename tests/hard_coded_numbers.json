@@ -926,13 +926,6 @@
   ],
   "inline": 0
  },
- "core/common/reaper_plugins.py": {
-  "named": [
-   "_JS_WORD_COUNT",
-   "_VST_FIELD_COUNT"
-  ],
-  "inline": 0
- },
  "ui/episode/montage/montage_characters_tab.py": {
   "named": [
    "_DEFAULT_SIZES",
@@ -949,17 +942,6 @@
  "ui/episode/montage/plugin_catalog_panel.py": {
   "named": [
    "_PLUGINS_STRETCH"
-  ],
-  "inline": 0
- },
- "core/episode/montage/reaper_fx_chain.py": {
-  "named": [
-   "_HEADER_MAGIC_BYTES",
-   "_HEADER_TAIL_BYTES",
-   "_INT_BYTES",
-   "_PIN_MASK_BYTES",
-   "_SETTINGS_LINE_BYTES",
-   "_STEREO_PIN_MASKS"
   ],
   "inline": 0
  },
@@ -980,6 +962,24 @@
   "named": [
    "_DIALOG_HEIGHT",
    "_DIALOG_WIDTH"
+  ],
+  "inline": 0
+ },
+ "core/reaper/reaper_plugins.py": {
+  "named": [
+   "_JS_WORD_COUNT",
+   "_VST_FIELD_COUNT"
+  ],
+  "inline": 0
+ },
+ "core/reaper/reaper_fx_chain.py": {
+  "named": [
+   "_HEADER_MAGIC_BYTES",
+   "_HEADER_TAIL_BYTES",
+   "_INT_BYTES",
+   "_PIN_MASK_BYTES",
+   "_SETTINGS_LINE_BYTES",
+   "_STEREO_PIN_MASKS"
   ],
   "inline": 0
  }

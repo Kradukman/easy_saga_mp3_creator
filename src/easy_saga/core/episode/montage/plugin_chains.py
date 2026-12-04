@@ -9,7 +9,7 @@ hand from any other episode that has one for the same row (`list_reusable_chains
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 
 CHARACTER_FOLDER_SETUP_ID = ""  # the chain of the character's own folder (the normal voice never has one)
 

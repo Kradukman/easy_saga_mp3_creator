@@ -23,9 +23,9 @@ import struct
 import uuid
 from collections.abc import Callable
 
-from easy_saga.core.common.reaper_plugins import PluginKind, ReaperPlugin
-from easy_saga.core.common.reaper_presets import ReaperPreset
-from easy_saga.core.common.reaper_text import quote_for_reaper
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import ReaperPreset
+from easy_saga.core.reaper.reaper_text import quote_for_reaper
 
 FindPreset = Callable[[ReaperPlugin], ReaperPreset | None]  # the data of a plugin's chosen preset, or None
 _SETTINGS_LINE_BYTES = 96  # Reaper's base64 lines of a plugin's settings hold 96 bytes (128 characters)

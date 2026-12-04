@@ -11,9 +11,6 @@ folder…" (remembered).
 """
 
 import json
-import os
-import sys
-from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
@@ -27,34 +24,25 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.core.common.reaper_plugins import (
+from easy_saga.core.reaper.reaper_plugins import (
     ALL_PLUGINS,
     CategoryGroup,
     PluginCatalog,
     PluginCategory,
     PluginKind,
     ReaperPlugin,
-    find_reaper_resource_folder,
     read_plugin_catalog,
 )
 from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING, read_reaper_resource_folder
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
 
-REAPER_RESOURCE_FOLDER_SETTING = "reaper/resource_folder"
 PLUGINS_MIME_TYPE = "application/x-easy-saga-reaper-plugins"
 _CATEGORY_ROLE = Qt.ItemDataRole.UserRole
 _PLUGINS_STRETCH = 3  # the plugins' list is three times as wide as the categories'
-
-
-def read_reaper_resource_folder() -> Path:
-    """Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system."""
-    chosen_folder = QSettings().value(REAPER_RESOURCE_FOLDER_SETTING, "", str)
-    if chosen_folder:
-        return Path(chosen_folder)
-    return find_reaper_resource_folder(sys.platform, Path.home(), dict(os.environ))
 
 
 def encode_plugins(plugins: list[ReaperPlugin]) -> bytes:

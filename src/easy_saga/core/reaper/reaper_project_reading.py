@@ -10,8 +10,8 @@ settings, and its tracks one after the other: what comes before the first track 
 
 from dataclasses import dataclass, replace
 
-from easy_saga.core.common.reaper_text import quote_for_reaper, split_reaper_line
-from easy_saga.core.episode.montage.reaper_project import write_isbus
+from easy_saga.core.reaper.reaper_text import quote_for_reaper, split_reaper_line
+from easy_saga.core.reaper.reaper_folders import write_isbus
 
 _EFFECT_CHAINS = ("<FXCHAIN", "<FXCHAIN_REC")  # the track's effects and its input effects
 

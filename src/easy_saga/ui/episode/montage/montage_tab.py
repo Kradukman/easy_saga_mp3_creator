@@ -21,8 +21,8 @@ from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QLabel, QMess
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.core.common.file_writing import find_free_path
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
-from easy_saga.core.common.reaper_presets import ReaperPreset, find_preset
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlan
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
@@ -49,7 +49,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
-from easy_saga.ui.episode.montage.plugin_catalog_panel import read_reaper_resource_folder
+from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
 _VERSION_FORMAT = "_v{0}"  # a montage generated again: "Episode 1_v2.rpp", "Episode 1_v3.rpp"…

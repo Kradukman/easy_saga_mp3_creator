@@ -2,7 +2,7 @@
 
 import pytest
 
-from easy_saga.core.common.reaper_text import quote_for_reaper, split_reaper_line
+from easy_saga.core.reaper.reaper_text import quote_for_reaper, split_reaper_line
 
 
 @pytest.mark.parametrize(

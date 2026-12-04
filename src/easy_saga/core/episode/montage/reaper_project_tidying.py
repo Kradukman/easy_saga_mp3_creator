@@ -30,8 +30,8 @@ from pathlib import Path
 
 from easy_saga.core.common.file_writing import find_free_path, format_file_date
 from easy_saga.core.common.text_folding import fold_text
-from easy_saga.core.episode.montage.reaper_project import flatten_tree
-from easy_saga.core.episode.montage.reaper_project_reading import (
+from easy_saga.core.reaper.reaper_folders import flatten_tree
+from easy_saga.core.reaper.reaper_project_reading import (
     ReaperItem,
     ReaperProject,
     ReaperTrack,

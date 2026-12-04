@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from easy_saga.core.common.reaper_text import split_reaper_line
+from easy_saga.core.reaper.reaper_text import split_reaper_line
 from easy_saga.core.common.text_folding import fold_text
 
 _TRAILING_DEVELOPER = re.compile(r"^(?P<name>.*\S)\s*\((?P<developer>[^()]*)\)$")

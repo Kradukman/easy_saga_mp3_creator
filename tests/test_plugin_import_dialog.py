@@ -1,7 +1,7 @@
 """Ongoing ▸ Import plugins…: each track with plugins linked to a character or setup (proposed, changeable)."""
 
 from easy_saga.core.episode.montage.reaper_fx_reading import TrackMatch, list_tracks_with_plugins
-from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.ui.episode.montage.plugin_import_dialog import PluginImportDialog
 from reaper_fx_fixtures import PROJECT_TEXT

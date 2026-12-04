@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QMessageBox,
 
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
-from easy_saga.core.episode.montage.reaper_project_reading import read_reaper_project, write_reaper_project_text
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project, write_reaper_project_text
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     AskedTrack,
     TidyingChoices,

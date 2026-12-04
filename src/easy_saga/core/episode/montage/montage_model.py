@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
-from easy_saga.core.common.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 

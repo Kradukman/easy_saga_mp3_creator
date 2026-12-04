@@ -3,9 +3,9 @@
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 
+from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING
 from easy_saga.ui.episode.montage.plugin_catalog_panel import (
     PLUGINS_MIME_TYPE,
-    REAPER_RESOURCE_FOLDER_SETTING,
     PluginCatalogPanel,
     decode_plugins,
 )
