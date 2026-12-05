@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.core.common.file_writing import find_free_path
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
 from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlace, MontagePlan
@@ -426,7 +427,7 @@ class MontageTab(DockableArea):
 
 def _find_preset(plugin: ReaperPlugin, missing_presets: list[str]) -> ReaperPreset | None:
     """The chosen preset's data, from Reaper's folder; a preset no longer there is noted ("ReaEQ: Mud Free")."""
-    preset = find_preset(read_reaper_resource_folder(), plugin)
+    preset = find_preset(read_reaper_resource_folder(), plugin, list_au_factory_presets)
     if preset is None and plugin.preset_name:
         missing_presets.append(f"{plugin.name}: {plugin.preset_name}")
     return preset

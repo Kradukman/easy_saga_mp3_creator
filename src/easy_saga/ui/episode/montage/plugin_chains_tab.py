@@ -21,7 +21,8 @@ from PySide6.QtWidgets import QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, FoundChain
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
-from easy_saga.core.reaper.reaper_presets import list_presets
+from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
+from easy_saga.core.reaper.reaper_presets import ReaperPreset, list_presets
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
@@ -44,9 +45,9 @@ class ChosenRow:
     note: str = ""
 
 
-def _list_preset_names(plugin: ReaperPlugin) -> list[str]:
-    """The presets Reaper saved for the plugin, in its resource folder."""
-    return [preset.name for preset in list_presets(read_reaper_resource_folder(), plugin)]
+def _list_presets(plugin: ReaperPlugin) -> list[ReaperPreset]:
+    """The plugin's presets: the user's saved in Reaper's resource folder, then the factory ones."""
+    return list_presets(read_reaper_resource_folder(), plugin, list_au_factory_presets)
 
 
 class PluginChainsTab(DockableArea):
@@ -57,7 +58,7 @@ class PluginChainsTab(DockableArea):
         self.chains = chains
         self._is_panel_change = False  # the chains change because the user edited the panel's list
         self.chain_panel = PluginChainPanel()
-        self.chain_panel.list_preset_names = _list_preset_names
+        self.chain_panel.list_presets = _list_presets
         self.chain_panel.plugins_changed.connect(self._on_plugins_changed)
         self.catalog_panel = PluginCatalogPanel()
         self.catalog_panel.plugin_activated.connect(self.chain_panel.add_plugin)

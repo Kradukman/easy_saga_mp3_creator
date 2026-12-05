@@ -2056,135 +2056,135 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="146"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="165"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="158"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="164"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="183"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="167"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="186"/>
         <source>Presets not found in Reaper&apos;s folder (default settings used): {0}</source>
         <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="184"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="203"/>
         <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
         <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="140"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="404"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="196"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="423"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="179"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="198"/>
         <source>A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.</source>
         <translation>Un premier montage de l’épisode pour Reaper, dans l’ordre du script, à partir de ce qui est choisi ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="181"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="200"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_names.py" line="25"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="198"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="217"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="191"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="210"/>
         <source>Set plugins on character folder track</source>
         <translation>Placer les plugins sur la piste dossier du personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="194"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="213"/>
         <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Edit and Mix ▸ Characters. Reaper loads them with their default settings.</source>
         <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage et mixage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="201"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="220"/>
         <source>A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 is heard.</source>
         <translation>Un dossier Sound design avec les sons à utiliser de chaque son du script (onglet Sound design). Chaque son prend sa place entre les dialogues ; ses sons commencent ensemble, une piste chacun : seul Son 1 est audible.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="206"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="207"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="226"/>
         <source>Places</source>
         <translation>Lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="210"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="229"/>
         <source>Each place of the script (Edit and Mix ▸ Places) gets a container with its plugins, named after it: its effects play while the montage is in that place and are bypassed elsewhere. Not with a track per rush, whose clips do not follow the script.</source>
         <translation>Chaque lieu du script (Montage et mixage ▸ Lieux) reçoit un conteneur portant son nom avec ses plugins : ses effets jouent tant que le montage est dans ce lieu et sont contournés ailleurs. Pas avec une piste par rush, dont les clips ne suivent pas le script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="215"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="234"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="216"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="249"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="256"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="235"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="268"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="275"/>
         <source>Open in Reaper</source>
         <translation>Ouvrir dans Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="233"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="252"/>
         <source>No backup: {0}</source>
         <translation>Pas de sauvegarde : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="249"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="268"/>
         <source>{0} no longer exists.</source>
         <translation>{0} n&apos;existe plus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="257"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="276"/>
         <source>No application opens Reaper projects on this computer: is Reaper installed?</source>
         <translation>Aucune application n&apos;ouvre les projets Reaper sur cet ordinateur : Reaper est-il installé ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="267"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="286"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="269"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="288"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="387"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="406"/>
         <source>{0}; {1} places</source>
         <translation>{0} ; {1} lieux</translation>
     </message>
@@ -2245,12 +2245,12 @@
         <translation>Son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="377"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="396"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="382"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="401"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
     </message>
@@ -2916,69 +2916,74 @@ Sauvegarde : {2}</translation>
 <context>
     <name>PluginChainPanel</name>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="70"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="73"/>
         <source>Plugins of {0}</source>
         <translation>Plugins de {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="70"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="73"/>
         <source>Plugins of a character</source>
         <translation>Plugins d&apos;un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="93"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="96"/>
         <source>Drag plugins here from the Plugins panel; drag a row to move it; Delete removes it</source>
         <translation>Glissez ici des plugins depuis le panneau Plugins ; glissez une ligne pour la déplacer ; Suppr la retire</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="104"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="107"/>
         <source>Plugin</source>
         <translation>Plugin</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="105"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="108"/>
         <source>Developer</source>
         <translation>Développeur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="106"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="109"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="108"/>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="112"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="111"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="115"/>
         <source>Preset</source>
         <translation>Préréglage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="120"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="123"/>
         <source>Settings from Reaper</source>
         <translation>Réglages de Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="122"/>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="132"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="125"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="135"/>
         <source>Default</source>
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="101"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="141"/>
+        <source>Factory preset</source>
+        <translation>Préréglage d’usine</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="148"/>
+        <source>Presets: not for VST3 plugins yet</source>
+        <translation>Préréglages : pas encore pour les plugins VST3</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="151"/>
+        <source>A VST3 keeps its presets in another form</source>
+        <translation>Un VST3 garde ses préréglages sous une autre forme</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="104"/>
         <source>Remove (Delete)</source>
         <translation>Retirer (Suppr)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="140"/>
-        <source>Presets: VST plugins only, for now</source>
-        <translation>Préréglages : plugins VST seulement, pour l&apos;instant</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="143"/>
-        <source>The other kinds of plugin keep their presets in another form</source>
-        <translation>Les autres types de plugins gardent leurs préréglages sous une autre forme</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="172"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="180"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>

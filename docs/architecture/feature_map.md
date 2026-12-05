@@ -409,7 +409,7 @@ force = the last place line of the scene; English words by `file_name_words.get_
 (`montage.characters.list`; stats from `EpisodePage._read_character_stats`, setups from `set_recording_setups`; its
 row menu "Re-use the plugins of ▸" through `add_row_actions`) beside `plugin_chain_panel.py` (`PluginChainPanel`,
 `montage.characters.chain`: the chosen row's chain, `DataTable(is_sortable=False)`, Preset column (`ColumnChoices`,
-`list_preset_names` from `reaper_presets.list_presets`), ✕ / Delete / menu Remove, drops
+`list_presets` from `reaper_presets.list_presets`: the user's, then factory ones marked "Factory preset"), ✕ / Delete / menu Remove, drops
 of `PLUGINS_MIME_TYPE` inserted at the position and of `CHAIN_MIME_TYPE` moved), above `plugin_catalog_panel.py`
 (`PluginCatalogPanel`, `montage.characters.plugins`: search, categories `QListWidget`, plugins `DataTable` with
 `enable_row_drag`; double-click → `plugin_activated` → `add_plugin`; catalog read on first show from
@@ -462,10 +462,15 @@ character folders, `MontagePlan.characters_folder`) then Sound design; `PEAKCOL`
 Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plugins on character folder track",
 `montage_settings.read_is_plugins_on_folders`) a character's and a setup's folder get their plugins from
 `MontageOptions.folder_plugins` (`MontageFolder.plugins`); `reaper_project._write_track` adds `reaper_fx_chain.write_fx_chain`
-(`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin; a VST's chosen preset, `ReaperPlugin.preset_name`, found by
-`core/reaper/reaper_presets.find_preset` in Reaper's `presets/vst-*.ini` through `MontageTab._find_preset`, is written as
-Reaper does: header line, settings by 96 bytes, name line, then `PRESETNAME`; a VST without one gets
-`write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a block).
+(`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin; a plugin's chosen preset, `ReaperPlugin.preset_name`, found by
+`core/reaper/reaper_presets.find_preset` (the user's in Reaper's `presets/vst-*.ini`, `au-<Maker: Plugin>.ini`,
+`js-<path _>.ini`; then factory: a JS effect's `Effects/<path>.rpl`, an AU's read from the plugin by
+`core/reaper/au_factory_presets.list_au_factory_presets`: `ctypes` on AudioToolbox, Apple's in the app, others in a
+child process, remembered for the session; given as `find_factory_presets`) through
+`MontageTab._find_preset`, is written as Reaper does (`write_preset_lines`): a VST's header line, settings by 96 bytes,
+name line; an AU's state by 96 bytes (`frame_au_state`); a JS effect's slider line; then `PRESETNAME`. A VST without one
+gets `write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a
+block; VST3 presets are not read).
 Plugins read back from a project: `core/.../reaper_fx_reading.py` (`ReaperTrack.list_fx_chain_lines` →
 `read_fx_chain`: VST/AU/JS kept with their chunk, `ReaperPlugin.chunk_lines`, and `PRESETNAME`; envelopes
 (`<PARMENV>`) and pins skipped; a `<CONTAINER Container <name>` read as `FxContainer`; `list_tracks_with_plugins`: one
@@ -725,7 +730,7 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `reaper_folders.py` (`flatten_tree`, `write_isbus`: folder depths), `reaper_fx_chain.py` (`<FXCHAIN>` written),
   `reaper_plugins.py` (`ReaperPlugin`, `read_plugin_catalog` from Reaper's resource folder: VST/VST3, AU, JS, tags;
   `PluginCatalog.list_categories` / `filter_plugins`; `find_reaper_resource_folder`; chosen per episode in
-  `plugin_chains.py`), `reaper_presets.py` (VST presets).
+  `plugin_chains.py`), `reaper_presets.py` (VST, AU and JS presets).
 - `reaper_install.py` (`find_reaper_resource_folder` / `get_reaper_resource_folder`, `is_reaper_installed`,
   `is_reaper_running`: shared by the plugins and the sound library's Media Explorer database), `reaper_osc.py`
   (`decode_osc_packet`), `reaper_project_clips.py` (`list_heard_clips`: a project's heard clips, their rush and offset).

@@ -961,8 +961,7 @@
    "_HEADER_TAIL_BYTES",
    "_INT_BYTES",
    "_PIN_MASK_BYTES",
-   "_SETTINGS_LINE_BYTES",
-   "_STEREO_PIN_MASKS"
+   "_SETTINGS_LINE_BYTES"
   ],
   "inline": 0
  },
@@ -1018,6 +1017,25 @@
    "SEND_HEARD",
    "SEND_SILENT",
    "_SQUARE_SHAPE"
+  ],
+  "inline": 0
+ },
+ "core/reaper/reaper_presets.py": {
+  "named": [
+   "STEREO_PIN_MASKS"
+  ],
+  "inline": 0
+ },
+ "core/reaper/au_factory_presets.py": {
+  "named": [
+   "_CHILD_TIMEOUT_SECONDS",
+   "_CLASS_INFO_PROPERTY",
+   "_FACTORY_PRESETS_PROPERTY",
+   "_GLOBAL_SCOPE",
+   "_NAME_BUFFER_BYTES",
+   "_PRESENT_PRESET_PROPERTY",
+   "_UTF8_ENCODING",
+   "_XML_PLIST_FORMAT"
   ],
   "inline": 0
  }

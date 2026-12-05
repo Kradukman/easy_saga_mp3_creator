@@ -16,6 +16,13 @@ A VST with a preset (`core/common/reaper_presets.py`) carries the preset's data 
 (seen in a project saved by Reaper with ReaEQ's "stock - Mud Free"): one base64 line for the header (the plugin's pins
 and the size of its settings), the settings in base64 lines of 96 bytes, a line for the preset's name ("\\0name\\0" and
 4 zero bytes); then `PRESETNAME "name"` after the chunk.
+
+An AU or a JS effect with a preset too (the user's Reaper, Tasheman08_v5, 2026-12-05): an AU's preset data (header,
+plist, name: `reaper_presets.frame_au_state`) in base64 lines of 96 bytes; a JS effect's slider line (ending with the
+preset's name) as it is. Both are followed by `PRESETNAME` (an AU's factory preset too), its name quoted only when it
+must be, as Reaper does. An AU's first line ends with its type, subtype and maker (`au_factory_presets.find_au_codes`),
+and a JS effect's path is bare: Reaper writes them so (presets_check_2.rpp, saved by Reaper on 2026-12-05).
+Without a preset, they are written without settings (they load with their defaults). VST3 presets are not written.
 """
 
 import base64
@@ -26,8 +33,9 @@ from dataclasses import dataclass
 
 from easy_saga.core.reaper.reaper_envelopes import CONTAINER_PARAMETER_COUNT, EnvelopePoint, write_bypass_envelope
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
-from easy_saga.core.reaper.reaper_presets import ReaperPreset
-from easy_saga.core.reaper.reaper_text import quote_for_reaper
+from easy_saga.core.reaper.reaper_presets import STEREO_PIN_MASKS, ReaperPreset
+from easy_saga.core.reaper.au_factory_presets import find_au_codes
+from easy_saga.core.reaper.reaper_text import quote_for_reaper, quote_when_needed
 
 FindPreset = Callable[[ReaperPlugin], ReaperPreset | None]  # the data of a plugin's chosen preset, or None
 _SETTINGS_LINE_BYTES = 96  # Reaper's base64 lines of a plugin's settings hold 96 bytes (128 characters)
@@ -37,7 +45,6 @@ _HEADER_MAGIC_BYTES = 8  # the plugin's id in the header
 _HEADER_TAIL_BYTES = 8  # after the settings' size
 _NAME_PADDING = bytes(4)  # after the preset's name in its line
 _HEADER_VERSION = bytes.fromhex("ef5eedfe")  # after the plugin's id, as Reaper writes it
-_STEREO_PIN_MASKS = (1, 2)  # left, right: Reaper adapts the pins when the plugin has more
 _EMPTY_HEADER_TAIL = bytes.fromhex("0000000000001000")  # after a settings size of 0
 _NO_PRESET_LINE = bytes.fromhex("000010000000")  # no preset name, then Reaper's flag
 
@@ -60,7 +67,7 @@ def write_fx_chain(
     containers: tuple[ReaperContainer, ...] = (),
 ) -> list[str]:
     """The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor
-    containers): its plugins, then its containers; a VST's chosen preset is written with it when `find_preset` finds
+    containers): its plugins, then its containers; a plugin's chosen preset is written with it when `find_preset` finds
     its data."""
     if not plugins and not containers:
         return []
@@ -113,9 +120,10 @@ def _write_plugins(
         if plugin.chunk_lines:
             lines.extend(_write_saved_chunk(plugin, inner_indent, indent_step))
             continue
-        preset = find_preset(plugin) if find_preset is not None and plugin.kind == PluginKind.VST else None
+        has_presets = find_preset is not None and plugin.kind != PluginKind.VST3
+        preset = find_preset(plugin) if has_presets else None
         if preset is not None:
-            state_lines = write_preset_lines(preset)
+            state_lines = write_preset_lines(preset, plugin.kind)
         elif plugin.kind == PluginKind.VST:
             state_lines = write_empty_state_lines(plugin)
         else:
@@ -126,7 +134,7 @@ def _write_plugins(
                 f"{inner_indent}{_write_plugin_opening(plugin)}",
                 *(f"{inner_indent}{indent_step}{state_line}" for state_line in state_lines),
                 f"{inner_indent}>",
-                *([f"{inner_indent}PRESETNAME {quote_for_reaper(preset.name)}"] if preset is not None else []),
+                *([f"{inner_indent}PRESETNAME {quote_when_needed(preset.name)}"] if preset is not None else []),
                 f"{inner_indent}FLOATPOS 0 0 0 0",
                 f"{inner_indent}FXID {{{str(uuid.uuid4()).upper()}}}",
                 f"{inner_indent}WAK 0 0",
@@ -153,21 +161,23 @@ def _write_saved_chunk(plugin: ReaperPlugin, inner_indent: str, indent_step: str
 def write_empty_state_lines(plugin: ReaperPlugin) -> list[str]:
     """A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the
     plugin keeps its defaults."""
-    pins = struct.pack("<I", len(_STEREO_PIN_MASKS)) + b"".join(struct.pack("<Q", mask) for mask in _STEREO_PIN_MASKS)
+    pins = struct.pack("<I", len(STEREO_PIN_MASKS)) + b"".join(struct.pack("<Q", mask) for mask in STEREO_PIN_MASKS)
     header = (
         struct.pack("<I", int(plugin.uid)) + _HEADER_VERSION + pins + pins + struct.pack("<I", 0) + _EMPTY_HEADER_TAIL
     )
     return [_encode(header), _encode(_NO_PRESET_LINE)]
 
 
-def write_preset_lines(preset: ReaperPreset) -> list[str]:
-    """A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name."""
+def write_preset_lines(preset: ReaperPreset, kind: PluginKind = PluginKind.VST) -> list[str]:
+    """A preset as the lines inside its plugin's chunk: a VST's header, settings by 96 bytes and name; an AU's data by
+    96 bytes; a JS effect's slider line."""
+    if kind == PluginKind.JS:
+        return [_write_js_preset_line(preset)]
+    if kind == PluginKind.AU:
+        return _split_in_lines(preset.data)
     header_length = _measure_header(preset.data)
     header, settings = preset.data[:header_length], preset.data[header_length:]
-    settings_lines = [
-        _encode(settings[start : start + _SETTINGS_LINE_BYTES])
-        for start in range(0, len(settings), _SETTINGS_LINE_BYTES)
-    ]
+    settings_lines = _split_in_lines(settings)
     name_line = _encode(b"\0" + preset.name.encode("utf-8") + b"\0" + _NAME_PADDING)
     return [_encode(header), *settings_lines, name_line]
 
@@ -182,6 +192,31 @@ def _measure_header(data: bytes) -> int:
     return min(len(data), size_offset + _INT_BYTES + _HEADER_TAIL_BYTES)
 
 
+def _write_js_preset_line(preset: ReaperPreset) -> str:
+    """A JS effect's slider line as Reaper writes it with a preset chosen (presets_check_2.rpp, 2026-12-05): its values
+    in short form ("8", "0.01", "-"), then the preset's name (quoted only when it must be)."""
+    name_word = quote_when_needed(preset.name)
+    text = preset.data.decode("utf-8", errors="replace").strip().rstrip(":").strip()
+    if text.endswith(f" {name_word}"):
+        text = text.removesuffix(f" {name_word}")
+    values = " ".join(_shorten_number(word) for word in text.split())
+    return f"{values} {name_word}"
+
+
+def _shorten_number(word: str) -> str:
+    """A slider value as Reaper writes it: "22050.000000" → "22050", "0.010000" → "0.01"; "-" stays."""
+    try:
+        float(word)
+    except ValueError:
+        return word
+    return word.rstrip("0").rstrip(".") if "." in word else word
+
+
+def _split_in_lines(data: bytes) -> list[str]:
+    """Data as Reaper writes it in a chunk: base64 lines of 96 bytes each."""
+    return [_encode(data[start : start + _SETTINGS_LINE_BYTES]) for start in range(0, len(data), _SETTINGS_LINE_BYTES)]
+
+
 def _encode(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
 
@@ -193,5 +228,6 @@ def _write_plugin_opening(plugin: ReaperPlugin) -> str:
     if plugin.kind in (PluginKind.VST, PluginKind.VST3):
         return f'<VST {display_name} {key} 0 "" {plugin.uid} ""'
     if plugin.kind == PluginKind.AU:
-        return f'<AU {display_name} {key} ""'
-    return f'<JS {key} ""'
+        codes = plugin.uid or find_au_codes(plugin.key)
+        return f'<AU {display_name} {key} ""' + (f" {codes}" if codes else "")
+    return f'<JS {quote_when_needed(plugin.key)} ""'

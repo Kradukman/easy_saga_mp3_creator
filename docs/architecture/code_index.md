@@ -995,6 +995,16 @@ The rushes' transcripts in the project folder: one .srt file each, listed in the
 ## src/easy_saga/core/reaper/__init__.py
 Reaper's formats and protocols, without any feature's logic: its project files (`.rpp`: reading, folder depths,
 
+## src/easy_saga/core/reaper/au_factory_presets.py
+An AU's factory presets, read from the plugin itself (macOS): their settings are inside it, not in a file.
+- uses: core.reaper.reaper_plugins, core.reaper.reaper_presets
+- used by: core.reaper.reaper_fx_chain, ui.episode.montage.montage_tab, ui.episode.montage.plugin_chains_tab
+- class `_ComponentDescription`
+- class `_Preset`: `AUPreset`: a factory preset's number and name (a CFString).
+- class `_Frameworks`: AudioToolbox and CoreFoundation, with the signatures of the functions used.
+  - methods: __init__, find_component, read_codes, read_factory_presets (+3 private)
+- functions: `list_au_factory_presets()`: The factory presets of an AU (none for another kind, on another system, or when they cannot be read).; `find_au_codes()`: The AU's type, subtype and maker, as Reaper writes them after its name ("1635083896 1836213622 1634758764");
+
 ## src/easy_saga/core/reaper/reaper_envelopes.py
 Automation envelopes in a Reaper project: an effect's bypass, a send's volume.
 - uses: core.reaper.reaper_text
@@ -1009,10 +1019,10 @@ Reaper's folders in a project file: tracks are a flat list, and each track's `IS
 
 ## src/easy_saga/core/reaper/reaper_fx_chain.py
 A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
-- uses: core.reaper.reaper_envelopes, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_text
+- uses: core.reaper.au_factory_presets, core.reaper.reaper_envelopes, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_text
 - used by: core.episode.montage.montage_model, core.episode.montage.montage_places, core.episode.montage.reaper_project
 - class `ReaperContainer`: A Reaper 7 container in a chain: its name (Reaper shows it in the chain and its automation lanes), its plugins,
-- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A VST's preset as the base64 lines inside its chunk: the header, its settings by 96 bytes, its name.
+- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A preset as the lines inside its plugin's chunk: a VST's header, settings by 96 bytes and name; an AU's data by
 
 ## src/easy_saga/core/reaper/reaper_install.py
 Reaper on this computer: where it keeps its settings, plugin lists, presets and Media Explorer databases (its
@@ -1027,7 +1037,7 @@ Reaper's OSC messages (Open Sound Control), as it sends them to a device set up 
 ## src/easy_saga/core/reaper/reaper_plugins.py
 The effect plugins installed in Reaper, read from the lists Reaper keeps in its resource folder.
 - uses: core.common.text_folding, core.reaper.reaper_text
-- used by: core.episode.montage.montage_model, core.episode.montage.plugin_chains, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.project.project_storage, core.reaper.reaper_fx_chain, core.reaper.reaper_presets, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table
+- used by: core.episode.montage.montage_model, core.episode.montage.plugin_chains, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.project.project_storage, core.reaper.au_factory_presets, core.reaper.reaper_fx_chain, core.reaper.reaper_presets, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table
 - class `PluginKind`: The plugin formats Reaper loads, with the prefix of their names in Reaper ("VST: ReaEQ (Cockos)").
 - class `ReaperPlugin`: An effect plugin, as Reaper names and finds it.
   - methods: display_name
@@ -1039,11 +1049,12 @@ The effect plugins installed in Reaper, read from the lists Reaper keeps in its 
 - constants: ALL_PLUGINS
 
 ## src/easy_saga/core/reaper/reaper_presets.py
-The presets Reaper saved for a plugin, read from its resource folder, as a plugin chain can use them.
-- uses: core.reaper.reaper_plugins
-- used by: core.reaper.reaper_fx_chain, ui.episode.montage.montage_tab, ui.episode.montage.plugin_chains_tab
-- class `ReaperPreset`: A preset of a plugin: its name and its data (the header and the plugin's settings).
-- functions: `list_presets()`: The presets Reaper saved for the plugin, in the file's order; none for a kind other than VST or without a; `find_preset()`: The preset chosen for the plugin (`preset_name`), or None (none chosen, or no longer there).
+The presets of a plugin, as a plugin chain can use them: the user's (saved in Reaper), then the factory ones.
+- uses: core.reaper.reaper_plugins, core.reaper.reaper_text
+- used by: core.reaper.au_factory_presets, core.reaper.reaper_fx_chain, ui.episode.montage.montage_tab, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab
+- class `ReaperPreset`: A preset of a plugin: its name, its data (as Reaper writes it in a project), and whether it comes with the
+- functions: `list_presets()`: The user's presets for the plugin (in their file's order), then its factory presets; none for a VST3.; `find_preset()`: The preset chosen for the plugin (`preset_name`), or None (none chosen, or no longer there).; `frame_au_state()`: An AU's state as Reaper writes it in a project: the header, Apple's preset plist, then the preset's name.
+- constants: STEREO_PIN_MASKS
 
 ## src/easy_saga/core/reaper/reaper_project_clips.py
 The clips heard in a Reaper project: where each is in the project, and which part of which audio file it plays.
@@ -1067,8 +1078,8 @@ A Reaper project (`.rpp`) read to be changed and written back: its tracks, their
 
 ## src/easy_saga/core/reaper/reaper_text.py
 Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back; and
-- used by: core.application.sound_library.reaper_file_list, core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
-- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `indent_of()`: The spaces before a line's setting.
+- used by: core.application.sound_library.reaper_file_list, core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
+- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `quote_when_needed()`: A word as Reaper writes it when it may: bare when it has no space nor quote (`PRESETNAME my_preset`,; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `indent_of()`: The spaces before a line's setting.
 
 ## src/easy_saga/i18n/__init__.py
 UI translations (Qt Linguist .ts sources compiled to .qm).
@@ -2422,7 +2433,7 @@ Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of ea
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 Edit and Mix ▸ Before: generate the rough montage of an episode's rushes as a Reaper project.
-- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.script_places, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices
+- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.script_places, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.au_factory_presets, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices
 - used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.ongoing_montage_tab
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
@@ -2488,7 +2499,7 @@ Edit and Mix ▸ Characters' "Plugins" panel: the plugins installed for Reaper, 
 
 ## src/easy_saga/ui/episode/montage/plugin_chain_panel.py
 Edit and Mix ▸ Characters' "Plugins of <character>" panel: the chosen row's plugins, in the order of the chain.
-- uses: core.reaper.reaper_plugins, ui.common.hint_label, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state, ui.episode.montage.plugin_catalog_panel
+- uses: core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.hint_label, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.style_state, ui.episode.montage.plugin_catalog_panel
 - used by: ui.episode.montage.plugin_chains_tab
 - class `PluginChainPanel`: The title, a note, and the chain's table (✕, Plugin, Developer, Kind, Preset), ordered by dragging.
   - signals: plugins_changed(object)
@@ -2500,7 +2511,7 @@ Edit and Mix ▸ Characters' "Plugins of <character>" panel: the chosen row's pl
 
 ## src/easy_saga/ui/episode/montage/plugin_chains_tab.py
 The parent of Edit and Mix ▸ Characters and Places: a list of rows, the chosen row's plugins, the plugins to add.
-- uses: core.episode.montage.plugin_chains, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.reaper.reaper_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.episode_plugin_chains, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
+- uses: core.episode.montage.plugin_chains, core.reaper.au_factory_presets, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.reaper.reaper_settings, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.montage.episode_plugin_chains, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel
 - used by: ui.episode.montage.montage_characters_tab, ui.episode.montage.places_tab
 - class `ChosenRow`: The row chosen in the list: its title, what its plugins are for (None: it can have none), a note.
 - class `PluginChainsTab`: The rows of a child, the chosen row's plugins, and the plugins to drag onto it.

@@ -2,7 +2,9 @@
 
 A plugin dragged from the "Plugins" panel lands where it is dropped (a line shows where); a row dragged inside the
 list moves there. A plugin is removed by its ✕, by Delete (or Backspace), or by right-click ▸ Remove. Its Preset
-cell opens the presets Reaper saved for it (VST plugins: `list_preset_names`, given by the owner), "Default" first.
+cell opens its presets (`list_presets`, given by the owner): "Default" first, then the user's presets saved in Reaper,
+then its factory presets (a JS effect's library, an AU's read from the plugin; "Factory preset" in their tooltip). A
+VST3 has none.
 A note says when the list is re-used from an earlier episode (a change makes it this episode's own), or why a row
 cannot hold plugins. Every change is told by `plugins_changed`; the owner keeps it.
 """
@@ -14,6 +16,7 @@ from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
 
+from easy_saga.core.reaper.reaper_presets import ReaperPreset
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
@@ -39,7 +42,7 @@ class PluginChainPanel(QWidget):
         self._chain: tuple[ReaperPlugin, ...] = ()
         self._can_hold_plugins = False
         # The presets Reaper saved for a plugin, by name (the owner gives where they are read).
-        self.list_preset_names: Callable[[ReaperPlugin], list[str]] = lambda _plugin: []
+        self.list_presets: Callable[[ReaperPlugin], list[ReaperPreset]] = lambda _plugin: []
         self.title_label = QLabel()
         set_text_role(self.title_label, "section")
         self.note_label = build_hint_label()
@@ -122,8 +125,8 @@ class PluginChainPanel(QWidget):
         return plugin.preset_name or self.tr("Default")
 
     def _list_preset_choices(self, row: _ChainRow) -> list[Choice]:
-        """The settings imported from Reaper (when there are), Default, then the presets Reaper saved for the plugin
-        (VST plugins only, for now)."""
+        """The settings imported from Reaper (when there are), Default, then the plugin's presets (the user's, then the
+        factory ones)."""
         plugin = row[1]
         has_saved_settings = bool(plugin.chunk_lines)
         choices = (
@@ -131,16 +134,21 @@ class PluginChainPanel(QWidget):
         )
         choices.append(Choice(self.tr("Default"), "", is_current=not has_saved_settings and not plugin.preset_name))
         choices.extend(
-            Choice(preset_name, preset_name, is_current=not has_saved_settings and preset_name == plugin.preset_name)
-            for preset_name in self.list_preset_names(plugin)
+            Choice(
+                preset.name,
+                preset.name,
+                is_current=not has_saved_settings and preset.name == plugin.preset_name,
+                tooltip=self.tr("Factory preset") if preset.is_factory else "",
+            )
+            for preset in self.list_presets(plugin)
         )
-        if plugin.kind != PluginKind.VST:
+        if plugin.kind == PluginKind.VST3:
             choices.append(
                 Choice(
-                    self.tr("Presets: VST plugins only, for now"),
+                    self.tr("Presets: not for VST3 plugins yet"),
                     None,
                     is_enabled=False,
-                    tooltip=self.tr("The other kinds of plugin keep their presets in another form"),
+                    tooltip=self.tr("A VST3 keeps its presets in another form"),
                 )
             )
         return choices

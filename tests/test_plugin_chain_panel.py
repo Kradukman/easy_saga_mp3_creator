@@ -7,6 +7,7 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
 
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import ReaperPreset
 from easy_saga.ui.episode.montage.plugin_catalog_panel import PLUGINS_MIME_TYPE, encode_plugins
 from easy_saga.ui.episode.montage.plugin_chain_panel import CHAIN_MIME_TYPE, PluginChainPanel
 
@@ -107,7 +108,11 @@ def test_the_remove_column_is_first_and_narrow(qtbot):
 
 def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
     panel, chains = _build_panel(qtbot, (REAEQ, DELAY))
-    panel.list_preset_names = lambda plugin: ["stock - Mud Free", "Tiny"] if plugin == REAEQ else []
+    presets_by_plugin = {
+        REAEQ: [ReaperPreset("stock - Mud Free", b"1"), ReaperPreset("Tiny", b"2")],
+        DELAY: [ReaperPreset("Echo", b"3", is_factory=True)],
+    }
+    panel.list_presets = lambda plugin: presets_by_plugin.get(plugin, [])
     table = panel.chain_table
     preset_column = [column.title() for column in table.columns].index("Preset")
     reaeq_row, delay_row = table.rows
@@ -122,7 +127,17 @@ def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
     assert chains[-1][0].preset_name == "stock - Mud Free"
     assert table.list_shown_rows()[0][preset_column] == "stock - Mud Free"
     delay_choices = table.columns[preset_column].choices.list_choices(delay_row)
-    assert not delay_choices[-1].is_enabled  # presets of VST plugins only, for now
+    assert [(choice.text, choice.tooltip) for choice in delay_choices] == [("Default", ""), ("Echo", "Factory preset")]
+
+
+def test_a_vst3_says_its_presets_are_not_read(qtbot):
+    vst3 = ReaperPlugin(PluginKind.VST3, "Pro-Q 3", "FabFilter", "FabFilter Pro-Q 3.vst3", "123")
+    panel, _chains = _build_panel(qtbot, (vst3,))
+    preset_column = [column.title() for column in panel.chain_table.columns].index("Preset")
+
+    choices = panel.chain_table.columns[preset_column].choices.list_choices(panel.chain_table.rows[0])
+
+    assert not choices[-1].is_enabled and choices[-1].text == "Presets: not for VST3 plugins yet"
 
 
 def test_settings_imported_from_reaper_are_shown_and_a_preset_picked_drops_them(qtbot):
@@ -132,7 +147,7 @@ def test_settings_imported_from_reaper_are_shown_and_a_preset_picked_drops_them(
         chunk_lines=('<VST "VST: ReaEQ (Cockos)" reaeq.vst.dylib 0 "" 1 ""', "cWVlcg=="),
     )
     panel, chains = _build_panel(qtbot, (imported,))
-    panel.list_preset_names = lambda plugin: ["stock - Mud Free", "Tiny"]
+    panel.list_presets = lambda plugin: [ReaperPreset("stock - Mud Free", b"1"), ReaperPreset("Tiny", b"2")]
     table = panel.chain_table
     preset_column = [column.title() for column in table.columns].index("Preset")
 

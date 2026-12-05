@@ -15,6 +15,14 @@ def quote_for_reaper(text: str) -> str:
     return "`" + text.replace("`", "'") + "`"
 
 
+def quote_when_needed(text: str) -> str:
+    """A word as Reaper writes it when it may: bare when it has no space nor quote (`PRESETNAME my_preset`,
+    `<JS loser/4BandEQ ""`), else quoted (`quote_for_reaper`)."""
+    if text and not any(character.isspace() or character in _QUOTES for character in text):
+        return text
+    return quote_for_reaper(text)
+
+
 def split_reaper_line(line: str) -> list[str]:
     """The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double
     quotes, single quotes or backticks runs to the same quote (as `quote_for_reaper` writes); others end at a
