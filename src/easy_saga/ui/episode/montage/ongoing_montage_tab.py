@@ -62,6 +62,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
+from easy_saga.ui.episode.montage.open_in_reaper_button import OpenInReaperButton
 from easy_saga.ui.episode.montage.reaper_project_picker import ReaperProjectPicker
 from easy_saga.ui.episode.montage.reaper_tidying_flow import (
     ProjectChange,
@@ -127,6 +128,7 @@ class OngoingMontageTab(DockableArea):
         actions_row = QHBoxLayout()
         actions_row.addWidget(self.tidy_button)
         actions_row.addWidget(self.move_places_button)
+        actions_row.addWidget(self.open_in_reaper_button)
         actions_row.addStretch(1)
         tab_layout.addLayout(actions_row)
         tab_layout.addWidget(self.status_label)
@@ -171,6 +173,7 @@ class OngoingMontageTab(DockableArea):
         self._reaper_project_path = self.picker.project_path
         self._reaper_project = self.picker.project
         self._chosen_kinds = {}
+        self.open_in_reaper_button.show_project(self._reaper_project_path)
         self.status_label.clear()
         self._show_tracks()
         self._update_tidy_button()
@@ -292,6 +295,7 @@ class OngoingMontageTab(DockableArea):
         self.tidy_button = QPushButton()
         set_style_role(self.tidy_button, "primary")
         self.tidy_button.clicked.connect(self.tidy)
+        self.open_in_reaper_button = OpenInReaperButton()  # the project open: Before's own button
         self.move_places_button = QPushButton()
         self.move_places_button.clicked.connect(self.move_places_automation)
         self.status_label = QLabel()

@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QShowEvent
+from PySide6.QtCore import QSettings, Signal
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -64,6 +64,7 @@ from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
+from easy_saga.ui.episode.montage.open_in_reaper_button import OpenInReaperButton
 from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
@@ -104,10 +105,7 @@ class MontageTab(DockableArea):
         set_style_role(self.generate_button, "primary")
         self.generate_button.setEnabled(False)  # until the episode is read (when the tab is shown)
         self.generate_button.clicked.connect(self._on_generate_clicked)
-        self._generated_project_path: Path | None = None
-        self.open_in_reaper_button = QPushButton()
-        self.open_in_reaper_button.setVisible(False)  # until a project is written
-        self.open_in_reaper_button.clicked.connect(self._on_open_in_reaper_clicked)
+        self.open_in_reaper_button = OpenInReaperButton()  # shown once a project is written
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         content = QWidget()  # in a scroll area: the sections never make the window taller
@@ -233,7 +231,6 @@ class MontageTab(DockableArea):
             )
         )
         self.generate_button.setText(self.tr("Generate Reaper project…"))
-        self.open_in_reaper_button.setText(self.tr("Open in Reaper"))
         if self.isVisible():  # else it is read when shown (no work for the tabs never opened)
             self.refresh()
 
@@ -255,27 +252,7 @@ class MontageTab(DockableArea):
     def show_generated_project(self, project_path: Path | None) -> None:
         """The project Open in Reaper opens (the one just written, or the latest the episode remembers); the button
         is hidden without one, or when its file is gone."""
-        self._generated_project_path = project_path if project_path is not None and project_path.is_file() else None
-        self.open_in_reaper_button.setVisible(self._generated_project_path is not None)
-        self.open_in_reaper_button.setToolTip(str(self._generated_project_path or ""))
-
-    def _on_open_in_reaper_clicked(self) -> None:
-        """Open the project with the app the system gives `.rpp` files: Reaper once it is installed."""
-        project_path = self._generated_project_path
-        if project_path is None:
-            return
-        if not project_path.is_file():
-            QMessageBox.warning(
-                self, self.tr("Open in Reaper"), self.tr("{0} no longer exists.").format(str(project_path))
-            )
-            self.show_generated_project(None)
-            return
-        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(project_path))):
-            QMessageBox.warning(
-                self,
-                self.tr("Open in Reaper"),
-                self.tr("No application opens Reaper projects on this computer: is Reaper installed?"),
-            )
+        self.open_in_reaper_button.show_project(project_path)
 
     def _on_generate_clicked(self) -> None:
         inputs = self._read_inputs()
@@ -413,8 +390,9 @@ class MontageTab(DockableArea):
         home."""
         inputs = self._read_inputs()
         last_folder = QSettings().value(LAST_MONTAGE_FOLDER_SETTING, "", str)
-        if self._generated_project_path is not None and self._generated_project_path.parent.is_dir():
-            folder = self._generated_project_path.parent
+        generated_path = self.open_in_reaper_button.project_path
+        if generated_path is not None and generated_path.parent.is_dir():
+            folder = generated_path.parent
         elif last_folder and Path(last_folder).is_dir():
             folder = Path(last_folder)
         elif inputs.transcripts:

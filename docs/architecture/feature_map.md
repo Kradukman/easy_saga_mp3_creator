@@ -419,7 +419,8 @@ earlier episode's (`core/episode/montage/plugin_chains.py`: `ChainTarget` = a ch
 (`place_key`, `script_places.py`); `find_plugin_chain`, `list_reusable_chains`, `with_chain`;
 `EpisodePages._list_episodes_chains` → `read_episodes_chains`; setting `montage_settings.read_is_plugins_reused`,
 Settings ▸ General ▸ Edit and Mix); `build_folder_plugins` → `MontageInputs.folder_plugins` → `MontageOptions.folder_plugins`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
-`ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below); Mapping =
+`ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below); both Before and Ongoing
+show `open_in_reaper_button.py` (`OpenInReaperButton.show_project`: Generate's project, Ongoing's open one); Mapping =
 `mapping_tab.py` (area `montage.mapping`, below). Ongoing and Mapping choose their project with
 `reaper_project_picker.py` (`ReaperProjectPicker`: Choose…, a `FileDrop` on the tab, the `GeneratedProjectsList` and its
 recovery menus; `project_opened`, `project_relocated`).

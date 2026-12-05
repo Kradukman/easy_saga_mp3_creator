@@ -325,3 +325,19 @@ def test_a_project_without_place_containers_has_no_automation_to_move(qtbot, tmp
     ongoing_tab.open_reaper_project(_write_project(tmp_path))
 
     assert ongoing_tab.tidy_button.isEnabled() and not ongoing_tab.move_places_button.isEnabled()
+
+
+def test_open_in_reaper_opens_the_project_open_in_the_tab(qtbot, tmp_path, monkeypatch):
+    opened_urls = []
+    monkeypatch.setattr(
+        "easy_saga.ui.episode.montage.open_in_reaper_button.QDesktopServices.openUrl",
+        lambda url: opened_urls.append(url) or True,
+    )
+    ongoing_tab = _build_tab(qtbot, tmp_path / "saga")
+    assert ongoing_tab.open_in_reaper_button.isHidden()  # no project yet
+
+    ongoing_tab.open_reaper_project(_write_project(tmp_path))
+    assert not ongoing_tab.open_in_reaper_button.isHidden()
+    ongoing_tab.open_in_reaper_button.click()
+
+    assert [url.toLocalFile() for url in opened_urls] == [str(tmp_path / "Episode 1.rpp")]

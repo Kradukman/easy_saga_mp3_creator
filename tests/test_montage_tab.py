@@ -325,7 +325,7 @@ def test_a_written_project_is_announced_to_be_remembered(qtbot, tmp_path):
 def test_open_in_reaper_appears_once_the_project_is_written_and_opens_it(qtbot, tmp_path, monkeypatch):
     opened_urls = []
     monkeypatch.setattr(
-        "easy_saga.ui.episode.montage.montage_tab.QDesktopServices.openUrl",
+        "easy_saga.ui.episode.montage.open_in_reaper_button.QDesktopServices.openUrl",
         lambda url: opened_urls.append(url) or True,
     )
     montage_tab = MontageTab(lambda: _inputs(tmp_path))
@@ -342,7 +342,9 @@ def test_open_in_reaper_appears_once_the_project_is_written_and_opens_it(qtbot, 
 def test_open_in_reaper_warns_when_the_file_is_gone_or_nothing_opens_it(qtbot, tmp_path, monkeypatch):
     warnings = []
     monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, text: warnings.append(text))
-    monkeypatch.setattr("easy_saga.ui.episode.montage.montage_tab.QDesktopServices.openUrl", lambda _url: False)
+    monkeypatch.setattr(
+        "easy_saga.ui.episode.montage.open_in_reaper_button.QDesktopServices.openUrl", lambda _url: False
+    )
     montage_tab = MontageTab(lambda: _inputs(tmp_path))
     qtbot.addWidget(montage_tab)
     montage_tab.generate_reaper_project(tmp_path / "montage.rpp")
