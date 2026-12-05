@@ -236,8 +236,13 @@ class PlayheadFollow(QObject):
             chosen, _selected_filter = QFileDialog.getOpenFileName(
                 self.bar, self.tr("Reaper project to follow"), self.followed_path, self.tr("Reaper projects (*.rpp)")
             )
-        if chosen and chosen != self.followed_path:
-            self.followed_path = chosen
+        self.follow_project(chosen or "")
+
+    def follow_project(self, project_path: str) -> None:
+        """The episode's Reaper project, chosen here or in Edit and Mix (Ongoing, Mapping): shown, read, and told when
+        it changes (the episode saves it, the other tabs open it)."""
+        if project_path and project_path != self.followed_path:
+            self.followed_path = project_path
             self.followed_project_changed.emit()
         self._show_projects()
         self.read_project()

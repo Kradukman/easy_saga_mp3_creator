@@ -574,7 +574,10 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `core/episode/script/playhead_lines.py` (`map_dialog_clips`: heard clip → dialog by its rush's transcript, else by
   its name; `find_playhead_lines`: the dialogs played, or the directions and notes between) → a third
   `SelectionLayers` layer (`set_playhead_ranges` in both views), kept in view unless the user scrolled or typed < 3 s.
-  `EpisodePage._give_sources_to_playhead_follow` gives the projects and the transcripts. Right-click a line (read view,
+  `EpisodePage._give_sources_to_playhead_follow` gives the projects and the transcripts. One Reaper project per episode
+  (`Episode.followed_reaper_project`): `EpisodePage._share_reaper_project` wires Ongoing's and Mapping's
+  `ReaperProjectPicker.project_opened` → `PlayheadFollow.follow_project`, and `followed_project_changed` →
+  `_open_followed_project` (both pickers; also at opening). Right-click a line (read view,
   editor: the line under the mouse; list row) → `ScriptContextMenus` → `PlayheadFollow.add_go_to_dialog_action`
   (`find_dialogs_at`, else `script_dialogs.find_dialogs_of_speeches` for a character's line or an indication; the dialog's
   earliest `DialogClip`) → `ReaperOscListener.send_playhead` (`/time`, `reaper_osc.encode_osc_message`, to the port

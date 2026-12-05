@@ -2318,12 +2318,14 @@ Episode level: everything about one episode (its script, later its rushes and mo
 
 ## src/easy_saga/ui/episode/episode_page.py
 One episode's page: its sections Script | Rushes | Montage.
-- uses: core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.script_overview, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
+- uses: core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.script_overview, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_pages, ui.main_window, ui.navigation.navigation_layout
 - class `EpisodePage`: The Script, Rushes and Montage sections of the episode.
   - signals: section_dropped(str)
-  - methods: __init__, get_episode, set_recording_setups, show_script_line, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate (+12 private)
+  - methods: __init__, get_episode, set_recording_setups, show_script_line, set_tab_sections, set_tab_menu_extender, build_tab_menu, show_section, show_default_section, show_tab, get_current_section, get_current_tab_index, retranslate (+15 private)
 - constants: SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION, SECTIONS, SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, SOUND_DESIGN_TAB_INDEX, MONTAGE_TAB_INDEX
+- connects: picker.project_opened → lambda picker=picker: playhead_follow.follow_project(str(picker.proje…
+- connects: playhead_follow.followed_project_changed → self._open_followed_project
 - connects: self.rushes_tab.script_line_requested → self.show_script_line
 - connects: self.script_tab.episode_changed → self._on_script_changed
 - connects: self.section_drop.element_dropped → self.section_dropped
@@ -2547,7 +2549,7 @@ Edit and Mix ▸ Mapping's table: each track, folder or container of a Reaper pr
 ## src/easy_saga/ui/episode/montage/reaper_project_picker.py
 Choosing the Reaper project a tab of Edit and Mix works on (Ongoing, Mapping): Choose…, a drop, or a listed one.
 - uses: core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.reaper.reaper_project_reading, ui.common.file_drop, ui.common.retranslation, ui.episode.montage.generated_projects_list, ui.episode.montage.reaper_project_recovery
-- used by: ui.episode.montage.mapping_tab, ui.episode.montage.ongoing_montage_tab
+- used by: ui.episode.episode_page, ui.episode.montage.mapping_tab, ui.episode.montage.ongoing_montage_tab
 - class `ReaperProjectPicker`: Choose… and the chosen file, the projects the app wrote; a drop on `drop_target` too.
   - signals: project_opened(), project_relocated(object, object)
   - methods: __init__, set_project_folder, set_generated_projects, open_reaper_project, retranslate (+5 private)
@@ -3279,7 +3281,7 @@ Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highligh
 - used by: ui.episode.script.script_tab_widgets
 - class `PlayheadFollow`: The Follow Reaper bar of Script ▸ Script, and the highlight of the lines Reaper plays.
   - signals: followed_project_changed(), reaper_settings_requested()
-  - methods: __init__, set_sources, apply_setting, read_project, show_time, add_go_to_dialog_action, retranslate (+11 private)
+  - methods: __init__, set_sources, apply_setting, read_project, show_time, add_go_to_dialog_action, retranslate, follow_project (+11 private)
 - class `_ScriptLines`
 - functions: `attach_playhead_follow()`: The Script tab's follower, its bar placed above the script, below the toolbars.
 - connects: get_reaper_settings_notifier().changed → self.apply_setting

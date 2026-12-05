@@ -144,3 +144,54 @@ def test_the_sound_design_tab_is_between_rushes_and_montage(qtbot):
     assert episode_page.section_pages.currentWidget() is episode_page.sound_design_tab
     assert window.menus.go_sound_design_action.shortcut().toString() == "Ctrl+5"
     assert window.menus.go_montage_action.shortcut().toString() == "Ctrl+6"
+
+
+def _episode_page_with_a_reaper_project(qtbot, tmp_path, followed=""):
+    script_elements = [
+        ScriptElement(ScriptElementType.CHARACTER, "JOE"),
+        ScriptElement(ScriptElementType.DIALOG, "Hi."),
+    ]
+    analyzed_script = analyze_script_elements(script_elements, Path("Episode 1.fountain"))
+    episode = Episode(
+        "e1", "Episode 1", analyzed_script, analyzed_script, is_text_edited=True, followed_reaper_project=followed
+    )
+    episode_page = EpisodePage(episode)
+    qtbot.addWidget(episode_page)
+    return episode_page
+
+
+def _write_reaper_project(path: Path) -> Path:
+    path.write_text('<REAPER_PROJECT 0.1 "7.0" 0\n  <TRACK\n    NAME "Joe"\n  >\n>\n', encoding="utf-8")
+    return path
+
+
+def test_the_reaper_project_chosen_in_ongoing_is_scripts_and_mappings_and_saved(qtbot, tmp_path):
+    episode_page = _episode_page_with_a_reaper_project(qtbot, tmp_path)
+    project_path = _write_reaper_project(tmp_path / "Episode 1.rpp")
+    montage_section = episode_page.montage_section
+
+    with qtbot.waitSignal(episode_page.script_tab.playhead_follow.followed_project_changed):
+        montage_section.ongoing_tab.open_reaper_project(project_path)
+
+    assert episode_page.script_tab.playhead_follow.followed_path == str(project_path)
+    assert montage_section.mapping_tab.picker.project_path == project_path
+    assert episode_page.get_episode().followed_reaper_project == str(project_path)
+
+
+def test_the_reaper_project_chosen_in_script_is_opened_in_ongoing_and_mapping(qtbot, tmp_path):
+    episode_page = _episode_page_with_a_reaper_project(qtbot, tmp_path)
+    project_path = _write_reaper_project(tmp_path / "Episode 1.rpp")
+
+    episode_page.script_tab.playhead_follow.follow_project(str(project_path))
+
+    assert episode_page.montage_section.ongoing_tab.picker.project_path == project_path
+    assert episode_page.montage_section.mapping_tab.picker.project_path == project_path
+
+
+def test_the_saved_reaper_project_is_opened_everywhere_at_the_next_opening(qtbot, tmp_path):
+    project_path = _write_reaper_project(tmp_path / "Episode 1.rpp")
+
+    episode_page = _episode_page_with_a_reaper_project(qtbot, tmp_path, followed=str(project_path))
+
+    assert episode_page.montage_section.ongoing_tab.file_label.text() == str(project_path)
+    assert episode_page.montage_section.mapping_tab.picker.project_path == project_path

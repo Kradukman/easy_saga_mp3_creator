@@ -7,6 +7,7 @@ to the tree; a section node dropped on the page becomes a tab again.
 
 from collections.abc import Callable
 from dataclasses import replace
+from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
@@ -31,6 +32,7 @@ from easy_saga.ui.common.navigation_element_drag import (
 from easy_saga.ui.episode.episode_preparation import EpisodePreparation
 from easy_saga.ui.episode.montage.montage_section import MontageSection
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
+from easy_saga.ui.episode.montage.reaper_project_picker import ReaperProjectPicker
 from easy_saga.ui.episode.rushes.rushes_section import RushesSection
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
@@ -75,6 +77,7 @@ class EpisodePage(QWidget):
         self.sound_design_tab.proposals_area.add_source(self.rushes_section.characters_tab.takes_source)
         self.montage_section = self._build_montage_section(episode)
         self._give_sources_to_playhead_follow(episode)
+        self._share_reaper_project()
         self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
         self.preparation = EpisodePreparation(
             self,
@@ -161,6 +164,30 @@ class EpisodePage(QWidget):
             lambda: self.montage_section.montage_project_paths,
             self.rushes_tab.get_rush_transcripts,
         )
+
+    def _share_reaper_project(self) -> None:
+        """One Reaper project for the episode: chosen in Script's Follow bar, Ongoing or Mapping, it is the others'
+        (saved with the episode as the followed project)."""
+        playhead_follow = self.script_tab.playhead_follow
+        for picker in self._list_reaper_pickers():
+            picker.project_opened.connect(
+                lambda picker=picker: playhead_follow.follow_project(str(picker.project_path))
+            )
+        playhead_follow.followed_project_changed.connect(self._open_followed_project)
+        self._open_followed_project()
+
+    def _open_followed_project(self) -> None:
+        """The episode's Reaper project opened in Ongoing and Mapping (unless they have it, or its file is gone)."""
+        followed_path = self.script_tab.playhead_follow.followed_path
+        project_path = Path(followed_path) if followed_path else None
+        if project_path is None or not project_path.is_file():
+            return
+        for picker in self._list_reaper_pickers():
+            if picker.project_path != project_path:
+                picker.open_reaper_project(project_path)
+
+    def _list_reaper_pickers(self) -> tuple[ReaperProjectPicker, ...]:
+        return (self.montage_section.ongoing_tab.picker, self.montage_section.mapping_tab.picker)
 
     def _build_montage_section(self, episode: Episode) -> MontageSection:
         return MontageSection(
