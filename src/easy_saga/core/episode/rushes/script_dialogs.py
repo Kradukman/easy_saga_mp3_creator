@@ -1,12 +1,13 @@
 """The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
 same character joined), in reading order."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import LineSounds, list_types_with
 from easy_saga.core.episode.script.script_overview import list_occurrences
+from easy_saga.core.episode.script.script_structure import Speech
 
 _DIALOG_TYPES = set(list_types_with(LineSounds.TAKES))
 
@@ -95,3 +96,20 @@ def find_dialog_in_speech(
     if next_dialogs:
         return next_dialogs[0]
     return speech_dialogs[-1] if speech_dialogs else None
+
+
+def find_dialogs_of_speeches(
+    dialog_lines: tuple[DialogLine, ...],
+    line_indexes: Iterable[int],
+    find_speech_at: Callable[[int], Speech | None],
+) -> tuple[DialogLine, ...]:
+    """The dialog of each speech these lines are in (a character's line, an indication: `find_dialog_in_speech`), in
+    the lines' order, each once; a line outside any speech gives none."""
+    found = []
+    for line_index in line_indexes:
+        speech = find_speech_at(line_index)
+        if speech is not None:
+            found.append(
+                find_dialog_in_speech(dialog_lines, line_index, speech.first_line_index, speech.last_line_index)
+            )
+    return tuple(dict.fromkeys(dialog_line for dialog_line in found if dialog_line is not None))

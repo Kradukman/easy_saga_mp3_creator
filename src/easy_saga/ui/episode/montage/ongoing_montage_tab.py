@@ -208,7 +208,7 @@ class OngoingMontageTab(DockableArea):
         moves: list[AutomationMove] = []
 
         def move(project: ReaperProject) -> ReaperProject:
-            moves.append(move_place_automation(project, script))
+            moves.append(move_place_automation(project, script, self._reaper_project_path.parent))
             return moves[0].project
 
         change = ProjectChange(

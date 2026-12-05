@@ -3,7 +3,7 @@
 from PySide6.QtNetwork import QHostAddress, QUdpSocket
 
 from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
-from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener, read_osc_port
+from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener, read_osc_port, read_reaper_listen_port
 from easy_saga.ui.common.reaper.reaper_settings import (
     get_reaper_settings_notifier,
     read_is_playhead_followed,
@@ -60,3 +60,14 @@ def test_the_highlight_color_is_the_themes_until_chosen(qtbot):
     page.color_swatch.color_menu.color_chosen.emit("#123456")
 
     assert read_playhead_color() == "#123456"
+
+
+def test_the_port_reaper_listens_on_is_set_beside_the_one_it_sends_to(qtbot):
+    page = _build_page(qtbot)
+    assert (page.port_label.text(), page.port_spin_box.value()) == ("Port Reaper sends to:", 9000)
+    assert (page.listen_port_label.text(), page.listen_port_spin_box.value()) == ("Port Reaper listens on:", 8000)
+
+    page.listen_port_spin_box.setValue(8123)
+
+    assert read_reaper_listen_port() == 8123
+    assert _build_page(qtbot).listen_port_spin_box.value() == 8123

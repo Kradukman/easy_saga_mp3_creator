@@ -2810,42 +2810,62 @@ Sauvegarde : {2}</translation>
         <translation>Lu : {0} ({1})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="163"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="165"/>
+        <source>Go to the dialog in Reaper</source>
+        <translation>Aller à la réplique dans Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/playhead_follow.py" line="172"/>
+        <source>Choose the Reaper project to follow, in the bar above the script</source>
+        <translation>Choisissez le projet Reaper à suivre, dans la barre au-dessus du script</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/playhead_follow.py" line="174"/>
+        <source>Not a dialog</source>
+        <translation>Pas une réplique</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/playhead_follow.py" line="176"/>
+        <source>This dialog has no heard clip in the Reaper project</source>
+        <translation>Cette réplique n’a aucun clip entendu dans le projet Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/playhead_follow.py" line="184"/>
         <source>Follow Reaper:</source>
         <translation>Suivre Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="164"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="185"/>
         <source>Open Settings ▸ Reaper</source>
         <translation>Ouvrir Réglages ▸ Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="194"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="215"/>
         <source>Choose the project…</source>
         <translation>Choisir le projet…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="198"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="219"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="206"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="227"/>
         <source>Reaper project to follow</source>
         <translation>Projet Reaper à suivre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="206"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="227"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="217"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="238"/>
         <source>Nothing comes from Reaper yet: set up its OSC (click)</source>
         <translation>Rien ne vient encore de Reaper : configurez son OSC (cliquez)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="219"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="240"/>
         <source>Choose the Reaper project to follow</source>
         <translation>Choisissez le projet Reaper à suivre</translation>
     </message>
@@ -3344,77 +3364,87 @@ Sauvegarde : {2}</translation>
 <context>
     <name>ReaperSettingsPage</name>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="82"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="93"/>
         <source>Port {0} can&apos;t be opened (another program uses it?): {1}</source>
         <translation>Le port {0} ne peut pas être ouvert (un autre programme l&apos;utilise ?) : {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="86"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="97"/>
         <source>Receiving Reaper&apos;s playhead.</source>
         <translation>La tête de lecture de Reaper est reçue.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="88"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="99"/>
         <source>Listening on port {0}: nothing from Reaper yet. Press play in Reaper to check.</source>
         <translation>À l&apos;écoute sur le port {0} : rien de Reaper pour l&apos;instant. Lancez la lecture dans Reaper pour vérifier.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="92"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="103"/>
         <source>Not listening: turn on &quot;Follow the script&quot; below.</source>
         <translation>Pas à l&apos;écoute : activez « Suivre le script » ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="96"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="107"/>
         <source>Reaper&apos;s playhead (OSC)</source>
         <translation>Tête de lecture de Reaper (OSC)</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="99"/>
-        <source>Once in Reaper: Preferences ▸ Control/OSC/web ▸ Add. Control surface mode: OSC (Open Sound Control); pattern config: Default; mode: Configure device IP + local port; device IP: 127.0.0.1; device port: the port below; local listen port: 8000. OK, then OK.</source>
-        <translation>Une fois dans Reaper : Préférences ▸ Control/OSC/web ▸ Add. Control surface mode : OSC (Open Sound Control) ; Pattern config : Default ; Mode : Configure device IP + local port ; Device IP : 127.0.0.1 ; Device port : le port ci-dessous ; Local listen port : 8000. OK, puis OK.</translation>
+        <location filename="../ui/application/reaper_settings_page.py" line="110"/>
+        <source>Once in Reaper: Preferences ▸ Control/OSC/web ▸ Add. Control surface mode: OSC (Open Sound Control); pattern config: Default; mode: Configure device IP + local port; device IP: 127.0.0.1; device port: the first port below; local listen port: the second port below. OK, then OK.</source>
+        <translation>Une fois dans Reaper : Préférences ▸ Control/OSC/web ▸ Add. Control surface mode : OSC (Open Sound Control) ; Pattern config : Default ; Mode : Configure device IP + local port ; Device IP : 127.0.0.1 ; Device port : le premier port ci-dessous ; Local listen port : le second port ci-dessous. OK, puis OK.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="104"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="115"/>
         <source>Port Reaper sends to:</source>
         <translation>Port vers lequel Reaper envoie :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="105"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="116"/>
+        <source>Port Reaper listens on:</source>
+        <translation>Port où Reaper écoute :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/reaper_settings_page.py" line="119"/>
+        <source>Reaper&apos;s &quot;local listen port&quot;: where the app sends the playhead (Script ▸ Go to the dialog in Reaper)</source>
+        <translation>Le « local listen port » de Reaper : là où l’app envoie la tête de lecture (Script ▸ Aller à la réplique dans Reaper)</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/reaper_settings_page.py" line="122"/>
         <source>Status:</source>
         <translation>État :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="106"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="123"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="107"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="124"/>
         <source>Follow the script with Reaper&apos;s playhead</source>
         <translation>Suivre le script avec la tête de lecture de Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="110"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="127"/>
         <source>Script ▸ Script highlights the dialog Reaper plays, and between two dialogs the indications, sounds, music, places and notes between them</source>
         <translation>Script ▸ Script surligne la réplique que Reaper lit, et entre deux répliques les indications, sons, musiques, lieux et notes entre elles</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="114"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="131"/>
         <source>Highlight color:</source>
         <translation>Couleur de surlignage :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="115"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="132"/>
         <source>Reaper&apos;s folder:</source>
         <translation>Dossier de Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="116"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="133"/>
         <source>Choose…</source>
         <translation>Choisir…</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="150"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="168"/>
         <source>Choose Reaper&apos;s folder</source>
         <translation>Choisir le dossier de Reaper</translation>
     </message>
@@ -4072,7 +4102,7 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptContextMenus</name>
     <message>
-        <location filename="../ui/episode/script/script_context_menus.py" line="58"/>
+        <location filename="../ui/episode/script/script_context_menus.py" line="60"/>
         <source>Export these scenes…</source>
         <translation>Exporter ces scènes…</translation>
     </message>

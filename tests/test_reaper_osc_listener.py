@@ -2,7 +2,8 @@
 
 from PySide6.QtNetwork import QHostAddress, QUdpSocket
 
-from easy_saga.ui.common.reaper.reaper_osc_listener import ReaperOscListener
+from easy_saga.core.reaper.reaper_osc import decode_osc_packet
+from easy_saga.ui.common.reaper.reaper_osc_listener import ReaperOscListener, save_reaper_listen_port
 from osc_fixtures import build_osc_message
 
 
@@ -47,3 +48,16 @@ def test_a_port_taken_by_another_program_is_said(qtbot):
 
     assert not listener.is_listening and listener.port_error
     taker.close()
+
+
+def test_the_playhead_is_sent_to_the_port_reaper_listens_on(qtbot):
+    receiver = QUdpSocket()
+    receiver.bind(QHostAddress(QHostAddress.SpecialAddress.LocalHost), 0)
+    save_reaper_listen_port(receiver.localPort())
+    listener = ReaperOscListener()  # not listening: a socket of its own
+
+    listener.send_playhead(12.5)
+
+    qtbot.waitUntil(receiver.hasPendingDatagrams)
+    assert decode_osc_packet(bytes(receiver.receiveDatagram().data())) == [("/time", [12.5])]
+    receiver.close()

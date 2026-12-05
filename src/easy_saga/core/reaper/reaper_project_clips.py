@@ -3,9 +3,12 @@
 A clip (`<ITEM>`) has its `POSITION` and `LENGTH` in the project (seconds), its `SOFFS` (where it starts in its file),
 its `NAME` and its source (`<SOURCE WAVE` … `FILE "path"`); a muted clip has `MUTE 1`. A clip is heard when it is not
 muted and its track is not muted, nor any folder around it. A clip with several takes plays its first one here.
+Reaper writes a file in the project's folder by its name only (`FILE "C3PO.aiff"`, its Backups copies too): it is
+resolved from the project's folder when that is given, so it matches the rush's full path.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 from easy_saga.core.reaper.reaper_project_reading import ReaperItem, ReaperProject, TrackNode, build_track_tree
 from easy_saga.core.reaper.reaper_text import split_reaper_line
@@ -26,10 +29,18 @@ class ProjectClip:
         return self.position + self.length
 
 
-def list_heard_clips(project: ReaperProject) -> list[ProjectClip]:
-    """Every heard clip with an audio file, in project order (by position)."""
+def list_heard_clips(project: ReaperProject, project_folder: Path | None = None) -> list[ProjectClip]:
+    """Every heard clip with an audio file, in project order (by position); a file path relative to the project is
+    made full from `project_folder` (the folder of the project, not of a copy of it)."""
     clips: list[ProjectClip] = []
     _gather_heard_clips(project, build_track_tree(project.tracks), clips)
+    if project_folder is not None:
+        clips = [
+            replace(clip, source_path=str(project_folder / clip.source_path))
+            if not Path(clip.source_path).is_absolute()
+            else clip
+            for clip in clips
+        ]
     return sorted(clips, key=lambda clip: clip.position)
 
 

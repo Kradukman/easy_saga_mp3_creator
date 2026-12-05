@@ -76,9 +76,13 @@ def has_place_containers(project: ReaperProject, places: Sequence[ScriptPlace]) 
     return any(_list_place_containers(track, places) for track in project.tracks)
 
 
-def move_place_automation(project: ReaperProject, script: PlaceScript) -> AutomationMove:
-    """The project with each place's switching where its dialogs are now (see the module's docstring)."""
-    dialog_clips = map_dialog_clips(list_heard_clips(project), script.transcripts, script.dialog_lines)
+def move_place_automation(
+    project: ReaperProject, script: PlaceScript, project_folder: Path | None = None
+) -> AutomationMove:
+    """The project with each place's switching where its dialogs are now (see the module's docstring);
+    `project_folder`: where the rushes named alone in the project are."""
+    clips = list_heard_clips(project, project_folder)
+    dialog_clips = map_dialog_clips(clips, script.transcripts, script.dialog_lines)
     slots = [PlacedSlot(clip.dialog_line_index, clip.position, clip.end) for clip in dialog_clips]
     ranges = build_place_ranges(slots, script.place_lines)
     moved_keys: set[str] = set()

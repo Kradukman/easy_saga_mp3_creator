@@ -61,3 +61,17 @@ def test_only_heard_clips_are_listed_in_project_order_with_their_file_and_offset
         ProjectClip(10.0, 2.0, "/rushes/day1.wav", 3.5, "Good: Hello."),
     ]  # a muted clip, a muted track and the tracks of a muted folder are not heard
     assert clips[1].end == 12.0
+
+
+def test_a_file_named_alone_is_resolved_from_the_projects_folder(tmp_path):
+    project_text = "\n".join(
+        ['<REAPER_PROJECT 0.1 "7.0" 0', *_track("Joe", "0 0", [_item(1, 2, 0, "C3PO.aiff", "Good: Hi.")]), ">"]
+    )
+    absolute_text = project_text.replace('"C3PO.aiff"', '"/rushes/C3PO.aiff"')
+
+    (clip,) = list_heard_clips(read_reaper_project(project_text), tmp_path)
+    (absolute_clip,) = list_heard_clips(read_reaper_project(absolute_text), tmp_path)
+    (as_written,) = list_heard_clips(read_reaper_project(project_text))
+
+    assert clip.source_path == str(tmp_path / "C3PO.aiff")  # the rush's full path: its transcript is found
+    assert absolute_clip.source_path == "/rushes/C3PO.aiff" and as_written.source_path == "C3PO.aiff"

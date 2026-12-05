@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialog_in_speech
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, find_dialogs_of_speeches
 from easy_saga.ui.episode.script.script_line_selection import list_selected_lines
 
 if TYPE_CHECKING:
@@ -61,11 +61,5 @@ class ScriptCursorSelection(QObject):
         tab.selection.choose_lines(dialogs, cues)
 
     def _find_dialogs_of_speeches(self, line_indexes: list[int]) -> tuple[DialogLine, ...]:
-        tab, line_lookup = self._tab, self._tab.state.get_line_lookup()
-        speeches = {line_index: line_lookup.find_speech_at(line_index) for line_index in line_indexes}
-        found = [
-            find_dialog_in_speech(tab.selection.dialog_lines, line, speech.first_line_index, speech.last_line_index)
-            for line, speech in speeches.items()
-            if speech is not None
-        ]
-        return tuple(dict.fromkeys(dialog_line for dialog_line in found if dialog_line is not None))
+        line_lookup = self._tab.state.get_line_lookup()
+        return find_dialogs_of_speeches(self._tab.selection.dialog_lines, line_indexes, line_lookup.find_speech_at)

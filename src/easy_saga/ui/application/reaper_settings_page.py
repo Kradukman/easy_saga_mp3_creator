@@ -1,7 +1,8 @@
 """Settings ▸ Reaper: how Reaper talks to the app, and what the app does with it.
 
-- **Reaper's playhead (OSC):** the steps to add an OSC device in Reaper, the port Reaper sends to (9000 at first), and
-  a live status (receiving, nothing yet, port taken).
+- **Reaper's playhead (OSC):** the steps to add an OSC device in Reaper, the port Reaper sends to (9000 at first: the
+  playhead read), the port Reaper listens on (8000 at first: the playhead moved, Script ▸ Go to the dialog in Reaper),
+  and a live status (receiving, nothing yet, port taken).
 - **Follow the script with Reaper's playhead:** Script ▸ Script highlights the lines under the playhead, in the color
   chosen here.
 - **Reaper's folder:** where Reaper keeps its plugin lists and presets (the Plugins panel of Edit and Mix ▸ Characters).
@@ -21,7 +22,13 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.color_swatch import ColorSwatch
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener, read_osc_port, save_osc_port
+from easy_saga.ui.common.reaper.reaper_osc_listener import (
+    get_osc_listener,
+    read_osc_port,
+    read_reaper_listen_port,
+    save_osc_port,
+    save_reaper_listen_port,
+)
 from easy_saga.ui.common.reaper.reaper_settings import (
     read_is_playhead_followed,
     read_playhead_color,
@@ -50,6 +57,10 @@ class ReaperSettingsPage(QWidget):
         self.port_spin_box.setRange(_LOWEST_PORT, _HIGHEST_PORT)
         self.port_spin_box.setValue(read_osc_port())
         self.port_spin_box.valueChanged.connect(self._on_port_changed)
+        self.listen_port_spin_box = QSpinBox()
+        self.listen_port_spin_box.setRange(_LOWEST_PORT, _HIGHEST_PORT)
+        self.listen_port_spin_box.setValue(read_reaper_listen_port())
+        self.listen_port_spin_box.valueChanged.connect(save_reaper_listen_port)
         self.status_label = QLabel()
         self.follow_header = QLabel()
         set_text_role(self.follow_header, "section")
@@ -98,10 +109,16 @@ class ReaperSettingsPage(QWidget):
             self.tr(
                 "Once in Reaper: Preferences ▸ Control/OSC/web ▸ Add. Control surface mode: OSC (Open Sound Control); "
                 "pattern config: Default; mode: Configure device IP + local port; device IP: 127.0.0.1; device port: "
-                "the port below; local listen port: 8000. OK, then OK."
+                "the first port below; local listen port: the second port below. OK, then OK."
             )
         )
         self.port_label.setText(self.tr("Port Reaper sends to:"))
+        self.listen_port_label.setText(self.tr("Port Reaper listens on:"))
+        self.listen_port_spin_box.setToolTip(
+            self.tr(
+                'Reaper\'s "local listen port": where the app sends the playhead (Script ▸ Go to the dialog in Reaper)'
+            )
+        )
         self.status_title_label.setText(self.tr("Status:"))
         self.follow_header.setText(self.tr("Script"))
         self.follow_check_box.setText(self.tr("Follow the script with Reaper's playhead"))
@@ -117,13 +134,14 @@ class ReaperSettingsPage(QWidget):
         self.show_status()
 
     def _lay_out(self) -> None:
-        self.port_label, self.status_title_label = QLabel(), QLabel()
+        self.port_label, self.status_title_label, self.listen_port_label = QLabel(), QLabel(), QLabel()
         self.color_label, self.folder_title_label = QLabel(), QLabel()
         folder_row = QHBoxLayout()
         folder_row.addWidget(self.folder_label, stretch=1)
         folder_row.addWidget(self.choose_folder_button)
         form_layout = QFormLayout()
         form_layout.addRow(self.port_label, self.port_spin_box)
+        form_layout.addRow(self.listen_port_label, self.listen_port_spin_box)
         form_layout.addRow(self.status_title_label, self.status_label)
         follow_layout = QFormLayout()
         follow_layout.addRow(self.follow_check_box)

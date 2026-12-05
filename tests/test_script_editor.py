@@ -8,6 +8,7 @@ from easy_saga.core.episode.script.editing.script_elements import InlineSegment,
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
+from easy_saga.ui.episode.script.editor import script_editor as script_editor_module
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 
 
@@ -218,3 +219,33 @@ def test_cmd_b_asks_the_owner_to_switch_bold(qtbot):
         qtbot.keyClick(script_editor, Qt.Key.Key_B, Qt.KeyboardModifier.ControlModifier)
 
     assert format_signal.args == [TextFormat(is_bold=True)]
+
+
+def _block_position(script_editor: ScriptEditor, element_index: int):
+    """A point inside an element's line, in the viewport."""
+    cursor = QTextCursor(script_editor.document().findBlockByNumber(element_index))
+    return script_editor.cursorRect(cursor).center()
+
+
+def test_the_right_click_menu_is_about_the_line_under_the_mouse_even_with_another_line_selected(qtbot, monkeypatch):
+    monkeypatch.setattr(script_editor_module, "show_menu", lambda _menu, _position: None)
+    script_editor = _build_editor(
+        qtbot,
+        [ScriptElement(Type.CHARACTER, "JOE"), ScriptElement(Type.DIALOG, "Hi."), ScriptElement(Type.DIALOG, "Bye.")],
+    )
+    script_editor.resize(600, 400)
+    script_editor.show()
+    clicked_elements = []
+    script_editor.set_context_menu_extender(
+        lambda _menu, element_index, _position: clicked_elements.append(element_index)
+    )
+    selection = QTextCursor(script_editor.document().findBlockByNumber(0))
+    selection.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+    script_editor.setTextCursor(selection)  # "JOE" selected
+
+    script_editor._show_context_menu(_block_position(script_editor, 2))  # right-click on "Bye."
+    assert clicked_elements == [2] and not script_editor.textCursor().hasSelection()  # the cursor went there
+
+    script_editor.setTextCursor(selection)
+    script_editor._show_context_menu(_block_position(script_editor, 0))  # inside the selection
+    assert clicked_elements == [2, 0] and script_editor.textCursor().hasSelection()  # the selection stays

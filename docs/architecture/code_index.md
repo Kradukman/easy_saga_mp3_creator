@@ -315,7 +315,7 @@ Edit and Mix ▸ Ongoing ▸ Move the places' automation: a project being edited
 - used by: ui.episode.montage.ongoing_montage_tab
 - class `PlaceScript`: What the script says of its places: the places, where each starts, and the dialogs the clips are linked to.
 - class `AutomationMove`: The project with its places' automation moved, the places moved and those without a container.
-- functions: `choose_places_project_path()`: The new project written next to the original: "<name> places.rpp" ("<name> places 2.rpp" if taken).; `has_place_containers()`: Whether a track of the project has a container named after one of the places.; `move_place_automation()`: The project with each place's switching where its dialogs are now (see the module's docstring).
+- functions: `choose_places_project_path()`: The new project written next to the original: "<name> places.rpp" ("<name> places 2.rpp" if taken).; `has_place_containers()`: Whether a track of the project has a container named after one of the places.; `move_place_automation()`: The project with each place's switching where its dialogs are now (see the module's docstring);
 
 ## src/easy_saga/core/episode/montage/place_ranges.py
 When each place is heard in a montage: from the script's place lines and the dialogs placed in time.
@@ -485,10 +485,10 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
 The script's dialogs as the rushes' clips are linked to them: one per speech (consecutive dialog lines of the
-- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
+- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure
 - used by: core.episode.montage.montage_plan, core.episode.montage.place_automation, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, ui.common.episode_selection, ui.common.take_kind_presentation, ui.episode.episode_page, ui.episode.montage.montage_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.dialogs_table, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.playhead_follow, ui.episode.script.script_cursor_selection
 - class `DialogLine`: One speech of the script: consecutive dialog lines of the same character.
-- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialogs_at()`: The speeches these script lines are a part of, in script order.; `find_dialog_in_speech()`: The dialog of a character line or an indication of a speech (its first and last lines): the next one of the
+- functions: `list_dialog_lines()`: The script's speeches, in reading order.; `find_dialogs_at()`: The speeches these script lines are a part of, in script order.; `find_dialog_in_speech()`: The dialog of a character line or an indication of a speech (its first and last lines): the next one of the; `find_dialogs_of_speeches()`: The dialog of each speech these lines are in (a character's line, an indication: `find_dialog_in_speech`), in
 
 ## src/easy_saga/core/episode/rushes/take_kind_colors.py
 The default color of each kind of take: Good green, Bad red, Improvisation orange, Blooper yellow, Not a take black,
@@ -866,7 +866,7 @@ Overviews of an analyzed script: scenes, lists of elements per type, character s
 ## src/easy_saga/core/episode/script/script_structure.py
 How the parts of a script relate: who says each speech, and what each direction applies to.
 - uses: core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_line
-- used by: core.episode.script.script_line_lookup, core.project.episode_state, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.script.script_corrections, ui.episode.script.script_structure_menu
+- used by: core.episode.rushes.script_dialogs, core.episode.script.script_line_lookup, core.project.episode_state, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.episode.script.script_corrections, ui.episode.script.script_structure_menu
 - class `SpeechRelation`: How a speech is said compared to the previous speech.
 - class `IndicationTarget`: Who an indication is written for.
 - class `ScriptPosition`: A place in the script: a line and a character offset in its text.
@@ -1032,7 +1032,7 @@ Reaper on this computer: where it keeps its settings, plugin lists, presets and 
 ## src/easy_saga/core/reaper/reaper_osc.py
 Reaper's OSC messages (Open Sound Control), as it sends them to a device set up in Preferences ▸ Control/OSC/web.
 - used by: ui.common.reaper.reaper_osc_listener
-- functions: `decode_osc_packet()`: The messages of a datagram, as (address, values); a datagram that is not OSC gives [].
+- functions: `decode_osc_packet()`: The messages of a datagram, as (address, values); a datagram that is not OSC gives [].; `encode_osc_message()`: An OSC message as Reaper reads it: the address, the type tags, then each value (a float, an int, a string),
 
 ## src/easy_saga/core/reaper/reaper_plugins.py
 The effect plugins installed in Reaper, read from the lists Reaper keeps in its resource folder.
@@ -1062,7 +1062,7 @@ The clips heard in a Reaper project: where each is in the project, and which par
 - used by: core.episode.montage.place_automation, core.episode.script.playhead_lines, ui.episode.script.playhead_follow
 - class `ProjectClip`: A heard clip: its place and length in the project, its audio file and where it starts in it, its name.
   - methods: end
-- functions: `list_heard_clips()`: Every heard clip with an audio file, in project order (by position).
+- functions: `list_heard_clips()`: Every heard clip with an audio file, in project order (by position); a file path relative to the project is
 
 ## src/easy_saga/core/reaper/reaper_project_files.py
 The file to read for a Reaper project: the newest of the project and the copies Reaper keeps of it.
@@ -1274,6 +1274,7 @@ Settings ▸ Reaper: how Reaper talks to the app, and what the app does with it.
 - connects: get_osc_listener().receiving_changed → self.show_status
 - connects: self.choose_folder_button.clicked → self._on_choose_folder_clicked
 - connects: self.follow_check_box.toggled → save_is_playhead_followed
+- connects: self.listen_port_spin_box.valueChanged → save_reaper_listen_port
 - connects: self.port_spin_box.valueChanged → self._on_port_changed
 
 ## src/easy_saga/ui/application/rush_analysis_dialog.py
@@ -2010,9 +2011,9 @@ Reaper's playhead, heard live: the OSC messages Reaper sends to this computer (`
 - used by: ui.application.reaper_settings_page, ui.episode.script.playhead_follow
 - class `ReaperOscListener`: The UDP port Reaper sends its OSC messages to, and what they say.
   - signals: time_changed(float), playing_changed(bool), receiving_changed()
-  - methods: __init__, is_listening, follow_setting, start, stop (+2 private)
-- functions: `read_osc_port()`; `save_osc_port()`; `get_osc_listener()`: The app's one listener (created on first use; it listens once started).
-- constants: REAPER_OSC_PORT_SETTING, DEFAULT_OSC_PORT
+  - methods: __init__, is_listening, follow_setting, start, stop, send_playhead (+2 private)
+- functions: `read_osc_port()`; `save_osc_port()`; `read_reaper_listen_port()`: The port Reaper's OSC device listens on: where the playhead is sent to move it.; `save_reaper_listen_port()`; `get_osc_listener()`: The app's one listener (created on first use; it listens once started).
+- constants: REAPER_OSC_PORT_SETTING, DEFAULT_OSC_PORT, REAPER_LISTEN_PORT_SETTING, DEFAULT_REAPER_LISTEN_PORT
 - connects: get_reaper_settings_notifier().changed → _listener.follow_setting
 - connects: udp_socket.readyRead → self._read_datagrams
 
@@ -3271,10 +3272,11 @@ Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highligh
 - used by: ui.episode.script.script_tab_widgets
 - class `PlayheadFollow`: The Follow Reaper bar of Script ▸ Script, and the highlight of the lines Reaper plays.
   - signals: followed_project_changed(), reaper_settings_requested()
-  - methods: __init__, set_sources, apply_setting, read_project, show_time, retranslate (+10 private)
+  - methods: __init__, set_sources, apply_setting, read_project, show_time, add_go_to_dialog_action, retranslate (+11 private)
 - class `_ScriptLines`
 - functions: `attach_playhead_follow()`: The Script tab's follower, its bar placed above the script, below the toolbars.
 - connects: get_reaper_settings_notifier().changed → self.apply_setting
+- connects: go_action.triggered → lambda: get_osc_listener().send_playhead(clip.position)
 - connects: listener.receiving_changed → self._show_message
 - connects: listener.time_changed → self.show_time
 - connects: script_tab.episode_changed → self._on_script_changed
@@ -3300,7 +3302,7 @@ Left side panel listing the scenes (with a search).
 - connects: self.scene_search_field.textChanged → self._filter_scenes
 
 ## src/easy_saga/ui/episode/script/script_context_menus.py
-What the right-click menus of the Script tab add: spelling, character actions, structure actions, export of scenes.
+What the right-click menus of the Script tab add: spelling, character actions, structure actions, export of scenes,
 - uses: core.episode.script.script_overview, ui.episode.script.script_structure_menu, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - used by: ui.episode.script.script_tab
 - class `ScriptContextMenus`: The menu extenders given to the editor, the original text and the list tables.

@@ -974,7 +974,8 @@
  },
  "ui/common/reaper/reaper_osc_listener.py": {
   "named": [
-   "DEFAULT_OSC_PORT"
+   "DEFAULT_OSC_PORT",
+   "DEFAULT_REAPER_LISTEN_PORT"
   ],
   "inline": 0
  },

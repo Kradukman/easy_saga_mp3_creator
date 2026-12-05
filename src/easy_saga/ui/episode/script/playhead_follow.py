@@ -21,10 +21,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import QFileSystemWatcher, QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QPushButton, QWidget
+from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QMenu, QPushButton, QWidget
 
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
+from easy_saga.core.episode.rushes.script_dialogs import (
+    DialogLine,
+    find_dialogs_at,
+    find_dialogs_of_speeches,
+    list_dialog_lines,
+)
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.playhead_lines import (
     DialogClip,
@@ -142,7 +147,8 @@ class PlayheadFollow(QObject):
         read_time = datetime.fromtimestamp(read_path.stat().st_mtime).strftime("%H:%M:%S")
         self.project_combo.setToolTip(self.tr("Read: {0} ({1})").format(read_path.name, read_time))
         dialog_lines = self._get_script_lines().dialog_lines
-        self._dialog_clips = map_dialog_clips(list_heard_clips(project), self._read_transcripts(), dialog_lines)
+        clips = list_heard_clips(project, project_path.parent)  # a rush named alone is in the project's folder
+        self._dialog_clips = map_dialog_clips(clips, self._read_transcripts(), dialog_lines)
         self._show_message()
 
     def show_time(self, seconds: float) -> None:
@@ -158,6 +164,31 @@ class PlayheadFollow(QObject):
             script_lines.count,
         )
         self._show_lines(list(playhead_lines.line_indexes))
+
+    def add_go_to_dialog_action(self, menu: QMenu, line_index: int) -> None:
+        """Right-click ▸ Go to the dialog in Reaper: Reaper's playhead to the earliest heard clip of the dialog holding
+        that line; disabled, saying why, without a project, outside a dialog, or for a dialog no clip plays."""
+        go_action = menu.addAction(self.tr("Go to the dialog in Reaper"))
+        menu.setToolTipsVisible(True)
+        dialog_lines = self._get_script_lines().dialog_lines
+        # The dialog's own lines, else the dialog of the speech the line is in (its character's line, an indication).
+        dialogs = find_dialogs_at(dialog_lines, [line_index]) or find_dialogs_of_speeches(
+            dialog_lines, [line_index], self._tab.state.get_line_lookup().find_speech_at
+        )
+        if self.followed_path and not self._dialog_clips:
+            self.read_project()  # following may be off: the project is read for the menu
+        clip = self._find_first_clip(dialogs[0]) if dialogs else None
+        if not self.followed_path:
+            reason = self.tr("Choose the Reaper project to follow, in the bar above the script")
+        elif not dialogs:
+            reason = self.tr("Not a dialog")
+        elif clip is None:
+            reason = self.tr("This dialog has no heard clip in the Reaper project")
+        else:
+            go_action.triggered.connect(lambda: get_osc_listener().send_playhead(clip.position))
+            return
+        go_action.setEnabled(False)
+        go_action.setToolTip(reason)
 
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Follow Reaper:"))
@@ -245,6 +276,11 @@ class PlayheadFollow(QObject):
             element_blocks = tab.script_editor.list_element_blocks()
             if element_index < len(element_blocks):
                 keep_block_in_view(tab.script_editor, element_blocks[element_index])
+
+    def _find_first_clip(self, dialog: DialogLine) -> DialogClip | None:
+        """The earliest heard clip of the dialog in the read project."""
+        clips = [clip for clip in self._dialog_clips if clip.dialog_line_index == dialog.line_index]
+        return min(clips, key=lambda clip: clip.position) if clips else None
 
     def _note_user_move(self, *_arguments: object) -> None:
         self._last_user_move = time.monotonic()

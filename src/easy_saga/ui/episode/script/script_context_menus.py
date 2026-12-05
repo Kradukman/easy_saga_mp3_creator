@@ -1,4 +1,5 @@
-"""What the right-click menus of the Script tab add: spelling, character actions, structure actions, export of scenes.
+"""What the right-click menus of the Script tab add: spelling, character actions, structure actions, export of scenes,
+Go to the dialog in Reaper (`playhead_follow.py`).
 
 `ScriptContextMenus` fills the menus of the original text (a line of the analysis), of the editor (an element,
 taken back to its analysis line) and of the list tabs' rows.
@@ -37,6 +38,7 @@ class ScriptContextMenus(QObject):
             position_in_line,
             self._tab.corrections.change_structure,
         )
+        self._tab.playhead_follow.add_go_to_dialog_action(context_menu, line_index)
 
     def add_actions_at_element(self, context_menu: QMenu, element_index: int, position_in_element: int) -> None:
         """Right-click in the editor: the spelling fixes, then the same actions, on the analysis line of the element."""
@@ -58,3 +60,5 @@ class ScriptContextMenus(QObject):
                     self.tr("Export these scenes…"), lambda: self._tab.export_actions.export_scenes(scene_numbers)
                 )
         self._tab.character_actions.add_actions_for_rows(context_menu, line_indexes)
+        if line_indexes:
+            self._tab.playhead_follow.add_go_to_dialog_action(context_menu, line_indexes[0])

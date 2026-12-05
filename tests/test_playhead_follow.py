@@ -3,8 +3,10 @@
 import os
 
 from PySide6.QtNetwork import QHostAddress, QUdpSocket
+from PySide6.QtWidgets import QMenu
 
-from easy_saga.ui.common.reaper.reaper_osc_listener import save_osc_port
+from easy_saga.core.reaper.reaper_osc import decode_osc_packet
+from easy_saga.ui.common.reaper.reaper_osc_listener import save_osc_port, save_reaper_listen_port
 from easy_saga.ui.common.reaper.reaper_settings import save_is_playhead_followed
 from script_tab_fixtures import _open_script_with_scenes
 
@@ -137,3 +139,43 @@ def test_the_view_follows_the_playhead_unless_the_user_just_scrolled(qtbot, tmp_
     scroll_bar.sliderMoved.emit(scroll_bar.maximum())  # the user scrolls
     playhead_follow.show_time(11.0)
     assert scroll_bar.value() == scroll_bar.maximum()
+
+
+def _go_action(menu: QMenu):
+    return next(action for action in menu.actions() if action.text() == "Go to the dialog in Reaper")
+
+
+def test_go_to_the_dialog_moves_reapers_playhead_to_its_clip(qtbot, tmp_path):
+    receiver = QUdpSocket()
+    receiver.bind(QHostAddress(QHostAddress.SpecialAddress.LocalHost), 0)
+    save_reaper_listen_port(receiver.localPort())
+    script_tab, _playhead_follow, _project_path = _follow(qtbot, tmp_path, [(10, 2, "Good: Bien dormi.")])
+    menu = QMenu()
+
+    script_tab.context_menus.add_actions_at_line(menu, 1, 0)  # right-click on "Tyfus - Bien dormi."
+    go_action = _go_action(menu)
+    assert go_action.isEnabled()
+    go_action.trigger()
+
+    qtbot.waitUntil(receiver.hasPendingDatagrams)
+    assert decode_osc_packet(bytes(receiver.receiveDatagram().data())) == [("/time", [10.0])]
+    receiver.close()
+
+
+def test_go_to_the_dialog_says_why_it_cannot(qtbot, tmp_path):
+    script_tab, playhead_follow, _project_path = _follow(qtbot, tmp_path, [(10, 2, "Good: Bien dormi.")])
+
+    reasons = {}
+    for line_index in (6, 7):  # the scene heading "SEQUENCE 02"; Thuna's dialog, with no clip in the project
+        menu = QMenu()
+        playhead_follow.add_go_to_dialog_action(menu, line_index)
+        reasons[line_index] = (_go_action(menu).isEnabled(), _go_action(menu).toolTip())
+    playhead_follow.followed_path = ""
+    menu = QMenu()
+    playhead_follow.add_go_to_dialog_action(menu, 1)
+
+    assert reasons == {
+        6: (False, "Not a dialog"),
+        7: (False, "This dialog has no heard clip in the Reaper project"),
+    }
+    assert not _go_action(menu).isEnabled() and "Choose the Reaper project" in _go_action(menu).toolTip()

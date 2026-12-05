@@ -6,16 +6,23 @@ Settings ▸ Reaper's "Follow the script" is on (`follow_setting`, called again 
 opens the port, `stop()` closes it. `time_changed` gives the playhead (seconds), `playing_changed` whether Reaper plays;
 `is_receiving` says Reaper's messages arrived since it started; `port_error` says the port could not be opened (taken
 by another program). `receiving_changed` is told when either changes.
+
+The other way: `send_playhead(seconds)` moves Reaper's playhead, sending `/time <seconds>` to the port Reaper's OSC
+device listens on (its "local listen port", 8000 at first: `read_reaper_listen_port`), through the listener's socket
+when it listens, else a socket of its own; it needs neither the listening nor Settings ▸ Reaper's "Follow the script".
 """
 
 from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtNetwork import QHostAddress, QUdpSocket
 
-from easy_saga.core.reaper.reaper_osc import decode_osc_packet
+from easy_saga.core.reaper.reaper_osc import decode_osc_packet, encode_osc_message
 from easy_saga.ui.common.reaper.reaper_settings import get_reaper_settings_notifier, read_is_playhead_followed
 
 REAPER_OSC_PORT_SETTING = "reaper/osc_port"
 DEFAULT_OSC_PORT = 9000
+REAPER_LISTEN_PORT_SETTING = "reaper/osc_reaper_port"
+DEFAULT_REAPER_LISTEN_PORT = 8000
+_PLAYHEAD_ADDRESS = "/time"
 
 
 def read_osc_port() -> int:
@@ -24,6 +31,15 @@ def read_osc_port() -> int:
 
 def save_osc_port(port: int) -> None:
     QSettings().setValue(REAPER_OSC_PORT_SETTING, port)
+
+
+def read_reaper_listen_port() -> int:
+    """The port Reaper's OSC device listens on: where the playhead is sent to move it."""
+    return QSettings().value(REAPER_LISTEN_PORT_SETTING, DEFAULT_REAPER_LISTEN_PORT, int)
+
+
+def save_reaper_listen_port(port: int) -> None:
+    QSettings().setValue(REAPER_LISTEN_PORT_SETTING, port)
 
 
 class ReaperOscListener(QObject):
@@ -74,6 +90,16 @@ class ReaperOscListener(QObject):
         self.is_receiving = False
         if was_receiving:
             self.receiving_changed.emit()
+
+    def send_playhead(self, seconds: float) -> None:
+        """Move Reaper's playhead to `seconds` (`/time`, to the port Reaper listens on)."""
+        datagram = encode_osc_message(_PLAYHEAD_ADDRESS, float(seconds))
+        sending_socket = self._socket if self._socket is not None else QUdpSocket(self)
+        sending_socket.writeDatagram(
+            datagram, QHostAddress(QHostAddress.SpecialAddress.LocalHost), read_reaper_listen_port()
+        )
+        if sending_socket is not self._socket:
+            sending_socket.deleteLater()
 
     def _read_datagrams(self) -> None:
         while self._socket is not None and self._socket.hasPendingDatagrams():

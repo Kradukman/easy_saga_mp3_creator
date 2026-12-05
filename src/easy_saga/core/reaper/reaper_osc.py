@@ -24,6 +24,28 @@ def decode_osc_packet(data: bytes) -> list[tuple[str, list[OscValue]]]:
         return []
 
 
+def encode_osc_message(address: str, *values: OscValue) -> bytes:
+    """An OSC message as Reaper reads it: the address, the type tags, then each value (a float, an int, a string),
+    big-endian, every part padded to 4 bytes (`/time 12.5` moves Reaper's playhead)."""
+    type_tags = "," + "".join(
+        "f" if isinstance(value, float) else "i" if isinstance(value, int) else "s" for value in values
+    )
+    arguments = b"".join(
+        struct.pack(">f", value)
+        if isinstance(value, float)
+        else struct.pack(">i", value)
+        if isinstance(value, int)
+        else _pad_string(value)
+        for value in values
+    )
+    return _pad_string(address) + _pad_string(type_tags) + arguments
+
+
+def _pad_string(text: str) -> bytes:
+    data = text.encode("utf-8") + b"\0"
+    return data + b"\0" * (-len(data) % _WORD)
+
+
 def _decode_bundle(data: bytes) -> list[tuple[str, list[OscValue]]]:
     messages = []
     offset = _BUNDLE_TIME_TAG_END

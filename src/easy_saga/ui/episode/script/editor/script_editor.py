@@ -440,20 +440,18 @@ class ScriptEditor(QTextEdit):
         self.current_type_changed.emit(self.get_current_type())
 
     def _show_context_menu(self, menu_position: QPoint) -> None:
-        """Standard edit menu, plus Change type for the words, lines or line under the cursor."""
-        if not self.textCursor().hasSelection():
-            self.setTextCursor(self.cursorForPosition(menu_position))
+        """Standard edit menu, plus Change type for the words, lines or line under the cursor; the owner's actions are
+        about the element under the mouse (`_place_cursor_for_menu`)."""
+        mouse_cursor = _place_cursor_for_menu(self, menu_position)
         context_menu = self.createStandardContextMenu(menu_position)
         context_menu.addSeparator()
         if not self.isReadOnly():  # the read view hides the line types
             context_menu.addMenu(
                 build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type)
             )
-        cursor_block = self.textCursor().block()
-        if self._context_menu_extender is not None and cursor_block.text().strip():
-            self._context_menu_extender(
-                context_menu, get_element_index(cursor_block), self.textCursor().positionInBlock()
-            )
+        mouse_block = mouse_cursor.block()
+        if self._context_menu_extender is not None and mouse_block.text().strip():
+            self._context_menu_extender(context_menu, get_element_index(mouse_block), mouse_cursor.positionInBlock())
         if self.isReadOnly() and self._read_only_menu_actions:
             context_menu.addSeparator()
             context_menu.addActions(self._read_only_menu_actions)
@@ -486,3 +484,14 @@ def fit_line_wrap(editor: QTextEdit, text_width_inches: float) -> None:
     wrap_width = max(min(page_width, editor.viewport().width()), _MIN_WRAP_WIDTH)
     if wrap_width != editor.lineWrapColumnOrWidth():
         editor.setLineWrapColumnOrWidth(wrap_width)
+
+
+def _place_cursor_for_menu(script_editor: ScriptEditor, menu_position: QPoint) -> QTextCursor:
+    """The place under the mouse; a right-click outside the selection moves the cursor there, as text editors do
+    (inside it, the selection stays, for Copy and Change type)."""
+    mouse_cursor = script_editor.cursorForPosition(menu_position)
+    selection = script_editor.textCursor()
+    is_in_selection = selection.selectionStart() <= mouse_cursor.position() <= selection.selectionEnd()
+    if not selection.hasSelection() or not is_in_selection:
+        script_editor.setTextCursor(mouse_cursor)
+    return mouse_cursor
