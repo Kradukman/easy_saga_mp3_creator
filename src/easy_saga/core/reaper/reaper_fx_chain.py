@@ -22,7 +22,8 @@ plist, name: `reaper_presets.frame_au_state`) in base64 lines of 96 bytes; a JS 
 preset's name) as it is. Both are followed by `PRESETNAME` (an AU's factory preset too), its name quoted only when it
 must be, as Reaper does. An AU's first line ends with its type, subtype and maker (`au_factory_presets.find_au_codes`),
 and a JS effect's path is bare: Reaper writes them so (presets_check_2.rpp, saved by Reaper on 2026-12-05).
-Without a preset, they are written without settings (they load with their defaults). VST3 presets are not written.
+Without a preset, they are written without settings (they load with their defaults). A VST3's preset is written as a
+VST's (the same header, settings and name line; Tasheman08_v5, 2026-12-05).
 """
 
 import base64
@@ -120,7 +121,7 @@ def _write_plugins(
         if plugin.chunk_lines:
             lines.extend(_write_saved_chunk(plugin, inner_indent, indent_step))
             continue
-        has_presets = find_preset is not None and plugin.kind != PluginKind.VST3
+        has_presets = find_preset is not None
         preset = find_preset(plugin) if has_presets else None
         if preset is not None:
             state_lines = write_preset_lines(preset, plugin.kind)
@@ -169,17 +170,20 @@ def write_empty_state_lines(plugin: ReaperPlugin) -> list[str]:
 
 
 def write_preset_lines(preset: ReaperPreset, kind: PluginKind = PluginKind.VST) -> list[str]:
-    """A preset as the lines inside its plugin's chunk: a VST's header, settings by 96 bytes and name; an AU's data by
-    96 bytes; a JS effect's slider line."""
+    """A preset as the lines inside its plugin's chunk: a VST's (or VST3's) header, settings by 96 bytes and name; an
+    AU's data by 96 bytes; a JS effect's slider line.
+
+    A VST's settings are as long as its header says; what follows them in the preset is its name line, kept (a VST3
+    preset saved by Reaper holds it: Tasheman08_v5, 2026-12-05); a preset without one gets it."""
     if kind == PluginKind.JS:
         return [_write_js_preset_line(preset)]
     if kind == PluginKind.AU:
         return _split_in_lines(preset.data)
     header_length = _measure_header(preset.data)
-    header, settings = preset.data[:header_length], preset.data[header_length:]
-    settings_lines = _split_in_lines(settings)
-    name_line = _encode(b"\0" + preset.name.encode("utf-8") + b"\0" + _NAME_PADDING)
-    return [_encode(header), *settings_lines, name_line]
+    settings_end = header_length + _read_settings_size(preset.data, header_length)
+    header, settings = preset.data[:header_length], preset.data[header_length:settings_end]
+    name_bytes = preset.data[settings_end:] or b"\0" + preset.name.encode("utf-8") + b"\0" + _NAME_PADDING
+    return [_encode(header), *_split_in_lines(settings), _encode(name_bytes)]
 
 
 def _measure_header(data: bytes) -> int:
@@ -190,6 +194,14 @@ def _measure_header(data: bytes) -> int:
     output_count = int.from_bytes(data[outputs_offset : outputs_offset + _INT_BYTES], "little")
     size_offset = outputs_offset + _INT_BYTES + output_count * _PIN_MASK_BYTES
     return min(len(data), size_offset + _INT_BYTES + _HEADER_TAIL_BYTES)
+
+
+def _read_settings_size(data: bytes, header_length: int) -> int:
+    """The settings' size the header gives (its last 4 bytes before its 8-byte tail); all the rest when unreadable."""
+    size_offset = header_length - _HEADER_TAIL_BYTES - _INT_BYTES
+    if size_offset < 0:
+        return len(data) - header_length
+    return min(int.from_bytes(data[size_offset : size_offset + _INT_BYTES], "little"), len(data) - header_length)
 
 
 def _write_js_preset_line(preset: ReaperPreset) -> str:
@@ -226,7 +238,11 @@ def _write_plugin_opening(plugin: ReaperPlugin) -> str:
     display_name = quote_for_reaper(plugin.display_name)
     key = quote_for_reaper(plugin.key)
     if plugin.kind in (PluginKind.VST, PluginKind.VST3):
-        return f'<VST {display_name} {key} 0 "" {plugin.uid} ""'
+        # As a project writes them: the file's own name (Reaper's plugin list writes its spaces as "_"), and a VST3's
+        # {GUID} closed (the list leaves out its "}").
+        file_name = quote_for_reaper(plugin.key.replace("_", " ") if plugin.kind == PluginKind.VST3 else plugin.key)
+        uid = plugin.uid + "}" if "{" in plugin.uid and not plugin.uid.endswith("}") else plugin.uid
+        return f'<VST {display_name} {file_name} 0 "" {uid} ""'
     if plugin.kind == PluginKind.AU:
         codes = plugin.uid or find_au_codes(plugin.key)
         return f'<AU {display_name} {key} ""' + (f" {codes}" if codes else "")

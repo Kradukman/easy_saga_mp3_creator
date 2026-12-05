@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset, frame_au_state, list_presets
-from reaper_plugins_fixtures import MUD_FREE_HEX, write_au_and_js_presets, write_reaeq_presets
+from reaper_plugins_fixtures import MUD_FREE_HEX, write_au_and_js_presets, write_reaeq_presets, write_vst3_presets
 
 REAEQ = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
 
@@ -30,10 +30,12 @@ FOUR_BAND_EQ = ReaperPlugin(PluginKind.JS, "loser/4BandEQ", "", "loser/4BandEQ")
 MANGLER = ReaperPlugin(PluginKind.JS, "remaincalm_org/paranoia_mangler", "", "remaincalm_org/paranoia_mangler")
 
 
-def test_a_vst3_and_missing_files_have_no_preset(tmp_path):
-    vst3 = ReaperPlugin(PluginKind.VST3, "Pro-Q 3", "FabFilter", "FabFilter Pro-Q 3.vst3", "123")
+def test_a_vst3s_presets_are_read_from_its_file_named_with_spaces_and_missing_files_give_none(tmp_path):
+    tempo_delay = ReaperPlugin(PluginKind.VST3, "Tempo Delay", "Voxengo", "Tempo_Delay.vst3", "1791662028{BDD4")
 
-    assert list_presets(write_au_and_js_presets(tmp_path), vst3) == []
+    (preset,) = list_presets(write_vst3_presets(tmp_path), tempo_delay)  # vst3-Tempo Delay.ini
+
+    assert (preset.name, len(preset.data), preset.is_factory) == ("vst3_for_claude", 952, False)
     assert list_presets(tmp_path / "nowhere", REAEQ) == []
 
 

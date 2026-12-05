@@ -1022,7 +1022,7 @@ A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
 - uses: core.reaper.au_factory_presets, core.reaper.reaper_envelopes, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_text
 - used by: core.episode.montage.montage_model, core.episode.montage.montage_places, core.episode.montage.reaper_project
 - class `ReaperContainer`: A Reaper 7 container in a chain: its name (Reaper shows it in the chain and its automation lanes), its plugins,
-- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A preset as the lines inside its plugin's chunk: a VST's header, settings by 96 bytes and name; an AU's data by
+- functions: `write_fx_chain()`: The `<FXCHAIN>` chunk of a track whose settings are indented by `indent` (nothing without plugins nor; `write_empty_state_lines()`: A VST without a preset: a header for 2 inputs and 2 outputs with no settings, then the "no preset" line; the; `write_preset_lines()`: A preset as the lines inside its plugin's chunk: a VST's (or VST3's) header, settings by 96 bytes and name; an
 
 ## src/easy_saga/core/reaper/reaper_install.py
 Reaper on this computer: where it keeps its settings, plugin lists, presets and Media Explorer databases (its
@@ -1053,7 +1053,7 @@ The presets of a plugin, as a plugin chain can use them: the user's (saved in Re
 - uses: core.reaper.reaper_plugins, core.reaper.reaper_text
 - used by: core.reaper.au_factory_presets, core.reaper.reaper_fx_chain, ui.episode.montage.montage_tab, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab
 - class `ReaperPreset`: A preset of a plugin: its name, its data (as Reaper writes it in a project), and whether it comes with the
-- functions: `list_presets()`: The user's presets for the plugin (in their file's order), then its factory presets; none for a VST3.; `find_preset()`: The preset chosen for the plugin (`preset_name`), or None (none chosen, or no longer there).; `frame_au_state()`: An AU's state as Reaper writes it in a project: the header, Apple's preset plist, then the preset's name.
+- functions: `list_presets()`: The user's presets for the plugin (in their file's order), then its factory presets.; `find_preset()`: The preset chosen for the plugin (`preset_name`), or None (none chosen, or no longer there).; `frame_au_state()`: An AU's state as Reaper writes it in a project: the header, Apple's preset plist, then the preset's name.
 - constants: STEREO_PIN_MASKS
 
 ## src/easy_saga/core/reaper/reaper_project_clips.py

@@ -10,7 +10,14 @@ from easy_saga.core.episode.montage.montage_model import MontageFolder, MontageP
 from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project, write_reaper_project_text
-from reaper_plugins_fixtures import MUD_FREE_HEX, write_au_and_js_presets, write_reaeq_presets
+from reaper_plugins_fixtures import (
+    MUD_FREE_HEX,
+    TEMPO_DELAY_OPENING,
+    TEMPO_DELAY_PRESET_LINES,
+    write_au_and_js_presets,
+    write_reaeq_presets,
+    write_vst3_presets,
+)
 
 REAEQ = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
 PRO_Q = ReaperPlugin(PluginKind.VST3, "Pro-Q 3", "FabFilter", "Pro-Q 3.vst3", "1234{ABCDEF0123456789ABCDEF0123456789}")
@@ -157,3 +164,24 @@ def test_a_js_factory_preset_ends_with_its_name_in_reapers_short_numbers():
         ">",
         'PRESETNAME "80\'s Sampler"',
     ]
+
+
+def test_a_vst3_with_its_preset_is_written_exactly_as_reaper_wrote_it(tmp_path):
+    resource_folder = write_vst3_presets(tmp_path)
+    tempo_delay = ReaperPlugin(
+        PluginKind.VST3,
+        "Tempo Delay",
+        "Voxengo",
+        "Tempo_Delay.vst3",  # as Reaper's plugin list writes it
+        "1791662028{BDD4C94550FF49BAA9C9D8F266CE8C8E",  # the list leaves out the "}"
+        "vst3_for_claude",
+    )
+
+    lines = [
+        line.strip()
+        for line in write_fx_chain((tempo_delay,), "", "  ", lambda plugin: find_preset(resource_folder, plugin))
+    ]
+
+    opening = lines.index(TEMPO_DELAY_OPENING)
+    assert lines[opening + 1 : opening + 13] == list(TEMPO_DELAY_PRESET_LINES)  # header, settings, name: as Reaper's
+    assert lines[opening + 13 : opening + 15] == [">", "PRESETNAME vst3_for_claude"]

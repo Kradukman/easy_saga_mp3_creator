@@ -464,14 +464,15 @@ Plugins: with `MontageOptions.is_plugins_on_folders` (Before ▸ Rushes "Set plu
 `montage_settings.read_is_plugins_on_folders`) a character's and a setup's folder get their plugins from
 `MontageOptions.folder_plugins` (`MontageFolder.plugins`); `reaper_project._write_track` adds `reaper_fx_chain.write_fx_chain`
 (`<FXCHAIN>`, one `<VST`/`<AU`/`<JS` chunk per plugin; a plugin's chosen preset, `ReaperPlugin.preset_name`, found by
-`core/reaper/reaper_presets.find_preset` (the user's in Reaper's `presets/vst-*.ini`, `au-<Maker: Plugin>.ini`,
+`core/reaper/reaper_presets.find_preset` (the user's in Reaper's `presets/vst-*.ini`, `vst3-<file name>.ini`,
+`au-<Maker: Plugin>.ini`,
 `js-<path _>.ini`; then factory: a JS effect's `Effects/<path>.rpl`, an AU's read from the plugin by
 `core/reaper/au_factory_presets.list_au_factory_presets`: `ctypes` on AudioToolbox, Apple's in the app, others in a
 child process, remembered for the session; given as `find_factory_presets`) through
 `MontageTab._find_preset`, is written as Reaper does (`write_preset_lines`): a VST's header line, settings by 96 bytes,
 name line; an AU's state by 96 bytes (`frame_au_state`); a JS effect's slider line; then `PRESETNAME`. A VST without one
 gets `write_empty_state_lines`, an empty settings block Reaper loads with the plugin's defaults; AU and JS without a
-block; VST3 presets are not read).
+block; a VST3 written as a VST, its file name with spaces and its {GUID} closed, its preset's name line kept).
 Plugins read back from a project: `core/.../reaper_fx_reading.py` (`ReaperTrack.list_fx_chain_lines` →
 `read_fx_chain`: VST/AU/JS kept with their chunk, `ReaperPlugin.chunk_lines`, and `PRESETNAME`; envelopes
 (`<PARMENV>`) and pins skipped; a `<CONTAINER Container <name>` read as `FxContainer`; `list_tracks_with_plugins`: one
@@ -741,7 +742,7 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `reaper_folders.py` (`flatten_tree`, `write_isbus`: folder depths), `reaper_fx_chain.py` (`<FXCHAIN>` written),
   `reaper_plugins.py` (`ReaperPlugin`, `read_plugin_catalog` from Reaper's resource folder: VST/VST3, AU, JS, tags;
   `PluginCatalog.list_categories` / `filter_plugins`; `find_reaper_resource_folder`; chosen per episode in
-  `plugin_chains.py`), `reaper_presets.py` (VST, AU and JS presets).
+  `plugin_chains.py`), `reaper_presets.py` (VST, VST3, AU and JS presets).
 - `reaper_install.py` (`find_reaper_resource_folder` / `get_reaper_resource_folder`, `is_reaper_installed`,
   `is_reaper_running`: shared by the plugins and the sound library's Media Explorer database), `reaper_osc.py`
   (`decode_osc_packet`, `encode_osc_message`), `reaper_project_clips.py` (`list_heard_clips`: a project's heard clips,

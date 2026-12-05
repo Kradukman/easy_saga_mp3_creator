@@ -1004,22 +1004,22 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="268"/>
+        <location filename="../ui/episode/episode_page.py" line="295"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="269"/>
+        <location filename="../ui/episode/episode_page.py" line="296"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="270"/>
+        <location filename="../ui/episode/episode_page.py" line="297"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="271"/>
+        <location filename="../ui/episode/episode_page.py" line="298"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
@@ -2863,12 +2863,12 @@ Sauvegarde : {2}</translation>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="248"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="253"/>
         <source>Nothing comes from Reaper yet: set up its OSC (click)</source>
         <translation>Rien ne vient encore de Reaper : configurez son OSC (cliquez)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="250"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="255"/>
         <source>Choose the Reaper project to follow</source>
         <translation>Choisissez le projet Reaper à suivre</translation>
     </message>
@@ -2996,22 +2996,12 @@ Sauvegarde : {2}</translation>
         <translation>Préréglage d’usine</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="148"/>
-        <source>Presets: not for VST3 plugins yet</source>
-        <translation>Préréglages : pas encore pour les plugins VST3</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="151"/>
-        <source>A VST3 keeps its presets in another form</source>
-        <translation>Un VST3 garde ses préréglages sous une autre forme</translation>
-    </message>
-    <message>
         <location filename="../ui/episode/montage/plugin_chain_panel.py" line="104"/>
         <source>Remove (Delete)</source>
         <translation>Retirer (Suppr)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="180"/>
+        <location filename="../ui/episode/montage/plugin_chain_panel.py" line="171"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>

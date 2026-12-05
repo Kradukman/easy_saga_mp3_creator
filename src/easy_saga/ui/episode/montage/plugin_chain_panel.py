@@ -3,8 +3,8 @@
 A plugin dragged from the "Plugins" panel lands where it is dropped (a line shows where); a row dragged inside the
 list moves there. A plugin is removed by its ✕, by Delete (or Backspace), or by right-click ▸ Remove. Its Preset
 cell opens its presets (`list_presets`, given by the owner): "Default" first, then the user's presets saved in Reaper,
-then its factory presets (a JS effect's library, an AU's read from the plugin; "Factory preset" in their tooltip). A
-VST3 has none.
+then its factory presets (a JS effect's library, an AU's read from the plugin; "Factory preset" in their tooltip; a
+VST3's stay inside the plugin: not listed).
 A note says when the list is re-used from an earlier episode (a change makes it this episode's own), or why a row
 cannot hold plugins. Every change is told by `plugins_changed`; the owner keeps it.
 """
@@ -17,7 +17,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
 
 from easy_saga.core.reaper.reaper_presets import ReaperPreset
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.tables.data_table import DataTable
@@ -142,15 +142,6 @@ class PluginChainPanel(QWidget):
             )
             for preset in self.list_presets(plugin)
         )
-        if plugin.kind == PluginKind.VST3:
-            choices.append(
-                Choice(
-                    self.tr("Presets: not for VST3 plugins yet"),
-                    None,
-                    is_enabled=False,
-                    tooltip=self.tr("A VST3 keeps its presets in another form"),
-                )
-            )
         return choices
 
     def _choose_preset(self, row: _ChainRow, preset_name: str | None) -> None:

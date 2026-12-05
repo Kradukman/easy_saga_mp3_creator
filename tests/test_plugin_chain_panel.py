@@ -130,14 +130,15 @@ def test_a_preset_is_picked_from_the_plugins_presets_default_first(qtbot):
     assert [(choice.text, choice.tooltip) for choice in delay_choices] == [("Default", ""), ("Echo", "Factory preset")]
 
 
-def test_a_vst3_says_its_presets_are_not_read(qtbot):
-    vst3 = ReaperPlugin(PluginKind.VST3, "Pro-Q 3", "FabFilter", "FabFilter Pro-Q 3.vst3", "123")
+def test_a_vst3s_presets_are_listed_like_the_others(qtbot):
+    vst3 = ReaperPlugin(PluginKind.VST3, "Tempo Delay", "Voxengo", "Tempo_Delay.vst3", "123")
     panel, _chains = _build_panel(qtbot, (vst3,))
+    panel.list_presets = lambda plugin: [ReaperPreset("vst3_for_claude", b"1")]
     preset_column = [column.title() for column in panel.chain_table.columns].index("Preset")
 
     choices = panel.chain_table.columns[preset_column].choices.list_choices(panel.chain_table.rows[0])
 
-    assert not choices[-1].is_enabled and choices[-1].text == "Presets: not for VST3 plugins yet"
+    assert [choice.text for choice in choices] == ["Default", "vst3_for_claude"]
 
 
 def test_settings_imported_from_reaper_are_shown_and_a_preset_picked_drops_them(qtbot):

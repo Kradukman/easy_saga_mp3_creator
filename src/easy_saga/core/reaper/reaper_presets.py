@@ -3,12 +3,15 @@
 The user's presets are in Reaper's resource folder, `presets/`, one file per plugin, the same format for every kind
 (the user's Reaper, 2026-12-04/05):
 - VST: `vst-<plugin file name without its extensions>.ini` (`vst-reaeq.ini` for `reaeq.vst.dylib`);
+- VST3: `vst3-<plugin file name without .vst3>.ini` (`vst3-Tempo Delay.ini` for `Tempo Delay.vst3`, which Reaper's
+  plugin list writes `Tempo_Delay.vst3`);
 - AU: `au-<Maker: Plugin>.ini` (`au-Apple: AULowpass.ini`);
 - JS: `js-<effect path, "/" as "_">.ini` (`js-loser_4BandEQ.ini`).
 One `[PresetN]` section per preset, with its `Name=`, its `Len=` (in bytes) and its `Data=` (hex, continued in
 `Data_1=`, `Data_2=`… when long; a byte after `Len` is not part of it). The data is what Reaper writes in a project for
 the plugin with that preset (`reaper_fx_chain.py`):
-- VST: a header (the plugin's pins, then the size of its settings) followed by the settings;
+- VST, VST3: a header (the plugin's pins, then the size of its settings) followed by the settings (and a VST3's, by its
+  name line);
 - AU: a header, Apple's preset plist (its settings), then the preset's name (`frame_au_state`);
 - JS: the effect's slider values as one text line, ending with the preset's name.
 
@@ -17,8 +20,9 @@ The factory presets:
   each padded on its own: the slider values, without the name). Once the effect is opened, Reaper copies them into the
   user's `js-….ini` (its slider lines without the name too): a preset of that file named as one of the library's is
   a factory one. The writer ends a JS preset's line with its name (`reaper_fx_chain.py`);
-- an AU's are inside the plugin: read by loading it (`au_factory_presets.py`), given as `find_factory_presets`.
-A factory preset with the name of one of the user's is left out. VST3 presets are not read.
+- an AU's are inside the plugin: read by loading it (`au_factory_presets.py`), given as `find_factory_presets`;
+- a VST3's are inside the plugin too (Reaper keeps only their names, `vst3-<name>-builtin.ini`): not read.
+A factory preset with the name of one of the user's is left out.
 """
 
 import base64
@@ -60,7 +64,7 @@ FindFactoryPresets = Callable[[ReaperPlugin], list[ReaperPreset]]  # an AU's fac
 def list_presets(
     resource_folder: Path, plugin: ReaperPlugin, find_factory_presets: FindFactoryPresets | None = None
 ) -> list[ReaperPreset]:
-    """The user's presets for the plugin (in their file's order), then its factory presets; none for a VST3."""
+    """The user's presets for the plugin (in their file's order), then its factory presets."""
     preset_file = _get_preset_file(resource_folder, plugin)
     if preset_file is None:
         return []
@@ -99,6 +103,8 @@ def _get_preset_file(resource_folder: Path, plugin: ReaperPlugin) -> Path | None
     presets_folder = resource_folder / "presets"
     if plugin.kind == PluginKind.VST:
         return presets_folder / f"vst-{plugin.key.split('.')[0]}.ini"
+    if plugin.kind == PluginKind.VST3:
+        return presets_folder / f"vst3-{plugin.key.replace('_', ' ').removesuffix('.vst3')}.ini"
     if plugin.kind == PluginKind.AU:
         return presets_folder / f"au-{plugin.key}.ini"
     if plugin.kind == PluginKind.JS:
