@@ -4,8 +4,9 @@ A file is written next to itself first (".tmp"), then renamed over the old one: 
 leaves the old file whole, never half of the new one. Used for the project and episode files, the transcripts, the
 sound library list, the Reaper file list, the AI cache and the waveform cache.
 
-Also how a dated copy is named (`format_file_date`: the configuration's history, the Reaper project backups) and a
-name not taken yet (`find_free_path`: "Episode 1 tidied 2.rpp").
+Also how a dated copy is named (`format_file_date`: the configuration's history, the Reaper project backups), how the
+dated copies of a file are found again (`list_dated_copies`: those backups, Reaper's own timestamped copies) and a name
+not taken yet (`find_free_path`: "Episode 1 tidied 2.rpp").
 """
 
 import json
@@ -60,6 +61,23 @@ def read_json_or_none(file_path: Path, description: str) -> object | None:
 def format_file_date(moment: datetime) -> str:
     """The moment as written in a file name (`FILE_DATE_FORMAT`)."""
     return moment.strftime(FILE_DATE_FORMAT)
+
+
+def list_dated_copies(folder: Path, name_start: str, date_format: str, suffix: str) -> list[tuple[datetime, Path]]:
+    """The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no
+    order. A file whose name only starts the same (another project, a file put there by the user) is left out."""
+    if not folder.is_dir():
+        return []
+    copies = []
+    for copy_path in folder.iterdir():
+        if copy_path.suffix != suffix or not copy_path.stem.startswith(name_start):
+            continue
+        try:
+            moment = datetime.strptime(copy_path.stem.removeprefix(name_start), date_format)
+        except ValueError:
+            continue
+        copies.append((moment, copy_path))
+    return copies
 
 
 def find_free_path(wished_path: Path, number_format: str = " {0}") -> Path:

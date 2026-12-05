@@ -1,5 +1,7 @@
 """Script ▸ Script follows Reaper's playhead: the bar, its message, the lines highlighted, the project read again."""
 
+import os
+
 from PySide6.QtNetwork import QHostAddress, QUdpSocket
 
 from easy_saga.ui.common.reaper.reaper_osc_listener import save_osc_port
@@ -103,6 +105,23 @@ def test_the_project_is_read_again_when_reaper_saves_it(qtbot, tmp_path):
         return _highlighted_lines(script_tab) == [1]
 
     qtbot.waitUntil(is_clip_moved, timeout=5000)
+
+
+def test_a_copy_reaper_autosaved_in_backups_is_read_when_newer_than_the_project(qtbot, tmp_path):
+    (tmp_path / "Backups").mkdir()
+    script_tab, playhead_follow, project_path = _follow(qtbot, tmp_path, [(10, 2, "Good: Bien dormi.")])
+    copy_path = tmp_path / "Backups" / "episode-2026-12-05_103000.rpp-bak"
+
+    copy_path.write_text(_project_text([(40, 2, "Good: Bien dormi.")]), encoding="utf-8")  # moved, not saved yet
+    newer = project_path.stat().st_mtime + 60
+    os.utime(copy_path, (newer, newer))
+
+    def is_copy_read() -> bool:
+        playhead_follow.show_time(41.0)
+        return _highlighted_lines(script_tab) == [1]
+
+    qtbot.waitUntil(is_copy_read, timeout=5000)  # the Backups folder is watched
+    assert "episode-2026-12-05_103000.rpp-bak" in playhead_follow.project_combo.toolTip()
 
 
 def test_the_view_follows_the_playhead_unless_the_user_just_scrolled(qtbot, tmp_path):

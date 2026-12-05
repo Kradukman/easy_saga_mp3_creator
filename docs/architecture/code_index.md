@@ -228,8 +228,8 @@ The values of the configuration files: a class per file, a class per table of th
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
-- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, ml.model_result_cache, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
-- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
+- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, ml.model_result_cache, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
+- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
@@ -1063,6 +1063,13 @@ The clips heard in a Reaper project: where each is in the project, and which par
 - class `ProjectClip`: A heard clip: its place and length in the project, its audio file and where it starts in it, its name.
   - methods: end
 - functions: `list_heard_clips()`: Every heard clip with an audio file, in project order (by position).
+
+## src/easy_saga/core/reaper/reaper_project_files.py
+The file to read for a Reaper project: the newest of the project and the copies Reaper keeps of it.
+- uses: core.common.file_writing
+- used by: ui.episode.script.playhead_follow
+- functions: `list_project_copies()`: The copies Reaper keeps of the project: `<name>.rpp-bak` beside it, and its timestamped Backups copies.; `find_newest_project_file()`: The newest of the project and its copies (by when they were written); the project when it has no newer copy.
+- constants: REAPER_BACKUPS_FOLDER
 
 ## src/easy_saga/core/reaper/reaper_project_reading.py
 A Reaper project (`.rpp`) read to be changed and written back: its tracks, their clips and their folders.
@@ -3260,7 +3267,7 @@ How each line type looks in the app: its translated name (singular and plural), 
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.character_highlight, core.episode.script.playhead_lines, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading, ui.common.reaper.reaper_osc_listener, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.text_view_selections, ui.common.theme.style_state
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.character_highlight, core.episode.script.playhead_lines, core.reaper.reaper_project_clips, core.reaper.reaper_project_files, core.reaper.reaper_project_reading, ui.common.reaper.reaper_osc_listener, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.text_view_selections, ui.common.theme.style_state
 - used by: ui.episode.script.script_tab_widgets
 - class `PlayheadFollow`: The Follow Reaper bar of Script ▸ Script, and the highlight of the lines Reaper plays.
   - signals: followed_project_changed(), reaper_settings_requested()
@@ -3274,6 +3281,7 @@ Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highligh
 - connects: script_view.textChanged → lambda view=script_view: self._note_typing(view)
 - connects: script_view.verticalScrollBar().sliderMoved → self._note_user_move
 - connects: self._reread_timer.timeout → self.read_project
+- connects: self._watcher.directoryChanged → lambda _path: self._reread_timer.start()
 - connects: self._watcher.fileChanged → lambda _path: self._reread_timer.start()
 - connects: self.message_button.clicked → self._on_message_clicked
 - connects: self.project_combo.activated → self._on_project_chosen

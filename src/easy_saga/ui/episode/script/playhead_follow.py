@@ -5,14 +5,17 @@ Shown only while Settings ▸ Reaper's "Follow the script with Reaper's playhead
   episode, `followed_project_changed`);
 - a message when nothing comes from Reaper (its OSC is not set up, or the port is taken): a click asks for Settings ▸
   Reaper (`reaper_settings_requested`); or when no project is chosen.
-The project is read when chosen and again each time Reaper saves it (a file watcher: Reaper replaces the file, so the
-watch is set again). Its heard clips are linked to the script's dialogs once per reading
-(`core/episode/script/playhead_lines.py`); at each playhead time from Reaper (`ui/common/reaper/reaper_osc_listener.py`)
-the dialog played, or the directions and notes between two dialogs, get the setting's color in the editor and the
-read view, and stay in view unless the user scrolled or typed in the last seconds.
+The project is read when chosen and again each time Reaper saves it or writes a copy (a watcher on the file and on its
+Backups folder: Reaper replaces the file, so the watch is set again); the newest of the project and its copies is read
+(`core/reaper/reaper_project_files.py`: with Reaper's autosave on, the user's moves are seen before they save). Its
+heard clips are linked to the script's dialogs once per reading (`core/episode/script/playhead_lines.py`); at each
+playhead time from Reaper (`ui/common/reaper/reaper_osc_listener.py`) the dialog played, or the directions and notes
+between two dialogs, get the setting's color in the editor and the read view, and stay in view unless the user scrolled
+or typed in the last seconds.
 """
 
 import time
+from datetime import datetime
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +33,7 @@ from easy_saga.core.episode.script.playhead_lines import (
     map_dialog_clips,
 )
 from easy_saga.core.reaper.reaper_project_clips import list_heard_clips
+from easy_saga.core.reaper.reaper_project_files import REAPER_BACKUPS_FOLDER, find_newest_project_file
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener
 from easy_saga.ui.common.reaper.reaper_settings import (
@@ -71,6 +75,7 @@ class PlayheadFollow(QObject):
         self._last_user_move = 0.0
         self._watcher = QFileSystemWatcher(self)
         self._watcher.fileChanged.connect(lambda _path: self._reread_timer.start())
+        self._watcher.directoryChanged.connect(lambda _path: self._reread_timer.start())  # a copy in Backups
         self._reread_timer = QTimer(self)
         self._reread_timer.setSingleShot(True)
         self._reread_timer.setInterval(_REREAD_DELAY_MS)
@@ -115,19 +120,27 @@ class PlayheadFollow(QObject):
 
     def read_project(self) -> None:
         """Read the followed project (again) and link its heard clips to the script's dialogs."""
-        if self._watcher.files():
-            self._watcher.removePaths(self._watcher.files())
+        watched_paths = [*self._watcher.files(), *self._watcher.directories()]
+        if watched_paths:
+            self._watcher.removePaths(watched_paths)
         project_path = Path(self.followed_path) if self.followed_path else None
         if project_path is None or not project_path.is_file():
             self._dialog_clips = []
             self._show_message()
             return
-        self._watcher.addPath(str(project_path))  # again: Reaper replaces the file when it saves
+        # Again each time: Reaper replaces the file when it saves, and writes its copies in its Backups folder.
+        self._watcher.addPath(str(project_path))
+        backups_folder = project_path.parent / REAPER_BACKUPS_FOLDER
+        if backups_folder.is_dir():
+            self._watcher.addPath(str(backups_folder))
+        read_path = find_newest_project_file(project_path)
         try:
-            project = read_reaper_project(project_path.read_text(encoding="utf-8"))
+            project = read_reaper_project(read_path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, ValueError):
             self._dialog_clips = []
             return
+        read_time = datetime.fromtimestamp(read_path.stat().st_mtime).strftime("%H:%M:%S")
+        self.project_combo.setToolTip(self.tr("Read: {0} ({1})").format(read_path.name, read_time))
         dialog_lines = self._get_script_lines().dialog_lines
         self._dialog_clips = map_dialog_clips(list_heard_clips(project), self._read_transcripts(), dialog_lines)
         self._show_message()

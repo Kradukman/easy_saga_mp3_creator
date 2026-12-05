@@ -2056,135 +2056,135 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="165"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="166"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="179"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="183"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="184"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="186"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="187"/>
         <source>Presets not found in Reaper&apos;s folder (default settings used): {0}</source>
         <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="203"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="204"/>
         <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
         <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="160"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="196"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="423"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="197"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="424"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="198"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="199"/>
         <source>A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.</source>
         <translation>Un premier montage de l’épisode pour Reaper, dans l’ordre du script, à partir de ce qui est choisi ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="200"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="201"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_names.py" line="25"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="217"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="218"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="210"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="211"/>
         <source>Set plugins on character folder track</source>
         <translation>Placer les plugins sur la piste dossier du personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="213"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="214"/>
         <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Edit and Mix ▸ Characters. Reaper loads them with their default settings.</source>
         <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage et mixage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="220"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="221"/>
         <source>A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 is heard.</source>
         <translation>Un dossier Sound design avec les sons à utiliser de chaque son du script (onglet Sound design). Chaque son prend sa place entre les dialogues ; ses sons commencent ensemble, une piste chacun : seul Son 1 est audible.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="226"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="226"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="227"/>
         <source>Places</source>
         <translation>Lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="229"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="230"/>
         <source>Each place of the script (Edit and Mix ▸ Places) gets a container with its plugins, named after it: its effects play while the montage is in that place and are bypassed elsewhere. Not with a track per rush, whose clips do not follow the script.</source>
         <translation>Chaque lieu du script (Montage et mixage ▸ Lieux) reçoit un conteneur portant son nom avec ses plugins : ses effets jouent tant que le montage est dans ce lieu et sont contournés ailleurs. Pas avec une piste par rush, dont les clips ne suivent pas le script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="234"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="235"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="235"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="268"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="275"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="236"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="269"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="276"/>
         <source>Open in Reaper</source>
         <translation>Ouvrir dans Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="252"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="253"/>
         <source>No backup: {0}</source>
         <translation>Pas de sauvegarde : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="268"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="269"/>
         <source>{0} no longer exists.</source>
         <translation>{0} n&apos;existe plus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="276"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="277"/>
         <source>No application opens Reaper projects on this computer: is Reaper installed?</source>
         <translation>Aucune application n&apos;ouvre les projets Reaper sur cet ordinateur : Reaper est-il installé ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="286"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="287"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="288"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="289"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="406"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="407"/>
         <source>{0}; {1} places</source>
         <translation>{0} ; {1} lieux</translation>
     </message>
@@ -2245,12 +2245,12 @@
         <translation>Son</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="396"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="397"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="401"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="402"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
     </message>
@@ -2805,42 +2805,47 @@ Sauvegarde : {2}</translation>
 <context>
     <name>PlayheadFollow</name>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="150"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="143"/>
+        <source>Read: {0} ({1})</source>
+        <translation>Lu : {0} ({1})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/playhead_follow.py" line="163"/>
         <source>Follow Reaper:</source>
         <translation>Suivre Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="151"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="164"/>
         <source>Open Settings ▸ Reaper</source>
         <translation>Ouvrir Réglages ▸ Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="181"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="194"/>
         <source>Choose the project…</source>
         <translation>Choisir le projet…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="185"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="198"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="193"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="206"/>
         <source>Reaper project to follow</source>
         <translation>Projet Reaper à suivre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="193"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="206"/>
         <source>Reaper projects (*.rpp)</source>
         <translation>Projets Reaper (*.rpp)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="204"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="217"/>
         <source>Nothing comes from Reaper yet: set up its OSC (click)</source>
         <translation>Rien ne vient encore de Reaper : configurez son OSC (cliquez)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="206"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="219"/>
         <source>Choose the Reaper project to follow</source>
         <translation>Choisissez le projet Reaper à suivre</translation>
     </message>
@@ -2991,17 +2996,17 @@ Sauvegarde : {2}</translation>
 <context>
     <name>PluginChainsTab</name>
     <message>
-        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="73"/>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="74"/>
         <source>Choose a row.</source>
         <translation>Choisissez une ligne.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="92"/>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="93"/>
         <source>Re-use the plugins of</source>
         <translation>Réutiliser les plugins de</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="124"/>
+        <location filename="../ui/episode/montage/plugin_chains_tab.py" line="125"/>
         <source>Re-used from {0} (earlier episode); a change makes it this episode&apos;s own.</source>
         <translation>Réutilisés de {0} (épisode précédent) ; une modification les rend propres à cet épisode.</translation>
     </message>

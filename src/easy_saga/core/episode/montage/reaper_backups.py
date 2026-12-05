@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from easy_saga.core.common.file_writing import FILE_DATE_FORMAT
+from easy_saga.core.common.file_writing import FILE_DATE_FORMAT, list_dated_copies
 from easy_saga.core.episode.montage.reaper_project_tidying import REAPER_BACKUPS_FOLDER_NAME, build_backup_path
 
 
@@ -37,16 +37,8 @@ def back_up_reaper_project(project_folder: Path, episode_id: str, reaper_project
 def list_project_backups(project_folder: Path, episode_id: str, reaper_project_path: Path) -> list[ProjectBackup]:
     """The episode's backups of this project (same name, then its date: see `build_backup_path`), newest first."""
     backups_folder = project_folder / REAPER_BACKUPS_FOLDER_NAME / episode_id
-    if not backups_folder.is_dir():
-        return []
-    name_start = f"{reaper_project_path.stem} "
-    backups = []
-    for backup_path in backups_folder.iterdir():
-        if backup_path.suffix != reaper_project_path.suffix or not backup_path.stem.startswith(name_start):
-            continue
-        try:
-            moment = datetime.strptime(backup_path.stem.removeprefix(name_start), FILE_DATE_FORMAT)
-        except ValueError:  # another project whose name starts the same, or a file the user put there
-            continue
-        backups.append(ProjectBackup(backup_path, moment))
+    copies = list_dated_copies(
+        backups_folder, f"{reaper_project_path.stem} ", FILE_DATE_FORMAT, reaper_project_path.suffix
+    )
+    backups = [ProjectBackup(backup_path, moment) for moment, backup_path in copies]
     return sorted(backups, key=lambda backup: backup.moment, reverse=True)

@@ -566,7 +566,10 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `attach_playhead_follow` at the end of `build_script_tab_widgets`): shown while Settings ▸ Reaper's follow is on; a
   bar (project combo: the episode's `montage_project_paths` + Browse…, saved as `Episode.followed_reaper_project`
   through `followed_project_changed`; a message whose click → `reaper_settings_requested` → `EpisodePages` →
-  `MainWindow.show_reaper_settings`). The project is read when chosen and when Reaper saves it (`QFileSystemWatcher`);
+  `MainWindow.show_reaper_settings`). The project is read when chosen and when Reaper saves it or writes a copy
+(`QFileSystemWatcher` on the file and its `Backups` folder), from the newest of the project and its copies
+(`core/reaper/reaper_project_files.find_newest_project_file`, Reaper's dated copies found by
+`file_writing.list_dated_copies`, shared with `reaper_backups.list_project_backups`);
   `core/episode/script/playhead_lines.py` (`map_dialog_clips`: heard clip → dialog by its rush's transcript, else by
   its name; `find_playhead_lines`: the dialogs played, or the directions and notes between) → a third
   `SelectionLayers` layer (`set_playhead_ranges` in both views), kept in view unless the user scrolled or typed < 3 s.
