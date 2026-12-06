@@ -21,6 +21,7 @@ from easy_saga.core.episode.montage.reaper_project_tidying import (
     apply_tidying,
     build_backup_path,
     choose_tidied_project_path,
+    find_characters_folder,
     list_project_tracks,
     plan_tidying,
     recognize_track_kind,
@@ -299,3 +300,12 @@ def test_a_montage_with_plain_tracks_per_character_is_tidied_too():
     tidied, _summary = _tidy(_project(joe))
 
     assert _describe(tidied) == [("Characters", [], False), ("Joe", [], False), ("Joe 1", [0, 4, 8], False)]
+
+
+def test_the_characters_folder_is_found_by_its_name():
+    project = _project(_joe(_track("Good take 1", 0)), characters_folder_name="Personnages")
+
+    characters = find_characters_folder(project)
+
+    assert characters is not None and project.tracks[characters.index].name == "Personnages"
+    assert find_characters_folder(_project(_joe(_track("Good take 1", 0)), characters_folder_name="Voices")) is None

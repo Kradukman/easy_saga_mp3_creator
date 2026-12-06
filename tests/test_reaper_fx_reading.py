@@ -3,7 +3,12 @@
 from easy_saga.core.reaper.reaper_plugins import PluginKind
 from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, build_place_target
-from easy_saga.core.episode.montage.reaper_fx_reading import list_tracks_with_plugins, match_track
+from easy_saga.core.episode.montage.reaper_fx_reading import (
+    EffectOpening,
+    list_effect_openings,
+    list_tracks_with_plugins,
+    match_track,
+)
 from easy_saga.core.episode.montage.script_places import ScriptPlace
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
@@ -113,3 +118,15 @@ def test_a_container_named_after_nothing_goes_where_its_track_goes():
         ("Container", ChainTarget("c1")),  # Reaper's own name: the track's (Obiwan's)
         ("Forêt", build_place_target("foret")),
     ]
+
+
+def test_a_tracks_effects_are_listed_by_their_opening_line_containers_by_their_name():
+    places, obiwan, obiwan_1, _music = read_reaper_project(PLACES_PROJECT_TEXT).tracks
+
+    openings = list_effect_openings(places)
+
+    assert [(opening.name, opening.is_container) for opening in openings] == [("Taverne", True), ("Forêt", True)]
+    assert all(places.lines[opening.line_index].strip().startswith("<CONTAINER") for opening in openings)
+    assert [opening.name for opening in list_effect_openings(obiwan)] == ["ReaPitch"]  # its automation is not one
+    assert list_effect_openings(obiwan_1) == []
+    assert isinstance(openings[0], EffectOpening)

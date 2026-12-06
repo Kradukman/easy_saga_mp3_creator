@@ -38,6 +38,7 @@ from easy_saga.core.reaper.reaper_project_reading import (
     TrackNode,
     build_empty_track,
     build_track_tree,
+    rebuild_tracks,
 )
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.project.project_model import ProjectCharacter
@@ -194,17 +195,21 @@ def apply_tidying(
 ) -> tuple[ReaperProject, TidyingSummary]:
     """The tidied project, keeping the asked tracks in `kept_indexes`, and what changed."""
     flat_nodes = flatten_tree(_prune(plan.nodes, kept_indexes, []), lambda node: node.children)
-    new_index_by_old = {
-        node.index: new_index for new_index, (node, _depth) in enumerate(flat_nodes) if node.index is not None
-    }
-    tracks = tuple(
-        node.track.with_depth_change(depth_change).with_receive_sources(new_index_by_old)
-        for node, depth_change in flat_nodes
-    )
-    removed_indexes = [index for index in range(len(plan.project.tracks)) if index not in new_index_by_old]
+    tracks = rebuild_tracks([(node.index, node.track, depth_change) for node, depth_change in flat_nodes])
+    kept_old_indexes = {node.index for node, _depth in flat_nodes if node.index is not None}
+    removed_indexes = [index for index in range(len(plan.project.tracks)) if index not in kept_old_indexes]
     folders_removed = sum(plan.project.tracks[index].depth_change > 0 for index in removed_indexes)
     summary = TidyingSummary(plan.clips_moved, len(removed_indexes) - folders_removed, folders_removed)
     return replace(plan.project, tracks=tracks), summary
+
+
+def find_characters_folder(project: ReaperProject) -> TrackNode | None:
+    """The project's folder holding the characters' folders ("Characters", "Personnages"…), or None."""
+    for node in build_track_tree(project.tracks):
+        name = project.tracks[node.index].name
+        if node.children and fold_text(name.strip()) in _CHARACTERS_FOLDER_NAMES:
+            return node
+    return None
 
 
 def build_backup_path(project_folder: Path, episode_id: str, reaper_project_path: Path, moment: datetime) -> Path:

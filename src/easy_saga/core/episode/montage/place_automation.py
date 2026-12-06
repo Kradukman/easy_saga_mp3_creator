@@ -25,6 +25,7 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.script.playhead_lines import map_dialog_clips
 from easy_saga.core.reaper.reaper_envelopes import (
     CONTAINER_PARAMETER_COUNT,
+    AutomationMode,
     EFFECT_BYPASSED,
     EFFECT_PLAYS,
     SEND_HEARD,
@@ -33,6 +34,7 @@ from easy_saga.core.reaper.reaper_envelopes import (
     build_switch_points,
     replace_envelope_points,
     write_bypass_envelope,
+    write_points_in_mode,
 )
 from easy_saga.core.reaper.reaper_project_clips import list_heard_clips
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject, ReaperTrack
@@ -81,10 +83,7 @@ def move_place_automation(
 ) -> AutomationMove:
     """The project with each place's switching where its dialogs are now (see the module's docstring);
     `project_folder`: where the rushes named alone in the project are."""
-    clips = list_heard_clips(project, project_folder)
-    dialog_clips = map_dialog_clips(clips, script.transcripts, script.dialog_lines)
-    slots = [PlacedSlot(clip.dialog_line_index, clip.position, clip.end) for clip in dialog_clips]
-    ranges = build_place_ranges(slots, script.place_lines)
+    ranges = list_project_place_ranges(project, script, project_folder)
     moved_keys: set[str] = set()
     tracks = []
     for track in project.tracks:
@@ -94,6 +93,60 @@ def move_place_automation(
     moved_names = tuple(place.name for place in script.places if place.key in moved_keys)
     missing_names = tuple(place.name for place in script.places if place.key not in moved_keys)
     return AutomationMove(replace(project, tracks=tuple(tracks)), moved_names, missing_names)
+
+
+def list_project_place_ranges(
+    project: ReaperProject, script: PlaceScript, project_folder: Path | None = None
+) -> list[PlaceRange]:
+    """When each place is heard in the project now: its heard clips linked to their dialogs (by their rush, else
+    their name), each dialog in its place."""
+    clips = list_heard_clips(project, project_folder)
+    dialog_clips = map_dialog_clips(clips, script.transcripts, script.dialog_lines)
+    slots = [PlacedSlot(clip.dialog_line_index, clip.position, clip.end) for clip in dialog_clips]
+    return build_place_ranges(slots, script.place_lines)
+
+
+def set_effect_bypass(
+    lines: list[str],
+    opening_index: int,
+    effect_name: str,
+    points: Sequence[EnvelopePoint],
+    mode: AutomationMode = AutomationMode.OVERWRITE,
+    new_parameter: int | str | None = CONTAINER_PARAMETER_COUNT,
+) -> tuple[list[str], bool]:
+    """The effect (or container) opened at `opening_index` in a track's lines, with these bypass points: its bypass
+    envelope (after it, before its `WAK`) written in `mode`, or one added. `new_parameter` is the number written in an
+    added envelope (a container: 0; "" none); None: none is added (the effect's number is unknown). Also whether it is
+    set."""
+    envelope_range, plugin_end_index = _find_bypass_envelope(lines, opening_index)
+    if envelope_range is not None:
+        start, end = envelope_range
+        written = write_points_in_mode(lines[start : end + 1], points, mode)
+        return [*lines[:start], *written, *lines[end + 1 :]], True
+    if new_parameter is None or plugin_end_index is None:
+        return lines, False
+    indent = indent_of(lines[opening_index])
+    new_envelope = write_bypass_envelope(new_parameter, effect_name, points, indent, _INDENT_STEP)
+    return [*lines[:plugin_end_index], *new_envelope, *lines[plugin_end_index:]], True
+
+
+def has_bypass_envelope(lines: Sequence[str], opening_index: int) -> bool:
+    """Whether the effect opened at `opening_index` already has its bypass automated."""
+    return _find_bypass_envelope(lines, opening_index)[0] is not None
+
+
+def _find_bypass_envelope(lines: Sequence[str], opening_index: int) -> tuple[tuple[int, int] | None, int | None]:
+    """The effect's bypass envelope (its first and last lines), and its `WAK` line (where an envelope is added)."""
+    indent = indent_of(lines[opening_index])
+    line_index = find_chunk_end(lines, opening_index) + 1
+    while line_index < len(lines) and indent_of(lines[line_index]) == indent:
+        stripped = lines[line_index].strip()
+        if _is_bypass_envelope(stripped):
+            return (line_index, find_chunk_end(lines, line_index)), None
+        if stripped.startswith(_PLUGIN_END):
+            return None, line_index
+        line_index = find_chunk_end(lines, line_index) + 1 if stripped.startswith("<") else line_index + 1
+    return None, None
 
 
 def _move_track(
@@ -106,7 +159,7 @@ def _move_track(
     lines = list(track.lines)
     for container_index, place in reversed(containers):  # from the end: the indexes before stay right
         times = list_place_times(ranges, place.key)
-        lines = _move_container_bypass(
+        lines, _is_set = set_effect_bypass(
             lines, container_index, place.name, build_switch_points(times, EFFECT_PLAYS, EFFECT_BYPASSED)
         )
     if len(containers) == 1:
@@ -124,26 +177,6 @@ def _list_place_containers(track: ReaperTrack, places: Sequence[ScriptPlace]) ->
         if place is not None:
             containers.append((line_index, place))
     return containers
-
-
-def _move_container_bypass(
-    lines: list[str], container_index: int, place_name: str, points: Sequence[EnvelopePoint]
-) -> list[str]:
-    """The container's bypass envelope (after it, before its `WAK`) with these points, added when it had none."""
-    container_end = find_chunk_end(lines, container_index)
-    indent = indent_of(lines[container_index])
-    line_index = container_end + 1
-    while line_index < len(lines) and indent_of(lines[line_index]) == indent:
-        stripped = lines[line_index].strip()
-        if _is_bypass_envelope(stripped):
-            envelope_end = find_chunk_end(lines, line_index)
-            moved = replace_envelope_points(lines[line_index : envelope_end + 1], points)
-            return [*lines[:line_index], *moved, *lines[envelope_end + 1 :]]
-        if stripped.startswith(_PLUGIN_END):
-            new_envelope = write_bypass_envelope(CONTAINER_PARAMETER_COUNT, place_name, points, indent, _INDENT_STEP)
-            return [*lines[:line_index], *new_envelope, *lines[line_index:]]
-        line_index = find_chunk_end(lines, line_index) + 1 if stripped.startswith("<") else line_index + 1
-    return lines
 
 
 def _move_send_volume(lines: list[str], points: Sequence[EnvelopePoint]) -> list[str]:

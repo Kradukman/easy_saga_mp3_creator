@@ -11,7 +11,7 @@ from a folder (a place's) has `AUXRECV <the folder's index>` and, when its volum
 (`core/reaper/reaper_envelopes.py`). The audio files are referenced, never copied or changed.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,12 +54,24 @@ class _FlatTrack:
 def write_reaper_project(montage_plan: MontagePlan, find_preset: FindPreset | None = None) -> str:
     """The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets)."""
     lines = ['<REAPER_PROJECT 0.1 "7.0" 0']
-    flat_tracks = _flatten_folders(montage_plan.list_folders())
-    folder_indexes = _index_folders(flat_tracks)
-    for flat_track in flat_tracks:
-        lines.extend(_write_track(flat_track, montage_plan.clip_fade_seconds, find_preset, folder_indexes))
+    for track_lines in write_montage_tracks(montage_plan.list_folders(), montage_plan.clip_fade_seconds, find_preset):
+        lines.extend(track_lines)
     lines.append(">")
     return "\n".join(lines) + "\n"
+
+
+def write_montage_tracks(
+    folders: Sequence[MontageFolder],
+    fade_seconds: float,
+    find_preset: FindPreset | None = None,
+    source_indexes: Mapping[str, int] | None = None,
+) -> list[list[str]]:
+    """The lines of each track of these folders, in Reaper's order (a track's lines as a project read from disk holds
+    them: `reaper_project_reading.ReaperTrack`). A send goes to the folder of its name among them, or to the index
+    `source_indexes` gives (a folder already in a project the tracks are added to)."""
+    flat_tracks = _flatten_folders(folders)
+    folder_indexes = {**_index_folders(flat_tracks), **(source_indexes or {})}
+    return [_write_track(flat_track, fade_seconds, find_preset, folder_indexes) for flat_track in flat_tracks]
 
 
 def save_reaper_project(montage_plan: MontagePlan, project_path: Path, find_preset: FindPreset | None = None) -> None:

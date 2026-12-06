@@ -8,6 +8,7 @@ was, so a project read then written without a change is the same text. Reaper wr
 settings, and its tracks one after the other: what comes before the first track and after the last one is kept as is.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from easy_saga.core.reaper.reaper_text import quote_for_reaper, split_reaper_line
@@ -211,6 +212,19 @@ def build_track_tree(tracks: tuple[ReaperTrack, ...]) -> tuple[TrackNode, ...]:
     while open_folders:
         _close_folder(open_folders, root_children)
     return tuple(root_children)
+
+
+def rebuild_tracks(flat_tracks: Sequence[tuple[int | None, ReaperTrack, int]]) -> tuple[ReaperTrack, ...]:
+    """The tracks in a new order (`(index in the project or None for a new track, track, folder depth change)`, as
+    `reaper_folders.flatten_tree` gives them): each gets its ISBUS, and each send its source's new index (a send whose
+    source is gone is removed). A new track's sends are written with the project's old indexes: they follow too."""
+    new_index_by_old = {
+        index: new_index for new_index, (index, _track, _depth) in enumerate(flat_tracks) if index is not None
+    }
+    return tuple(
+        track.with_depth_change(depth_change).with_receive_sources(new_index_by_old)
+        for _index, track, depth_change in flat_tracks
+    )
 
 
 def build_empty_track(name: str) -> ReaperTrack:

@@ -24,7 +24,7 @@ from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split
 from easy_saga.core.reaper.reaper_text import find_chunk_end, split_reaper_line
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID, ChainTarget, build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace, match_place
-from easy_saga.core.reaper.reaper_project_reading import ReaperProject, TrackNode, build_track_tree
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject, ReaperTrack, TrackNode, build_track_tree
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.project.project_model import ProjectCharacter
 
@@ -34,6 +34,7 @@ _UID_WORD = 5
 _NAME_PREFIXES = {"VST3": PluginKind.VST3, "VST3i": PluginKind.VST3, "VST": PluginKind.VST, "VSTi": PluginKind.VST}
 _CONTAINER_TAG = "CONTAINER"
 _CONTAINER_NAME_WORD = 2  # `<CONTAINER Container Taverne`: Reaper's kind, then the name the user gave
+_FX_CHAIN_OPENING = "<FXCHAIN"  # a track's effects (not its input effects, `<FXCHAIN_REC`)
 _NOT_PLUGIN_TAGS = ("IN_PINS", "OUT_PINS")  # a container's pins; an envelope's tag ends with "ENV"
 
 
@@ -197,6 +198,43 @@ def _match_setup(track_name: str, character: ProjectCharacter) -> str:
         if build_whole_word_pattern([setup.name, *setup.markers]).search(track_name):
             return setup.setup_id
     return CHARACTER_FOLDER_SETUP_ID
+
+
+@dataclass(frozen=True)
+class EffectOpening:
+    """An effect (or container) of a track's chain: the line it opens on in `ReaperTrack.lines`, its name."""
+
+    line_index: int
+    name: str
+    is_container: bool
+
+
+def list_effect_openings(track: ReaperTrack) -> list[EffectOpening]:
+    """The effects and containers directly in the track's chain, in chain order (envelopes and pins left out, as
+    `read_fx_chain` does)."""
+    lines = track.lines
+    chain_index = next(
+        (index for index, line in enumerate(lines) if line.strip().split(" ")[0] == _FX_CHAIN_OPENING), None
+    )
+    if chain_index is None:
+        return []
+    chain_end = find_chunk_end(lines, chain_index)
+    openings = []
+    line_index = chain_index + 1
+    while line_index < chain_end:
+        stripped = lines[line_index].strip()
+        if not stripped.startswith("<"):
+            line_index += 1
+            continue
+        chunk_end = find_chunk_end(lines, line_index)
+        tag = stripped.split(maxsplit=1)[0].removeprefix("<")
+        if tag == _CONTAINER_TAG:
+            openings.append(EffectOpening(line_index, read_container_name(stripped), True))
+        elif not tag.endswith("ENV") and tag not in _NOT_PLUGIN_TAGS:
+            plugin = _read_plugin([line.strip() for line in lines[line_index:chunk_end]])
+            openings.append(EffectOpening(line_index, plugin.name if plugin is not None else tag, False))
+        line_index = chunk_end + 1
+    return openings
 
 
 def read_container_name(opening_line: str) -> str:

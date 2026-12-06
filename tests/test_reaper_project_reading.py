@@ -6,8 +6,10 @@ from easy_saga.core.episode.montage.montage_model import MontageClip, MontageFol
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.reaper.reaper_project_reading import (
     TrackNode,
+    build_empty_track,
     build_track_tree,
     read_reaper_project,
+    rebuild_tracks,
     write_reaper_project_text,
 )
 
@@ -111,3 +113,14 @@ def _plan():
     )
     characters = MontageFolder("Characters", (MontageFolder("Joe", (good_takes,)),), (MontageTrack("Neli", ()),))
     return MontagePlan(characters, 0.25)
+
+
+def test_tracks_rebuilt_in_a_new_order_get_their_folders_and_their_receives_follow():
+    joe, neli = read_reaper_project(_REAPER_TEXT).tracks
+    new_folder = build_empty_track("Places")
+
+    rebuilt = rebuild_tracks([(None, new_folder, 1), (1, neli, 0), (0, joe, -1)])
+
+    assert [track.name for track in rebuilt] == ["Places", "Neli", 'Joe "the" 1']
+    assert [track.depth_change for track in rebuilt] == [1, 0, -1]
+    assert rebuilt[1].receive_sources == (2,)  # Joe, sent to Neli, is now the third track

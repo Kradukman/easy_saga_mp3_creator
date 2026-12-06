@@ -3,11 +3,23 @@
 from easy_saga.core.reaper.reaper_envelopes import (
     EFFECT_BYPASSED,
     EFFECT_PLAYS,
+    AutomationMode,
     build_switch_points,
+    read_envelope_points,
     replace_envelope_points,
     write_bypass_envelope,
+    write_points_in_mode,
     write_send_volume_envelope,
 )
+
+# A bypass automated by the user from 1' to 2' (a point with Reaper's extra fields).
+_USERS_ENVELOPE = [
+    '      <PARMENV 2:bypass 0 1 0.5 "Bypass / Lowpass"',
+    "        ARM 1",
+    "        PT 60 0 1",
+    "        PT 120 1 1 0 1",
+    "      >",
+]
 
 
 def test_switch_points_play_inside_the_ranges_and_join_ranges_that_touch():
@@ -58,5 +70,31 @@ def test_moving_an_envelope_replaces_only_its_points():
         *envelope_lines[:3],
         "        PT 0.00000000 0 1",
         "        PT 500.00000000 1 1",
+        "      >",
+    ]
+
+
+def test_a_bypass_without_a_parameter_number_is_written_bare():
+    assert write_bypass_envelope("", "ReaEQ", ((0.0, 0.0),), "", "  ")[0] == '<PARMENV :bypass 0 1 0.5 "Bypass / ReaEQ"'
+
+
+def test_the_points_are_read_without_their_extra_fields():
+    assert read_envelope_points(_USERS_ENVELOPE) == [(60.0, 0.0), (120.0, 1.0)]
+
+
+def test_the_users_points_are_kept_overwritten_or_followed_by_the_new_ones():
+    new_points = ((0.0, 1.0), (100.0, 0.0), (150.0, 1.0), (200.0, 0.0))
+
+    kept = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.KEEP)
+    overwritten = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.OVERWRITE)
+    after = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.AFTER)
+
+    assert kept == _USERS_ENVELOPE
+    assert read_envelope_points(overwritten) == list(new_points)
+    assert after == [
+        *_USERS_ENVELOPE[:4],  # the user's lines as they were
+        "        PT 120.00000000 0 1",  # from 2', the value the new points have there
+        "        PT 150.00000000 1 1",
+        "        PT 200.00000000 0 1",
         "      >",
     ]
