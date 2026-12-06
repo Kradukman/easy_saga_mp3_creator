@@ -4,7 +4,7 @@
   (see `core/episode/script/editing/element_type_navigation.py`); in the middle of a line, a split.
 - Tab / Shift+Tab: cycles the type of the line (origin, Indication, Sound design, Music);
   with selected words in a dialog, cycles their type; with selected lines, their type.
-- Character lines propose the known character names (`line_name_completer.py`).
+- Character and Place lines propose the known names (`line_name_completer.py`).
 - In the "original formatting" layout, Ctrl+B / Ctrl+I / Ctrl+U format the selected words.
 - Copy / Cut / Paste keep the type of each line, also from one episode to another (`editor_clipboard.py`).
 - Esc asks for the read view. In the read view (read-only, no type column) a click asks to edit there.
@@ -40,7 +40,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.editor import editor_clipboard, editor_user_formatting
-from easy_saga.ui.episode.script.editor.line_name_completer import CharacterNameCompleter
+from easy_saga.ui.episode.script.editor.line_name_completer import LineNameCompleter
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     EditorLineState,
     build_user_format,
@@ -101,7 +101,7 @@ class ScriptEditor(QTextEdit):
         self._change_timer.timeout.connect(self.elements_changed)
         self.document().contentsChanged.connect(self._change_timer.start)
         self.cursorPositionChanged.connect(self._on_cursor_moved)
-        self.name_completer = CharacterNameCompleter(self)
+        self.name_completer = LineNameCompleter(self)
         self.name_completer.name_chosen.connect(self._insert_completion)
         self._line_types = EditorLineTypes(self, self._build_block_format, self._highlighter.rehighlightBlock)
         self._context_menu_extender: ContextMenuExtender | None = None
@@ -265,9 +265,9 @@ class ScriptEditor(QTextEdit):
         self._highlighter.set_name_formats(character_formats, cue_formats)
         self._rehighlight_without_change()
 
-    def set_character_names(self, character_names: tuple[str, ...]) -> None:
-        """Names proposed while typing a Character line."""
-        self.name_completer.set_names(character_names)
+    def set_proposed_names(self, character_names: tuple[str, ...], place_names: tuple[str, ...]) -> None:
+        """Names proposed while typing a Character line, and while typing a Place line."""
+        self.name_completer.set_names(character_names, place_names)
 
     def set_page_layout(self, page_layout: ScriptPageLayout) -> None:
         """Lay out every line with this layout (the undo history is reset: indents are document formats).
@@ -458,19 +458,16 @@ class ScriptEditor(QTextEdit):
         show_menu(context_menu, self.viewport().mapToGlobal(menu_position))
 
     def _update_completion(self) -> None:
-        """In a Character line, propose the names starting like what is typed."""
+        """In a Character or Place line, propose the names starting like what is typed."""
         block = self.textCursor().block()
-        if is_cue_type(read_line_state(block).element_type):
-            self.name_completer.propose_for(block.text().strip())
-        else:
-            self.name_completer.hide()
+        self.name_completer.propose_for(read_line_state(block).element_type, block.text())
 
-    def _insert_completion(self, character_name: str) -> None:
-        """The chosen name replaces the typed one, then Return goes on to the dialog."""
+    def _insert_completion(self, chosen_name: str) -> None:
+        """The chosen name replaces the typed one, then Return goes on (to the dialog after a character)."""
         text_cursor = self.textCursor()
         text_cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock)
         text_cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
-        text_cursor.insertText(character_name)
+        text_cursor.insertText(chosen_name)
         self.setTextCursor(text_cursor)
         self._line_types.insert_next_line()
 

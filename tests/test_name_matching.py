@@ -1,3 +1,4 @@
+from easy_saga.core.episode.montage.script_places import build_place_key
 from easy_saga.core.episode.script.name_matching import (
     add_missing_names,
     build_whole_word_pattern,
@@ -32,3 +33,7 @@ def test_whole_word_pattern_without_names_finds_nothing():
 
 def test_missing_names_are_added_once_after_the_names():
     assert add_missing_names(("Joe", "Élise"), ["elise", "Tom", "TOM", "Ana"]) == ("Joe", "Élise", "Tom", "Ana")
+
+
+def test_missing_names_can_be_compared_by_another_key():
+    assert add_missing_names(("Taverne",), ["[taverne]", "Cave"], key=build_place_key) == ("Taverne", "Cave")

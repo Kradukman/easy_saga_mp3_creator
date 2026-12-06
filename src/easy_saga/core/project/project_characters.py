@@ -22,7 +22,8 @@ from easy_saga.core.project.project_model import (
     build_corrected_script,
     build_new_id,
 )
-from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.montage.script_places import build_place_key, list_places
+from easy_saga.core.episode.script.name_matching import add_missing_names, name_key
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name
 from easy_saga.core.episode.script.character_suggestions import (
@@ -237,12 +238,17 @@ def with_characters_merged(project: Project, kept_character_id: str, merged_char
 def list_project_name_knowledge(
     project: Project, summaries: list[EpisodeCharacterSummary] | None = None
 ) -> dict[str, ProjectNameKnowledge]:
-    """For each episode id, what the *other* episodes know about names (their names, merges, "different" answers)."""
+    """For each episode id, what the *other* episodes know about names (their names, merges, "different" answers,
+    places)."""
     summaries = summaries if summaries is not None else summarize_episodes(project)
     dismissed_pairs = _list_all_dismissed_pairs(project)
     same_character_names = tuple(
         (character.name, *character.script_names) for character in project.characters if character.script_names
     )
+    place_names_by_episode_id = {
+        summary.episode.episode_id: tuple(place.name for place in list_places(summary.corrected_script))
+        for summary in summaries
+    }  # read once per episode, shared by every other episode's knowledge
     knowledge_by_episode_id = {}
     for summary in summaries:
         other_summaries = [other for other in summaries if other.episode.episode_id != summary.episode.episode_id]
@@ -255,6 +261,11 @@ def list_project_name_knowledge(
             ),
             dismissed_pairs=dismissed_pairs,
             same_character_names=same_character_names,
+            place_names=add_missing_names(
+                (),
+                (name for other in other_summaries for name in place_names_by_episode_id[other.episode.episode_id]),
+                key=build_place_key,
+            ),
         )
     return knowledge_by_episode_id
 

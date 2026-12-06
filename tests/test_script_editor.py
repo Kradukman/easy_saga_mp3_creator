@@ -126,7 +126,7 @@ def test_type_change_is_undone_with_the_standard_shortcut(qtbot):
 
 def test_character_lines_propose_known_names(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "Hi.")])
-    script_editor.set_character_names(("Coquelicot", "Jerefa"))
+    script_editor.set_proposed_names(("Coquelicot", "Jerefa"), ("Cave",))
     script_editor.show()
     _press(qtbot, script_editor, Qt.Key.Key_Return)  # Dialog -> Character
     _type_line(qtbot, script_editor, "coq")
@@ -134,6 +134,31 @@ def test_character_lines_propose_known_names(qtbot):
     script_editor.name_completer.completer.activated[str].emit("Coquelicot")
     assert script_editor.get_elements()[-1:] == [ScriptElement(Type.CHARACTER, "Coquelicot")]
     assert read_line_state(script_editor.textCursor().block()).element_type == Type.DIALOG
+
+
+def test_place_lines_propose_known_places_without_their_brackets(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.PLACE, "")])
+    script_editor.set_proposed_names(("Ambre",), ("Ambiance taverne", "Cave"))
+    script_editor.show()
+    _type_line(qtbot, script_editor, "[amb")
+    popup_model = script_editor.name_completer.completer.completionModel()
+    assert script_editor.name_completer.is_shown()
+    assert [popup_model.index(row, 0).data() for row in range(popup_model.rowCount())] == ["Ambiance taverne"]
+    script_editor.name_completer.completer.activated[str].emit("Ambiance taverne")
+    assert script_editor.get_elements()[0] == ScriptElement(Type.PLACE, "Ambiance taverne")
+
+
+def test_a_known_place_or_a_dialog_proposes_nothing(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.PLACE, "")])
+    script_editor.set_proposed_names(("Cassandre",), ("Cave",))
+    script_editor.show()
+    _type_line(qtbot, script_editor, "Cave")
+    assert not script_editor.name_completer.is_shown()
+    dialog_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "")])
+    dialog_editor.set_proposed_names(("Cassandre",), ("Cave",))
+    dialog_editor.show()
+    _type_line(qtbot, dialog_editor, "Ca")
+    assert not dialog_editor.name_completer.is_shown()
 
 
 def test_layout_change_moves_the_lines_but_keeps_the_elements(qtbot):

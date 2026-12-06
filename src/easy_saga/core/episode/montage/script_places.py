@@ -45,6 +45,11 @@ def list_place_lines(analyzed_script: AnalyzedScript) -> PlaceLines:
     return PlaceLines(place_keys_by_line, scene_line_indexes)
 
 
+def read_place_name(line_text: str) -> str:
+    """The name a place line gives, without its framing ("[Ambiance taverne]" → "Ambiance taverne")."""
+    return line_text.strip(_FRAMING)
+
+
 def build_place_key(place_name: str) -> str:
     """The key of a place's name: its folded words ("[Pont d'atterrissage]" → "pont d atterrissage")."""
     return " ".join(split_words(place_name))
@@ -58,7 +63,7 @@ def list_places(analyzed_script: AnalyzedScript) -> list[ScriptPlace]:
         place_key = build_place_key(occurrence.text)
         if not place_key:
             continue
-        names_by_key.setdefault(place_key, occurrence.text.strip(_FRAMING))
+        names_by_key.setdefault(place_key, read_place_name(occurrence.text))
         lines_by_key.setdefault(place_key, []).append(occurrence.line_index)
     return [ScriptPlace(key, names_by_key[key], tuple(lines)) for key, lines in lines_by_key.items()]
 

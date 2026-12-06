@@ -6,7 +6,7 @@ finds names as whole words in a text with the same tolerance ("AL" is not in "AL
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
 
 from easy_saga.core.common.text_folding import fold_accents, fold_text
@@ -66,12 +66,14 @@ def _list_accented_letters() -> dict[str, str]:
     return accented_letters_by_letter
 
 
-def add_missing_names(names: tuple[str, ...], other_names: Iterable[str]) -> tuple[str, ...]:
-    """`names`, then the other names that are not one of them (by `name_key`), in order."""
-    known_keys = {name_key(name) for name in names}
+def add_missing_names(
+    names: tuple[str, ...], other_names: Iterable[str], key: Callable[[str], str] = name_key
+) -> tuple[str, ...]:
+    """`names`, then the other names that are not one of them (by `key`, `name_key` by default), in order."""
+    known_keys = {key(name) for name in names}
     missing_names = []
     for other_name in other_names:
-        if name_key(other_name) not in known_keys:
-            known_keys.add(name_key(other_name))
+        if key(other_name) not in known_keys:
+            known_keys.add(key(other_name))
             missing_names.append(other_name)
     return names + tuple(missing_names)

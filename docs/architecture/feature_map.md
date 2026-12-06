@@ -643,8 +643,9 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `editor_document.py` (elements ↔ blocks, writing an element, a line's block format), `editor_line_types.py`
   (`EditorLineTypes`: Return, Tab / Shift+Tab, retyping), `editor_clipboard.py` (copy / paste with types),
   `editor_user_formatting.py` (the user's formats in the document, Cmd+B/I/U), `line_name_completer.py`
-  (names proposed in a Character line); `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
-  (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
+  (names proposed in a Character line, places in a Place line: this episode's, then the other episodes', from
+  `ScriptViews.refresh_proposed_names`, lists from `core/episode/script/proposed_names.py`); `editor_block_properties.py` (line state stored in blocks),
+  `element_type_gutter.py` (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).
 - **Spelling of the dialogs** — core `core/episode/script/dialog_spelling.py` (`DialogSpellChecker`: pyspellchecker
   dictionaries fr/en, `detect_dialog_language`; elisions, names, the user's words accepted; spacing issues with their fix).

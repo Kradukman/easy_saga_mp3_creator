@@ -9,6 +9,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from easy_saga.core.episode.script.analysis.ai_type_refinement import DIRECTION_TYPE_EXAMPLES
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
+from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
+from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_structure import SpeechRelation
 from easy_saga.core.episode.script.text_format import TextFormat
@@ -56,6 +58,20 @@ def test_a_new_tab_is_an_empty_episode_in_the_editor(qtbot):
         pass
     assert not script_tab.is_empty()
     assert script_tab.get_episode().is_text_edited
+
+
+def test_a_place_line_proposes_the_places_of_the_other_episodes(qtbot):
+    script_tab = ScriptTab()
+    qtbot.addWidget(script_tab)
+    script_tab.show()
+    script_tab.set_project_name_knowledge(ProjectNameKnowledge(place_names=("Cave",)))
+    script_editor = script_tab.script_editor
+    script_editor.set_elements([ScriptElement(ScriptElementType.PLACE, "")])
+    script_editor.moveCursor(QTextCursor.MoveOperation.End)
+
+    qtbot.keyClicks(script_editor, "ca")
+
+    assert script_editor.name_completer.is_shown()
 
 
 def test_character_cues_are_colored_and_summarized(qtbot, tmp_path: Path):

@@ -17,7 +17,10 @@ from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowl
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, build_script_elements
-from easy_saga.core.episode.script.name_matching import add_missing_names
+from easy_saga.core.episode.script.proposed_names import (
+    has_same_character_knowledge,
+    list_proposed_character_names,
+)
 from easy_saga.core.episode.script.script_overview import list_scenes
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.core.project.episode_state import EpisodeScriptState
@@ -65,7 +68,7 @@ class ScriptTab(DockableArea):
         episode = episode or build_empty_episode(self.tr("Untitled"))
         self.state = EpisodeScriptState(episode)  # the analysis, the user's corrections and decisions
         # What the other episodes of the project know about the names (for the name suggestions).
-        self._project_knowledge = ProjectNameKnowledge()
+        self.project_knowledge = ProjectNameKnowledge()
         build_script_tab_widgets(self, selection or EpisodeSelection(self))
         self._build_collaborators()
         self._connect_texts()
@@ -126,13 +129,14 @@ class ScriptTab(DockableArea):
 
     def set_project_name_knowledge(self, project_knowledge: ProjectNameKnowledge) -> None:
         """What the other episodes know: their names and merges feed this episode's suggestions."""
-        if project_knowledge == self._project_knowledge:
+        if project_knowledge == self.project_knowledge:
             return  # nothing new: the review is not rebuilt
-        self._project_knowledge = project_knowledge
-        self.character_overview.set_analyzed_script(
-            self.state.corrected_script, self.state.character_decisions, project_knowledge
-        )
-        self.script_editor.set_character_names(self.list_proposed_character_names())
+        if not has_same_character_knowledge(project_knowledge, self.project_knowledge):  # not for new places alone
+            self.character_overview.set_analyzed_script(
+                self.state.corrected_script, self.state.character_decisions, project_knowledge
+            )
+        self.project_knowledge = project_knowledge
+        self.views.refresh_proposed_names()
 
     def set_highlight_own_colors(self, own_colors: dict[str, str]) -> None:
         """The highlight colors the user gave to characters (from the project; names of any episode)."""
@@ -219,9 +223,7 @@ class ScriptTab(DockableArea):
         return self.layout_controller.get_pdf_look()
 
     def list_proposed_character_names(self) -> tuple[str, ...]:
-        """Names proposed while typing a character: this episode's, then the other episodes' ones."""
-        other_names = (name for name, _line_count, _episode_title in self._project_knowledge.line_counts)
-        return add_missing_names(self.state.corrected_script.character_names, other_names)
+        return list_proposed_character_names(self.state.corrected_script, self.project_knowledge)
 
     def apply_character_highlight(self) -> None:
         """Color the names of the characters selected in the navigator, and the picked cues, in both texts."""
@@ -403,7 +405,7 @@ class ScriptTab(DockableArea):
         self.scene_panel.set_scenes(list_scenes(corrected_script))
         self.character_panel.set_characters(corrected_script.character_names)
         self.character_overview.set_analyzed_script(
-            corrected_script, self.state.character_decisions, self._project_knowledge
+            corrected_script, self.state.character_decisions, self.project_knowledge
         )
         self.view_selector.set_counts(count_items_per_view(corrected_script))
         self.views.refresh_list()
@@ -425,7 +427,7 @@ class ScriptTab(DockableArea):
         self.state.set_edited_elements(self.script_editor.get_elements(), self.renaming.renamed_line_texts)
         self.corrections.undo_stack.clear()
         self._show_corrected_script()
-        self.script_editor.set_character_names(self.list_proposed_character_names())
+        self.views.refresh_proposed_names()
         self._update_file_name_label()
         self.episode_changed.emit()
 

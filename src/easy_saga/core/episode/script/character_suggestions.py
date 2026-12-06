@@ -89,12 +89,14 @@ class ProjectNameKnowledge:
         merged_names: (variant, kept name, episode title) merges made in the other episodes.
         dismissed_pairs: Pairs of names said to be different characters, anywhere in the project.
         same_character_names: Names of one global character that has several names ("NELI", "Néli").
+        place_names: Places named in the other episodes, in episode order (proposed while typing a place).
     """
 
     line_counts: tuple[tuple[str, int, str], ...] = ()
     merged_names: tuple[tuple[str, str, str], ...] = ()
     dismissed_pairs: tuple[tuple[str, str], ...] = ()
     same_character_names: tuple[tuple[str, ...], ...] = ()
+    place_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -18,6 +18,7 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX
 from easy_saga.core.episode.script.character_highlight import find_next_cue_line
 from easy_saga.core.episode.script.editing.script_elements import build_script_elements
+from easy_saga.core.episode.script.proposed_names import list_proposed_place_names
 from easy_saga.ui.common.text_scrolling import scroll_cursor_to_top_third
 from easy_saga.ui.episode.script.script_cursor_selection import ScriptCursorSelection
 from easy_saga.ui.episode.script.script_view_selector import (
@@ -215,7 +216,7 @@ class ScriptViews(QObject):
         if not is_original_shown and reload_editor and tab.state.corrected_script is not None:
             tab.script_editor.set_elements(build_script_elements(tab.state.corrected_script))
             tab.apply_character_highlight()
-        tab.script_editor.set_character_names(tab.list_proposed_character_names())
+        self.refresh_proposed_names()
         if is_original_shown and tab.state.is_text_edited:
             tab.show_read_view_text()
             tab.apply_character_highlight()  # the new text lost the extra selections
@@ -225,6 +226,12 @@ class ScriptViews(QObject):
         self.select_view(SCRIPT_VIEW)
         self.update_tools_visibility()  # the formatting toolbar is for editing only
         tab.text_area.pages.currentWidget().setFocus()
+
+    def refresh_proposed_names(self) -> None:
+        """Give the editor the names it proposes while typing (after an edit, new knowledge, a mode change)."""
+        tab = self._tab
+        place_names = list_proposed_place_names(tab.state.corrected_script, tab.project_knowledge)
+        tab.script_editor.set_proposed_names(tab.list_proposed_character_names(), place_names)
 
     def update_edit_hint(self) -> None:
         """How to switch mode, now that no button does it."""

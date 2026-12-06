@@ -119,6 +119,26 @@ def test_each_episode_knows_the_names_of_the_other_episodes_only():
     assert sorted(first_knowledge.line_counts) == [("Coquelicot", 1, "Episode 2"), ("Joe", 1, "Episode 2")]
 
 
+def test_each_episode_knows_the_places_of_the_other_episodes_only():
+    first_episode, second_episode, third_episode = (
+        _build_episode_with_places("Episode 1", ["[Taverne]", "Forêt"]),
+        _build_episode_with_places("Episode 2", ["taverne", "Cave"]),
+        _build_episode_with_places("Episode 3", ["Port"]),
+    )
+    project = Project(name="Saga", episodes=(first_episode, second_episode, third_episode))
+
+    knowledge_by_episode_id = list_project_name_knowledge(project)
+
+    assert knowledge_by_episode_id[first_episode.episode_id].place_names == ("taverne", "Cave", "Port")
+    assert knowledge_by_episode_id[third_episode.episode_id].place_names == ("Taverne", "Forêt", "Cave")
+
+
+def _build_episode_with_places(title: str, place_lines: list[str]):
+    script_elements = [ScriptElement(Type.PLACE, place_line) for place_line in place_lines]
+    analyzed_script = analyze_script_elements(script_elements, Path(f"{title}.fountain"))
+    return replace(build_empty_episode(title), rule_based_script=analyzed_script, automatic_script=analyzed_script)
+
+
 def test_similar_global_characters_across_episodes_are_proposed():
     project = _build_typo_project()
     appearances_by_id = list_character_appearances(project)

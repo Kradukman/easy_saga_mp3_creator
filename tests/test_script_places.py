@@ -2,7 +2,13 @@
 
 from pathlib import Path
 
-from easy_saga.core.episode.montage.script_places import ScriptPlace, build_place_key, list_places, match_place
+from easy_saga.core.episode.montage.script_places import (
+    ScriptPlace,
+    build_place_key,
+    list_places,
+    match_place,
+    read_place_name,
+)
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
@@ -32,3 +38,8 @@ def test_a_track_or_container_is_matched_to_a_place_by_its_name():
     assert match_place("FORET", places) == places[1]
     assert match_place("Reverb Pont d'atterrissage", places) == places[0]  # the place's name inside it
     assert match_place("Container", places) is None
+
+
+def test_a_place_line_gives_its_name_without_its_framing():
+    assert read_place_name(" [Ambiance taverne] ") == "Ambiance taverne"
+    assert read_place_name("[Amb") == "Amb"

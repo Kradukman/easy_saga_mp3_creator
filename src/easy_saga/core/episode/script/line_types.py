@@ -239,6 +239,10 @@ def is_cue_type(element_type: ScriptElementType) -> bool:
     return get_line_type(element_type).is_cue
 
 
+def is_place_type(element_type: ScriptElementType) -> bool:
+    return get_line_type(element_type).is_place
+
+
 def is_dialog_type(element_type: ScriptElementType) -> bool:
     return get_line_type(element_type).is_dialog
 
