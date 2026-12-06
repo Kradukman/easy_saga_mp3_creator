@@ -4,7 +4,7 @@
   (see `core/episode/script/editing/element_type_navigation.py`); in the middle of a line, a split.
 - Tab / Shift+Tab: cycles the type of the line (origin, Indication, Sound design, Music);
   with selected words in a dialog, cycles their type; with selected lines, their type.
-- Character lines propose the known character names (`character_name_completer.py`).
+- Character lines propose the known character names (`line_name_completer.py`).
 - In the "original formatting" layout, Ctrl+B / Ctrl+I / Ctrl+U format the selected words.
 - Copy / Cut / Paste keep the type of each line, also from one episode to another (`editor_clipboard.py`).
 - Esc asks for the read view. In the read view (read-only, no type column) a click asks to edit there.
@@ -40,7 +40,7 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.editor import editor_clipboard, editor_user_formatting
-from easy_saga.ui.episode.script.editor.character_name_completer import CharacterNameCompleter
+from easy_saga.ui.episode.script.editor.line_name_completer import CharacterNameCompleter
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     EditorLineState,
     build_user_format,

@@ -736,7 +736,7 @@
   ],
   "inline": 0
  },
- "ui/episode/script/editor/character_name_completer.py": {
+ "ui/episode/script/editor/line_name_completer.py": {
   "named": [
    "_POPUP_EXTRA_WIDTH"
   ],

@@ -642,7 +642,7 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
 - **Editor** — `editor/script_editor.py` (the QTextEdit: content, events, read-only view; delegates to):
   `editor_document.py` (elements ↔ blocks, writing an element, a line's block format), `editor_line_types.py`
   (`EditorLineTypes`: Return, Tab / Shift+Tab, retyping), `editor_clipboard.py` (copy / paste with types),
-  `editor_user_formatting.py` (the user's formats in the document, Cmd+B/I/U), `character_name_completer.py`
+  `editor_user_formatting.py` (the user's formats in the document, Cmd+B/I/U), `line_name_completer.py`
   (names proposed in a Character line); `editor_block_properties.py` (line state stored in blocks), `element_type_gutter.py`
   (CHAR/DIAL column), `script_editor_highlighter.py` (page layout look), `script_editor_toolbar.py`
   (type, layout, font), `page_layout_dialog.py` + `script_page_layouts.py` (user layouts).

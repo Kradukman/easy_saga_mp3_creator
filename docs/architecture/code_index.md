@@ -821,7 +821,7 @@ Entry point to read a script file of any supported format.
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
 - uses: core.common.text_folding
-- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
+- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting, ui.episode.script.script_tab
 - functions: `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `name_key`), in order.
 
 ## src/easy_saga/core/episode/script/playhead_lines.py
@@ -3119,15 +3119,6 @@ Shared lines ("Joe + Lala"): choose the characters who all say the lines of a na
 Script editor of an episode: the editor, its toolbar, highlighting, page layouts and the layout dialog.
 - used by: ui.episode.script.editor.script_editor
 
-## src/easy_saga/ui/episode/script/editor/character_name_completer.py
-While a Character line is typed, the known character names starting like it are proposed in a list.
-- uses: core.episode.script.name_matching
-- used by: ui.episode.script.editor.script_editor
-- class `CharacterNameCompleter`: The completion list of a text editor; `name_chosen` with the name picked in it.
-  - signals: name_chosen(str)
-  - methods: __init__, set_names, is_shown, hide, propose_for
-- connects: self.completer.activated[str] → self.name_chosen
-
 ## src/easy_saga/ui/episode/script/editor/editor_block_properties.py
 How the script editor stores the element type of each line in the Qt document.
 - uses: core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
@@ -3170,6 +3161,15 @@ Narrow column on the left of the script editor showing the type of each line (CH
 - connects: editor.document().contentsChanged → self.update
 - connects: editor.verticalScrollBar().valueChanged → self.update
 
+## src/easy_saga/ui/episode/script/editor/line_name_completer.py
+While a Character line is typed, the known character names starting like it are proposed in a list.
+- uses: core.episode.script.name_matching
+- used by: ui.episode.script.editor.script_editor
+- class `CharacterNameCompleter`: The completion list of a text editor; `name_chosen` with the name picked in it.
+  - signals: name_chosen(str)
+  - methods: __init__, set_names, is_shown, hide, propose_for
+- connects: self.completer.activated[str] → self.name_chosen
+
 ## src/easy_saga/ui/episode/script/editor/page_layout_dialog.py
 Dialog to create or edit one of the user's own page layouts, with a live preview.
 - uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar, ui.episode.script.line_type_presentation
@@ -3195,7 +3195,7 @@ Write script elements to a PDF that looks like the editor: the layout and the us
 
 ## src/easy_saga/ui/episode/script/editor/script_editor.py
 WYSIWYG script editor: one typed element per line, Return / Tab to move between types.
-- uses: core.episode.script.character_highlight, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.context_menu, ui.common.retranslation, ui.common.text_view_selections, ui.episode.script.change_type_menu, ui.episode.script.editor, ui.episode.script.editor.character_name_completer, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
+- uses: core.episode.script.character_highlight, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.context_menu, ui.common.retranslation, ui.common.text_view_selections, ui.episode.script.change_type_menu, ui.episode.script.editor, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
 - used by: ui.episode.script.character_actions, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.script_formatting, ui.episode.script.script_layout_controller, ui.episode.script.script_spelling, ui.episode.script.script_tab_widgets
 - class `ScriptEditor`: Edits a list of ScriptElement; emits `elements_changed` 0.5 s after the user stops typing.
   - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested(), cue_pick_requested(int), line_clicked(int), picks_clear_requested(), text_format_requested(object)
