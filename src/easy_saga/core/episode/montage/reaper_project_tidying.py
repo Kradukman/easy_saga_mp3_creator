@@ -22,7 +22,7 @@ or English) or chosen by the user. Nothing else is changed.
 """
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import Enum
@@ -203,12 +203,16 @@ def apply_tidying(
     return replace(plan.project, tracks=tracks), summary
 
 
-def find_characters_folder(project: ReaperProject) -> TrackNode | None:
-    """The project's folder holding the characters' folders ("Characters", "Personnages"…), or None."""
-    for node in build_track_tree(project.tracks):
+def find_characters_folder(project: ReaperProject, nodes: Sequence[TrackNode] | None = None) -> TrackNode | None:
+    """The project's folder holding the characters' folders ("Characters", "Personnages"…), at any depth (a Places
+    folder may hold it), or None."""
+    for node in build_track_tree(project.tracks) if nodes is None else nodes:
         name = project.tracks[node.index].name
         if node.children and fold_text(name.strip()) in _CHARACTERS_FOLDER_NAMES:
             return node
+        found = find_characters_folder(project, node.children)
+        if found is not None:
+            return found
     return None
 
 

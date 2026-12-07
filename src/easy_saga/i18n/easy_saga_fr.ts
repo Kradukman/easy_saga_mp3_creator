@@ -430,17 +430,17 @@
 <context>
     <name>AskedTracksDialog</name>
     <message>
-        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="138"/>
+        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="142"/>
         <source>Tracks with effects</source>
         <translation>Pistes avec effets</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="143"/>
+        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="148"/>
         <source>These tracks are left without clips, but they have effects, sends or automation. Check those to remove; the others stay, empty.</source>
         <translation>Ces pistes n&apos;ont plus de clips, mais elles ont des effets, des envois ou de l&apos;automation. Cochez celles à supprimer ; les autres restent, vides.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="148"/>
+        <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="153"/>
         <source>{0} (folder)</source>
         <translation>{0} (dossier)</translation>
     </message>
@@ -2000,27 +2000,27 @@
         <translation>Pas d&apos;envoi : je route les voix moi-même</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="167"/>
+        <location filename="../ui/common/montage_places_choices.py" line="169"/>
         <source>How should the places be laid out?</source>
         <translation>Comment disposer les lieux ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="176"/>
+        <location filename="../ui/common/montage_places_choices.py" line="178"/>
         <source>How do the voices reach the places?</source>
         <translation>Comment les voix arrivent-elles aux lieux ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="185"/>
+        <location filename="../ui/common/montage_places_choices.py" line="187"/>
         <source>How do the voices reach each place?</source>
         <translation>Comment les voix arrivent-elles à chaque lieu ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="197"/>
+        <location filename="../ui/common/montage_places_choices.py" line="199"/>
         <source>Places in the Reaper project</source>
         <translation>Lieux dans le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="198"/>
+        <location filename="../ui/common/montage_places_choices.py" line="200"/>
         <source>You can change it later in Settings.</source>
         <translation>Vous pourrez le changer plus tard dans les Réglages.</translation>
     </message>
@@ -2517,153 +2517,149 @@
 <context>
     <name>OngoingMontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="223"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="203"/>
         <source>Cannot move the places&apos; automation</source>
         <translation>Impossible de déplacer l&apos;automation des lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="236"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="207"/>
+        <source>Cannot add the places</source>
+        <translation>Impossible d&apos;ajouter les lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="238"/>
         <source>Edit and Mix ▸ Ongoing</source>
         <translation>Montage et mixage ▸ En cours</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="239"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="241"/>
         <source>Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one the app wrote below). Tidy gathers each character&apos;s clips on the fewest tracks (&quot;Joe 1&quot;, &quot;Joe 2&quot;…, all heard; a folder per setup stays) and removes the empty tracks and folders. A character&apos;s folder is found by its name, or because it is in the Characters folder; choose Character for the others. Close the project in Reaper first.</source>
         <translation>Déposez ici le projet Reaper de l&apos;épisode en cours de montage (ou choisissez-le, ou double-cliquez sur un projet écrit par l&apos;application, ci-dessous, ou glissez-le). Ranger regroupe les clips de chaque personnage sur le moins de pistes possible (« Joe 1 », « Joe 2 »…, toutes audibles ; un dossier par dispositif reste) et supprime les pistes et dossiers vides. Le dossier d&apos;un personnage est trouvé par son nom, ou parce qu&apos;il est dans le dossier Personnages ; choisissez Personnage pour les autres. Fermez d&apos;abord le projet dans Reaper.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="246"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="248"/>
         <source>Also tidy:</source>
         <translation>Ranger aussi :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="249"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="251"/>
         <source>Edit the original project</source>
         <translation>Modifier le projet d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="250"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="252"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="251"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="253"/>
         <source>Tracks of the Reaper project</source>
         <translation>Pistes du projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="252"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="254"/>
         <source>Tidy the Reaper project</source>
         <translation>Ranger le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="253"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="255"/>
         <source>Move the places&apos; automation</source>
         <translation>Déplacer l&apos;automation des lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="256"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="258"/>
         <source>Each place&apos;s effects switch on again where its dialogs are now, after you moved clips in Reaper (the containers named after the places, and their sends). Close the project in Reaper first.</source>
         <translation>Les effets de chaque lieu se rallument là où sont maintenant ses répliques, après que vous avez déplacé des clips dans Reaper (les conteneurs portant le nom des lieux, et leurs envois). Fermez d&apos;abord le projet dans Reaper.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="311"/>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="318"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="262"/>
+        <source>Add places</source>
+        <translation>Ajouter les lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="265"/>
+        <source>The script&apos;s places switch on where their dialogs are: a track with a container per place, or your own place tracks automated. A backup is kept first. Close the project in Reaper first.</source>
+        <translation>Les lieux du script s&apos;allument là où sont leurs répliques : une piste avec un conteneur par lieu, ou vos propres pistes de lieux automatisées. Une sauvegarde est faite d&apos;abord. Fermez d&apos;abord le projet dans Reaper.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="322"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="329"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="316"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="327"/>
         <source>Track</source>
         <translation>Piste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="339"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="350"/>
         <source>Characters found ({0}): {1}</source>
         <translation>Personnages trouvés ({0}) : {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="343"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="354"/>
         <source>No character folder found: select their folders below, then choose Character.</source>
         <translation>Aucun dossier de personnage trouvé : sélectionnez leurs dossiers ci-dessous, puis choisissez Personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="381"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="392"/>
         <source>No track found for: {0}. Select its tracks below (Shift or Cmd click), then choose their kind.</source>
         <translation>Aucune piste trouvée pour : {0}. Sélectionnez ses pistes ci-dessous (clic avec Maj ou Cmd), puis choisissez leur type.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="399"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="410"/>
         <source>Remember the kinds</source>
         <translation>Retenir les types</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="401"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="412"/>
         <source>Remember the kinds you chose in the Easy Saga project? The tracks with these names will then be recognized in every episode.</source>
         <translation>Retenir dans le projet Easy Saga les types que vous avez choisis ? Les pistes de ces noms seront alors reconnues dans tous les épisodes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="415"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="426"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="416"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="427"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="417"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="428"/>
         <source>Music</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="418"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="429"/>
         <source>Ambiance</source>
         <translation>Ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="419"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="430"/>
         <source>None</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="437"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="448"/>
         <source>Save the Easy Saga project first: the backup goes in it.</source>
         <translation>Enregistrez d&apos;abord le projet Easy Saga : la sauvegarde y est rangée.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="439"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="450"/>
         <source>A backup of the Reaper project is kept in the Easy Saga project.</source>
         <translation>Une sauvegarde du projet Reaper est gardée dans le projet Easy Saga.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="443"/>
+        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="454"/>
         <source>{0} clips moved, {1} tracks and {2} folders removed.
 Written: {3}
 Backup: {4}</source>
         <translation>{0} clips déplacés, {1} pistes et {2} dossiers supprimés.
 Écrit : {3}
 Sauvegarde : {4}</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="452"/>
-        <source>Places&apos; automation moved: {0}.</source>
-        <translation>Automation des lieux déplacée : {0}.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="454"/>
-        <source>No container for: {0}.</source>
-        <translation>Pas de conteneur pour : {0}.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="455"/>
-        <source>{0}
-Written: {1}
-Backup: {2}</source>
-        <translation>{0}
-Écrit : {1}
-Sauvegarde : {2}</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/ongoing_montage_tab.py" line="108"/>
@@ -2780,6 +2776,163 @@ Sauvegarde : {2}</translation>
         <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="119"/>
         <source>Direction inside a speech</source>
         <translation>Indication dans une réplique</translation>
+    </message>
+</context>
+<context>
+    <name>PlaceAutomationFlow</name>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="89"/>
+        <source>Places&apos; automation moved: {0}.</source>
+        <translation>Automation des lieux déplacée : {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="93"/>
+        <source>No container for: {0}.</source>
+        <translation>Pas de conteneur pour : {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="131"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="199"/>
+        <source>Add places</source>
+        <translation>Ajouter les lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="132"/>
+        <source>Some tracks are places. Keep several tracks without containers (each effect&apos;s bypass automated, or you automate their sends), or put every place in a container on one track (their effects moved into it)?</source>
+        <translation>Certaines pistes sont des lieux. Garder plusieurs pistes sans conteneur (le contournement de chaque effet automatisé, ou vous automatisez leurs envois), ou mettre chaque lieu dans un conteneur sur une seule piste (leurs effets y sont déplacés) ?</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="141"/>
+        <source>Several tracks, a bypass per effect</source>
+        <translation>Plusieurs pistes, un contournement par effet</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="144"/>
+        <source>Several tracks, I automate the sends</source>
+        <translation>Plusieurs pistes, j&apos;automatise les envois</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="147"/>
+        <source>One track, a container per place</source>
+        <translation>Une piste, un conteneur par lieu</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="164"/>
+        <source>After my last automation (at {0})</source>
+        <translation>Après ma dernière automation (à {0})</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="167"/>
+        <source>Your places are done up to there: before it, only your automation plays and every other place is bypassed. After it, every place switches by the script.</source>
+        <translation>Vos lieux sont faits jusque-là : avant, seule votre automation joue et tous les autres lieux sont contournés. Après, chaque lieu s&apos;active selon le script.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="175"/>
+        <source>Keep mine, automate the other places</source>
+        <translation>Garder la mienne, automatiser les autres lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="176"/>
+        <source>You worked on one ambiance for a scene: your automation stays as it is, every other place switches by the script over the whole episode.</source>
+        <translation>Vous avez travaillé une ambiance pour une scène : votre automation reste telle quelle, tous les autres lieux s&apos;activent selon le script sur tout l&apos;épisode.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="184"/>
+        <source>Mine replaces the script where it is</source>
+        <translation>La mienne remplace le script là où elle est</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="185"/>
+        <source>You moved a dialog to another place: from your first point to your last, only your automation plays and every other place is bypassed. Before and after, the script decides.</source>
+        <translation>Vous avez déplacé un dialogue dans un autre lieu : de votre premier point au dernier, seule votre automation joue et tous les autres lieux sont contournés. Avant et après, le script décide.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="193"/>
+        <source>Overwrite mine</source>
+        <translation>Écraser la mienne</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="194"/>
+        <source>Your automation is replaced by the script&apos;s.</source>
+        <translation>Votre automation est remplacée par celle du script.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="200"/>
+        <source>Your place tracks already have automation. What should the places do?</source>
+        <translation>Vos pistes de lieux ont déjà de l&apos;automation. Que doivent faire les lieux ?</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="291"/>
+        <source>The project has no Characters folder: the places would hear no voice.</source>
+        <translation>Le projet n&apos;a pas de dossier Personnages : les lieux n&apos;entendraient aucune voix.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="346"/>
+        <source>Their effects are now in the places&apos; containers. Check the tracks to remove; the others stay as they are.</source>
+        <translation>Leurs effets sont maintenant dans les conteneurs des lieux. Cochez les pistes à supprimer ; les autres restent telles quelles.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="364"/>
+        <source>Places added: {0}.</source>
+        <translation>Lieux ajoutés : {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="370"/>
+        <source>Effects switched by place: {0}.</source>
+        <translation>Effets allumés selon le lieu : {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="376"/>
+        <source>Not automated (no effect, or its bypass is not known): {0}.</source>
+        <translation>Non automatisés (aucun effet, ou son contournement est inconnu) : {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="382"/>
+        <source>Presets not found in Reaper&apos;s folder (default settings used): {0}</source>
+        <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="386"/>
+        <source>Nothing to add.</source>
+        <translation>Rien à ajouter.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="390"/>
+        <source>{0}
+Written: {1}
+Backup: {2}</source>
+        <translation>{0}
+Écrit : {1}
+Sauvegarde : {2}</translation>
+    </message>
+</context>
+<context>
+    <name>PlaceMappingDialog</name>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="229"/>
+        <source>Add places</source>
+        <translation>Ajouter les lieux</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="237"/>
+        <source>Which of these tracks are a place&apos;s? The others are left as they are.</source>
+        <translation>Lesquelles de ces pistes sont celles d&apos;un lieu ? Les autres restent telles quelles.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="261"/>
+        <source>Track</source>
+        <translation>Piste</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="263"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="267"/>
+        <source>Place</source>
+        <translation>Lieu</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="276"/>
+        <source>(not a place)</source>
+        <translation>(pas un lieu)</translation>
     </message>
 </context>
 <context>

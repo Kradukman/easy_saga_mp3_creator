@@ -46,11 +46,14 @@ def build_places_folder(
     slots: Sequence[PlacedSlot],
     places_options: MontagePlacesOptions,
     names: MontageNames,
+    ranges: Sequence[PlaceRange] | None = None,
 ) -> MontageFolder | None:
-    """The Places folder (see the module's docstring); None without places or without voices."""
+    """The Places folder (see the module's docstring); None without places or without voices. `ranges`: the places'
+    times already known (a project being edited, the user's automation cut out), else built from the slots."""
     if characters_folder is None or not places_options.places:
         return None
-    ranges = build_place_ranges(slots, places_options.place_lines)
+    if ranges is None:
+        ranges = build_place_ranges(slots, places_options.place_lines)
     containers = tuple(_build_container(place, ranges) for place in places_options.places)
     if places_options.layout == PlacesLayout.ONE_TRACK:
         if places_options.one_track_routing == OneTrackRouting.AROUND_CHARACTERS:

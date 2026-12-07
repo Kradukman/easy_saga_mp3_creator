@@ -1039,5 +1039,11 @@
    "_XML_PLIST_FORMAT"
   ],
   "inline": 0
+ },
+ "core/episode/montage/place_adding.py": {
+  "named": [
+   "_NO_CLIP_FADE"
+  ],
+  "inline": 0
  }
 }

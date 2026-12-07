@@ -5,11 +5,11 @@ clips, then written by `reaper_project.py`. The tab reads what it needs when it 
 clicked (the episode page gives it a function for that), so it is never out of date. Two sections, then the button:
 Rushes (`montage_takes_choices.py`: which kinds of clip go in, and the takes' layout: a folder per kind, plain tracks
 "Joe 1"… whose clips are colored by kind, or a track per rush; all remembered) and Sound design (Add: the sounds to use
-of the script's sound cues, in a folder of their own; the same value as Settings ▸ General ▸ Edit and Mix), then Places
+of the script's sound cues, in a folder of their own; the same value as Settings ▸ Edit and Mix), then Places
 (`ui/common/montage_places_choices.py`: each place's plugins in a container switched on in that place; the layout and
 routing are asked at the first Generate that needs them, also in the settings). Each
-section has the colors of its tracks and folders (also in Settings ▸ General ▸ Edit and Mix). The clip margin and fades
-are application settings (Settings ▸ General ▸ Edit and Mix).
+section has the colors of its tracks and folders (also in Settings ▸ Edit and Mix). The clip margin and fades
+are application settings (Settings ▸ Edit and Mix).
 """
 
 from collections.abc import Callable, Mapping
@@ -169,7 +169,7 @@ class MontageTab(DockableArea):
         montage_plan = self._build_plan()
         missing_presets: list[str] = []
         try:
-            save_reaper_project(montage_plan, project_path, lambda plugin: _find_preset(plugin, missing_presets))
+            save_reaper_project(montage_plan, project_path, lambda plugin: find_chosen_preset(plugin, missing_presets))
         except OSError as error:
             QMessageBox.warning(
                 self,
@@ -403,7 +403,7 @@ class MontageTab(DockableArea):
         return find_free_path(folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}", _VERSION_FORMAT)
 
 
-def _find_preset(plugin: ReaperPlugin, missing_presets: list[str]) -> ReaperPreset | None:
+def find_chosen_preset(plugin: ReaperPlugin, missing_presets: list[str]) -> ReaperPreset | None:
     """The chosen preset's data, from Reaper's folder; a preset no longer there is noted ("ReaEQ: Mud Free")."""
     preset = find_preset(read_reaper_resource_folder(), plugin, list_au_factory_presets)
     if preset is None and plugin.preset_name:

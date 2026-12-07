@@ -6,6 +6,9 @@ next dialog in another place (or in none), so the silences between its own dialo
 its last dialog. The dialogs are taken in time order: the same rule serves when generating (the slots of
 `montage_plan.py`, in the script's order) and when moving the automation of a project being edited, whose clips may
 have been moved (`place_automation.py`).
+
+A project being edited may hold the user's own place automation: its windows (`PlaceWindow`) are cut out of the other
+places' times (`cut_place_ranges`), so the user's automation alone decides there.
 """
 
 from collections.abc import Sequence
@@ -26,6 +29,15 @@ class PlacedSlot:
 @dataclass(frozen=True)
 class PlaceRange:
     """A time when a place is heard."""
+
+    place_key: str
+    start: float
+    end: float
+
+
+@dataclass(frozen=True)
+class PlaceWindow:
+    """A time decided by the user's automation, for one place ("": for no place, every place is cut there)."""
 
     place_key: str
     start: float
@@ -65,3 +77,23 @@ def build_place_ranges(slots: Sequence[PlacedSlot], place_lines: PlaceLines) -> 
 def list_place_times(ranges: Sequence[PlaceRange], place_key: str) -> list[tuple[float, float]]:
     """The (start, end) times of one place."""
     return [(place_range.start, place_range.end) for place_range in ranges if place_range.place_key == place_key]
+
+
+def cut_place_ranges(ranges: Sequence[PlaceRange], windows: Sequence[PlaceWindow]) -> list[PlaceRange]:
+    """The places' times without the windows of the other places (a range may be split in two)."""
+    cut_ranges = list(ranges)
+    for window in windows:
+        cut_ranges = [kept_range for place_range in cut_ranges for kept_range in _cut_range(place_range, window)]
+    return cut_ranges
+
+
+def _cut_range(place_range: PlaceRange, window: PlaceWindow) -> list[PlaceRange]:
+    """The range without the window (whole when the window is its own place's): nothing, one or two parts."""
+    if window.place_key and window.place_key == place_range.place_key:
+        return [place_range]
+    kept_ranges = []
+    if place_range.start < window.start:
+        kept_ranges.append(PlaceRange(place_range.place_key, place_range.start, min(place_range.end, window.start)))
+    if place_range.end > window.end:
+        kept_ranges.append(PlaceRange(place_range.place_key, max(place_range.start, window.end), place_range.end))
+    return kept_ranges

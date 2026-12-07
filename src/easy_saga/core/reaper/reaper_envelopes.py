@@ -10,7 +10,8 @@ Written as Reaper 7.61 saves them (the user's Tasheman08_v4, 2026-12-04):
 
 `replace_envelope_points` moves an envelope already in a project: its `PT` lines are replaced, every other line kept.
 `write_points_in_mode` writes new points in an envelope that has some, as the user chose (`AutomationMode`): keep
-them, overwrite them, or add the new ones after the last one (`read_envelope_points`, `keep_points_after`).
+them, overwrite them, or keep them in a window and put the new ones around it (`read_envelope_points`,
+`find_automation_window`, `keep_points_after`).
 """
 
 import uuid
@@ -35,7 +36,7 @@ class AutomationMode(Enum):
 
     KEEP = "keep"  # left as it is
     OVERWRITE = "overwrite"  # replaced by the new points
-    AFTER = "after"  # kept, the new points added after its last one
+    AROUND = "around"  # kept in a window (by default its own: `find_automation_window`), the new points around it
 
 
 def write_bypass_envelope(
@@ -97,27 +98,64 @@ def read_envelope_points(envelope_lines: Sequence[str]) -> list[EnvelopePoint]:
     return points
 
 
+def read_value_at(points: Sequence[EnvelopePoint], seconds: float) -> float:
+    """The value of square points (in time order) at a moment: the last point's at or before it, else the first's."""
+    return next((value for point_seconds, value in reversed(points) if point_seconds <= seconds), points[0][1])
+
+
+def find_automation_window(points: Sequence[EnvelopePoint]) -> tuple[float, float]:
+    """When the user's automation decides: from its first point after 0 s (a point at 0 s only sets the lane's
+    starting value, as Reaper adds one) to its last point."""
+    later_seconds = [seconds for seconds, _value in points if seconds > 0]
+    start = min(later_seconds, default=0.0)
+    return start, max(seconds for seconds, _value in points)
+
+
 def keep_points_after(points: Sequence[EnvelopePoint], last_seconds: float) -> tuple[EnvelopePoint, ...]:
     """The points after `last_seconds`, starting there with the value the points have at that moment."""
-    value_at_last = next((value for seconds, value in reversed(points) if seconds <= last_seconds), points[0][1])
+    value_at_last = read_value_at(points, last_seconds)
     return ((last_seconds, value_at_last), *(point for point in points if point[0] > last_seconds))
 
 
 def write_points_in_mode(
-    envelope_lines: Sequence[str], points: Sequence[EnvelopePoint], mode: AutomationMode
+    envelope_lines: Sequence[str],
+    points: Sequence[EnvelopePoint],
+    mode: AutomationMode,
+    kept_window: tuple[float, float] | None = None,
 ) -> list[str]:
-    """An envelope with new points, as the user chose: kept, overwritten, or the new points after its last one."""
+    """An envelope with new points, as the user chose: kept, overwritten, or kept in `kept_window` (by default the
+    envelope's own: `find_automation_window`) with the new points before and after it."""
     existing_points = read_envelope_points(envelope_lines)
     if mode == AutomationMode.KEEP and existing_points:
         return list(envelope_lines)
-    if mode == AutomationMode.AFTER and existing_points:
-        # The existing lines stay as they are (a point's shape, its selection); the new ones follow the last one.
-        last_seconds = max(seconds for seconds, _value in existing_points)
-        last_point_index = max(index for index, line in enumerate(envelope_lines) if _is_point(line))
-        point_indent = indent_of(envelope_lines[last_point_index])
-        new_lines = [f"{point_indent}{_write_point(point)}" for point in keep_points_after(points, last_seconds)]
-        return [*envelope_lines[: last_point_index + 1], *new_lines, *envelope_lines[last_point_index + 1 :]]
+    if mode == AutomationMode.AROUND and existing_points:
+        start, end = kept_window or find_automation_window(existing_points)
+        return _write_points_around(envelope_lines, points, start, end)
     return replace_envelope_points(envelope_lines, points)
+
+
+def _write_points_around(
+    envelope_lines: Sequence[str], points: Sequence[EnvelopePoint], start: float, end: float
+) -> list[str]:
+    """The envelope's point lines from `start` to `end` kept as they are (a point's shape, its selection), the new
+    points before `start`, then from `end` (where the new points' value comes back)."""
+    point_indexes = [index for index, line in enumerate(envelope_lines) if _is_point(line)]
+    first_point_index = point_indexes[0]
+    point_indent = indent_of(envelope_lines[first_point_index])
+    kept_lines = [
+        envelope_lines[index] for index in point_indexes if start <= _read_point_seconds(envelope_lines[index]) <= end
+    ]
+    points_before = [point for point in points if point[0] < start]
+    new_lines_before = [f"{point_indent}{_write_point(point)}" for point in points_before]
+    new_lines_after = [f"{point_indent}{_write_point(point)}" for point in keep_points_after(points, end)]
+    lines_after = [line for line in envelope_lines[first_point_index:] if not _is_point(line)]
+    return [
+        *envelope_lines[:first_point_index],
+        *new_lines_before,
+        *kept_lines,
+        *new_lines_after,
+        *lines_after,
+    ]
 
 
 def _write_envelope(header: str, points: Sequence[EnvelopePoint], indent: str, indent_step: str) -> list[str]:
@@ -138,6 +176,10 @@ def _write_envelope(header: str, points: Sequence[EnvelopePoint], indent: str, i
 def _write_point(point: EnvelopePoint) -> str:
     seconds, value = point
     return f"{_POINT_PREFIX}{seconds:.8f} {value:g} {_SQUARE_SHAPE}"
+
+
+def _read_point_seconds(line: str) -> float:
+    return float(line.split()[1])
 
 
 def _is_point(line: str) -> bool:

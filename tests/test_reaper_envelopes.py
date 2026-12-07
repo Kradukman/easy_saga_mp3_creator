@@ -5,7 +5,9 @@ from easy_saga.core.reaper.reaper_envelopes import (
     EFFECT_PLAYS,
     AutomationMode,
     build_switch_points,
+    find_automation_window,
     read_envelope_points,
+    read_value_at,
     replace_envelope_points,
     write_bypass_envelope,
     write_points_in_mode,
@@ -87,7 +89,7 @@ def test_the_users_points_are_kept_overwritten_or_followed_by_the_new_ones():
 
     kept = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.KEEP)
     overwritten = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.OVERWRITE)
-    after = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.AFTER)
+    after = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.AROUND, (0.0, 120.0))
 
     assert kept == _USERS_ENVELOPE
     assert read_envelope_points(overwritten) == list(new_points)
@@ -98,3 +100,31 @@ def test_the_users_points_are_kept_overwritten_or_followed_by_the_new_ones():
         "        PT 200.00000000 0 1",
         "      >",
     ]
+
+
+def test_the_users_window_keeps_their_points_and_the_new_ones_go_around_it():
+    new_points = ((0.0, 1.0), (30.0, 0.0), (90.0, 1.0), (150.0, 0.0))
+
+    around = write_points_in_mode(_USERS_ENVELOPE, new_points, AutomationMode.AROUND)  # its own window: 1' to 2'
+
+    assert around == [
+        *_USERS_ENVELOPE[:2],
+        "        PT 0.00000000 1 1",  # the new points before 1'
+        "        PT 30.00000000 0 1",
+        "        PT 60 0 1",  # the user's, as they were
+        "        PT 120 1 1 0 1",
+        "        PT 120.00000000 1 1",  # from 2', the new points' value there
+        "        PT 150.00000000 0 1",
+        "      >",
+    ]
+
+
+def test_the_users_window_starts_after_reapers_point_at_zero():
+    assert find_automation_window([(0.0, 0.0), (60.0, 1.0), (120.0, 0.0)]) == (60.0, 120.0)
+    assert find_automation_window([(60.0, 0.0), (120.0, 1.0)]) == (60.0, 120.0)
+
+
+def test_the_value_at_a_moment_is_the_last_points_before_it():
+    points = [(10.0, 1.0), (20.0, 0.0)]
+
+    assert (read_value_at(points, 5.0), read_value_at(points, 10.0), read_value_at(points, 25.0)) == (1.0, 1.0, 0.0)

@@ -32,6 +32,7 @@ from easy_saga.core.reaper.reaper_envelopes import (
     SEND_SILENT,
     EnvelopePoint,
     build_switch_points,
+    read_envelope_points,
     replace_envelope_points,
     write_bypass_envelope,
     write_points_in_mode,
@@ -100,10 +101,16 @@ def list_project_place_ranges(
 ) -> list[PlaceRange]:
     """When each place is heard in the project now: its heard clips linked to their dialogs (by their rush, else
     their name), each dialog in its place."""
+    return build_place_ranges(list_project_place_slots(project, script, project_folder), script.place_lines)
+
+
+def list_project_place_slots(
+    project: ReaperProject, script: PlaceScript, project_folder: Path | None = None
+) -> list[PlacedSlot]:
+    """The project's heard clips linked to their dialogs (by their rush, else their name), as the places' slots."""
     clips = list_heard_clips(project, project_folder)
     dialog_clips = map_dialog_clips(clips, script.transcripts, script.dialog_lines)
-    slots = [PlacedSlot(clip.dialog_line_index, clip.position, clip.end) for clip in dialog_clips]
-    return build_place_ranges(slots, script.place_lines)
+    return [PlacedSlot(clip.dialog_line_index, clip.position, clip.end) for clip in dialog_clips]
 
 
 def set_effect_bypass(
@@ -113,15 +120,16 @@ def set_effect_bypass(
     points: Sequence[EnvelopePoint],
     mode: AutomationMode = AutomationMode.OVERWRITE,
     new_parameter: int | str | None = CONTAINER_PARAMETER_COUNT,
+    kept_window: tuple[float, float] | None = None,
 ) -> tuple[list[str], bool]:
     """The effect (or container) opened at `opening_index` in a track's lines, with these bypass points: its bypass
-    envelope (after it, before its `WAK`) written in `mode`, or one added. `new_parameter` is the number written in an
-    added envelope (a container: 0; "" none); None: none is added (the effect's number is unknown). Also whether it is
-    set."""
+    envelope (after it, before its `WAK`) written in `mode` (`kept_window`: see `write_points_in_mode`), or one added.
+    `new_parameter` is the number written in an added envelope (a container: 0; "" none); None: none is added (the
+    effect's number is unknown). Also whether it is set."""
     envelope_range, plugin_end_index = _find_bypass_envelope(lines, opening_index)
     if envelope_range is not None:
         start, end = envelope_range
-        written = write_points_in_mode(lines[start : end + 1], points, mode)
+        written = write_points_in_mode(lines[start : end + 1], points, mode, kept_window)
         return [*lines[:start], *written, *lines[end + 1 :]], True
     if new_parameter is None or plugin_end_index is None:
         return lines, False
@@ -130,9 +138,13 @@ def set_effect_bypass(
     return [*lines[:plugin_end_index], *new_envelope, *lines[plugin_end_index:]], True
 
 
-def has_bypass_envelope(lines: Sequence[str], opening_index: int) -> bool:
-    """Whether the effect opened at `opening_index` already has its bypass automated."""
-    return _find_bypass_envelope(lines, opening_index)[0] is not None
+def read_bypass_points(lines: Sequence[str], opening_index: int) -> list[EnvelopePoint]:
+    """The points of the bypass automation of the effect opened at `opening_index` (none without one)."""
+    envelope_range = _find_bypass_envelope(lines, opening_index)[0]
+    if envelope_range is None:
+        return []
+    start, end = envelope_range
+    return read_envelope_points(lines[start : end + 1])
 
 
 def _find_bypass_envelope(lines: Sequence[str], opening_index: int) -> tuple[tuple[int, int] | None, int | None]:

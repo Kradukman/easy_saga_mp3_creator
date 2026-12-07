@@ -2,7 +2,11 @@
 where its dialogs are now."""
 
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
-from easy_saga.core.episode.montage.place_automation import has_place_containers, move_place_automation
+from easy_saga.core.episode.montage.place_automation import (
+    has_place_containers,
+    move_place_automation,
+    read_bypass_points,
+)
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project, write_reaper_project_text
 from place_fixtures import SCRIPT, SCRIPT_PLACES, generate_places_project, swap_the_clips
 
@@ -46,3 +50,25 @@ def test_a_container_without_automation_gets_one_and_a_place_without_container_i
 
     assert move.missing_place_names == ("Forêt",)
     assert '<PARMENV 0:bypass 0 1 0.5 "Bypass / Taverne"' in write_reaper_project_text(move.project)
+
+
+def test_an_effects_bypass_points_are_read_none_without_automation():
+    lines = [
+        "<TRACK",
+        "  <FXCHAIN",
+        '    <CONTAINER Container "Taverne"',
+        "    >",
+        '    <PARMENV 0:bypass 0 1 0.5 "Bypass / Taverne"',
+        "      PT 0 0 1",
+        "      PT 2.5 1 1",
+        "    >",
+        "    WAK 0 0",
+        "    <JS volume",
+        "    >",
+        "    WAK 0 0",
+        "  >",
+        ">",
+    ]
+
+    assert read_bypass_points(lines, 2) == [(0.0, 0.0), (2.5, 1.0)]
+    assert read_bypass_points(lines, 9) == []

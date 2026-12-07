@@ -1,6 +1,6 @@
 """The montage's places choices: whether the places are added, how they are laid out, how the voices reach them.
 
-Shown in Edit and Mix ▸ Before ▸ Places and in Settings ▸ General ▸ Edit and Mix (one value, shown in both:
+Shown in Edit and Mix ▸ Before ▸ Places and in Settings ▸ Edit and Mix (one value, shown in both:
 `montage_settings.py`). A layout or a routing never chosen shows "Ask when generating": the first Generate that needs
 it asks (`ask_places_choices`, one question at a time) and remembers the answer, changed here later.
 - Layout: a track per place in a Places folder, or one track for every place (`PlacesLayout`);
@@ -158,9 +158,11 @@ def build_places_options(
     )
 
 
-def ask_places_choices(parent: QWidget) -> bool:
-    """Ask the places' layout, then its routing, when never chosen, and remember them; False when the user cancels."""
-    layout = read_places_layout()
+def ask_places_choices(parent: QWidget, layout: PlacesLayout | None = None) -> bool:
+    """Ask the places' layout, then its routing, when never chosen, and remember them; False when the user cancels.
+    `layout` given (Ongoing ▸ Add places decides it): only its routing is asked."""
+    if layout is None:
+        layout = read_places_layout()
     if layout is None:
         layout = _ask_choice(
             parent,

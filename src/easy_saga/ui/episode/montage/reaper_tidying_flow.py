@@ -1,5 +1,5 @@
 """Changing a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the user's answers (Tidy, Move the places'
-automation: `change_reaper_project`).
+automation, Add places: `change_reaper_project`).
 
 1. The project is copied into the Easy Saga project's backups (`reaper_backups/<episode>/<name> <date>.rpp`) before
    anything else: if that fails, nothing is written.
@@ -122,24 +122,29 @@ def tidy_reaper_project(parent: QWidget, request: TidyingRequest) -> TidyingOutc
     return TidyingOutcome(written_path, backup_path, summaries[0])
 
 
-def ask_kept_tracks(parent: QWidget, asked_tracks: tuple[AskedTrack, ...]) -> frozenset[int] | None:
-    """The tracks the user keeps among those carrying effects, sends or automation; None: cancelled."""
-    asked_dialog = AskedTracksDialog(parent, asked_tracks)
+def ask_kept_tracks(
+    parent: QWidget, asked_tracks: tuple[AskedTrack, ...], explanation: str | None = None
+) -> frozenset[int] | None:
+    """The tracks the user keeps among those carrying effects, sends or automation (or, with `explanation`, among
+    others it explains); None: cancelled."""
+    asked_dialog = AskedTracksDialog(parent, asked_tracks, explanation)
     if not asked_dialog.exec():
         return None
     return asked_dialog.get_kept_indexes()
 
 
 class AskedTracksDialog(QDialog):
-    """One check box per track or folder left empty that carries effects, sends or automation: checked, removed."""
+    """One check box per track or folder left empty that carries effects, sends or automation (or others, as
+    `explanation` says): checked, removed. None is checked at first."""
 
-    def __init__(self, parent: QWidget, asked_tracks: tuple[AskedTrack, ...]) -> None:
+    def __init__(self, parent: QWidget, asked_tracks: tuple[AskedTrack, ...], explanation: str | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Tracks with effects"))
         self._asked_tracks = asked_tracks
         explanation_label = build_hint_label()
         explanation_label.setText(
-            self.tr(
+            explanation
+            or self.tr(
                 "These tracks are left without clips, but they have effects, sends or automation. Check those to "
                 "remove; the others stay, empty."
             )

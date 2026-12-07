@@ -1,6 +1,13 @@
 """When each place is heard: the place of each dialog (last place line in its scene), joined in time order."""
 
-from easy_saga.core.episode.montage.place_ranges import PlacedSlot, PlaceRange, build_place_ranges, find_place_of_line
+from easy_saga.core.episode.montage.place_ranges import (
+    PlacedSlot,
+    PlaceRange,
+    PlaceWindow,
+    build_place_ranges,
+    cut_place_ranges,
+    find_place_of_line,
+)
 from easy_saga.core.episode.montage.script_places import PlaceLines
 
 # Lines: 0 scene 1, 1 Taverne, 2-4 dialogs, 5 Forêt, 6-7 dialogs, 8 scene 2 (no place), 9 dialog, 10 Taverne, 11 dialog.
@@ -34,3 +41,14 @@ def test_dialogs_moved_out_of_the_scripts_order_are_taken_in_time_order():
     slots = [PlacedSlot(6, 0.0, 2.0), PlacedSlot(2, 3.0, 5.0)]  # Forêt's dialog moved first in the edit
 
     assert build_place_ranges(slots, PLACE_LINES) == [PlaceRange("foret", 0.0, 3.0), PlaceRange("taverne", 3.0, 5.0)]
+
+
+def test_a_window_is_cut_out_of_the_other_places_only():
+    ranges = [PlaceRange("taverne", 0.0, 10.0), PlaceRange("foret", 10.0, 20.0)]
+
+    assert cut_place_ranges(ranges, [PlaceWindow("taverne", 12.0, 15.0)]) == [
+        PlaceRange("taverne", 0.0, 10.0),  # its own place
+        PlaceRange("foret", 10.0, 12.0),  # split around it
+        PlaceRange("foret", 15.0, 20.0),
+    ]
+    assert cut_place_ranges(ranges, [PlaceWindow("", 0.0, 15.0)]) == [PlaceRange("foret", 15.0, 20.0)]  # every place

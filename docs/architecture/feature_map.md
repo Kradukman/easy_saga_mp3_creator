@@ -504,7 +504,21 @@ Ongoing ▸ Move the places' automation (`OngoingMontageTab.move_places_automati
 `place_automation.has_place_containers`) → `reaper_tidying_flow.change_reaper_project` (shared with Tidy: backup,
 change, write over or `choose_places_project_path`) → `place_automation.move_place_automation` (`list_heard_clips` →
 `map_dialog_clips` → `build_place_ranges`; each container named after a place: its bypass `PT` lines replaced by
-`replace_envelope_points`, or one added; a single-place track's `<AUXVOLENV>` too).
+`replace_envelope_points`, or one added; a single-place track's `<AUXVOLENV>` too). Its UI and Add places' are in
+`ui/episode/montage/place_automation_flow.py` (the tab calls `_change_places`, one ending for Tidy, Move and Add).
+Ongoing ▸ Add places (`OngoingMontageTab.add_places`, enabled when the script has places) →
+`place_automation_flow.add_places_to_project`: inside `change_reaper_project`, `PlaceMappingDialog` (tracks outside
+Characters, `place_adding.propose_place_tracks` by name) → `ask_place_tracks_choice` → `ask_places_choices(parent,
+layout)` → `ask_existing_automation` (only when `place_adding.find_last_user_point` finds the user's own automation
+points; an `explained_choice_dialog.ask_explained_choice` of `UserAutomationChoice`) → Tidy's
+`ask_kept_tracks(..., explanation)` → `place_adding.add_places`: new
+tracks from Before's `build_places_folder` + `reaper_project.write_montage_tracks(source_indexes=Characters)`, put in
+the tree (`find_characters_folder`, wrapped or appended) and renumbered (`reaper_project_reading.rebuild_tracks`); a
+user's place track: each effect's bypass by `place_automation.set_effect_bypass` in an `AutomationMode`
+(`reaper_envelopes.write_points_in_mode`: KEEP, OVERWRITE, or AROUND a kept window), or its effects moved into a
+container (`read_fx_chain`). The user's automation windows (`PlaceWindow`: before their last point, or each envelope's
+own) are cut out of the places' times (`place_ranges.cut_place_ranges`) before both the effects and the new tracks
+(`build_places_folder(..., ranges)`) are written.
 Generated projects: `MontageTab.project_generated` and `OngoingMontageTab.project_written` (Tidy into a new file) →
 `MontageSection._on_project_written` (`core/.../montage_projects.remember_montage_project`: latest first, max 20) →
 `MontageSection.montage_project_paths` (saved as `Episode.montage_project_paths`, `"montage_projects"`; read back by

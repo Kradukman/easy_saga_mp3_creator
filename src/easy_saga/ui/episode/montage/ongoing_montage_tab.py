@@ -7,9 +7,10 @@ Sound design, Music and Ambiance folders too when checked. The project's tracks 
 (a character's folder by its name or its place in the Characters folder, the others by their name), or chosen by the
 user (several rows at once: Shift or Cmd click, then a click on the Kind cell or a right-click). The characters
 found are named above the list. A backup goes into the Easy Saga project first, so the project must be saved; the
-result is written over the original or as a new project beside it (the same choice as Settings ▸ General ▸ Edit and
+result is written over the original or as a new project beside it (the same choice as Settings ▸ Edit and
 Mix). After a tidying with kinds chosen by hand, the user is asked whether the project should remember them
-(`track_kinds_saved`).
+(`track_kinds_saved`). Move the places' automation and Add places (`place_automation_flow.py`) back up and write the
+project the same way.
 """
 
 from collections.abc import Callable
@@ -27,16 +28,10 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QVBoxLayout,
+    QWidget,
 )
 
-from easy_saga.core.episode.montage.place_automation import (
-    AutomationMove,
-    PlaceScript,
-    choose_places_project_path,
-    has_place_containers,
-    move_place_automation,
-)
-from easy_saga.core.episode.montage.script_places import PlaceLines, ScriptPlace
+from easy_saga.core.episode.montage.place_automation import choose_places_project_path, has_place_containers
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     FoundBy,
@@ -63,12 +58,17 @@ from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.montage.open_in_reaper_button import OpenInReaperButton
+from easy_saga.ui.episode.montage.place_automation_flow import (
+    PlacesWritten,
+    add_places_to_project,
+    list_script_places,
+    move_places_automation,
+)
 from easy_saga.ui.episode.montage.reaper_project_picker import ReaperProjectPicker
 from easy_saga.ui.episode.montage.reaper_tidying_flow import (
     ProjectChange,
     TidyingOutcome,
     TidyingRequest,
-    change_reaper_project,
     tidy_reaper_project,
 )
 
@@ -128,6 +128,7 @@ class OngoingMontageTab(DockableArea):
         actions_row = QHBoxLayout()
         actions_row.addWidget(self.tidy_button)
         actions_row.addWidget(self.move_places_button)
+        actions_row.addWidget(self.add_places_button)
         actions_row.addWidget(self.open_in_reaper_button)
         actions_row.addStretch(1)
         tab_layout.addLayout(actions_row)
@@ -194,43 +195,44 @@ class OngoingMontageTab(DockableArea):
         if outcome is None:
             return None
         self._offer_to_save_kinds()
-        if outcome.written_path != request.reaper_project_path:  # a new project: listed with the generated ones
-            self.project_written.emit(outcome.written_path)
-        self.open_reaper_project(outcome.written_path)
-        self.status_label.setText(self._describe_outcome(outcome))
+        self._show_written(outcome.written_path, self._describe_outcome(outcome))
         return outcome
 
-    def move_places_automation(self) -> AutomationMove | None:
+    def move_places_automation(self) -> PlacesWritten | None:
         """Back up, move the places' automation to where the dialogs' clips are now, and write the project."""
+        return self._change_places(move_places_automation, self.tr("Cannot move the places' automation"))
+
+    def add_places(self) -> PlacesWritten | None:
+        """Back up, add the script's places to the project (the user's answers asked on the way), and write it."""
+        return self._change_places(add_places_to_project, self.tr("Cannot add the places"))
+
+    def _change_places(
+        self,
+        change_places: Callable[[QWidget, ProjectChange, MontageInputs], PlacesWritten | None],
+        failure_title: str,
+    ) -> PlacesWritten | None:
         if self._reaper_project_path is None or self._project_folder is None:
             return None
         inputs = self._read_inputs()
-        script = PlaceScript(
-            _list_script_places(inputs), inputs.place_lines or PlaceLines({}), inputs.dialog_lines, inputs.transcripts
-        )
-        moves: list[AutomationMove] = []
-
-        def move(project: ReaperProject) -> ReaperProject:
-            moves.append(move_place_automation(project, script, self._reaper_project_path.parent))
-            return moves[0].project
-
         change = ProjectChange(
             self._reaper_project_path,
             self._project_folder,
             inputs.episode_id,
             self.new_project_radio.isChecked(),
             choose_places_project_path,
-            self.tr("Cannot move the places' automation"),
+            failure_title,
         )
-        written = change_reaper_project(self, change, move)
-        if written is None:
-            return None
-        written_path, backup_path = written
+        written = change_places(self, change, inputs)
+        if written is not None:
+            self._show_written(written.written_path, written.description)
+        return written
+
+    def _show_written(self, written_path: Path, description: str) -> None:
+        """A project written by Tidy, Move or Add places: listed when new, opened, and what was done."""
         if written_path != self._reaper_project_path:  # a new project: listed with the generated ones
             self.project_written.emit(written_path)
         self.open_reaper_project(written_path)
-        self.status_label.setText(self._describe_move(moves[0], written_path, backup_path))
-        return moves[0]
+        self.status_label.setText(description)
 
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Edit and Mix ▸ Ongoing"))
@@ -255,6 +257,13 @@ class OngoingMontageTab(DockableArea):
             self.tr(
                 "Each place's effects switch on again where its dialogs are now, after you moved clips in Reaper "
                 "(the containers named after the places, and their sends). Close the project in Reaper first."
+            )
+        )
+        self.add_places_button.setText(self.tr("Add places"))
+        self.add_places_button.setToolTip(
+            self.tr(
+                "The script's places switch on where their dialogs are: a track with a container per place, or your "
+                "own place tracks automated. A backup is kept first. Close the project in Reaper first."
             )
         )
         if self._reaper_project is not None:
@@ -298,6 +307,8 @@ class OngoingMontageTab(DockableArea):
         self.open_in_reaper_button = OpenInReaperButton()  # the project open: Before's own button
         self.move_places_button = QPushButton()
         self.move_places_button.clicked.connect(self.move_places_automation)
+        self.add_places_button = QPushButton()
+        self.add_places_button.clicked.connect(self.add_places)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -430,9 +441,9 @@ class OngoingMontageTab(DockableArea):
     def _update_tidy_button(self) -> None:
         is_ready = self._reaper_project is not None and self._project_folder is not None
         self.tidy_button.setEnabled(is_ready)
-        self.move_places_button.setEnabled(
-            is_ready and has_place_containers(self._reaper_project, _list_script_places(self._read_inputs()))
-        )
+        script_places = list_script_places(self._read_inputs()) if is_ready else ()  # read only with a project
+        self.move_places_button.setEnabled(is_ready and has_place_containers(self._reaper_project, script_places))
+        self.add_places_button.setEnabled(bool(script_places))
         if self._project_folder is None:
             self.tidy_button.setToolTip(self.tr("Save the Easy Saga project first: the backup goes in it."))
         else:
@@ -448,23 +459,12 @@ class OngoingMontageTab(DockableArea):
             outcome.backup_path,
         )
 
-    def _describe_move(self, move: AutomationMove, written_path: Path, backup_path: Path) -> str:
-        description = self.tr("Places' automation moved: {0}.").format(", ".join(move.moved_place_names))
-        if move.missing_place_names:
-            description += " " + self.tr("No container for: {0}.").format(", ".join(move.missing_place_names))
-        return self.tr("{0}\nWritten: {1}\nBackup: {2}").format(description, written_path, backup_path)
-
     def showEvent(self, event: QShowEvent) -> None:
         """The result choice as saved: it may have been changed in the settings meanwhile."""
         super().showEvent(event)
         self.new_project_radio.blockSignals(True)
         self._show_saved_result_choice()
         self.new_project_radio.blockSignals(False)
-
-
-def _list_script_places(inputs: MontageInputs) -> tuple[ScriptPlace, ...]:
-    """The episode's places (their containers are found by their names)."""
-    return tuple(ScriptPlace(place.key, place.name, ()) for place in inputs.places)
 
 
 def _build_track_rows(project_tracks: tuple[ProjectTrack, ...]) -> list[_TrackRow]:

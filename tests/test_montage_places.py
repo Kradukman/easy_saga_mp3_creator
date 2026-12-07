@@ -14,7 +14,7 @@ from easy_saga.core.episode.montage.montage_model import (
     PlaceTrackRouting,
 )
 from easy_saga.core.episode.montage.montage_places import build_places_folder
-from easy_saga.core.episode.montage.place_ranges import PlacedSlot
+from easy_saga.core.episode.montage.place_ranges import PlacedSlot, PlaceRange
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
 from easy_saga.core.episode.montage.script_places import PlaceLines
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
@@ -85,3 +85,14 @@ def test_without_voices_there_are_no_places():
     options = MontagePlacesOptions(PLACES, PLACE_LINES)
 
     assert build_places_folder(None, SLOTS, options, MontageNames()) is None
+
+
+def test_the_places_times_given_replace_those_of_the_slots():
+    options = MontagePlacesOptions(PLACES, PLACE_LINES, PlacesLayout.TRACK_PER_PLACE)
+    ranges = [PlaceRange("taverne", 1.0, 2.0)]
+
+    places_folder = build_places_folder(CHARACTERS, SLOTS, options, MontageNames(), ranges)
+
+    taverne = places_folder.tracks[0]
+    assert taverne.containers[0].bypass_points == ((0.0, 1.0), (1.0, 0.0), (2.0, 1.0))
+    assert places_folder.tracks[1].containers[0].bypass_points == ((0.0, 1.0),)  # Forêt: no time left
