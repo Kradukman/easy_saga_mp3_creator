@@ -3,6 +3,8 @@
 The theme (Studio, Classic, the user's) and the appearance (System / Light / Dark, `color_theme.py`) are two
 settings: the appearance picks the light or dark tokens of the theme. With "System", the app follows the OS
 live. Widgets that paint colors themselves read `current_tokens()` when their palette changes.
+Until the user chooses a theme, the app follows the system's contrast preference (macOS Increase contrast, Windows
+contrast themes): Accessible when it asks for more contrast, else Studio (`read_chosen_theme_id`), live.
 """
 
 import sys
@@ -28,6 +30,7 @@ from easy_saga.ui.common.theme.theme_tokens import (
 )
 
 THEME_SETTING = "appearance/theme"
+ACCESSIBLE_THEME_ID = "accessible"
 ACCENT_COLOR_SETTING = "appearance/accent_color"  # "" or missing: the theme's own accent
 _CUSTOM_STYLE_NAME = "Fusion"  # the one Qt style that follows a stylesheet and a palette everywhere
 
@@ -69,11 +72,26 @@ def apply_saved_theme(app: QApplication) -> None:
     _native_style_name = (app.style().name() or app.style().objectName()) if is_mac else _CUSTOM_STYLE_NAME
     settings = QSettings()
     apply_theme(
-        settings.value(THEME_SETTING, DEFAULT_THEME_ID),
+        read_chosen_theme_id(),
         settings.value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME),
         settings.value(ACCENT_COLOR_SETTING, ""),
     )
-    QGuiApplication.styleHints().colorSchemeChanged.connect(_on_system_color_scheme_changed)
+    style_hints = QGuiApplication.styleHints()
+    style_hints.colorSchemeChanged.connect(_on_system_color_scheme_changed)
+    style_hints.accessibility().contrastPreferenceChanged.connect(_on_system_contrast_changed)
+
+
+def read_chosen_theme_id() -> str:
+    """The theme the user chose, else the one the system's contrast preference asks for."""
+    saved_theme_id = QSettings().value(THEME_SETTING, "")
+    if saved_theme_id:
+        return saved_theme_id
+    return ACCESSIBLE_THEME_ID if prefers_more_contrast() else DEFAULT_THEME_ID
+
+
+def prefers_more_contrast() -> bool:
+    style_hints = QGuiApplication.styleHints()
+    return style_hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast
 
 
 def apply_theme(theme_id: str, appearance: str, accent_color: str = "") -> None:
@@ -137,6 +155,12 @@ def _is_dark_appearance(appearance: str) -> bool:
         return appearance == "dark"
     color_scheme = getattr(QGuiApplication.styleHints(), "colorScheme", lambda: Qt.ColorScheme.Unknown)()
     return color_scheme == Qt.ColorScheme.Dark
+
+
+def _on_system_contrast_changed(_contrast_preference: Qt.ContrastPreference) -> None:
+    """The system asks for more (or less) contrast: followed while the user has not chosen a theme."""
+    if _active_theme is not None and not QSettings().value(THEME_SETTING, ""):
+        apply_theme(read_chosen_theme_id(), _active_theme.appearance, _active_theme.accent_color)
 
 
 def _on_system_color_scheme_changed(_color_scheme: Qt.ColorScheme) -> None:

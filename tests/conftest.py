@@ -182,17 +182,22 @@ def real_sound_models_folder(qapp):
 class RecordingStyleHints:
     """Stand-in for QStyleHints that remembers the last requested color scheme."""
 
-    def __init__(self) -> None:
+    def __init__(self, real_style_hints) -> None:
         self.requested_color_scheme = None
+        self._real_style_hints = real_style_hints
 
     def setColorScheme(self, color_scheme: Qt.ColorScheme) -> None:
         self.requested_color_scheme = color_scheme
+
+    def accessibility(self):
+        """The real accessibility hints (the system's contrast preference)."""
+        return self._real_style_hints.accessibility()
 
 
 @pytest.fixture
 def recording_style_hints(monkeypatch, qapp):
     """The color scheme requests of the app, recorded (the offscreen platform ignores them)."""
-    style_hints = RecordingStyleHints()
+    style_hints = RecordingStyleHints(QGuiApplication.styleHints())
     monkeypatch.setattr(QGuiApplication, "styleHints", lambda: style_hints)
     yield style_hints
     QSettings().remove(COLOR_THEME_SETTING)

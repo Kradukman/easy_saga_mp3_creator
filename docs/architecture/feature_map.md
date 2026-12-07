@@ -184,7 +184,8 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 ## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` and `expert-accessibility` skills)
 - Theme files: `themes/*.json` (built in: `studio` default, `classic` native look, `accessible`) + the user's folder
   (`theme_tokens.user_themes_folder`), loaded by `theme_tokens.load_themes` (missing tokens → Studio's).
-- `active_theme.py`: `apply_saved_theme` (startup, follows the OS when the appearance is System), `apply_theme`
+- `active_theme.py`: `apply_saved_theme` (startup, follows the OS when the appearance is System; with no theme chosen,
+  `read_chosen_theme_id` takes Accessible when the OS asks for more contrast, followed live), `apply_theme`
   (Fusion style + palette + stylesheet; Classic keeps the OS style), `current_tokens()` for widgets that paint
   colors (find matches, underlines, "to check"), read again in their `on_palette_change`.
 - `theme_base.qss` (every theme) + `theme_custom.qss` (custom look): the only stylesheets, `$token` placeholders

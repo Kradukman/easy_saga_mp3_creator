@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 from easy_saga.ui.application.settings_dialog import SettingsDialog
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME
@@ -16,6 +16,7 @@ from easy_saga.ui.common.theme.active_theme import (
     ACCENT_COLOR_SETTING,
     THEME_SETTING,
     apply_theme,
+    read_chosen_theme_id,
     available_themes,
     current_theme_id,
     reload_themes,
@@ -40,6 +41,9 @@ class AppearanceController(QObject):
         settings_dialog.accent_color_chosen.connect(self.change_accent_color)
         settings_dialog.themes_folder_requested.connect(self.open_themes_folder)
         settings_dialog.themes_reload_requested.connect(self.reload_theme_files)
+        # The theme may follow the system's contrast preference (none chosen): the lists show the one in use.
+        accessibility_hints = QGuiApplication.styleHints().accessibility()
+        accessibility_hints.contrastPreferenceChanged.connect(lambda _preference: self._show_theme_choices())
         self._show_theme_choices()
 
     def show_current_choices(self) -> None:
@@ -80,7 +84,7 @@ class AppearanceController(QObject):
     def _apply_saved_choices(self) -> None:
         settings = QSettings()
         apply_theme(
-            settings.value(THEME_SETTING, DEFAULT_THEME_ID),
+            read_chosen_theme_id(),
             settings.value(COLOR_THEME_SETTING, DEFAULT_COLOR_THEME),
             settings.value(ACCENT_COLOR_SETTING, ""),
         )
@@ -88,7 +92,7 @@ class AppearanceController(QObject):
     def _show_theme_choices(self) -> None:
         """The theme list in the menu and in the settings, with the current theme and accent."""
         theme_names = {theme_id: theme.name for theme_id, theme in available_themes().items()}
-        theme_id = QSettings().value(THEME_SETTING, current_theme_id())
+        theme_id = current_theme_id()
         for theme_action_id, theme_action in self._menus.set_theme_choices(theme_names, theme_id).items():
             theme_action.triggered.connect(lambda _checked, chosen_id=theme_action_id: self.change_theme(chosen_id))
         self._settings_dialog.show_look(theme_names, theme_id, QSettings().value(ACCENT_COLOR_SETTING, ""))

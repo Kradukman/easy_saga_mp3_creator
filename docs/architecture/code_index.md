@@ -1232,6 +1232,7 @@ The look chosen by the user: theme, appearance (System / Light / Dark) and accen
 - used by: ui.main_window
 - class `AppearanceController`: Applies, saves and shows the look chosen in the View menu or the settings.
   - methods: __init__, show_current_choices, change_appearance, change_theme, change_accent_color, reload_theme_files, open_themes_folder (+2 private)
+- connects: accessibility_hints.contrastPreferenceChanged → lambda _preference: self._show_theme_choices()
 - connects: appearance_action.triggered → lambda _checked, code=appearance_code: self.change_appearance(code)
 - connects: settings_dialog.accent_color_chosen → self.change_accent_color
 - connects: settings_dialog.color_theme_chosen → self.change_appearance
@@ -2210,9 +2211,10 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
 - used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
-- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`
-- constants: THEME_SETTING, ACCENT_COLOR_SETTING
-- connects: QGuiApplication.styleHints().colorSchemeChanged → _on_system_color_scheme_changed
+- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `read_chosen_theme_id()`: The theme the user chose, else the one the system's contrast preference asks for.; `prefers_more_contrast()`; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`
+- constants: THEME_SETTING, ACCESSIBLE_THEME_ID, ACCENT_COLOR_SETTING
+- connects: style_hints.accessibility().contrastPreferenceChanged → _on_system_contrast_changed
+- connects: style_hints.colorSchemeChanged → _on_system_color_scheme_changed
 
 ## src/easy_saga/ui/common/theme/spacing.py
 The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (see expert-ui-designer).
