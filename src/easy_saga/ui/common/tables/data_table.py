@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import is_found
-from easy_saga.ui.common.tables.row_drag import RowDragSource, RowDropTarget
+from easy_saga.ui.common.tables.row_drag import RowDragSource, RowDropTarget, RowKeyboardMove
 from easy_saga.ui.common.tables.table_behavior import RowMenuExtender, TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import ColumnChoices, Row, TableColumn
 
@@ -229,8 +229,12 @@ class DataTable(QWidget):
         return self.row_drag
 
     def enable_row_drop(self, mime_types: tuple[str, ...], on_drop: Callable[[QMimeData, int], None]) -> RowDropTarget:
-        """Accept rows of these types, dropped between the rows: `on_drop(data, insertion position)`."""
+        """Accept rows of these types, dropped between the rows: `on_drop(data, insertion position)`. When the
+        table's own rows are among them (`enable_row_drag` first), Alt+↑ / Alt+↓ move the current row too."""
         self.row_drop = RowDropTarget(self.view, mime_types, on_drop)
+        row_drag = getattr(self, "row_drag", None)
+        if row_drag is not None and row_drag.mime_type in mime_types:
+            self.row_keyboard_move = RowKeyboardMove(self.view, self.get_row_at, row_drag, self.row_drop)
         return self.row_drop
 
     # ----- What every table does (`table_behavior.py`) ------------------------------------

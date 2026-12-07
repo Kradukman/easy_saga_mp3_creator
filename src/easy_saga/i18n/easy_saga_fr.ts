@@ -206,14 +206,57 @@
     </message>
 </context>
 <context>
+    <name>AreaMoveMenu</name>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="23"/>
+        <source>Open in its own window</source>
+        <translation>Ouvrir dans sa propre fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="25"/>
+        <source>Put back at its initial place</source>
+        <translation>Remettre à sa place d’origine</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="28"/>
+        <source>Move to</source>
+        <translation>Déplacer vers</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="52"/>
+        <source>On its left</source>
+        <translation>À sa gauche</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="53"/>
+        <source>On its right</source>
+        <translation>À sa droite</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="54"/>
+        <source>Above it</source>
+        <translation>Au-dessus</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="55"/>
+        <source>Below it</source>
+        <translation>En dessous</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/docking/area_move_menu.py" line="56"/>
+        <source>As a tab beside it</source>
+        <translation>En onglet à côté</translation>
+    </message>
+</context>
+<context>
     <name>AreaTitleBar</name>
     <message>
-        <location filename="../ui/common/docking/area_title_bar.py" line="53"/>
+        <location filename="../ui/common/docking/area_title_bar.py" line="56"/>
         <source>Open in its own window (or drag this bar)</source>
         <translation>Ouvrir dans sa propre fenêtre (ou faites glisser cette barre)</translation>
     </message>
     <message>
-        <location filename="../ui/common/docking/area_title_bar.py" line="54"/>
+        <location filename="../ui/common/docking/area_title_bar.py" line="57"/>
         <source>Put back at its initial place</source>
         <translation>Remettre à sa place d’origine</translation>
     </message>
@@ -448,6 +491,14 @@
         <location filename="../ui/episode/montage/reaper_tidying_flow.py" line="153"/>
         <source>{0} (folder)</source>
         <translation>{0} (dossier)</translation>
+    </message>
+</context>
+<context>
+    <name>AudioFileDrop</name>
+    <message>
+        <location filename="../ui/common/audio_file_drop.py" line="24"/>
+        <source>Audio files ({0})</source>
+        <translation>Fichiers audio ({0})</translation>
     </message>
 </context>
 <context>
@@ -1010,9 +1061,19 @@
 <context>
     <name>CueDropHint</name>
     <message>
-        <location filename="../ui/episode/sound_design/proposals_source.py" line="227"/>
+        <location filename="../ui/episode/sound_design/proposals_source.py" line="230"/>
         <source>Drop sounds of the library or audio files here to add them to this sound.</source>
         <translation>Déposez ici des sons de la sonothèque ou des fichiers audio pour les ajouter à ce bruitage.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/proposals_source.py" line="232"/>
+        <source>Add sound files…</source>
+        <translation>Ajouter des fichiers son…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/sound_design/proposals_source.py" line="235"/>
+        <source>Add sound files</source>
+        <translation>Ajouter des fichiers son</translation>
     </message>
 </context>
 <context>
@@ -1845,22 +1906,22 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/main_window.py" line="83"/>
+        <location filename="../ui/main_window.py" line="84"/>
         <source>Untitled project</source>
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="447"/>
+        <location filename="../ui/main_window.py" line="449"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="453"/>
+        <location filename="../ui/main_window.py" line="455"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="454"/>
+        <location filename="../ui/main_window.py" line="456"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
@@ -1870,17 +1931,17 @@
         <translation>Ma mise en page {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="222"/>
+        <location filename="../ui/main_window.py" line="224"/>
         <source>Actors</source>
         <translation>Comédiens</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="226"/>
+        <location filename="../ui/main_window.py" line="228"/>
         <source>{0}{1} — {2} — Easy Saga MP3 Creator</source>
         <translation>{0}{1} — {2} — Easy Saga MP3 Creator</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="220"/>
+        <location filename="../ui/main_window.py" line="222"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
@@ -2595,57 +2656,67 @@
 <context>
     <name>NavigationSidebar</name>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="148"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="150"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="151"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="153"/>
         <source>Episodes</source>
         <translation>Épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="243"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="270"/>
         <source>New episode</source>
         <translation>Nouvel épisode</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="244"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="271"/>
         <source>Import script…</source>
         <translation>Importer un script…</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="247"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="274"/>
         <source>Rename</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="248"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="275"/>
         <source>Remove episode…</source>
         <translation>Retirer l’épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="267"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="276"/>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="276"/>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="297"/>
         <source>Add to tree</source>
         <translation>Ajouter à l’arborescence</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="273"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="303"/>
         <source>Customize tree…</source>
         <translation>Personnaliser l’arborescence…</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="274"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="304"/>
         <source>Reset tree</source>
         <translation>Réinitialiser l’arborescence</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="279"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="309"/>
         <source>Show as tab</source>
         <translation>Afficher en onglet</translation>
     </message>
     <message>
-        <location filename="../ui/navigation/navigation_sidebar.py" line="282"/>
+        <location filename="../ui/navigation/navigation_sidebar.py" line="312"/>
         <source>Remove from tree</source>
         <translation>Retirer de l’arborescence</translation>
     </message>
@@ -3977,22 +4048,17 @@ Sauvegarde : {2}</translation>
 <context>
     <name>RushLoading</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="62"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="59"/>
         <source>Open rushes</source>
         <translation>Ouvrir des rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="64"/>
-        <source>Audio files ({0})</source>
-        <translation>Fichiers audio ({0})</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="106"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="101"/>
         <source>Cannot open rush</source>
         <translation>Impossible d’ouvrir le rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_loading.py" line="107"/>
+        <location filename="../ui/episode/rushes/rush_loading.py" line="102"/>
         <source>{0} could not be read:
 {1}</source>
         <translation>{0} n’a pas pu être lu :

@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout
 
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
@@ -20,7 +20,7 @@ from easy_saga.core.episode.sound_design.sound_recommendations import (
     find_cue_recommendations,
     put_cue_recommendations,
 )
-from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
+from easy_saga.ui.common.audio_file_drop import ask_audio_files, get_dropped_audio_paths
 from easy_saga.ui.common.episode_selection import ScriptSoundLine
 from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.common.hint_label import build_hint_label
@@ -218,11 +218,20 @@ class CueDropHint(SectionPart):
         self.drop_hint_label = build_hint_label(is_centered=True)
         self.drop = FileDrop(section, get_dropped_audio_paths)
         self.drop.files_dropped.connect(lambda paths: source.add_files(section.line, paths))
+        self.add_files_button = QPushButton()  # the keyboard way of the drop
+        self.add_files_button.clicked.connect(lambda: self._add_chosen_files(source, section))
         hint_layout = QVBoxLayout(self)
         hint_layout.setContentsMargins(0, 0, 0, 0)
         hint_layout.addWidget(self.drop_hint_label)
+        hint_layout.addWidget(self.add_files_button, alignment=Qt.AlignmentFlag.AlignHCenter)
 
     def show_line(self, line: ScriptSoundLine, is_alone: bool) -> None:
         self.drop_hint_label.setText(
             self.tr("Drop sounds of the library or audio files here to add them to this sound.")
         )
+        self.add_files_button.setText(self.tr("Add sound files…"))
+
+    def _add_chosen_files(self, source: ProposalsSource, section: LineSection) -> None:
+        chosen_paths = ask_audio_files(self, self.tr("Add sound files"))
+        if chosen_paths:
+            source.add_files(section.line, chosen_paths)

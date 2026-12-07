@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QWidget
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
+from easy_saga.ui.episode.sound_design import proposals_source as proposals_source_module
 from easy_saga.ui.application.sound_library.library_sound_drag import build_library_sounds_mime_data
 from easy_saga.ui.episode.sound_design.library_recommender import LibraryRecommender
 from easy_saga.ui.episode.sound_design.sound_cue_tree import COUNT_COLUMN
@@ -239,3 +240,15 @@ def test_several_sounds_chosen_are_searched_one_at_a_time_each_with_its_own_butt
     sections[2].bottom.drop.files_dropped.emit([Path("/my/own.wav")])
     assert [len(section.players) for section in sections] == [3, 5, 4, 3, 3][: len(sections)]
     assert tab.cue_tree.chosen_sound == tab.selection.sound_cues[0]
+
+
+def test_add_sound_files_is_the_keyboard_way_of_a_drop(qtbot, tmp_path, monkeypatch):
+    tab = _build_recommending_tab(qtbot, tmp_path)
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.cue_tree.choose_sound_at_line(6)
+    monkeypatch.setattr(proposals_source_module, "ask_audio_files", lambda *_args: [Path("/my/own_hammer.wav")])
+
+    with qtbot.waitSignal(tab.recommendations_changed):
+        tab.proposals_area.panel.sections[0].bottom.add_files_button.click()
+
+    assert "/my/own_hammer.wav" in _shown_paths(tab)

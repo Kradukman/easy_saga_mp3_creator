@@ -143,11 +143,13 @@ QT_HELPER_HOMES = {
     "QColorDialog": "ui/common/color_choice.py",
     "setExtraSelections": "ui/common/text_view_selections.py",
     "createIndex(": "ui/common/two_level_tree_model.py",
+    "Reason.Keyboard": "ui/common/keyboard_context_menu.py",
 }
 
 
 def test_qt_boilerplate_goes_through_the_shared_helpers():
-    """No widget writes its own changeEvent, color dialog, extra-selection layering or tree index plumbing."""
+    """No widget writes its own changeEvent, color dialog, extra-selection layering, tree index plumbing or keyboard
+    context menu."""
     scattered_uses = [
         f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {helper_home})"
         for module_path in SOURCE_ROOT.rglob("*.py")

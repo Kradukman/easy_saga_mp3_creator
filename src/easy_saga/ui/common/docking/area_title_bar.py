@@ -1,12 +1,15 @@
-"""The slim bar of an area: its name, undock and put back buttons; dragged to dock the area elsewhere."""
+"""The slim bar of an area: its name, undock and put back buttons; dragged to dock the area elsewhere, or moved by
+its menu (right-click, or Shift+F10 on its buttons: `area_move_menu.py`)."""
 
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPoint, Qt, QTimer
-from PySide6.QtGui import QKeyEvent, QMouseEvent
+from PySide6.QtGui import QContextMenuEvent, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QToolButton
 
+from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.docking.area_drag import AreaDrag
+from easy_saga.ui.common.docking.area_move_menu import build_area_move_menu
 from easy_saga.ui.common.docking.area_titles import get_area_title
 from easy_saga.ui.common.docking.dock_host import PUT_BACK_SYMBOL
 from easy_saga.ui.common.navigation_element_drag import is_drag_distance
@@ -42,7 +45,7 @@ class AreaTitleBar(QFrame):
         bar_layout.setSpacing(0)
         bar_layout.addWidget(self.title_label, stretch=1)
         for button in (self.put_back_button, self.undock_button):
-            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # a click does not take the keyboard from the area
+            button.setFocusPolicy(Qt.FocusPolicy.TabFocus)  # Tab reaches it; a click does not take the keyboard
             button.setCursor(Qt.CursorShape.ArrowCursor)
             bar_layout.addWidget(button)
         self.retranslate()
@@ -77,6 +80,16 @@ class AreaTitleBar(QFrame):
         """Undock, or back home when away."""
         self._press_position = None
         QTimer.singleShot(0, self._area.put_back if self._area.is_away() else self._area.undock)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """Right-click on the bar, or Shift+F10 on its buttons: undock, put back, or move onto another area."""
+        area_menu = build_area_move_menu(
+            self._area,
+            self,
+            can_undock=not self.undock_button.isHidden(),
+            can_put_back=not self.put_back_button.isHidden(),
+        )
+        show_menu(area_menu, event.globalPos())
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape and self._drag is not None:

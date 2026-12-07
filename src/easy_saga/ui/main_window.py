@@ -19,6 +19,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter
 
+from easy_saga.ui.common.keyboard_context_menu import install_keyboard_context_menu
 from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.i18n import LanguageManager
@@ -96,6 +97,7 @@ class MainWindow(QMainWindow):
         self.page_layout_editing = PageLayoutEditing(self, self.project_controller, self.episode_pages)
         self.docking = DockingController(self, self.episode_pages, self.sound_library_window, self.shortcut_registry)
         self.docking_menu = DockingMenu(self.menus.undock_menu, self.docking)
+        install_keyboard_context_menu(self)  # Shift+F10 / Menu key: the right-click menu of the focused control
         self._connect_menus()
         self._connect_dialogs()
         self._connect_pages()

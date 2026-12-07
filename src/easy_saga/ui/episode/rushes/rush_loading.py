@@ -8,14 +8,13 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, Signal
-from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
+from PySide6.QtWidgets import QMessageBox, QWidget
 
 from easy_saga.audio.audio_file_info import AudioFileInfo, read_audio_file_info
-from easy_saga.audio.audio_formats import SUPPORTED_AUDIO_EXTENSIONS
 from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks
 from easy_saga.audio.waveform_peaks_cache import get_waveform_peaks
 from easy_saga.ui.common.audio_block import get_waveform_cache_folder
-from easy_saga.ui.common.audio_file_drop import get_dropped_audio_paths
+from easy_saga.ui.common.audio_file_drop import ask_audio_files, get_dropped_audio_paths
 from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 
@@ -56,15 +55,11 @@ class RushLoading(QObject):
 
     def choose_rush_files(self) -> None:
         """Ask the user for audio files with a file dialog; they are passed on (`rush_files_chosen`)."""
-        extensions_pattern = " ".join(f"*.{extension}" for extension in SUPPORTED_AUDIO_EXTENSIONS)
-        chosen_paths, _selected_filter = QFileDialog.getOpenFileNames(
-            self._drop_target,
-            self.tr("Open rushes"),
-            QSettings().value(LAST_RUSH_FOLDER_SETTING, ""),
-            self.tr("Audio files ({0})").format(extensions_pattern),
+        chosen_paths = ask_audio_files(
+            self._drop_target, self.tr("Open rushes"), QSettings().value(LAST_RUSH_FOLDER_SETTING, "")
         )
         if chosen_paths:
-            self.rush_files_chosen.emit([Path(chosen_path) for chosen_path in chosen_paths])
+            self.rush_files_chosen.emit(chosen_paths)
 
     def open_rush_file(self, rush_path: Path) -> None:
         """Read `rush_path` in the background; `rush_loaded` when ready, `load_failed` if it cannot be read."""

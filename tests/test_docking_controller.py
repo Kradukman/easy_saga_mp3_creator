@@ -15,6 +15,7 @@ from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySea
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.audio_block import find_block_to_play
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
+from easy_saga.ui.common.docking.area_move_menu import build_area_move_menu
 from easy_saga.ui.common.docking.area_drag import AreaDrag, find_drop_side
 from easy_saga.ui.common.docking.dock_layout import DropSide
 from easy_saga.ui.common.docking.dockable_area import is_logically_inside
@@ -919,3 +920,24 @@ def test_takes_and_sounds_stays_undocked_once_at_the_next_launch_and_in_the_next
     reopened.docking.put_everything_back()
     _show_rush_characters(reopened)
     assert _get_area(reopened, "rushes.characters.takes").isVisible()
+
+
+def _find_action(menu, text):
+    return next(action for action in menu.actions() if action.text() == text)
+
+
+def test_an_area_moves_by_its_menu_as_by_a_drag(window):
+    player, tree = _get_area(window, PLAYER), _get_area(window, "tree")
+    area_menu = build_area_move_menu(player, window, can_undock=True, can_put_back=False)
+
+    move_menu = _find_action(area_menu, "Move to").menu()
+    _find_action(_find_action(move_menu, "Project tree").menu(), "Below it").trigger()
+
+    assert tree.home.isAncestorOf(player) and player.is_away()
+    assert not _find_action(area_menu, "Put back at its initial place").isEnabled()
+
+
+def test_the_bar_buttons_are_reached_by_tab_but_not_taken_by_a_click(window):
+    title_bar = _get_area(window, PLAYER).title_bar
+    for button in (title_bar.undock_button, title_bar.put_back_button):
+        assert button.focusPolicy() == Qt.FocusPolicy.TabFocus

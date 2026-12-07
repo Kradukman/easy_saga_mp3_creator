@@ -30,7 +30,7 @@ What is known about an audio file before reading its samples: rate, length, chan
 
 ## src/easy_saga/audio/audio_formats.py
 The audio formats a rush or a sound of the library can be in, told by the file extension.
-- used by: core.application.sound_library.library_scan, ui.application.sound_library.library_folder_drop, ui.common.audio_file_drop, ui.episode.rushes.rush_loading
+- used by: core.application.sound_library.library_scan, ui.application.sound_library.library_folder_drop, ui.common.audio_file_drop
 - functions: `is_supported_audio_file()`: True when `file_path` is a file whose extension (any case) is a supported audio format.; `has_supported_audio_extension()`: True when the extension (any case) is a supported audio format; the disk is not read (fast, for scans).
 - constants: SUPPORTED_AUDIO_EXTENSIONS
 
@@ -1612,7 +1612,7 @@ The parent of every audio block of the app: a card that shows and plays one audi
 Audio files dragged onto the app (the Rushes tab, the Sound design tab's recommendations): what a drop brings,
 - uses: audio.audio_formats, ui.common.file_drop
 - used by: ui.episode.rushes.rush_loading, ui.episode.sound_design.proposals_source
-- functions: `get_dropped_audio_paths()`: The dragged audio files, or [] if any dragged item is not a local file in a supported format.
+- functions: `get_dropped_audio_paths()`: The dragged audio files, or [] if any dragged item is not a local file in a supported format.; `ask_audio_files()`: Audio files the user chooses in a file dialog ([] when cancelled).
 
 ## src/easy_saga/ui/common/audio_playback.py
 Play an audio file (a rush, a sound of the library): play / pause / stop / seek, with its volume changes heard.
@@ -1746,7 +1746,7 @@ Where this computer's and the project's configuration files are, and putting the
 
 ## src/easy_saga/ui/common/context_menu.py
 A menu built for one click, shown one way: opened only when it has actions, freed once closed.
-- used by: ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.common.audio_block, ui.common.docking.page_buttons, ui.episode.episode_page, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar, ui.project.characters.project_characters_tab
+- used by: ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.common.audio_block, ui.common.docking.area_title_bar, ui.common.docking.page_buttons, ui.episode.episode_page, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.navigation.navigation_sidebar, ui.project.characters.project_characters_tab
 - functions: `show_menu()`: Open `menu` at `global_position` (blocks until it closes), then free it (it was built for this click).
 
 ## src/easy_saga/ui/common/docking/__init__.py
@@ -1762,6 +1762,12 @@ Dragging an area by its title bar onto another one, in any window of the app.
   - methods: __init__, move_to, drop_at, cancel (+1 private)
 - functions: `find_drop_side()`: The nearest side of the target, or a tab near its center.; `get_landing_rect()`: The part of the target the dropped area will take.; `find_area_at()`: The innermost area at this place of the screen.
 
+## src/easy_saga/ui/common/docking/area_move_menu.py
+An area's menu (right-click on its bar, or Shift+F10): what a drag of the bar does, from the keyboard too.
+- uses: ui.common.docking.area_titles, ui.common.docking.dock_layout, ui.common.docking.dockable_area
+- used by: ui.common.docking.area_title_bar
+- functions: `build_area_move_menu()`: The area's menu: undock and put back (when its bar's buttons are there), dock on another area shown now.
+
 ## src/easy_saga/ui/common/docking/area_stack.py
 Pages shown one at a time, some (or all) of them dockable areas.
 - uses: ui.common.docking.dock_host, ui.common.docking.dockable_area
@@ -1772,17 +1778,17 @@ Pages shown one at a time, some (or all) of them dockable areas.
 - connects: page.away_changed → lambda _is_away: self._leave_empty_page()
 
 ## src/easy_saga/ui/common/docking/area_title_bar.py
-The slim bar of an area: its name, undock and put back buttons; dragged to dock the area elsewhere.
-- uses: ui.common.docking.area_drag, ui.common.docking.area_titles, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
+The slim bar of an area: its name, undock and put back buttons; dragged to dock the area elsewhere, or moved by
+- uses: ui.common.context_menu, ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.area_titles, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
 - used by: ui.common.docking.dockable_area
 - class `AreaTitleBar`
-  - methods: __init__, retranslate, mousePressEvent, mouseMoveEvent, mouseReleaseEvent, mouseDoubleClickEvent, keyPressEvent (+1 private)
+  - methods: __init__, retranslate, mousePressEvent, mouseMoveEvent, mouseReleaseEvent, mouseDoubleClickEvent, contextMenuEvent, keyPressEvent (+1 private)
 - connects: self.put_back_button.clicked → lambda: self._area.put_back()
 - connects: self.undock_button.clicked → lambda: self._area.undock()
 
 ## src/easy_saga/ui/common/docking/area_titles.py
 The translated name of every area (its title bar, its tab, its window, the View menu).
-- used by: ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.docking_controller, ui.docking_menu, ui.navigation.navigation_sidebar
+- used by: ui.common.docking.area_move_menu, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.docking_controller, ui.docking_menu, ui.navigation.navigation_sidebar
 - functions: `get_area_title()`
 - constants: AREA_KEYS
 
@@ -1805,7 +1811,7 @@ Where areas are shown: the home of one area (in its page) or a window. A host dr
 
 ## src/easy_saga/ui/common/docking/dock_layout.py
 Where the areas are (data only, no widgets): the one layout of the app, saved between sessions.
-- used by: ui.common.docking.area_drag, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.docking_controller
+- used by: ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.docking_controller
 - class `DropSide`: Where an area lands on the area it is dropped on.
 - class `Leaf`
 - class `Split`: Nodes side by side (horizontal) or one above the other; no sizes: shared equally.
@@ -1818,9 +1824,9 @@ Where the areas are (data only, no widgets): the one layout of the app, saved be
 ## src/easy_saga/ui/common/docking/dockable_area.py
 The parent class of every area of the app (tree, table, tab, panel): it can be undocked, merged with others in a
 - uses: ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.dock_layout
-- used by: ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.docking.area_drag, ui.common.docking.area_stack, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.page_buttons, ui.common.line_sounds.line_sounds_area, ui.docking_controller, ui.docking_menu, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chains_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
+- used by: ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.area_stack, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.page_buttons, ui.common.line_sounds.line_sounds_area, ui.docking_controller, ui.docking_menu, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chains_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Docking`: Who decides where the areas go.
-  - methods: undock, put_back, dock, can_dock, show_area
+  - methods: undock, put_back, dock, can_dock, show_area, areas
 - class `DockableArea`
   - signals: away_changed(bool)
   - methods: __init__, home, get_home, is_away, set_away, show_bar, undock, put_back, dock_on, can_dock_on, show_where_it_is, refresh_if_needed, list_parts, is_shown_anywhere, showEvent (+4 private)
@@ -1880,6 +1886,13 @@ The app's secondary text one way: a muted label that wraps (a hint, an explanati
 - uses: ui.common.theme.style_state
 - used by: ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.reaper_settings_page, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.episode.montage.explained_choice_dialog, ui.episode.montage.mapping_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_tidying_flow, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rushes_tab, ui.episode.sound_design.proposals_source, ui.navigation.navigation_layout_dialog, ui.project.characters.project_characters_tab
 - functions: `build_hint_label()`: `is_centered`: an empty list's hint, in the middle of its space.
+
+## src/easy_saga/ui/common/keyboard_context_menu.py
+The right-click menu from the keyboard, the same way in the whole app (EN 301 549: every action without a mouse;
+- used by: ui.main_window
+- functions: `install_keyboard_context_menu()`: Once, on the main window: the keys work in every window of the app.; `open_focused_context_menu()`: The context menu of the focused control, where its keyboard cursor is.
+- constants: CONTEXT_MENU_KEYS
+- connects: shortcut.activated → open_focused_context_menu
 
 ## src/easy_saga/ui/common/keyboard_row.py
 A row of a review list that can be answered with the keyboard.
@@ -2149,7 +2162,9 @@ Rows dragged out of a table and dropped into a table at a place: the shared drag
 - class `RowDragSource`: Starts a drag of the row under the mouse, with its data in `mime_type`.
   - methods: __init__, build_mime_data, eventFilter (+2 private)
 - class `RowDropTarget`: Accepts rows of the given types and tells where they were dropped (an insertion position).
-  - methods: __init__, accepts, find_position, drop, eventFilter (+2 private)
+  - methods: __init__, accepts, find_position, drop, drop_at_position, eventFilter (+2 private)
+- class `RowKeyboardMove`: Alt+↑ / Alt+↓ on a table whose rows are dragged within it: the current row moves one place, as if dropped.
+  - methods: __init__, eventFilter, move_current_row
 
 ## src/easy_saga/ui/common/tables/table_behavior.py
 How every table of the app behaves, whatever builds its rows: given to its view once.
@@ -2805,7 +2820,7 @@ The characters of a rush, in its block's header: "Luc 93 % · MIKE POWEL 71 % +2
 
 ## src/easy_saga/ui/episode/rushes/rush_loading.py
 Bring audio files into the Rushes tab: the drop, the file dialog, the reading in the background.
-- uses: audio.audio_file_info, audio.audio_formats, audio.waveform_peaks, audio.waveform_peaks_cache, ui.common.audio_block, ui.common.audio_file_drop, ui.common.background_task, ui.common.file_drop
+- uses: audio.audio_file_info, audio.waveform_peaks, audio.waveform_peaks_cache, ui.common.audio_block, ui.common.audio_file_drop, ui.common.background_task, ui.common.file_drop
 - used by: ui.episode.rushes.rushes_tab
 - class `RushLoading`: Reads rushes in the background; watches the drops on the tab (audio files, all in a supported format).
   - signals: rush_files_chosen(list), loading_progressed(object, int), rush_loaded(object, object), load_failed(object)
@@ -3708,9 +3723,10 @@ The library's sounds proposed for the script's sound lines, for the area of the 
 - class `CueTop`: Above a sound line's sounds: its details (when it is alone), Suggest, Suggest others, what the search says.
   - methods: __init__, show_line
 - class `CueDropHint`: Below a sound line's sounds: audio files dropped on its section are added to it.
-  - methods: __init__, show_line
+  - methods: __init__, show_line (+1 private)
 - connects: block.remove_requested → lambda path: self.change(section.line, lambda cue: cue.without(path))
 - connects: block.to_use_toggled → lambda path, to_use: self.change(section.line, lambda cue: cue.with_t…
+- connects: self.add_files_button.clicked → lambda: self._add_chosen_files(source, section)
 - connects: self.details.script_line_requested → source.script_line_requested
 - connects: self.drop.files_dropped → lambda paths: source.add_files(section.line, paths)
 - connects: self.recommender.search_failed → self._on_search_failed
@@ -3775,7 +3791,7 @@ The menu bar of the main window: its menus and actions, their shortcuts and thei
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.docking.area_stack, ui.common.highlight_colors, ui.common.remembered_splitter, ui.common.retranslation, ui.common.window_display, ui.docking_controller, ui.docking_menu, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.page_layout_editing, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- uses: i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.docking.area_stack, ui.common.highlight_colors, ui.common.keyboard_context_menu, ui.common.remembered_splitter, ui.common.retranslation, ui.common.window_display, ui.docking_controller, ui.docking_menu, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.rushes.rush_transcription, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.page_layout_editing, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`
   - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, show_reaper_settings, closeEvent (+30 private)
@@ -3877,7 +3893,7 @@ Navigation sidebar: the project's pages and its episodes, in a tree.
 - used by: ui.character_rename_flow, ui.main_window, ui.navigation.navigation_layout_controller, ui.navigation.sidebar_panel
 - class `NavigationSidebar`: The project tree: project pages, then the episodes.
   - signals: page_requested(str), episode_renamed(str, str), episodes_reordered(list), new_episode_requested(), import_requested(), episode_removal_requested(str), script_files_dropped(list), layout_change_requested(object), customize_requested()
-  - methods: __init__, set_project, set_layout, set_episode_scenes, select_page, find_item, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+14 private)
+  - methods: __init__, set_project, set_layout, set_episode_scenes, select_page, find_item, keyPressEvent, move_episode, build_context_menu, startDrag, dragEnterEvent, dragMoveEvent, dragLeaveEvent, dropEvent (+14 private)
 - constants: EPISODES_NODE_KEY, PROJECT_NODE_KEY, PROJECT_PAGE_KEYS
 - connects: self.customContextMenuRequested → self._show_context_menu
 - connects: self.selectionModel().currentChanged → self._on_current_item_changed

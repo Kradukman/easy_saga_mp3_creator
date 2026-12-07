@@ -6,6 +6,8 @@ the table a line shows where the rows will land (between two rows, or after the 
 `on_drop(mime_data, position)` with that insertion position (0: before the first shown row). Both watch the view's
 viewport (an event filter), so the table's model stays as it is. A table whose order is the user's
 (`DataTable(is_sortable=False)`) gives positions in its rows' order.
+A table whose rows are dragged within itself also moves them from the keyboard (`RowKeyboardMove`): Alt+↑ / Alt+↓
+move the current row through the same `on_drop` (EN 301 549: every drag and drop has a keyboard way).
 """
 
 from collections.abc import Callable
@@ -32,7 +34,7 @@ class RowDragSource(QObject):
         super().__init__(view)
         self._view = view
         self._get_row_at = get_row_at
-        self._mime_type = mime_type
+        self.mime_type = mime_type
         self._encode_rows = encode_rows
         self._press_position: QPoint | None = None
         view.viewport().installEventFilter(self)
@@ -40,7 +42,7 @@ class RowDragSource(QObject):
     def build_mime_data(self, rows: list[Row]) -> QMimeData:
         """The data a drag of these rows carries."""
         mime_data = QMimeData()
-        mime_data.setData(self._mime_type, QByteArray(self._encode_rows(rows)))
+        mime_data.setData(self.mime_type, QByteArray(self._encode_rows(rows)))
         return mime_data
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
@@ -106,9 +108,13 @@ class RowDropTarget(QObject):
     def drop(self, mime_data: QMimeData, point: QPoint) -> bool:
         """Drop the data at this point; False when its type is not accepted."""
         self.indicator.hide()
+        return self.drop_at_position(mime_data, self.find_position(point))
+
+    def drop_at_position(self, mime_data: QMimeData, position: int) -> bool:
+        """Drop the data at this insertion position (0: before the first row); False when its type is not accepted."""
         if not self.accepts(mime_data):
             return False
-        self._on_drop(mime_data, self.find_position(point))
+        self._on_drop(mime_data, position)
         return True
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
@@ -146,3 +152,41 @@ class RowDropTarget(QObject):
         self.indicator.setGeometry(0, max(0, line_y - 1), self._view.viewport().width(), _INDICATOR_HEIGHT)
         self.indicator.show()
         self.indicator.raise_()
+
+
+class RowKeyboardMove(QObject):
+    """Alt+↑ / Alt+↓ on a table whose rows are dragged within it: the current row moves one place, as if dropped."""
+
+    def __init__(
+        self,
+        view: QAbstractItemView,
+        get_row_at: Callable[[object], Row | None],
+        drag_source: RowDragSource,
+        drop_target: RowDropTarget,
+    ) -> None:
+        super().__init__(view)
+        self._view = view
+        self._get_row_at = get_row_at
+        self._drag_source = drag_source
+        self._drop_target = drop_target
+        view.installEventFilter(self)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() != QEvent.Type.KeyPress or event.modifiers() != Qt.KeyboardModifier.AltModifier:
+            return False
+        steps = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}
+        if event.key() not in steps:
+            return False
+        self.move_current_row(steps[event.key()])
+        return True
+
+    def move_current_row(self, step: int) -> None:
+        """The current row goes `step` places up (-1) or down (1), then stays the current one."""
+        current_index = self._view.currentIndex()
+        row = self._get_row_at(current_index)
+        new_row_number = current_index.row() + step
+        if row is None or not 0 <= new_row_number < self._view.model().rowCount():
+            return
+        position = new_row_number if step < 0 else new_row_number + 1  # inserted before the row it passes
+        if self._drop_target.drop_at_position(self._drag_source.build_mime_data([row]), position):
+            self._view.setCurrentIndex(self._view.model().index(new_row_number, current_index.column()))

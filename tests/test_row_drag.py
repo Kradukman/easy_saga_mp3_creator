@@ -1,6 +1,6 @@
 """Rows dragged out of a shared table and dropped into one at a place (`DataTable.enable_row_drag` / `_drop`)."""
 
-from PySide6.QtCore import QMimeData, QPoint
+from PySide6.QtCore import QMimeData, QPoint, Qt
 
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
@@ -73,3 +73,28 @@ def test_a_table_the_user_orders_does_not_sort_on_a_header_click(qtbot):
 
     assert [row[0] for row in table.list_shown_rows()] == ["pear", "apple"]
     assert not table.view.isSortingEnabled()
+
+
+def test_alt_up_and_down_move_the_current_row_through_the_same_drop(qtbot):
+    table = _build_table(qtbot, ["apple", "pear", "plum"], is_sortable=False)
+    table.enable_row_drag(FRUITS_MIME_TYPE, lambda rows: ",".join(rows).encode())
+    drops = []
+    table.enable_row_drop(
+        (FRUITS_MIME_TYPE,), lambda data, position: drops.append((bytes(data.data(FRUITS_MIME_TYPE)), position))
+    )
+    table.view.setCurrentIndex(table.view.model().index(1, 0))  # pear
+
+    qtbot.keyClick(table.view, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    qtbot.keyClick(table.view, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier)
+    table.view.setCurrentIndex(table.view.model().index(0, 0))
+    qtbot.keyClick(table.view, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier)  # already first: nothing
+
+    # Pear after plum; the current row follows it (row 3 here: the test's drop moves nothing, so plum is there).
+    assert drops == [(b"pear", 3), (b"plum", 1)]
+
+
+def test_a_table_dropping_only_other_rows_has_no_keyboard_move(qtbot):
+    table = _build_table(qtbot, ["apple", "pear"], is_sortable=False)
+    table.enable_row_drop((FRUITS_MIME_TYPE,), lambda data, position: None)
+
+    assert getattr(table, "row_keyboard_move", None) is None

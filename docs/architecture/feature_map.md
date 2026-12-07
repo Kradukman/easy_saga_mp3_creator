@@ -211,6 +211,13 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   by its owner, `DataTable.setAccessibleName` → its view). `tests/test_accessible_names.py` walks the whole app and
   fails on a focusable control without a name: a new control → a name in its `retranslate` (high).
 - Look: the Accessible theme and the theme options (see Look above); the system's contrast preference picks it.
+- Keyboard ways of the drags: `ui/common/keyboard_context_menu.py` (Shift+F10 / Menu key → the focused control's
+  right-click menu at its current row; installed by `MainWindow`); `row_drag.RowKeyboardMove` (Alt+↑/↓ in a
+  `DataTable` whose rows are dropped in itself, through the same `on_drop`); `NavigationSidebar.move_episode`
+  (Alt+↑/↓, right-click Move up/down); `docking/area_move_menu.py` (right-click an area's bar: undock, put back,
+  Move to ▸ area ▸ side; the bar's buttons take Tab focus); `audio_file_drop.ask_audio_files` (Add sound files… on a
+  sound line, Open rushes). Already there: right-click Re-assign, "is the same character as", Add to tree, Enter on a
+  plugin, Import script / Browse….
 
 ## Project pages — `ui/project/`
 - Characters (`characters/project_characters_tab.py`, model `project_characters_model.py`, detail

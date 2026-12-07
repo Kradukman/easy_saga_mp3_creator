@@ -26,6 +26,8 @@ from PySide6.QtGui import (
     QDragLeaveEvent,
     QDragMoveEvent,
     QDropEvent,
+    QKeyEvent,
+    QKeySequence,
     QStandardItem,
     QStandardItemModel,
 )
@@ -198,6 +200,31 @@ class NavigationSidebar(QTreeView):
             return ""
         return current_index.data(_PAGE_KEY_ROLE) or ""
 
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        """Alt+↑ / Alt+↓ on an episode: it moves, as dragged (every drag has a keyboard way)."""
+        steps = {Qt.Key.Key_Up: -1, Qt.Key.Key_Down: 1}
+        if event.modifiers() == Qt.KeyboardModifier.AltModifier and event.key() in steps:
+            self.move_episode(self.currentIndex(), steps[event.key()])
+            return
+        super().keyPressEvent(event)
+
+    def move_episode(self, episode_index: QModelIndex, step: int) -> None:
+        """The episode one place up (-1) or down (1) among the episodes; the new order is sent as after a drag."""
+        episodes_item = self.find_item(EPISODES_NODE_KEY)
+        page_key = (episode_index.data(_PAGE_KEY_ROLE) if episode_index.isValid() else "") or ""
+        episode_id = get_episode_id(page_key)
+        if episodes_item is None or episode_id is None or page_key != build_episode_page_key(episode_id):
+            return
+        new_row = episode_index.row() + step
+        if not 0 <= new_row < episodes_item.rowCount():
+            return
+        is_expanded = self.isExpanded(episode_index)
+        moved_items = episodes_item.takeRow(episode_index.row())
+        episodes_item.insertRow(new_row, moved_items)
+        self.setExpanded(moved_items[0].index(), is_expanded)
+        self.setCurrentIndex(moved_items[0].index())
+        self._emit_episode_order()
+
     def _list_episode_ids_in_tree(self) -> list[str]:
         episodes_item = self.find_item(EPISODES_NODE_KEY)
         if episodes_item is None:
@@ -246,6 +273,9 @@ class NavigationSidebar(QTreeView):
             context_menu.addSeparator()
             context_menu.addAction(self.tr("Rename"), lambda: self.edit(clicked_index))
             context_menu.addAction(self.tr("Remove episode…"), lambda: self.episode_removal_requested.emit(episode_id))
+            for text, step, keys in ((self.tr("Move up"), -1, "Alt+Up"), (self.tr("Move down"), 1, "Alt+Down")):
+                move_action = context_menu.addAction(text, partial(self.move_episode, clicked_index, step))
+                move_action.setShortcut(QKeySequence(keys))  # shown in the menu: the same keys in the tree
         context_menu.addSeparator()
 
     def _add_layout_actions(self, context_menu: QMenu, page_key: str) -> None:

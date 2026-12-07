@@ -172,3 +172,29 @@ def test_dragging_a_section_node_starts_an_element_drag(qtbot, monkeypatch):
     sidebar.startDrag(Qt.DropAction.MoveAction)
 
     assert started_drags == [RUSHES_SECTION_KEY]
+
+
+def test_alt_down_and_move_up_move_an_episode_from_the_keyboard(qtbot):
+    sidebar = _build_sidebar(qtbot)
+    orders = []
+    sidebar.episodes_reordered.connect(orders.append)
+    episodes_index = sidebar.model().index(2, 0, sidebar.model().index(0, 0))
+    sidebar.setCurrentIndex(sidebar.model().index(0, 0, episodes_index))  # Episode 1
+
+    qtbot.keyClick(sidebar, Qt.Key.Key_Down, Qt.KeyboardModifier.AltModifier)
+    assert orders == [["ep_2", "ep_1"]]
+    assert sidebar.currentIndex().data() == "Episode 1"  # still the chosen one, now second
+
+    _find_menu_action(sidebar.build_context_menu(sidebar.currentIndex()), "Move up").trigger()
+    assert orders[-1] == ["ep_1", "ep_2"]
+
+
+def test_the_first_episode_does_not_move_up(qtbot):
+    sidebar = _build_sidebar(qtbot)
+    orders = []
+    sidebar.episodes_reordered.connect(orders.append)
+    episodes_index = sidebar.model().index(2, 0, sidebar.model().index(0, 0))
+
+    sidebar.move_episode(sidebar.model().index(0, 0, episodes_index), -1)
+
+    assert orders == []
