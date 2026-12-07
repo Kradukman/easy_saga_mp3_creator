@@ -136,7 +136,7 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 ## Application level — `ui/application/`
 Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight_colors_page.py`: selection
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
-`EpisodePages.set_highlight_slot_colors`); General ▸ Edit and Mix ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
+`EpisodePages.set_highlight_slot_colors`); Edit and Mix ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
 read by the Montage tab), shortcuts (`shortcuts.py`,
 `shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
 `ml/`). Language: `i18n/__init__.py` (LanguageManager) + Language menu.
@@ -418,7 +418,7 @@ of `PLUGINS_MIME_TYPE` inserted at the position and of `CHAIN_MIME_TYPE` moved),
 earlier episode's (`core/episode/montage/plugin_chains.py`: `ChainTarget` = a character's folder, a setup or a place
 (`place_key`, `script_places.py`); `find_plugin_chain`, `list_reusable_chains`, `with_chain`;
 `EpisodePages._list_episodes_chains` → `read_episodes_chains`; setting `montage_settings.read_is_plugins_reused`,
-Settings ▸ General ▸ Edit and Mix); `build_folder_plugins` → `MontageInputs.folder_plugins` → `MontageOptions.folder_plugins`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
+Settings ▸ Edit and Mix); `build_folder_plugins` → `MontageInputs.folder_plugins` → `MontageOptions.folder_plugins`. Before = `montage_tab.py` (area `montage.before`; `EpisodePage.montage_tab` points to it); Ongoing =
 `ongoing_montage_tab.py` (area `montage.ongoing`): tidy a Reaper project being edited (below); both Before and Ongoing
 show `open_in_reaper_button.py` (`OpenInReaperButton.show_project`: Generate's project, Ongoing's open one); Mapping =
 `mapping_tab.py` (area `montage.mapping`, below). Ongoing and Mapping choose their project with
@@ -435,13 +435,13 @@ Rushes (`montage_takes_choices.py`, `MontageTakesChoices`: a check box + color s
 Improvisation then Not a take / Outtakes / Bloopers enabled only with a track per rush,
 `montage_settings.read_is_take_kind_included` = QSettings `montage/include_<kind>`; the `TakesLayout` radios,
 `read_takes_layout`; `choices_changed` → `refresh`) and Sound design (Add = QSettings
-`montage/add_sound_design`, default on, also in Settings ▸ General ▸ Edit and Mix: `ui/common/montage_settings.py`; the tab
+`montage/add_sound_design`, default on, also in Settings ▸ Edit and Mix: `ui/common/montage_settings.py`; the tab
 reads it again at each `refresh`; it reads the sounds' lengths, header only, `audio_file_info`). Folder names are
 translated by `montage_names.build_montage_names` (context MontageTab; also used by Ongoing to know the take folders)
 and passed to the core with `MontageOptions` (with the clip margin and fades).
 Colors: `ui/common/montage_color_buttons.py`: `MontageColorSwatch` (one color, `ColorMenu`; Rushes: one per kind next to
 its check box) and `MontageColorButtons` (a row of labeled swatches + Reset, which also resets `other_swatches`), also in
-Settings ▸ General ▸ Edit and Mix; saved by `montage_settings.read_montage_colors` / `save_montage_color` (QSettings
+Settings ▸ Edit and Mix; saved by `montage_settings.read_montage_colors` / `save_montage_color` (QSettings
 `montage/colors/<MontageColors field>`), shown again by `show_saved_colors` at `refresh` / `show_choices`.
 Core `core/episode/montage/`: `montage_model.py` (the data: `MontageNames`, `MontageColors`, `TakesLayout`,
 `MontageOptions`, `MontageClip` / `MontageTrack` / `MontageFolder` / `MontagePlan`), `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
@@ -489,7 +489,7 @@ Sound design: `montage_sound_cues.py` (`list_montage_sound_cues`: the Sound desi
 dialogs and cues share one timeline sorted by line (`_place_clips`), a cue's sounds (whole files) start together and the
 next slot waits for the longest; `MontagePlan.sound_design_folder` (after the characters): "Sound N" tracks, Nth sound of
 each cue, only Sound 1 heard.
-Places (Before ▸ Places, `ui/common/montage_places_choices.py`: `MontagePlacesChoices` also in Settings ▸ General ▸
+Places (Before ▸ Places, `ui/common/montage_places_choices.py`: `MontagePlacesChoices` also in Settings ▸
 Edit and Mix; QSettings `montage/add_places`, `montage/places_layout`, `montage/places_one_track_routing`,
 `montage/places_track_routing`, None until chosen → `ask_places_choices` (`QInputDialog.getItem`) at the first Generate;
 `build_places_options` → `MontageOptions.places`, `MontagePlacesOptions`). `EpisodePage._read_montage_inputs` gives
@@ -526,7 +526,7 @@ Character for folders only; `_Context.recognize`: chosen, saved, a character's n
 (`build_whole_word_pattern`), `recognize_track_kind`, then a folder right inside Characters/Personnages; the same
 recognition drives `plan_tidying`), the characters found named above it; "Also tidy" Sound design / Music / Ambiance and Edit the
 original / Create a new project (QSettings `montage/tidy/<kind>`, `montage/tidy_creates_new_project`, the latter also in
-Settings ▸ General ▸ Edit and Mix) → Tidy → `reaper_tidying_flow.tidy_reaper_project`: backup (`build_backup_path`:
+Settings ▸ Edit and Mix) → Tidy → `reaper_tidying_flow.tidy_reaper_project`: backup (`build_backup_path`:
 `<project>/reaper_backups/<episode id>/<name> <date>.rpp`) → `plan_tidying` → `AskedTracksDialog` for removable tracks
 with effects / sends / automation → `apply_tidying` → `write_text_atomically` (original, or `choose_tidied_project_path`).
 Kinds chosen by hand → asked → `track_kinds_saved` → `EpisodePages.reaper_track_kinds_saved` →

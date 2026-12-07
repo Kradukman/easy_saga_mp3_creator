@@ -193,7 +193,7 @@ def test_add_unchecked_leaves_the_sounds_out_and_is_the_setting(qtbot, tmp_path)
     assert "1 characters, 2 clips on 2 tracks" in montage_tab.status_label.text()
     assert "sounds" not in montage_tab.status_label.text()
     assert not read_is_sound_design_added()
-    save_is_sound_design_added(True)  # as from Settings ▸ General ▸ Edit and Mix
+    save_is_sound_design_added(True)  # as from Settings ▸ Edit and Mix
     montage_tab.refresh()
     assert montage_tab.sound_design_check_box.isChecked()
 

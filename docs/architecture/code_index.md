@@ -1308,8 +1308,8 @@ Settings…: what belongs to the app, not to a project.
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
-  - methods: __init__, show_choices, show_look, show_tab, retranslate (+7 private)
-- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX
+  - methods: __init__, show_choices, show_look, show_tab, retranslate (+8 private)
+- constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, MONTAGE_TAB_INDEX, REAPER_TAB_INDEX
 - connects: close_buttons.rejected → self.close
 - connects: self.accent_button.clicked → self._on_accent_button_clicked
 - connects: self.accent_reset_button.clicked → self._on_accent_reset_clicked

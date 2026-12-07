@@ -1,8 +1,8 @@
 """Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, look: theme, appearance, accent color; AI analysis; take colors, shared or per feature;
-montage: the clip margin and fades),
-Shortcuts, and Highlight (the colors of the characters selected in a Script tab). The dialog only emits the choices:
+Tabs: General (language, look: theme, appearance, accent color; AI analysis; take colors, shared or per feature),
+Shortcuts, Highlight (the colors of the characters selected in a Script tab), Edit and Mix (the clip margin and fades,
+sound design, plugins, colors, places, tidying) and Reaper. The dialog only emits the choices:
 the window applies them; the montage's clip margin and fades are only stored values, so the dialog saves them (read
 when a montage is built).
 """
@@ -50,7 +50,7 @@ from easy_saga.ui.common.montage_settings import (
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 
-GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX = range(4)
+GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, MONTAGE_TAB_INDEX, REAPER_TAB_INDEX = range(5)
 _MAX_CLIP_MARGIN_SECONDS = 5.0
 _MAX_CLIP_FADE_SECONDS = 2.0
 
@@ -84,6 +84,7 @@ class SettingsDialog(QDialog):
         self.settings_tabs.addTab(self._build_general_tab(), "")
         self.settings_tabs.addTab(self.shortcuts_page, "")
         self.settings_tabs.addTab(self.highlight_colors_page, "")
+        self.settings_tabs.addTab(self._build_montage_tab(), "")
         self.reaper_page = ReaperSettingsPage()
         self.settings_tabs.addTab(self.reaper_page, "")
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
@@ -97,7 +98,7 @@ class SettingsDialog(QDialog):
         follow_changes(self, on_language_change=self.retranslate)
 
     def _build_montage_controls(self) -> None:
-        """General ▸ Edit and Mix: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
+        """The Edit and Mix tab: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
         self.clip_margin_spin_box = QDoubleSpinBox()
         self.clip_margin_spin_box.setRange(0.0, _MAX_CLIP_MARGIN_SECONDS)
         self.clip_margin_spin_box.setSingleStep(0.1)
@@ -178,13 +179,18 @@ class SettingsDialog(QDialog):
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
         self.take_colors_header.setText(self.tr("Take colors"))
         self._retranslate_montage()
-        tab_titles = (self.tr("General"), self.tr("Shortcuts"), self.tr("Highlight"), self.tr("Reaper"))
+        tab_titles = (
+            self.tr("General"),
+            self.tr("Shortcuts"),
+            self.tr("Highlight"),
+            self.tr("Edit and Mix"),
+            self.tr("Reaper"),
+        )
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
 
     def _retranslate_montage(self) -> None:
-        """The Montage rows: clip margin, fades, sound design, colors and how a Reaper project is tidied."""
-        self.montage_header.setText(self.tr("Edit and Mix"))
+        """The Edit and Mix rows: clip margin, fades, sound design, colors and how a Reaper project is tidied."""
         self.clip_margin_label.setText(self.tr("Clip margin:"))
         self.clip_margin_spin_box.setSuffix(self.tr(" s"))
         self.clip_margin_spin_box.setToolTip(
@@ -247,12 +253,8 @@ class SettingsDialog(QDialog):
     def _build_general_tab(self) -> QWidget:
         self.language_label, self.theme_label, self.color_theme_label = QLabel(), QLabel(), QLabel()
         self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
-        self.look_header, self.other_header, self.montage_header = QLabel(), QLabel(), QLabel()
-        self.take_colors_header = QLabel()
-        self.clip_margin_label, self.clip_fade_label = QLabel(), QLabel()
-        self.character_colors_label, self.sound_design_colors_label = QLabel(), QLabel()
-        self.tidying_label = QLabel()
-        for header_label in (self.look_header, self.other_header, self.take_colors_header, self.montage_header):
+        self.look_header, self.other_header, self.take_colors_header = QLabel(), QLabel(), QLabel()
+        for header_label in (self.look_header, self.other_header, self.take_colors_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
         general_layout = QFormLayout(general_tab)
@@ -269,16 +271,25 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
         general_layout.addRow(self.take_colors_header)
         general_layout.addRow(self.take_color_settings)
-        general_layout.addRow(self.montage_header)
-        general_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
-        general_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)
-        general_layout.addRow(self.sound_design_check_box)
-        general_layout.addRow(self.reuse_plugins_check_box)
-        general_layout.addRow(self.character_colors_label, self.character_colors)
-        general_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
-        general_layout.addRow(self.places_choices)
-        general_layout.addRow(self.tidying_label, self.tidying_combo)
         return general_tab
+
+    def _build_montage_tab(self) -> QWidget:
+        self.clip_margin_label, self.clip_fade_label = QLabel(), QLabel()
+        self.character_colors_label, self.sound_design_colors_label = QLabel(), QLabel()
+        self.tidying_label = QLabel()
+        montage_tab = QWidget()
+        montage_layout = QFormLayout(montage_tab)
+        apply_page_margins(montage_layout)
+        apply_form_spacing(montage_layout)
+        montage_layout.addRow(self.clip_margin_label, self.clip_margin_spin_box)
+        montage_layout.addRow(self.clip_fade_label, self.clip_fade_spin_box)
+        montage_layout.addRow(self.sound_design_check_box)
+        montage_layout.addRow(self.reuse_plugins_check_box)
+        montage_layout.addRow(self.character_colors_label, self.character_colors)
+        montage_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
+        montage_layout.addRow(self.places_choices)
+        montage_layout.addRow(self.tidying_label, self.tidying_combo)
+        return montage_tab
 
     def _show_accent_color(self) -> None:
         if self._accent_color:

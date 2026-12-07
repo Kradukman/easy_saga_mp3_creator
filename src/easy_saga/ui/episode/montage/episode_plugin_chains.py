@@ -2,7 +2,7 @@
 
 One owner for the episode's chains (`Episode.plugin_chains`: characters', setups' and places' rows,
 `core/episode/montage/plugin_chains.py`), so the tabs never overwrite each other's: each asks it for a row's plugins
-(its own, or an earlier episode's when Settings ▸ General ▸ Edit and Mix lets it) and gives it the user's changes;
+(its own, or an earlier episode's when Settings ▸ Edit and Mix lets it) and gives it the user's changes;
 `changed` says the episode is to save. `read_episodes_chains` gives every episode's chains in project order (the episode
 pages set it, for the re-use across episodes); alone, this episode's.
 """

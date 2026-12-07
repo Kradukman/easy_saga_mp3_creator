@@ -1,7 +1,7 @@
 """Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
-from easy_saga.ui.application.settings_dialog import SettingsDialog
+from easy_saga.ui.application.settings_dialog import GENERAL_TAB_INDEX, MONTAGE_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
@@ -28,7 +28,9 @@ def _build_dialog(qtbot) -> SettingsDialog:
 def test_the_montage_row_sets_the_clip_margin_and_shows_it_again(qtbot):
     settings_dialog = _build_dialog(qtbot)
     margin_spin_box = settings_dialog.clip_margin_spin_box
-    assert (settings_dialog.montage_header.text(), settings_dialog.clip_margin_label.text()) == (
+    assert settings_dialog.settings_tabs.widget(MONTAGE_TAB_INDEX).isAncestorOf(margin_spin_box)
+    assert not settings_dialog.settings_tabs.widget(GENERAL_TAB_INDEX).isAncestorOf(margin_spin_box)
+    assert (settings_dialog.settings_tabs.tabText(MONTAGE_TAB_INDEX), settings_dialog.clip_margin_label.text()) == (
         "Edit and Mix",
         "Clip margin:",
     )
@@ -104,7 +106,7 @@ def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage
     assert settings_dialog.character_colors.swatches["bad_track"].toolTip() == "#ff0000"
 
 
-def test_the_settings_have_the_general_shortcuts_highlight_and_reaper_tabs(qtbot):
+def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_and_reaper_tabs(qtbot):
     window = _build_window(qtbot)
 
     settings_tabs = window.settings_dialog.settings_tabs
@@ -113,6 +115,7 @@ def test_the_settings_have_the_general_shortcuts_highlight_and_reaper_tabs(qtbot
         "General",
         "Shortcuts",
         "Highlight",
+        "Edit and Mix",
         "Reaper",
     ]
 
