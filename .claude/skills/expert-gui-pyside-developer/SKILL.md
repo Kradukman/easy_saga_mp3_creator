@@ -240,7 +240,8 @@ it in a window, docks it beside any other area of the app, and puts it back.
     (`setAcceptDrops(True)`, `dragEnterEvent` / `dropEvent`, check the file extension before accepting);
   - drag sounds and exports from the app to the desktop or to Reaper (`QDrag` with `QMimeData.setUrls`);
   - drag to reorder or reassign items (dialog lines, takes) when it is natural.
-- Still offer a button or menu for every drag and drop action (keyboard users, discoverability).
+- Still offer a button or menu for every drag and drop action (keyboard users, discoverability): the keyboard ways
+  and every other accessibility rule are in the `expert-accessibility` skill.
 - Show where a drop will land (highlight the target) and refuse invalid drops visibly.
 - Sensible defaults, clear labels, and tooltips on every non-obvious control.
 

@@ -107,6 +107,7 @@ title (1.25×, bold) — set through the `role` property (`"title"`, `"section"`
 6b. A new table is a `DataTable` (or has `attach_table_behavior`): its columns can be dragged, its lists open the same
     way as the others.
 7. Scrolling a long script and switching tabs are still instant.
+8. The `expert-accessibility` checklist (names, keyboard way, focus, color never alone, Accessible theme).
 
 ## 6. Look at it
 
