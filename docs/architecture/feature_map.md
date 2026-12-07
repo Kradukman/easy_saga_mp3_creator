@@ -182,7 +182,7 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   (download via `ui/common/model_download.py`, shown by `ui/common/model_download_box.py`), `tag_settings_box.py`, Reaper state.
 
 ## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` and `expert-accessibility` skills)
-- Theme files: `themes/*.json` (built in: `studio` default, `classic` native look) + the user's folder
+- Theme files: `themes/*.json` (built in: `studio` default, `classic` native look, `accessible`) + the user's folder
   (`theme_tokens.user_themes_folder`), loaded by `theme_tokens.load_themes` (missing tokens → Studio's).
 - `active_theme.py`: `apply_saved_theme` (startup, follows the OS when the appearance is System), `apply_theme`
   (Fusion style + palette + stylesheet; Classic keeps the OS style), `current_tokens()` for widgets that paint
@@ -191,7 +191,9 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   filled by `theme_stylesheet.py` (also the palette); arrow images: `theme_icons.py`.
 - Accessibility options of a theme file (`ThemeDefinition`): `focus_width` (QSS `${focus_width}`, the paddings
   reduced by `_build_focus_values` so nothing moves), `text_scale` (`_build_text_size_rules`: font sizes of the
-  interface widgets, never the script's text), `marks_with_symbols` (`color_icons` symbol on the completeness marks).
+  interface widgets, never the script's text), `marks_with_symbols` (`color_icons` symbol on the completeness marks),
+  `fades_secondary_text` (the type gutter's tags of other lines). Built-in `accessible.json` turns them all on and
+  meets EN 301 549 contrasts (`test_theme_tokens.test_the_accessible_theme_meets_every_contrast_of_the_standard`).
   The line types' colors are tokens `type_*` (`line_type_presentation.get_type_color` → `active_theme.get_theme_tokens`).
 - Widgets ask for a look by property: `style_state.py` (`set_style_state` "dropTarget", `set_style_role`
   "primary"/"toolbar", `set_text_role` "title"/"section"/"muted", `build_separator`). Spacing: `spacing.py`.

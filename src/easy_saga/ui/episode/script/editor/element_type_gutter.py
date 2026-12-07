@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QTextEdit, QWidget
 
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.theme.active_theme import current_theme
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 
@@ -41,6 +42,7 @@ class ElementTypeGutter(QWidget):
         tag_font.setBold(True)
         painter.setFont(tag_font)
         is_dark = is_dark_palette(self.palette())
+        fades_other_tags = current_theme().fades_secondary_text  # the Accessible theme keeps them readable
         current_block_number = self._editor.textCursor().blockNumber()
         document_layout = self._editor.document().documentLayout()
         scroll_offset = self._editor.verticalScrollBar().value()
@@ -55,7 +57,7 @@ class ElementTypeGutter(QWidget):
             tag_color = get_type_color(line_state.element_type, is_dark) or self.palette().color(
                 QPalette.ColorRole.Text
             )
-            if block.blockNumber() != current_block_number:
+            if block.blockNumber() != current_block_number and fades_other_tags:
                 tag_color.setAlphaF(0.55)
             painter.setPen(tag_color)
             first_line_height = block.layout().lineAt(0).height() if block.layout().lineCount() else block_rect.height()

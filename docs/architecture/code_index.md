@@ -2208,7 +2208,7 @@ The app's look: themes (JSON color tokens), the one stylesheet built from them, 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
-- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
+- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
 - functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`
 - constants: THEME_SETTING, ACCENT_COLOR_SETTING
@@ -3196,7 +3196,7 @@ The user's formatting in the editor's document: replace it on lines, clear it, r
 
 ## src/easy_saga/ui/episode/script/editor/element_type_gutter.py
 Narrow column on the left of the script editor showing the type of each line (CHAR, DIAL, SFX…).
-- uses: core.episode.script.editing.page_layouts, ui.common.color_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
 - used by: ui.episode.script.editor.script_editor
 - class `ElementTypeGutter`: Paints the layout's tag of each visible line of `editor`, in the type color.
   - methods: __init__, set_page_layout, paintEvent

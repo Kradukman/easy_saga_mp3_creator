@@ -20,8 +20,8 @@ def _write_user_theme(file_name: str, theme_text: str) -> None:
     (user_themes_folder() / file_name).write_text(theme_text, encoding="utf-8")
 
 
-def test_studio_and_classic_are_built_in():
-    assert {"studio", "classic"} <= set(load_themes())
+def test_studio_classic_and_accessible_are_built_in():
+    assert {"studio", "classic", "accessible"} <= set(load_themes())
 
 
 @pytest.mark.parametrize("theme_id", BUILT_IN_THEME_IDS)
@@ -83,3 +83,50 @@ def test_the_accessibility_options_are_read_within_their_limits():
         1.0,
         False,
     )
+
+
+_TEXT_PAIRS = [
+    *((text, background) for text in ("text", "text_muted") for background in ("window", "surface", "surface_alt")),
+    ("text", "hover"),
+    ("text", "accent_soft"),
+    ("accent_text", "accent"),
+    ("match_text", "match"),
+    ("match_text", "match_current"),
+    *(
+        (type_token, background)
+        for type_token in (
+            "type_scene",
+            "type_character",
+            "type_indication",
+            "type_sound_design",
+            "type_music",
+            "type_place",
+            "type_note",
+        )
+        for background in ("window", "surface")
+    ),
+]
+_GRAPHIC_PAIRS = [
+    (mark, background)
+    for mark in ("border", "accent", "danger", "warning", "success")
+    for background in ("window", "surface", "surface_alt")
+]
+
+
+@pytest.mark.parametrize("is_dark", [False, True])
+def test_the_accessible_theme_meets_every_contrast_of_the_standard(is_dark):
+    """Text 4.5:1, borders, focus (the accent) and marks 3:1 (EN 301 549 / WCAG 2.1 AA), light and dark."""
+    tokens = load_themes()["accessible"].tokens(is_dark)
+    too_low = [
+        f"{first} on {second}: {contrast_ratio(tokens.color(first), tokens.color(second)):.2f}"
+        for minimum, pairs in ((MINIMUM_TEXT_CONTRAST, _TEXT_PAIRS), (3.0, _GRAPHIC_PAIRS))
+        for first, second in pairs
+        if contrast_ratio(tokens.color(first), tokens.color(second)) < minimum
+    ]
+    assert not too_low
+
+
+def test_the_accessible_theme_enlarges_the_text_the_focus_and_marks_its_colors():
+    accessible = load_themes()["accessible"]
+    assert (accessible.focus_width, accessible.text_scale, accessible.marks_with_symbols) == (3, 1.25, True)
+    assert not accessible.fades_secondary_text and load_themes()["studio"].fades_secondary_text

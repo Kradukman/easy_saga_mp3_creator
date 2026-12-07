@@ -3,7 +3,8 @@
 A theme file (JSON) holds `name`, optional `radius` and `native_style`, and a `light` and a `dark` set of tokens.
 Any token left out falls back to the built-in Studio theme, so a user file with only an accent works.
 Optional accessibility options (see expert-accessibility): `focus_width` (the focus outline, 1 to 3 px),
-`text_scale` (the interface text, 1.0 to 1.6) and `marks_with_symbols` (a symbol on the color marks).
+`text_scale` (the interface text, 1.0 to 1.6), `marks_with_symbols` (a symbol on the color marks) and
+`fades_secondary_text` (false: no text drawn paler than its color, such as the type tags of the lines not edited).
 """
 
 import json
@@ -68,6 +69,7 @@ class ThemeDefinition:
     focus_width: int = 1
     text_scale: float = 1.0
     marks_with_symbols: bool = False
+    fades_secondary_text: bool = True
 
     def tokens(self, is_dark: bool) -> ThemeTokens:
         return self.dark if is_dark else self.light
@@ -171,6 +173,7 @@ def _build_theme(theme_id: str, theme_data: dict, studio_data: dict) -> ThemeDef
         focus_width=_read_number(theme_data, "focus_width", 1, _MAX_FOCUS_WIDTH, int),
         text_scale=_read_number(theme_data, "text_scale", 1.0, _MAX_TEXT_SCALE, float),
         marks_with_symbols=bool(theme_data.get("marks_with_symbols", False)),
+        fades_secondary_text=bool(theme_data.get("fades_secondary_text", True)),
     )
 
 
