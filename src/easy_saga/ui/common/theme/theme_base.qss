@@ -23,10 +23,14 @@ QFrame[role="areaBar"] QToolButton {
     border: none;
     padding: 0 4px;
 }
+/* Its buttons have no border to thicken: the keyboard focus is a tint (only Tab gives them the focus). */
+QFrame[role="areaBar"] QToolButton:focus {
+    background: $accent_soft;
+}
 
 /* A review row answered with the keyboard: its focus is always visible. */
 #keyboardAnswerRow:focus {
-    border: 2px solid $accent;
+    border: ${focus_row_width}px solid $accent;
     border-radius: ${radius_small}px;
 }
 

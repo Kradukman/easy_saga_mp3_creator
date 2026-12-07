@@ -17,7 +17,14 @@
     "success": "#2e8540",
     "match": "#f8d38a",
     "match_current": "#f59e2c",
-    "match_text": "#1f1e1c"
+    "match_text": "#1f1e1c",
+    "type_scene": "#0b7a3b",
+    "type_character": "#1f5fbf",
+    "type_indication": "#6b6b6b",
+    "type_sound_design": "#c25e00",
+    "type_music": "#8a3ab9",
+    "type_place": "#0e7c86",
+    "type_note": "#9a9a9a"
   },
   "dark": {
     "window": "#1d1d20",
@@ -35,6 +42,13 @@
     "success": "#4cc26a",
     "match": "#7a5b17",
     "match_current": "#c27c0e",
-    "match_text": "#ffffff"
+    "match_text": "#ffffff",
+    "type_scene": "#7ee2a8",
+    "type_character": "#7fb2ff",
+    "type_indication": "#a8a8a8",
+    "type_sound_design": "#ffa657",
+    "type_music": "#d2a8ff",
+    "type_place": "#6fd6dd",
+    "type_note": "#7a7a7a"
   }
 }

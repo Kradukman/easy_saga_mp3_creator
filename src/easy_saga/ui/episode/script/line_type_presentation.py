@@ -1,7 +1,8 @@
 """How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
 
 The one place for the presentation of a line type (what a type *does* is in `core/episode/script/line_types.py`).
-The colors are those of the original text view, the list tabs, the margin tags and the type menus.
+The colors are those of the original text view, the list tabs, the margin tags and the type menus; they are theme
+tokens (`type_*`), so a theme (the Accessible one) can make them more readable.
 """
 
 from dataclasses import dataclass
@@ -10,6 +11,7 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
 from easy_saga.ui.common.color_icons import build_color_icon
+from easy_saga.ui.common.theme.active_theme import get_theme_tokens
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 _COLOR_ICON_SIZE = 12
@@ -17,24 +19,24 @@ _COLOR_ICON_SIZE = 12
 
 @dataclass(frozen=True)
 class LineTypeStyle:
-    """Colors on a light and on a dark background ("" keeps the text color), and the style of the original text."""
+    """The theme token of its color ("" keeps the text color: `theme_tokens.ThemeTokens.type_*`), and the style of
+    the original text."""
 
-    light_color: str = ""
-    dark_color: str = ""
+    color_token: str = ""
     is_bold: bool = False
     is_italic: bool = False
 
 
 _STYLES = {
-    ScriptElementType.SCENE: LineTypeStyle("#0b7a3b", "#7ee2a8", is_bold=True),
-    ScriptElementType.CHARACTER: LineTypeStyle("#1f5fbf", "#7fb2ff", is_bold=True),
+    ScriptElementType.SCENE: LineTypeStyle("type_scene", is_bold=True),
+    ScriptElementType.CHARACTER: LineTypeStyle("type_character", is_bold=True),
     ScriptElementType.DIALOG: LineTypeStyle(),  # the text color
-    ScriptElementType.INDICATION: LineTypeStyle("#6b6b6b", "#a8a8a8", is_italic=True),
-    ScriptElementType.SOUND_DESIGN: LineTypeStyle("#c25e00", "#ffa657"),
-    ScriptElementType.MUSIC: LineTypeStyle("#8a3ab9", "#d2a8ff"),
-    ScriptElementType.PLACE: LineTypeStyle("#0e7c86", "#6fd6dd"),
-    ScriptElementType.NOTE: LineTypeStyle("#9a9a9a", "#7a7a7a", is_italic=True),
-    ScriptElementType.FRONT_MATTER: LineTypeStyle("#9a9a9a", "#7a7a7a"),
+    ScriptElementType.INDICATION: LineTypeStyle("type_indication", is_italic=True),
+    ScriptElementType.SOUND_DESIGN: LineTypeStyle("type_sound_design"),
+    ScriptElementType.MUSIC: LineTypeStyle("type_music"),
+    ScriptElementType.PLACE: LineTypeStyle("type_place"),
+    ScriptElementType.NOTE: LineTypeStyle("type_note", is_italic=True),
+    ScriptElementType.FRONT_MATTER: LineTypeStyle("type_note"),
     ScriptElementType.OTHER: LineTypeStyle(),
 }
 
@@ -76,10 +78,9 @@ def get_type_style(element_type: ScriptElementType) -> LineTypeStyle:
 
 
 def get_type_color(element_type: ScriptElementType, is_dark: bool) -> QColor | None:
-    """The color of the type in the current mode, None to keep the text color."""
-    style = _STYLES[element_type]
-    color_name = style.dark_color if is_dark else style.light_color
-    return QColor(color_name) if color_name else None
+    """The color of the type in the current theme, light or dark, None to keep the text color."""
+    color_token = _STYLES[element_type].color_token
+    return get_theme_tokens(is_dark).color(color_token) if color_token else None
 
 
 def build_type_icon(element_type: ScriptElementType, is_dark: bool) -> QIcon:

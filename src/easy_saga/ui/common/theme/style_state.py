@@ -7,7 +7,7 @@ a kind of text; `set_text_color(widget, color)` only for content colors (a line 
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QDialogButtonBox, QFrame, QWidget
 
-_TITLE_FONT_SCALE = 1.25
+TITLE_FONT_SCALE = 1.25
 TEXT_ROLES = ("title", "section", "muted", "danger")
 
 
@@ -39,7 +39,7 @@ def set_text_role(widget: QWidget, role: str) -> None:
     widget.setProperty("role", role)
     if role == "title":
         title_font = widget.font()
-        title_font.setPointSizeF(title_font.pointSizeF() * _TITLE_FONT_SCALE)
+        title_font.setPointSizeF(title_font.pointSizeF() * TITLE_FONT_SCALE)
         widget.setFont(title_font)
 
 

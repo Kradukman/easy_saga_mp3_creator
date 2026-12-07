@@ -181,7 +181,7 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 - Dialog: `sound_analysis_dialog.py` (Tools ▸ Sound analysis…, also the window's button): `sound_models_box.py`
   (download via `ui/common/model_download.py`, shown by `ui/common/model_download_box.py`), `tag_settings_box.py`, Reaper state.
 
-## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` skill)
+## Look (themes) — `ui/common/theme/` (rules and checklist: `expert-ui-designer` and `expert-accessibility` skills)
 - Theme files: `themes/*.json` (built in: `studio` default, `classic` native look) + the user's folder
   (`theme_tokens.user_themes_folder`), loaded by `theme_tokens.load_themes` (missing tokens → Studio's).
 - `active_theme.py`: `apply_saved_theme` (startup, follows the OS when the appearance is System), `apply_theme`
@@ -189,6 +189,10 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   colors (find matches, underlines, "to check"), read again in their `on_palette_change`.
 - `theme_base.qss` (every theme) + `theme_custom.qss` (custom look): the only stylesheets, `$token` placeholders
   filled by `theme_stylesheet.py` (also the palette); arrow images: `theme_icons.py`.
+- Accessibility options of a theme file (`ThemeDefinition`): `focus_width` (QSS `${focus_width}`, the paddings
+  reduced by `_build_focus_values` so nothing moves), `text_scale` (`_build_text_size_rules`: font sizes of the
+  interface widgets, never the script's text), `marks_with_symbols` (`color_icons` symbol on the completeness marks).
+  The line types' colors are tokens `type_*` (`line_type_presentation.get_type_color` → `active_theme.get_theme_tokens`).
 - Widgets ask for a look by property: `style_state.py` (`set_style_state` "dropTarget", `set_style_role`
   "primary"/"toolbar", `set_text_role` "title"/"section"/"muted", `build_separator`). Spacing: `spacing.py`.
 - Appearance (System / Light / Dark): `ui/common/color_theme.py` (Qt color scheme, `is_dark_palette`).

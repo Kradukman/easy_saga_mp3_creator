@@ -87,7 +87,8 @@ QPushButton:pressed, QPushButton:checked {
     background: $accent_soft;
 }
 QPushButton:focus {
-    border-color: $accent;
+    border: ${focus_width}px solid $accent;
+    padding: $focus_button_padding;
 }
 QPushButton:disabled {
     color: $text_muted;
@@ -126,7 +127,8 @@ QToolButton:pressed, QToolButton:checked {
     border-color: $accent_soft;
 }
 QToolButton:focus {
-    border-color: $accent;
+    border: ${focus_width}px solid $accent;
+    padding: $focus_small_padding;
 }
 
 /* ----- Fields ----- */
@@ -144,7 +146,11 @@ QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {
     border-color: $text_muted;
 }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
-    border-color: $accent;
+    border: ${focus_width}px solid $accent;
+    padding: $focus_small_padding;
+}
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    padding-right: $focus_arrow_padding;
 }
 QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
     color: $text_muted;

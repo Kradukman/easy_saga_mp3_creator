@@ -2,6 +2,8 @@
 
 A theme file (JSON) holds `name`, optional `radius` and `native_style`, and a `light` and a `dark` set of tokens.
 Any token left out falls back to the built-in Studio theme, so a user file with only an accent works.
+Optional accessibility options (see expert-accessibility): `focus_width` (the focus outline, 1 to 3 px),
+`text_scale` (the interface text, 1.0 to 1.6) and `marks_with_symbols` (a symbol on the color marks).
 """
 
 import json
@@ -15,6 +17,8 @@ from easy_saga.ui.common.app_folders import get_app_data_folder
 BUILT_IN_THEMES_FOLDER = Path(__file__).parent / "themes"
 DEFAULT_THEME_ID = "studio"
 _DEFAULT_RADIUS = 6
+_MAX_FOCUS_WIDTH = 3  # the focus rules take it out of the paddings (3 px fields): no room for more
+_MAX_TEXT_SCALE = 1.6
 
 
 @dataclass(frozen=True)
@@ -37,6 +41,14 @@ class ThemeTokens:
     match: str
     match_current: str
     match_text: str
+    # The line types' colors in the script (the text color for Dialog); Front matter uses the Note color.
+    type_scene: str
+    type_character: str
+    type_indication: str
+    type_sound_design: str
+    type_music: str
+    type_place: str
+    type_note: str
 
     def color(self, token_name: str) -> QColor:
         return QColor(getattr(self, token_name))
@@ -44,7 +56,8 @@ class ThemeTokens:
 
 @dataclass(frozen=True)
 class ThemeDefinition:
-    """A theme: its name, its corner radius, its two token sets; `native_style` keeps the OS look (Classic)."""
+    """A theme: its name, its corner radius, its two token sets; `native_style` keeps the OS look (Classic);
+    the accessibility options (thicker focus outline, larger text, symbols on color marks)."""
 
     theme_id: str
     name: str
@@ -52,6 +65,9 @@ class ThemeDefinition:
     native_style: bool
     light: ThemeTokens
     dark: ThemeTokens
+    focus_width: int = 1
+    text_scale: float = 1.0
+    marks_with_symbols: bool = False
 
     def tokens(self, is_dark: bool) -> ThemeTokens:
         return self.dark if is_dark else self.light
@@ -152,7 +168,17 @@ def _build_theme(theme_id: str, theme_data: dict, studio_data: dict) -> ThemeDef
         native_style=bool(theme_data.get("native_style", False)),
         light=_build_tokens(theme_data.get("light"), studio_data.get("light", {})),
         dark=_build_tokens(theme_data.get("dark"), studio_data.get("dark", {})),
+        focus_width=_read_number(theme_data, "focus_width", 1, _MAX_FOCUS_WIDTH, int),
+        text_scale=_read_number(theme_data, "text_scale", 1.0, _MAX_TEXT_SCALE, float),
+        marks_with_symbols=bool(theme_data.get("marks_with_symbols", False)),
     )
+
+
+def _read_number(theme_data: dict, key: str, default: float, maximum: float, number_type: type) -> float:
+    """A theme option between its default (the plain look) and `maximum`, else the default."""
+    value = theme_data.get(key, default)
+    is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return number_type(value) if is_number and default <= value <= maximum else number_type(default)
 
 
 def _build_tokens(token_values: object, fallback_values: dict) -> ThemeTokens:

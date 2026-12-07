@@ -472,7 +472,9 @@
  },
  "ui/common/color_icons.py": {
   "named": [
-   "_DEFAULT_SIZE"
+   "_DEFAULT_SIZE",
+   "_LIGHT_COLOR_LIGHTNESS",
+   "_SYMBOL_HEIGHT_SHARE"
   ],
   "inline": 1
  },
@@ -566,19 +568,25 @@
  },
  "ui/common/theme/style_state.py": {
   "named": [
-   "_TITLE_FONT_SCALE"
+   "TITLE_FONT_SCALE"
   ],
   "inline": 0
  },
  "ui/common/theme/theme_stylesheet.py": {
   "named": [
-   "_DISABLED_TEXT_SHARE"
+   "_ARROW_PADDING",
+   "_BUTTON_PADDING",
+   "_DISABLED_TEXT_SHARE",
+   "_KEYBOARD_ROW_FOCUS_WIDTH",
+   "_SMALL_PADDING"
   ],
   "inline": 3
  },
  "ui/common/theme/theme_tokens.py": {
   "named": [
-   "_DEFAULT_RADIUS"
+   "_DEFAULT_RADIUS",
+   "_MAX_FOCUS_WIDTH",
+   "_MAX_TEXT_SCALE"
   ],
   "inline": 16
  },

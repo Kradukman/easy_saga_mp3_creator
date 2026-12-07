@@ -1713,8 +1713,8 @@ Choose a color: a menu of color squares (one click), or the system color dialog.
 
 ## src/easy_saga/ui/common/color_icons.py
 Small color icons, drawn one way for the whole app: sharp on high-density screens, outlined so a light or dark
-- used by: ui.common.highlight_colors, ui.common.take_kind_presentation, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
-- functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline).; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
+- used by: ui.common.highlight_colors, ui.common.take_kind_presentation, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
+- functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline), with `symbol` on; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
 - constants: SQUARE, DOT
 
 ## src/easy_saga/ui/common/color_swatch.py
@@ -1865,7 +1865,7 @@ A layout that wraps: items left to right, on a new line when the next one does n
 ## src/easy_saga/ui/common/highlight_colors.py
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight, ui.common.color_icons
-- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.color_swatch, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
+- used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.color_swatch, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
 - functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
@@ -2208,9 +2208,9 @@ The app's look: themes (JSON color tokens), the one stylesheet built from them, 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
-- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
+- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
-- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `current_theme_id()`
+- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`
 - constants: THEME_SETTING, ACCENT_COLOR_SETTING
 - connects: QGuiApplication.styleHints().colorSchemeChanged → _on_system_color_scheme_changed
 
@@ -2222,9 +2222,9 @@ The spacing scale (a 4 px grid) and the margins of pages, dialogs and toolbars (
 
 ## src/easy_saga/ui/common/theme/style_state.py
 How a widget asks for a look without its own stylesheet: dynamic properties the app stylesheet styles.
-- used by: ui.application.reaper_settings_page, ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.playhead_follow, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
+- used by: ui.application.reaper_settings_page, ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.match_label, ui.common.model_download_box, ui.common.navigation_element_drag, ui.common.theme.theme_stylesheet, ui.common.transport_bar, ui.episode.episode_preparation, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chain_panel, ui.episode.rushes.clip_block, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.playhead_follow, ui.episode.script.script_find_bar, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.navigation.navigation_sidebar
 - functions: `set_style_state()`: Turn a styled state on or off (e.g. "dropTarget"); Qt only re-reads the stylesheet after a repolish.; `set_style_role()`: A kind of widget the stylesheet knows: "primary" button, "toolbar", "bar" or "card" frame, "separator".; `set_primary_buttons()`: The dialog's main action (OK, Save…: the accept role) in the accent color; Cancel and Close stay neutral.; `set_text_role()`: A kind of text: "title" (larger, bold), "section" (bold header), "muted" (secondary),; `set_text_color()`: Color the text of an enabled widget with a content color (None: the theme's text color).; `build_separator()`: A thin vertical line between groups of a toolbar.
-- constants: TEXT_ROLES
+- constants: TITLE_FONT_SCALE, TEXT_ROLES
 
 ## src/easy_saga/ui/common/theme/theme_icons.py
 Small arrow images the stylesheet needs (combo boxes, spin boxes), in the theme's colors.
@@ -2234,9 +2234,9 @@ Small arrow images the stylesheet needs (combo boxes, spin boxes), in the theme'
 
 ## src/easy_saga/ui/common/theme/theme_stylesheet.py
 Turn a theme's tokens into what Qt applies: the app stylesheet (QSS templates) and the app palette.
-- uses: ui.common.theme.theme_icons, ui.common.theme.theme_tokens
+- uses: ui.common.theme.style_state, ui.common.theme.theme_icons, ui.common.theme.theme_tokens
 - used by: ui.common.theme.active_theme
-- functions: `build_stylesheet()`: The QSS of the whole app: the base rules, plus the custom look unless the theme keeps the OS style.; `build_palette()`: A palette from the tokens, so native dialogs, text views and painted widgets match the stylesheet.
+- functions: `build_stylesheet()`: The QSS of the whole app: the base rules, plus the custom look unless the theme keeps the OS style, plus the; `build_palette()`: A palette from the tokens, so native dialogs, text views and painted widgets match the stylesheet.
 
 ## src/easy_saga/ui/common/theme/theme_tokens.py
 Themes as data: the color tokens of a theme file, and every theme the app can use.
@@ -2244,7 +2244,7 @@ Themes as data: the color tokens of a theme file, and every theme the app can us
 - used by: ui.appearance_controller, ui.common.theme.active_theme, ui.common.theme.theme_stylesheet
 - class `ThemeTokens`: The colors of one appearance (light or dark) of a theme, as "#rrggbb" names (see expert-ui-designer).
   - methods: color
-- class `ThemeDefinition`: A theme: its name, its corner radius, its two token sets; `native_style` keeps the OS look (Classic).
+- class `ThemeDefinition`: A theme: its name, its corner radius, its two token sets; `native_style` keeps the OS look (Classic);
   - methods: tokens
 - functions: `user_themes_folder()`: Where the user adds their own theme files (created when first opened from the settings).; `load_themes()`: Every usable theme by id (the file name): built-in ones, then the user's (which may replace one).; `tokens_from_palette()`: Tokens of a native-style theme: the chrome colors are the OS palette's, the semantic ones the theme's.; `with_accent()`: The tokens with the user's accent color: readable text on it, and a soft tint of it for hovers.; `mix_colors()`: `first_share` of `first` blended into `second` (0: second, 1: first).; `contrast_ratio()`: WCAG contrast ratio of two colors (1 to 21; 4.5 is the minimum for body text).
 - constants: BUILT_IN_THEMES_FOLDER, DEFAULT_THEME_ID
@@ -2644,7 +2644,7 @@ The Characters tab of the Rushes feature: each character's dialogs and, for the 
 
 ## src/easy_saga/ui/episode/rushes/characters/character_dialog_lists.py
 The left column of Rushes ▸ Characters, like Script ▸ Characters: "Search a character" above the characters
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.script_dialogs, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.highlight_colors, ui.common.layout_helpers, ui.common.remembered_splitter, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.active_theme, ui.common.theme.spacing
+- uses: core.episode.rushes.dialog_matching, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.layout_helpers, ui.common.remembered_splitter, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.active_theme, ui.common.theme.spacing
 - used by: ui.episode.rushes.characters.rush_characters_tab
 - class `CharacterRow`
 - class `DialogRow`
@@ -3318,10 +3318,10 @@ Save the formatting of an episode as a layout: the questions asked, and what cha
 
 ## src/easy_saga/ui/episode/script/line_type_presentation.py
 How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
-- uses: core.episode.script.script_element_type, ui.common.color_icons
+- uses: core.episode.script.script_element_type, ui.common.color_icons, ui.common.theme.active_theme
 - used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector
-- class `LineTypeStyle`: Colors on a light and on a dark background ("" keeps the text color), and the style of the original text.
-- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`; `get_type_color()`: The color of the type in the current mode, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
+- class `LineTypeStyle`: The theme token of its color ("" keeps the text color: `theme_tokens.ThemeTokens.type_*`), and the style of
+- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.

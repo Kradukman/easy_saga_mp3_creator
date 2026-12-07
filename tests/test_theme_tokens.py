@@ -62,3 +62,24 @@ def test_a_broken_user_theme_is_skipped():
     _write_user_theme("broken.json", "{ not json")
 
     assert "broken" not in load_themes()
+
+
+def test_the_accessibility_options_are_read_within_their_limits():
+    _write_user_theme(
+        "large.json", json.dumps({"name": "Large", "focus_width": 3, "text_scale": 1.3, "marks_with_symbols": True})
+    )
+    _write_user_theme("wrong.json", json.dumps({"name": "Wrong", "focus_width": 9, "text_scale": "big"}))
+
+    themes = load_themes()
+
+    assert (themes["large"].focus_width, themes["large"].text_scale, themes["large"].marks_with_symbols) == (
+        3,
+        1.3,
+        True,
+    )
+    assert (themes["wrong"].focus_width, themes["wrong"].text_scale) == (1, 1.0)  # the plain look
+    assert (themes["studio"].focus_width, themes["studio"].text_scale, themes["studio"].marks_with_symbols) == (
+        1,
+        1.0,
+        False,
+    )

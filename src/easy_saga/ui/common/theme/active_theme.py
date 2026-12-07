@@ -43,6 +43,7 @@ class _ActiveTheme:
 _active_theme: _ActiveTheme | None = None
 _themes: dict[str, ThemeDefinition] = {}
 _native_style_name = ""
+_app_point_size = 0.0
 
 
 def available_themes() -> dict[str, ThemeDefinition]:
@@ -94,7 +95,7 @@ def apply_theme(theme_id: str, appearance: str, accent_color: str = "") -> None:
     else:
         app.setStyle(_CUSTOM_STYLE_NAME)
         app.setPalette(build_palette(_active_theme.tokens))
-    app.setStyleSheet(build_stylesheet(theme, _active_theme.tokens, is_dark))
+    app.setStyleSheet(build_stylesheet(theme, _active_theme.tokens, is_dark, _base_point_size(app)))
 
 
 def current_tokens() -> ThemeTokens:
@@ -104,8 +105,27 @@ def current_tokens() -> ThemeTokens:
     return _active_theme.tokens
 
 
+def get_theme_tokens(is_dark: bool) -> ThemeTokens:
+    """The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the
+    widget's own light or dark mode (the line types' colors)."""
+    return current_theme().tokens(is_dark)
+
+
+def current_theme() -> ThemeDefinition:
+    """The theme in use, with its options (Studio before any theme is applied)."""
+    return _active_theme.theme if _active_theme is not None else available_themes()[DEFAULT_THEME_ID]
+
+
 def current_theme_id() -> str:
     return _active_theme.theme.theme_id if _active_theme is not None else DEFAULT_THEME_ID
+
+
+def _base_point_size(app: QApplication) -> float:
+    """The app font's size before any theme scaled the text (read once: the stylesheet never changes it)."""
+    global _app_point_size
+    if not _app_point_size:
+        _app_point_size = app.font().pointSizeF()
+    return _app_point_size
 
 
 def _with_chosen_accent(tokens: ThemeTokens, accent_color: str) -> ThemeTokens:

@@ -19,14 +19,14 @@ from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.dialog_matching import ClipPlace
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.color_icons import build_color_icon
 from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
-from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.common.theme.active_theme import current_theme, current_tokens
 from easy_saga.ui.common.theme.spacing import SPACING_S
 
 CHARACTER_NAME_COLUMN, CHARACTER_DIALOGS_COLUMN, CHARACTER_TAKES_COLUMN = range(3)
@@ -43,6 +43,7 @@ class CharacterRow:
 
 
 _DEFAULT_LIST_SIZES = [300, 300]
+_COMPLETENESS_SYMBOLS = {"danger": "✗", "warning": "!", "success": "✓"}  # nothing, some, all recorded
 
 
 @dataclass(frozen=True)
@@ -231,9 +232,11 @@ def get_completeness_token(recorded_count: int, dialog_count: int) -> str:
 
 
 def _build_completeness_mark(character_row: CharacterRow) -> QIcon:
-    """Red, orange or green before the character's name, in the theme's colors."""
+    """Red, orange or green before the character's name, in the theme's colors (✗, ! or ✓ on it when the theme
+    shows symbols on the color marks)."""
     mark_token = get_completeness_token(character_row.recorded_count, character_row.dialog_count)
-    return build_color_swatch_icon(getattr(current_tokens(), mark_token))
+    symbol = _COMPLETENESS_SYMBOLS[mark_token] if current_theme().marks_with_symbols else ""
+    return build_color_icon(getattr(current_tokens(), mark_token), symbol=symbol)
 
 
 def _build_count_column(title: Callable[[], str], read_count: Callable[[object], int]) -> TableColumn:
