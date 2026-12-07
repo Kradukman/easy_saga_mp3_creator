@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
@@ -271,6 +272,7 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
         general_layout.addRow(self.take_colors_header)
         general_layout.addRow(self.take_color_settings)
+        link_form_labels(general_layout)
         return general_tab
 
     def _build_montage_tab(self) -> QWidget:
@@ -289,6 +291,7 @@ class SettingsDialog(QDialog):
         montage_layout.addRow(self.sound_design_colors_label, self.sound_design_colors)
         montage_layout.addRow(self.places_choices)
         montage_layout.addRow(self.tidying_label, self.tidying_combo)
+        link_form_labels(montage_layout)
         return montage_tab
 
     def _show_accent_color(self) -> None:

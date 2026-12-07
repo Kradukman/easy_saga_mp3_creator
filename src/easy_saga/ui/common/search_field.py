@@ -22,6 +22,11 @@ class SearchField(QLineEdit):
         super().__init__(parent)
         self.setClearButtonEnabled(True)
 
+    def setPlaceholderText(self, text: str) -> None:
+        """The hint in the empty field is also its name for screen readers ("Search a scene")."""
+        super().setPlaceholderText(text)
+        self.setAccessibleName(text)
+
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape and self.text():
             self.clear()

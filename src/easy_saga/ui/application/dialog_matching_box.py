@@ -7,6 +7,7 @@ from dataclasses import replace
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QVBoxLayout
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.ai_models import get_matching_settings, set_matching_settings
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
@@ -69,6 +70,7 @@ class DialogMatchingBox(QGroupBox):
         form_layout = QFormLayout()
         form_layout.addRow(self.pause_label, self.pause_spin_box)
         form_layout.addRow(self.said_alike_label, self.said_alike_spin_box)
+        link_form_labels(form_layout)
         box_layout = QVBoxLayout(self)
         box_layout.setSpacing(spacing.SPACING_S)
         box_layout.addLayout(form_layout)

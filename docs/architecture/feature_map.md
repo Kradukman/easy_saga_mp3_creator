@@ -205,6 +205,13 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   Script view buttons, editor and formatting toolbars ("Apply to" group first) and the info row: no row sets a
   minimum width, so the project tree and the navigator splitters move freely.
 
+## Accessibility (EN 301 549; rules: `expert-accessibility` skill)
+- Screen reader names: `ui/common/accessible_names.py` (`link_form_labels` after a form's rows, `name_icon_button`);
+  shared widgets name themselves (`SearchField` by its placeholder, `ColorMenu` squares by color name, `ColorSwatch`
+  by its owner, `DataTable.setAccessibleName` → its view). `tests/test_accessible_names.py` walks the whole app and
+  fails on a focusable control without a name: a new control → a name in its `retranslate` (high).
+- Look: the Accessible theme and the theme options (see Look above); the system's contrast preference picks it.
+
 ## Project pages — `ui/project/`
 - Characters (`characters/project_characters_tab.py`, model `project_characters_model.py`, detail
   `character_detail_panel.py`): global characters tree, merge, actor cell, recording setups

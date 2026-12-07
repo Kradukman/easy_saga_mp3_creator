@@ -53,7 +53,15 @@ class PluginMappingTable(QWidget):
         table_layout.addWidget(self.tracks_table, stretch=1)
         table_layout.addWidget(self.duplicates_label)
         self._show_duplicates()
-        follow_changes(self, on_language_change=self._show_rows)
+        self._name_table()
+        follow_changes(self, on_language_change=self.retranslate)
+
+    def retranslate(self) -> None:
+        self._name_table()
+        self._show_rows()
+
+    def _name_table(self) -> None:
+        self.tracks_table.setAccessibleName(self.tr("Tracks and what they are mapped to"))
 
     def show_tracks(
         self, tracks: Sequence[TrackPlugins], characters: Sequence[ProjectCharacter], places: Sequence[ScriptPlace]

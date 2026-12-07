@@ -72,6 +72,7 @@ class TransportBar(QFrame):
         self.fit_button.setText(self.tr("Whole file"))
         self.fit_button.setToolTip(self.tr("Show the whole file (the mouse wheel zooms too)"))
         self.duration_label.setText(self.tr("/ {0}").format(format_time_code(self._duration_seconds)))
+        self.time_code_field.setAccessibleName(self.tr("Time code"))
         self.time_code_field.setToolTip(
             self.tr("Type a time code (hh:mm:ss.mmm, mm:ss or seconds), then Return to go there")
         )

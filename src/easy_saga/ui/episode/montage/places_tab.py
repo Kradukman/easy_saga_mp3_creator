@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QMenu, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.plugin_chains import build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
@@ -37,6 +38,11 @@ class PlacesTab(PluginChainsTab):
         super().__init__("montage.places", chains, places_list)
         self.places_table.row_chosen.connect(lambda _place: self.show_chosen_plugins())
         self.show_chosen_plugins()
+        self._name_table()
+        follow_changes(self, on_language_change=self._name_table)
+
+    def _name_table(self) -> None:
+        self.places_table.setAccessibleName(self.tr("Places of the script"))
 
     def refresh(self) -> None:
         """The places as the script has them now; the chosen place and its plugins shown again."""

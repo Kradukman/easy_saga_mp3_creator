@@ -85,6 +85,10 @@ def retranslate_script_tab_widgets(script_tab: "ScriptTab") -> None:
     They keep the ScriptTab context of the translations.
     """
     script_tab.show_original_action.setText(QCoreApplication.translate("ScriptTab", "Show original"))
+    script_tab.script_editor.setAccessibleName(QCoreApplication.translate("ScriptTab", "Script"))
+    script_tab.occurrence_table.setAccessibleName(QCoreApplication.translate("ScriptTab", "Lines of the list"))
+    if not script_tab.list_search_field.placeholderText():  # the list shown gives its own placeholder later
+        script_tab.list_search_field.setAccessibleName(QCoreApplication.translate("ScriptTab", "Search the list"))
     script_tab.navigator_button.setToolTip(
         QCoreApplication.translate("ScriptTab", "Show or hide the navigator: scenes and characters")
     )

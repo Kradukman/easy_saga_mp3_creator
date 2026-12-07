@@ -53,6 +53,7 @@ class LibrarySoundList(QTreeWidget):
         follow_changes(self, on_palette_change=self._color_not_analysed)
 
     def retranslate(self) -> None:
+        self.setAccessibleName(self.tr("Sounds"))
         self.setHeaderLabels(
             [self.tr("Name"), self.tr("Tags"), self.tr("Format"), self.tr("Size"), self.tr("Subfolder")]
         )

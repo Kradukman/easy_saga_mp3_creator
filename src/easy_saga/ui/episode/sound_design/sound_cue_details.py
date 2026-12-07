@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFormLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.sound_design.sound_cues import SoundCue
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_form_spacing
 from easy_saga.ui.common.theme.style_state import set_text_role
@@ -62,6 +63,7 @@ class SoundCueDetails(QWidget):
         form_layout.addRow(self.scene_row_label, self.scene_label)
         form_layout.addRow(self.ambiance_row_label, self.ambiance_label)
         form_layout.addRow(self.words_row_label, self.words_label)
+        link_form_labels(form_layout)
         details_layout = QVBoxLayout(self)
         details_layout.setContentsMargins(0, 0, 0, 0)  # aligned with the proposed sounds under it
         details_layout.addWidget(self.title_label)

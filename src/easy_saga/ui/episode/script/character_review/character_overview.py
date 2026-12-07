@@ -185,6 +185,7 @@ class CharacterOverview(DockableArea):
     def retranslate(self) -> None:
         """Section titles with the number of items to review."""
         self.lines_search_field.setPlaceholderText(self.tr("Search scene or text"))
+        self.character_lines_table.setAccessibleName(self.tr("Lines of the character"))
         self.similar_names_section.set_title(
             self.tr("Similar names ({0})").format(self.similar_names_panel.pair_count())
         )

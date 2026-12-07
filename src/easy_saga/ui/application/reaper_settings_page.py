@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.color_swatch import ColorSwatch
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.reaper.reaper_osc_listener import (
@@ -143,10 +144,12 @@ class ReaperSettingsPage(QWidget):
         form_layout.addRow(self.port_label, self.port_spin_box)
         form_layout.addRow(self.listen_port_label, self.listen_port_spin_box)
         form_layout.addRow(self.status_title_label, self.status_label)
+        link_form_labels(form_layout)
         follow_layout = QFormLayout()
         follow_layout.addRow(self.follow_check_box)
         follow_layout.addRow(self.color_label, self.color_swatch)
         follow_layout.addRow(self.folder_title_label, folder_row)
+        link_form_labels(follow_layout)
         page_layout = QVBoxLayout(self)
         spacing.apply_page_margins(page_layout)
         page_layout.addWidget(self.osc_header)

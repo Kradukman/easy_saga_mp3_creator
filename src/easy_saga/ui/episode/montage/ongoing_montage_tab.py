@@ -236,6 +236,7 @@ class OngoingMontageTab(DockableArea):
 
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Edit and Mix ▸ Ongoing"))
+        self.tracks_table.setAccessibleName(self.tr("Tracks of the Reaper project"))
         self.explanation_label.setText(
             self.tr(
                 "Drop here the Reaper project of the episode being edited (or choose it, or double-click or drag one "

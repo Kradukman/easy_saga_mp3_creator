@@ -119,6 +119,7 @@ class ScriptEditorToolbar(QWidget):
         self.type_label.setText(self.tr("Type:"))
         self.layout_label.setText(self.tr("Layout:"))
         self.font_label.setText(self.tr("Display font:"))
+        self.font_size_spin_box.setAccessibleName(self.tr("Display font size"))
         self.type_combo.setToolTip(self.tr("Tab / Shift+Tab also change the type"))
         self._fill_type_combo()
         self._fill_layout_combo()

@@ -82,6 +82,7 @@ class SoundTagsEditor(QWidget):
 
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Tags"))
+        self.tag_list.setAccessibleName(self.tr("Tags"))
         self.add_button.setText(self.tr("Add"))
         self.add_button.setToolTip(self.tr("Type a new tag"))
         self.delete_button.setText(self.tr("Delete"))

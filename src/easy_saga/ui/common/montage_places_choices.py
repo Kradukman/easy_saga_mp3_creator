@@ -24,6 +24,7 @@ from easy_saga.core.episode.montage.montage_model import (
     PlaceTrackRouting,
 )
 from easy_saga.core.episode.montage.script_places import PlaceLines
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.montage_settings import (
     read_is_places_added,
     read_one_track_routing,
@@ -63,6 +64,7 @@ class MontagePlacesChoices(QWidget):
         self._form.addRow(self.layout_label, self.layout_combo)
         self._form.addRow(self.one_track_label, self.one_track_combo)
         self._form.addRow(self.track_label, self.track_combo)
+        link_form_labels(self._form)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
 

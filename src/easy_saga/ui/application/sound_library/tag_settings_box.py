@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.sound_analysis_settings import (
     get_fusion_settings,
@@ -128,6 +129,7 @@ class TagSettingsBox(QGroupBox):
         form_layout.addRow(self.weight_row_label, weight_row)
         form_layout.addRow(self.max_tags_row_label, self.max_tags_spin_box)
         form_layout.addRow(self.own_words_row_label, self.own_words_field)
+        link_form_labels(form_layout)
         box_layout.addLayout(form_layout)
         box_layout.addWidget(self.own_words_hint_label)  # outside the form: a wrapped label there overlaps the rows
         box_layout.addWidget(self.glossary_label)

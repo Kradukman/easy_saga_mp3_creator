@@ -12,6 +12,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QToolButton, QWidget
 
+from easy_saga.ui.common.accessible_names import name_icon_button
 from easy_saga.ui.common.flow_layout import compact_font_combo
 from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.theme import spacing
@@ -100,8 +101,8 @@ class TextFormatToolbar(QWidget):
         self.strikethrough_button.setToolTip(self.tr("Strikethrough"))
         self.font_combo.setToolTip(self.tr("Font of the selected letters"))
         self.size_combo.setToolTip(self.tr("Size of the selected letters"))
-        self.text_color_button.setToolTip(self.tr("Text color (the arrow: other colors)"))
-        self.background_color_button.setToolTip(self.tr("Background color (the arrow: other colors)"))
+        name_icon_button(self.text_color_button, self.tr("Text color (the arrow: other colors)"))
+        name_icon_button(self.background_color_button, self.tr("Background color (the arrow: other colors)"))
         self.text_color_menu.dialog_title = self.tr("Text color")
         self.background_color_menu.dialog_title = self.tr("Background color")
         self.clear_button.setToolTip(self.tr("Clear the formatting of the selected letters"))

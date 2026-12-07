@@ -101,6 +101,7 @@ class SoundCueTree(DockableArea):
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search scene, ambiance or sound"))
+        self.cue_view.setAccessibleName(self.tr("Sounds of the script"))
         self.cue_model.setHorizontalHeaderLabels([self.tr("Scene, ambiance, sound"), self.tr("Sounds")])
         if self._scene_sounds:
             self.show_scene_sounds(self._scene_sounds)  # the "No ambiance" / untitled rows in the new language

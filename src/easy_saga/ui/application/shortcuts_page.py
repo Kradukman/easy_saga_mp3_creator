@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import name_icon_button
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, filter_table_rows
@@ -72,6 +73,9 @@ class ShortcutsPage(QWidget):
             sequence_edit = QKeySequenceEdit(self._shortcut_registry.get_sequence(action_id))
             sequence_edit.setMaximumSequenceLength(1)
             sequence_edit.setClearButtonEnabled(True)
+            sequence_edit.setAccessibleName(
+                self.tr("Shortcut of {0}").format(self._shortcut_registry.get_action_name(action_id))
+            )
             sequence_edit.editingFinished.connect(
                 lambda edit=sequence_edit, shown_id=action_id: self._on_sequence_edited(shown_id, edit)
             )
@@ -81,7 +85,7 @@ class ShortcutsPage(QWidget):
             reset_button = QToolButton()  # an icon: a word on every row took room and said the same thing
             reset_button.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
             reset_button.setAutoRaise(True)
-            reset_button.setToolTip(self.tr("Reset to the default shortcut"))
+            name_icon_button(reset_button, self.tr("Reset to the default shortcut"))
             reset_button.clicked.connect(lambda _checked=False, shown_id=action_id: self._reset(shown_id))
             self.shortcuts_table.setCellWidget(row, _RESET_COLUMN, reset_button)
         self._filter_rows(self.search_field.text())
@@ -93,6 +97,7 @@ class ShortcutsPage(QWidget):
     def retranslate(self) -> None:
         self.shortcuts_table.setHorizontalHeaderLabels([self.tr("Action"), self.tr("Shortcut"), "", self.tr("Default")])
         self.search_field.setPlaceholderText(self.tr("Search an action…"))
+        self.shortcuts_table.setAccessibleName(self.tr("Shortcuts"))
         self.reset_all_button.setText(self.tr("Reset all"))
 
     def _on_sequence_edited(self, action_id: str, sequence_edit: QKeySequenceEdit) -> None:

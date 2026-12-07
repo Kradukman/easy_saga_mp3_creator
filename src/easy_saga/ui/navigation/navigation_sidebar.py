@@ -32,6 +32,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
 from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.area_titles import get_area_title
 from easy_saga.ui.common.file_drop import list_local_dropped_paths
 from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.common.retranslation import follow_changes
@@ -140,6 +141,7 @@ class NavigationSidebar(QTreeView):
             self.select_page(current_page_key)
 
     def _rebuild_tree(self) -> None:
+        self.setAccessibleName(get_area_title("tree"))  # also on a language change
         self._is_rebuilding = True
         self.tree_model.clear()
         self.tree_model.invisibleRootItem().setDropEnabled(False)  # episodes stay under "Episodes"

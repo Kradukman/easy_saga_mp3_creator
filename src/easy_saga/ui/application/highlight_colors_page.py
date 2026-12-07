@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import name_icon_button
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.retranslation import follow_changes
@@ -94,7 +95,7 @@ class HighlightColorsPage(QWidget):
         slot_label = QLabel(self.tr("Selection {0}").format(slot_index + 1))
         swatch_button = QToolButton()
         swatch_button.setIcon(build_color_swatch_icon(slot_color, 20))
-        swatch_button.setToolTip(self.tr("Change the color"))
+        name_icon_button(swatch_button, self.tr("Change the color of selection {0}").format(slot_index + 1))
         swatch_button.clicked.connect(lambda: self._choose_slot_color(slot_index))
         remove_button = QToolButton()
         remove_button.setText("−")

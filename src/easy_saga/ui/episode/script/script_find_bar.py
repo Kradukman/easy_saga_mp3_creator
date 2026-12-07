@@ -228,6 +228,7 @@ class ScriptFindBar(QFrame):
         )
         self.close_button.setToolTip(self.tr("Close (Esc)"))
         self.replace_field.setPlaceholderText(self.tr("Replace with"))
+        self.replace_field.setAccessibleName(self.tr("Replace with"))
         self.replace_button.setText(self.tr("Replace"))
         self.replace_all_button.setText(self.tr("Replace all"))
         self._fill_type_combo()

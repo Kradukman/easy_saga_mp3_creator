@@ -75,6 +75,7 @@ class LineSoundsPanel(QScrollArea):
         self.retranslate()
 
     def retranslate(self) -> None:
+        self.setAccessibleName(self.tr("Takes and sounds of the chosen lines"))
         self.hint_label.setText(self.tr("Choose a line in the script or in a list: its takes or its sounds are here"))
         self.hint_label.setVisible(not self._lines)
         hidden_count = len(self._lines) - len(self.sections)

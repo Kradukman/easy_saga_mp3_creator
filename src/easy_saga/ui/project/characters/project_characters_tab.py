@@ -140,6 +140,7 @@ class ProjectCharactersTab(DockableArea):
         self._update_similar_names_title()
 
     def retranslate(self) -> None:
+        self.characters_tree.setAccessibleName(self.tr("Project characters"))
         self.characters_model.header_titles = [
             self.tr("Name"),
             self.tr("Description"),

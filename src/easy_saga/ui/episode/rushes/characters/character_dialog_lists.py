@@ -112,6 +112,8 @@ class CharacterDialogLists(QWidget):
     def retranslate(self) -> None:
         self.character_search_field.setPlaceholderText(self.tr("Search a character"))
         self.dialog_search_field.setPlaceholderText(self.tr("Search scene or text"))
+        self.characters_table.setAccessibleName(self.tr("Recorded characters"))
+        self.dialogs_table.setAccessibleName(self.tr("Dialogs"))
         self.next_missing_button.setToolTip(self.tr("Choose the next dialog of this character with no take yet"))
         self._show_missing_count()
 

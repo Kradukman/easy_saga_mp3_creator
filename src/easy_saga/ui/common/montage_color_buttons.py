@@ -82,6 +82,7 @@ class MontageColorButtons(QWidget):
         }
         for color_name, label in self.labels.items():
             label.setText(label_texts[color_name])
+            self.swatches[color_name].setAccessibleName(label_texts[color_name].rstrip(":"))
         for swatch in self._all_swatches:
             is_folder = swatch.color_name.endswith("_folder")
             swatch.color_menu.dialog_title = self.tr("Folder color") if is_folder else self.tr("Track color")

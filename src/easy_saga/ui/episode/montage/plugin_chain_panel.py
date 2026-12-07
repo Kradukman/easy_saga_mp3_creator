@@ -92,6 +92,7 @@ class PluginChainPanel(QWidget):
             self._remove_at(chosen_row[0])
 
     def retranslate(self) -> None:
+        self.chain_table.setAccessibleName(self.tr("Plugin chain"))
         self.chain_table.setToolTip(
             self.tr("Drag plugins here from the Plugins panel; drag a row to move it; Delete removes it")
         )

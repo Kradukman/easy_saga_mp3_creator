@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.theme import style_state
@@ -91,6 +92,7 @@ class ActorsPage(DockableArea):
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search an actor…"))
+        self.actor_list.setAccessibleName(self.tr("Actors"))
         self.add_actor_button.setText(self.tr("+ Actor"))
         self.remove_actor_button.setText(self.tr("Remove"))
         self.name_label.setText(self.tr("Name:"))
@@ -160,6 +162,7 @@ class ActorsPage(DockableArea):
         card_layout.addRow("", contact_buttons_layout)
         card_layout.addRow(self.notes_label, self.notes_field)
         card_layout.addRow(self.characters_label, self.characters_list)
+        link_form_labels(card_layout)
         card_column = QWidget()
         card_column_layout = QVBoxLayout(card_column)
         card_column_layout.setContentsMargins(spacing.SPACING_M, 0, 0, 0)

@@ -51,8 +51,16 @@ class TakesTable(QWidget):
         table_layout = QVBoxLayout(self)
         table_layout.setContentsMargins(0, 0, 0, 0)
         table_layout.addWidget(self.data_table)
-        follow_changes(self, on_language_change=self.data_table.retranslate)
+        self._name_table()
+        follow_changes(self, on_language_change=self.retranslate)
         get_take_colors_notifier().colors_changed.connect(self.takes_view.viewport().update)  # the kinds' dots
+
+    def retranslate(self) -> None:
+        self.data_table.retranslate()
+        self._name_table()
+
+    def _name_table(self) -> None:
+        self.data_table.setAccessibleName(self.tr("Takes"))
 
     @property
     def chosen_take(self) -> CharacterTake | None:

@@ -72,6 +72,7 @@ class GeneratedProjectsList(QWidget):
 
     def retranslate(self) -> None:
         self.title_label.setText(self.tr("Generated Reaper projects (double-click or drag to open)"))
+        self.projects_table.setAccessibleName(self.tr("Generated Reaper projects"))
 
     def _build_columns(self) -> list[TableColumn]:
         return [

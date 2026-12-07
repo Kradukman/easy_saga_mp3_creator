@@ -34,6 +34,7 @@ class ColorSwatch(QToolButton):
         color = self._read_color()
         self.setIcon(build_color_swatch_icon(color))
         self.setToolTip(color)
+        self.setAccessibleDescription(color)  # its name says what it colors (given by the owner)
         self.color_menu.current_color = color  # the system dialog opens on it
 
     def _on_color_chosen(self, chosen_color: str) -> None:

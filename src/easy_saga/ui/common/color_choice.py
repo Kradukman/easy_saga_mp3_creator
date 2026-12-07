@@ -60,6 +60,14 @@ class ColorMenu(QMenu):
 
     def retranslate(self) -> None:
         self.other_color_action.setText(self.tr("Other color…"))
+        color_names = (
+            self.tr("Black"), self.tr("Dark grey"), self.tr("Grey"), self.tr("White"),
+            self.tr("Dark red"), self.tr("Red"), self.tr("Orange"), self.tr("Yellow"),
+            self.tr("Green"), self.tr("Light green"), self.tr("Light blue"), self.tr("Blue"),
+            self.tr("Dark blue"), self.tr("Purple"), self.tr("Pink"), self.tr("Brown"),
+        )  # fmt: skip
+        for swatch_color, color_name in zip(SWATCH_COLORS, color_names, strict=True):
+            self.swatch_buttons[swatch_color].setAccessibleName(color_name)
 
     def _choose(self, chosen_color: str) -> None:
         self.close()

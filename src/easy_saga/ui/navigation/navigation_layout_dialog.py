@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
@@ -50,6 +51,7 @@ class NavigationLayoutDialog(QDialog):
             for element in NAVIGATION_ELEMENTS:
                 if element.level == level:
                     form_layout.addRow(*self._build_element_row(element.key, element.allowed))
+        link_form_labels(form_layout)
         self.reset_button = QPushButton()
         self.reset_button.clicked.connect(lambda: self.layout_chosen.emit(NavigationLayout()))
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)

@@ -51,6 +51,7 @@ class LibraryFolderTree(QTreeWidget):
 
     def retranslate(self) -> None:
         self.setHeaderLabels([self.tr("Folder"), self.tr("Sounds")])
+        self.setAccessibleName(self.tr("Sound folders"))
         for root_item in self._list_root_items():
             if root_item.data(0, _FOLDER_ROLE) is None:
                 root_item.setText(_COUNT_COLUMN, self.tr("Scanning…"))

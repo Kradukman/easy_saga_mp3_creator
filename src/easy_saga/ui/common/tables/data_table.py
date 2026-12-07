@@ -85,6 +85,11 @@ class DataTable(QWidget):
 
     # ----- Rows -------------------------------------------------------------------------
 
+    def setAccessibleName(self, name: str) -> None:
+        """The table's name is its view's too: the view is what a screen reader reaches (`accessible_names.py`)."""
+        super().setAccessibleName(name)
+        self.view.setAccessibleName(name)
+
     def set_rows(self, rows: list[Row]) -> None:
         """Show these rows (in this order until a header is clicked); the chosen row stays chosen (same key)."""
         chosen_key = self._row_key(self.chosen_row) if self.chosen_row is not None else None

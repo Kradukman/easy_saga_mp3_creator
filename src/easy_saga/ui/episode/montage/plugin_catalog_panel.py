@@ -99,6 +99,8 @@ class PluginCatalogPanel(QWidget):
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search a plugin"))
+        self.categories_list.setAccessibleName(self.tr("Plugin categories"))
+        self.plugins_table.setAccessibleName(self.tr("Plugins"))
         self.choose_folder_button.setText(self.tr("Choose Reaper's folder…"))
         self.refresh_button.setText(self.tr("Refresh"))
         self.refresh_button.setToolTip(self.tr("Read the plugins Reaper found again (after a new install or scan)"))

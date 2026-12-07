@@ -112,6 +112,7 @@ class CharacterSetupList(QWidget):
 
     def retranslate(self) -> None:
         self.search_field.setPlaceholderText(self.tr("Search a character"))
+        self.tree.setAccessibleName(self.tr("Characters and setups"))
         self.tree_model.normal_voice_title = self.tr("(normal voice)")
         self.tree_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, COLUMN_COUNT - 1)
 

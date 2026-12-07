@@ -150,6 +150,7 @@ class CharacterHighlightPanel(DockableArea):
     def retranslate(self) -> None:
         """Set every user-visible text in the current language."""
         self.character_search_field.setPlaceholderText(self.tr("Search a character"))
+        self.character_list.setAccessibleName(self.tr("Characters to highlight"))
         self.character_list.setToolTip(
             self.tr(
                 "Click to highlight a character in the script; "

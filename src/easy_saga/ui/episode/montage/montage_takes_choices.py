@@ -87,6 +87,9 @@ class MontageTakesChoices(QWidget):
         }
         for take_kind, check_box in self.kind_check_boxes.items():
             check_box.setText(check_box_texts[take_kind])
+            self.kind_swatches[take_kind].setAccessibleName(
+                self.tr("Color of the {0}").format(check_box_texts[take_kind])
+            )
         self.other_clips_label.setText(self.tr("Also:"))
         self.other_clips_label.setToolTip(self.tr("Only with a track per rush"))
         self.takes_layout_label.setText(self.tr("Takes:"))

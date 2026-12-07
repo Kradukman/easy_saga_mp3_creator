@@ -111,6 +111,7 @@ class CharacterDetailPanel(QWidget):
         self.retranslate()
 
     def retranslate(self) -> None:
+        self.lines_table.setAccessibleName(self.tr("Lines of the character"))
         self.lines_model.header_titles = [self.tr("Episode"), self.tr("Setup"), self.tr("Markers"), self.tr("Line")]
         self.lines_model.normal_voice_title = self.tr("normal voice")
         self.lines_model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(self.lines_model.header_titles) - 1)

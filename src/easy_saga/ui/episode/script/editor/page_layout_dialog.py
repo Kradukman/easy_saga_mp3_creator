@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme import spacing
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
@@ -124,6 +125,7 @@ class PageLayoutDialog(QDialog):
         settings_layout = QFormLayout()
         settings_layout.addRow(self.name_label, self.name_field)
         settings_layout.addRow(self.text_width_label, self.text_width_spin_box)
+        link_form_labels(settings_layout)
         formats_grid = QGridLayout()
         self._column_labels = [QLabel() for _ in range(9)]
         for column_index, column_label in enumerate(self._column_labels):
