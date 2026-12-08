@@ -19,6 +19,7 @@ from pathlib import Path
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.montage.montage_model import MontageClip, MontageNames, MontageOptions, MontageTrack
+from easy_saga.core.episode.rushes.dialog_coverage import VoiceCharacters, find_voice_character, find_voice_characters
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_db_at
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind, is_outtake, resolve_clip_link
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -88,11 +89,12 @@ def _build_speaker_clips(
 ) -> dict[str, list[MontageClip]]:
     """The rush's clips of the included kinds, by speaker (in order of their first clip), at their rush times."""
     linked_dialogs = _find_linked_dialogs(transcript, dialogs_by_index)
+    voice_characters = find_voice_characters(transcript, tuple(dialogs_by_index.values()), {})
     rush_gain = gains_by_path.get(transcript.rush_path, RushGain())
     clips_by_speaker: dict[str, list[MontageClip]] = {}
     for row, segment in enumerate(transcript.segments):
         take_kind = _get_clip_kind(transcript, row, linked_dialogs[row] is not None)
-        speaker = _find_speaker(transcript, row, linked_dialogs)
+        speaker = _find_speaker(transcript, row, linked_dialogs, voice_characters)
         if not options.is_kind_included(take_kind) or speaker is None:
             continue
         dialog_line = linked_dialogs[row]
@@ -136,12 +138,18 @@ def _get_clip_kind(transcript: RushTranscript, row: int, is_linked: bool) -> Tak
     return TakeKind.GOOD if is_linked else TakeKind.NOT_A_TAKE
 
 
-def _find_speaker(transcript: RushTranscript, row: int, linked_dialogs: list[DialogLine | None]) -> str | None:
-    """The speaker of the clip's dialog, else of the nearest linked clip: before it, then after it; of the same
-    voice first (when known), then of any voice. None when no clip of the rush is linked."""
+def _find_speaker(
+    transcript: RushTranscript, row: int, linked_dialogs: list[DialogLine | None], voice_characters: VoiceCharacters
+) -> str | None:
+    """The speaker of the clip's dialog, else the one character its voice plays, else of the nearest linked clip:
+    before it, then after it; of the same voice first (when known), then of any voice. None when no clip of the rush
+    is linked."""
     if linked_dialogs[row] is not None:
         return linked_dialogs[row].speaker
     voice = transcript.clip_marks[row].voice
+    voice_character = find_voice_character(voice_characters, voice)
+    if voice_character is not None:
+        return voice_character
     rows_before = range(row - 1, -1, -1)
     rows_after = range(row + 1, len(linked_dialogs))
     voices_to_match = (voice, None) if voice is not None else (None,)

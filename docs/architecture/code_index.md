@@ -488,7 +488,7 @@ Tidying a Reaper project being edited: each character's clips gathered on the fe
 
 ## src/easy_saga/core/episode/montage/rush_tracks.py
 The montage's "track per rush" layout, and the cutting of a rush's clip shared by every layout.
-- uses: audio.srt_file, core.episode.montage.montage_model, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: audio.srt_file, core.episode.montage.montage_model, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: core.episode.montage.montage_plan
 - functions: `build_rush_tracks()`: Each speaker's tracks, one per rush it speaks in (the rushes in their order), each with the clips of the; `cut_rush_clip()`: A clip of a rush widened by the margin on both sides (never before the rush's start), placed so that its speech; `build_clip_name()`: The beginning of a text, as a clip's name.
 
@@ -513,19 +513,19 @@ Has every dialog of a character been recorded? Its dialogs in the script with at
 
 ## src/easy_saga/core/episode/rushes/character_takes.py
 Every clip of the rushes, for Rushes ▸ Takes: linked to a dialog or not, whatever its kind (a clip's character is
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
 - class `CharacterTake`: One clip of a rush, linked to a dialog (its character: `dialog_line.speaker`) or not.
-  - methods: speaker, speakers
+  - methods: speaker, speakers, is_speaker_from_voice
 - functions: `list_rush_clips()`: Every clip of the rushes: the ones linked to a dialog of the script in dialog order, then recording order;
 
 ## src/easy_saga/core/episode/rushes/dialog_coverage.py
 Which characters a voice of a rush really plays: the share of each character's dialogs it has takes of.
 - uses: core.common.configuration.active, core.common.configuration.sections, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.rushes.dialog_matching, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel
+- used by: core.episode.montage.rush_tracks, core.episode.rushes.character_takes, core.episode.rushes.dialog_matching, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel
 - class `DialogCoverage`: How many of a character's dialogs a voice of a rush has takes of, of all its dialogs in the script.
   - methods: is_stray
-- functions: `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `without_automatic_outtakes()`: The stray clips of the last linking, back to no kind: they are decided again.; `find_excluded_speakers()`: For each voice of the linked rush: the characters it cannot be playing (see the module).; `find_voice_characters()`: For each voice of the linked rush (once its voices are found; not the voices set aside): the characters it; `is_played_by_another_actor()`: True when `speaker` and the main character of the voice are cast to two different actors (`coverages` as
+- functions: `measure_dialog_coverage()`: For each voice of the rush and each character it is linked to: the character's dialogs it covers. Counted:; `without_automatic_outtakes()`: The stray clips of the last linking, back to no kind: they are decided again.; `find_excluded_speakers()`: For each voice of the linked rush: the characters it cannot be playing (see the module).; `find_voice_characters()`: For each voice of the linked rush (once its voices are found; not the voices set aside): the characters it; `find_voice_character()`: The one character the voice plays (None: the voice is unknown, or plays several characters).; `is_played_by_another_actor()`: True when `speaker` and the main character of the voice are cast to two different actors (`coverages` as
 
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.

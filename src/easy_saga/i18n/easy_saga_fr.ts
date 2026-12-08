@@ -4235,107 +4235,107 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTranscriptPanel</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="346"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="343"/>
         <source>Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : seulement {1} de ses {2} répliques dans ce rush (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="356"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="353"/>
         <source>(dialog not in the script any more) {0}</source>
         <translation>(dialogue absent du script) {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="408"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="405"/>
         <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="390"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="387"/>
         <source>Transcribe the rush, then find its voices</source>
         <translation>Transcrire le rush, puis trouver ses voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="319"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="316"/>
         <source>Similarity to its dialog: {0} %</source>
         <translation>Ressemblance avec son dialogue : {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="328"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="325"/>
         <source>Said among the takes of this dialog, in other words: probably an improvisation</source>
         <translation>Dit parmi les prises de cette réplique, avec d’autres mots : sans doute une improvisation</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="330"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="327"/>
         <source>Not a take: no dialog of the script, and not said among the takes (talk, a pause, …)</source>
         <translation>Pas une prise : aucune réplique du script, et pas dit parmi les prises (discussion, pause…)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="343"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="340"/>
         <source>Probably not a dialog of {0}: {0} is played by another actor (another kind keeps it)</source>
         <translation>Probablement pas une réplique de {0} : {0} est joué par un autre acteur (un autre type la garde)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="392"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="389"/>
         <source>Its lines, hand-made ones too, are replaced</source>
         <translation>Ses lignes, même celles faites à la main, sont remplacées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="410"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="407"/>
         <source>The audio file changed since it was transcribed</source>
         <translation>Le fichier audio a changé depuis sa transcription</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="412"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="409"/>
         <source>Not analysed yet</source>
         <translation>Pas encore analysé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="414"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="411"/>
         <source>Waiting to transcribe (another rush is being transcribed)</source>
         <translation>En attente de transcription (un autre rush est en cours)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="416"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="413"/>
         <source>Loading the speech model…</source>
         <translation>Chargement du modèle de parole…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="415"/>
         <source>Transcribing… {0} %</source>
         <translation>Transcription… {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="421"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="418"/>
         <source>Transcription failed: {0}</source>
         <translation>La transcription a échoué : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="422"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="419"/>
         <source>Transcription cancelled</source>
         <translation>Transcription annulée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="426"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="423"/>
         <source>Transcript: {0} lines</source>
         <translation>Transcription : {0} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="427"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="424"/>
         <source>Transcript ({0}): {1} lines</source>
         <translation>Transcription ({0}) : {1} lignes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="432"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="429"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="434"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="431"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="436"/>
+        <location filename="../ui/episode/rushes/rush_transcript_panel.py" line="433"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
@@ -5554,12 +5554,12 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SimilarClipsPart</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/takes_source.py" line="217"/>
+        <location filename="../ui/episode/rushes/characters/takes_source.py" line="218"/>
         <source>Possible takes ({0})</source>
         <translation>Prises possibles ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/takes_source.py" line="217"/>
+        <location filename="../ui/episode/rushes/characters/takes_source.py" line="218"/>
         <source>Similar clips not linked here ({0})</source>
         <translation>Clips proches non liés ici ({0})</translation>
     </message>
@@ -6554,134 +6554,134 @@ grincement = creak</translation>
 <context>
     <name>TagsPage</name>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="112"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="114"/>
         <source>The tags could not be written: {0}</source>
         <translation>Les tags n&apos;ont pas pu être écrits : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="114"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="116"/>
         <source>Tags written into {0}.</source>
         <translation>Tags écrits dans {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="242"/>
-        <location filename="../ui/episode/finish/tags_page.py" line="292"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="248"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="298"/>
         <source>Choose the cover</source>
         <translation>Choisir la pochette</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="242"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="248"/>
         <source>Pictures (*.jpg *.jpeg *.png)</source>
         <translation>Images (*.jpg *.jpeg *.png)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="270"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="276"/>
         <source>Title</source>
         <translation>Titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="271"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="277"/>
         <source>Author</source>
         <translation>Auteur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="272"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="278"/>
         <source>Album (the saga)</source>
         <translation>Album (la saga)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="273"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="279"/>
         <source>Episode</source>
         <translation>Épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="274"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="280"/>
         <source>Year</source>
         <translation>Année</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="275"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="281"/>
         <source>Genre</source>
         <translation>Genre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="276"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="282"/>
         <source>Actors</source>
         <translation>Acteurs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="277"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="283"/>
         <source>Comment</source>
         <translation>Commentaire</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="278"/>
-        <location filename="../ui/episode/finish/tags_page.py" line="290"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="284"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="296"/>
         <source>Cover</source>
         <translation>Pochette</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="282"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="288"/>
         <source>of</source>
         <translation>sur</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="283"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="289"/>
         <source>Episode number</source>
         <translation>Numéro de l&apos;épisode</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="284"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="290"/>
         <source>Number of episodes</source>
         <translation>Nombre d&apos;épisodes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="285"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="291"/>
         <source>Names separated by commas</source>
         <translation>Noms séparés par des virgules</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="286"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="292"/>
         <source>Audio drama, Podcast…</source>
         <translation>Fiction audio, Podcast…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="288"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="294"/>
         <source>No cover</source>
         <translation>Pas de pochette</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="291"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="297"/>
         <source>Choose…</source>
         <translation>Choisir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="293"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="299"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="294"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="300"/>
         <source>Remove the cover</source>
         <translation>Retirer la pochette</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="295"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="301"/>
         <source>Fill the empty tags</source>
         <translation>Remplir les tags vides</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="297"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="303"/>
         <source>From the project (title, number, actors) and the closest earlier episode with tags</source>
         <translation>Depuis le projet (titre, numéro, acteurs) et l&apos;épisode précédent le plus proche qui a des tags</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="299"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="305"/>
         <source>Write tags to the MP3</source>
         <translation>Écrire les tags dans le MP3</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/tags_page.py" line="305"/>
+        <location filename="../ui/episode/finish/tags_page.py" line="311"/>
         <source>Choose the finished episode&apos;s MP3 file first (other formats have no tags here)</source>
         <translation>Choisissez d&apos;abord le fichier MP3 de l&apos;épisode fini (les autres formats n&apos;ont pas de tags ici)</translation>
     </message>
@@ -6768,17 +6768,17 @@ grincement = creak</translation>
 <context>
     <name>TakesSource</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/takes_source.py" line="117"/>
+        <location filename="../ui/episode/rushes/characters/takes_source.py" line="118"/>
         <source>Takes of {0} ({1})</source>
         <translation>Prises de {0} ({1})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/takes_source.py" line="120"/>
+        <location filename="../ui/episode/rushes/characters/takes_source.py" line="121"/>
         <source>No take of this dialog in the rushes</source>
         <translation>Aucune prise de ce dialogue dans les rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/takes_source.py" line="169"/>
+        <location filename="../ui/episode/rushes/characters/takes_source.py" line="170"/>
         <source>Linked by you</source>
         <translation>Lié par vous</translation>
     </message>
@@ -6796,13 +6796,13 @@ grincement = creak</translation>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="151"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="152"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
         <location filename="../ui/episode/rushes/takes/takes_table.py" line="138"/>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="153"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="158"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
@@ -6813,31 +6813,36 @@ grincement = creak</translation>
     </message>
     <message>
         <location filename="../ui/episode/rushes/takes/takes_table.py" line="155"/>
+        <source>Found from its voice</source>
+        <translation>Trouvé par sa voix</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="160"/>
         <source>The kind of this take (click to change it)</source>
         <translation>Le type de cette prise (cliquez pour le changer)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="161"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="166"/>
         <source>Score</source>
         <translation>Score</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="168"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="173"/>
         <source>Rush</source>
         <translation>Rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="174"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="179"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="164"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="169"/>
         <source>How alike the take and its dialog are (the linking&apos;s score)</source>
         <translation>À quel point la prise ressemble à sa réplique (le score de la liaison)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="182"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="187"/>
         <source>Linked to no dialog. The clip says:
 {0}</source>
         <translation>Liée à aucune réplique. Le clip dit :

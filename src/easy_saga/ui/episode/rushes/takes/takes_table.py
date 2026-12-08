@@ -148,7 +148,12 @@ class TakesTable(QWidget):
                 is_italic=lambda take: take.dialog_line is None,
                 width_cap=520,
             ),
-            TableColumn(lambda: self.tr("Character"), lambda take: take.speaker or ""),
+            TableColumn(
+                lambda: self.tr("Character"),
+                lambda take: take.speaker or "",
+                is_italic=lambda take: take.is_speaker_from_voice,
+                tooltip=lambda take: self.tr("Found from its voice") if take.is_speaker_from_voice else "",
+            ),
             TableColumn(
                 lambda: self.tr("Kind"),
                 lambda take: get_kind_text(take.kind),

@@ -57,3 +57,30 @@ def test_the_clips_linked_to_no_dialog_come_last_without_dialog_nor_score():
     *_linked, unlinked = list_rush_clips(RUSHES, DIALOGS)
     assert (unlinked.rush_path, unlinked.row, unlinked.text) == ("/r/two.wav", 1, "Bon, on enchaîne")
     assert unlinked.dialog_line is None and unlinked.speaker is None and unlinked.similarity is None
+
+
+def test_a_clip_linked_to_no_dialog_gets_the_one_character_its_voice_plays():
+    rush = RushTranscript(
+        "/r/three.wav",
+        "fr",
+        1,
+        1,
+        (
+            SubtitleSegment(0.0, 1.0, "Aidez-moi, Obi-Wan."),
+            SubtitleSegment(2.0, 3.0, "Qui est là ?"),
+            SubtitleSegment(4.0, 5.0, "Oh, Mathieu !"),
+            SubtitleSegment(6.0, 7.0, "Ça alors."),
+        ),
+        (
+            ClipMarks(ClipLink(2, DIALOGS[0].text), TakeKind.GOOD, voice=1),
+            ClipMarks(ClipLink(4, DIALOGS[1].text), TakeKind.GOOD, voice=2),
+            ClipMarks(None, TakeKind.IMPROVISATION, voice=1),
+            ClipMarks(None, TakeKind.NOT_A_TAKE, voice=3),  # a voice of no take: no character
+        ),
+    )
+
+    takes = {take.text: take for take in list_rush_clips((rush,), DIALOGS)}
+
+    assert (takes["Oh, Mathieu !"].speaker, takes["Oh, Mathieu !"].is_speaker_from_voice) == ("LEIA", True)
+    assert takes["Ça alors."].speakers == ()
+    assert not takes["Qui est là ?"].is_speaker_from_voice

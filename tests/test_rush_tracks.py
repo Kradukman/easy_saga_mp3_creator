@@ -124,3 +124,16 @@ def test_a_cut_clip_keeps_its_speech_at_the_given_place_even_when_the_rush_start
 def test_a_long_text_is_cut_in_the_clips_name():
     assert build_clip_name("Short") == "Short"
     assert build_clip_name("x" * 50) == "x" * 40 + "…"
+
+
+def test_an_improvisation_of_a_voice_playing_one_character_is_that_characters_even_after_the_others_take():
+    rush = _transcript(
+        "/rushes/day1.wav",
+        _linked(0, 1, JOE_LINE, voice=1),
+        _linked(2, 3, ANN_LINE, voice=2),
+        _unlinked(4, 5, "Ha, you wish!", TakeKind.IMPROVISATION, voice=2),
+    )
+
+    tracks_by_speaker = build_rush_tracks((rush,), DIALOGS, {}, MontageNames(), EVERY_KIND)
+
+    assert _clip_names(tracks_by_speaker["ANN"]) == {"ANN – day1": ["Good: Here.", "Improvisation: Ha, you wish!"]}

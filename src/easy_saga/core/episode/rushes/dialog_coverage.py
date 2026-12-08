@@ -136,6 +136,12 @@ def find_voice_characters(
     }
 
 
+def find_voice_character(voice_characters: VoiceCharacters, voice: int | None) -> str | None:
+    """The one character the voice plays (None: the voice is unknown, or plays several characters)."""
+    characters = voice_characters.get(voice, ()) if voice is not None else ()
+    return characters[0] if len(characters) == 1 else None
+
+
 def is_played_by_another_actor(
     coverages: Mapping[CoverageKey, DialogCoverage],
     voice: int | None,
