@@ -59,7 +59,7 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
 - uses: audio.time_code
-- used by: core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
+- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -263,10 +263,21 @@ Go through places one after the other, back to the first after the last (a name 
 ## src/easy_saga/core/episode/finish/__init__.py
 The finished episode: its tags, and its subtitles found from the script and the audio (speech and sounds).
 
+## src/easy_saga/core/episode/finish/final_subtitles.py
+The finished episode's subtitles: one row per thing heard (a dialog, a sound) or per dialog cut, checked by the user.
+- uses: audio.srt_file, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment
+- used by: core.episode.finish.subtitle_timing
+- class `SubtitleStatus`: Where a row comes from: how sure the analysis is.
+- class `SubtitleRow`: One subtitle.
+  - methods: is_exported, build_shown_text
+- class `FinalSubtitles`: The rows in the order they are heard, and the signature of what they were computed from (`final_signature`).
+  - methods: list_rows_to_check, is_validated
+- functions: `build_subtitle_rows()`: Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound), the sounds.; `merge_user_edits()`: The new rows with the user's work kept: an edited row replaces the new row of its script line (or is added,
+
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment
+- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
@@ -274,6 +285,7 @@ What the subtitles of the finished episode can show, read from the script in rea
 ## src/easy_saga/core/episode/finish/non_spoken_placement.py
 When the script's sounds are heard in the finished episode: character sounds, sound design, indications.
 - uses: audio.srt_file, core.common.configuration.sections, core.common.text_folding, core.episode.finish.finish_script_items, core.episode.finish.transcript_alignment
+- used by: core.episode.finish.final_subtitles
 - class `PlacementStatus`: How a sound of the script was placed.
 - class `PlacedSound`: A sound of the script and when it is heard.
 - class `SoundScorer`: Listens to the finished episode for a sound.
@@ -282,10 +294,15 @@ When the script's sounds are heard in the finished episode: character sounds, so
   - methods: list_silences
 - functions: `place_sounds()`: Every sound of `items` (not the dialogs) placed in the audio, in the script's order.
 
+## src/easy_saga/core/episode/finish/subtitle_timing.py
+The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
+- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
+- functions: `build_srt_segments()`: The subtitles of the rows in the SRT (not cut, of a shown kind), in time order, timed and laid out.; `wrap_subtitle_text()`: The text on one line, or on two lines cut between words as near the middle as both fit.
+
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
 - uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching
-- used by: core.episode.finish.non_spoken_placement
+- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
 - class `_Link`: Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions).
