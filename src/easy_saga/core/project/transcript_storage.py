@@ -1,6 +1,7 @@
 """The rushes' transcripts in the project folder: one .srt file each, listed in the episode file.
 
     MySaga.esaga/transcripts/<episode id>-<n>.srt
+    MySaga.esaga/transcripts/<episode id>-final.srt   (the finished episode's, Finish ▸ SRT Analysis)
 
 The episode file lists, for each transcript, its rush, its .srt file, its language, the audio file's size and
 modification time, what each clip is (`"clips"`: its linked dialog line, kind of take and voice, in the .srt's
@@ -36,13 +37,51 @@ def rush_transcripts_to_json(episode: Episode) -> list[dict]:
     ]
 
 
+def final_transcript_to_json(episode: Episode) -> dict | None:
+    """The episode file's entry for the finished episode's transcript (its .srt is written by
+    `write_transcript_files`); None when there is none."""
+    transcript = episode.final_transcript
+    if transcript is None:
+        return None
+    return {
+        "audio_path": transcript.rush_path,
+        "srt_file": get_final_srt_file_name(episode.episode_id),
+        "language": transcript.language,
+        "file_size": transcript.file_size,
+        "file_modified_ns": transcript.file_modified_ns,
+    }
+
+
 def write_transcript_files(project_folder: Path, episode: Episode) -> None:
     """Write the episode's .srt files (each to a temporary file first, then renamed over the old one)."""
     transcripts_folder = project_folder / TRANSCRIPTS_FOLDER_NAME
-    for transcript_index, transcript in enumerate(episode.rush_transcripts):
+    srt_files = [
+        (_get_srt_file_name(episode.episode_id, transcript_index), transcript)
+        for transcript_index, transcript in enumerate(episode.rush_transcripts)
+    ]
+    if episode.final_transcript is not None:
+        srt_files.append((get_final_srt_file_name(episode.episode_id), episode.final_transcript))
+    for srt_file_name, transcript in srt_files:
         transcripts_folder.mkdir(parents=True, exist_ok=True)
-        srt_path = transcripts_folder / _get_srt_file_name(episode.episode_id, transcript_index)
-        write_text_atomically(srt_path, write_srt(transcript.segments))
+        write_text_atomically(transcripts_folder / srt_file_name, write_srt(transcript.segments))
+
+
+def read_final_transcript(project_folder: Path, json_transcript: object) -> RushTranscript | None:
+    """The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it
+    will be transcribed again)."""
+    if not isinstance(json_transcript, dict):
+        return None
+    try:
+        srt_path = project_folder / TRANSCRIPTS_FOLDER_NAME / str(json_transcript["srt_file"])
+        return RushTranscript(
+            rush_path=str(json_transcript["audio_path"]),
+            language=str(json_transcript.get("language", "")),
+            file_size=int(json_transcript["file_size"]),
+            file_modified_ns=int(json_transcript["file_modified_ns"]),
+            segments=read_srt(srt_path.read_text(encoding="utf-8")),
+        )
+    except (KeyError, TypeError, ValueError, OSError):
+        return None
 
 
 def read_rush_transcripts(project_folder: Path, json_episode: dict) -> tuple[RushTranscript, ...]:
@@ -83,6 +122,9 @@ def delete_removed_transcript_files(project_folder: Path, project: Project) -> N
         for episode in project.episodes
         for transcript_index in range(len(episode.rush_transcripts))
     }
+    kept_file_names |= {
+        get_final_srt_file_name(episode.episode_id) for episode in project.episodes if episode.final_transcript
+    }
     for srt_path in transcripts_folder.glob("*.srt"):
         if srt_path.name not in kept_file_names:
             srt_path.unlink(missing_ok=True)
@@ -122,3 +164,7 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
 
 def _get_srt_file_name(episode_id: str, transcript_index: int) -> str:
     return f"{episode_id}-{transcript_index + 1}.srt"
+
+
+def get_final_srt_file_name(episode_id: str) -> str:
+    return f"{episode_id}-final.srt"

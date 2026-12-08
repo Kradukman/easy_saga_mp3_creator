@@ -8,6 +8,8 @@ import secrets
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from easy_saga.core.episode.finish.episode_tags import EpisodeTags
+from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
@@ -68,6 +70,11 @@ class Episode:
             file), the latest first.
         plugin_chains: The plugins of the characters' and setups' folder tracks in this episode's montage.
         followed_reaper_project: The Reaper project whose playhead Script ▸ Script follows ("" when none chosen).
+        final_audio_path: The finished episode's audio file (Finish), "" when none was given (the file is not copied).
+        final_transcript: Its speech to text, None until done.
+        final_subtitles: Its subtitles (rows edited and checked by the user), and what they were computed from.
+        final_tags: The tags written into it, None until the user saw them.
+        final_srt_path: The SRT file its subtitles were last saved to ("" when never).
     """
 
     episode_id: str
@@ -90,6 +97,11 @@ class Episode:
     montage_project_paths: tuple[str, ...] = ()
     plugin_chains: tuple[PluginChain, ...] = ()
     followed_reaper_project: str = ""
+    final_audio_path: str = ""
+    final_transcript: RushTranscript | None = None
+    final_subtitles: FinalSubtitles = field(default_factory=FinalSubtitles)
+    final_tags: EpisodeTags | None = None
+    final_srt_path: str = ""
 
 
 @dataclass(frozen=True)

@@ -27,6 +27,7 @@ from easy_saga.core.project.analyzed_script_json import (
     loaded_script_from_json,
     loaded_script_to_json,
 )
+from easy_saga.core.project.finish_storage import finish_to_json, read_finish_fields
 from easy_saga.core.project.project_model import (
     Actor,
     ActorContact,
@@ -191,6 +192,7 @@ def episode_to_json(episode: Episode) -> dict:
         "montage_projects": list(episode.montage_project_paths),
         "followed_reaper_project": episode.followed_reaper_project,
         "plugin_chains": [_plugin_chain_to_json(chain) for chain in episode.plugin_chains],
+        "finish": finish_to_json(episode),
         "script": loaded_script_to_json(episode.rule_based_script.loaded_script),
         "rule_based_analysis": analysis_to_json(episode.rule_based_script),
         "automatic_analysis": None if is_automatic_same else analysis_to_json(episode.automatic_script),
@@ -295,7 +297,9 @@ def _load_episodes(project_folder: Path, episode_entries: list) -> tuple[tuple[E
         try:
             json_episode = _read_json_file(project_folder / EPISODES_FOLDER_NAME / episode_file_name)
             episode = episode_from_json(json_episode)
-            episodes.append(replace(episode, rush_transcripts=read_rush_transcripts(project_folder, json_episode)))
+            rush_transcripts = read_rush_transcripts(project_folder, json_episode)
+            finish_fields = read_finish_fields(project_folder, json_episode)
+            episodes.append(replace(episode, rush_transcripts=rush_transcripts, **finish_fields))
         except ProjectFileError:
             unreadable_episode_files.append(episode_file_name)
     return tuple(episodes), tuple(unreadable_episode_files)
