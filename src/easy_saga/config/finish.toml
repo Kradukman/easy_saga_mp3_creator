@@ -68,3 +68,14 @@ largest_line_characters = 42
 largest_lines = 2
 # Between two subtitles, at least this long (seconds).
 smallest_gap_seconds = 0.08
+
+[voices]
+# Each character's voice is learnt from its lines linked to the script this alike (and this long, in seconds), when it
+# has at least this many of them.
+centroid_smallest_similarity = 0.85
+centroid_shortest_seconds = 1.0
+centroid_least_lines = 3
+# A line is said by the character whose voice is this close to its own (signatures' likeness), and closer by this
+# much than the next character's (else the voice does not decide).
+pick_smallest_similarity = 0.5
+pick_margin = 0.08

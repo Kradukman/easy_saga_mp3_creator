@@ -59,7 +59,7 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
 - uses: audio.time_code
-- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.finish.srt_page, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
+- used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.finish.srt_page, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -226,6 +226,7 @@ The values of the configuration files: a class per file, a class per table of th
 - class `AlignmentRules`
 - class `PlacementRules`
 - class `TimingRules`
+- class `FinishVoiceRules`
 - class `FinishConfiguration`
 - class `Configuration`: One field per file.
 - constants: COMPUTER_FILES
@@ -249,7 +250,7 @@ Text compared without its accents, ligatures or case: the one place that folds t
 
 ## src/easy_saga/core/common/vectors.py
 Vectors made unit length and compared, one way (text, voice and sound embeddings).
-- used by: core.application.sound_library.tag_corrections, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_grouping, core.episode.script.analysis.ai_type_refinement, ml.clap_model, ml.text_embedder, ml.voice_embedder
+- used by: core.application.sound_library.tag_corrections, core.episode.finish.character_voices, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_grouping, core.episode.script.analysis.ai_type_refinement, ml.clap_model, ml.text_embedder, ml.voice_embedder
 - functions: `normalize()`: The vector at unit length.; `normalize_rows()`: Each row at unit length.; `dot()`: Dot product of two plain vectors (the cosine similarity when both are unit vectors).
 
 ## src/easy_saga/core/episode/__init__.py
@@ -262,6 +263,11 @@ Go through places one after the other, back to the first after the last (a name 
 
 ## src/easy_saga/core/episode/finish/__init__.py
 The finished episode: its tags, and its subtitles found from the script and the audio (speech and sounds).
+
+## src/easy_saga/core/episode/finish/character_voices.py
+Which character speaks a line of the finished episode, from its voice.
+- uses: audio.srt_file, core.common.configuration.sections, core.common.vectors, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.transcript_alignment
+- functions: `build_character_voices()`: Each character's voice, from its lines linked in order with confidence (characters of a group line left out).; `pick_speaker()`: The candidate whose voice the line has (None: no voice close enough, two too close, or one actor's two
 
 ## src/easy_saga/core/episode/finish/dialog_exchanges.py
 Exchanges of a finished episode: the heard lines that are parts of the dialogs near them.
@@ -298,10 +304,18 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
 - uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage, ui.episode.finish.srt_page, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
+- used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage, ui.episode.finish.srt_page, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `build_part_text()`: What a subtitle of a part of the item shows: the words of `part` (indexes of the spoken words) as `shown_text`; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
+
+## src/easy_saga/core/episode/finish/heard_voices.py
+The voice of each line heard in the finished episode: a signature per line (the Rushes' voice model, CAM++ by
+- uses: audio.srt_file
+- used by: core.episode.finish.character_voices
+- class `HeardVoices`: The signature of each heard line (rows of `signatures`, in the lines' order), the lines' times, and the voice
+  - methods: is_for
+- functions: `build_heard_voices()`
 
 ## src/easy_saga/core/episode/finish/mp3_tags.py
 The tags of an MP3 file (ID3), read and written with mutagen.
@@ -349,7 +363,7 @@ The subtitles as an SRT shows them: cut to be read, on at most two short lines, 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
 - uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts
-- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
+- used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
 - class `_Link`: Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions).

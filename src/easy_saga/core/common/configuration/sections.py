@@ -144,10 +144,20 @@ class TimingRules:
 
 
 @dataclass(frozen=True)
+class FinishVoiceRules:
+    centroid_smallest_similarity: float = _share()
+    centroid_shortest_seconds: float = _number(0.0, 60.0)
+    centroid_least_lines: int = _number(1, 100)
+    pick_smallest_similarity: float = _number(-1.0, 1.0)
+    pick_margin: float = _share()
+
+
+@dataclass(frozen=True)
 class FinishConfiguration:
     alignment: AlignmentRules
     placement: PlacementRules
     timing: TimingRules
+    voices: FinishVoiceRules
 
 
 @dataclass(frozen=True)
