@@ -33,9 +33,11 @@ from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.theme.spacing import apply_form_spacing, apply_page_margins
 
 _COVER_PREVIEW_SIZE = 96
+_COMMENT_LINES = 4  # the comment's height; longer ones scroll
 _LARGEST_EPISODE_NUMBER = 9999
 _ACTORS_SEPARATOR = ","
 
@@ -120,6 +122,8 @@ class TagsPage(DockableArea):
         self.year_field, self.genre_field, self.actors_field = QLineEdit(), QLineEdit(), QLineEdit()
         self.comment_field = QPlainTextEdit()
         self.comment_field.setTabChangesFocus(True)  # Tab leaves the field: no keyboard trap
+        comment_height = self.comment_field.fontMetrics().lineSpacing() * _COMMENT_LINES
+        self.comment_field.setMaximumHeight(comment_height + 2 * self.comment_field.frameWidth())
         self.track_number_field, self.track_total_field = QSpinBox(), QSpinBox()
         for spin_box in (self.track_number_field, self.track_total_field):
             spin_box.setRange(0, _LARGEST_EPISODE_NUMBER)
@@ -145,12 +149,14 @@ class TagsPage(DockableArea):
         self.form_layout = QFormLayout()
         apply_form_spacing(self.form_layout)
         track_row = QHBoxLayout()
+        track_row.setSpacing(spacing.SPACING_S)
         track_row.addWidget(self.track_number_field)
         self.of_label = QLabel()
         track_row.addWidget(self.of_label)
         track_row.addWidget(self.track_total_field)
         track_row.addStretch(1)
         cover_row = QHBoxLayout()
+        cover_row.setSpacing(spacing.SPACING_S)
         cover_row.addWidget(self.cover_preview)
         cover_row.addWidget(self.cover_path_label, stretch=1)
         cover_row.addWidget(self.choose_cover_button)

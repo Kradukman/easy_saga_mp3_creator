@@ -1067,6 +1067,7 @@
  },
  "ui/episode/finish/tags_page.py": {
   "named": [
+   "_COMMENT_LINES",
    "_COVER_PREVIEW_SIZE",
    "_LARGEST_EPISODE_NUMBER"
   ],
