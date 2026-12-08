@@ -245,7 +245,7 @@ The French and English dictionaries of `pyspellchecker`, loaded once for the who
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
 - used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field
-- functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):
+- functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
 Vectors made unit length and compared, one way (text, voice and sound embeddings).
@@ -529,7 +529,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
-- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_parts, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: core.episode.finish.transcript_alignment, core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
@@ -538,6 +538,13 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, is_excluded, are_parts_in_order, follow_link (+3 private)
 - functions: `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `list_takes_by_dialog()`: The takes of each dialog (by its first line index), in recording order; with its improvisations when asked; `count_takes_by_speaker()`: The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips; `count_takes_by_character()`: Like `count_takes_by_speaker`, but a take of a dialog said by several characters counts for each of them.; `list_take_rows()`: The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order.; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first; `score_clip()`: The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared).; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).; `normalize_words()`: Lower-case words without accents, ligatures or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"], "cœur"
+
+## src/easy_saga/core/episode/rushes/dialog_parts.py
+Where a clip (or a line heard) sits inside a dialog: the part of the dialog it says.
+- used by: core.episode.rushes.dialog_matching
+- class `DialogPart`: The span of a dialog's words a clip says.
+  - methods: word_count
+- functions: `find_dialog_part()`: The part of the dialog the clip says (None when they share no word).; `are_parts_in_order()`: Each part starts after the previous one ends, give or take `largest_overlap_words` (a retake would start the; `count_covered_words()`: How many of a dialog's words the spans (first, last: both included) cover together, each word once.
 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
 Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).

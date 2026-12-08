@@ -59,6 +59,7 @@ from easy_saga.core.episode.rushes.dialog_coverage import (
     find_excluded_speakers,
     without_automatic_outtakes,
 )
+from easy_saga.core.episode.rushes.dialog_parts import are_parts_in_order, find_dialog_part
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 # Final letters not heard in French ("vient" / "viens", "et" / "eh", "jedis" / "jedi"): left out of the letters.
@@ -325,17 +326,10 @@ class _DialogMatcher:
 
     def are_parts_in_order(self, parts: tuple[SubtitleSegment, ...], position: int) -> bool:
         """Each part matches the dialog after the previous part (a retake would start it again)."""
-        dialog_words = self._dialog_words[position]
-        previous_end = 0
-        for part in parts:
-            part_matcher = difflib.SequenceMatcher(None, normalize_words(part.text), dialog_words, autojunk=False)
-            matching_blocks = [block for block in part_matcher.get_matching_blocks() if block.size]
-            if not matching_blocks:
-                return False
-            if matching_blocks[0].b < previous_end - _get_rules().join_largest_overlap_words:
-                return False
-            previous_end = max(block.b + block.size for block in matching_blocks)
-        return True
+        dialog_parts = [find_dialog_part(normalize_words(part.text), self._dialog_words[position]) for part in parts]
+        if any(dialog_part is None for dialog_part in dialog_parts):
+            return False
+        return are_parts_in_order(dialog_parts, _get_rules().join_largest_overlap_words)
 
     def follow_link(self, clip_link: ClipLink) -> None:
         """A clip the user linked: the recording is there now."""
