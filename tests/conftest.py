@@ -22,7 +22,7 @@ from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.reaper import reaper_osc_listener, reaper_settings
 from easy_saga.ui.common.theme import active_theme
-from easy_saga.ui.common import speech_transcription as rush_transcription
+from easy_saga.ui.common import speech_transcription
 
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.
@@ -119,12 +119,12 @@ def garbage_collected_on_main_thread():
 
 
 @pytest.fixture(autouse=True)
-def fresh_rush_transcription():
+def fresh_speech_transcription():
     """Each test gets its own speech-to-text queue and model download (they are shared by the whole app)."""
     yield
-    if rush_transcription._shared_transcription is not None:
-        rush_transcription._shared_transcription.cancel_all()
-    rush_transcription._shared_transcription = None
+    if speech_transcription._shared_transcription is not None:
+        speech_transcription._shared_transcription.cancel_all()
+    speech_transcription._shared_transcription = None
     model_download._shared_download = None
 
 

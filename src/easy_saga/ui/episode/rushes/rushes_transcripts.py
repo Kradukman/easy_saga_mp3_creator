@@ -17,7 +17,7 @@ from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_tra
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.ui.common.ai_models import is_automatic_analysis_enabled
 from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
-from easy_saga.ui.common.speech_transcription import get_rush_transcription
+from easy_saga.ui.common.speech_transcription import get_speech_transcription
 from easy_saga.ui.common.model_download import get_model_download
 
 BlockFinder = Callable[[Path], RushBlock | None]
@@ -39,7 +39,7 @@ class RushesTranscripts(QObject):
         self._find_block = find_block
         self._list_blocks = list_blocks
         self._saved_by_path = {transcript.rush_path: transcript for transcript in saved}
-        self._transcription = get_rush_transcription()
+        self._transcription = get_speech_transcription()
         self._model_download = get_model_download()
         self._paths_asked_by_user: set[Path] = set()  # Analyse clicked: the voices follow the transcription
         self._connect_transcription()

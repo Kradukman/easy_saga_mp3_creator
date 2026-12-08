@@ -44,7 +44,7 @@ from easy_saga.ui.episode.episode_page import (
     SOUND_DESIGN_TAB_INDEX,
 )
 from easy_saga.ui.episode.episode_pages import EpisodePages
-from easy_saga.ui.common.speech_transcription import get_rush_transcription
+from easy_saga.ui.common.speech_transcription import get_speech_transcription
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_menus import MainMenus
 from easy_saga.ui.navigation.navigation_layout import (
@@ -294,7 +294,7 @@ class MainWindow(QMainWindow):
         episode_pages.sound_library_requested.connect(self.sound_library_window.show_window)
         self.rush_analysis_dialog.waiting_rushes_can_start.connect(episode_pages.start_waiting_rushes)
         self.rush_analysis_dialog.matching_settings_changed.connect(episode_pages.link_rushes_again)
-        get_rush_transcription().finished.connect(lambda *_result: self.rush_analysis_dialog.show_measured_speeds())
+        get_speech_transcription().finished.connect(lambda *_result: self.rush_analysis_dialog.show_measured_speeds())
         episode_pages.layout_editing_requested.connect(self.page_layout_editing.edit_layout)
         episode_pages.episodes_changed.connect(self._refresh_sidebar)
         episode_pages.episodes_changed.connect(self._update_window_title)  # a renamed episode

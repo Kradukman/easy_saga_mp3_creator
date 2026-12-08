@@ -277,7 +277,7 @@ added (`is_automatic_analysis_enabled`, off by default; also in the Rushes tab h
 (`NOT_STARTED`) for its Analyse button (`RushesTranscripts._start_asked_transcript`: its transcription, then its
 voices: `transcript_finished(path, is_asked_by_user)` → `RushesVoices.on_transcribed`). Turning it on concerns only
 new rushes; `start_waiting_rushes` starts only the rushes that waited for a model.
-Each finished transcription records its model's speed here (`speech_transcription._transcribe_rush`, model
+Each finished transcription records its model's speed here (`speech_transcription._transcribe_audio`, model
 loading excluded → `ai_models.record_speech_speed`); the dialog's model rows show it (`show_measured_speeds`).
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt, word times:
 each segment cut into its sentences by `ml/transcript_sentences.py`) on samples decoded by `audio/speech_audio.py` (16 kHz

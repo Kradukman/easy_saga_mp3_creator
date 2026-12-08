@@ -28,7 +28,7 @@ from easy_saga.ui.common.ai_models import (
     is_automatic_completeness_enabled,
     set_automatic_analysis_enabled,
 )
-from easy_saga.ui.common import speech_transcription as rush_transcription
+from easy_saga.ui.common import speech_transcription
 from easy_saga.ui.episode.rushes import rush_voices, rush_voices_panel, rushes_voices
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
@@ -401,7 +401,7 @@ def fake_speech(monkeypatch):
     set_automatic_analysis_enabled(True)
     fake_transcriber = _FakeTranscriber()
     monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: True)
-    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
+    monkeypatch.setattr(speech_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
     yield fake_transcriber
     if fake_transcriber.gate is not None:
         fake_transcriber.gate.set()  # never leave a worker waiting
@@ -482,7 +482,7 @@ def test_without_the_speech_model_analyse_waits_until_the_model_is_ready(qtbot, 
     fake_transcriber = _FakeTranscriber()
     is_model_there = [False]
     monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: is_model_there[0])
-    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
+    monkeypatch.setattr(speech_transcription, "get_shared_speech_transcriber", lambda: fake_transcriber)
     rushes_tab = _build_tab(qtbot)
     _drop_rushes(qtbot, rushes_tab, _write_rush(tmp_path / "take.wav"))
     block = rushes_tab.blocks[0]
@@ -603,7 +603,7 @@ def test_removing_a_rush_cancels_its_transcription(qtbot, tmp_path, fake_speech)
     rushes_tab.blocks[0].remove_button.click()
 
     qtbot.waitUntil(lambda: fake_speech.was_cancelled, timeout=10000)
-    qtbot.waitUntil(lambda: not rush_transcription.get_rush_transcription().is_busy_with(audio_path), timeout=10000)
+    qtbot.waitUntil(lambda: not speech_transcription.get_speech_transcription().is_busy_with(audio_path), timeout=10000)
 
 
 def test_a_progress_bar_shows_while_transcribing(qtbot, tmp_path, fake_speech):

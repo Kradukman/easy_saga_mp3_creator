@@ -2131,17 +2131,17 @@ The sound library's models (CED and CLAP), shared by the whole app and loaded on
 - functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
 
 ## src/easy_saga/ui/common/speech_transcription.py
-Speech to text of the rushes: one rush at a time for the whole app, the others wait their turn.
+Speech to text of audio files (rushes, the finished episode): one file at a time for the whole app.
 - uses: audio.audio_file_info, audio.srt_file, core.episode.rushes.rush_transcript, ml.speech_transcriber, ui.common.ai_models, ui.common.background_queue, ui.common.background_task
 - used by: ui.episode.rushes.rushes_transcripts, ui.main_window
 - class `_TranscriptionSignals`: Made on the GUI thread: what the worker emits reaches the GUI thread.
   - signals: segment_found(object), progressed(int)
-- class `RushTranscription`: The queue of rushes to transcribe (`background_queue.py`); each signal carries the rush's path.
+- class `SpeechTranscription`: The queue of audio files to transcribe (`background_queue.py`); each signal carries the file's path.
   - signals: started(object), segment_found(object, object), progressed(object, int), finished(object, object)
   - methods: build_task, on_started, on_succeeded (+2 private)
-- functions: `get_rush_transcription()`: The app's transcription queue (created on first use).
-- connects: running_signals.progressed → partial(self._on_progressed, rush_path)
-- connects: running_signals.segment_found → partial(self._on_segment_found, rush_path)
+- functions: `get_speech_transcription()`: The app's transcription queue (created on first use).
+- connects: running_signals.progressed → partial(self._on_progressed, audio_path)
+- connects: running_signals.segment_found → partial(self._on_segment_found, audio_path)
 
 ## src/easy_saga/ui/common/spread_calls.py
 Run a series of GUI updates one per event-loop pass, so the window stays responsive in between.
@@ -3822,7 +3822,7 @@ Main window: the navigation sidebar on the left, the chosen page on the right.
 - connects: episode_pages.reaper_settings_requested → self.show_reaper_settings
 - connects: episode_pages.sound_library_requested → self.sound_library_window.show_window
 - connects: episode_pages.speech_settings_requested → self._show_rush_analysis_dialog
-- connects: get_rush_transcription().finished → lambda *_result: self.rush_analysis_dialog.show_measured_speeds()
+- connects: get_speech_transcription().finished → lambda *_result: self.rush_analysis_dialog.show_measured_speeds()
 - connects: language_action.triggered → lambda _checked, code=language_code: self._change_language(code)
 - connects: menu_action.triggered → lambda _checked=False, handler=on_triggered: handler()
 - connects: menus.open_recent_menu.aboutToShow → lambda: project_files.fill_recent_menu(menus.open_recent_menu)

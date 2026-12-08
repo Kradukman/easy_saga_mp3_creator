@@ -17,7 +17,7 @@ from easy_saga.core.project.project_storage import ProjectFileError
 from easy_saga.ui.common import model_download
 from easy_saga.ui.common.configuration_files import get_personal_configuration_folder
 from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
-from easy_saga.ui.common import speech_transcription as rush_transcription
+from easy_saga.ui.common import speech_transcription
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
@@ -126,7 +126,7 @@ class _OneLineTranscriber:
 
 def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(qtbot, tmp_path: Path, monkeypatch):
     monkeypatch.setattr(model_download, "is_speech_model_downloaded", lambda: True)
-    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: _OneLineTranscriber())
+    monkeypatch.setattr(speech_transcription, "get_shared_speech_transcriber", lambda: _OneLineTranscriber())
     set_automatic_analysis_enabled(True)  # the new rush is transcribed on its own
     window = _build_window(qtbot)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / "saga"), ""))
@@ -144,7 +144,7 @@ def test_a_rush_transcript_is_saved_as_srt_and_comes_back_without_transcribing(q
     assert [srt_file.read_text(encoding="utf-8") for srt_file in srt_files] == [
         "1\n00:00:00,500 --> 00:00:01,500\nPar ici !\n"
     ]
-    monkeypatch.setattr(rush_transcription, "get_shared_speech_transcriber", lambda: None)  # must not be used
+    monkeypatch.setattr(speech_transcription, "get_shared_speech_transcriber", lambda: None)  # must not be used
     reopened_tab = _build_window(qtbot).episode_pages.get_current_episode_page().rushes_tab
     assert reopened_tab.get_rush_transcripts()[0].segments == (SubtitleSegment(0.5, 1.5, "Par ici !"),)
 
