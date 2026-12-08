@@ -59,7 +59,7 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
 - uses: audio.time_code
-- used by: core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
+- used by: core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -266,9 +266,20 @@ The finished episode: its tags, and its subtitles found from the script and the 
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
+- used by: core.episode.finish.transcript_alignment
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
+
+## src/easy_saga/core/episode/finish/transcript_alignment.py
+Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
+- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching
+- class `AlignmentStatus`: How a heard line and a dialog were found to go together.
+- class `AlignedLine`: A heard line and its dialog, or one of them alone.
+- class `_Link`: Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions).
+- class `_AlignmentContext`: The words of the dialogs and heard lines, and the dialogs worth comparing with each heard line.
+  - methods: __init__, measure, is_part_of, pause_before
+- functions: `align_transcript()`: Every heard line and every dialog of `items`, linked or not, in the order they are heard.
 
 ## src/easy_saga/core/episode/montage/__init__.py
 An episode's montage: its clips laid out by character, setup and kind of take, and written for Reaper.
@@ -451,7 +462,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
+- used by: core.episode.finish.transcript_alignment, core.episode.montage.montage_plan, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.voice_merging, ui.common.ai_models, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.dialog_picker_dialog, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
   - methods: is_good_in_words, is_said_alike, best_similarity

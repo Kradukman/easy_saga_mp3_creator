@@ -1,0 +1,351 @@
+"""Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
+
+Unlike the rushes (many takes of each dialog, in any order), the finished episode says each dialog once, mostly in the
+script's order; but parts of the script were moved, cut, or added at the recording. So:
+
+1. **In order.** A best path through the heard lines and the dialogs, both in order (an alignment, as for two texts):
+   a dialog takes one or more heard lines in a row (a dialog said as several sentences), or one heard line takes two
+   dialogs (a quick exchange heard as one sentence); a heard line may be left (added at the recording), a dialog too
+   (cut). A link is worth its likeness minus `match_floor`, so the path keeps the links that are clearly alike and
+   prefers joining the sentences of one dialog to linking them to two. Only the dialogs that share rare words with a
+   heard line (or follow its neighbours') are tried: the rest is left at once.
+2. **Moved.** The heard lines left over are compared with the dialogs left over, best likeness first: a moved part.
+   Short lines are never moved: "oui" could be any "oui".
+3. **The rest.** Heard lines left: added (their own text, to check). Dialogs left: cut (shown, never in the SRT).
+
+The likeness is the rushes' (`dialog_matching.measure_similarity`: words, or letters when said alike).
+"""
+
+import math
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from enum import Enum
+
+from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.configuration.sections import AlignmentRules
+from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
+from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+
+
+class AlignmentStatus(Enum):
+    """How a heard line and a dialog were found to go together."""
+
+    MATCHED = "matched"  # in the script's order
+    MOVED = "moved"  # elsewhere than in the script
+    ADDED = "added"  # heard, not in the script
+    REMOVED = "removed"  # in the script, not heard
+
+
+@dataclass(frozen=True)
+class AlignedLine:
+    """A heard line and its dialog, or one of them alone.
+
+    Attributes:
+        status: How they go together.
+        item_order: The dialog's `FinishScriptItem.order` (None for an added line).
+        segment_indexes: The heard lines it is made of, in order (none for a cut dialog).
+        start_seconds, end_seconds: When it is heard; a cut dialog has the end of the line before it, both times.
+        similarity: How alike the heard words and the dialog are (0 when one is missing).
+        heard_text: What the speech to text heard ("" for a cut dialog).
+    """
+
+    status: AlignmentStatus
+    item_order: int | None
+    segment_indexes: tuple[int, ...]
+    start_seconds: float
+    end_seconds: float
+    similarity: float = 0.0
+    heard_text: str = ""
+
+
+@dataclass(frozen=True)
+class _Link:
+    """Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions)."""
+
+    first_segment: int
+    last_segment: int
+    first_dialog: int
+    last_dialog: int
+    similarity: float
+
+
+def align_transcript(
+    items: Sequence[FinishScriptItem], segments: Sequence[SubtitleSegment], rules: AlignmentRules
+) -> tuple[AlignedLine, ...]:
+    """Every heard line and every dialog of `items`, linked or not, in the order they are heard.
+
+    A cut dialog comes right after the line heard before it in the script's order."""
+    dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and normalize_words(item.spoken_text)]
+    context = _AlignmentContext(dialogs, segments, rules)
+    links_in_order = _find_links_in_order(context)
+    moved_links = _find_moved_links(context, links_in_order)
+    return _build_aligned_lines(context, links_in_order, moved_links)
+
+
+class _AlignmentContext:
+    """The words of the dialogs and heard lines, and the dialogs worth comparing with each heard line."""
+
+    def __init__(
+        self, dialogs: list[FinishScriptItem], segments: Sequence[SubtitleSegment], rules: AlignmentRules
+    ) -> None:
+        self.dialogs = dialogs
+        self.segments = segments
+        self.rules = rules
+        self.dialog_word_sets = [set(normalize_words(dialog.spoken_text)) for dialog in dialogs]
+        self.segment_words = [normalize_words(segment.text) for segment in segments]
+        self.word_candidates = _find_word_candidates(self.dialog_word_sets, self.segment_words, rules)
+        self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs))
+
+    def measure(self, first_segment: int, last_segment: int, first_dialog: int, last_dialog: int) -> float:
+        heard_text = " ".join(segment.text for segment in self.segments[first_segment : last_segment + 1])
+        dialog_text = " ".join(dialog.spoken_text for dialog in self.dialogs[first_dialog : last_dialog + 1])
+        return measure_similarity(heard_text, dialog_text)
+
+    def is_part_of(self, segment_index: int, first_dialog: int, last_dialog: int) -> bool:
+        """Mostly made of the dialogs' words: a sentence of them."""
+        words = self.segment_words[segment_index]
+        if not words:
+            return False
+        dialog_words = set().union(*self.dialog_word_sets[first_dialog : last_dialog + 1])
+        shared_count = sum(1 for word in words if word in dialog_words)
+        return shared_count / len(words) >= self.rules.part_smallest_precision
+
+    def pause_before(self, segment_index: int) -> float:
+        return self.segments[segment_index].start_seconds - self.segments[segment_index - 1].end_seconds
+
+
+def _find_word_candidates(
+    dialog_word_sets: list[set[str]], segment_words: list[list[str]], rules: AlignmentRules
+) -> list[list[int]]:
+    """For each heard line, the dialogs sharing its rarest words (a word's weight: 1 / how many dialogs have it)."""
+    dialogs_by_word: dict[str, list[int]] = {}
+    for position, words in enumerate(dialog_word_sets):
+        for word in words:
+            dialogs_by_word.setdefault(word, []).append(position)
+    largest_dialog_count = max(2, math.ceil(rules.common_word_share * len(dialog_word_sets)))
+    candidates = []
+    for words in segment_words:
+        weights: dict[int, float] = {}
+        for word in set(words):
+            word_dialogs = dialogs_by_word.get(word, [])
+            if len(word_dialogs) > largest_dialog_count:
+                continue  # "je", "de": in too many dialogs to tell them apart
+            for position in word_dialogs:
+                weights[position] = weights.get(position, 0.0) + 1.0 / len(word_dialogs)
+        best = sorted(weights, key=lambda position: -weights[position])[: rules.candidate_dialogs]
+        candidates.append(sorted(best))
+    return candidates
+
+
+def _add_neighbour_candidates(word_candidates: list[list[int]], dialog_count: int) -> list[set[int]]:
+    """Also the dialogs right after the previous line's and right before the next line's: "Oui." shares no rare
+    word, but it sits between two lines that do."""
+    candidates = [set(found) for found in word_candidates]
+    for segment_index, found in enumerate(word_candidates):
+        for position in found:
+            for step in (1, 2):
+                if segment_index + 1 < len(candidates) and position + step < dialog_count:
+                    candidates[segment_index + 1].add(position + step)
+                if segment_index > 0 and position - step >= 0:
+                    candidates[segment_index - 1].add(position - step)
+    return candidates
+
+
+def _find_links_in_order(context: _AlignmentContext) -> list[_Link]:
+    """The best path through the heard lines and the dialogs, both in order (see the module)."""
+    segment_count, dialog_count = len(context.segments), len(context.dialogs)
+    scores = [[-math.inf] * (dialog_count + 1) for _ in range(segment_count + 1)]
+    steps: list[list[tuple[int, int, _Link | None] | None]] = [
+        [None] * (dialog_count + 1) for _ in range(segment_count + 1)
+    ]
+    scores[0][0] = 0.0
+    for segment_index in range(segment_count + 1):
+        for dialog_index in range(dialog_count + 1):
+            score = scores[segment_index][dialog_index]
+            if score == -math.inf:
+                continue
+            improve = _build_improver(scores, steps, segment_index, dialog_index)
+            improve(segment_index + 1, dialog_index, score, None)  # a heard line not in the script
+            improve(segment_index, dialog_index + 1, score, None)  # a dialog not heard
+            for link in _list_possible_links(context, segment_index, dialog_index):
+                improve(link.last_segment + 1, link.last_dialog + 1, score + _get_link_worth(context, link), link)
+    return _follow_steps_back(steps, segment_count, dialog_count)
+
+
+def _build_improver(
+    scores: list[list[float]], steps: list[list], from_segment: int, from_dialog: int
+) -> Callable[[int, int, float, "_Link | None"], None]:
+    def improve(to_segment: int, to_dialog: int, score: float, link: _Link | None) -> None:
+        if to_segment >= len(scores) or to_dialog >= len(scores[0]):
+            return
+        if score > scores[to_segment][to_dialog]:
+            scores[to_segment][to_dialog] = score
+            steps[to_segment][to_dialog] = (from_segment, from_dialog, link)
+
+    return improve
+
+
+def _get_link_worth(context: _AlignmentContext, link: _Link) -> float:
+    return link.similarity - context.rules.match_floor
+
+
+def _list_possible_links(context: _AlignmentContext, segment_index: int, dialog_index: int) -> list[_Link]:
+    """Heard lines from `segment_index` linked to dialogs from `dialog_index`: several lines to one dialog, or one
+    line to several dialogs; only alike enough ones."""
+    if segment_index >= len(context.segments) or dialog_index not in context.candidates[segment_index]:
+        return []
+    links = []
+    last_segment = segment_index
+    while last_segment < len(context.segments) and last_segment - segment_index < context.rules.largest_parts:
+        if last_segment > segment_index and not _continues_dialog(context, last_segment, dialog_index):
+            break
+        links += _link_if_alike(context, segment_index, last_segment, dialog_index, dialog_index)
+        last_segment += 1
+    largest_last_dialog = min(len(context.dialogs), dialog_index + context.rules.largest_dialogs_per_sentence) - 1
+    for last_dialog in range(dialog_index + 1, largest_last_dialog + 1):
+        if context.is_part_of(segment_index, dialog_index, last_dialog):
+            links += _link_if_alike(context, segment_index, segment_index, dialog_index, last_dialog)
+    return links
+
+
+def _continues_dialog(context: _AlignmentContext, segment_index: int, dialog_index: int) -> bool:
+    """The next sentence of the same dialog: close to the one before, mostly the dialog's words."""
+    is_close = context.pause_before(segment_index) <= context.rules.part_largest_pause_seconds
+    return is_close and context.is_part_of(segment_index, dialog_index, dialog_index)
+
+
+def _link_if_alike(
+    context: _AlignmentContext, first_segment: int, last_segment: int, first_dialog: int, last_dialog: int
+) -> list[_Link]:
+    similarity = context.measure(first_segment, last_segment, first_dialog, last_dialog)
+    if similarity < context.rules.smallest_similarity:
+        return []
+    return [_Link(first_segment, last_segment, first_dialog, last_dialog, similarity)]
+
+
+def _follow_steps_back(steps: list[list], segment_count: int, dialog_count: int) -> list[_Link]:
+    links = []
+    segment_index, dialog_index = segment_count, dialog_count
+    while (segment_index, dialog_index) != (0, 0):
+        from_segment, from_dialog, link = steps[segment_index][dialog_index]
+        if link is not None:
+            links.append(link)
+        segment_index, dialog_index = from_segment, from_dialog
+    links.reverse()
+    return links
+
+
+def _find_moved_links(context: _AlignmentContext, links: list[_Link]) -> list[_Link]:
+    """Heard lines left over linked to dialogs left over, best first: parts the finished episode moved."""
+    used_segments = {index for link in links for index in range(link.first_segment, link.last_segment + 1)}
+    used_dialogs = {index for link in links for index in range(link.first_dialog, link.last_dialog + 1)}
+    proposals = []
+    for first_segment in range(len(context.segments)):
+        if first_segment in used_segments:
+            continue
+        for dialog_index in context.word_candidates[first_segment]:
+            if dialog_index not in used_dialogs:
+                proposals += _propose_moved_links(context, first_segment, dialog_index, used_segments)
+    moved_links: list[_Link] = []
+    for proposal in sorted(proposals, key=lambda link: -link.similarity):
+        proposal_segments = set(range(proposal.first_segment, proposal.last_segment + 1))
+        if proposal.first_dialog in used_dialogs or not proposal_segments.isdisjoint(used_segments):
+            continue
+        moved_links.append(proposal)
+        used_dialogs.add(proposal.first_dialog)
+        used_segments |= proposal_segments
+    return moved_links
+
+
+def _propose_moved_links(
+    context: _AlignmentContext, first_segment: int, dialog_index: int, used_segments: set[int]
+) -> list[_Link]:
+    """The links of heard lines from `first_segment` (left over, in a row) to this dialog, alike and long enough."""
+    proposals = []
+    last_segment = first_segment
+    word_count = 0
+    while last_segment < len(context.segments) and last_segment not in used_segments:
+        if last_segment > first_segment and not _continues_dialog(context, last_segment, dialog_index):
+            break
+        if last_segment - first_segment >= context.rules.largest_parts:
+            break
+        word_count += len(context.segment_words[last_segment])
+        similarity = context.measure(first_segment, last_segment, dialog_index, dialog_index)
+        if similarity >= context.rules.moved_smallest_similarity and word_count >= context.rules.moved_shortest_words:
+            proposals.append(_Link(first_segment, last_segment, dialog_index, dialog_index, similarity))
+        last_segment += 1
+    return proposals
+
+
+def _build_aligned_lines(
+    context: _AlignmentContext, links_in_order: list[_Link], moved_links: list[_Link]
+) -> tuple[AlignedLine, ...]:
+    """The links, the heard lines left and the dialogs left, in the order they are heard."""
+    lines: list[AlignedLine] = []
+    for link in links_in_order:
+        lines += _build_linked_lines(context, link, AlignmentStatus.MATCHED)
+    for link in moved_links:
+        lines += _build_linked_lines(context, link, AlignmentStatus.MOVED)
+    linked_segments = {index for line in lines for index in line.segment_indexes}
+    for segment_index, segment in enumerate(context.segments):
+        if segment_index not in linked_segments:
+            lines.append(
+                AlignedLine(
+                    AlignmentStatus.ADDED,
+                    None,
+                    (segment_index,),
+                    segment.start_seconds,
+                    segment.end_seconds,
+                    heard_text=segment.text,
+                )
+            )
+    lines += _build_removed_lines(context, lines)
+    lines.sort(key=lambda line: (line.start_seconds, line.end_seconds))
+    return tuple(lines)
+
+
+def _build_linked_lines(context: _AlignmentContext, link: _Link, status: AlignmentStatus) -> list[AlignedLine]:
+    """One line per dialog of the link; a heard line holding several dialogs shares its time by their lengths."""
+    linked_segments = context.segments[link.first_segment : link.last_segment + 1]
+    heard_text = " ".join(segment.text for segment in linked_segments)
+    segment_indexes = tuple(range(link.first_segment, link.last_segment + 1))
+    dialogs = context.dialogs[link.first_dialog : link.last_dialog + 1]
+    start_seconds, end_seconds = linked_segments[0].start_seconds, linked_segments[-1].end_seconds
+    lengths = [len(dialog.spoken_text) for dialog in dialogs]
+    lines = []
+    for dialog, dialog_start, dialog_end in zip(dialogs, *_share_time(start_seconds, end_seconds, lengths)):
+        lines.append(
+            AlignedLine(status, dialog.order, segment_indexes, dialog_start, dialog_end, link.similarity, heard_text)
+        )
+    return lines
+
+
+def _share_time(start_seconds: float, end_seconds: float, lengths: list[int]) -> tuple[list[float], list[float]]:
+    """The starts and ends of parts lasting in proportion to `lengths`, one after the other."""
+    total_length = sum(lengths) or 1
+    starts, ends = [], []
+    part_start = start_seconds
+    for length in lengths:
+        part_end = part_start + (end_seconds - start_seconds) * length / total_length
+        starts.append(part_start)
+        ends.append(part_end)
+        part_start = part_end
+    return starts, ends
+
+
+def _build_removed_lines(context: _AlignmentContext, heard_lines: list[AlignedLine]) -> list[AlignedLine]:
+    """The dialogs no line was linked to, each at the end of the last dialog before it that was heard in order."""
+    ends_by_order = {
+        line.item_order: line.end_seconds for line in heard_lines if line.status is AlignmentStatus.MATCHED
+    }
+    removed_lines = []
+    last_end_seconds = 0.0
+    linked_orders = {line.item_order for line in heard_lines}
+    for dialog in context.dialogs:
+        if dialog.order in ends_by_order:
+            last_end_seconds = ends_by_order[dialog.order]
+        elif dialog.order not in linked_orders:
+            removed_lines.append(
+                AlignedLine(AlignmentStatus.REMOVED, dialog.order, (), last_end_seconds, last_end_seconds)
+            )
+    return removed_lines
