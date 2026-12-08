@@ -4,7 +4,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from easy_saga.core.episode.rushes.rush_transcript import ClipMarks
+from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, TakeKind
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
     load_project,
@@ -52,3 +52,22 @@ def test_an_old_transcript_entry_without_clips_loads_with_empty_marks(tmp_path: 
     (transcript,) = load_project(project_folder).project.episodes[0].rush_transcripts
 
     assert transcript.clip_marks == (ClipMarks(), ClipMarks())
+
+
+def test_the_part_of_a_dialog_a_clip_says_is_saved_and_old_links_have_none(tmp_path: Path):
+    project = _build_project(tmp_path)
+    episode = project.episodes[0]
+    (transcript,) = episode.rush_transcripts
+    part_marks = ClipMarks(ClipLink(4, "Hello Frank. I'm so happy.", (2, 5)), TakeKind.GOOD)
+    whole_marks = ClipMarks(ClipLink(6, "Hi."), TakeKind.GOOD)
+    transcript = replace(transcript, clip_marks=(part_marks, whole_marks))
+    project = replace(project, episodes=(replace(episode, rush_transcripts=(transcript,)), *project.episodes[1:]))
+    project_folder = tmp_path / "Ma saga.esaga"
+
+    save_project(project_folder, project)
+
+    (loaded,) = load_project(project_folder).project.episodes[0].rush_transcripts
+    assert loaded.clip_marks == (part_marks, whole_marks)
+    episode_file = project_folder / EPISODES_FOLDER_NAME / f"{episode.episode_id}.json"
+    json_clips = json.loads(episode_file.read_text(encoding="utf-8"))["rush_transcripts"][0]["clips"]
+    assert json_clips[0]["part"] == [2, 5] and "part" not in json_clips[1]

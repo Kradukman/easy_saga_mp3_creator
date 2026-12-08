@@ -35,10 +35,12 @@ NOT_TAKE_KINDS = frozenset({TakeKind.IMPROVISATION, TakeKind.NOT_A_TAKE})
 
 @dataclass(frozen=True)
 class ClipLink:
-    """The script dialog line a clip is a take of: its index and its text, so the link follows script edits."""
+    """The script dialog line a clip is a take of: its index and its text, so the link follows script edits; `part`:
+    the span of the dialog's words the clip says (first, last; `dialog_parts.py`) when it says only a part of it."""
 
     line_index: int
     line_text: str
+    part: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)

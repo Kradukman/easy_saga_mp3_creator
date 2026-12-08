@@ -141,6 +141,7 @@ def _clip_marks_to_json(clip_marks: ClipMarks) -> dict | None:
         "kind_by_user": clip_marks.is_kind_set_by_user,
         "kept_apart": clip_marks.is_kept_apart,
         "voice": clip_marks.voice,
+        **({"part": list(clip_marks.link.part)} if clip_marks.link and clip_marks.link.part else {}),
     }
 
 
@@ -149,7 +150,9 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
     if not isinstance(json_marks, dict):
         return NO_MARKS
     line_index = json_marks.get("line_index")
-    clip_link = ClipLink(int(line_index), str(json_marks.get("line_text", ""))) if line_index is not None else None
+    clip_link = None
+    if line_index is not None:
+        clip_link = ClipLink(int(line_index), str(json_marks.get("line_text", "")), _part_from_json(json_marks))
     kind_value = json_marks.get("kind")
     take_kind = TakeKind(kind_value) if kind_value in {kind.value for kind in TakeKind} else None
     return ClipMarks(
@@ -160,6 +163,14 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
         is_kept_apart=bool(json_marks.get("kept_apart", False)),
         voice=int(voice) if isinstance(voice := json_marks.get("voice"), int) else None,
     )
+
+
+def _part_from_json(json_marks: dict) -> tuple[int, int] | None:
+    """The part of the dialog a clip says (none for a damaged entry, or one saved before parts)."""
+    json_part = json_marks.get("part")
+    if isinstance(json_part, list) and len(json_part) == 2 and all(isinstance(word, int) for word in json_part):
+        return (json_part[0], json_part[1])
+    return None
 
 
 def _get_srt_file_name(episode_id: str, transcript_index: int) -> str:
