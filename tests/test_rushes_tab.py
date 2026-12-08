@@ -30,7 +30,7 @@ from easy_saga.ui.common.ai_models import (
 )
 from easy_saga.ui.common import speech_transcription
 from easy_saga.ui.episode.rushes import rush_voices, rush_voices_panel, rushes_voices
-from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,
     MODEL_NEEDED,

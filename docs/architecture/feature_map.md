@@ -353,8 +353,8 @@ take in any rush, via `list_takes_by_dialog`); `RushesTab.refresh_completeness` 
 rush, the block's Analyse completeness button `completeness_requested`, the header's Automatic analysis ▸ "Analyse
 completeness automatically" (`ai_models.is_automatic_completeness_enabled`, off by default); only for the rushes asked or all when
 automatic) → the header's `rush_characters_label.py` ("Luc 93 %", links, "+N" menu) → `missing_dialogs_requested` →
-`RushesTab.show_missing_dialogs` → `missing_dialogs_dialog.py` (on the shared `dialogs_table.py`, also used by
-`dialog_picker_dialog.py`; double-click → `script_line_requested`).
+`RushesTab.show_missing_dialogs` → `missing_dialogs_dialog.py` (on the shared `ui/common/dialogs_table.py`, also used by
+`ui/common/dialog_picker_dialog.py`; double-click → `script_line_requested`).
 Table: Voice (hidden until found) / Kind / Dialog columns + row menu (`rush_transcript_view.py`: `set_voices`,
 a click on a Kind cell → `build_kind_menu` (also in the row menu); outtake rows greyed, their kind "Outtake" in
 italics when it comes from the voice; Voice ▸ → `voice_chosen` →

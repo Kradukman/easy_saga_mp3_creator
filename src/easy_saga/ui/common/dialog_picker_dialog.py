@@ -12,7 +12,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import set_primary_buttons
-from easy_saga.ui.episode.rushes.dialogs_table import build_dialogs_table
+from easy_saga.ui.common.dialogs_table import build_dialogs_table
 
 
 class DialogPickerDialog(QDialog):

@@ -52,7 +52,7 @@ from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_S
-from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_split_takes import RushSplitTakes
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
 from easy_saga.ui.common.take_kind_presentation import format_dialog_label

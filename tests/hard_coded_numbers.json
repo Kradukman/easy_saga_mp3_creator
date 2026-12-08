@@ -654,11 +654,11 @@
   ],
   "inline": 0
  },
- "ui/episode/rushes/dialog_picker_dialog.py": {
+ "ui/common/dialog_picker_dialog.py": {
   "named": [],
   "inline": 2
  },
- "ui/episode/rushes/dialogs_table.py": {
+ "ui/common/dialogs_table.py": {
   "named": [],
   "inline": 1
  },

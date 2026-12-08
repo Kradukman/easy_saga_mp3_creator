@@ -26,7 +26,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
-from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
 
 ClipBlocksGetter = Callable[[], list[ClipBlock]]  # the blocks a tab shows (a rush's volume change goes to all)

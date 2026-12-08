@@ -1145,12 +1145,12 @@
 <context>
     <name>DialogPickerDialog</name>
     <message>
-        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="47"/>
+        <location filename="../ui/common/dialog_picker_dialog.py" line="47"/>
         <source>Link to a dialog</source>
         <translation>Lier à un dialogue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/dialog_picker_dialog.py" line="48"/>
+        <location filename="../ui/common/dialog_picker_dialog.py" line="48"/>
         <source>Search a character, a scene or words of the dialog</source>
         <translation>Chercher un personnage, une scène ou des mots du dialogue</translation>
     </message>
@@ -1158,17 +1158,17 @@
 <context>
     <name>DialogsTable</name>
     <message>
-        <location filename="../ui/episode/rushes/dialogs_table.py" line="17"/>
+        <location filename="../ui/common/dialogs_table.py" line="17"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/dialogs_table.py" line="22"/>
+        <location filename="../ui/common/dialogs_table.py" line="22"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/dialogs_table.py" line="25"/>
+        <location filename="../ui/common/dialogs_table.py" line="25"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
     </message>
