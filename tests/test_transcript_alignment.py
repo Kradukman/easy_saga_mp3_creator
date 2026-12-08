@@ -243,3 +243,34 @@ def test_a_dialog_heard_in_bits_between_two_linked_dialogs_skips_the_sound_betwe
     assert (joris.status, joris.segment_indexes) == (Status.MATCHED, (1, 3, 4))
     assert (joris.start_seconds, joris.end_seconds, joris.heard_text) == (21.4, 23.7, "Yes ! Ha ha ! Bravo Satueur !")
     assert [line.segment_indexes for line in lines if line.status is Status.ADDED] == [(2,)]
+
+
+def test_a_call_misheard_after_its_first_words_is_found_whole_with_the_voices():
+    """Rémi sans Amis 6: Vieille dame calls twice far away, Rémi answers, then her longer call is misheard."""
+    dialogs = [
+        ("Vieille dame", "AU SECOURS !"),
+        ("Rémi", "OH ! Une dame en détresse ! Léo, ce n’est que partie remise."),
+        ("Vieille dame", "AU SECOURS ! QUELQU’UN ! À L’AIDE !"),
+        ("Rémi", "Me voilà madame ! Je cours, je vole !"),
+    ]
+    segments = _segments(
+        "Au secours!",
+        "Au secours!",
+        "Oh! Une dame en détresse! Léo, ce n'est que partie remise.",
+        "Au secours!",
+        "Qu'est-ce qu'il y a ?",
+        "Allez !",
+        "Me voilà, madame ! Je cours ! Je vole !",
+    )
+    voices = {4: "Vieille dame"}
+
+    lines = align_transcript(
+        _dialog_items(dialogs),
+        segments,
+        get_configuration().finish.alignment,
+        make_line_voice=lambda _lines, _dialogs: voices.get,
+    )
+
+    call = next(line for line in lines if line.item_order == 2)
+    assert (call.status, call.segment_indexes, call.part) == (Status.MATCHED, (3, 4, 5), None)
+    assert [line.segment_indexes for line in lines if line.status is Status.ADDED] == [(0,)]  # a repeat

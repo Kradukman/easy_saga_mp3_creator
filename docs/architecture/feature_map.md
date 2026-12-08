@@ -626,7 +626,9 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   rushes' `dialog_parts.find_dialog_part`, `AlignedLine.part`; with voices, `character_voices.build_voice_part_chooser`
   decides close calls and one-word parts; then the gaps between two dialogs linked in order: `gap_filling.fill_gaps`
   tries every grouping of the lines left there (a sound or another voice skipped, `make_line_voice` from
-  `final_analysis._make_line_voice`) against the dialogs missing there, `_Link.segment_indexes` for lines not in a row)
+  `final_analysis._make_line_voice`) against the dialogs missing there, `_Link.segment_indexes` for lines not in a row;
+  a gap with one dialog only, missing or heard in part: its lines in its character's voice, `_find_voiced_link`;
+  exchange parts keep each character's order, `dialog_exchanges._keeps_character_order`)
   → `character_voices` (each character's voice from its confident lines,
   `pick_speaker`, `find_line_speakers`: the characters of the added lines) → `non_spoken_placement.place_sounds`
   (between the dialogs around each sound: a short added line of the right voice, else the `SoundScorer`, else

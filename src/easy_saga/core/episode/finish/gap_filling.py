@@ -9,9 +9,14 @@ lines from a start line, within `gap_largest_bundle_lines` lines, any of them sk
 character), measured whole against the dialog (words, or letters when said alike). With the voices, a line clearly of
 another character's voice is never in a dialog's grouping. The groupings of the best total win (each worth its
 likeness less `match_floor`); the lines left stay added, the dialogs left stay not heard.
+
+When the search finds nothing in a gap that holds one dialog only (missing, or only a part of it heard there), the
+voices may still tell: its lines said in its character's voice (one clearly, the others not clearly another's) are
+that dialog, with the part already heard, when together they are `gap_voiced_smallest_similarity` alike: Vieille
+dame's "AU SECOURS ! QUELQU'UN ! À L'AIDE !" heard as "Au secours!", "Qu'est-ce qu'il y a ?", "Allez !".
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 
@@ -57,25 +62,76 @@ def fill_gaps(
     used_dialogs: set[int],
     rules: AlignmentRules,
     line_voice: LineVoice | None = None,
+    part_lines: Mapping[int, tuple[int, ...]] | None = None,
 ) -> list[GapLink]:
-    """The missing dialogs found in the gaps between anchors (the lines and dialogs of `used_*` are taken already)."""
+    """The missing dialogs found in the gaps between anchors (the lines and dialogs of `used_*` are taken already).
+
+    `part_lines`: the lines of the dialogs only heard in parts so far (dialog → lines); a link found for one of them
+    holds those lines too and replaces its parts."""
     found = []
     sorted_anchors = sorted(anchors, key=lambda anchor: anchor.first_segment)
     for before, after in zip(sorted_anchors, sorted_anchors[1:]):
-        if after.dialog_index <= before.dialog_index:
-            continue  # not next to each other in the script's order
-        lines = [
-            segment_index
-            for segment_index in range(before.last_segment + 1, after.first_segment)
-            if segment_index not in used_segments and script.segment_words[segment_index]
-        ]
-        dialogs = [index for index in range(before.dialog_index + 1, after.dialog_index) if index not in used_dialogs]
-        if not lines or not dialogs:
-            continue
-        if len(lines) > rules.gap_largest_lines or len(dialogs) > rules.gap_largest_dialogs:
-            continue
-        found += _GapSearch(script, lines, dialogs, rules, line_voice or (lambda _index: None)).find_links()
+        if after.dialog_index > before.dialog_index:  # else not next to each other in the script's order
+            found += _fill_gap(script, before, after, used_segments, used_dialogs, rules, line_voice, part_lines or {})
     return found
+
+
+def _fill_gap(
+    script: GapScript,
+    before: GapAnchor,
+    after: GapAnchor,
+    used_segments: set[int],
+    used_dialogs: set[int],
+    rules: AlignmentRules,
+    line_voice: LineVoice | None,
+    part_lines: Mapping[int, tuple[int, ...]],
+) -> list[GapLink]:
+    """The links found between two anchors: by the search, else by the voices."""
+    lines = [
+        segment_index
+        for segment_index in range(before.last_segment + 1, after.first_segment)
+        if segment_index not in used_segments and script.segment_words[segment_index]
+    ]
+    dialogs = [index for index in range(before.dialog_index + 1, after.dialog_index) if index not in used_dialogs]
+    if not lines or len(lines) > rules.gap_largest_lines or len(dialogs) > rules.gap_largest_dialogs:
+        return []
+    found = (
+        _GapSearch(script, lines, dialogs, rules, line_voice or (lambda _index: None)).find_links() if dialogs else []
+    )
+    if found or line_voice is None:
+        return found
+    partly_heard = [
+        index
+        for index in range(before.dialog_index + 1, after.dialog_index)
+        if index in part_lines and all(before.last_segment < line < after.first_segment for line in part_lines[index])
+    ]
+    if len(dialogs) + len(partly_heard) != 1:
+        return []
+    voiced_link = _find_voiced_link(script, lines, (dialogs or partly_heard)[0], part_lines, rules, line_voice)
+    return [voiced_link] if voiced_link is not None else []
+
+
+def _find_voiced_link(
+    script: GapScript,
+    lines: list[int],
+    dialog_index: int,
+    part_lines: Mapping[int, tuple[int, ...]],
+    rules: AlignmentRules,
+    line_voice: LineVoice,
+) -> GapLink | None:
+    """The gap's only dialog heard as its lines in its character's voice (one at least clearly), with its parts."""
+    speaker = script.dialog_speakers[dialog_index]
+    voices = {line: line_voice(line) for line in lines}
+    said_lines = [line for line in lines if voices[line] in (None, speaker)]
+    if not speaker or not any(voices[line] == speaker for line in said_lines):
+        return None
+    segment_indexes = tuple(sorted({*said_lines, *part_lines.get(dialog_index, ())}))
+    word_count = sum(len(script.segment_words[index]) for index in segment_indexes)
+    heard_text = " ".join(script.segment_texts[index] for index in segment_indexes)
+    similarity = measure_similarity(heard_text, script.dialog_texts[dialog_index])
+    if word_count < rules.gap_smallest_words or similarity < rules.gap_voiced_smallest_similarity:
+        return None
+    return GapLink(dialog_index, segment_indexes, similarity)
 
 
 class _GapSearch:

@@ -109,7 +109,9 @@ def align_transcript(
     exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links], choose_part)
     links_in_order = _with_part_spans(context, links_in_order, exchange_links)
     line_voice = make_line_voice(lines_so_far, dialogs) if make_line_voice is not None else None
-    gap_links = _find_gap_links(context, links_in_order, [*moved_links, *exchange_links], line_voice)
+    gap_links = _find_gap_links(context, links_in_order, moved_links, exchange_links, line_voice)
+    gap_dialogs = {link.first_dialog for link in gap_links}
+    exchange_links = [link for link in exchange_links if link.first_dialog not in gap_dialogs]  # heard whole now
     return _build_aligned_lines(context, [*links_in_order, *exchange_links, *gap_links], moved_links)
 
 
@@ -383,8 +385,9 @@ def _find_exchange_links(
         )
         for link in links
     ]
+    dialog_speakers = [dialog.speaker for dialog in context.dialogs]
     exchange_parts = find_exchange_parts(
-        context.segment_words, context.dialog_words, anchors, context.rules, choose_part
+        context.segment_words, context.dialog_words, anchors, context.rules, choose_part, dialog_speakers
     )
     return [
         _Link(
@@ -400,15 +403,25 @@ def _find_exchange_links(
 
 
 def _find_gap_links(
-    context: _AlignmentContext, links_in_order: list[_Link], other_links: list[_Link], line_voice: LineVoice | None
+    context: _AlignmentContext,
+    links_in_order: list[_Link],
+    moved_links: list[_Link],
+    exchange_links: list[_Link],
+    line_voice: LineVoice | None,
 ) -> list[_Link]:
-    """The dialogs missing between two dialogs linked in order, found among the lines left there (`gap_filling.py`)."""
+    """The dialogs missing between two dialogs linked in order, found among the lines left there (`gap_filling.py`);
+    a dialog heard only in parts there may be found whole (its parts' links are then dropped by the caller)."""
     anchors = [
         GapAnchor(link.first_segment, link.last_segment, link.first_dialog)
         for link in links_in_order
         if link.first_dialog == link.last_dialog
     ]
-    all_links = [*links_in_order, *other_links]
+    all_links = [*links_in_order, *moved_links, *exchange_links]
+    dialogs_in_order = {index for link in links_in_order for index in range(link.first_dialog, link.last_dialog + 1)}
+    part_lines: dict[int, tuple[int, ...]] = {}
+    for link in exchange_links:
+        if link.first_dialog not in dialogs_in_order:
+            part_lines[link.first_dialog] = (*part_lines.get(link.first_dialog, ()), *link.list_segments())
     used_segments = {index for link in all_links for index in link.list_segments()}
     used_dialogs = {index for link in all_links for index in range(link.first_dialog, link.last_dialog + 1)}
     script = GapScript(
@@ -417,7 +430,7 @@ def _find_gap_links(
         [dialog.spoken_text for dialog in context.dialogs],
         [dialog.speaker for dialog in context.dialogs],
     )
-    gap_links = fill_gaps(script, anchors, used_segments, used_dialogs, context.rules, line_voice)
+    gap_links = fill_gaps(script, anchors, used_segments, used_dialogs, context.rules, line_voice, part_lines)
     return [
         _Link(
             found.segment_indexes[0],

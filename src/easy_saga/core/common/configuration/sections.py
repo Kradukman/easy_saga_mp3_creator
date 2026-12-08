@@ -124,6 +124,7 @@ class AlignmentRules:
     gap_largest_dialogs: int = _number(1, 100)
     gap_largest_bundle_lines: int = _number(1, 10)
     gap_smallest_words: int = _number(1, 20)
+    gap_voiced_smallest_similarity: float = _share()
 
 
 @dataclass(frozen=True)

@@ -22,11 +22,12 @@ def _script(heard_lines: list[str], dialogs=_DIALOGS) -> GapScript:
     )
 
 
-def _fill(heard_lines, anchors, dialogs=_DIALOGS, line_voice=None, rules=None):
+def _fill(heard_lines, anchors, dialogs=_DIALOGS, line_voice=None, rules=None, part_lines=None):
     rules = rules or get_configuration().finish.alignment
     used = {anchor_line for anchor in anchors for anchor_line in range(anchor.first_segment, anchor.last_segment + 1)}
-    used_dialogs = {anchor.dialog_index for anchor in anchors}
-    return fill_gaps(_script(heard_lines, dialogs), anchors, used, used_dialogs, rules, line_voice)
+    used |= {line for lines in (part_lines or {}).values() for line in lines}
+    used_dialogs = {anchor.dialog_index for anchor in anchors} | set(part_lines or {})
+    return fill_gaps(_script(heard_lines, dialogs), anchors, used, used_dialogs, rules, line_voice, part_lines)
 
 
 _HEARD = [
@@ -75,3 +76,46 @@ def test_lines_like_no_missing_dialog_and_too_big_gaps_are_left():
 
     small_gaps = replace(get_configuration().finish.alignment, gap_largest_lines=2)
     assert _fill(_HEARD, _ANCHORS, rules=small_gaps) == []
+
+
+_CALL_DIALOGS = [
+    ("Rémi", "OH ! Une dame en détresse ! Léo, ce n’est que partie remise."),
+    ("Vieille dame", "AU SECOURS ! QUELQU’UN ! À L’AIDE !"),
+    ("Rémi", "Me voilà madame ! Je cours, je vole !"),
+]
+_CALL_HEARD = [
+    "Oh! Une dame en détresse! Léo, ce n'est que partie remise.",  # anchor
+    "Au secours!",
+    "Qu'est-ce qu'il y a ?",  # "QUELQU'UN ! À L'AIDE !" misheard: no grouping 0.5 alike
+    "Allez !",
+    "Me voilà, madame ! Je cours ! Je vole !",  # anchor
+]
+_CALL_ANCHORS = [GapAnchor(0, 0, 0), GapAnchor(4, 4, 2)]
+
+
+def _old_lady_voice(*other_voices: tuple[int, str]):
+    """Line 2 clearly Vieille dame's voice, the others not sure (unless given)."""
+    voices = {2: "Vieille dame", **dict(other_voices)}
+    return lambda line: voices.get(line)
+
+
+def test_the_only_dialog_of_a_gap_takes_the_lines_said_in_its_character_s_voice():
+    links = _fill(_CALL_HEARD, _CALL_ANCHORS, _CALL_DIALOGS, _old_lady_voice())
+    assert [(link.dialog_index, link.segment_indexes) for link in links] == [(1, (1, 2, 3))]
+    assert 0.3 <= links[0].similarity < 0.5
+    assert _fill(_CALL_HEARD, _CALL_ANCHORS, _CALL_DIALOGS) == []  # without the voices: not alike enough
+
+
+def test_a_line_of_another_voice_stays_out_and_two_dialogs_are_left_to_the_search():
+    links = _fill(_CALL_HEARD, _CALL_ANCHORS, _CALL_DIALOGS, _old_lady_voice((3, "Rémi")))
+    assert [link.segment_indexes for link in links] == [(1, 2)]
+    no_voice_heard = _fill(_CALL_HEARD, _CALL_ANCHORS, _CALL_DIALOGS, lambda _line: None)
+    assert no_voice_heard == []  # none clearly hers
+    two_dialogs = [*_CALL_DIALOGS[:2], ("Vieille dame", "Mon chat !"), _CALL_DIALOGS[2]]
+    anchors = [GapAnchor(0, 0, 0), GapAnchor(4, 4, 3)]
+    assert _fill(_CALL_HEARD, anchors, two_dialogs, _old_lady_voice()) == []
+
+
+def test_a_dialog_heard_in_part_there_is_found_whole_with_its_part():
+    links = _fill(_CALL_HEARD, _CALL_ANCHORS, _CALL_DIALOGS, _old_lady_voice(), part_lines={1: (1,)})
+    assert [(link.dialog_index, link.segment_indexes) for link in links] == [(1, (1, 2, 3))]

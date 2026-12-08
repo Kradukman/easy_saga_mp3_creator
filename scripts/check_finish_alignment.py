@@ -142,6 +142,8 @@ def _check_voices(
         transcript, analyze_script(script_path), None, FinalSubtitles(), align_lines=align_transcript_with,
         heard_voices=voices,
     )  # fmt: skip
+    voiced_counts = Counter(row.status.value for row in subtitles.rows if not row.status.value.startswith("sound"))
+    print("    with the voices: " + ", ".join(f"{status}: {count}" for status, count in sorted(voiced_counts.items())))
     added_rows = [row for row in subtitles.rows if row.status.value == "added"]
     with_speaker = [row for row in added_rows if row.speaker]
     part_rows = [row for row in subtitles.rows if row.script_part is not None]

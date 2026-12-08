@@ -6,6 +6,8 @@ lines to each dialog; the lines left are looked for here among the parts of the 
 lines linked just before and after (anchors), and `exchange_reach_dialogs` more on each side, the dialogs already
 linked included. A line is a part of a dialog (`dialog_parts.find_dialog_part`) when alike enough to the span it says,
 long enough, not saying again a span already heard, and after the parts heard before it (a dialog is said in order).
+A character says their own lines in the script's order: a line heard before the link of a character's earlier dialog
+(or after the link of a later one) is no part of that character's dialog.
 """
 
 from collections.abc import Callable, Sequence
@@ -36,6 +38,9 @@ class ExchangePart:
     part: DialogPart
 
 
+# Where each character's dialogs are heard: (dialog, first segment, last segment), by speaker.
+_SpokenLines = dict[str, list[tuple[int, int, int]]]
+
 # Among the candidate parts of a line (alike enough, short ones included), the one to keep (None: none): by default
 # the most alike of those long enough (`choose_most_alike`); with the voices,
 # `character_voices.build_voice_part_chooser`.
@@ -48,10 +53,14 @@ def find_exchange_parts(
     anchors: Sequence[ExchangeAnchor],
     rules: AlignmentRules,
     choose_part: PartChooser | None = None,
+    dialog_speakers: Sequence[str] = (),
 ) -> list[ExchangePart]:
-    """The heard lines left (in no anchor) that are parts of dialogs near them, in time order."""
+    """The heard lines left (in no anchor) that are parts of dialogs near them, in time order.
+
+    `dialog_speakers`: each dialog's character; with them, a part keeps its character's order."""
     linked_segments = {index for anchor in anchors for index in range(anchor.first_segment, anchor.last_segment + 1)}
     heard_spans = _list_heard_spans(anchors)  # dialog → [(segment, span)] heard so far
+    spoken_lines = _list_spoken_lines(anchors, dialog_speakers)
     sorted_anchors = sorted(anchors, key=lambda anchor: anchor.first_segment)
     found: list[ExchangePart] = []
     for segment_index, words in enumerate(segment_words):
@@ -62,6 +71,7 @@ def find_exchange_parts(
             for dialog_index in _list_near_dialogs(sorted_anchors, segment_index, len(dialog_words), rules)
             if (part := find_dialog_part(words, dialog_words[dialog_index])) is not None
             and _is_new_part(part, segment_index, heard_spans.get(dialog_index, []), rules)
+            and _keeps_character_order(segment_index, dialog_index, spoken_lines, dialog_speakers)
         ]
         chosen = (choose_part or (lambda _segment, parts: choose_most_alike(parts, rules)))(segment_index, candidates)
         if chosen is not None:
@@ -69,6 +79,10 @@ def find_exchange_parts(
             heard_spans.setdefault(chosen.dialog_index, []).append(
                 (segment_index, (chosen.part.first_word, chosen.part.last_word))
             )
+            if chosen.dialog_index < len(dialog_speakers):
+                spoken_lines.setdefault(dialog_speakers[chosen.dialog_index], []).append(
+                    (chosen.dialog_index, segment_index, segment_index)
+                )
     return found
 
 
@@ -121,3 +135,28 @@ def _list_heard_spans(anchors: Sequence[ExchangeAnchor]) -> dict[int, list[tuple
         if anchor.first_dialog == anchor.last_dialog and anchor.part is not None:
             heard_spans.setdefault(anchor.first_dialog, []).append((anchor.first_segment, anchor.part))
     return heard_spans
+
+
+def _list_spoken_lines(anchors: Sequence[ExchangeAnchor], dialog_speakers: Sequence[str]) -> _SpokenLines:
+    """For each character: the dialogs linked so far and the lines that say them."""
+    spoken_lines: _SpokenLines = {}
+    for anchor in anchors:
+        for dialog_index in range(anchor.first_dialog, min(anchor.last_dialog + 1, len(dialog_speakers))):
+            spoken_lines.setdefault(dialog_speakers[dialog_index], []).append(
+                (dialog_index, anchor.first_segment, anchor.last_segment)
+            )
+    return spoken_lines
+
+
+def _keeps_character_order(
+    segment_index: int, dialog_index: int, spoken_lines: _SpokenLines, dialog_speakers: Sequence[str]
+) -> bool:
+    """False when the line would be said before the character's earlier dialog, or after a later one."""
+    if dialog_index >= len(dialog_speakers) or not dialog_speakers[dialog_index]:
+        return True
+    for spoken_dialog, first_segment, last_segment in spoken_lines.get(dialog_speakers[dialog_index], []):
+        if spoken_dialog < dialog_index and first_segment > segment_index:
+            return False
+        if spoken_dialog > dialog_index and last_segment < segment_index:
+            return False
+    return True

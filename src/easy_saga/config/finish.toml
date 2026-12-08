@@ -49,6 +49,10 @@ gap_largest_lines = 20
 gap_largest_dialogs = 8
 gap_largest_bundle_lines = 6
 gap_smallest_words = 1
+# A gap holding one dialog only (missing, or only a part of it heard there) that the search could not link: with the
+# voices, its lines in that character's voice (one at least clearly) are that dialog from this likeness, together
+# with its part ("Au secours!" "Qu'est-ce qu'il y a ?" "Allez !" for "AU SECOURS ! QUELQU'UN ! À L'AIDE !").
+gap_voiced_smallest_similarity = 0.3
 
 [placement]
 # The lines heard that are not in the script and as short as this (words) can be a character's cry ("Aaah !").
