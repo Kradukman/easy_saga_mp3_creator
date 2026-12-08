@@ -1,0 +1,55 @@
+# The finished episode: how its subtitles (SRT) are found from the script and the audio, and how long they show.
+#
+# These are the values shipped with the app. To change some, write them (only them) in a file of the same name:
+# in the app's data folder, config/finish.toml (all your projects), or in a project's folder, config/finish.toml.
+# Shares and likenesses go from 0 to 1.
+version = 1
+
+[alignment]
+# A line heard is linked to a dialog of the script from this likeness (words, or letters when said alike).
+smallest_similarity = 0.5
+# What a link is worth: its likeness minus this. Over it, joining the sentences of one dialog beats linking them to
+# two dialogs ("Je cours." + "Je vole !" for "Je cours, je vole !").
+match_floor = 0.3
+# The dialogs a line heard is compared with: those sharing its rarest words, at most this many.
+candidate_dialogs = 15
+# A word found in more than this share of the dialogs ("je", "de") does not make a dialog a candidate.
+common_word_share = 0.05
+# A dialog said as several sentences: at most this many, each mostly made of the dialog's words, with pauses of at
+# most this long (seconds) between them.
+largest_parts = 12
+part_smallest_precision = 0.5
+part_largest_pause_seconds = 4.0
+# One sentence heard holding two dialogs of the script (a quick exchange): its time is shared out by their lengths.
+largest_dialogs_per_sentence = 2
+# A part moved in the finished episode: a line left over is linked to a dialog left over from this likeness, when it
+# has at least this many words ("oui" alone could be any "oui").
+moved_smallest_similarity = 0.75
+moved_shortest_words = 4
+
+[placement]
+# The lines heard that are not in the script and as short as this (words) can be a character's cry ("Aaah !").
+interjection_largest_words = 4
+# A sound of the script is looked for between the dialogs around it, over at most this long (seconds).
+largest_window_seconds = 120.0
+# The silences between the lines heard are listened to in windows this long, every hop (seconds); shorter silences
+# are skipped.
+sound_window_seconds = 1.5
+sound_hop_seconds = 0.5
+shortest_silence_seconds = 0.4
+# A window is the sound's from this score: CLAP's likeness of the words and the audio, plus the tagger's share.
+smallest_sound_score = 0.2
+tagger_weight = 0.3
+
+[timing]
+# How long a subtitle shows, in seconds, and how fast it can be read (characters per second).
+smallest_display_seconds = 1.0
+largest_display_seconds = 7.0
+reading_characters_per_second = 17.0
+# A sound found without its length (a cry heard as a line, a guess) shows this long.
+sound_display_seconds = 2.0
+# Lines of a subtitle: at most this many characters each, at most this many lines; longer texts are cut in several.
+largest_line_characters = 42
+largest_lines = 2
+# Between two subtitles, at least this long (seconds).
+smallest_gap_seconds = 0.08

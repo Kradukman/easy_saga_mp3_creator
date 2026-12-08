@@ -98,10 +98,54 @@ class RushesConfiguration:
 
 
 @dataclass(frozen=True)
+class AlignmentRules:
+    smallest_similarity: float = _share()
+    match_floor: float = _share()
+    candidate_dialogs: int = _number(1, 1000)
+    common_word_share: float = _share()
+    largest_parts: int = _number(1, 100)
+    part_smallest_precision: float = _share()
+    part_largest_pause_seconds: float = _number(0.0, 600.0)
+    largest_dialogs_per_sentence: int = _number(1, 5)
+    moved_smallest_similarity: float = _share()
+    moved_shortest_words: int = _number(1, 100)
+
+
+@dataclass(frozen=True)
+class PlacementRules:
+    interjection_largest_words: int = _number(0, 20)
+    largest_window_seconds: float = _number(1.0, 3600.0)
+    sound_window_seconds: float = _number(0.2, 10.0)
+    sound_hop_seconds: float = _number(0.05, 10.0)
+    shortest_silence_seconds: float = _number(0.0, 60.0)
+    smallest_sound_score: float = _number(-1.0, 2.0)
+    tagger_weight: float = _share()
+
+
+@dataclass(frozen=True)
+class TimingRules:
+    smallest_display_seconds: float = _number(0.1, 60.0)
+    largest_display_seconds: float = _number(0.5, 60.0)
+    reading_characters_per_second: float = _number(1.0, 100.0)
+    sound_display_seconds: float = _number(0.1, 60.0)
+    largest_line_characters: int = _number(10, 200)
+    largest_lines: int = _number(1, 5)
+    smallest_gap_seconds: float = _number(0.0, 5.0)
+
+
+@dataclass(frozen=True)
+class FinishConfiguration:
+    alignment: AlignmentRules
+    placement: PlacementRules
+    timing: TimingRules
+
+
+@dataclass(frozen=True)
 class Configuration:
     """One field per file."""
 
     rushes: RushesConfiguration
+    finish: FinishConfiguration
 
 
 # The files about the computer, not about a saga: a project has none.
