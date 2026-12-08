@@ -3,9 +3,12 @@
 from dataclasses import replace
 from pathlib import Path
 
+import numpy
+
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.finish.final_analysis import analyze_final_episode, compute_final_signature
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleStatus
+from easy_saga.core.episode.finish.heard_voices import build_heard_voices
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from finish_script_fixtures import analyze_finish_script
 
@@ -56,3 +59,71 @@ def test_the_signature_changes_with_what_was_heard(tmp_path: Path):
     assert signature == compute_final_signature(_transcript(), analyzed_script, False)
     assert signature != compute_final_signature(other_transcript, analyzed_script, False)
     assert signature != compute_final_signature(_transcript(), analyzed_script, True)
+
+
+_EXCHANGE_SCRIPT = """Scène 1
+
+Joe : Hello Frank. I'm so happy to be here. Are you ready to give me one of your famous whisky?
+
+Frank : Hi. Good to see you Joe.
+
+Joe : Then pour me a glass, old friend.
+
+Frank : Here you go, my dear friend.
+
+Joe : This whisky is really excellent tonight.
+
+Frank : I made it myself last winter.
+
+Joe : You are a man of many talents.
+"""
+_JOE_VOICE, _FRANK_VOICE = [1.0, 0.0], [0.0, 1.0]
+_HEARD = [
+    ("Hello Frank.", _JOE_VOICE),
+    ("Hi.", _FRANK_VOICE),
+    ("I'm so happy to be here.", _JOE_VOICE),
+    ("Good to see you Joe.", _FRANK_VOICE),
+    ("Are you ready to give me one of your famous whisky?", _JOE_VOICE),
+    ("Then pour me a glass, old friend.", _JOE_VOICE),
+    ("Here you go, my dear friend.", _FRANK_VOICE),
+    ("This whisky is really excellent tonight.", _JOE_VOICE),
+    ("I made it myself last winter.", _FRANK_VOICE),
+    ("You are a man of many talents.", _JOE_VOICE),
+    ("Wow, that smells so good!", _FRANK_VOICE),  # not in the script
+]
+
+
+def _analyze_exchange(tmp_path: Path, is_voice_known: bool) -> FinalSubtitles:
+    segments = tuple(
+        SubtitleSegment(index * 2.5, index * 2.5 + 2.0, text) for index, (text, _voice) in enumerate(_HEARD)
+    )
+    transcript = RushTranscript("/audio/exchange.mp3", "en", 1, 1, segments)
+    voices = build_heard_voices(numpy.array([voice for _text, voice in _HEARD]), segments, "campplus")
+    return analyze_final_episode(
+        transcript,
+        analyze_finish_script(tmp_path, _EXCHANGE_SCRIPT),
+        None,
+        FinalSubtitles(),
+        heard_voices=voices if is_voice_known else None,
+    )
+
+
+def _row_of(subtitles: FinalSubtitles, heard_text: str):
+    return next(row for row in subtitles.rows if row.heard_text == heard_text)
+
+
+def test_with_the_voices_a_short_part_and_a_line_not_in_the_script_get_their_character(tmp_path: Path):
+    with_voices = _analyze_exchange(tmp_path, is_voice_known=True)
+
+    hi = _row_of(with_voices, "Hi.")
+    assert (hi.status, hi.build_shown_text()) == (SubtitleStatus.MATCHED, "Frank: Hi.")
+    assert _row_of(with_voices, "Wow, that smells so good!").speaker == "Frank"
+    assert _row_of(with_voices, "I'm so happy to be here.").build_shown_text() == "Joe: I'm so happy to be here."
+
+
+def test_without_the_voices_a_short_part_stays_a_line_of_no_one(tmp_path: Path):
+    without_voices = _analyze_exchange(tmp_path, is_voice_known=False)
+
+    hi = _row_of(without_voices, "Hi.")
+    assert (hi.status, hi.speaker) == (SubtitleStatus.ADDED, "")
+    assert _row_of(without_voices, "Wow, that smells so good!").speaker == ""

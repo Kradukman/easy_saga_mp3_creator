@@ -23,10 +23,14 @@ from enum import Enum
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import AlignmentRules
-from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, find_exchange_parts
+from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, PartChooser, find_exchange_parts
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
 from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
+
+
+# Given the lines linked before the exchanges and the dialogs (items), how a line's part is chosen.
+PartChooserMaker = Callable[[tuple["AlignedLine", ...], list[FinishScriptItem]], PartChooser]
 
 
 class AlignmentStatus(Enum):
@@ -76,16 +80,24 @@ class _Link:
 
 
 def align_transcript(
-    items: Sequence[FinishScriptItem], segments: Sequence[SubtitleSegment], rules: AlignmentRules
+    items: Sequence[FinishScriptItem],
+    segments: Sequence[SubtitleSegment],
+    rules: AlignmentRules,
+    make_part_chooser: "PartChooserMaker | None" = None,
 ) -> tuple[AlignedLine, ...]:
     """Every heard line and every dialog of `items`, linked or not, in the order they are heard.
 
-    A cut dialog comes right after the line heard before it in the script's order."""
+    A cut dialog comes right after the line heard before it in the script's order. `make_part_chooser`: given the
+    lines linked before the exchanges and the dialogs, how a line's part is chosen (with the voices); None: the most
+    alike part long enough."""
     dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and normalize_words(item.spoken_text)]
     context = _AlignmentContext(dialogs, segments, rules)
     links_in_order = _find_links_in_order(context)
     moved_links = _find_moved_links(context, links_in_order)
-    exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links])
+    choose_part = None
+    if make_part_chooser is not None:
+        choose_part = make_part_chooser(_build_aligned_lines(context, links_in_order, moved_links), dialogs)
+    exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links], choose_part)
     links_in_order = _with_part_spans(context, links_in_order, exchange_links)
     return _build_aligned_lines(context, [*links_in_order, *exchange_links], moved_links)
 
@@ -321,7 +333,9 @@ def _propose_moved_links(
     return proposals
 
 
-def _find_exchange_links(context: _AlignmentContext, links: list[_Link]) -> list[_Link]:
+def _find_exchange_links(
+    context: _AlignmentContext, links: list[_Link], choose_part: PartChooser | None
+) -> list[_Link]:
     """The lines left that are parts of the dialogs near them (`dialog_exchanges.py`), as links of a part."""
     anchors = [
         ExchangeAnchor(
@@ -329,7 +343,9 @@ def _find_exchange_links(context: _AlignmentContext, links: list[_Link]) -> list
         )
         for link in links
     ]
-    exchange_parts = find_exchange_parts(context.segment_words, context.dialog_words, anchors, context.rules)
+    exchange_parts = find_exchange_parts(
+        context.segment_words, context.dialog_words, anchors, context.rules, choose_part
+    )
     return [
         _Link(
             found.segment_index,

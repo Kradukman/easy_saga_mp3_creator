@@ -21,6 +21,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.montage.montage_sound_cues import list_montage_sound_cues
 from easy_saga.core.episode.montage.script_places import list_place_lines, list_places
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
+from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.navigation_element_drag import (
@@ -215,6 +216,9 @@ class EpisodePage(QWidget):
     def _build_finish_section(self, episode: Episode) -> FinishSection:
         finish_section = FinishSection(episode)
         finish_section.set_script(self.script_tab.state.corrected_script)
+        finish_section.srt_page.read_casting = lambda: map_actor_ids_by_speaker(
+            self.recording_setups.characters, self.script_tab.state.corrected_script.character_names
+        )
         return finish_section
 
     def _read_character_stats(self) -> list[CharacterStats]:

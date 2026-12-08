@@ -6,7 +6,7 @@ spelling), else what the speech to text heard. Rows the analysis is not sure of 
 The user's edits and checks are kept when the analysis runs again (`merge_user_edits`).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
 
@@ -110,12 +110,14 @@ def build_subtitle_rows(
     aligned_lines: Sequence[AlignedLine],
     placed_sounds: Sequence[PlacedSound],
     segments: Sequence[SubtitleSegment],
+    line_speakers: Mapping[int, str] | None = None,
 ) -> tuple[SubtitleRow, ...]:
-    """Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound), the sounds."""
+    """Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound; said by the
+    character of `line_speakers`, found from their voices), the sounds."""
     items_by_order = {item.order: item for item in items}
     sound_segments = {sound.segment_index for sound in placed_sounds if sound.segment_index is not None}
     rows = [
-        _build_dialog_row(line, items_by_order)
+        _build_dialog_row(line, items_by_order, line_speakers or {})
         for line in aligned_lines
         if not (line.status is AlignmentStatus.ADDED and line.segment_indexes[0] in sound_segments)
     ]
@@ -143,15 +145,17 @@ def merge_user_edits(previous_rows: Sequence[SubtitleRow], new_rows: Sequence[Su
     return tuple(merged)
 
 
-def _build_dialog_row(line: AlignedLine, items_by_order: dict[int, FinishScriptItem]) -> SubtitleRow:
+def _build_dialog_row(
+    line: AlignedLine, items_by_order: dict[int, FinishScriptItem], line_speakers: Mapping[int, str]
+) -> SubtitleRow:
     status = SubtitleStatus(line.status.value)
-    if line.item_order is None:  # heard, not in the script: its own words, no one known to say them
+    if line.item_order is None:  # heard, not in the script: its own words, by the character of its voice if known
         return SubtitleRow(
             line.start_seconds,
             line.end_seconds,
             SubtitleKind.DIALOG,
             status,
-            "",
+            line_speakers.get(line.segment_indexes[0], ""),
             line.heard_text,
             heard_text=line.heard_text,
             is_checked=False,

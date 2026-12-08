@@ -69,6 +69,7 @@ class FinalAnalysisRunner(QObject):
         self._script: AnalyzedScript | None = None
         self._previous_subtitles = FinalSubtitles()
         self._voices: HeardVoices | None = None
+        self._casting: dict[str, str] = {}
         self._run_number = 0  # a result of an older run is dropped
         self._voice_progress_signals = ProgressSignals(self)
         self._voice_progress_signals.progress_changed.connect(self._on_voices_progressed)
@@ -88,12 +89,14 @@ class FinalAnalysisRunner(QObject):
         transcript: RushTranscript | None,
         previous_subtitles: FinalSubtitles,
         voices: HeardVoices | None = None,
+        actor_ids_by_speaker: dict[str, str] | None = None,
     ) -> None:
         """Analyse `audio_path` with the script; `transcript` and `voices`: the saved ones (reused when they are of
-        this file as it is now); the user's edits and checks of `previous_subtitles` are kept."""
+        this file as it is now); the user's edits and checks of `previous_subtitles` are kept; `actor_ids_by_speaker`:
+        the casting (the voice never tells one actor's characters apart)."""
         self._run_number += 1
         self._audio_path, self._script, self._previous_subtitles = audio_path, analyzed_script, previous_subtitles
-        self._voices = voices
+        self._voices, self._casting = voices, actor_ids_by_speaker or {}
         if transcript is not None and Path(transcript.rush_path) == audio_path and is_transcript_current(transcript):
             self._find_voices(transcript)
             return
@@ -167,6 +170,8 @@ class FinalAnalysisRunner(QObject):
             get_user_glossary(),
             self._previous_subtitles,
             self._progress_signals,
+            self._voices,
+            self._casting,
         )
         run_number = self._run_number
         task.signals.succeeded.connect(lambda subtitles: self._on_analysed(run_number, subtitles))
@@ -240,6 +245,8 @@ def _run_analysis(
     user_glossary: dict[str, str],
     previous_subtitles: FinalSubtitles,
     progress_signals: ProgressSignals,
+    voices: HeardVoices | None,
+    actor_ids_by_speaker: dict[str, str],
 ) -> FinalSubtitles:
     """Run on a worker thread: only emits signals."""
     scorer = None
@@ -256,6 +263,8 @@ def _run_analysis(
         previous_subtitles,
         progress_signals.progress_changed.emit,
         partial(run_in_python_process, align_transcript_with),
+        voices,
+        actor_ids_by_speaker,
     )
     if sound_models is not None:
         sound_models.word_cache.save()  # the words' vectors found this time

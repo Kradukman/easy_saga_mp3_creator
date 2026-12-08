@@ -12,7 +12,7 @@ the end of the one before to the start of the one after (moved dialogs are never
 Several sounds in one window keep the script's order: each is looked for after the one before.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
@@ -71,10 +71,12 @@ def place_sounds(
     scorer: SoundScorer | None,
     rules: PlacementRules,
     on_progress: Callable[[int, int], None] = lambda _done, _total: None,
+    line_speakers: Mapping[int, str] | None = None,
 ) -> tuple[PlacedSound, ...]:
     """Every sound of `items` (not the dialogs) placed in the audio, in the script's order.
 
-    `scorer` None: no listening (the sound models are not downloaded), only heard and guessed sounds."""
+    `scorer` None: no listening (the sound models are not downloaded), only heard and guessed sounds. `line_speakers`:
+    who says each line not in the script, from its voice: a cry heard as a line is never another character's."""
     sounds = [item for item in items if item.kind is not SubtitleKind.DIALOG]
     anchors = _list_anchors(aligned_lines)
     silences = _list_silences(segments, rules.shortest_silence_seconds)
@@ -86,7 +88,12 @@ def place_sounds(
         if placed and _find_window(anchors, sounds[sound_index - 1].order, rules) == (window_start, window_end):
             window_start = max(window_start, placed[-1].start_seconds + rules.sound_hop_seconds)
         context = _WindowContext(window_start, window_end, silences, rules)
-        placed.append(_place_sound(sound, context, added_lines, segments, used_segments, scorer))
+        heard_lines = [
+            line
+            for line in added_lines
+            if (line_speakers or {}).get(line.segment_indexes[0], sound.speaker) == sound.speaker
+        ]
+        placed.append(_place_sound(sound, context, heard_lines, segments, used_segments, scorer))
         on_progress(sound_index + 1, len(sounds))
     return tuple(placed)
 

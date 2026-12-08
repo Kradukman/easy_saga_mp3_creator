@@ -12,8 +12,9 @@ from collections.abc import Mapping, Sequence
 import numpy
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.common.configuration.sections import FinishVoiceRules
+from easy_saga.core.common.configuration.sections import AlignmentRules, FinishVoiceRules
 from easy_saga.core.common.vectors import normalize
+from easy_saga.core.episode.finish.dialog_exchanges import ExchangePart, PartChooser, choose_most_alike
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem
 from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.transcript_alignment import AlignedLine, AlignmentStatus
@@ -76,3 +77,66 @@ def pick_speaker(
         if scores[0][0] - second_score < rules.pick_margin:
             return None
     return best_speaker
+
+
+def build_voice_part_chooser(
+    signatures: numpy.ndarray,
+    dialog_speakers: Sequence[str],
+    character_voices: CharacterVoices,
+    actor_ids_by_speaker: Mapping[str, str],
+    voice_rules: FinishVoiceRules,
+    alignment_rules: AlignmentRules,
+) -> PartChooser:
+    """How a line's part is chosen with the voices (`dialog_exchanges.find_exchange_parts`): between parts of
+    different characters about as alike (`exchange_tie_margin`), the one of the line's voice; a part too short to be
+    sure of alone ("Hi"), only when the line's voice is its character's (among every known voice)."""
+
+    def choose(segment_index: int, candidates: list[ExchangePart]) -> ExchangePart | None:
+        signature = signatures[segment_index]
+        best = choose_most_alike(candidates, alignment_rules)
+        if best is None:
+            heard_speaker = pick_speaker(
+                signature, list(character_voices), character_voices, actor_ids_by_speaker, voice_rules
+            )
+            short_parts = [
+                candidate for candidate in candidates if dialog_speakers[candidate.dialog_index] == heard_speaker
+            ]
+            return max(short_parts, key=lambda candidate: candidate.part.similarity, default=None)
+        rivals = [
+            candidate
+            for candidate in candidates
+            if candidate.part.word_count >= alignment_rules.part_shortest_words
+            and dialog_speakers[candidate.dialog_index] != dialog_speakers[best.dialog_index]
+            and best.part.similarity - candidate.part.similarity <= alignment_rules.exchange_tie_margin
+        ]
+        if not rivals:
+            return best
+        speakers = [dialog_speakers[candidate.dialog_index] for candidate in (best, *rivals)]
+        heard_speaker = pick_speaker(signature, speakers, character_voices, actor_ids_by_speaker, voice_rules)
+        chosen = [
+            candidate for candidate in (best, *rivals) if dialog_speakers[candidate.dialog_index] == heard_speaker
+        ]
+        return max(chosen, key=lambda candidate: candidate.part.similarity, default=best)
+
+    return choose
+
+
+def find_line_speakers(
+    aligned_lines: Sequence[AlignedLine],
+    voices: HeardVoices,
+    character_voices: CharacterVoices,
+    actor_ids_by_speaker: Mapping[str, str],
+    rules: FinishVoiceRules,
+) -> dict[int, str]:
+    """The character each line not in the script is said by, from its voice (by heard line; none when unsure)."""
+    speakers = {}
+    for line in aligned_lines:
+        if line.status is not AlignmentStatus.ADDED:
+            continue
+        segment_index = line.segment_indexes[0]
+        speaker = pick_speaker(
+            voices.signatures[segment_index], list(character_voices), character_voices, actor_ids_by_speaker, rules
+        )
+        if speaker is not None:
+            speakers[segment_index] = speaker
+    return speakers

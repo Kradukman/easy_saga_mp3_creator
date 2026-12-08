@@ -266,16 +266,17 @@ The finished episode: its tags, and its subtitles found from the script and the 
 
 ## src/easy_saga/core/episode/finish/character_voices.py
 Which character speaks a line of the finished episode, from its voice.
-- uses: audio.srt_file, core.common.configuration.sections, core.common.vectors, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.transcript_alignment
-- functions: `build_character_voices()`: Each character's voice, from its lines linked in order with confidence (characters of a group line left out).; `pick_speaker()`: The candidate whose voice the line has (None: no voice close enough, two too close, or one actor's two
+- uses: audio.srt_file, core.common.configuration.sections, core.common.vectors, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.transcript_alignment
+- used by: core.episode.finish.final_analysis
+- functions: `build_character_voices()`: Each character's voice, from its lines linked in order with confidence (characters of a group line left out).; `pick_speaker()`: The candidate whose voice the line has (None: no voice close enough, two too close, or one actor's two; `build_voice_part_chooser()`: How a line's part is chosen with the voices (`dialog_exchanges.find_exchange_parts`): between parts of; `find_line_speakers()`: The character each line not in the script is said by, from its voice (by heard line; none when unsure).
 
 ## src/easy_saga/core/episode/finish/dialog_exchanges.py
 Exchanges of a finished episode: the heard lines that are parts of the dialogs near them.
 - uses: core.common.configuration.sections, core.episode.rushes.dialog_parts
-- used by: core.episode.finish.transcript_alignment
+- used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment
 - class `ExchangeAnchor`: Heard lines [first_segment, last_segment] already linked to dialogs [first_dialog, last_dialog] (positions);
 - class `ExchangePart`: A heard line found to be a part of a dialog (its position).
-- functions: `find_exchange_parts()`: The heard lines left (in no anchor) that are parts of dialogs near them, in time order.; `is_alike_part()`: Alike enough to the span it says, mostly the dialog's words; its length is checked apart.
+- functions: `find_exchange_parts()`: The heard lines left (in no anchor) that are parts of dialogs near them, in time order.; `is_alike_part()`: Alike enough to the span it says, mostly the dialog's words; its length is checked apart.; `choose_most_alike()`: The most alike of the parts long enough (`part_shortest_words`): a shorter one ("Hi") needs the voice.
 
 ## src/easy_saga/core/episode/finish/episode_tags.py
 The tags of the finished episode's audio file (MP3): what players show of it.
@@ -286,9 +287,9 @@ The tags of the finished episode's audio file (MP3): what players show of it.
 
 ## src/easy_saga/core/episode/finish/final_analysis.py
 The finished episode's subtitles computed from its transcript and the script, in one call (run in the background).
-- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
 - used by: ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
-- functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models.; `align_transcript_with()`: The alignment as the app's Python process runs it (`ui/common/background_process.py`): pure Python and long; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
+- functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models, the; `align_transcript_with()`: The alignment as the app's Python process runs it (`ui/common/background_process.py`): pure Python and long; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
 
 ## src/easy_saga/core/episode/finish/final_subtitles.py
 The finished episode's subtitles: one row per thing heard (a dialog, a sound) or per dialog cut, checked by the user.
@@ -299,7 +300,7 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
   - methods: script_key, is_exported, build_shown_text
 - class `FinalSubtitles`: The rows in the order they are heard, and the signature of what they were computed from (`final_signature`).
   - methods: list_rows_to_check, is_validated
-- functions: `build_subtitle_rows()`: Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound), the sounds.; `merge_user_edits()`: The new rows with the user's work kept: an edited row replaces the new row of its script line or part (or is
+- functions: `build_subtitle_rows()`: Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound; said by the; `merge_user_edits()`: The new rows with the user's work kept: an edited row replaces the new row of its script line or part (or is
 
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
@@ -312,7 +313,7 @@ What the subtitles of the finished episode can show, read from the script in rea
 ## src/easy_saga/core/episode/finish/heard_voices.py
 The voice of each line heard in the finished episode: a signature per line (the Rushes' voice model, CAM++ by
 - uses: audio.srt_file
-- used by: core.episode.finish.character_voices, core.project.project_model, core.project.transcript_storage, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
+- used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.project.project_model, core.project.transcript_storage, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
 - class `HeardVoices`: The signature of each heard line (rows of `signatures`, in the lines' order), the lines' times, and the voice
   - methods: is_for
 - functions: `build_heard_voices()`
@@ -1107,7 +1108,7 @@ Actors of the saga: who voices which character, and how to reach them.
 ## src/easy_saga/core/project/project_characters.py
 The saga's characters across episodes: link the names found in each script to one global character.
 - uses: core.episode.montage.script_places, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_overview, core.project.project_model
-- used by: core.episode.montage.montage_plan, core.project.recording_setups, ui.common.character_setup_tree_model, ui.episode.montage.montage_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
+- used by: core.episode.montage.montage_plan, core.project.recording_setups, ui.common.character_setup_tree_model, ui.episode.episode_page, ui.episode.montage.montage_characters_tab, ui.episode.rushes.dialog_linking, ui.episode.script.character_review.character_overview, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `CharacterAppearance`: A character in one episode: how much they speak there.
 - class `EpisodeCharacterSummary`: What an episode says about its characters, computed once from its corrected analysis.
 - functions: `summarize_episodes()`: One summary per episode, in episode order (the slow part: each episode's corrections are applied once).; `find_project_character()`: The global character with this name, or with it among its script names.; `map_actor_ids_by_speaker()`: The casting of a script's speakers: the actor id of the global character each name is ("" when not cast or; `sync_project_characters()`: Add a global character for each new speaking name; drop empty ones no episode uses any more.; `list_character_appearances()`: For each global character id, the episodes they speak in, in episode order.; `with_character_changed()`: Rename or describe a character; an old name stays a script name, so the scripts still match.; `with_character_highlight_color()`: Give the character with this script name its own highlight color ("" goes back to the selection colors).; `list_highlight_colors()`: Script name -> own highlight color, for the names whose global character has one.; `with_characters_merged()`: The merged character becomes the kept one: its names, description, setups and staging markers go to it.; `list_project_name_knowledge()`: For each episode id, what the *other* episodes know about names (their names, merges, "different" answers,; `find_similar_project_characters()`: Global characters that may be the same one written differently (for the Characters tab).; `find_other_character()`: The global character already called `new_name`, when it is not the one called `old_name` (renaming merges them).; `with_character_renamed()`: The global character called `old_name` is now called `new_name` (the scripts are rewritten by the caller).; `with_similar_characters_dismissed()`: The user said these two characters are different: no episode or tab proposes them again.
@@ -2549,7 +2550,7 @@ Episode level: everything about one episode (its script, later its rushes and mo
 
 ## src/easy_saga/ui/episode/episode_page.py
 One episode's page: its sections Script | Rushes | Sound design | Edit and Mix | Finish.
-- uses: core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.script_overview, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.finish.finish_section, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
+- uses: core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.script_overview, core.project.project_characters, core.project.project_model, core.project.recording_setups, ui.common.context_menu, ui.common.docking.area_stack, ui.common.docking.page_buttons, ui.common.episode_selection, ui.common.navigation_element_drag, ui.common.retranslation, ui.episode.episode_preparation, ui.episode.finish.finish_section, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker, ui.episode.rushes.rushes_section, ui.episode.script.script_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_pages, ui.episode.episode_tag_context, ui.main_window, ui.navigation.navigation_layout
 - class `EpisodePage`: The Script, Rushes and Montage sections of the episode.
   - signals: section_dropped(str)

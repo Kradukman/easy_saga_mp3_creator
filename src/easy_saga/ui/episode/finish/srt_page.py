@@ -6,6 +6,7 @@ SRT holds; the rows to check (count, Next to check (F8), Check all); the table (
 `subtitle_editor.py`); Save SRT / Export SRT…, enabled once every row the SRT holds is checked.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
@@ -50,6 +51,7 @@ class SrtPage(DockableArea):
         self._script: AnalyzedScript | None = None
         self._transcript: RushTranscript | None = None
         self._voices: HeardVoices | None = None
+        self.read_casting: Callable[[], dict[str, str]] = dict  # the actor of each character (set by the episode)
         self._current_signature = ""  # of the transcript and script as they are now ("" before both)
         self.srt_path = ""
         self.player = FinalAudioPlayer()
@@ -107,7 +109,14 @@ class SrtPage(DockableArea):
 
     def start_analysis(self) -> None:
         if self._audio_path is not None and self._script is not None:
-            self.runner.start(self._audio_path, self._script, self._transcript, self.editor.subtitles, self._voices)
+            self.runner.start(
+                self._audio_path,
+                self._script,
+                self._transcript,
+                self.editor.subtitles,
+                self._voices,
+                self.read_casting(),
+            )
 
     def _on_transcript_ready(self, transcript: RushTranscript) -> None:
         self._transcript = transcript
@@ -116,6 +125,7 @@ class SrtPage(DockableArea):
 
     def _on_voices_ready(self, voices: HeardVoices) -> None:
         self._voices = voices
+        self._refresh_signature()
         self.voices_changed.emit(voices)
 
     def _on_subtitles_ready(self, subtitles: FinalSubtitles) -> None:
@@ -128,7 +138,10 @@ class SrtPage(DockableArea):
         if self._transcript is None or self._script is None:
             self._current_signature = ""
             return
-        self._current_signature = compute_final_signature(self._transcript, self._script, are_sound_models_downloaded())
+        voices_model_key = self._voices.model_key if self._voices is not None else ""
+        self._current_signature = compute_final_signature(
+            self._transcript, self._script, are_sound_models_downloaded(), voices_model_key
+        )
 
     def _is_analysis_outdated(self) -> bool:
         """Analysed, but from another script, file or rules: the status proposes to analyse again."""

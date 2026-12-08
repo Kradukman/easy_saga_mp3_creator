@@ -36,7 +36,9 @@ class ExchangePart:
     part: DialogPart
 
 
-# Among the candidate parts of a line (alike enough), the one to keep (None: none); by default the most alike.
+# Among the candidate parts of a line (alike enough, short ones included), the one to keep (None: none): by default
+# the most alike of those long enough (`choose_most_alike`); with the voices,
+# `character_voices.build_voice_part_chooser`.
 PartChooser = Callable[[int, list[ExchangePart]], ExchangePart | None]
 
 
@@ -61,7 +63,7 @@ def find_exchange_parts(
             if (part := find_dialog_part(words, dialog_words[dialog_index])) is not None
             and _is_new_part(part, segment_index, heard_spans.get(dialog_index, []), rules)
         ]
-        chosen = (choose_part or _choose_most_alike)(segment_index, candidates)
+        chosen = (choose_part or (lambda _segment, parts: choose_most_alike(parts, rules)))(segment_index, candidates)
         if chosen is not None:
             found.append(chosen)
             heard_spans.setdefault(chosen.dialog_index, []).append(
@@ -75,15 +77,17 @@ def is_alike_part(part: DialogPart, rules: AlignmentRules) -> bool:
     return part.similarity >= rules.part_smallest_similarity and part.precision >= rules.part_smallest_precision
 
 
-def _choose_most_alike(_segment_index: int, candidates: list[ExchangePart]) -> ExchangePart | None:
-    return max(candidates, key=lambda candidate: candidate.part.similarity, default=None)
+def choose_most_alike(candidates: list[ExchangePart], rules: AlignmentRules) -> ExchangePart | None:
+    """The most alike of the parts long enough (`part_shortest_words`): a shorter one ("Hi") needs the voice."""
+    long_enough = [candidate for candidate in candidates if candidate.part.word_count >= rules.part_shortest_words]
+    return max(long_enough, key=lambda candidate: candidate.part.similarity, default=None)
 
 
 def _is_new_part(
     part: DialogPart, segment_index: int, heard: list[tuple[int, tuple[int, int]]], rules: AlignmentRules
 ) -> bool:
-    """Alike and long enough, after the spans heard before it, not saying again a span heard."""
-    if not is_alike_part(part, rules) or part.word_count < rules.part_shortest_words:
+    """Alike enough, after the spans heard before it, not saying again a span heard (its length is the chooser's)."""
+    if not is_alike_part(part, rules):
         return False
     for heard_segment, (first_word, last_word) in heard:
         overlap = min(last_word, part.last_word) - max(first_word, part.first_word) + 1
