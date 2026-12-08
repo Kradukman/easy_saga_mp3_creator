@@ -312,7 +312,7 @@ What the subtitles of the finished episode can show, read from the script in rea
 ## src/easy_saga/core/episode/finish/heard_voices.py
 The voice of each line heard in the finished episode: a signature per line (the Rushes' voice model, CAM++ by
 - uses: audio.srt_file
-- used by: core.episode.finish.character_voices
+- used by: core.episode.finish.character_voices, core.project.project_model, core.project.transcript_storage
 - class `HeardVoices`: The signature of each heard line (rows of `signatures`, in the lines' order), the lines' times, and the voice
   - methods: is_for
 - functions: `build_heard_voices()`
@@ -1114,7 +1114,7 @@ The saga's characters across episodes: link the names found in each script to on
 
 ## src/easy_saga/core/project/project_model.py
 What a project holds: its episodes (script, analysis, user's decisions), global characters and layouts.
-- uses: core.episode.finish.episode_tags, core.episode.finish.final_subtitles, core.episode.montage.plugin_chains, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations
+- uses: core.episode.finish.episode_tags, core.episode.finish.final_subtitles, core.episode.finish.heard_voices, core.episode.montage.plugin_chains, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.classified_script, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_structure, core.episode.script.text_format, core.episode.sound_design.sound_recommendations
 - used by: core.episode.montage.montage_plan, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.project.episode_state, core.project.finish_storage, core.project.project_actors, core.project.project_characters, core.project.project_storage, core.project.recording_setups, core.project.transcript_storage, ui.common.recording_setup_panel, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.episode_tag_context, ui.episode.finish.finish_section, ui.episode.montage.montage_characters_tab, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_model, ui.project.characters.project_characters_tab, ui.project_controller
 - class `EpisodeSource`: The file an episode was imported from (kept for reference: it is never read again).
 - class `Episode`: One script of the project, with its analysis and everything the user decided.
@@ -1147,9 +1147,9 @@ Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, rec
 
 ## src/easy_saga/core/project/transcript_storage.py
 The rushes' transcripts in the project folder: one .srt file each, listed in the episode file.
-- uses: audio.srt_file, core.common.file_writing, core.episode.rushes.rush_transcript, core.project.project_model
+- uses: audio.srt_file, core.common.file_writing, core.episode.finish.heard_voices, core.episode.rushes.rush_transcript, core.project.project_model
 - used by: core.project.finish_storage, core.project.project_storage
-- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `read_word_span()`: A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts).; `get_final_srt_file_name()`
+- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `final_voices_to_json()`: The episode file's entry for the finished episode's voices (None when none).; `read_final_voices()`: The voices listed in an episode file (None when none, or their file is unreadable: computed again).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `read_word_span()`: A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts).; `get_final_srt_file_name()`; `get_final_voices_file_name()`
 - constants: TRANSCRIPTS_FOLDER_NAME
 
 ## src/easy_saga/core/reaper/__init__.py

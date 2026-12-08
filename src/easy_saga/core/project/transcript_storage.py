@@ -2,6 +2,7 @@
 
     MySaga.esaga/transcripts/<episode id>-<n>.srt
     MySaga.esaga/transcripts/<episode id>-final.srt   (the finished episode's, Finish ▸ SRT Analysis)
+    MySaga.esaga/transcripts/<episode id>-final.voices.npz   (the voice of each of its lines: who speaks)
 
 The episode file lists, for each transcript, its rush, its .srt file, its language, the audio file's size and
 modification time, what each clip is (`"clips"`: its linked dialog line, kind of take and voice, in the .srt's
@@ -11,9 +12,14 @@ or damaged .srt file only loses that transcript.
 """
 
 from pathlib import Path
+from typing import IO
+from zipfile import BadZipFile
+
+import numpy
 
 from easy_saga.audio.srt_file import read_srt, write_srt
-from easy_saga.core.common.file_writing import write_text_atomically
+from easy_saga.core.common.file_writing import write_file_atomically, write_text_atomically
+from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.rushes.rush_transcript import NO_MARKS, ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.project.project_model import Episode, Project
 
@@ -64,6 +70,35 @@ def write_transcript_files(project_folder: Path, episode: Episode) -> None:
     for srt_file_name, transcript in srt_files:
         transcripts_folder.mkdir(parents=True, exist_ok=True)
         write_text_atomically(transcripts_folder / srt_file_name, write_srt(transcript.segments))
+    if episode.final_voices is not None:
+        transcripts_folder.mkdir(parents=True, exist_ok=True)
+        write_file_atomically(
+            transcripts_folder / get_final_voices_file_name(episode.episode_id),
+            lambda voices_file: _save_voices(voices_file, episode.final_voices),
+        )
+
+
+def final_voices_to_json(episode: Episode) -> dict | None:
+    """The episode file's entry for the finished episode's voices (None when none)."""
+    if episode.final_voices is None:
+        return None
+    return {"file": get_final_voices_file_name(episode.episode_id), "model_key": episode.final_voices.model_key}
+
+
+def read_final_voices(project_folder: Path, json_voices: object) -> HeardVoices | None:
+    """The voices listed in an episode file (None when none, or their file is unreadable: computed again)."""
+    if not isinstance(json_voices, dict):
+        return None
+    try:
+        with numpy.load(project_folder / TRANSCRIPTS_FOLDER_NAME / str(json_voices["file"])) as saved:
+            return HeardVoices(
+                saved["signatures"],
+                tuple(float(start) for start in saved["starts"]),
+                tuple(float(end) for end in saved["ends"]),
+                str(json_voices.get("model_key", "")),
+            )
+    except (KeyError, TypeError, ValueError, OSError, EOFError, BadZipFile):
+        return None
 
 
 def read_final_transcript(project_folder: Path, json_transcript: object) -> RushTranscript | None:
@@ -125,9 +160,12 @@ def delete_removed_transcript_files(project_folder: Path, project: Project) -> N
     kept_file_names |= {
         get_final_srt_file_name(episode.episode_id) for episode in project.episodes if episode.final_transcript
     }
-    for srt_path in transcripts_folder.glob("*.srt"):
-        if srt_path.name not in kept_file_names:
-            srt_path.unlink(missing_ok=True)
+    kept_file_names |= {
+        get_final_voices_file_name(episode.episode_id) for episode in project.episodes if episode.final_voices
+    }
+    for saved_path in [*transcripts_folder.glob("*.srt"), *transcripts_folder.glob("*.npz")]:
+        if saved_path.name not in kept_file_names:
+            saved_path.unlink(missing_ok=True)
 
 
 def _clip_marks_to_json(clip_marks: ClipMarks) -> dict | None:
@@ -180,3 +218,16 @@ def _get_srt_file_name(episode_id: str, transcript_index: int) -> str:
 
 def get_final_srt_file_name(episode_id: str) -> str:
     return f"{episode_id}-final.srt"
+
+
+def get_final_voices_file_name(episode_id: str) -> str:
+    return f"{episode_id}-final.voices.npz"
+
+
+def _save_voices(voices_file: IO[bytes], voices: HeardVoices) -> None:
+    numpy.savez(
+        voices_file,
+        signatures=voices.signatures,
+        starts=numpy.array(voices.starts),
+        ends=numpy.array(voices.ends),
+    )

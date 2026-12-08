@@ -1,6 +1,8 @@
 """The Finish part of an episode file: the finished episode's audio, transcript, subtitles and tags."""
 
 import json
+
+import numpy
 from dataclasses import replace
 from pathlib import Path
 
@@ -8,6 +10,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.finish.episode_tags import EpisodeTags
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleRow, SubtitleStatus
 from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
+from easy_saga.core.episode.finish.heard_voices import build_heard_voices
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.project.project_storage import EPISODES_FOLDER_NAME, load_project, save_project
 from easy_saga.core.project.transcript_storage import TRANSCRIPTS_FOLDER_NAME
@@ -31,6 +34,7 @@ def _finished_episode(episode):
         final_subtitles=FinalSubtitles(rows, "signature"),
         final_tags=tags,
         final_srt_path="/audio/Episode 1.srt",
+        final_voices=build_heard_voices(numpy.array([[0.6, 0.8]], dtype="float32"), transcript.segments, "campplus"),
     )
 
 
@@ -44,6 +48,7 @@ def test_the_finished_episode_loads_back_equal(tmp_path: Path):
 
     assert load_project(project_folder).project == project
     assert (project_folder / TRANSCRIPTS_FOLDER_NAME / f"{episode.episode_id}-final.srt").is_file()
+    assert (project_folder / TRANSCRIPTS_FOLDER_NAME / f"{episode.episode_id}-final.voices.npz").is_file()
 
 
 def test_an_episode_saved_before_finish_opens_without_it(tmp_path: Path):
@@ -72,8 +77,10 @@ def test_a_damaged_row_is_left_out_and_a_lost_transcript_is_made_again(tmp_path:
     json_episode["finish"]["subtitles"]["rows"][0]["kind"] = "unknown"
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     (project_folder / TRANSCRIPTS_FOLDER_NAME / f"{episode.episode_id}-final.srt").unlink()
+    (project_folder / TRANSCRIPTS_FOLDER_NAME / f"{episode.episode_id}-final.voices.npz").write_bytes(b"damaged")
 
     loaded_episode = load_project(project_folder).project.episodes[0]
+    assert loaded_episode.final_voices is None
 
     assert loaded_episode.final_subtitles.rows == episode.final_subtitles.rows[1:]
     assert loaded_episode.final_transcript is None

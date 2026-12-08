@@ -10,6 +10,7 @@ from pathlib import Path
 
 from easy_saga.core.episode.finish.episode_tags import EpisodeTags
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
+from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
@@ -75,6 +76,7 @@ class Episode:
         final_subtitles: Its subtitles (rows edited and checked by the user), and what they were computed from.
         final_tags: The tags written into it, None until the user saw them.
         final_srt_path: The SRT file its subtitles were last saved to ("" when never).
+        final_voices: The voice signature of each line of its transcript (who speaks), None until computed.
     """
 
     episode_id: str
@@ -102,6 +104,7 @@ class Episode:
     final_subtitles: FinalSubtitles = field(default_factory=FinalSubtitles)
     final_tags: EpisodeTags | None = None
     final_srt_path: str = ""
+    final_voices: HeardVoices | None = None
 
 
 @dataclass(frozen=True)

@@ -18,7 +18,13 @@ from easy_saga.core.episode.finish.episode_tags import EpisodeTags
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleRow, SubtitleStatus
 from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
 from easy_saga.core.project.project_model import Episode
-from easy_saga.core.project.transcript_storage import final_transcript_to_json, read_final_transcript, read_word_span
+from easy_saga.core.project.transcript_storage import (
+    final_transcript_to_json,
+    final_voices_to_json,
+    read_final_transcript,
+    read_final_voices,
+    read_word_span,
+)
 
 _FINISH_KEY = "finish"
 
@@ -34,6 +40,7 @@ def finish_to_json(episode: Episode) -> dict:
             "rows": [_row_to_json(row) for row in episode.final_subtitles.rows],
         },
         "tags": _tags_to_json(episode.final_tags) if episode.final_tags else None,
+        "voices": final_voices_to_json(episode),
     }
 
 
@@ -52,6 +59,7 @@ def read_finish_fields(project_folder: Path, json_episode: dict) -> dict:
             str(json_subtitles.get("signature", "")),
         ),
         "final_tags": _tags_from_json(json_finish.get("tags")),
+        "final_voices": read_final_voices(project_folder, json_finish.get("voices")),
     }
 
 
