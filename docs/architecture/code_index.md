@@ -278,7 +278,7 @@ The finished episode's subtitles computed from its transcript and the script, in
 ## src/easy_saga/core/episode/finish/final_subtitles.py
 The finished episode's subtitles: one row per thing heard (a dialog, a sound) or per dialog cut, checked by the user.
 - uses: audio.srt_file, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment
-- used by: core.episode.finish.final_analysis, core.episode.finish.subtitle_timing, core.project.finish_storage, core.project.project_model
+- used by: core.episode.finish.final_analysis, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.project.finish_storage, core.project.project_model
 - class `SubtitleStatus`: Where a row comes from: how sure the analysis is.
 - class `SubtitleRow`: One subtitle.
   - methods: is_exported, build_shown_text
@@ -289,7 +289,7 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage
+- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
@@ -322,6 +322,11 @@ Listen to the finished episode for a sound of the script, with CLAP (the sound l
   - methods: embed
 - class `ClapSoundScorer`: A `SoundScorer` (`non_spoken_placement`) for one audio file; remembers the windows it has heard.
   - methods: __init__, score_windows (+3 private)
+
+## src/easy_saga/core/episode/finish/subtitle_editing.py
+The user's changes to the finished episode's subtitles, as in the Rushes' transcript: each returns new subtitles.
+- uses: core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
+- functions: `with_row_text()`; `with_row_times()`: The row shown from `start` to `end` (swapped when given the other way).; `with_rows_speaker()`; `with_rows_kind()`; `with_rows_checked()`: Checked (seen and accepted) or not; a row checked or unchecked is kept when the analysis runs again.; `without_row()`; `with_added_row()`: A new empty dialog row from `start` to `end` (a passage selected on the waveform), to be typed.; `with_rows_joined()`: The row and the next one as one: from the first's start to the latest end, their texts one after the other,; `can_split_row()`: The time is inside the row and its text has two words or more to share out.; `with_row_split()`: The row cut in two at `at_seconds`; its words shared out by the time on each side (both keep the speaker).; `with_row_linked()`: The row shows this line of the script (its text, speaker and kind), at the row's time.; `with_row_unlinked()`: The row is not a line of the script any more: it shows what was heard (or keeps its text when nothing was).
 
 ## src/easy_saga/core/episode/finish/subtitle_timing.py
 The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
