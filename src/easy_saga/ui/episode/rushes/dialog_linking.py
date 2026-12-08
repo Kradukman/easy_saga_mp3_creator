@@ -11,19 +11,16 @@ The linking's inputs are signed after each run (`linking_signature.py`), and the
 episode: at the next opening, the same signature means the saved links are already its answer, and it is not run.
 
 The linking itself is pure Python and long (seconds on a big episode): run in a thread, it would hold Python's
-lock and the window would freeze in between; it runs in a separate process instead (`_get_linking_process`).
+lock and the window would freeze in between; it runs in a separate process instead (`ui/common/background_process.py`).
 """
 
-import multiprocessing
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor
-from concurrent.futures.process import BrokenProcessPool
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.rushes.linking_process import link_clips_with
-from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link_clips_to_dialogs
+from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
 from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
@@ -32,6 +29,7 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.common.ai_models import get_matching_settings, get_shared_text_embedder
+from easy_saga.ui.common.background_process import run_in_python_process
 from easy_saga.ui.common.background_task import BackgroundTask
 
 _LINKING_DELAY_MS = 800
@@ -39,8 +37,6 @@ _LINKING_DELAY_MS = 800
 TranscriptsGetter = Callable[[], tuple[RushTranscript, ...]]
 TranscriptSetter = Callable[[RushTranscript], None]
 DialogLinesSetter = Callable[[tuple[DialogLine, ...]], None]
-
-_linking_process: ProcessPoolExecutor | None = None  # started at the first linking, kept for the next ones
 
 
 def link_and_mark_clips(
@@ -50,31 +46,11 @@ def link_and_mark_clips(
     embed_texts: TextsEmbedder | None,
     matching_settings: MatchingSettings,
 ) -> tuple[RushTranscript, ...]:
-    """Background task: link the clips to the dialogs (in the linking process), then find the improvisations and the
-    talk (here: the text model is loaded in this process, and runs outside Python's lock)."""
+    """Background task: link the clips to the dialogs (in the app's Python process), then find the improvisations
+    and the talk (here: the text model is loaded in this process, and runs outside Python's lock)."""
     linking_arguments = (transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)
-    try:
-        linking = _get_linking_process().submit(link_clips_with, get_configuration(), *linking_arguments)
-        linked_transcripts = linking.result()
-    except BrokenProcessPool:  # the process died (killed, out of memory): link here this time, a new one next time
-        _forget_linking_process()
-        linked_transcripts = link_clips_to_dialogs(*linking_arguments)
+    linked_transcripts = run_in_python_process(link_clips_with, get_configuration(), *linking_arguments)
     return detect_improvisations(linked_transcripts, dialog_lines, embed_texts)
-
-
-def _get_linking_process() -> ProcessPoolExecutor:
-    global _linking_process
-    if _linking_process is None:
-        # "spawn": a fresh Python that imports only what the linking needs (forking a Qt app is unsafe).
-        _linking_process = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
-    return _linking_process
-
-
-def _forget_linking_process() -> None:
-    global _linking_process
-    if _linking_process is not None:
-        _linking_process.shutdown(wait=False, cancel_futures=True)
-    _linking_process = None
 
 
 class DialogLinking(QObject):

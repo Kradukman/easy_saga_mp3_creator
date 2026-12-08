@@ -127,7 +127,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - **One way each** (`ui/common/`, the list is in `expert-gui-pyside-developer` § 1): `search_field.py` (searches),
   `file_drop.py` (files dropped), `navigation_element_drag.py` (`ElementDragStarter` / `ElementDropTarget`: tabs, list
   buttons, tree), `context_menu.py` (`show_menu`), `character_menu.py`, `color_icons.py`, `hint_label.py`,
-  `model_download_box.py` (on `model_download.py`), `background_queue.py` (`CancellableTaskQueue`: transcripts,
+  `model_download_box.py` (on `model_download.py`), `background_process.py` (`run_in_python_process`: long
+  pure-Python work in the app's one spawned process: the rushes' linking, Finish's alignment), `background_queue.py`
+  (`CancellableTaskQueue`: transcripts,
   voices), `app_folders.py` (data / cache folders), `file_reveal.py` (Show in Finder / File Explorer: a file selected), `remembered_splitter.py`, `scaled_image_label.py` (a picture
   fitted to its width). Kept in their place by
   `tests/test_code_quality.py`.

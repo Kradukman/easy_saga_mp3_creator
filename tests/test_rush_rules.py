@@ -13,7 +13,8 @@ from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, link
 from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_db_at, with_gain_added
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, TakeKind
-from easy_saga.ui.episode.rushes.dialog_linking import _forget_linking_process, link_and_mark_clips
+from easy_saga.ui.common.background_process import forget_python_process
+from easy_saga.ui.episode.rushes.dialog_linking import link_and_mark_clips
 
 ALMOST = "Par ici, vite ! La porte est ouverte."  # of "Par ici, vite ! La porte est fermée."
 
@@ -40,7 +41,7 @@ def test_the_linking_process_uses_the_rules_of_now():
             [linked] = link_and_mark_clips((_transcript(ALMOST),), _dialog_lines(), {}, None, MatchingSettings())
             assert linked.clip_marks[0].kind == kind
     finally:
-        _forget_linking_process()
+        forget_python_process()
 
 
 def test_what_the_user_decided_never_changes():
