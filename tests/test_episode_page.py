@@ -139,10 +139,21 @@ def test_the_sound_design_tab_is_between_rushes_and_montage(qtbot):
         "Rushes",
         "Sound design",
         "Edit and Mix",
+        "Finish",
     ]
     window.menus.go_sound_design_action.trigger()
     assert episode_page.section_pages.currentWidget() is episode_page.sound_design_tab
     assert window.menus.go_sound_design_action.shortcut().toString() == "Ctrl+5"
+
+
+def test_finish_is_the_last_tab_reached_by_its_go_action(qtbot):
+    window = _build_window(qtbot)
+    episode_page = window.episode_pages.get_current_episode_page()
+
+    window.menus.go_finish_action.trigger()
+
+    assert episode_page.section_pages.currentWidget() is episode_page.finish_section
+    assert window.menus.go_finish_action.shortcut().toString() == "Ctrl+7"
     assert window.menus.go_montage_action.shortcut().toString() == "Ctrl+6"
 
 

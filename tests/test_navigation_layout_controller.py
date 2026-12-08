@@ -37,7 +37,7 @@ def test_tree_nodes_show_the_episode_section_list_and_scene(qtbot, tmp_path: Pat
     window.apply_navigation_layout(layout)
 
     first_page = window.episode_pages.get_episode_page(0)
-    assert first_page.section_tab_bar.count() == 3  # Script, Sound design, Montage
+    assert first_page.section_tab_bar.count() == 4  # Script, Sound design, Montage, Finish
     assert first_page.script_tab.view_selector.view_buttons["dialog"].isHidden()
     window.show_page(build_episode_element_page_key(first_episode_id, RUSHES_SECTION_KEY))
     assert first_page.section_pages.currentWidget() is first_page.rushes_section
@@ -77,7 +77,7 @@ def test_right_click_a_tab_or_list_button_moves_it_to_the_tree(qtbot):
     rushes_menu = episode_page.build_tab_menu(1)
     _find_menu_action(rushes_menu, "Move to tree").trigger()
     assert window.navigation_layout.is_in(RUSHES_SECTION_KEY, Placement.TREE)
-    assert episode_page.section_tab_bar.count() == 3  # the other sections
+    assert episode_page.section_tab_bar.count() == 4  # the other sections
     assert _find_menu_action(episode_page.build_tab_menu(0), "Hide") is None  # the script cannot be hidden
 
     dialog_menu = episode_page.script_tab.view_selector.build_button_menu("dialog")
@@ -140,7 +140,7 @@ def test_drag_a_tab_to_the_tree_and_dock_it_back(qtbot):
 
     _drop_element(window.sidebar, build_section_key("rushes"))  # the Rushes tab dropped on the tree
     assert window.navigation_layout.is_in(RUSHES_SECTION_KEY, Placement.TREE)
-    assert episode_page.section_tab_bar.count() == 3  # the other sections
+    assert episode_page.section_tab_bar.count() == 4  # the other sections
     _drop_element(episode_page, build_section_key("rushes"))  # the Rushes node dropped on the page
     assert window.navigation_layout.is_in(RUSHES_SECTION_KEY, Placement.TAB)
 

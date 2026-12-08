@@ -5,11 +5,12 @@ date by the `expert-software-architect` skill. For the details of a module (clas
 who uses it), search `code_index.md` (generated). Paths are under `src/easy_saga/`.
 
 Levels (see `features_txt/00_architecture.txt`): **application** (the app's own settings), **project** (the
-saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, Sound design, Edit and Mix).
+saga: episodes, characters, actors), **episode** (one episode: Script, Rushes, Sound design, Edit and Mix, Finish).
 `ui/` and `core/` follow these levels; `core/` never imports Qt widgets.
 
 **Vocabulary** (the user's words → the code's):
-- **feature tabs**: the top tabs of an episode, Script | Rushes | Sound design | Edit and Mix → "sections" (`ui/episode/episode_page.py`).
+- **feature tabs**: the top tabs of an episode, Script | Rushes | Sound design | Edit and Mix | Finish → "sections"
+  (`ui/episode/episode_page.py`).
 - **the feature's tabs**: inside a feature, e.g. the Script feature's Script, Scenes, Characters, Dialog,
   Indications, Sound design, Music, Notes, To check → "views" / view buttons (`script_view_selector.py`,
   `VIEW_KEYS`). "The Script tab" is the Script feature's full-script tab (editor or original text).
@@ -229,8 +230,9 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
 ## Episode pages — `ui/episode/`
 - `episode_pages.py`: one `EpisodePage` per episode (stack), add/import/remove/rename/reorder, relays the
   Script tab signals up, applies the tab choices of the navigation layout.
-- `episode_page.py`: sections Script | Rushes | Montage, tab bar of the sections shown as tabs, tab drag
-  out / section drop back. `EpisodePage.get_episode()` = the script tab's episode + the rush paths (what is saved).
+- `episode_page.py`: sections Script | Rushes | Sound design | Montage | Finish, tab bar of the sections shown as tabs,
+  tab drag out / section drop back. `EpisodePage.get_episode()` = the script tab's episode + the rush paths + … +
+  `FinishSection.save_into` (what is saved).
   `EpisodePage.set_recording_setups` (from `EpisodePages`, sent by `ProjectController`) feeds Script and Montage.
 - `episode_preparation.py` (`EpisodePage.preparation`): started once by `EpisodePages._on_current_page_changed` (the
   episode opened, the project's first one at opening) → `RushesTab.prepare` (saved blocks built, files read, clips
@@ -577,6 +579,36 @@ asks; `apply_tidying` re-flattens with `reaper_project.flatten_tree` and re-inde
   `montage_plan.py`; what the tab shows → `montage_tab.py`. A new tidying rule → `reaper_project_tidying.py`; another
   setting of a Reaper track read or changed → `ReaperTrack` in `reaper_project_reading.py`.
 
+## Finish — `ui/episode/finish/` + `core/episode/finish/`
+The fifth feature tab (Go ▸ Finish, Ctrl+7). `finish_section.py` (`FinishSection`, area `finish`): view buttons Tags | SRT
+Analysis over an `AreaStack`, like Rushes, and `final_audio_box.py` (the finished episode's file: Choose…, or one audio
+file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed` → `EpisodePages._on_episode_page_changed`
+(saved: `Episode.final_audio_path`, `final_transcript`, `final_subtitles`, `final_tags`, `final_srt_path`;
+`core/project/finish_storage.py`, the transcript in `transcripts/<id>-final.srt` by `transcript_storage.py`).
+- **Tags** (`tags_page.py`, area `finish.tags`): a form; at first show and on "Fill the empty tags",
+  `episode_tags.prefill_tags` (the saga's tags from the closest earlier tagged episode, the episode's own from the
+  project) through `read_context` = `episode_tag_context.build_tag_context` (set by `EpisodePages._connect_finish_section`;
+  project name and actors from `ProjectController` via `EpisodePages.read_project_identity`, the characters' actors
+  from `EpisodePage.recording_setups`). "Write tags to the MP3" → `core/episode/finish/mp3_tags.write_mp3_tags`
+  (mutagen, ID3 2.3).
+- **SRT Analysis** (`srt_page.py`, area `finish.srt`): `final_audio_player.py` (`FinalAudioPlayer(AudioPlayerBlock)`:
+  `position_changed` → the table follows; selection ▸ Add a subtitle), `final_analysis_runner.py`
+  (`FinalAnalysisRunner`: the shared `ui/common/speech_transcription.py` queue with `TranscriptionOptions(
+  is_voice_filtered=False)`, then `core/.../final_analysis.analyze_final_episode` in a `BackgroundTask`, with
+  `sound_listening.ClapSoundScorer` when the sound models are downloaded), `subtitle_kind_choices.py` (QSettings
+  `finish/show_<kind>`), `subtitle_table.py` (`SubtitleTable(DataTable)`) whose signals go to `subtitle_editor.py`
+  (`SubtitleEditor`: `core/.../subtitle_editing.py`, the shared `ui/common/dialog_picker_dialog.py` to link a row), Next
+  to check (F8), Check all, Save / Export SRT (`subtitle_timing.build_srt_segments` → `audio/srt_file.write_srt`).
+- Core pipeline (`core/episode/finish/`): `finish_script_items.list_finish_items` (speeches with their inline
+  indications, character sounds, sound design, indications) → `transcript_alignment.align_transcript` (ordered DP on
+  candidate dialogs, then moved parts; `measure_similarity` of the rushes) → `non_spoken_placement.place_sounds`
+  (between the dialogs around each sound: a short added line, else the `SoundScorer`, else guessed) →
+  `final_subtitles.build_subtitle_rows` + `merge_user_edits` → `subtitle_timing` for the SRT. Rules in
+  `config/finish.toml` (`FinishConfiguration`); `compute_final_signature` says when an analysis is outdated.
+  `scripts/check_finish_alignment.py` runs it on real episodes to tune the rules.
+- A new subtitle rule → `subtitle_timing.py`; a new way to find a sound → `non_spoken_placement.py` / `sound_listening.py`;
+  what a row shows → `final_subtitles.py` (core) and `subtitle_table.py`.
+
 ## Script tab — `ui/episode/script/` (the biggest feature)
 `script_tab.py` (`ScriptTab`, ~390 lines) only assembles and wires: widgets built by `script_tab_widgets.py`
 (`build_script_tab_widgets`, like `setupUi`: widgets as tab attributes, no connections), then the collaborators
@@ -811,6 +843,8 @@ module named after what it does (`waveform_gestures.py`: real mouse drags on a w
 Main integration tests: `test_main_window.py`, `test_script_tab.py`, `test_rushes_tab.py`.
 
 ## Hotspots (to watch)
+- Repeated: the view buttons over an `AreaStack` with `PageButtons` are wired the same way in `rushes_section.py`,
+  `montage_section.py` and `finish_section.py` (a shared parent section would hold it).
 - Fragile: QObjects that own timers must have a Qt parent (a parentless one outlived its window in tests).
 - Fragile: never change a QTextDocument while walking its fragments (list them first: `clear_user_format_between`).
 - Fragile: a pyqtgraph item that accepts drags on hover gets the whole drag, and no other item is tried. A band whose

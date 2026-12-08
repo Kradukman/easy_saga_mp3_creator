@@ -54,6 +54,7 @@ from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.common.configuration_files import copy_project_configuration, use_configuration_of
 from easy_saga.ui.episode.episode_pages import EpisodePages
+from easy_saga.ui.episode.episode_tag_context import ProjectIdentity
 from easy_saga.ui.recent_projects import remember_recent_project
 
 LAST_PROJECT_FOLDER_SETTING = "project/last_folder"
@@ -99,6 +100,7 @@ class ProjectController(QObject):
         episode_pages.character_color_chosen.connect(self.set_character_highlight_color)
         episode_pages.dictionary_word_added.connect(self.add_dictionary_word)
         episode_pages.reaper_track_kinds_saved.connect(self.add_reaper_track_kinds)
+        episode_pages.read_project_identity = lambda: ProjectIdentity(self._project.name, self._project.actors)
 
     # ----- State --------------------------------------------------------------
 

@@ -17,6 +17,7 @@ from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_page import SECTIONS, EpisodePage, TabMenuExtender
+from easy_saga.ui.episode.episode_tag_context import ProjectIdentity, ProjectIdentityReader, build_tag_context
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.script.script_view_selector import VIEW_KEYS, ButtonMenuExtender
 
@@ -49,6 +50,9 @@ class EpisodePages(QStackedWidget):
         super().__init__()
         self._custom_layouts: tuple[ScriptPageLayout, ...] = ()
         self._dictionary_words: tuple[str, ...] = ()
+        self.read_project_identity: ProjectIdentityReader = (
+            ProjectIdentity  # the saga's name and actors (Finish ▸ Tags)
+        )
         self._project_folder: Path | None = None  # where the Reaper projects' backups go (None: not saved yet)
         self._reaper_track_kinds: tuple[tuple[str, str], ...] = ()
         self._highlight_own_colors: dict[str, str] = {}  # given to the episodes added later too
@@ -327,6 +331,7 @@ class EpisodePages(QStackedWidget):
             lambda page=episode_page: self._on_episode_page_changed(page)
         )
         episode_page.sound_design_tab.sound_library_requested.connect(self.sound_library_requested)
+        self._connect_finish_section(episode_page)
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
         episode_page.rushes_tab.speech_settings_requested.connect(self.speech_settings_requested)
@@ -350,6 +355,15 @@ class EpisodePages(QStackedWidget):
         self._apply_tab_choices(episode_page)
         self.addWidget(episode_page)
         return episode_page
+
+    def _connect_finish_section(self, episode_page: EpisodePage) -> None:
+        """Finish proposes tags from the project and the earlier episodes; its changes are saved."""
+        finish_section = episode_page.finish_section
+        finish_section.tags_page.read_context = lambda: build_tag_context(
+            self, episode_page, self.read_project_identity
+        )
+        finish_section.changed.connect(lambda: self._on_episode_page_changed(episode_page))
+        finish_section.srt_page.analysis_settings_requested.connect(self.speech_settings_requested)
 
     def _apply_tab_choices(self, episode_page: EpisodePage) -> None:
         episode_page.set_tab_sections(self._tab_sections)

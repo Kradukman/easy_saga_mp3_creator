@@ -82,6 +82,7 @@ class MainMenus(QObject):
         self.go_rushes_action = self._add_action(menu, "go.rushes", QKeySequence("Ctrl+4"))
         self.go_sound_design_action = self._add_action(menu, "go.sound_design", QKeySequence("Ctrl+5"))
         self.go_montage_action = self._add_action(menu, "go.montage", QKeySequence("Ctrl+6"))
+        self.go_finish_action = self._add_action(menu, "go.finish", QKeySequence("Ctrl+7"))
         menu.addSeparator()
         self.go_previous_episode_action = self._add_action(menu, "go.previous_episode", QKeySequence("Ctrl+PgUp"))
         self.go_next_episode_action = self._add_action(menu, "go.next_episode", QKeySequence("Ctrl+PgDown"))
@@ -168,6 +169,7 @@ class MainMenus(QObject):
             self.go_rushes_action: self.tr("Rushes of the episode"),
             self.go_sound_design_action: self.tr("Sound design of the episode"),
             self.go_montage_action: self.tr("Edit and Mix of the episode"),
+            self.go_finish_action: self.tr("Finish of the episode"),
             self.go_previous_episode_action: self.tr("Previous episode"),
             self.go_next_episode_action: self.tr("Next episode"),
             self.language_menu: self.tr("&Language"),

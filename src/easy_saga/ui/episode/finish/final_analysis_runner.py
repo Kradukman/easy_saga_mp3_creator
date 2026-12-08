@@ -1,0 +1,175 @@
+"""Runs the finished episode's analysis in the background: its speech to text, then its subtitles.
+
+1. Speech to text through the app's queue (`speech_transcription.py`: one Whisper job at a time, whatever the
+   feature), without the voice filter (a finished episode's voices over music are kept); skipped when the saved
+   transcript is of this file as it is now.
+2. The subtitles (`core/.../final_analysis.py`) on a worker thread: the dialogs linked, the sounds placed (listened
+   for with CLAP when the sound models are downloaded, Tools ▸ Sound analysis…; else heard or guessed only).
+
+Each step says where it is (`state_changed`, `progressed`); the results come as `transcript_ready` and
+`subtitles_ready`. Stop cancels the speech to text; a result asked for another file or after a stop is dropped.
+"""
+
+from enum import Enum
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
+
+from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.episode.finish.final_analysis import analyze_final_episode
+from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
+from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.ui.common.ai_models import is_speech_model_downloaded
+from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
+from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
+from easy_saga.ui.common.sound_models import SoundModels, are_sound_models_downloaded, get_shared_sound_models
+from easy_saga.ui.common.speech_transcription import TranscriptionOptions, get_speech_transcription
+
+
+class AnalysisState(Enum):
+    IDLE = "idle"
+    NO_SPEECH_MODEL = "no_speech_model"  # the speech-to-text model is not downloaded
+    WAITING = "waiting"  # another file is being transcribed
+    TRANSCRIBING = "transcribing"
+    ANALYSING = "analysing"  # linking the script and listening for the sounds
+    DONE = "done"
+    STOPPED = "stopped"
+    FAILED = "failed"
+
+
+class FinalAnalysisRunner(QObject):
+    state_changed = Signal(object)  # AnalysisState
+    progressed = Signal(int)  # percent of the current step
+    transcript_ready = Signal(object)  # RushTranscript
+    subtitles_ready = Signal(object)  # FinalSubtitles
+    failed = Signal(str)  # error message
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.state = AnalysisState.IDLE
+        self._audio_path: Path | None = None
+        self._script: AnalyzedScript | None = None
+        self._previous_subtitles = FinalSubtitles()
+        self._run_number = 0  # a result of an older run is dropped
+        self._progress_signals = ProgressSignals(self)
+        self._progress_signals.progress_changed.connect(self._on_sounds_progressed)
+        transcription = get_speech_transcription()
+        transcription.started.connect(self._on_transcription_started)
+        transcription.progressed.connect(self._on_transcription_progressed)
+        transcription.finished.connect(self._on_transcribed)
+        transcription.waiting.connect(self._on_transcription_waiting)
+        transcription.failed.connect(self._on_transcription_failed)
+
+    def start(
+        self,
+        audio_path: Path,
+        analyzed_script: AnalyzedScript,
+        transcript: RushTranscript | None,
+        previous_subtitles: FinalSubtitles,
+    ) -> None:
+        """Analyse `audio_path` with the script; `transcript`: the saved one (reused when it is of this file as it is
+        now); the user's edits and checks of `previous_subtitles` are kept."""
+        self._run_number += 1
+        self._audio_path, self._script, self._previous_subtitles = audio_path, analyzed_script, previous_subtitles
+        if transcript is not None and Path(transcript.rush_path) == audio_path and is_transcript_current(transcript):
+            self._analyse(transcript)
+            return
+        if not is_speech_model_downloaded():
+            self._set_state(AnalysisState.NO_SPEECH_MODEL)
+            return
+        self._set_state(AnalysisState.TRANSCRIBING)
+        get_speech_transcription().request(audio_path, TranscriptionOptions(is_voice_filtered=False))
+
+    def stop(self) -> None:
+        """The speech to text stops (it starts again from the beginning); a running analysis's result is dropped."""
+        self._run_number += 1
+        if self._audio_path is not None:
+            get_speech_transcription().cancel(self._audio_path)
+        self._set_state(AnalysisState.STOPPED)
+
+    def is_running(self) -> bool:
+        return self.state in (AnalysisState.WAITING, AnalysisState.TRANSCRIBING, AnalysisState.ANALYSING)
+
+    def _analyse(self, transcript: RushTranscript) -> None:
+        self._set_state(AnalysisState.ANALYSING)
+        sound_models = get_shared_sound_models() if are_sound_models_downloaded() else None
+        task = BackgroundTask(
+            _run_analysis,
+            transcript,
+            self._script,
+            sound_models,
+            get_user_glossary(),
+            self._previous_subtitles,
+            self._progress_signals,
+        )
+        run_number = self._run_number
+        task.signals.succeeded.connect(lambda subtitles: self._on_analysed(run_number, subtitles))
+        task.signals.failed.connect(lambda error_message: self._on_analysis_failed(run_number, error_message))
+        task.start()
+
+    def _on_analysed(self, run_number: int, subtitles: FinalSubtitles) -> None:
+        if run_number == self._run_number:
+            self._set_state(AnalysisState.DONE)
+            self.subtitles_ready.emit(subtitles)
+
+    def _on_analysis_failed(self, run_number: int, error_message: str) -> None:
+        if run_number == self._run_number:
+            self._set_state(AnalysisState.FAILED)
+            self.failed.emit(error_message)
+
+    def _on_sounds_progressed(self, done_count: int, total_count: int) -> None:
+        if self.state is AnalysisState.ANALYSING and total_count:
+            self.progressed.emit(round(100 * done_count / total_count))
+
+    def _on_transcription_started(self, audio_path: Path) -> None:
+        if audio_path == self._audio_path and self.state is AnalysisState.WAITING:
+            self._set_state(AnalysisState.TRANSCRIBING)
+
+    def _on_transcription_waiting(self, audio_path: Path) -> None:
+        if audio_path == self._audio_path:
+            self._set_state(AnalysisState.WAITING)
+
+    def _on_transcription_progressed(self, audio_path: Path, percent_done: int) -> None:
+        if audio_path == self._audio_path and self.state is AnalysisState.TRANSCRIBING:
+            self.progressed.emit(percent_done)
+
+    def _on_transcribed(self, audio_path: Path, transcript: RushTranscript) -> None:
+        if audio_path != self._audio_path or self.state is not AnalysisState.TRANSCRIBING:
+            return
+        self.transcript_ready.emit(transcript)
+        self._analyse(transcript)
+
+    def _on_transcription_failed(self, audio_path: Path, error_message: str) -> None:
+        if audio_path == self._audio_path and self.is_running():
+            self._set_state(AnalysisState.FAILED)
+            self.failed.emit(error_message)
+
+    def _set_state(self, state: AnalysisState) -> None:
+        self.state = state
+        self.state_changed.emit(state)
+
+
+def _run_analysis(
+    transcript: RushTranscript,
+    analyzed_script: AnalyzedScript,
+    sound_models: SoundModels | None,
+    user_glossary: dict[str, str],
+    previous_subtitles: FinalSubtitles,
+    progress_signals: ProgressSignals,
+) -> FinalSubtitles:
+    """Run on a worker thread: only emits signals."""
+    scorer = None
+    if sound_models is not None:
+        placement_rules = get_configuration().finish.placement
+        audio_path = Path(transcript.rush_path)
+        scorer = ClapSoundScorer(
+            audio_path, sound_models.clap_model, sound_models.word_embedder, user_glossary, placement_rules
+        )
+    subtitles = analyze_final_episode(
+        transcript, analyzed_script, scorer, previous_subtitles, progress_signals.progress_changed.emit
+    )
+    if sound_models is not None:
+        sound_models.word_cache.save()  # the words' vectors found this time
+    return subtitles

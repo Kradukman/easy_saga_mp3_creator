@@ -38,6 +38,7 @@ from easy_saga.ui.docking_controller import DockingController
 from easy_saga.ui.docking_menu import DockingMenu
 from easy_saga.ui.episode.episode_page import (
     MONTAGE_TAB_INDEX,
+    FINISH_TAB_INDEX,
     RUSHES_TAB_INDEX,
     SCRIPT_SECTION,
     SCRIPT_TAB_INDEX,
@@ -255,6 +256,7 @@ class MainWindow(QMainWindow):
             menus.go_rushes_action: lambda: self.show_episode_tab(RUSHES_TAB_INDEX),
             menus.go_sound_design_action: lambda: self.show_episode_tab(SOUND_DESIGN_TAB_INDEX),
             menus.go_montage_action: lambda: self.show_episode_tab(MONTAGE_TAB_INDEX),
+            menus.go_finish_action: lambda: self.show_episode_tab(FINISH_TAB_INDEX),
             menus.go_previous_episode_action: lambda: self._show_neighbor_episode(-1),
             menus.go_next_episode_action: lambda: self._show_neighbor_episode(1),
             menus.sound_library_action: self.sound_library_window.show_window,

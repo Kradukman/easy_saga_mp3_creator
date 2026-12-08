@@ -265,7 +265,8 @@ def test_a_section_opened_elsewhere_leaves_the_next_one_shown(window):
 
 def test_every_section_open_elsewhere_still_leaves_a_message(window):
     page = window.episode_pages.get_current_episode_page()
-    for section in (page.script_tab, page.rushes_section, page.sound_design_tab, page.montage_section):
+    sections = (page.script_tab, page.rushes_section, page.sound_design_tab, page.montage_section, page.finish_section)
+    for section in sections:
         section.undock()
     assert page.section_pages.currentWidget().home.message.isVisible()
     page.montage_section.put_back()

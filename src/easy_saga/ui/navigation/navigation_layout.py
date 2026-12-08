@@ -22,7 +22,13 @@ from easy_saga.ui.common.navigation_element_drag import (
     build_list_key,
     build_section_key,
 )
-from easy_saga.ui.episode.episode_page import MONTAGE_SECTION, RUSHES_SECTION, SCRIPT_SECTION, SOUND_DESIGN_SECTION
+from easy_saga.ui.episode.episode_page import (
+    FINISH_SECTION,
+    MONTAGE_SECTION,
+    RUSHES_SECTION,
+    SCRIPT_SECTION,
+    SOUND_DESIGN_SECTION,
+)
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, VIEW_KEYS
 
 
@@ -39,7 +45,14 @@ SCRIPT_SECTION_KEY = build_section_key(SCRIPT_SECTION)
 RUSHES_SECTION_KEY = build_section_key(RUSHES_SECTION)
 SOUND_DESIGN_SECTION_KEY = build_section_key(SOUND_DESIGN_SECTION)
 MONTAGE_SECTION_KEY = build_section_key(MONTAGE_SECTION)
-SECTION_KEYS = (SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, SOUND_DESIGN_SECTION_KEY, MONTAGE_SECTION_KEY)
+FINISH_SECTION_KEY = build_section_key(FINISH_SECTION)
+SECTION_KEYS = (
+    SCRIPT_SECTION_KEY,
+    RUSHES_SECTION_KEY,
+    SOUND_DESIGN_SECTION_KEY,
+    MONTAGE_SECTION_KEY,
+    FINISH_SECTION_KEY,
+)
 SCENES_ELEMENT_KEY = "scenes"
 EPISODE_KEY_PREFIX = "episode:"
 _SCENE_KEY_PREFIX = "scene:"
@@ -78,6 +91,7 @@ NAVIGATION_ELEMENTS = (
     NavigationElement(RUSHES_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(SOUND_DESIGN_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(MONTAGE_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
+    NavigationElement(FINISH_SECTION_KEY, EPISODE_LEVEL, _ANYWHERE, Placement.TAB),
     NavigationElement(SCENES_ELEMENT_KEY, SCRIPT_LEVEL, _TREE_OR_HIDDEN, Placement.HIDDEN),
     *(
         NavigationElement(build_list_key(view_key), SCRIPT_LEVEL, _ANYWHERE, Placement.TAB)
@@ -101,6 +115,7 @@ def get_element_title(element_key: str) -> str:
         RUSHES_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Rushes"),
         SOUND_DESIGN_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Sound design"),
         MONTAGE_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Edit and Mix"),
+        FINISH_SECTION_KEY: QCoreApplication.translate("NavigationLayout", "Finish"),
         SCENES_ELEMENT_KEY: QCoreApplication.translate("NavigationLayout", "Scenes"),
         build_list_key("scene"): QCoreApplication.translate("NavigationLayout", "Scene list"),
         build_list_key("character"): QCoreApplication.translate("NavigationLayout", "Characters of the episode"),

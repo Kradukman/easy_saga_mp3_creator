@@ -1,4 +1,4 @@
-"""One episode's page: its sections Script | Rushes | Montage.
+"""One episode's page: its sections Script | Rushes | Sound design | Edit and Mix | Finish.
 
 A section is a tab, or a node of the project tree (the user's choice): the tab bar lists only the
 sections shown as tabs, and every section can be shown whatever its place. A tab dragged out goes
@@ -30,6 +30,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     build_section_key,
 )
 from easy_saga.ui.episode.episode_preparation import EpisodePreparation
+from easy_saga.ui.episode.finish.finish_section import FinishSection
 from easy_saga.ui.episode.montage.montage_section import MontageSection
 from easy_saga.ui.episode.montage.montage_tab import MontageInputs
 from easy_saga.ui.episode.montage.reaper_project_picker import ReaperProjectPicker
@@ -38,9 +39,10 @@ from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab
 
 SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION = "script", "rushes", "sound_design", "montage"
-SECTIONS = (SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION)
-# Go ▸ Script / Rushes / Sound design / Montage use these indexes (in SECTIONS order).
-SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, SOUND_DESIGN_TAB_INDEX, MONTAGE_TAB_INDEX = range(4)
+FINISH_SECTION = "finish"
+SECTIONS = (SCRIPT_SECTION, RUSHES_SECTION, SOUND_DESIGN_SECTION, MONTAGE_SECTION, FINISH_SECTION)
+# Go ▸ Script / Rushes / Sound design / Montage / Finish use these indexes (in SECTIONS order).
+SCRIPT_TAB_INDEX, RUSHES_TAB_INDEX, SOUND_DESIGN_TAB_INDEX, MONTAGE_TAB_INDEX, FINISH_TAB_INDEX = range(5)
 # Called with the right-click menu of a tab and its section, to add actions (e.g. Move to tree).
 TabMenuExtender = Callable[[QMenu, str], None]
 
@@ -79,6 +81,8 @@ class EpisodePage(QWidget):
         self._give_sources_to_playhead_follow(episode)
         self._share_reaper_project()
         self.montage_tab = self.montage_section.before_tab  # the generation of the rough montage
+        self.finish_section = self._build_finish_section(episode)
+        self.recording_setups = EpisodeRecordingSetups()  # who speaks in the episode, and their actors
         self.preparation = EpisodePreparation(
             self,
             self.rushes_tab,
@@ -104,7 +108,13 @@ class EpisodePage(QWidget):
         self._sections = dict(
             zip(
                 SECTIONS,
-                (self.script_tab, self.rushes_section, self.sound_design_tab, self.montage_section),
+                (
+                    self.script_tab,
+                    self.rushes_section,
+                    self.sound_design_tab,
+                    self.montage_section,
+                    self.finish_section,
+                ),
                 strict=True,
             )
         )
@@ -129,8 +139,8 @@ class EpisodePage(QWidget):
 
     def get_episode(self) -> Episode:
         """Everything the project saves about this episode: the script tab's part, the rushes and their transcripts,
-        the sounds proposed for its sound cues, the Reaper projects written for it."""
-        return replace(
+        the sounds proposed for its sound cues, the Reaper projects written for it, the finished episode."""
+        episode = replace(
             self.script_tab.get_episode(),
             rush_paths=self.rushes_tab.get_rush_paths(),
             rush_transcripts=self.rushes_tab.get_rush_transcripts(),
@@ -141,10 +151,13 @@ class EpisodePage(QWidget):
             plugin_chains=self.montage_section.plugin_chains.chains,
             followed_reaper_project=self.script_tab.playhead_follow.followed_path,
         )
+        return self.finish_section.save_into(episode)
 
     def set_recording_setups(self, recording_setups: EpisodeRecordingSetups) -> None:
         """The episode's characters (with their setups and actors): the Script tab shows the setups, the montage gives
-        them folders (and knows them when tidying a Reaper project), the rushes' linking uses who plays whom."""
+        them folders (and knows them when tidying a Reaper project), the rushes' linking uses who plays whom, Finish
+        proposes the actors as tags."""
+        self.recording_setups = recording_setups
         self.script_tab.set_recording_setups(recording_setups)
         self.montage_tab.set_recording_setups(recording_setups)
         self.montage_section.ongoing_tab.set_recording_setups(recording_setups)
@@ -199,6 +212,11 @@ class EpisodePage(QWidget):
             lambda: list_places(self.script_tab.state.corrected_script),
         )
 
+    def _build_finish_section(self, episode: Episode) -> FinishSection:
+        finish_section = FinishSection(episode)
+        finish_section.set_script(self.script_tab.state.corrected_script)
+        return finish_section
+
     def _read_character_stats(self) -> list[CharacterStats]:
         """The episode's characters as the script has them now (Edit and Mix ▸ Characters)."""
         return compute_character_stats(self.script_tab.state.corrected_script)
@@ -224,6 +242,7 @@ class EpisodePage(QWidget):
         design tab lists its sounds again."""
         self._give_script_to_rushes()
         self.sound_design_tab.set_script(self.script_tab.state.corrected_script)
+        self.finish_section.set_script(self.script_tab.state.corrected_script)
 
     def _give_script_to_rushes(self) -> None:
         """The chosen dialog follows at once: the lines a click gives are the new script's."""
@@ -278,7 +297,7 @@ class EpisodePage(QWidget):
             self.show_section(self._tab_sections[0])
 
     def show_tab(self, tab_index: int) -> None:
-        """Go ▸ Script / Rushes / Sound design / Montage (SCRIPT_TAB_INDEX…)."""
+        """Go ▸ Script / Rushes / Sound design / Montage / Finish (SCRIPT_TAB_INDEX…)."""
         self.show_section(SECTIONS[tab_index])
 
     def get_current_section(self) -> str:
@@ -296,6 +315,7 @@ class EpisodePage(QWidget):
             RUSHES_SECTION: self.tr("Rushes"),
             SOUND_DESIGN_SECTION: self.tr("Sound design"),
             MONTAGE_SECTION: self.tr("Edit and Mix"),
+            FINISH_SECTION: self.tr("Finish"),
         }
         for tab_index, section in enumerate(self._tab_sections):
             self.section_tab_bar.setTabText(tab_index, section_titles[section])

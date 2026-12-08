@@ -1060,5 +1060,16 @@
    "_UTF16_ENCODING"
   ],
   "inline": 0
+ },
+ "ui/episode/finish/subtitle_table.py": {
+  "named": [],
+  "inline": 2
+ },
+ "ui/episode/finish/tags_page.py": {
+  "named": [
+   "_COVER_PREVIEW_SIZE",
+   "_LARGEST_EPISODE_NUMBER"
+  ],
+  "inline": 0
  }
 }
