@@ -610,10 +610,15 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   `SrtPage.read_casting`), with `sound_listening.ClapSoundScorer` when the sound models are downloaded), `subtitle_kind_choices.py` (QSettings
   `finish/show_<kind>`), `subtitle_table.py` (`SubtitleTable(DataTable)`) whose signals go to `subtitle_editor.py`
   (`SubtitleEditor`: `core/.../subtitle_editing.py`, the shared `ui/common/dialog_picker_dialog.py` to link a row), Next
-  to check (F8), Check all, Save / Export SRT (`subtitle_timing.build_srt_segments` → `audio/srt_file.write_srt`).
+  to check (F8), Check all, Save / Export SRT (`subtitle_timing.build_srt_segments` → `audio/srt_file.write_srt`;
+  quick lines grouped, a line each with a dash, when `ui/common/finish_settings.read_is_grouping_quick_lines`, with
+  `read_timing_rules`: the user's thresholds over finish.toml's). The grouping choices are one widget,
+  `ui/common/subtitle_grouping_choices.py` (`SubtitleGroupingChoices`), shown in SRT Analysis (refreshed on show) and
+  Settings ▸ Finish (`SettingsDialog._build_finish_tab`, refreshed by `show_choices`), like `MontagePlacesChoices`.
 - Core pipeline (`core/episode/finish/`): `finish_script_items.list_finish_items` (speeches with their inline
   indications, character sounds, sound design, indications) → `transcript_alignment.align_transcript` (ordered DP on
-  candidate dialogs, then moved parts, then the parts of exchanges: `dialog_exchanges.find_exchange_parts` on the
+  candidate dialogs: bundles of heard lines in a row, `_list_line_bundles`, each measured whole, a line not the
+  dialog's words kept only when it makes the bundle more alike; then moved parts, then the parts of exchanges: `dialog_exchanges.find_exchange_parts` on the
   rushes' `dialog_parts.find_dialog_part`, `AlignedLine.part`; with voices, `character_voices.build_voice_part_chooser`
   decides close calls and one-word parts) → `character_voices` (each character's voice from its confident lines,
   `pick_speaker`, `find_line_speakers`: the characters of the added lines) → `non_spoken_placement.place_sounds`

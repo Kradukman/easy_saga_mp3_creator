@@ -181,3 +181,28 @@ def test_without_the_voice_model_the_analysis_goes_on_and_says_so(qtbot, tmp_pat
 
     assert section.save_into(_bare_episode(tmp_path)).final_voices is None
     assert "voice model" in section.srt_page.models_note_label.text()
+
+
+_QUICK_ROWS = (
+    SubtitleRow(61.42, 61.52, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Joris", "Hein ? Que…", 4),
+    SubtitleRow(61.52, 61.52, SubtitleKind.SOUND_DESIGN, SubtitleStatus.SOUND_FOUND, "", "(Bruit de sable)", 5),
+)
+
+
+def test_the_quick_lines_are_grouped_in_the_srt_unless_turned_off(qtbot, tmp_path: Path, monkeypatch):
+    audio_path = _write_mp3(tmp_path)
+    section = _build_section(
+        qtbot, tmp_path, final_audio_path=str(audio_path), final_subtitles=FinalSubtitles(_QUICK_ROWS)
+    )
+    srt_page = section.srt_page
+    srt_path = tmp_path / "Episode 1.srt"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_arguments: (str(srt_path), ""))
+
+    srt_page.export_button.click()
+    grouped = [segment.text for segment in read_srt(srt_path.read_text(encoding="utf-8"))]
+    srt_page.grouping_choices.group_check_box.setChecked(False)
+    srt_page.save_button.click()
+    apart = [segment.text for segment in read_srt(srt_path.read_text(encoding="utf-8"))]
+
+    assert grouped == ["- Joris: Hein ? Que…\n- (Bruit de sable)"]
+    assert apart == ["Joris: Hein ? Que…", "(Bruit de sable)"]

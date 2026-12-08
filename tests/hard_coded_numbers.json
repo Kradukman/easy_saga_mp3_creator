@@ -1072,5 +1072,11 @@
    "_LARGEST_EPISODE_NUMBER"
   ],
   "inline": 0
+ },
+ "ui/common/subtitle_grouping_choices.py": {
+  "named": [
+   "_SECONDS_STEP"
+  ],
+  "inline": 0
  }
 }

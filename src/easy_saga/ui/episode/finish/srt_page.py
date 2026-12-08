@@ -10,11 +10,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtGui import QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import write_srt
-from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.finish.final_analysis import compute_final_signature
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
@@ -25,10 +24,12 @@ from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ui.common.ai_models import is_voice_model_downloaded
 from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.finish_settings import read_is_grouping_quick_lines, read_timing_rules
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.sound_models import are_sound_models_downloaded
+from easy_saga.ui.common.subtitle_grouping_choices import SubtitleGroupingChoices
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.theme.spacing import apply_page_margins
 from easy_saga.ui.episode.finish.final_analysis_runner import AnalysisState, FinalAnalysisRunner
@@ -59,6 +60,7 @@ class SrtPage(DockableArea):
         self.editor = SubtitleEditor(self.table, self.player.read_playhead)
         self.runner = FinalAnalysisRunner(self)
         self.kind_choices = SubtitleKindChoices()
+        self.grouping_choices = SubtitleGroupingChoices()
         self._build_controls()
         self._build_layout()
         self._connect_parts()
@@ -66,6 +68,10 @@ class SrtPage(DockableArea):
         follow_changes(self, on_language_change=self.retranslate)
 
     # ----- What the section gives -------------------------------------------------------
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        self.grouping_choices.show_saved_choices()  # it may have changed in Settings ▸ Finish
 
     def set_audio_path(self, audio_path: Path | None) -> None:
         self._audio_path = audio_path
@@ -190,7 +196,9 @@ class SrtPage(DockableArea):
             self._write_srt(Path(chosen_path))
 
     def _write_srt(self, srt_path: Path) -> None:
-        segments = build_srt_segments(self.editor.subtitles.rows, read_shown_kinds(), get_configuration().finish.timing)
+        segments = build_srt_segments(
+            self.editor.subtitles.rows, read_shown_kinds(), read_timing_rules(), read_is_grouping_quick_lines()
+        )
         try:
             write_text_atomically(srt_path, write_srt(segments))
         except OSError as error:
@@ -228,7 +236,9 @@ class SrtPage(DockableArea):
         page_layout.addWidget(self.models_note_label)
         page_layout.addWidget(_build_flow_row(self.progress_bar, self.analyse_button, self.stop_button))
         page_layout.addWidget(
-            _build_flow_row(self.kind_choices, self.to_check_label, self.next_button, self.check_all_button)
+            _build_flow_row(
+                self.kind_choices, self.grouping_choices, self.to_check_label, self.next_button, self.check_all_button
+            )
         )
         page_layout.addWidget(self.table, stretch=1)
         page_layout.addWidget(self.save_status_label)

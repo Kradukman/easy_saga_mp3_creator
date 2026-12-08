@@ -36,6 +36,7 @@ from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_places_choices import MontagePlacesChoices
+from easy_saga.ui.common.subtitle_grouping_choices import SubtitleGroupingChoices
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
@@ -88,6 +89,7 @@ class SettingsDialog(QDialog):
         self.settings_tabs.addTab(self._build_montage_tab(), "")
         self.reaper_page = ReaperSettingsPage()
         self.settings_tabs.addTab(self.reaper_page, "")
+        self.settings_tabs.addTab(self._build_finish_tab(), "")
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
@@ -138,6 +140,7 @@ class SettingsDialog(QDialog):
         self.reuse_plugins_check_box.setChecked(read_is_plugins_reused())
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
+        self.subtitle_grouping_choices.show_saved_choices()  # Finish ▸ SRT Analysis may have changed it
         self.take_color_settings.show_saved_colors()
         self.reaper_page.show_choices()
         self.tidying_combo.setCurrentIndex(int(read_is_new_project_created_when_tidying()))
@@ -186,6 +189,7 @@ class SettingsDialog(QDialog):
             self.tr("Highlight"),
             self.tr("Edit and Mix"),
             self.tr("Reaper"),
+            self.tr("Finish"),
         )
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
@@ -293,6 +297,16 @@ class SettingsDialog(QDialog):
         montage_layout.addRow(self.tidying_label, self.tidying_combo)
         link_form_labels(montage_layout)
         return montage_tab
+
+    def _build_finish_tab(self) -> QWidget:
+        """Finish: the quick lines of the SRT grouped or not, and how (also in Finish ▸ SRT Analysis)."""
+        self.subtitle_grouping_choices = SubtitleGroupingChoices()
+        finish_tab = QWidget()
+        finish_layout = QFormLayout(finish_tab)
+        apply_page_margins(finish_layout)
+        apply_form_spacing(finish_layout)
+        finish_layout.addRow(self.subtitle_grouping_choices)
+        return finish_tab
 
     def _show_accent_color(self) -> None:
         if self._accent_color:

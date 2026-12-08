@@ -1,5 +1,6 @@
 """Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
+from easy_saga.ui.common.finish_settings import save_is_grouping_quick_lines
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
 from easy_saga.ui.application.settings_dialog import GENERAL_TAB_INDEX, MONTAGE_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
@@ -106,7 +107,7 @@ def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage
     assert settings_dialog.character_colors.swatches["bad_track"].toolTip() == "#ff0000"
 
 
-def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_and_reaper_tabs(qtbot):
+def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_reaper_and_finish_tabs(qtbot):
     window = _build_window(qtbot)
 
     settings_tabs = window.settings_dialog.settings_tabs
@@ -117,6 +118,7 @@ def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_and_reap
         "Highlight",
         "Edit and Mix",
         "Reaper",
+        "Finish",
     ]
 
 
@@ -129,3 +131,12 @@ def test_the_places_choices_are_here_and_follow_a_change_made_in_before(qtbot):
     settings_dialog.show_choices("en", "system")
 
     assert places_choices.layout_combo.currentData() == PlacesLayout.ONE_TRACK
+
+
+def test_the_finish_tab_shows_the_grouping_choices_made_in_srt_analysis(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    save_is_grouping_quick_lines(False)
+
+    settings_dialog.show_choices("en", "system")
+
+    assert not settings_dialog.subtitle_grouping_choices.group_check_box.isChecked()

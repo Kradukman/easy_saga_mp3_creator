@@ -1191,27 +1191,27 @@
 <context>
     <name>EpisodePage</name>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="314"/>
+        <location filename="../ui/episode/episode_page.py" line="318"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="315"/>
+        <location filename="../ui/episode/episode_page.py" line="319"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="316"/>
+        <location filename="../ui/episode/episode_page.py" line="320"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="317"/>
+        <location filename="../ui/episode/episode_page.py" line="321"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_page.py" line="318"/>
+        <location filename="../ui/episode/episode_page.py" line="322"/>
         <source>Finish</source>
         <translation>Finition</translation>
     </message>
@@ -5289,208 +5289,213 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="159"/>
+        <location filename="../ui/application/settings_dialog.py" line="162"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="160"/>
+        <location filename="../ui/application/settings_dialog.py" line="163"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="161"/>
+        <location filename="../ui/application/settings_dialog.py" line="164"/>
         <source>Look</source>
         <translation>Apparence de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="162"/>
+        <location filename="../ui/application/settings_dialog.py" line="165"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="163"/>
+        <location filename="../ui/application/settings_dialog.py" line="166"/>
         <source>Open themes folder</source>
         <translation>Ouvrir le dossier des thèmes</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="165"/>
+        <location filename="../ui/application/settings_dialog.py" line="168"/>
         <source>Add your own theme: put a .json theme file in this folder, then click Reload.</source>
         <translation>Ajoutez votre propre thème : placez un fichier de thème .json dans ce dossier, puis cliquez sur Recharger.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="167"/>
+        <location filename="../ui/application/settings_dialog.py" line="170"/>
         <source>Reload</source>
         <translation>Recharger</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="168"/>
+        <location filename="../ui/application/settings_dialog.py" line="171"/>
         <source>Read the theme files again</source>
         <translation>Relire les fichiers de thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="169"/>
+        <location filename="../ui/application/settings_dialog.py" line="172"/>
         <source>Appearance:</source>
         <translation>Apparence :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="170"/>
+        <location filename="../ui/application/settings_dialog.py" line="173"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="170"/>
+        <location filename="../ui/application/settings_dialog.py" line="173"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="170"/>
+        <location filename="../ui/application/settings_dialog.py" line="173"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="174"/>
+        <location filename="../ui/application/settings_dialog.py" line="177"/>
         <source>Accent color:</source>
         <translation>Couleur d&apos;accent :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="175"/>
+        <location filename="../ui/application/settings_dialog.py" line="178"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="176"/>
+        <location filename="../ui/application/settings_dialog.py" line="179"/>
         <source>Use the accent color of the theme</source>
         <translation>Utiliser la couleur d&apos;accent du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="178"/>
+        <location filename="../ui/application/settings_dialog.py" line="181"/>
         <source>Analysis</source>
         <translation>Analyse</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="179"/>
+        <location filename="../ui/application/settings_dialog.py" line="182"/>
         <source>AI analysis:</source>
         <translation>Analyse IA :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="180"/>
+        <location filename="../ui/application/settings_dialog.py" line="183"/>
         <source>AI analysis settings…</source>
         <translation>Réglages de l’analyse IA…</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="181"/>
+        <location filename="../ui/application/settings_dialog.py" line="184"/>
         <source>Take colors</source>
         <translation>Couleurs des prises</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="188"/>
+        <location filename="../ui/application/settings_dialog.py" line="191"/>
         <source>Reaper</source>
         <translation>Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="231"/>
+        <location filename="../ui/application/settings_dialog.py" line="192"/>
+        <source>Finish</source>
+        <translation>Finition</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="235"/>
         <source>Edit and Mix ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).</source>
         <translation>Montage et mixage ▸ En cours : une sauvegarde est toujours gardée dans le projet Easy Saga (aussi dans l&apos;onglet).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="195"/>
+        <location filename="../ui/application/settings_dialog.py" line="199"/>
         <source>Clip margin:</source>
         <translation>Marge des clips :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="196"/>
-        <location filename="../ui/application/settings_dialog.py" line="204"/>
+        <location filename="../ui/application/settings_dialog.py" line="200"/>
+        <location filename="../ui/application/settings_dialog.py" line="208"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="199"/>
+        <location filename="../ui/application/settings_dialog.py" line="203"/>
         <source>Every clip of the montage starts this much earlier and ends this much later than its take, so no breath or word ending is cut.</source>
         <translation>Chaque clip du montage commence autant plus tôt et finit autant plus tard que sa prise, pour ne couper ni respiration ni fin de mot.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="203"/>
+        <location filename="../ui/application/settings_dialog.py" line="207"/>
         <source>Fades:</source>
         <translation>Fondus :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="207"/>
+        <location filename="../ui/application/settings_dialog.py" line="211"/>
         <source>Every clip of the montage fades in and out over this time (0: no fade; never more than half of the clip).</source>
         <translation>Chaque clip du montage apparaît et disparaît en fondu sur cette durée (0 : pas de fondu ; jamais plus de la moitié du clip).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="211"/>
+        <location filename="../ui/application/settings_dialog.py" line="215"/>
         <source>Re-use the plugins of earlier episodes</source>
         <translation>Réutiliser les plugins des épisodes précédents</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="218"/>
+        <location filename="../ui/application/settings_dialog.py" line="222"/>
         <source>Add the sound design</source>
         <translation>Ajouter le sound design</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="184"/>
+        <location filename="../ui/application/settings_dialog.py" line="187"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="185"/>
+        <location filename="../ui/application/settings_dialog.py" line="188"/>
         <source>Shortcuts</source>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="186"/>
+        <location filename="../ui/application/settings_dialog.py" line="189"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="187"/>
+        <location filename="../ui/application/settings_dialog.py" line="190"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="214"/>
+        <location filename="../ui/application/settings_dialog.py" line="218"/>
         <source>A character (or setup) without plugins of its own in an episode uses those of the closest earlier episode (Edit and Mix ▸ Characters).</source>
         <translation>Un personnage (ou un réglage) sans plugins propres dans un épisode utilise ceux de l&apos;épisode précédent le plus proche (Montage et mixage ▸ Personnages).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="221"/>
+        <location filename="../ui/application/settings_dialog.py" line="225"/>
         <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in Edit and Mix ▸ Before).</source>
         <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans Montage et mixage ▸ Avant).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="225"/>
+        <location filename="../ui/application/settings_dialog.py" line="229"/>
         <source>Character colors:</source>
         <translation>Couleurs des personnages :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="226"/>
+        <location filename="../ui/application/settings_dialog.py" line="230"/>
         <source>Sound design colors:</source>
         <translation>Couleurs du sound design :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="227"/>
+        <location filename="../ui/application/settings_dialog.py" line="231"/>
         <source>Tidying a Reaper project:</source>
         <translation>Rangement d&apos;un projet Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="228"/>
+        <location filename="../ui/application/settings_dialog.py" line="232"/>
         <source>Edit the original project</source>
         <translation>Modifier le projet d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="229"/>
+        <location filename="../ui/application/settings_dialog.py" line="233"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="303"/>
+        <location filename="../ui/application/settings_dialog.py" line="317"/>
         <source>Theme default</source>
         <translation>Celle du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="308"/>
+        <location filename="../ui/application/settings_dialog.py" line="322"/>
         <source>Accent color</source>
         <translation>Couleur d&apos;accent</translation>
     </message>
@@ -6076,160 +6081,183 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SrtPage</name>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="156"/>
-        <location filename="../ui/episode/finish/srt_page.py" line="272"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="175"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="295"/>
         <source>Check all</source>
         <translation>Tout valider</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="157"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="176"/>
         <source>{0} rows were not checked yet. Check them all?</source>
         <translation>{0} lignes ne sont pas encore validées. Les valider toutes ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="174"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="193"/>
         <source>Export the subtitles</source>
         <translation>Exporter les sous-titres</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="174"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="193"/>
         <source>Subtitles (*.srt)</source>
         <translation>Sous-titres (*.srt)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="184"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="205"/>
         <source>The SRT could not be written: {0}</source>
         <translation>Le SRT n&apos;a pas pu être écrit : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="189"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="210"/>
         <source>{0} subtitles saved in {1}.</source>
         <translation>{0} sous-titres enregistrés dans {1}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="232"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="255"/>
         <source>Failed: {0}</source>
         <translation>Échec : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="247"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="270"/>
         <source>Subtitles</source>
         <translation>Sous-titres</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="248"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="271"/>
         <source>Analysis progress</source>
         <translation>Progression de l&apos;analyse</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="249"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="272"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="249"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="272"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="251"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="274"/>
         <source>Speech to text of the finished episode, then its dialogs and sounds found in the script (your edits and checks are kept)</source>
         <translation>Transcription de l&apos;épisode fini, puis ses dialogues et ses sons retrouvés dans le script (vos modifications et validations sont gardées)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="254"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="277"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="268"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="291"/>
         <source>{0} rows to check</source>
         <translation>{0} lignes à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="269"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="292"/>
         <source>Next to check</source>
         <translation>Suivante à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="270"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="293"/>
         <source>The next row the analysis was not sure of (F8)</source>
         <translation>La prochaine ligne dont l&apos;analyse n&apos;était pas sûre (F8)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="275"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="298"/>
         <source>Save SRT</source>
         <translation>Enregistrer le SRT</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="276"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="299"/>
         <source>Export SRT…</source>
         <translation>Exporter le SRT…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="279"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="302"/>
         <source>Check every row of the SRT first ({0} left)</source>
         <translation>Validez d&apos;abord chaque ligne du SRT (il en reste {0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="286"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="309"/>
         <source>Choose the finished episode&apos;s audio file above.</source>
         <translation>Choisissez le fichier audio de l&apos;épisode fini ci-dessus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="289"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="312"/>
         <source>The speech-to-text model is not downloaded: &lt;a href=&quot;tools&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Le modèle de transcription n&apos;est pas téléchargé : &lt;a href=&quot;tools&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="291"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="314"/>
         <source>Waiting: another file is being transcribed.</source>
         <translation>En attente : un autre fichier est en cours de transcription.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="292"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="315"/>
         <source>Speech to text of the episode…</source>
         <translation>Transcription de l&apos;épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="293"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="316"/>
         <source>Finding who speaks each line (their voices)…</source>
         <translation>Recherche de qui dit chaque ligne (leurs voix)…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="294"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="317"/>
         <source>Finding the dialogs and listening for the sounds…</source>
         <translation>Recherche des dialogues et écoute des sons…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="295"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="318"/>
         <source>Stopped.</source>
         <translation>Arrêté.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="300"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="323"/>
         <source>Not analysed yet: Analyse finds the subtitles (it can take a while).</source>
         <translation>Pas encore analysé : Analyser trouve les sous-titres (cela peut prendre un moment).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="302"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="325"/>
         <source>The script or the audio changed since the analysis: Analyse again (your edits are kept).</source>
         <translation>Le script ou l&apos;audio a changé depuis l&apos;analyse : analysez à nouveau (vos modifications sont gardées).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="303"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="326"/>
         <source>{0} subtitles.</source>
         <translation>{0} sous-titres.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="312"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="335"/>
         <source>Sounds are guessed: download the sound models (Tools ▸ Sound analysis…) to find them.</source>
         <translation>Les sons sont estimés : téléchargez les modèles de sons (Outils ▸ Analyse des sons…) pour les trouver.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="317"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="340"/>
         <source>Lines not in the script have no character: download the voice model (Tools ▸ Rush analysis…) to know who speaks them.</source>
         <translation>Les lignes absentes du script n&apos;ont pas de personnage : téléchargez le modèle de voix (Outils ▸ Analyse des rushes…) pour savoir qui les dit.</translation>
+    </message>
+</context>
+<context>
+    <name>SubtitleGroupingChoices</name>
+    <message>
+        <location filename="../ui/common/subtitle_grouping_choices.py" line="69"/>
+        <source>Group quick lines</source>
+        <translation>Regrouper les lignes rapides</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/subtitle_grouping_choices.py" line="71"/>
+        <source>Lines too quick to be read alone are shown together, one per line with a dash</source>
+        <translation>Les lignes trop rapides pour être lues seules sont affichées ensemble, une par ligne avec un tiret</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/subtitle_grouping_choices.py" line="73"/>
+        <source>At most, lines per subtitle:</source>
+        <translation>Au plus, lignes par sous-titre :</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/subtitle_grouping_choices.py" line="74"/>
+        <source>Within, seconds after the first line:</source>
+        <translation>Dans les secondes après la première ligne :</translation>
     </message>
 </context>
 <context>
