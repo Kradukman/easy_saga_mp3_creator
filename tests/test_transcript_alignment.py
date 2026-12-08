@@ -205,3 +205,18 @@ def test_a_far_dialog_is_never_taken_for_a_part():
     lines = _align(segments, far_dialogs)
 
     assert all(line.item_order != len(far_dialogs) - 1 for line in lines if line.status is Status.MATCHED)
+
+
+def test_a_dialog_heard_as_short_lines_is_measured_once_they_are_combined():
+    # "Yes !" alone, then with "Ha ha !", is less alike than before; the three combined are said alike.
+    dialogs = [("Annonceur", "Et c'est Joris qui remporte ce duel !"), ("Joris", "YES HAHA, bravo Ossatueur !")]
+    segments = [
+        SubtitleSegment(15.4, 21.3, "Et c'est Joris qui remporte ce duel !"),
+        SubtitleSegment(21.4, 21.7, "Yes !"),
+        SubtitleSegment(22.0, 22.4, "Ha ha !"),
+        SubtitleSegment(22.6, 23.7, "Bravo Satueur !"),
+    ]
+
+    lines = _align(segments, dialogs)
+
+    assert _described(lines) == [(Status.MATCHED, 0, (0,)), (Status.MATCHED, 1, (1, 2, 3))]

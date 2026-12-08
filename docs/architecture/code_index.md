@@ -369,7 +369,7 @@ Link the lines heard in the finished episode (its speech to text) to the script'
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
 - class `_Link`: Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions).
 - class `_AlignmentContext`: The words of the dialogs and heard lines, and the dialogs worth comparing with each heard line.
-  - methods: __init__, measure, is_part_of, pause_before
+  - methods: __init__, measure, measure_lines, is_part_of, pause_before
 - functions: `align_transcript()`: Every heard line and every dialog of `items`, linked or not, in the order they are heard.
 
 ## src/easy_saga/core/episode/montage/__init__.py

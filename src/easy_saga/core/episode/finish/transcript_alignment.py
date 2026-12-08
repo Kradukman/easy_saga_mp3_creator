@@ -118,14 +118,18 @@ class _AlignmentContext:
         self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs), rules.neighbour_reach)
 
     def measure(self, first_segment: int, last_segment: int, first_dialog: int, last_dialog: int) -> float:
-        """How alike the heard lines and the dialogs are; 0 at once when too few of the heard words are the dialogs'
-        (the full measure, letter by letter, is most of the alignment's time)."""
-        heard_words = [word for words in self.segment_words[first_segment : last_segment + 1] for word in words]
+        """How alike the heard lines [first, last] combined and the dialogs are (`measure_lines`)."""
+        return self.measure_lines(range(first_segment, last_segment + 1), first_dialog, last_dialog)
+
+    def measure_lines(self, segment_indexes: Sequence[int], first_dialog: int, last_dialog: int) -> float:
+        """How alike these heard lines combined and the dialogs are; 0 at once when too few of the heard words are the
+        dialogs' (the full measure, letter by letter, is most of the alignment's time)."""
+        heard_words = [word for index in segment_indexes for word in self.segment_words[index]]
         dialog_words = set().union(*self.dialog_word_sets[first_dialog : last_dialog + 1])
         shared_count = sum(1 for word in heard_words if word in dialog_words)
         if not heard_words or shared_count / len(heard_words) < self.rules.measured_smallest_shared_words:
             return 0.0
-        heard_text = " ".join(segment.text for segment in self.segments[first_segment : last_segment + 1])
+        heard_text = " ".join(self.segments[index].text for index in segment_indexes)
         dialog_text = " ".join(dialog.spoken_text for dialog in self.dialogs[first_dialog : last_dialog + 1])
         return measure_similarity(heard_text, dialog_text)
 
@@ -239,35 +243,64 @@ def _list_possible_links(context: _AlignmentContext, segment_index: int, dialog_
 
 
 def _list_sentence_links(context: _AlignmentContext, segment_index: int, dialog_index: int) -> list[_Link]:
-    """The heard lines from `segment_index`, one, two… in a row, linked to the dialog. A next line joins when it is
-    close and mostly the dialog's words, or when the whole is not less alike (names heard otherwise: "Karine !" for
-    "Karen !" is nothing alone, the whole is); the best path decides whether joining is worth it."""
+    """The bundles of heard lines from `segment_index` linked to the dialog: each bundle measured whole (line 1/3,
+    2/3, 3/3 combined first: "Yes !" + "Ha ha !" + "Bravo Satueur !" is alike to "YES HAHA, bravo Ossatueur !" though
+    the first two alone are not); the best path decides which bundle, if any, is worth it."""
     links = []
-    previous_similarity = -1.0
+    for last_segment in _list_line_bundles(context, segment_index, dialog_index):
+        similarity = context.measure(segment_index, last_segment, dialog_index, dialog_index)
+        if similarity < context.rules.smallest_similarity:
+            continue
+        if _has_useful_other_lines(context, segment_index, last_segment, dialog_index, similarity):
+            links.append(_Link(segment_index, last_segment, dialog_index, dialog_index, similarity))
+    return links
+
+
+def _has_useful_other_lines(
+    context: _AlignmentContext, first_segment: int, last_segment: int, dialog_index: int, bundle_similarity: float
+) -> bool:
+    """The bundle's lines not mostly the dialog's words belong to it: the bundle is more alike with them than without
+    them ("Ha ha !" in "Yes ! Ha ha ! Bravo Satueur !", said "YES HAHA"); not another character's line said between
+    two parts of the dialog. True when it has none, or only such lines."""
+    bundle = range(first_segment, last_segment + 1)
+    own_lines = [index for index in bundle if context.is_part_of(index, dialog_index, dialog_index)]
+    if len(own_lines) in (0, len(bundle)):
+        return True
+    return bundle_similarity > context.measure_lines(own_lines, dialog_index, dialog_index)
+
+
+def _list_line_bundles(
+    context: _AlignmentContext, first_segment: int, dialog_index: int, used_segments: frozenset[int] = frozenset()
+) -> list[int]:
+    """The last line of each bundle of heard lines from `first_segment` (one, two, three… in a row) that may say the
+    dialog: each line at most `part_largest_pause_seconds` after the one before, at most `largest_parts` lines, at most
+    `largest_other_word_parts` lines in a row not mostly the dialog's words (a name heard otherwise, "Ha ha !"), none
+    already used, and not so long that it cannot be alike any more. No likeness decides here: the bundles are measured
+    whole."""
+    last_segments = []
     other_words_count = 0  # lines in a row not mostly the dialog's words
-    last_segment = segment_index
-    while last_segment < len(context.segments) and last_segment - segment_index < context.rules.largest_parts:
-        is_next = last_segment > segment_index
-        if is_next and context.pause_before(last_segment) > context.rules.part_largest_pause_seconds:
+    heard_word_count = 0
+    # The likeness 2 × shared / (heard + dialog) reaches `smallest_similarity` only while heard ≤ dialog × (2 / s − 1).
+    largest_word_count = len(context.dialog_words[dialog_index]) * (2 / context.rules.smallest_similarity - 1)
+    last_segment = first_segment
+    while last_segment < len(context.segments) and last_segment - first_segment < context.rules.largest_parts:
+        if last_segment in used_segments:
+            break
+        if (
+            last_segment > first_segment
+            and context.pause_before(last_segment) > context.rules.part_largest_pause_seconds
+        ):
             break
         is_part = context.is_part_of(last_segment, dialog_index, dialog_index)
         other_words_count = 0 if is_part else other_words_count + 1
         if other_words_count > context.rules.largest_other_word_parts:
             break
-        similarity = context.measure(segment_index, last_segment, dialog_index, dialog_index)
-        if is_next and not is_part and similarity < previous_similarity:
+        heard_word_count += len(context.segment_words[last_segment])
+        if heard_word_count > largest_word_count:
             break
-        if similarity >= context.rules.smallest_similarity:
-            links.append(_Link(segment_index, last_segment, dialog_index, dialog_index, similarity))
-        previous_similarity = similarity
+        last_segments.append(last_segment)
         last_segment += 1
-    return links
-
-
-def _continues_dialog(context: _AlignmentContext, segment_index: int, dialog_index: int) -> bool:
-    """The next sentence of the same dialog: close to the one before, mostly the dialog's words."""
-    is_close = context.pause_before(segment_index) <= context.rules.part_largest_pause_seconds
-    return is_close and context.is_part_of(segment_index, dialog_index, dialog_index)
+    return last_segments
 
 
 def _link_if_alike(
@@ -316,20 +349,16 @@ def _find_moved_links(context: _AlignmentContext, links: list[_Link]) -> list[_L
 def _propose_moved_links(
     context: _AlignmentContext, first_segment: int, dialog_index: int, used_segments: set[int]
 ) -> list[_Link]:
-    """The links of heard lines from `first_segment` (left over, in a row) to this dialog, alike and long enough."""
+    """The bundles of heard lines from `first_segment` (left over, in a row) linked to this dialog, each measured
+    whole, alike and long enough."""
     proposals = []
-    last_segment = first_segment
-    word_count = 0
-    while last_segment < len(context.segments) and last_segment not in used_segments:
-        if last_segment > first_segment and not _continues_dialog(context, last_segment, dialog_index):
-            break
-        if last_segment - first_segment >= context.rules.largest_parts:
-            break
-        word_count += len(context.segment_words[last_segment])
+    for last_segment in _list_line_bundles(context, first_segment, dialog_index, frozenset(used_segments)):
+        word_count = sum(len(words) for words in context.segment_words[first_segment : last_segment + 1])
         similarity = context.measure(first_segment, last_segment, dialog_index, dialog_index)
-        if similarity >= context.rules.moved_smallest_similarity and word_count >= context.rules.moved_shortest_words:
+        if similarity < context.rules.moved_smallest_similarity or word_count < context.rules.moved_shortest_words:
+            continue
+        if _has_useful_other_lines(context, first_segment, last_segment, dialog_index, similarity):
             proposals.append(_Link(first_segment, last_segment, dialog_index, dialog_index, similarity))
-        last_segment += 1
     return proposals
 
 
