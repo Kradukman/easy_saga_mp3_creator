@@ -59,7 +59,7 @@ A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (
 ## src/easy_saga/audio/srt_file.py
 SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcripts.
 - uses: audio.time_code
-- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
+- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.montage.rush_tracks, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.project.transcript_storage, ml.speech_transcriber, ml.transcript_sentences, ui.common.speech_transcription, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_transcripts
 - class `SubtitleSegment`: One timed line of a transcript (seconds from the start of the audio file).
 - functions: `write_srt()`: The segments as the text of an .srt file.; `read_srt()`: The segments of an .srt text (blocks without a valid time line are skipped).
 
@@ -184,7 +184,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.episode.rushes.dialog_linking
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.episode.rushes.dialog_linking
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -270,10 +270,15 @@ The tags of the finished episode's audio file (MP3): what players show of it.
 - functions: `prefill_tags()`: The tags an episode is proposed: its own from the project, the saga's from the closest earlier tagged episode.; `fill_empty_tags()`: `tags` with its empty values taken from `proposed_tags` (the user's values are never replaced).
 - constants: SHARED_TAG_NAMES
 
+## src/easy_saga/core/episode/finish/final_analysis.py
+The finished episode's subtitles computed from its transcript and the script, in one call (run in the background).
+- uses: audio.srt_file, core.common.configuration.active, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
+- functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models.; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
+
 ## src/easy_saga/core/episode/finish/final_subtitles.py
 The finished episode's subtitles: one row per thing heard (a dialog, a sound) or per dialog cut, checked by the user.
 - uses: audio.srt_file, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment
-- used by: core.episode.finish.subtitle_timing, core.project.finish_storage, core.project.project_model
+- used by: core.episode.finish.final_analysis, core.episode.finish.subtitle_timing, core.project.finish_storage, core.project.project_model
 - class `SubtitleStatus`: Where a row comes from: how sure the analysis is.
 - class `SubtitleRow`: One subtitle.
   - methods: is_exported, build_shown_text
@@ -284,7 +289,7 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
-- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage
+- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
@@ -299,7 +304,7 @@ The tags of an MP3 file (ID3), read and written with mutagen.
 ## src/easy_saga/core/episode/finish/non_spoken_placement.py
 When the script's sounds are heard in the finished episode: character sounds, sound design, indications.
 - uses: audio.srt_file, core.common.configuration.sections, core.common.text_folding, core.episode.finish.finish_script_items, core.episode.finish.transcript_alignment
-- used by: core.episode.finish.final_subtitles
+- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles
 - class `PlacementStatus`: How a sound of the script was placed.
 - class `PlacedSound`: A sound of the script and when it is heard.
 - class `SoundScorer`: Listens to the finished episode for a sound.
@@ -326,7 +331,7 @@ The subtitles as an SRT shows them: cut to be read, on at most two short lines, 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
 - uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching
-- used by: core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
+- used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
 - class `_Link`: Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions).
@@ -566,7 +571,7 @@ The volume changes of a rush: passages made louder or quieter, never written int
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
 - uses: audio.srt_file, core.episode.script.line_anchor
-- used by: core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.place_automation, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.speech_transcription, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.playhead_follow
+- used by: core.episode.finish.final_analysis, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.place_automation, core.episode.montage.rush_tracks, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.take_kind_colors, core.episode.rushes.voice_merging, core.episode.script.playhead_lines, core.project.project_model, core.project.transcript_storage, ui.application.take_color_settings, ui.common.episode_selection, ui.common.montage_settings, ui.common.speech_transcription, ui.common.take_colors, ui.common.take_kind_presentation, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_block, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.playhead_follow
 - class `TakeKind`: What a clip of a rush is, for the montage.
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits.
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
@@ -716,7 +721,7 @@ Suggestions about character names, computed from the analysis: the user only ans
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
 - uses: core.episode.script.analysis.script_format_profile, core.episode.script.line_types, core.episode.script.loaded_script, core.episode.script.script_element_type
-- used by: core.episode.finish.finish_script_items, core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.playhead_lines, core.episode.script.proposed_names, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
+- used by: core.episode.finish.final_analysis, core.episode.finish.finish_script_items, core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.playhead_lines, core.episode.script.proposed_names, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
 - class `ClassifiedSegment`: A part of a line with one type, e.g. "(whispering)" inside a dialog line.
 - class `ClassifiedLine`: Typed segments of one script line, in reading order.
   - methods: cue_segment, is_cue_line, is_scene_heading_line, dialog_segments
