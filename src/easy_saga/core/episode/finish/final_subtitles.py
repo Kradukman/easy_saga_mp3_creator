@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
+from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind, build_part_text
 from easy_saga.core.episode.finish.non_spoken_placement import PlacedSound, PlacementStatus
 from easy_saga.core.episode.finish.transcript_alignment import AlignedLine, AlignmentStatus
 
@@ -53,6 +53,8 @@ class SubtitleRow:
         similarity: How alike the heard words and the script's are, or the sound's score.
         is_edited: Changed by the user: kept when the analysis runs again.
         is_checked: Seen and accepted by the user (or sure enough).
+        script_part: The span of its dialog's spoken words it shows (first, last), when the dialog is heard in parts
+            (an exchange); None for the whole line.
     """
 
     start_seconds: float
@@ -66,6 +68,12 @@ class SubtitleRow:
     similarity: float = 0.0
     is_edited: bool = False
     is_checked: bool = True
+    script_part: tuple[int, int] | None = None
+
+    @property
+    def script_key(self) -> tuple[int, tuple[int, int] | None] | None:
+        """Which line of the script, or which part of it, the row shows (None: not in the script)."""
+        return (self.script_line_index, self.script_part) if self.script_line_index is not None else None
 
     @property
     def is_exported(self) -> bool:
@@ -117,21 +125,19 @@ def build_subtitle_rows(
 
 
 def merge_user_edits(previous_rows: Sequence[SubtitleRow], new_rows: Sequence[SubtitleRow]) -> tuple[SubtitleRow, ...]:
-    """The new rows with the user's work kept: an edited row replaces the new row of its script line (or is added,
-    for a row not in the script), a checked row stays checked when its new row has the same text."""
-    edited_by_line = {
-        row.script_line_index: row for row in previous_rows if row.is_edited and row.script_line_index is not None
-    }
-    checked_keys = {(row.script_line_index, row.text) for row in previous_rows if row.is_checked}
+    """The new rows with the user's work kept: an edited row replaces the new row of its script line or part (or is
+    added, for a row not in the script), a checked row stays checked when its new row has the same text."""
+    edited_by_key = {row.script_key: row for row in previous_rows if row.is_edited and row.script_key is not None}
+    checked_keys = {(row.script_key, row.text) for row in previous_rows if row.is_checked}
     merged = []
     for row in new_rows:
-        if row.script_line_index in edited_by_line:
-            merged.append(edited_by_line.pop(row.script_line_index))
-        elif (row.script_line_index, row.text) in checked_keys:
+        if row.script_key in edited_by_key:
+            merged.append(edited_by_key.pop(row.script_key))
+        elif (row.script_key, row.text) in checked_keys:
             merged.append(replace(row, is_checked=True))
         else:
             merged.append(row)
-    merged += edited_by_line.values()
+    merged += edited_by_key.values()
     merged += [row for row in previous_rows if row.is_edited and row.script_line_index is None]
     merged.sort(key=lambda row: (row.start_seconds, row.end_seconds))
     return tuple(merged)
@@ -157,11 +163,12 @@ def _build_dialog_row(line: AlignedLine, items_by_order: dict[int, FinishScriptI
         item.kind,
         status,
         item.speaker,
-        item.shown_text,
+        build_part_text(item, line.part) if line.part is not None else item.shown_text,
         item.line_index,
         line.heard_text,
         line.similarity,
         is_checked=status not in _UNSURE_STATUSES,
+        script_part=line.part,
     )
 
 

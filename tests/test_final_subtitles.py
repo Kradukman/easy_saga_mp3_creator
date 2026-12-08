@@ -77,3 +77,32 @@ def test_a_new_analysis_keeps_the_users_edits_and_checks():
     assert merged[2].is_checked
     assert merged[-1] == own_row
     assert len(merged) == len(previous_rows) + 1
+
+
+_SERVER = FinishScriptItem(
+    5, 20, 20, SubtitleKind.DIALOG, "SERVEUR", "Pas de chichis ! Suivant ! Hop, voilà pour toi.",
+    "Pas de chichis ! Suivant ! (voit Karen) Hop, voilà pour toi.",
+)  # fmt: skip
+
+
+def _part_row(segment_index: int, part: tuple[int, int]) -> SubtitleRow:
+    line = AlignedLine(AlignmentStatus.MATCHED, 5, (segment_index,), segment_index, segment_index + 1, 0.9, "…", part)
+    (row,) = build_subtitle_rows([_SERVER], [line], [], [SubtitleSegment(0.0, 1.0, "…")] * 3)
+    return row
+
+
+def test_a_part_row_shows_its_words_and_the_indications_inside_them():
+    first, last = _part_row(0, (0, 2)), _part_row(2, (4, 7))
+
+    assert first.build_shown_text() == "SERVEUR: Pas de chichis"
+    assert _part_row(1, (3, 7)).text == "Suivant ! (voit Karen) Hop, voilà pour toi."
+    assert (last.text, last.script_part) == ("Hop, voilà pour toi.", (4, 7))
+
+
+def test_the_users_edit_of_one_part_stays_on_that_part():
+    first, last = _part_row(0, (0, 2)), _part_row(2, (4, 7))
+    edited_first = replace(first, text="Pas de chichis !", is_edited=True)
+
+    merged = merge_user_edits([edited_first, last], [first, last])
+
+    assert [row.text for row in merged] == ["Pas de chichis !", "Hop, voilà pour toi."]

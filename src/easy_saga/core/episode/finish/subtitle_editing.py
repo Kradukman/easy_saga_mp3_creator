@@ -96,6 +96,7 @@ def with_row_linked(subtitles: FinalSubtitles, row_index: int, item: FinishScrip
         speaker=item.speaker,
         text=item.shown_text,
         script_line_index=item.line_index,
+        script_part=None,
     )
     return _with_changed_rows(subtitles, {row_index: linked_row})
 
@@ -103,7 +104,9 @@ def with_row_linked(subtitles: FinalSubtitles, row_index: int, item: FinishScrip
 def with_row_unlinked(subtitles: FinalSubtitles, row_index: int) -> FinalSubtitles:
     """The row is not a line of the script any more: it shows what was heard (or keeps its text when nothing was)."""
     row = subtitles.rows[row_index]
-    unlinked_row = _edited(row, status=SubtitleStatus.ADDED, script_line_index=None, text=row.heard_text or row.text)
+    unlinked_row = _edited(
+        row, status=SubtitleStatus.ADDED, script_line_index=None, script_part=None, text=row.heard_text or row.text
+    )
     return _with_changed_rows(subtitles, {row_index: unlinked_row})
 
 

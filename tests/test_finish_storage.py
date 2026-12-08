@@ -21,6 +21,7 @@ def _finished_episode(episode):
         SubtitleRow(
             3.0, 3.0, SubtitleKind.SOUND_DESIGN, SubtitleStatus.SOUND_GUESSED, "", "(boum)", 6, is_checked=False
         ),
+        SubtitleRow(4.0, 5.0, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Rémi", "Je vole !", 4, script_part=(2, 3)),
     )
     tags = EpisodeTags("Épisode 1", "Piwil", "Rémi sans amis", 1, 8, "2026", "Audio drama", ("Fox", "Zoé"))
     return replace(

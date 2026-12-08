@@ -18,7 +18,7 @@ from easy_saga.core.episode.finish.episode_tags import EpisodeTags
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleRow, SubtitleStatus
 from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
 from easy_saga.core.project.project_model import Episode
-from easy_saga.core.project.transcript_storage import final_transcript_to_json, read_final_transcript
+from easy_saga.core.project.transcript_storage import final_transcript_to_json, read_final_transcript, read_word_span
 
 _FINISH_KEY = "finish"
 
@@ -68,6 +68,7 @@ def _row_to_json(row: SubtitleRow) -> dict:
         "similarity": row.similarity,
         "edited": row.is_edited,
         "checked": row.is_checked,
+        **({"part": list(row.script_part)} if row.script_part else {}),
     }
 
 
@@ -88,6 +89,7 @@ def _row_from_json(json_row: object) -> SubtitleRow | None:
             similarity=float(json_row.get("similarity", 0.0)),
             is_edited=bool(json_row.get("edited", False)),
             is_checked=bool(json_row.get("checked", False)),
+            script_part=read_word_span(json_row.get("part")),
         )
     except (KeyError, TypeError, ValueError):
         return None

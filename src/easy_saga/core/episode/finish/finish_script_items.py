@@ -13,9 +13,12 @@ A script with the names on their own lines gives the speaker to the direction li
 on their own lines after the speech's last spoken line ("(bruit de pleins de chats)") are taken out of it.
 """
 
+import difflib
 import re
 from dataclasses import dataclass
 from enum import Enum
+
+from easy_saga.core.common.text_folding import split_words, split_words_with_spans
 
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import (
@@ -82,6 +85,24 @@ def list_finish_items(analyzed_script: AnalyzedScript) -> tuple[FinishScriptItem
             items.append(_build_direction_item(len(items), occurrence))
     _add_speech_items(items, speech)
     return tuple(items)
+
+
+def build_part_text(item: FinishScriptItem, part: tuple[int, int]) -> str:
+    """What a subtitle of a part of the item shows: the words of `part` (indexes of the spoken words) as `shown_text`
+    writes them, with the indications inside the part (and those before it, for the first part)."""
+    spoken_words = split_words(item.spoken_text)
+    shown_words = split_words_with_spans(item.shown_text)
+    matcher = difflib.SequenceMatcher(None, spoken_words, [word for word, _start, _end in shown_words], autojunk=False)
+    shown_indexes: dict[int, int] = {}
+    for block in matcher.get_matching_blocks():
+        for offset in range(block.size):
+            shown_indexes[block.a + offset] = block.b + offset
+    first_word, last_word = part
+    if first_word not in shown_indexes or last_word not in shown_indexes:
+        return item.shown_text
+    start = 0 if first_word == 0 else shown_words[shown_indexes[first_word]][1]
+    end = shown_words[shown_indexes[last_word]][2]
+    return item.shown_text[start:end]
 
 
 def show_in_parentheses(direction_text: str) -> str:

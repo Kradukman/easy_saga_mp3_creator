@@ -244,7 +244,7 @@ The French and English dictionaries of `pyspellchecker`, loaded once for the who
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
@@ -290,18 +290,18 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
 - used by: core.episode.finish.final_analysis, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.project.finish_storage, core.project.project_model, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_table
 - class `SubtitleStatus`: Where a row comes from: how sure the analysis is.
 - class `SubtitleRow`: One subtitle.
-  - methods: is_exported, build_shown_text
+  - methods: script_key, is_exported, build_shown_text
 - class `FinalSubtitles`: The rows in the order they are heard, and the signature of what they were computed from (`final_signature`).
   - methods: list_rows_to_check, is_validated
-- functions: `build_subtitle_rows()`: Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound), the sounds.; `merge_user_edits()`: The new rows with the user's work kept: an edited row replaces the new row of its script line (or is added,
+- functions: `build_subtitle_rows()`: Every row, by time: the dialogs heard or cut, the lines added (but those that are a sound), the sounds.; `merge_user_edits()`: The new rows with the user's work kept: an edited row replaces the new row of its script line or part (or is
 
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
-- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
+- uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
 - used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage, ui.episode.finish.srt_page, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
-- functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
+- functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `build_part_text()`: What a subtitle of a part of the item shows: the words of `part` (indexes of the spoken words) as `shown_text`; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
 
 ## src/easy_saga/core/episode/finish/mp3_tags.py
 The tags of an MP3 file (ID3), read and written with mutagen.
@@ -1135,7 +1135,7 @@ Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, rec
 The rushes' transcripts in the project folder: one .srt file each, listed in the episode file.
 - uses: audio.srt_file, core.common.file_writing, core.episode.rushes.rush_transcript, core.project.project_model
 - used by: core.project.finish_storage, core.project.project_storage
-- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `get_final_srt_file_name()`
+- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `read_word_span()`: A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts).; `get_final_srt_file_name()`
 - constants: TRANSCRIPTS_FOLDER_NAME
 
 ## src/easy_saga/core/reaper/__init__.py

@@ -152,7 +152,9 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
     line_index = json_marks.get("line_index")
     clip_link = None
     if line_index is not None:
-        clip_link = ClipLink(int(line_index), str(json_marks.get("line_text", "")), _part_from_json(json_marks))
+        clip_link = ClipLink(
+            int(line_index), str(json_marks.get("line_text", "")), read_word_span(json_marks.get("part"))
+        )
     kind_value = json_marks.get("kind")
     take_kind = TakeKind(kind_value) if kind_value in {kind.value for kind in TakeKind} else None
     return ClipMarks(
@@ -165,9 +167,8 @@ def _clip_marks_from_json(json_marks: object) -> ClipMarks:
     )
 
 
-def _part_from_json(json_marks: dict) -> tuple[int, int] | None:
-    """The part of the dialog a clip says (none for a damaged entry, or one saved before parts)."""
-    json_part = json_marks.get("part")
+def read_word_span(json_part: object) -> tuple[int, int] | None:
+    """A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts)."""
     if isinstance(json_part, list) and len(json_part) == 2 and all(isinstance(word, int) for word in json_part):
         return (json_part[0], json_part[1])
     return None
