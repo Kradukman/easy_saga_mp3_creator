@@ -509,3 +509,57 @@ def test_with_plugins_on_folders_each_character_and_setup_folder_gets_its_own():
     assert without.character_folders[0].plugins == () and all(
         not folder.plugins for folder in without.character_folders[0].folders
     )
+
+
+def _part_clip(start_seconds, end_seconds, dialog, part, kind):
+    return SubtitleSegment(start_seconds, end_seconds, dialog.text), ClipMarks(
+        ClipLink(dialog.line_index, dialog.text, part), kind
+    )
+
+
+def _clip_places(plan):
+    """(rush start, position, track name) of every clip."""
+    return sorted(
+        (clip.rush_start_seconds, clip.position_seconds, track.name)
+        for track in plan.list_tracks()
+        for clip in track.clips
+    )
+
+
+def test_the_parts_of_a_dialog_follow_each_other_on_the_heard_track_and_their_retakes_are_stacked():
+    # Line 1/3 and 2/3 good, 3/3 failed, then the three again (the user's example of a dialog said in parts).
+    transcript = _transcript(
+        _part_clip(0, 1, DIALOGS[0], (0, 1), TakeKind.GOOD),
+        _part_clip(2, 4, DIALOGS[0], (2, 8), TakeKind.GOOD),
+        _part_clip(5, 6, DIALOGS[0], (9, 12), TakeKind.BAD),
+        _part_clip(7, 8, DIALOGS[0], (9, 12), TakeKind.GOOD),
+        _clip(10, 11, DIALOGS[1], TakeKind.GOOD),
+    )
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups())
+
+    gap = DIALOG_GAP_SECONDS
+    part_3_start = 1 + gap + 2 + gap
+    assert _clip_places(plan) == [
+        (0, 0.0, "Good take 1"),
+        (2, 1 + gap, "Good take 1"),  # the second part, after the first
+        (5, part_3_start, "Bad take 1"),  # the failed third part, an alternative of the good one
+        (7, part_3_start, "Good take 1"),
+        (10, part_3_start + 1 + gap, "Good take 1"),  # the next dialog after the last part
+    ]
+
+
+def test_the_parts_of_a_dialog_with_a_whole_take_are_an_alternative_after_it():
+    transcript = _transcript(
+        _clip(0, 5, DIALOGS[0], TakeKind.GOOD),
+        _part_clip(6, 7, DIALOGS[0], (0, 1), TakeKind.GOOD),
+        _part_clip(8, 9, DIALOGS[0], (2, 8), TakeKind.GOOD),
+    )
+
+    plan = build_montage_plan(DIALOGS, (transcript,), {}, EpisodeRecordingSetups())
+
+    assert _clip_places(plan) == [
+        (0, 0.0, "Good take 1"),  # the whole take is heard
+        (6, 0.0, "Good take 2"),  # its parts, one after the other, are an alternative
+        (8, 1 + DIALOG_GAP_SECONDS, "Good take 2"),
+    ]

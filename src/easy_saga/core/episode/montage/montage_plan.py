@@ -32,6 +32,8 @@ folder inside Characters (Characters included) the character folder color; Sound
 
 Time: the dialogs follow the script, all characters together. Every clip of a dialog starts at the same time (the
 user picks one in the editor); the next dialog starts `DIALOG_GAP_SECONDS` after the end of the longest one. A dialog
+said in parts (`montage_parts.py`) has its parts one after the other, each `DIALOG_GAP_SECONDS` after the longest take
+of the part before; the takes of one part start together and are stacked like a dialog's. A dialog
 without any clip takes no time. Each clip is widened by the margin of the options on both sides (never before the
 rush's start), its speech staying aligned with the other takes of its dialog. Outtakes, bloopers, "not a take" and
 clips linked to no dialog are left out (except with a track per rush). A sound cue takes its own time like a dialog,
@@ -56,6 +58,7 @@ from easy_saga.core.episode.montage.montage_model import (
     MontageTrack,
     TakesLayout,
 )
+from easy_saga.core.episode.montage.montage_parts import group_takes_by_part
 from easy_saga.core.episode.montage.montage_places import build_places_folder
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.place_ranges import PlacedSlot
@@ -73,8 +76,11 @@ DIALOG_GAP_SECONDS = 0.5
 _NORMAL_VOICE_SETUP_ID = ""  # the setup id of the normal voice (see recording_setups.CharacterLine)
 
 
-# The clips of one dialog, by tag, in recording order.
-_DialogClips = dict[str, list[MontageClip]]
+# The clips of one dialog (or of one part of a dialog), by tag, in recording order; None leaves a track free (the
+# parts of a dialog that also has whole takes go on the tracks after them).
+_DialogClips = dict[str, list[MontageClip | None]]
+# A dialog's clips: one group for its whole takes, then one per part (only the groups that have clips).
+_DialogGroups = list[_DialogClips]
 
 
 def build_montage_plan(
@@ -94,8 +100,10 @@ def build_montage_plan(
         dialog_lines, transcripts, gains_by_path, included_cues, sound_lengths_by_path or {}, options
     )
     clips_by_dialog = {
-        line_index: _mark_take_kinds(dialog_clips, names, options.colors)
-        for line_index, dialog_clips in clips_by_dialog.items()
+        line_index: _put_parts_after_whole_takes(
+            [_mark_take_kinds(dialog_clips, names, options.colors) for dialog_clips in dialog_groups]
+        )
+        for line_index, dialog_groups in clips_by_dialog.items()
     }
     character_folders = _build_character_folders(
         dialog_lines, transcripts, gains_by_path, recording_setups, clips_by_dialog, names, options
@@ -119,7 +127,7 @@ def _build_character_folders(
     transcripts: tuple[RushTranscript, ...],
     gains_by_path: Mapping[str, RushGain],
     recording_setups: EpisodeRecordingSetups,
-    clips_by_dialog: Mapping[int, _DialogClips],
+    clips_by_dialog: Mapping[int, _DialogGroups],
     names: MontageNames,
     options: MontageOptions,
 ) -> list[MontageFolder]:
@@ -169,14 +177,14 @@ def _place_clips(
     sound_cues: tuple[MontageSoundCue, ...],
     sound_lengths_by_path: Mapping[str, float],
     options: MontageOptions,
-) -> tuple[dict[int, _DialogClips], list[list[MontageClip]], list[PlacedSlot]]:
+) -> tuple[dict[int, _DialogGroups], list[list[MontageClip]], list[PlacedSlot]]:
     """Every dialog's included clips by tag, and every cue's sounds (cues without one left out), placed in time in
     the script's order: each dialog or cue starts after the longest clip (its end) of the one before; and the time
     each placed dialog or cue takes (its slot: where the places are heard)."""
     transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
     takes_by_dialog = list_takes_by_dialog(transcripts, dialog_lines, is_improvisation_included=True)
     slots: list[DialogLine | MontageSoundCue] = sorted([*dialog_lines, *sound_cues], key=lambda slot: slot.line_index)
-    clips_by_dialog: dict[int, _DialogClips] = {}
+    clips_by_dialog: dict[int, _DialogGroups] = {}
     clips_by_cue: list[list[MontageClip]] = []
     placed_slots: list[PlacedSlot] = []
     position_seconds = 0.0
@@ -187,18 +195,55 @@ def _place_clips(
                 clips_by_cue.append(slot_clips)
         else:
             clip_places = takes_by_dialog.get(slot.line_index, [])
-            dialog_clips = _build_dialog_clips(
+            dialog_groups = _build_dialog_groups(
                 slot, clip_places, transcripts_by_path, gains_by_path, position_seconds, options
             )
-            if dialog_clips:
-                clips_by_dialog[slot.line_index] = dialog_clips
-            slot_clips = [clip for clips in dialog_clips.values() for clip in clips]
+            if dialog_groups:
+                clips_by_dialog[slot.line_index] = dialog_groups
+            slot_clips = [clip for dialog_clips in dialog_groups for clips in dialog_clips.values() for clip in clips]
         if slot_clips:
             # A clip whose start was cut by the rush's start begins later: the slot lasts until the latest end.
             slot_end_seconds = max(clip.position_seconds + clip.length_seconds for clip in slot_clips)
             placed_slots.append(PlacedSlot(slot.line_index, position_seconds, slot_end_seconds))
             position_seconds = slot_end_seconds + DIALOG_GAP_SECONDS
     return clips_by_dialog, clips_by_cue, placed_slots
+
+
+def _build_dialog_groups(
+    dialog_line: DialogLine,
+    clip_places: list[ClipPlace],
+    transcripts_by_path: Mapping[str, RushTranscript],
+    gains_by_path: Mapping[str, RushGain],
+    position_seconds: float,
+    options: MontageOptions,
+) -> _DialogGroups:
+    """The dialog's whole takes and its first part's takes from `position_seconds`, each next part after the longest
+    take of the one before."""
+    whole_takes, part_groups = group_takes_by_part(clip_places, transcripts_by_path)
+    arguments = (transcripts_by_path, gains_by_path)
+    groups = [_build_dialog_clips(dialog_line, whole_takes, *arguments, position_seconds, options)]  # maybe empty
+    part_position_seconds = position_seconds
+    for part_places in part_groups:
+        part_clips = _build_dialog_clips(dialog_line, part_places, *arguments, part_position_seconds, options)
+        groups.append(part_clips)
+        clips = [clip for tag_clips in part_clips.values() for clip in tag_clips]
+        if clips:
+            part_end_seconds = max(clip.position_seconds + clip.length_seconds for clip in clips)
+            part_position_seconds = part_end_seconds + DIALOG_GAP_SECONDS
+    return groups if any(groups) else []
+
+
+def _put_parts_after_whole_takes(dialog_groups: _DialogGroups) -> _DialogGroups:
+    """The parts' takes on the tracks after the whole takes' (the whole take is heard; the parts are alternatives),
+    by leaving those tracks free in each part's group; the groups without clips left out."""
+    if not dialog_groups:
+        return []
+    whole_clips, *part_groups = dialog_groups
+    shifted_parts = [
+        {tag: [None] * len(whole_clips.get(tag, [])) + clips for tag, clips in part_clips.items()}
+        for part_clips in part_groups
+    ]
+    return [dialog_clips for dialog_clips in (whole_clips, *shifted_parts) if dialog_clips]
 
 
 def _build_dialog_clips(
@@ -294,22 +339,27 @@ def _build_character_folder(
     character: ProjectCharacter | None,
     speaker_dialogs: list[DialogLine],
     setup_ids: dict[int, str],
-    clips_by_dialog: Mapping[int, _DialogClips],
+    clips_by_dialog: Mapping[int, _DialogGroups],
     names: MontageNames,
     options: MontageOptions,
 ) -> MontageFolder:
     """A character's folder: its takes (`_lay_out_takes`), inside one folder per setup when it uses more than one."""
     used_setup_ids = _sort_setup_ids(set(setup_ids.values()), character)
     if len(used_setup_ids) == 1:
-        dialog_clips = [clips_by_dialog.get(dialog_line.line_index, {}) for dialog_line in speaker_dialogs]
+        dialog_clips = [
+            dialog_group
+            for dialog_line in speaker_dialogs
+            for dialog_group in clips_by_dialog.get(dialog_line.line_index, [])
+        ]
         return _lay_out_takes(character_name, character_name, dialog_clips, names, options)
     setups_by_id = {setup.setup_id: setup for setup in character.recording_setups} if character else {}
     setup_folders = []
     for setup_id in used_setup_ids:
         dialog_clips = [
-            clips_by_dialog.get(dialog_line.line_index, {})
+            dialog_group
             for dialog_line in speaker_dialogs
             if setup_ids[dialog_line.line_index] == setup_id
+            for dialog_group in clips_by_dialog.get(dialog_line.line_index, [])
         ]
         setup = setups_by_id.get(setup_id)
         setup_name = setup.name if setup else names.normal_voice
@@ -390,7 +440,7 @@ def _mark_take_kinds(dialog_clips: _DialogClips, names: MontageNames, colors: Mo
     tag_labels = {GOOD_TAG: names.good_label, BAD_TAG: names.bad_label, IMPROVISATION_TAG: names.improvisation_label}
     tag_colors = {GOOD_TAG: colors.good_track, BAD_TAG: colors.bad_track, IMPROVISATION_TAG: colors.improvisation_track}
     return {
-        tag: [replace(clip, name=f"{tag_labels[tag]}: {clip.name}", color=tag_colors[tag]) for clip in clips]
+        tag: [replace(clip, name=f"{tag_labels[tag]}: {clip.name}", color=tag_colors[tag]) for clip in clips if clip]
         for tag, clips in dialog_clips.items()
     }
 
@@ -408,6 +458,9 @@ def _build_sound_design_folder(clips_by_cue: list[list[MontageClip]], names: Mon
     return MontageFolder(names.sound_design, tracks=tracks)
 
 
-def _take_clips_at(clip_lists: list[list[MontageClip]], track_number: int) -> tuple[MontageClip, ...]:
-    """The clip at `track_number` of each dialog that has that many (track 0: every dialog's first clip)."""
-    return tuple(clips[track_number] for clips in clip_lists if len(clips) > track_number)
+def _take_clips_at(clip_lists: list[list[MontageClip | None]], track_number: int) -> tuple[MontageClip, ...]:
+    """The clip at `track_number` of each dialog that has that many (track 0: every dialog's first clip; a free place,
+    None, gives none)."""
+    return tuple(
+        clips[track_number] for clips in clip_lists if len(clips) > track_number and clips[track_number] is not None
+    )
