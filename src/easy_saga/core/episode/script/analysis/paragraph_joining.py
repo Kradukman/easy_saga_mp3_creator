@@ -25,7 +25,7 @@ from easy_saga.core.episode.script.analysis.script_line_markers import (
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_line import ScriptLine
 
-_OPENING_BRACKETS = ("(", "[", "{")
+_OPENING_BRACKETS = ("(", "[", "{", "<")
 # Same threshold as the format profile: a real character speaks at least this many times.
 _MIN_CUES_OF_A_SPEAKING_CHARACTER = 3
 # Styles where a cue is found in the text itself (the others give no cue to check).

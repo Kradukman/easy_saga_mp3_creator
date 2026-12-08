@@ -34,8 +34,8 @@ from easy_saga.core.episode.script.analysis.script_line_markers import (
     is_writer_note,
 )
 
-# "(whispering)" or "[door creaks]" inside a dialog line.
-_INLINE_DIRECTION_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]")
+# "(whispering)", "[door creaks]" or "<thud>" inside a dialog line.
+_INLINE_DIRECTION_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]|<[^>]*>")
 # Final Draft / Fountain element types that are not handled as cue or dialog.
 _NATIVE_TYPES_BY_FDX_TYPE = {
     "Scene Heading": ScriptElementType.SCENE,
@@ -244,7 +244,7 @@ def _classify_native_line(
 
 
 def _split_dialog_text(line_text: str, start: int, end: int) -> list[ClassifiedSegment]:
-    """Dialog segments, with "(…)" / "[…]" parts classified as directions."""
+    """Dialog segments, with "(…)" / "[…]" / "<…>" parts classified as directions."""
     segments = []
     dialog_start = start
     for direction_match in _INLINE_DIRECTION_PATTERN.finditer(line_text, start, end):

@@ -189,3 +189,19 @@ def test_a_native_place_paragraph_is_a_place():
     ]
     _profile, classified_lines, _character_names = _classify(lines)
     assert classified_lines[2].segments[0].element_type == Type.PLACE
+
+
+def test_angle_brackets_mark_directions_like_parentheses():
+    lines = [
+        ScriptLine(text="KAREN -- Bonjour."),
+        ScriptLine(text="SERVEUR -- Salut."),
+        ScriptLine(text="KAREN -- Ah <bruit de papier> merci."),
+        ScriptLine(text="SERVEUR -- De rien."),
+        ScriptLine(text="KAREN -- Au revoir."),
+        ScriptLine(text="<explosion sourde>"),
+    ]
+    _profile, classified_lines, _names = _classify(lines)
+
+    typed_inline = _typed_texts(lines, classified_lines[2])
+    assert typed_inline[2:] == [(Type.SOUND_DESIGN, "<bruit de papier>"), (Type.DIALOG, "merci.")]
+    assert classified_lines[5].segments[0].element_type == Type.SOUND_DESIGN

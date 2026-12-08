@@ -10,8 +10,8 @@ from easy_saga.core.episode.script.analysis.script_line_classifier import classi
 from easy_saga.core.episode.script.loading.script_loader import load_script
 
 # Bumped when the rules type lines differently: an episode saved with older rules is classified again when opened
-# (2: the glossary recognises sound design and places).
-RULES_VERSION = 2
+# (2: the glossary recognises sound design and places; 3: "<…>" is a direction, like "(…)").
+RULES_VERSION = 3
 
 
 def analyze_script(path: Path) -> AnalyzedScript:

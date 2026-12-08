@@ -16,7 +16,8 @@ _HEADING_STYLE_PATTERN = re.compile(r"^(heading|titre)\s*\d", re.IGNORECASE)
 _MAX_HEADING_WORDS = 8
 _NOTE_PREFIX = "//"
 # Opening character -> closing character of a direction written in brackets.
-_DIRECTION_ENCLOSURES = {"(": ")", "[": "]", "{": "}"}
+# "<explosion>" is how some writers note their sound design.
+_DIRECTION_ENCLOSURES = {"(": ")", "[": "]", "{": "}", "<": ">"}
 # A direction opened and not closed on its line is looked for over at most this many more lines.
 _MAX_DIRECTION_CONTINUATION_LINES = 10
 
@@ -59,7 +60,7 @@ def looks_like_direction(script_line: ScriptLine) -> bool:
 def find_multiline_direction_lines(lines: tuple[ScriptLine, ...]) -> set[int]:
     """Indexes of the lines of directions written over several paragraphs: "[On voit…" … "…le canap’]".
 
-    A line starting with "(", "[" or "{" that does not close it opens such a direction; it ends on the
+    A line starting with "(", "[", "{" or "<" that does not close it opens such a direction; it ends on the
     line that closes it. A blank line, or no closing within a few lines, means it was a typo: no direction.
     """
     direction_line_indexes: set[int] = set()
