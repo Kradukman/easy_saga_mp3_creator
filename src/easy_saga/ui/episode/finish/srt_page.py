@@ -236,10 +236,9 @@ class SrtPage(DockableArea):
         page_layout.addWidget(self.models_note_label)
         page_layout.addWidget(_build_flow_row(self.progress_bar, self.analyse_button, self.stop_button))
         page_layout.addWidget(
-            _build_flow_row(
-                self.kind_choices, self.grouping_choices, self.to_check_label, self.next_button, self.check_all_button
-            )
+            _build_flow_row(self.kind_choices, self.to_check_label, self.next_button, self.check_all_button)
         )
+        page_layout.addWidget(self.grouping_choices)  # a form taller than a row: on its own line
         page_layout.addWidget(self.table, stretch=1)
         page_layout.addWidget(self.save_status_label)
         page_layout.addWidget(_build_flow_row(self.save_button, self.export_button))

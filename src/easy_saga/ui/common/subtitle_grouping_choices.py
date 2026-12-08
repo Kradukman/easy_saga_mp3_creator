@@ -42,6 +42,7 @@ class SubtitleGroupingChoices(QWidget):
         self.lines_label, self.seconds_label = QLabel(), QLabel()
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.FieldsStayAtSizeHint)  # small numbers: small fields
         form.addRow(self.group_check_box)
         form.addRow(self.lines_label, self.lines_spin_box)
         form.addRow(self.seconds_label, self.seconds_spin_box)
