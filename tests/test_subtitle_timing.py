@@ -97,3 +97,15 @@ def test_a_long_line_or_a_far_line_stays_alone():
 
     far_rules = replace(_rules(), group_largest_seconds=0.5)
     assert len(build_srt_segments(_QUICK_ROWS, _EVERY_KIND, far_rules, is_grouped=True)) == 3
+
+
+def test_a_sound_found_without_its_length_never_shows_over_the_next_subtitle():
+    rows = [
+        _row(10.0, 10.0, "(Cri de victoire)", "Ossatueur", SubtitleKind.CHARACTER_SOUND),
+        _row(11.0, 13.0, "Bravo !"),
+    ]
+
+    sound, dialog = build_srt_segments(rows, _EVERY_KIND, _rules())
+
+    assert sound.end_seconds == 11.0 - _rules().smallest_gap_seconds
+    assert dialog.start_seconds == 11.0

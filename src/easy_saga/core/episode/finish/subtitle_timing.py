@@ -7,7 +7,7 @@ Each row of the table becomes one or more subtitles:
 - a part is written on one line, or two lines cut between words as near the middle as they fit;
 - it shows at least `smallest_display_seconds` and long enough to be read (`reading_characters_per_second`), at most
   `largest_display_seconds`, but is never stretched over the next one (a line heard that short stays that short);
-  a sound found without a length shows `sound_display_seconds`.
+  a sound found without a length shows `sound_display_seconds`, as long as the next subtitle leaves it.
 
 Grouped quick lines (`is_grouped`): lines too quick to be read alone (the next one starts before the subtitle could be
 read) are shown together, one per line with a dash ("- Joris: Hein ? Que…" / "- (Bruit de sable qui bouge)"), at
@@ -69,9 +69,7 @@ def _cut_row(row: SubtitleRow, rules: TimingRules) -> list[SubtitleSegment]:
     text_parts = _cut_text(
         " ".join(row.text.split()), max(rules.largest_line_characters // 2, largest_characters - len(prefix))
     )
-    end_seconds = (
-        row.end_seconds if row.end_seconds > row.start_seconds else row.start_seconds + rules.sound_display_seconds
-    )
+    end_seconds = max(row.end_seconds, row.start_seconds)  # a sound found without a length keeps none here
     total_length = sum(len(text_part) for text_part in text_parts) or 1
     segments = []
     part_start = row.start_seconds
@@ -154,6 +152,8 @@ def _time_parts(parts: Sequence[SubtitleSegment], rules: TimingRules) -> list[Su
     timed = []
     for part_index, part in enumerate(parts):
         shortest_seconds = _measure_reading_seconds([part.text], rules)
+        if part.end_seconds <= part.start_seconds:  # a sound found without its length
+            shortest_seconds = max(shortest_seconds, rules.sound_display_seconds)
         end_seconds = min(
             max(part.end_seconds, part.start_seconds + shortest_seconds),
             part.start_seconds + rules.largest_display_seconds,
