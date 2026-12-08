@@ -22,7 +22,11 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.episode.finish.final_analysis import align_transcript_with, analyze_final_episode
+from easy_saga.core.episode.finish.final_analysis import (
+    TextEmbedderMaker,
+    align_transcript_with,
+    analyze_final_episode,
+)
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.episode.finish.heard_voices import HeardVoices, build_heard_voices
 from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
@@ -32,6 +36,7 @@ from easy_saga.ml.voice_embedder import VoiceEmbedder
 from easy_saga.ui.common.ai_models import (
     get_chosen_voice_model,
     get_shared_voice_embedder,
+    get_text_embedder_maker,
     is_speech_model_downloaded,
     is_voice_model_downloaded,
 )
@@ -172,6 +177,7 @@ class FinalAnalysisRunner(QObject):
             self._progress_signals,
             self._voices,
             self._casting,
+            get_text_embedder_maker(),
         )
         run_number = self._run_number
         task.signals.succeeded.connect(lambda subtitles: self._on_analysed(run_number, subtitles))
@@ -247,6 +253,7 @@ def _run_analysis(
     progress_signals: ProgressSignals,
     voices: HeardVoices | None,
     actor_ids_by_speaker: dict[str, str],
+    make_text_embedder: TextEmbedderMaker | None,
 ) -> FinalSubtitles:
     """Run on a worker thread: only emits signals."""
     scorer = None
@@ -265,6 +272,7 @@ def _run_analysis(
         partial(run_in_python_process, align_transcript_with),
         voices,
         actor_ids_by_speaker,
+        make_text_embedder,
     )
     if sound_models is not None:
         sound_models.word_cache.save()  # the words' vectors found this time

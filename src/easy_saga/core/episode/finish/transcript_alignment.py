@@ -11,7 +11,10 @@ script's order; but parts of the script were moved, cut, or added at the recordi
    heard line (or follow its neighbours') are tried: the rest is left at once.
 2. **Moved.** The heard lines left over are compared with the dialogs left over, best likeness first: a moved part.
    Short lines are never moved: "oui" could be any "oui".
-3. **The rest.** Heard lines left: added (their own text, to check). Dialogs left: cut (shown, never in the SRT).
+3. **Exchanges and gaps.** Parts of dialogs said between other lines (`dialog_exchanges.py`); the dialogs missing
+   between two linked in order, among the lines left there (`gap_filling.py`): heard in bits, by the voices, or said
+   in other words (a variation, with the text model: VARIED).
+4. **The rest.** Heard lines left: added (their own text, to check). Dialogs left: cut (shown, never in the SRT).
 
 The likeness is the rushes' (`dialog_matching.measure_similarity`: words, or letters when said alike).
 """
@@ -22,12 +25,14 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import AlignmentRules
 from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, PartChooser, find_exchange_parts
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
-from easy_saga.core.episode.finish.gap_filling import GapAnchor, GapScript, LineVoice, fill_gaps
+from easy_saga.core.episode.finish.gap_filling import GapAnchor, GapMeaning, GapScript, LineVoice, fill_gaps
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
 from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
+from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder
 
 
 # Given the lines linked before the exchanges and the dialogs (items), how a line's part is chosen.
@@ -40,9 +45,14 @@ class AlignmentStatus(Enum):
     """How a heard line and a dialog were found to go together."""
 
     MATCHED = "matched"  # in the script's order
+    VARIED = "varied"  # in the script's order, said in other words (a variation, found by its meaning)
     MOVED = "moved"  # elsewhere than in the script
     ADDED = "added"  # heard, not in the script
     REMOVED = "removed"  # in the script, not heard
+
+
+# The statuses of a dialog heard in the script's order (its words, or other words).
+IN_ORDER_STATUSES = frozenset({AlignmentStatus.MATCHED, AlignmentStatus.VARIED})
 
 
 @dataclass(frozen=True)
@@ -82,6 +92,7 @@ class _Link:
     similarity: float
     part: tuple[int, int] | None = None
     segment_indexes: tuple[int, ...] | None = None
+    is_variation: bool = False
 
     def list_segments(self) -> tuple[int, ...]:
         return self.segment_indexes or tuple(range(self.first_segment, self.last_segment + 1))
@@ -93,13 +104,14 @@ def align_transcript(
     rules: AlignmentRules,
     make_part_chooser: "PartChooserMaker | None" = None,
     make_line_voice: "LineVoiceMaker | None" = None,
+    embed_texts: TextsEmbedder | None = None,
 ) -> tuple[AlignedLine, ...]:
     """Every heard line and every dialog of `items`, linked or not, in the order they are heard.
 
     A cut dialog comes right after the line heard before it in the script's order. `make_part_chooser`: given the
     lines linked before the exchanges and the dialogs, how a line's part is chosen (with the voices); None: the most
     alike part long enough. `make_line_voice`: the same way, each heard line's character from its voice, for the gaps
-    (`gap_filling.py`); None: no voice known."""
+    (`gap_filling.py`); None: no voice known. `embed_texts`: the text model, for the variations (None: none)."""
     dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and normalize_words(item.spoken_text)]
     context = _AlignmentContext(dialogs, segments, rules)
     links_in_order = _find_links_in_order(context)
@@ -109,7 +121,7 @@ def align_transcript(
     exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links], choose_part)
     links_in_order = _with_part_spans(context, links_in_order, exchange_links)
     line_voice = make_line_voice(lines_so_far, dialogs) if make_line_voice is not None else None
-    gap_links = _find_gap_links(context, links_in_order, moved_links, exchange_links, line_voice)
+    gap_links = _find_gap_links(context, links_in_order, moved_links, exchange_links, (line_voice, embed_texts))
     gap_dialogs = {link.first_dialog for link in gap_links}
     exchange_links = [link for link in exchange_links if link.first_dialog not in gap_dialogs]  # heard whole now
     return _build_aligned_lines(context, [*links_in_order, *exchange_links, *gap_links], moved_links)
@@ -407,10 +419,12 @@ def _find_gap_links(
     links_in_order: list[_Link],
     moved_links: list[_Link],
     exchange_links: list[_Link],
-    line_voice: LineVoice | None,
+    helpers: tuple[LineVoice | None, TextsEmbedder | None],
 ) -> list[_Link]:
-    """The dialogs missing between two dialogs linked in order, found among the lines left there (`gap_filling.py`);
-    a dialog heard only in parts there may be found whole (its parts' links are then dropped by the caller)."""
+    """The dialogs missing between two dialogs linked in order, found among the lines left there (`gap_filling.py`),
+    with the lines' voices and the text model when given; a dialog heard only in parts there may be found whole (its
+    parts' links are then dropped by the caller)."""
+    line_voice, embed_texts = helpers
     anchors = [
         GapAnchor(link.first_segment, link.last_segment, link.first_dialog)
         for link in links_in_order
@@ -430,7 +444,8 @@ def _find_gap_links(
         [dialog.spoken_text for dialog in context.dialogs],
         [dialog.speaker for dialog in context.dialogs],
     )
-    gap_links = fill_gaps(script, anchors, used_segments, used_dialogs, context.rules, line_voice, part_lines)
+    meaning = _build_gap_meaning(context, frozenset(used_segments), embed_texts) if embed_texts is not None else None
+    gap_links = fill_gaps(script, anchors, used_segments, used_dialogs, context.rules, line_voice, part_lines, meaning)
     return [
         _Link(
             found.segment_indexes[0],
@@ -439,9 +454,23 @@ def _find_gap_links(
             found.dialog_index,
             found.similarity,
             segment_indexes=found.segment_indexes,
+            is_variation=found.is_variation,
         )
         for found in gap_links
     ]
+
+
+def _build_gap_meaning(
+    context: _AlignmentContext, used_segments: frozenset[int], embed_texts: TextsEmbedder
+) -> GapMeaning:
+    """The variations are looked for on the alignment's own bundles, by Rushes' improvisation rule."""
+    improvisation_rules = get_configuration().rushes.improvisation
+    return GapMeaning(
+        lambda first_segment, dialog_index: _list_line_bundles(context, first_segment, dialog_index, used_segments),
+        embed_texts,
+        improvisation_rules.meaning_margin,
+        improvisation_rules.meaning_neighbour_dialogs,
+    )
 
 
 def _with_part_spans(context: _AlignmentContext, links: list[_Link], exchange_links: list[_Link]) -> list[_Link]:
@@ -495,6 +524,7 @@ def _build_aligned_lines(
 
 def _build_linked_lines(context: _AlignmentContext, link: _Link, status: AlignmentStatus) -> list[AlignedLine]:
     """One line per dialog of the link; a heard line holding several dialogs shares its time by their lengths."""
+    status = AlignmentStatus.VARIED if link.is_variation else status
     segment_indexes = link.list_segments()
     linked_segments = [context.segments[index] for index in segment_indexes]
     heard_text = " ".join(segment.text for segment in linked_segments)
@@ -527,9 +557,7 @@ def _share_time(start_seconds: float, end_seconds: float, lengths: list[int]) ->
 
 def _build_removed_lines(context: _AlignmentContext, heard_lines: list[AlignedLine]) -> list[AlignedLine]:
     """The dialogs no line was linked to, each at the end of the last dialog before it that was heard in order."""
-    ends_by_order = {
-        line.item_order: line.end_seconds for line in heard_lines if line.status is AlignmentStatus.MATCHED
-    }
+    ends_by_order = {line.item_order: line.end_seconds for line in heard_lines if line.status in IN_ORDER_STATUSES}
     removed_lines = []
     last_end_seconds = 0.0
     linked_orders = {line.item_order for line in heard_lines}

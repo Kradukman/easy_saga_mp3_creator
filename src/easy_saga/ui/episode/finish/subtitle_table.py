@@ -178,6 +178,7 @@ class SubtitleTable(DataTable):
             return self.tr("Edited")
         names = {
             SubtitleStatus.MATCHED: self.tr("In order {0} %").format(round(row.similarity * 100)),
+            SubtitleStatus.VARIED: self.tr("Variation"),
             SubtitleStatus.MOVED: self.tr("Moved {0} %").format(round(row.similarity * 100)),
             SubtitleStatus.ADDED: self.tr("Not in the script"),
             SubtitleStatus.REMOVED: self.tr("Not heard"),
@@ -191,6 +192,10 @@ class SubtitleTable(DataTable):
         explanations = {
             SubtitleStatus.MATCHED: self.tr(
                 "Heard in the script's order; the percentage says how alike the words are."
+            ),
+            SubtitleStatus.VARIED: self.tr(
+                "Said in other words than the script (its meaning is the dialog's): the words heard are shown, "
+                "with the dialog's character."
             ),
             SubtitleStatus.MOVED: self.tr("Heard elsewhere than in the script: check its place."),
             SubtitleStatus.ADDED: self.tr("Heard but not in the script: the words heard are shown."),

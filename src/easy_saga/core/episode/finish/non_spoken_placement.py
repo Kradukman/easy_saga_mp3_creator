@@ -21,7 +21,7 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import PlacementRules
 from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
-from easy_saga.core.episode.finish.transcript_alignment import AlignedLine, AlignmentStatus
+from easy_saga.core.episode.finish.transcript_alignment import IN_ORDER_STATUSES, AlignedLine, AlignmentStatus
 
 # The sounds a short added line can be: a character's cries. Not an indication of no one: "(transition)" or "(en même
 # temps que la réplique du gars)" took the lines heard near them on the samples.
@@ -174,7 +174,7 @@ def _list_anchors(aligned_lines: Sequence[AlignedLine]) -> list[tuple[int, float
     anchors = [
         (line.item_order, line.start_seconds, line.end_seconds)
         for line in aligned_lines
-        if line.status is AlignmentStatus.MATCHED and line.item_order is not None
+        if line.status in IN_ORDER_STATUSES and line.item_order is not None
     ]
     return sorted(anchors)
 

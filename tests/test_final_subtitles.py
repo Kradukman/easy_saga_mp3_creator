@@ -106,3 +106,12 @@ def test_the_users_edit_of_one_part_stays_on_that_part():
     merged = merge_user_edits([edited_first, last], [first, last])
 
     assert [row.text for row in merged] == ["Pas de chichis !", "Hop, voilà pour toi."]
+
+
+def test_a_variation_shows_the_words_heard_by_the_dialog_s_character_and_needs_no_check():
+    line = AlignedLine(AlignmentStatus.VARIED, 0, (0,), 0.0, 2.0, 0.33, "J'arrive madame, je fonce !")
+    (row,) = build_subtitle_rows(_ITEMS[:1], [line], [], [SubtitleSegment(0.0, 2.0, "J'arrive madame, je fonce !")])
+
+    assert (row.status, row.build_shown_text()) == (SubtitleStatus.VARIED, "Rémi: J'arrive madame, je fonce !")
+    assert row.script_line_index == 10 and row.is_checked  # never blocks the SRT
+    assert FinalSubtitles((row,)).is_validated(frozenset(SubtitleKind))

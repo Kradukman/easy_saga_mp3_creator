@@ -22,7 +22,7 @@ The user's links and kinds are never changed; the automatic kinds are made again
 
 import difflib
 import statistics
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 
 from easy_saga.core.common.configuration.active import get_configuration
@@ -106,6 +106,23 @@ def is_variation_of_dialog(clip_text: str, dialog_text: str) -> bool:
         tag in ("replace", "delete") and clip_start >= first_matched_word and clip_end <= after_last_matched_word
         for tag, clip_start, clip_end, _dialog_start, _dialog_end in sequence_matcher.get_opcodes()
     )
+
+
+def measure_meaning_margin(
+    embed_texts: TextsEmbedder, text: str, dialog_texts: Sequence[str], dialog_position: int, neighbour_count: int
+) -> float | None:
+    """How much closer in meaning `text` is to the dialog at `dialog_position` than to the dialogs around it (the
+    median of up to `neighbour_count` on each side); None when it has no neighbour. Rushes' improvisations, Finish's
+    variations."""
+    first_position = max(0, dialog_position - neighbour_count)
+    last_position = min(len(dialog_texts), dialog_position + neighbour_count + 1)
+    neighbour_positions = [position for position in range(first_position, last_position) if position != dialog_position]
+    if not neighbour_positions:
+        return None
+    compared_texts = [dialog_texts[position] for position in [dialog_position, *neighbour_positions]]
+    text_vector, *dialog_vectors = embed_texts([text, *compared_texts])
+    similarities = [dot(text_vector, dialog_vector) for dialog_vector in dialog_vectors]
+    return similarities[0] - statistics.median(similarities[1:])
 
 
 def has_talk_words(clip_text: str) -> bool:
@@ -230,17 +247,10 @@ class _ImprovisationDetector:
         """How much closer in meaning the clip is to the current dialog than to the dialogs around (None: no model)."""
         if self._embed_texts is None:
             return None
-        first_position = max(0, current_position - _get_rules().meaning_neighbour_dialogs)
-        last_position = min(len(self._dialog_lines), current_position + _get_rules().meaning_neighbour_dialogs + 1)
-        neighbour_positions = [
-            position for position in range(first_position, last_position) if position != current_position
-        ]
-        if not neighbour_positions:
-            return None
-        compared_texts = [self._dialog_lines[position].text for position in [current_position, *neighbour_positions]]
-        clip_vector, *dialog_vectors = self._embed_texts([clip_text, *compared_texts])
-        similarities = [dot(clip_vector, dialog_vector) for dialog_vector in dialog_vectors]
-        return similarities[0] - statistics.median(similarities[1:])
+        dialog_texts = [dialog_line.text for dialog_line in self._dialog_lines]
+        return measure_meaning_margin(
+            self._embed_texts, clip_text, dialog_texts, current_position, _get_rules().meaning_neighbour_dialogs
+        )
 
 
 def _is_automatic(clip_marks: ClipMarks) -> bool:

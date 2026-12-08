@@ -565,22 +565,22 @@
 <context>
     <name>AutomaticAnalysis</name>
     <message>
-        <location filename="../ui/common/ai_models.py" line="104"/>
+        <location filename="../ui/common/ai_models.py" line="105"/>
         <source>Analyse new rushes automatically</source>
         <translation>Analyser automatiquement les nouveaux rushes</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="137"/>
+        <location filename="../ui/common/ai_models.py" line="138"/>
         <source>Analyse completeness automatically</source>
         <translation>Analyser automatiquement la complétude</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="141"/>
+        <location filename="../ui/common/ai_models.py" line="142"/>
         <source>On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush</source>
         <translation>Activé : chaque rush montre quelle part de ses personnages est enregistrée. Désactivé : cliquez sur Analyser la complétude dans un rush</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="148"/>
+        <location filename="../ui/common/ai_models.py" line="149"/>
         <source>On: each rush added is transcribed and its voices found. Off: click Analyse on a rush</source>
         <translation>Activé : chaque rush ajouté est transcrit et ses voix trouvées. Désactivé : cliquez sur Analyser dans un rush</translation>
     </message>
@@ -6117,158 +6117,158 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SrtPage</name>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="176"/>
-        <location filename="../ui/episode/finish/srt_page.py" line="297"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="177"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="298"/>
         <source>Check all</source>
         <translation>Tout valider</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="177"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="178"/>
         <source>{0} rows were not checked yet. Check them all?</source>
         <translation>{0} lignes ne sont pas encore validées. Les valider toutes ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="194"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="195"/>
         <source>Export the subtitles</source>
         <translation>Exporter les sous-titres</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="194"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="195"/>
         <source>Subtitles (*.srt)</source>
         <translation>Sous-titres (*.srt)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="206"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="207"/>
         <source>The SRT could not be written: {0}</source>
         <translation>Le SRT n&apos;a pas pu être écrit : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="211"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="212"/>
         <source>{0} subtitles saved in {1}.</source>
         <translation>{0} sous-titres enregistrés dans {1}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="257"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="258"/>
         <source>Failed: {0}</source>
         <translation>Échec : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="272"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="273"/>
         <source>Subtitles</source>
         <translation>Sous-titres</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="273"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="274"/>
         <source>Analysis progress</source>
         <translation>Progression de l&apos;analyse</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="274"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="275"/>
         <source>Analyse again</source>
         <translation>Analyser à nouveau</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="274"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="275"/>
         <source>Analyse</source>
         <translation>Analyser</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="276"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="277"/>
         <source>Speech to text of the finished episode, then its dialogs and sounds found in the script (your edits and checks are kept)</source>
         <translation>Transcription de l&apos;épisode fini, puis ses dialogues et ses sons retrouvés dans le script (vos modifications et validations sont gardées)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="279"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="280"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="293"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="294"/>
         <source>{0} rows to check</source>
         <translation>{0} lignes à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="294"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="295"/>
         <source>Next to check</source>
         <translation>Suivante à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="295"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="296"/>
         <source>The next row the analysis was not sure of (F8)</source>
         <translation>La prochaine ligne dont l&apos;analyse n&apos;était pas sûre (F8)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="300"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="301"/>
         <source>Save SRT</source>
         <translation>Enregistrer le SRT</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="301"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="302"/>
         <source>Export SRT…</source>
         <translation>Exporter le SRT…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="304"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="305"/>
         <source>Check every row of the SRT first ({0} left)</source>
         <translation>Validez d&apos;abord chaque ligne du SRT (il en reste {0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="311"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="312"/>
         <source>Choose the finished episode&apos;s audio file above.</source>
         <translation>Choisissez le fichier audio de l&apos;épisode fini ci-dessus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="314"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="315"/>
         <source>The speech-to-text model is not downloaded: &lt;a href=&quot;tools&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>Le modèle de transcription n&apos;est pas téléchargé : &lt;a href=&quot;tools&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="316"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="317"/>
         <source>Waiting: another file is being transcribed.</source>
         <translation>En attente : un autre fichier est en cours de transcription.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="317"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="318"/>
         <source>Speech to text of the episode…</source>
         <translation>Transcription de l&apos;épisode…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="318"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="319"/>
         <source>Finding who speaks each line (their voices)…</source>
         <translation>Recherche de qui dit chaque ligne (leurs voix)…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="319"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="320"/>
         <source>Finding the dialogs and listening for the sounds…</source>
         <translation>Recherche des dialogues et écoute des sons…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="320"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="321"/>
         <source>Stopped.</source>
         <translation>Arrêté.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="325"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="326"/>
         <source>Not analysed yet: Analyse finds the subtitles (it can take a while).</source>
         <translation>Pas encore analysé : Analyser trouve les sous-titres (cela peut prendre un moment).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="327"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="328"/>
         <source>The script or the audio changed since the analysis: Analyse again (your edits are kept).</source>
         <translation>Le script ou l&apos;audio a changé depuis l&apos;analyse : analysez à nouveau (vos modifications sont gardées).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="328"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="329"/>
         <source>{0} subtitles.</source>
         <translation>{0} sous-titres.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="337"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="338"/>
         <source>Sounds are guessed: download the sound models (Tools ▸ Sound analysis…) to find them.</source>
         <translation>Les sons sont estimés : téléchargez les modèles de sons (Outils ▸ Analyse des sons…) pour les trouver.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/srt_page.py" line="342"/>
+        <location filename="../ui/episode/finish/srt_page.py" line="343"/>
         <source>Lines not in the script have no character: download the voice model (Tools ▸ Rush analysis…) to know who speaks them.</source>
         <translation>Les lignes absentes du script n&apos;ont pas de personnage : téléchargez le modèle de voix (Outils ▸ Analyse des rushes…) pour savoir qui les dit.</translation>
     </message>
@@ -6433,96 +6433,106 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
     </message>
     <message>
         <location filename="../ui/episode/finish/subtitle_table.py" line="181"/>
+        <source>Variation</source>
+        <translation>Variante</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="182"/>
         <source>Moved {0} %</source>
         <translation>Déplacé {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="182"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="183"/>
         <source>Not in the script</source>
         <translation>Pas dans le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="183"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="184"/>
         <source>Not heard</source>
         <translation>Pas entendu</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="184"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="185"/>
         <source>Heard as a line</source>
         <translation>Entendu comme une ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="185"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="186"/>
         <source>Sound found</source>
         <translation>Son trouvé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="186"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="187"/>
         <source>Guessed</source>
         <translation>Estimé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="193"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="194"/>
         <source>Heard in the script&apos;s order; the percentage says how alike the words are.</source>
         <translation>Entendu dans l&apos;ordre du script ; le pourcentage dit à quel point les mots se ressemblent.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="195"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="197"/>
+        <source>Said in other words than the script (its meaning is the dialog&apos;s): the words heard are shown, with the dialog&apos;s character.</source>
+        <translation>Dit avec d’autres mots que le script (le sens est celui de la réplique) : les mots entendus sont montrés, avec le personnage de la réplique.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="200"/>
         <source>Heard elsewhere than in the script: check its place.</source>
         <translation>Entendu ailleurs que dans le script : vérifiez sa place.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="196"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="201"/>
         <source>Heard but not in the script: the words heard are shown.</source>
         <translation>Entendu mais pas dans le script : les mots entendus sont affichés.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="197"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="202"/>
         <source>In the script but not heard: never in the SRT.</source>
         <translation>Dans le script mais pas entendu : jamais dans le SRT.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="198"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="203"/>
         <source>The speech to text wrote this sound as a short line.</source>
         <translation>La transcription a écrit ce son comme une courte ligne.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="199"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="204"/>
         <source>Found by the sound models between the dialogs around it.</source>
         <translation>Trouvé par les modèles de sons entre les dialogues qui l&apos;entourent.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="200"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="205"/>
         <source>Not found in the audio: put in the first silence. Check its time.</source>
         <translation>Pas trouvé dans l&apos;audio : placé dans le premier silence. Vérifiez son temps.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="209"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="214"/>
         <source>Edit text</source>
         <translation>Modifier le texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="210"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="215"/>
         <source>Join with the next row</source>
         <translation>Joindre à la ligne suivante</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="213"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="218"/>
         <source>Split at the playhead</source>
         <translation>Couper à la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="217"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="222"/>
         <source>Link to a script line…</source>
         <translation>Lier à une ligne du script…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="219"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="224"/>
         <source>Unlink from the script</source>
         <translation>Délier du script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="223"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="228"/>
         <source>Delete row</source>
         <translation>Supprimer la ligne</translation>
     </message>

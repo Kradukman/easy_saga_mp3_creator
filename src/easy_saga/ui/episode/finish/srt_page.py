@@ -23,7 +23,7 @@ from easy_saga.core.episode.finish.subtitle_timing import build_srt_segments
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ui.common.audio_block import install_arrows_to_jump
-from easy_saga.ui.common.ai_models import is_voice_model_downloaded
+from easy_saga.ui.common.ai_models import get_text_embedder_maker, is_voice_model_downloaded
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.finish_settings import read_is_grouping_quick_lines, read_timing_rules
 from easy_saga.ui.common.flow_layout import FlowLayout
@@ -146,8 +146,9 @@ class SrtPage(DockableArea):
             self._current_signature = ""
             return
         voices_model_key = self._voices.model_key if self._voices is not None else ""
+        is_meaning_used = get_text_embedder_maker() is not None
         self._current_signature = compute_final_signature(
-            self._transcript, self._script, are_sound_models_downloaded(), voices_model_key
+            self._transcript, self._script, are_sound_models_downloaded(), voices_model_key, is_meaning_used
         )
 
     def _is_analysis_outdated(self) -> bool:

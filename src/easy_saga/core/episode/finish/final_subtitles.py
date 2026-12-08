@@ -20,6 +20,7 @@ class SubtitleStatus(Enum):
     """Where a row comes from: how sure the analysis is."""
 
     MATCHED = "matched"  # a dialog heard in the script's order
+    VARIED = "varied"  # a dialog heard in the script's order, said in other words: the words heard are shown
     MOVED = "moved"  # a dialog heard elsewhere
     ADDED = "added"  # heard, not in the script (or added by the user)
     REMOVED = "removed"  # a dialog not heard: never in the SRT
@@ -161,13 +162,17 @@ def _build_dialog_row(
             is_checked=False,
         )
     item = items_by_order[line.item_order]
+    if status is SubtitleStatus.VARIED:
+        shown_text = line.heard_text  # what is said, by the dialog's character (a variation is not to check)
+    else:
+        shown_text = build_part_text(item, line.part) if line.part is not None else item.shown_text
     return SubtitleRow(
         line.start_seconds,
         line.end_seconds,
         item.kind,
         status,
         item.speaker,
-        build_part_text(item, line.part) if line.part is not None else item.shown_text,
+        shown_text,
         item.line_index,
         line.heard_text,
         line.similarity,

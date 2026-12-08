@@ -1,5 +1,7 @@
 """The finished episode's heard lines linked to the script's dialogs: in order, joined, shared, cut, added, moved."""
 
+import math
+
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
@@ -274,3 +276,37 @@ def test_a_call_misheard_after_its_first_words_is_found_whole_with_the_voices():
     call = next(line for line in lines if line.item_order == 2)
     assert (call.status, call.segment_indexes, call.part) == (Status.MATCHED, (3, 4, 5), None)
     assert [line.segment_indexes for line in lines if line.status is Status.ADDED] == [(0,)]  # a repeat
+
+
+def _embed_by_topic(texts: list[str]) -> list[list[float]]:
+    """A stand-in for the text model: texts naming the same thing point the same way."""
+    vectors = []
+    for text in texts:
+        vector = [1.0 if topic in text.lower() else 0.0 for topic in ("madame", "secours", "beau")] + [0.1]
+        length = math.sqrt(sum(value * value for value in vector))
+        vectors.append([value / length for value in vector])
+    return vectors
+
+
+def test_a_dialog_said_in_other_words_between_two_linked_dialogs_is_a_variation():
+    dialogs = [
+        ("Rémi", "OH ! Une dame en détresse ! Léo, ce n’est que partie remise."),
+        ("Rémi", "Me voilà madame ! Je cours, je vole !"),
+        ("Vieille dame", "Oooh mon pauvre Munster… Que t’ont-il fait…? Bouhouhou…"),
+    ]
+    segments = _segments(
+        "Oh! Une dame en détresse! Léo, ce n'est que partie remise.",
+        "J'arrive madame, je fonce !",
+        "Oh, mon pauvre Munster ! Que t'ont-ils fait ?",
+    )
+    rules = get_configuration().finish.alignment
+
+    lines = align_transcript(_dialog_items(dialogs), segments, rules, embed_texts=_embed_by_topic)
+
+    assert [(line.status, line.item_order) for line in lines] == [
+        (Status.MATCHED, 0),
+        (Status.VARIED, 1),
+        (Status.MATCHED, 2),
+    ]
+    without_model = align_transcript(_dialog_items(dialogs), segments, rules)
+    assert [line.status for line in without_model if line.segment_indexes == (1,)] == [Status.ADDED]

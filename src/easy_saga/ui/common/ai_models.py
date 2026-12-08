@@ -7,6 +7,7 @@ in memory for the whole session, so only the first analysis waits for the loadin
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings
@@ -258,6 +259,13 @@ def get_shared_ai_models() -> SharedAiModels:
             result_cache=result_cache,
         )
     return _shared_models_by_folder[models_folder]
+
+
+def get_text_embedder_maker() -> Callable[[], TextEmbedder] | None:
+    """How to build the text model in another process (Finish's alignment), or None when it is not downloaded."""
+    if not is_model_downloaded(EMBEDDING_MODEL, get_models_folder()):
+        return None
+    return partial(TextEmbedder, get_model_folder(EMBEDDING_MODEL, get_models_folder()))
 
 
 def get_shared_text_embedder() -> Callable[[list[str]], list[list[float]]] | None:

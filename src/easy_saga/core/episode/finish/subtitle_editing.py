@@ -88,7 +88,8 @@ def with_row_split(subtitles: FinalSubtitles, row_index: int, at_seconds: float)
 def with_row_linked(subtitles: FinalSubtitles, row_index: int, item: FinishScriptItem) -> FinalSubtitles:
     """The row shows this line of the script (its text, speaker and kind), at the row's time."""
     row = subtitles.rows[row_index]
-    status = SubtitleStatus.MATCHED if row.status in (SubtitleStatus.ADDED, SubtitleStatus.REMOVED) else row.status
+    relinked_statuses = (SubtitleStatus.ADDED, SubtitleStatus.REMOVED, SubtitleStatus.VARIED)
+    status = SubtitleStatus.MATCHED if row.status in relinked_statuses else row.status  # the script's text now
     linked_row = _edited(
         row,
         kind=item.kind,

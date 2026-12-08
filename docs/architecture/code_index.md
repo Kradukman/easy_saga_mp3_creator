@@ -184,7 +184,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.common.finish_settings, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.common.finish_settings, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -287,7 +287,7 @@ The tags of the finished episode's audio file (MP3): what players show of it.
 
 ## src/easy_saga/core/episode/finish/final_analysis.py
 The finished episode's subtitles computed from its transcript and the script, in one call (run in the background).
-- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
 - used by: ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
 - functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models, the; `align_transcript_with()`: The alignment as the app's Python process runs it (`ui/common/background_process.py`): pure Python and long; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
 
@@ -312,13 +312,15 @@ What the subtitles of the finished episode can show, read from the script in rea
 
 ## src/easy_saga/core/episode/finish/gap_filling.py
 The gaps between two dialogs heard in the script's order: the lines left there are the dialogs missing there.
-- uses: core.common.configuration.sections, core.episode.rushes.dialog_matching
+- uses: core.common.configuration.sections, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection
 - used by: core.episode.finish.final_analysis, core.episode.finish.transcript_alignment
+- class `GapMeaning`: How a bundle is found to say a missing dialog in other words: the alignment's bundles, the text model, and
 - class `GapAnchor`: Heard lines [first_segment, last_segment] linked in order to the dialog at `dialog_index`.
-- class `GapLink`: A missing dialog (position) found in a gap, heard as these lines (in time order, some maybe skipped between).
+- class `GapLink`: A missing dialog (position) found in a gap, heard as these lines (in time order, some maybe skipped between);
+  - methods: is_variation
 - class `GapScript`: What the gaps are looked at with: the heard lines (text, words), the dialogs (text, speaker).
 - class `_GapSearch`: The best groupings of one gap's lines for its missing dialogs, both in order.
-  - methods: __init__, find_links (+4 private)
+  - methods: __init__, find_links (+6 private)
 - functions: `fill_gaps()`: The missing dialogs found in the gaps between anchors (the lines and dialogs of `used_*` are taken already).
 
 ## src/easy_saga/core/episode/finish/heard_voices.py
@@ -352,7 +354,7 @@ When the script's sounds are heard in the finished episode: character sounds, so
 ## src/easy_saga/core/episode/finish/sound_listening.py
 Listen to the finished episode for a sound of the script, with CLAP (the sound library's sound-and-words model).
 - uses: audio.speech_audio, core.application.sound_library.file_name_words, core.common.configuration.sections, ml.clap_audio_features
-- used by: ui.episode.finish.final_analysis_runner
+- used by: core.episode.finish.final_analysis, ui.episode.finish.final_analysis_runner
 - class `AudioEmbedder`
   - methods: embed_audio
 - class `TextEmbedder`
@@ -374,7 +376,7 @@ The subtitles as an SRT shows them: cut to be read, on at most two short lines, 
 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
-- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.rushes.improvisation_detection
 - used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
@@ -383,6 +385,7 @@ Link the lines heard in the finished episode (its speech to text) to the script'
 - class `_AlignmentContext`: The words of the dialogs and heard lines, and the dialogs worth comparing with each heard line.
   - methods: __init__, measure, measure_lines, is_part_of, pause_before
 - functions: `align_transcript()`: Every heard line and every dialog of `items`, linked or not, in the order they are heard.
+- constants: IN_ORDER_STATUSES
 
 ## src/easy_saga/core/episode/montage/__init__.py
 An episode's montage: its clips laid out by character, setup and kind of take, and written for Reaper.
@@ -597,10 +600,10 @@ The takes of the rushes' clips, by dialog and by character: the clips linked to 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
 Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).
 - uses: core.common.configuration.active, core.common.configuration.sections, core.common.vectors, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: ui.episode.rushes.dialog_linking
+- used by: core.episode.finish.gap_filling, core.episode.finish.transcript_alignment, ui.episode.rushes.dialog_linking
 - class `_ImprovisationDetector`: The script's dialogs, ready to find where each clip of a rush stands.
   - methods: __init__, mark_transcript (+8 private)
-- functions: `detect_improvisations()`: The linked transcripts with their automatic Improvisation and Not a take kinds (the user's marks kept).; `is_variation_of_dialog()`: The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end.; `has_talk_words()`: Words of the work between takes: the script, a retake, an excuse, the director's words.
+- functions: `detect_improvisations()`: The linked transcripts with their automatic Improvisation and Not a take kinds (the user's marks kept).; `is_variation_of_dialog()`: The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end.; `measure_meaning_margin()`: How much closer in meaning `text` is to the dialog at `dialog_position` than to the dialogs around it (the; `has_talk_words()`: Words of the work between takes: the script, a retake, an excuse, the director's words.
 
 ## src/easy_saga/core/episode/rushes/linking_process.py
 The linking of the clips as the linking process runs it: that process has its own memory, so the configuration is
@@ -1739,7 +1742,7 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 - used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
-- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
+- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_text_embedder_maker()`: How to build the text model in another process (Finish's alignment), or None when it is not downloaded.; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, PARTIAL_TAKE_PAUSE_SETTING, SAID_ALIKE_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/app_folders.py
