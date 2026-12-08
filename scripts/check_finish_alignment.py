@@ -1,13 +1,15 @@
 """Check the finished episode's subtitles on real episodes: speech to text, then the alignment with the script.
 
     .venv/bin/python scripts/check_finish_alignment.py <cache_folder> <audio> <script> [<audio> <script> …]
-        [--models-folder FOLDER] [--show added,moved,removed] [--sounds]
+        [--models-folder FOLDER] [--show added,moved,removed] [--sounds] [--voices]
 
 Each audio is transcribed once with the large multilingual Whisper, without the voice filter (as the app does),
 its lines kept in <cache_folder>/<audio name>.srt; the next runs only align. Prints how many dialogs are linked in
 order, moved, cut, and how many heard lines were added, then the lines of the statuses asked for: to tune
 config/finish.toml. With --sounds, the whole analysis runs (the sounds listened for with CLAP, as the app does) and
-the sounds' rows are printed.
+the sounds' rows are printed. With --voices, each line's voice (CAM++, as the app does by default, kept in
+<cache_folder>/<audio name>.voices.npz) says who speaks: the analysis is run with them and the rows of the lines not in
+the script are printed with the character found.
 """
 
 import argparse
@@ -16,6 +18,8 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+
+import numpy
 
 from easy_saga.audio.srt_file import SubtitleSegment, read_srt, write_srt
 from easy_saga.core.common.configuration.active import get_configuration
@@ -27,7 +31,9 @@ from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ml.clap_model import ClapModel
-from easy_saga.ml.model_files import CLAP_SOUND_MODEL, MULTILINGUAL_SPEECH, get_model_folder
+from easy_saga.core.episode.finish.heard_voices import HeardVoices, build_heard_voices
+from easy_saga.ml.model_files import CAMPPLUS_VOICES, CLAP_SOUND_MODEL, MULTILINGUAL_SPEECH, get_model_folder
+from easy_saga.ml.voice_embedder import VoiceEmbedder
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
 
 DEFAULT_MODELS_FOLDER = (
@@ -46,6 +52,8 @@ def main() -> int:
         _check_alignment(Path(audio_path), Path(script_path), segments, shown_statuses)
         if arguments.sounds:
             _check_sounds(Path(audio_path), Path(script_path), segments, Path(arguments.models_folder))
+        if arguments.voices:
+            _check_voices(Path(audio_path), Path(script_path), segments, cache_folder, Path(arguments.models_folder))
     return 0
 
 
@@ -56,6 +64,7 @@ def _parse_arguments() -> argparse.Namespace:
     parser.add_argument("--models-folder", default=os.environ.get("EASY_SAGA_MODELS_FOLDER", DEFAULT_MODELS_FOLDER))
     parser.add_argument("--show", default="", help="statuses whose lines are printed: matched,moved,added,removed")
     parser.add_argument("--sounds", action="store_true", help="place the sounds too, listened for with CLAP")
+    parser.add_argument("--voices", action="store_true", help="find who speaks each line from its voice")
     return parser.parse_args()
 
 
@@ -118,6 +127,43 @@ def _check_sounds(
     )
     for row in sound_rows:
         print(f"  {row.start_seconds:8.1f} {row.status.value:14} {row.similarity:.2f} | {row.build_shown_text()[:80]}")
+
+
+def _check_voices(
+    audio_path: Path,
+    script_path: Path,
+    segments: tuple[SubtitleSegment, ...],
+    cache_folder: Path,
+    models_folder: Path,
+) -> None:
+    voices = _read_or_compute_voices(audio_path, segments, cache_folder, models_folder)
+    transcript = RushTranscript(str(audio_path), "", 0, 0, segments)
+    subtitles = analyze_final_episode(
+        transcript, analyze_script(script_path), None, FinalSubtitles(), align_lines=align_transcript_with,
+        heard_voices=voices,
+    )  # fmt: skip
+    added_rows = [row for row in subtitles.rows if row.status.value == "added"]
+    with_speaker = [row for row in added_rows if row.speaker]
+    part_rows = [row for row in subtitles.rows if row.script_part is not None]
+    print(f"    voices: {len(with_speaker)} of {len(added_rows)} added lines given a character, {len(part_rows)} parts")
+    for row in added_rows[:40]:
+        print(f"  {row.start_seconds:8.1f} {row.speaker or '?':16} | {row.heard_text[:80]}")
+
+
+def _read_or_compute_voices(
+    audio_path: Path, segments: tuple[SubtitleSegment, ...], cache_folder: Path, models_folder: Path
+) -> HeardVoices:
+    cached_path = cache_folder / f"{audio_path.name}.voices.npy"
+    if cached_path.exists():
+        return build_heard_voices(numpy.load(cached_path), segments, CAMPPLUS_VOICES.key)
+    model_spec = CAMPPLUS_VOICES.spec
+    embedder = VoiceEmbedder(get_model_folder(model_spec, models_folder) / model_spec.files[0].file_name, 4)
+    start_time = time.monotonic()
+    clip_times = [(segment.start_seconds, segment.end_seconds) for segment in segments]
+    signatures = embedder.compute_signatures(audio_path, clip_times, _print_progress, lambda: False)
+    print(f"\n{audio_path.name}: voices found in {time.monotonic() - start_time:.0f} s", flush=True)
+    numpy.save(cached_path, signatures)
+    return build_heard_voices(signatures, segments, CAMPPLUS_VOICES.key)
 
 
 if __name__ == "__main__":

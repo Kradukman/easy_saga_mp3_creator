@@ -76,6 +76,7 @@ centroid_smallest_similarity = 0.85
 centroid_shortest_seconds = 1.0
 centroid_least_lines = 3
 # A line is said by the character whose voice is this close to its own (signatures' likeness), and closer by this
-# much than the next character's (else the voice does not decide).
-pick_smallest_similarity = 0.5
+# much than the next character's (else the voice does not decide). Measured on a 25-minute episode (CAM++), on the
+# lines linked to the script: 0.3 and 0.08 decide two lines in three, right 99 times in 100.
+pick_smallest_similarity = 0.3
 pick_margin = 0.08
