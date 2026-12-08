@@ -27,3 +27,24 @@ def split_words(text: str, word_pattern: str = r"[a-z0-9]+") -> list[str]:
     """The folded text's words by `word_pattern` (default: letters and digits):
     "Aïe, l'épée !" → ["aie", "l", "epee"]."""
     return re.findall(word_pattern, fold_text(text))
+
+
+def split_words_with_spans(text: str, word_pattern: str = r"[a-z0-9]+") -> list[tuple[str, int, int]]:
+    """The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of
+    the original text, case and punctuation kept, finds them ("l'épée" gives "l" and "epee", both "l'épée")."""
+    words = []
+    for piece in re.finditer(r"\S+", text):
+        for word in split_words(piece.group(), word_pattern):
+            words.append((word, piece.start(), piece.end()))
+    return words
+
+
+def slice_words(text: str, first_word: int, last_word: int) -> str:
+    """The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
+    ("Hello Frank. I'm so happy.", 0, 1) → "Hello Frank."."""
+    words = split_words_with_spans(text)
+    if not words:
+        return ""
+    first_word = max(0, min(first_word, len(words) - 1))
+    last_word = max(first_word, min(last_word, len(words) - 1))
+    return text[words[first_word][1] : words[last_word][2]]
