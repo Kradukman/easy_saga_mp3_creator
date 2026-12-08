@@ -603,16 +603,23 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
 - **SRT Analysis** (`srt_page.py`, area `finish.srt`): `final_audio_player.py` (`FinalAudioPlayer(AudioPlayerBlock)`:
   `position_changed` → the table follows; selection ▸ Add a subtitle), `final_analysis_runner.py`
   (`FinalAnalysisRunner`: the shared `ui/common/speech_transcription.py` queue with `TranscriptionOptions(
-  is_voice_filtered=False)`, then `core/.../final_analysis.analyze_final_episode` in a `BackgroundTask`, with
-  `sound_listening.ClapSoundScorer` when the sound models are downloaded), `subtitle_kind_choices.py` (QSettings
+  is_voice_filtered=False)`, then each line's voice (`get_shared_voice_embedder().compute_signatures`, VOICES state,
+  `voices_ready` → `Episode.final_voices`, transcripts/<id>-final.voices.npz; reused while `HeardVoices.is_for` the
+  lines and model), then `core/.../final_analysis.analyze_final_episode` in a `BackgroundTask` (alignment in the app's
+  Python process, `align_transcript_with`, with the voices and the casting from `EpisodePage.recording_setups` via
+  `SrtPage.read_casting`), with `sound_listening.ClapSoundScorer` when the sound models are downloaded), `subtitle_kind_choices.py` (QSettings
   `finish/show_<kind>`), `subtitle_table.py` (`SubtitleTable(DataTable)`) whose signals go to `subtitle_editor.py`
   (`SubtitleEditor`: `core/.../subtitle_editing.py`, the shared `ui/common/dialog_picker_dialog.py` to link a row), Next
   to check (F8), Check all, Save / Export SRT (`subtitle_timing.build_srt_segments` → `audio/srt_file.write_srt`).
 - Core pipeline (`core/episode/finish/`): `finish_script_items.list_finish_items` (speeches with their inline
   indications, character sounds, sound design, indications) → `transcript_alignment.align_transcript` (ordered DP on
-  candidate dialogs, then moved parts; `measure_similarity` of the rushes) → `non_spoken_placement.place_sounds`
-  (between the dialogs around each sound: a short added line, else the `SoundScorer`, else guessed) →
-  `final_subtitles.build_subtitle_rows` + `merge_user_edits` → `subtitle_timing` for the SRT. Rules in
+  candidate dialogs, then moved parts, then the parts of exchanges: `dialog_exchanges.find_exchange_parts` on the
+  rushes' `dialog_parts.find_dialog_part`, `AlignedLine.part`; with voices, `character_voices.build_voice_part_chooser`
+  decides close calls and one-word parts) → `character_voices` (each character's voice from its confident lines,
+  `pick_speaker`, `find_line_speakers`: the characters of the added lines) → `non_spoken_placement.place_sounds`
+  (between the dialogs around each sound: a short added line of the right voice, else the `SoundScorer`, else
+  guessed) → `final_subtitles.build_subtitle_rows` (a part shows its words: `finish_script_items.build_part_text`,
+  `SubtitleRow.script_part`) + `merge_user_edits` (by `script_key`) → `subtitle_timing` for the SRT. Rules in
   `config/finish.toml` (`FinishConfiguration`); `compute_final_signature` says when an analysis is outdated.
   `scripts/check_finish_alignment.py` runs it on real episodes to tune the rules.
 - A new subtitle rule → `subtitle_timing.py`; a new way to find a sound → `non_spoken_placement.py` / `sound_listening.py`;
