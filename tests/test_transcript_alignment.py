@@ -2,6 +2,8 @@
 
 import math
 
+import pytest
+
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
@@ -288,7 +290,14 @@ def _embed_by_topic(texts: list[str]) -> list[list[float]]:
     return vectors
 
 
-def test_a_dialog_said_in_other_words_between_two_linked_dialogs_is_a_variation():
+@pytest.mark.parametrize(
+    ("heard_text", "expected_status"),
+    [
+        ("Tenez bon madame, j'arrive !", Status.VARIED),  # reworded (0.17 alike by words): the words heard shown
+        ("J'arrive madame, je fonce !", Status.MATCHED),  # 0.33 alike: misheard, the script's text shown
+    ],
+)
+def test_a_dialog_said_in_other_words_between_two_linked_dialogs_is_a_variation(heard_text, expected_status):
     dialogs = [
         ("Rémi", "OH ! Une dame en détresse ! Léo, ce n’est que partie remise."),
         ("Rémi", "Me voilà madame ! Je cours, je vole !"),
@@ -296,7 +305,7 @@ def test_a_dialog_said_in_other_words_between_two_linked_dialogs_is_a_variation(
     ]
     segments = _segments(
         "Oh! Une dame en détresse! Léo, ce n'est que partie remise.",
-        "J'arrive madame, je fonce !",
+        heard_text,
         "Oh, mon pauvre Munster ! Que t'ont-ils fait ?",
     )
     rules = get_configuration().finish.alignment
@@ -305,7 +314,7 @@ def test_a_dialog_said_in_other_words_between_two_linked_dialogs_is_a_variation(
 
     assert [(line.status, line.item_order) for line in lines] == [
         (Status.MATCHED, 0),
-        (Status.VARIED, 1),
+        (expected_status, 1),
         (Status.MATCHED, 2),
     ]
     without_model = align_transcript(_dialog_items(dialogs), segments, rules)

@@ -14,6 +14,7 @@ With the text model, a dialog may also be said in other words (a variation, as a
 of the gap's lines in a row (the alignment's own bundles: line 1/3, 2/3, 3/3 combined) whose words are not alike
 enough is that dialog when its meaning is closer to it than to the dialogs around by Rushes' `meaning_margin`
 (`improvisation_detection.measure_meaning_margin`). A variation is worth its margin, less than any match by words.
+The alignment shows a variation fairly alike by words as a match (misheard, not reworded).
 
 When the search finds nothing in a gap that holds one dialog only (missing, or only a part of it heard there), the
 voices may still tell: its lines said in its character's voice (one clearly, the others not clearly another's) are

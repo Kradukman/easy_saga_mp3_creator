@@ -53,6 +53,10 @@ gap_smallest_words = 1
 # voices, its lines in that character's voice (one at least clearly) are that dialog from this likeness, together
 # with its part ("Au secours!" "Qu'est-ce qu'il y a ?" "Allez !" for "AU SECOURS ! QUELQU'UN ! À L'AIDE !").
 gap_voiced_smallest_similarity = 0.3
+# A dialog found by its meaning (a variation, with the text model) whose words are at least this alike was misheard
+# by the speech to text, not reworded: linked in order, the script's text shown ("A toute résolité" for "À toutes les
+# unités"). Under it, a rewording: the words heard are shown ("Ok." for "Bien.").
+variation_largest_similarity = 0.3
 
 [placement]
 # The lines heard that are not in the script and as short as this (words) can be a character's cry ("Aaah !").

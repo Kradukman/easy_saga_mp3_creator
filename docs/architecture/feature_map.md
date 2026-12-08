@@ -631,7 +631,7 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   exchange parts keep each character's order, `dialog_exchanges._keeps_character_order`; with the text model, a
   bundle of the alignment's own (`_list_line_bundles`, given as `GapMeaning.list_bundles`) whose meaning is the
   missing dialog's by Rushes' rule (`improvisation_detection.measure_meaning_margin`) is a variation: VARIED, the
-  heard words shown, checked; the model is built in the alignment process from `ai_models.get_text_embedder_maker`)
+  heard words shown, checked (MATCHED, the script's text, when its words are `variation_largest_similarity` alike); the model is built in the alignment process from `ai_models.get_text_embedder_maker`)
   → `character_voices` (each character's voice from its confident lines,
   `pick_speaker`, `find_line_speakers`: the characters of the added lines) → `non_spoken_placement.place_sounds`
   (between the dialogs around each sound: a short added line of the right voice, else the `SoundScorer`, else

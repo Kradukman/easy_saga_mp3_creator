@@ -524,7 +524,8 @@ def _build_aligned_lines(
 
 def _build_linked_lines(context: _AlignmentContext, link: _Link, status: AlignmentStatus) -> list[AlignedLine]:
     """One line per dialog of the link; a heard line holding several dialogs shares its time by their lengths."""
-    status = AlignmentStatus.VARIED if link.is_variation else status
+    if link.is_variation and link.similarity < context.rules.variation_largest_similarity:
+        status = AlignmentStatus.VARIED  # reworded; fairly alike words were misheard: the script's text (MATCHED)
     segment_indexes = link.list_segments()
     linked_segments = [context.segments[index] for index in segment_indexes]
     heard_text = " ".join(segment.text for segment in linked_segments)
