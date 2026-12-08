@@ -1478,11 +1478,11 @@ Tools > Rush analysis…: the models that analyse the rushes (speech to text, vo
 
 ## src/easy_saga/ui/application/settings_dialog.py
 Settings…: what belongs to the app, not to a project.
-- uses: i18n, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.accessible_names, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.retranslation, ui.common.subtitle_grouping_choices, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: i18n, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.shortcuts, ui.application.shortcuts_page, ui.application.take_color_settings, ui.common.accessible_names, ui.common.audio_block, ui.common.color_choice, ui.common.color_theme, ui.common.highlight_colors, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.retranslation, ui.common.subtitle_grouping_choices, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.appearance_controller, ui.main_window
 - class `SettingsDialog`: Non-modal settings window: changes apply at once.
   - signals: language_chosen(str), color_theme_chosen(str), theme_chosen(str), accent_color_chosen(str), themes_folder_requested(), themes_reload_requested(), ai_analysis_requested()
-  - methods: __init__, show_choices, show_look, show_tab, retranslate (+9 private)
+  - methods: __init__, show_choices, show_look, show_tab, retranslate (+13 private)
 - constants: GENERAL_TAB_INDEX, SHORTCUTS_TAB_INDEX, HIGHLIGHT_TAB_INDEX, MONTAGE_TAB_INDEX, REAPER_TAB_INDEX
 - connects: close_buttons.rejected → self.close
 - connects: self.accent_button.clicked → self._on_accent_button_clicked
@@ -1491,6 +1491,8 @@ Settings…: what belongs to the app, not to a project.
 - connects: self.clip_fade_spin_box.valueChanged → save_clip_fade_seconds
 - connects: self.clip_margin_spin_box.valueChanged → save_clip_margin_seconds
 - connects: self.color_theme_combo.activated → lambda _index: self.color_theme_chosen.emit(self.color_theme_combo.cu…
+- connects: self.jump_unit_combo.activated → self._on_jump_unit_chosen
+- connects: self.jump_value_spin_box.valueChanged → lambda value: save_jump_value(self.jump_unit_combo.currentData(), val…
 - connects: self.language_combo.activated → lambda _index: self.language_chosen.emit(self.language_combo.currentD…
 - connects: self.reuse_plugins_check_box.toggled → save_is_plugins_reused
 - connects: self.sound_design_check_box.toggled → save_is_sound_design_added
@@ -1748,20 +1750,22 @@ This computer's folders of the app, one way: its data (models, sound library lis
 ## src/easy_saga/ui/common/audio_block.py
 The parent of every audio block of the app: a card that shows and plays one audio file.
 - uses: audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.app_folders, ui.common.audio_playback, ui.common.audio_volume, ui.common.context_menu, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
-- used by: ui.application.sound_library.sound_library_window, ui.common.audio_player_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
+- used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.common.audio_player_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source, ui.episode.finish.srt_page, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
 - class `AudioBlock`
   - signals: playback_started(), activated()
-  - methods: __init__, show_audio, show_waveform, is_loaded, forget_audio, pause, hideEvent, release, retranslate, toggle_play_pause, stop, show_whole, go_to_time, on_position, on_playing_changed, build_waveform_menu, add_below (+3 private)
-- functions: `get_waveform_cache_folder()`: Where the waveforms are saved once computed (this computer's cache folder).; `install_space_to_play()`: Space, anywhere in `owner` (a tab, a window), plays or pauses the audio block of `owner` used last (clicked,; `find_block_to_play()`: The block Space acts on in `owner`: the one used last there, else the first one shown and loaded.; `pause_every_block()`: Stop the sound of every block (e.g. a window closing).
+  - methods: __init__, show_audio, show_waveform, is_loaded, forget_audio, pause, jump, link_area, mousePressEvent, hideEvent, release, retranslate, toggle_play_pause, stop, show_whole, go_to_time, on_position, on_playing_changed, build_waveform_menu, add_below (+3 private)
+- functions: `read_jump_unit()`: How the arrows jump: `JUMP_IN_SECONDS` (until the user chooses) or `JUMP_IN_PERCENT`.; `save_jump_unit()`; `read_jump_value()`: The jump in this unit (seconds, or percent of the sound), each unit keeping its own value.; `save_jump_value()`; `get_jump_limits()`: The smallest and largest jump in this unit.; `get_waveform_cache_folder()`: Where the waveforms are saved once computed (this computer's cache folder).; `install_space_to_play()`: Space and the arrows, anywhere in `owner` (a tab, a window).; `install_arrows_to_jump()`: ← and →, anywhere in `owner`, jump back and forward in the block playing, else in the one used last; `find_block_to_jump()`: The block the arrows move in `owner`: the one playing, else the one used last there, else None.; `find_block_of_widget()`: The block `widget` is a part of, or is in an area linked to; None for any other widget.; `find_block_to_play()`: The block Space acts on in `owner`: the one used last there, else the first one shown and loaded.; `pause_every_block()`: Stop the sound of every block (e.g. a window closing).
+- constants: JUMP_UNIT_SETTING, JUMP_SECONDS_SETTING, JUMP_PERCENT_SETTING, JUMP_IN_SECONDS, JUMP_IN_PERCENT, DEFAULT_JUMP_SECONDS, DEFAULT_JUMP_PERCENT, JUMP_SECONDS_LIMITS, JUMP_PERCENT_LIMITS
+- connects: application.focusChanged → _on_focus_changed
 - connects: button_signal → self.activated
+- connects: key_shortcut.activated → on_pressed
+- connects: key_shortcut.activatedAmbiguously → key_shortcut.activated
 - connects: self.activated → lambda: _remember_used(self)
 - connects: self.playback.playing_changed → lambda is_playing: self.on_playing_changed(is_playing)
 - connects: self.playback.position_changed → lambda seconds: self.on_position(seconds)
 - connects: self.waveform_view.context_menu_requested → self._show_block_waveform_menu
 - connects: self.waveform_view.seek_requested → self.activated
 - connects: self.waveform_view.seek_requested → self.playback.seek
-- connects: space_shortcut.activated → lambda: _toggle_block_of(_find_focused_owner() or owner)
-- connects: space_shortcut.activatedAmbiguously → space_shortcut.activated
 - connects: transport_bar.fit_clicked → lambda: self.show_whole()
 - connects: transport_bar.play_pause_clicked → lambda: self.toggle_play_pause()
 - connects: transport_bar.stop_clicked → lambda: self.stop()
@@ -2711,7 +2715,7 @@ The Finish feature of an episode: the finished episode's audio file (dropped onc
 
 ## src/easy_saga/ui/episode/finish/srt_page.py
 Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
-- uses: audio.srt_file, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.docking.dockable_area, ui.common.finish_settings, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.subtitle_grouping_choices, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
+- uses: audio.srt_file, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.finish_settings, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.subtitle_grouping_choices, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - used by: ui.episode.finish.finish_section
 - class `SrtPage`
   - signals: transcript_changed(object), voices_changed(object), subtitles_changed(object), srt_path_changed(str), analysis_settings_requested()

@@ -1,5 +1,6 @@
 """Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
+from easy_saga.ui.common.audio_block import JUMP_IN_PERCENT, JUMP_IN_SECONDS, read_jump_unit, read_jump_value
 from easy_saga.ui.common.finish_settings import save_is_grouping_quick_lines
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
 from easy_saga.ui.application.settings_dialog import GENERAL_TAB_INDEX, MONTAGE_TAB_INDEX, SettingsDialog
@@ -140,3 +141,21 @@ def test_the_finish_tab_shows_the_grouping_choices_made_in_srt_analysis(qtbot):
     settings_dialog.show_choices("en", "system")
 
     assert not settings_dialog.subtitle_grouping_choices.group_check_box.isChecked()
+
+
+def test_the_arrows_jump_is_set_in_general_each_unit_keeping_its_value(qtbot):
+    settings_dialog = _build_dialog(qtbot)
+    unit_combo, value_spin_box = settings_dialog.jump_unit_combo, settings_dialog.jump_value_spin_box
+    assert settings_dialog.settings_tabs.widget(GENERAL_TAB_INDEX).isAncestorOf(value_spin_box)
+    assert (unit_combo.currentData(), value_spin_box.value(), value_spin_box.suffix()) == (JUMP_IN_SECONDS, 5.0, " s")
+    value_spin_box.setValue(2.5)
+
+    unit_combo.setCurrentIndex(unit_combo.findData(JUMP_IN_PERCENT))
+    unit_combo.activated.emit(unit_combo.currentIndex())
+    assert (value_spin_box.value(), value_spin_box.suffix()) == (5.0, " %")  # the percentage's own value
+    value_spin_box.setValue(10)
+
+    assert read_jump_unit() == JUMP_IN_PERCENT
+    assert (read_jump_value(JUMP_IN_SECONDS), read_jump_value(JUMP_IN_PERCENT)) == (2.5, 10.0)
+    next_dialog = _build_dialog(qtbot)  # read back by the next window
+    assert (next_dialog.jump_unit_combo.currentData(), next_dialog.jump_value_spin_box.value()) == (JUMP_IN_PERCENT, 10)

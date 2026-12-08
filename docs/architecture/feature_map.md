@@ -114,6 +114,10 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `rushes/rush_block.py` (`RushBlock`), `rushes/clip_block.py` (`ClipBlock`), `common/audio_player_block.py`
   (`AudioPlayerBlock`) → `sound_design/recommendation_block.py` (`RecommendationBlock`). A feature for every block →
   `AudioBlock`; for one kind of audio → that block (`expert-gui-pyside-developer` § 1c).
+  Keys: `install_space_to_play(owner)` (Space + the arrows) or `install_arrows_to_jump(owner)` (Finish: its table
+  keeps Space); ← / → → `find_block_to_jump` (the block playing, else the one used last, else none) → `AudioBlock.jump`
+  (the jump of Settings ▸ General: `read_jump_unit` / `read_jump_value`). A block is "used" when clicked, played,
+  sought, or when the focus enters its parts or an area linked by `AudioBlock.link_area` (`QApplication.focusChanged`).
 - **Tables** — `ui/common/tables/`: `table_column.py` (`TableColumn`, `ColumnChoices`, `Choice`, `SEPARATOR`),
   `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`,
   `is_sortable`), `row_drag.py` (`enable_row_drag` / `enable_row_drop`: rows dragged out, dropped at a position),

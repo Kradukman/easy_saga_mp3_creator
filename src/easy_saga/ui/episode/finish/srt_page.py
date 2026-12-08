@@ -22,6 +22,7 @@ from easy_saga.core.episode.finish.finish_script_items import list_finish_items
 from easy_saga.core.episode.finish.subtitle_timing import build_srt_segments
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.ui.common.audio_block import install_arrows_to_jump
 from easy_saga.ui.common.ai_models import is_voice_model_downloaded
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.finish_settings import read_is_grouping_quick_lines, read_timing_rules
@@ -226,6 +227,8 @@ class SrtPage(DockableArea):
         next_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F8), self)
         next_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         next_shortcut.activated.connect(self.go_to_next_to_check)
+        install_arrows_to_jump(self)  # the finished episode's player (Space checks the table's rows here)
+        self.player.link_area(self.table)  # the subtitles selected: the arrows move in their audio
 
     def _build_layout(self) -> None:
         """Rows that wrap when the page is narrow (`FlowLayout`): no row sets the window's smallest width."""

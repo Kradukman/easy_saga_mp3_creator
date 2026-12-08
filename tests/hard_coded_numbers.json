@@ -1085,5 +1085,15 @@
    "_SMALLEST_SHARE_OF_ONE_FORMATTING"
   ],
   "inline": 0
+ },
+ "ui/common/audio_block.py": {
+  "named": [
+   "DEFAULT_JUMP_PERCENT",
+   "DEFAULT_JUMP_SECONDS",
+   "JUMP_PERCENT_LIMITS",
+   "JUMP_SECONDS_LIMITS",
+   "_PERCENT_OF_WHOLE"
+  ],
+  "inline": 0
  }
 }

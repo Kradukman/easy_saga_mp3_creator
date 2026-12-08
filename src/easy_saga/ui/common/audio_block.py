@@ -10,20 +10,37 @@ holds what they all have, once:
   a typed time code act, `activated` (Space then plays this block) and `playback_started`;
 - **one block plays at a time in the whole app**: a block that starts playing pauses every other one;
 - **Space plays or pauses the last block used** in a tab or window (`install_space_to_play`, or its first block);
+- **← and → jump back and forward** in the block playing, else in the one used last (selected: clicked, its own
+  parts such as a rush's SRT focused, or an area linked to it by `AudioBlock.link_area` focused), else nothing; by
+  seconds or by a percentage of the sound (Settings ▸ General: `read_jump_unit`, `read_jump_value`). A text being
+  edited keeps its arrows, and so does a table or tree linked to no block;
 - the waveforms come from the cache when the file did not change (`get_waveform_cache_folder`).
 A block changes what differs through hooks: `on_position` (a clip stops at its end), `toggle_play_pause`, `stop`,
-`show_whole`, `go_to_time`, `build_waveform_menu`, `on_playing_changed`.
+`show_whole`, `go_to_time`, `build_waveform_menu`, `on_playing_changed`; `jump` is shared by every block.
 
 Adding a feature to an audio block: if every block would want it (playback, waveform, controller, volume, keyboard),
 it goes here; if only one kind of audio needs it (a transcript, a clip's edges, a take's kind, tags), in that block.
 """
 
 import weakref
+from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QHideEvent, QKeySequence, QShortcut
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QMenu, QVBoxLayout, QWidget
+from PySide6.QtCore import QEvent, QPoint, QSettings, Qt, Signal
+from PySide6.QtGui import QHideEvent, QKeyEvent, QKeySequence, QMouseEvent, QShortcut
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QAbstractSlider,
+    QApplication,
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QTabBar,
+    QVBoxLayout,
+    QWidget,
+)
 from shiboken6 import isValid
 
 from easy_saga.audio.waveform_peaks import WaveformPeaks
@@ -43,8 +60,58 @@ from easy_saga.ui.common.waveform_view import WaveformView
 
 _WAVEFORM_CACHE_FOLDER_NAME = "waveforms"
 _SPACE_SHORTCUT_NAME = "space_to_play"
+_ARROW_SHORTCUT_NAME = "arrow_to_jump"
 _live_blocks: "weakref.WeakSet[AudioBlock]" = weakref.WeakSet()  # one plays at a time
 _last_used_blocks: "list[weakref.ref[AudioBlock]]" = []  # the last one first (Space plays it)
+_linked_areas: "weakref.WeakKeyDictionary[QWidget, weakref.ref[AudioBlock]]" = weakref.WeakKeyDictionary()
+_followed_applications: "weakref.WeakSet[QApplication]" = weakref.WeakSet()  # the focus selects blocks there
+_arrow_shortcuts: "weakref.WeakSet[QShortcut]" = weakref.WeakSet()  # off while an arrow is passed on to a widget
+
+# The arrows' jump (Settings ▸ General): by seconds, or by a percentage of the sound (of the clip in a clip block).
+JUMP_UNIT_SETTING = "audio/jump_unit"
+JUMP_SECONDS_SETTING = "audio/jump_seconds"
+JUMP_PERCENT_SETTING = "audio/jump_percent"
+JUMP_IN_SECONDS = "seconds"
+JUMP_IN_PERCENT = "percent"
+DEFAULT_JUMP_SECONDS = 5.0
+DEFAULT_JUMP_PERCENT = 5.0
+JUMP_SECONDS_LIMITS = (0.5, 600.0)
+JUMP_PERCENT_LIMITS = (1.0, 50.0)
+_PERCENT_OF_WHOLE = 100.0
+# Widgets that move with the arrows themselves: they keep them when they belong to no block.
+_ARROW_USING_WIDGETS = (QAbstractItemView, QAbstractSlider, QComboBox, QTabBar)
+
+
+def read_jump_unit() -> str:
+    """How the arrows jump: `JUMP_IN_SECONDS` (until the user chooses) or `JUMP_IN_PERCENT`."""
+    unit = QSettings().value(JUMP_UNIT_SETTING, JUMP_IN_SECONDS, str)
+    return unit if unit in (JUMP_IN_SECONDS, JUMP_IN_PERCENT) else JUMP_IN_SECONDS
+
+
+def save_jump_unit(unit: str) -> None:
+    QSettings().setValue(JUMP_UNIT_SETTING, unit)
+
+
+def read_jump_value(unit: str) -> float:
+    """The jump in this unit (seconds, or percent of the sound), each unit keeping its own value."""
+    setting, default, (smallest, largest) = _describe_jump(unit)
+    return min(max(QSettings().value(setting, default, float), smallest), largest)
+
+
+def save_jump_value(unit: str, value: float) -> None:
+    setting, _default, _limits = _describe_jump(unit)
+    QSettings().setValue(setting, value)
+
+
+def get_jump_limits(unit: str) -> tuple[float, float]:
+    """The smallest and largest jump in this unit."""
+    return _describe_jump(unit)[2]
+
+
+def _describe_jump(unit: str) -> tuple[str, float, tuple[float, float]]:
+    if unit == JUMP_IN_PERCENT:
+        return JUMP_PERCENT_SETTING, DEFAULT_JUMP_PERCENT, JUMP_PERCENT_LIMITS
+    return JUMP_SECONDS_SETTING, DEFAULT_JUMP_SECONDS, JUMP_SECONDS_LIMITS
 
 
 def get_waveform_cache_folder() -> Path:
@@ -53,15 +120,69 @@ def get_waveform_cache_folder() -> Path:
 
 
 def install_space_to_play(owner: QWidget) -> QShortcut:
-    """Space, anywhere in `owner` (a tab, a window), plays or pauses the audio block of `owner` used last (clicked,
-    played, sought), else its first block that is shown and loaded."""
-    space_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), owner)
-    space_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+    """Space and the arrows, anywhere in `owner` (a tab, a window).
+
+    Space plays or pauses the audio block of `owner` used last (clicked, played, sought, focused), else its first
+    block that is shown and loaded. The arrows: `install_arrows_to_jump`. Returns Space's shortcut.
+    """
+    space_shortcut = _install_key(
+        owner, Qt.Key.Key_Space, lambda: _toggle_block_of(_find_focused_owner(_SPACE_SHORTCUT_NAME) or owner)
+    )
     space_shortcut.setObjectName(_SPACE_SHORTCUT_NAME)
-    space_shortcut.activated.connect(lambda: _toggle_block_of(_find_focused_owner() or owner))
-    # An area docked in a tab that has Space too: the focus says which one is meant.
-    space_shortcut.activatedAmbiguously.connect(space_shortcut.activated)
+    install_arrows_to_jump(owner)
     return space_shortcut
+
+
+def install_arrows_to_jump(owner: QWidget) -> None:
+    """← and →, anywhere in `owner`, jump back and forward in the block playing, else in the one used last
+    (`find_block_to_jump`). Alone where Space means something else (Finish's table checks its rows with it)."""
+    for key, direction in ((Qt.Key.Key_Left, -1), (Qt.Key.Key_Right, 1)):
+        arrow_shortcut = _install_key(owner, key, partial(_on_arrow, owner, key, direction))
+        arrow_shortcut.setObjectName(_ARROW_SHORTCUT_NAME)
+        _arrow_shortcuts.add(arrow_shortcut)
+
+
+def find_block_to_jump(owner: QWidget) -> "AudioBlock | None":
+    """The block the arrows move in `owner`: the one playing, else the one used last there, else None."""
+    for block in list(_live_blocks):
+        if isValid(block) and block.playback.is_playing() and is_logically_inside(block, owner):
+            return block
+    for block_reference in _last_used_blocks:
+        block = block_reference()
+        if block is not None and isValid(block) and is_logically_inside(block, owner) and _is_shown_in(block, owner):
+            return block
+    return None
+
+
+def find_block_of_widget(widget: QWidget) -> "AudioBlock | None":
+    """The block `widget` is a part of, or is in an area linked to; None for any other widget."""
+    for ancestor in (widget, *iterate_logical_ancestors(widget)):
+        if isinstance(ancestor, AudioBlock):
+            return ancestor
+        linked_block = _linked_areas.get(ancestor)
+        if linked_block is not None and linked_block() is not None and isValid(linked_block()):
+            return linked_block()
+    return None
+
+
+def _install_key(owner: QWidget, key: Qt.Key, on_pressed) -> QShortcut:
+    key_shortcut = QShortcut(QKeySequence(key), owner)
+    key_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+    key_shortcut.activated.connect(on_pressed)
+    # An area docked in a tab that has these keys too: the focus says which one is meant.
+    key_shortcut.activatedAmbiguously.connect(key_shortcut.activated)
+    return key_shortcut
+
+
+def _on_arrow(owner: QWidget, key: Qt.Key, direction: int) -> None:
+    """Jump in the block to move; a table or tree belonging to no block gets its arrow back."""
+    focused_widget = QApplication.focusWidget()
+    if isinstance(focused_widget, _ARROW_USING_WIDGETS) and find_block_of_widget(focused_widget) is None:
+        _pass_arrow_on(focused_widget, key)
+        return
+    block = find_block_to_jump(_find_focused_owner(_ARROW_SHORTCUT_NAME) or owner)
+    if block is not None:
+        block.jump(direction)
 
 
 def find_block_to_play(owner: QWidget) -> "AudioBlock | None":
@@ -88,13 +209,14 @@ def _is_shown_in(block: "AudioBlock", owner: QWidget) -> bool:
     return block.isVisibleTo(owner) if owner.isAncestorOf(block) else block.isVisible()
 
 
-def _find_focused_owner() -> QWidget | None:
-    """The nearest tab or window with Space around the focused widget, wherever its areas are docked."""
+def _find_focused_owner(shortcut_name: str) -> QWidget | None:
+    """The nearest tab or window with this key (Space, the arrows) around the focused widget, wherever its areas are
+    docked."""
     focused_widget = QApplication.focusWidget()
     if focused_widget is None:
         return None
     for widget in (focused_widget, *iterate_logical_ancestors(focused_widget)):
-        if widget.findChild(QShortcut, _SPACE_SHORTCUT_NAME, Qt.FindChildOption.FindDirectChildrenOnly) is not None:
+        if widget.findChild(QShortcut, shortcut_name, Qt.FindChildOption.FindDirectChildrenOnly) is not None:
             return widget
     return None
 
@@ -103,6 +225,35 @@ def _toggle_block_of(owner: QWidget) -> None:
     block = find_block_to_play(owner)
     if block is not None:
         block.toggle_play_pause()
+
+
+def _pass_arrow_on(widget: QWidget, key: Qt.Key) -> None:
+    """Give the arrow to the widget, the shortcuts off meanwhile (else they would take it again)."""
+    shortcuts = [shortcut for shortcut in _arrow_shortcuts if isValid(shortcut)]
+    for shortcut in shortcuts:
+        shortcut.setEnabled(False)
+    try:
+        QApplication.sendEvent(widget, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))
+    finally:
+        for shortcut in shortcuts:
+            shortcut.setEnabled(True)
+
+
+def _follow_focus() -> None:
+    """Once per application: the focus entering a block's parts, or an area linked to it, selects the block."""
+    application = QApplication.instance()
+    if application is None or application in _followed_applications:
+        return
+    _followed_applications.add(application)
+    application.focusChanged.connect(_on_focus_changed)
+
+
+def _on_focus_changed(_old_widget: QWidget | None, new_widget: QWidget | None) -> None:
+    if new_widget is None or not isValid(new_widget):
+        return
+    block = find_block_of_widget(new_widget)
+    if block is not None:
+        block.activated.emit()
 
 
 def _remember_used(block: "AudioBlock") -> None:
@@ -126,6 +277,7 @@ class AudioBlock(QFrame):
         super().__init__(parent)
         set_style_role(self, "card")
         self._is_audio_shown = False
+        self._duration_seconds = 0.0
         self.waveform_view = WaveformView()
         self.waveform_view.setFixedHeight(waveform_height)
         self.transport_bar = TransportBar()
@@ -138,6 +290,7 @@ class AudioBlock(QFrame):
         self.show_waveform(False)
         self.activated.connect(lambda: _remember_used(self))
         _live_blocks.add(self)
+        _follow_focus()
         follow_changes(self, on_language_change=self.retranslate)
 
     # ----- What every block does --------------------------------------------------------
@@ -151,6 +304,7 @@ class AudioBlock(QFrame):
         self.playback.load(file_path)
         if gain is not None:
             self.volume.set_gain(gain)
+        self._duration_seconds = duration_seconds
         self._is_audio_shown = True
         self.show_waveform(True)
 
@@ -170,6 +324,32 @@ class AudioBlock(QFrame):
 
     def pause(self) -> None:
         self.playback.pause()
+
+    def jump(self, direction: int) -> None:
+        """← (-1) or → (1): move the playhead by the jump of Settings, playing or paused as before, inside the sound
+        (inside its clip in a clip block)."""
+        if not self.is_loaded():
+            return
+        span_start, span_end = self.waveform_view.get_clip_band() or (0.0, self._duration_seconds)
+        unit = read_jump_unit()
+        step = read_jump_value(unit)
+        if unit == JUMP_IN_PERCENT:
+            step = step / _PERCENT_OF_WHOLE * (span_end - span_start)
+        position = min(max(self.playback.get_position_seconds() + direction * step, span_start), span_end)
+        self.playback.seek(position)
+        visible_start, visible_end = self.waveform_view.get_visible_time_range()
+        if not visible_start <= position <= visible_end:
+            self.waveform_view.center_on(position)
+        self.activated.emit()
+
+    def link_area(self, area: QWidget) -> None:
+        """The focus entering `area` (e.g. Finish's subtitle table) selects this block, as if inside it."""
+        _linked_areas[area] = weakref.ref(self)
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        """A click anywhere on the card selects it (Space and the arrows then act on it)."""
+        self.activated.emit()
+        super().mousePressEvent(event)
 
     def hideEvent(self, event: QHideEvent) -> None:
         """Another tab or episode is shown, the window closed: the block stops sounding."""

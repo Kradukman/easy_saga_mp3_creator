@@ -1,6 +1,7 @@
 """Settings…: what belongs to the app, not to a project.
 
-Tabs: General (language, look: theme, appearance, accent color; AI analysis; take colors, shared or per feature),
+Tabs: General (language, look: theme, appearance, accent color; AI analysis; the arrows' jump in the audio players;
+take colors, shared or per feature),
 Shortcuts, Highlight (the colors of the characters selected in a Script tab), Edit and Mix (the clip margin and fades,
 sound design, plugins, colors, places, tidying) and Reaper. The dialog only emits the choices:
 the window applies them; the montage's clip margin and fades are only stored values, so the dialog saves them (read
@@ -24,6 +25,15 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.ui.common.accessible_names import link_form_labels
+from easy_saga.ui.common.audio_block import (
+    JUMP_IN_PERCENT,
+    JUMP_IN_SECONDS,
+    get_jump_limits,
+    read_jump_unit,
+    read_jump_value,
+    save_jump_unit,
+    save_jump_value,
+)
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.i18n import LANGUAGES
 from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
@@ -79,6 +89,7 @@ class SettingsDialog(QDialog):
         self._build_look_controls()
         self.ai_analysis_button = QPushButton()
         self.ai_analysis_button.clicked.connect(self.ai_analysis_requested)
+        self._build_jump_controls()
         self._build_montage_controls()
         self.shortcuts_page = ShortcutsPage(shortcut_registry)
         self.highlight_colors_page = HighlightColorsPage()
@@ -99,6 +110,34 @@ class SettingsDialog(QDialog):
         self.resize(720, 560)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
+
+    def _build_jump_controls(self) -> None:
+        """How ← and → jump in the audio players: the unit, and its value (each unit keeps its own)."""
+        self.jump_unit_combo = QComboBox()
+        for unit in (JUMP_IN_SECONDS, JUMP_IN_PERCENT):
+            self.jump_unit_combo.addItem("", unit)  # texts in retranslate
+        self.jump_unit_combo.setCurrentIndex(max(self.jump_unit_combo.findData(read_jump_unit()), 0))
+        self.jump_unit_combo.activated.connect(self._on_jump_unit_chosen)
+        self.jump_value_spin_box = QDoubleSpinBox()
+        self.jump_value_spin_box.setDecimals(1)
+        self.jump_value_spin_box.setSingleStep(0.5)
+        self._show_jump_value()
+        self.jump_value_spin_box.valueChanged.connect(
+            lambda value: save_jump_value(self.jump_unit_combo.currentData(), value)
+        )
+
+    def _on_jump_unit_chosen(self, _index: int) -> None:
+        save_jump_unit(self.jump_unit_combo.currentData())
+        self._show_jump_value()
+
+    def _show_jump_value(self) -> None:
+        """The value of the chosen unit, its limits and suffix (without saving)."""
+        unit = self.jump_unit_combo.currentData()
+        self.jump_value_spin_box.blockSignals(True)
+        self.jump_value_spin_box.setRange(*get_jump_limits(unit))
+        self.jump_value_spin_box.setValue(read_jump_value(unit))
+        self.jump_value_spin_box.setSuffix(self.tr(" %") if unit == JUMP_IN_PERCENT else self.tr(" s"))
+        self.jump_value_spin_box.blockSignals(False)
 
     def _build_montage_controls(self) -> None:
         """The Edit and Mix tab: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""
@@ -181,6 +220,7 @@ class SettingsDialog(QDialog):
         self.other_header.setText(self.tr("Analysis"))
         self.ai_analysis_label.setText(self.tr("AI analysis:"))
         self.ai_analysis_button.setText(self.tr("AI analysis settings…"))
+        self._retranslate_jump()
         self.take_colors_header.setText(self.tr("Take colors"))
         self._retranslate_montage()
         tab_titles = (
@@ -193,6 +233,20 @@ class SettingsDialog(QDialog):
         )
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)
+
+    def _retranslate_jump(self) -> None:
+        self.audio_header.setText(self.tr("Audio players"))
+        self.jump_unit_label.setText(self.tr("Arrow keys jump:"))
+        self.jump_unit_combo.setItemText(0, self.tr("By seconds"))
+        self.jump_unit_combo.setItemText(1, self.tr("By a percentage of the sound"))
+        self.jump_unit_combo.setToolTip(
+            self.tr(
+                "← and → move back and forward in the sound playing, else in the one used last "
+                "(a percentage of the clip in a clip)."
+            )
+        )
+        self.jump_value_label.setText(self.tr("Jump:"))
+        self._show_jump_value()
 
     def _retranslate_montage(self) -> None:
         """The Edit and Mix rows: clip margin, fades, sound design, colors and how a Reaper project is tidied."""
@@ -259,7 +313,8 @@ class SettingsDialog(QDialog):
         self.language_label, self.theme_label, self.color_theme_label = QLabel(), QLabel(), QLabel()
         self.accent_label, self.ai_analysis_label = QLabel(), QLabel()
         self.look_header, self.other_header, self.take_colors_header = QLabel(), QLabel(), QLabel()
-        for header_label in (self.look_header, self.other_header, self.take_colors_header):
+        self.audio_header, self.jump_unit_label, self.jump_value_label = QLabel(), QLabel(), QLabel()
+        for header_label in (self.look_header, self.other_header, self.take_colors_header, self.audio_header):
             set_text_role(header_label, "section")
         general_tab = QWidget()
         general_layout = QFormLayout(general_tab)
@@ -274,6 +329,9 @@ class SettingsDialog(QDialog):
         general_layout.addRow(self.accent_label, accent_row)
         general_layout.addRow(self.other_header)
         general_layout.addRow(self.ai_analysis_label, self.ai_analysis_button)
+        general_layout.addRow(self.audio_header)
+        general_layout.addRow(self.jump_unit_label, self.jump_unit_combo)
+        general_layout.addRow(self.jump_value_label, self.jump_value_spin_box)
         general_layout.addRow(self.take_colors_header)
         general_layout.addRow(self.take_color_settings)
         link_form_labels(general_layout)
