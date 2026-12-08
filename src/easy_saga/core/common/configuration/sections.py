@@ -118,8 +118,7 @@ class PlacementRules:
     sound_window_seconds: float = _number(0.2, 10.0)
     sound_hop_seconds: float = _number(0.05, 10.0)
     shortest_silence_seconds: float = _number(0.0, 60.0)
-    smallest_sound_score: float = _number(-1.0, 2.0)
-    tagger_weight: float = _share()
+    smallest_sound_score: float = _number(-1.0, 1.0)
 
 
 @dataclass(frozen=True)

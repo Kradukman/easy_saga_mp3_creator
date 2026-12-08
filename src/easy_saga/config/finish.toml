@@ -37,9 +37,8 @@ largest_window_seconds = 120.0
 sound_window_seconds = 1.5
 sound_hop_seconds = 0.5
 shortest_silence_seconds = 0.4
-# A window is the sound's from this score: CLAP's likeness of the words and the audio, plus the tagger's share.
+# A window is the sound's from this score: CLAP's likeness of the sound's words and the window's audio.
 smallest_sound_score = 0.2
-tagger_weight = 0.3
 
 [timing]
 # How long a subtitle shows, in seconds, and how fast it can be read (characters per second).

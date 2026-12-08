@@ -52,8 +52,8 @@ Find where a recording saturates (clipping), block by block, while the file is r
 
 ## src/easy_saga/audio/speech_audio.py
 A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (or any other rate a model wants:
-- used by: ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder
-- functions: `read_speech_audio()`: The whole file as 16 kHz mono float32 samples (about 230 MB for an hour).; `read_mono_audio()`: The whole file as mono float32 samples at `sample_rate` (same errors as `read_speech_audio`).
+- used by: core.episode.finish.sound_listening, ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder
+- functions: `read_speech_audio()`: The whole file as 16 kHz mono float32 samples (about 230 MB for an hour).; `read_mono_audio()`: The whole file as mono float32 samples at `sample_rate` (same errors as `read_speech_audio`).; `read_mono_audio_range()`: The samples of [start, end] only, mono float32 at `sample_rate`: a few seconds of a long episode without
 - constants: SPEECH_SAMPLE_RATE
 
 ## src/easy_saga/audio/srt_file.py
@@ -95,7 +95,7 @@ The sound library: the folders of sounds given by the user, scanned with their s
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
 - uses: core.application.sound_library.sound_glossary, core.common.spelling_dictionaries, core.common.text_folding
-- used by: core.application.sound_library.unknown_words, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
+- used by: core.application.sound_library.unknown_words, core.episode.finish.sound_listening, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
 - class `_Glossary`: The built-in glossary with the user's words, and how many words its longest key has.
@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -293,6 +293,16 @@ When the script's sounds are heard in the finished episode: character sounds, so
 - class `_WindowContext`
   - methods: list_silences
 - functions: `place_sounds()`: Every sound of `items` (not the dialogs) placed in the audio, in the script's order.
+
+## src/easy_saga/core/episode/finish/sound_listening.py
+Listen to the finished episode for a sound of the script, with CLAP (the sound library's sound-and-words model).
+- uses: audio.speech_audio, core.application.sound_library.file_name_words, core.common.configuration.sections, ml.clap_audio_features
+- class `AudioEmbedder`
+  - methods: embed_audio
+- class `TextEmbedder`
+  - methods: embed
+- class `ClapSoundScorer`: A `SoundScorer` (`non_spoken_placement`) for one audio file; remembers the windows it has heard.
+  - methods: __init__, score_windows (+3 private)
 
 ## src/easy_saga/core/episode/finish/subtitle_timing.py
 The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
@@ -1174,7 +1184,7 @@ Local AI models (embeddings, label re-ranking), run offline with onnxruntime.
 
 ## src/easy_saga/ml/clap_audio_features.py
 What CLAP's audio model reads: a 10 s log-mel spectrogram of 48 kHz mono samples.
-- used by: ml.clap_model, ml.sound_analysis
+- used by: core.episode.finish.sound_listening, ml.clap_model, ml.sound_analysis
 - functions: `build_clap_inputs()`: The model's input for 48 kHz mono samples: shape (windows, 1, 1001, 64), float32.
 - constants: CLAP_SAMPLE_RATE, WINDOW_SAMPLES, LARGEST_WINDOW_COUNT
 

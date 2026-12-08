@@ -35,6 +35,29 @@ def read_mono_audio(audio_path: Path, sample_rate: int) -> numpy.ndarray:
     return numpy.concatenate(sample_parts)
 
 
+def read_mono_audio_range(
+    audio_path: Path, start_seconds: float, end_seconds: float, sample_rate: int
+) -> numpy.ndarray:
+    """The samples of [start, end] only, mono float32 at `sample_rate`: a few seconds of a long episode without
+    decoding it all (same errors as `read_speech_audio`). Seeks to the key frame before `start`, then decodes."""
+    resampler = av.audio.resampler.AudioResampler(format="flt", layout="mono", rate=sample_rate)
+    sample_parts: list[numpy.ndarray] = []
+    first_sample_seconds: float | None = None
+    with av.open(str(audio_path)) as container:
+        container.seek(int(max(0.0, start_seconds) * av.time_base), any_frame=False)
+        for decoded_frame in container.decode(audio=0):
+            if first_sample_seconds is None:
+                first_sample_seconds = float(decoded_frame.time or 0.0)
+            sample_parts.extend(_to_samples(resampler.resample(decoded_frame)))
+            if decoded_frame.time is not None and decoded_frame.time > end_seconds:
+                break
+    if not sample_parts or first_sample_seconds is None:
+        return numpy.zeros(0, dtype=numpy.float32)
+    samples = numpy.concatenate(sample_parts)
+    first_index = max(0, round((start_seconds - first_sample_seconds) * sample_rate))
+    return samples[first_index : first_index + round((end_seconds - start_seconds) * sample_rate)]
+
+
 def _to_samples(resampled_frames: list[av.AudioFrame]) -> list[numpy.ndarray]:
     # Packed mono float frames: shape (1, samples).
     return [resampled_frame.to_ndarray().reshape(-1) for resampled_frame in resampled_frames]
