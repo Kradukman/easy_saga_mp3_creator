@@ -265,7 +265,7 @@ The finished episode: its tags, and its subtitles found from the script and the 
 
 ## src/easy_saga/core/episode/finish/episode_tags.py
 The tags of the finished episode's audio file (MP3): what players show of it.
-- used by: core.project.finish_storage, core.project.project_model
+- used by: core.episode.finish.mp3_tags, core.project.finish_storage, core.project.project_model
 - class `EpisodeTags`: The tags written into the audio file ("" or None: not written).
 - functions: `prefill_tags()`: The tags an episode is proposed: its own from the project, the saga's from the closest earlier tagged episode.; `fill_empty_tags()`: `tags` with its empty values taken from `proposed_tags` (the user's values are never replaced).
 - constants: SHARED_TAG_NAMES
@@ -288,6 +288,13 @@ What the subtitles of the finished episode can show, read from the script in rea
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
 - functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
+
+## src/easy_saga/core/episode/finish/mp3_tags.py
+The tags of an MP3 file (ID3), read and written with mutagen.
+- uses: core.episode.finish.episode_tags
+- class `UnsupportedTagFormatError`: The file is not an MP3: its tags are not written here.
+- functions: `is_taggable()`: True for an MP3 file (the only format whose tags are written).; `write_mp3_tags()`: Write `tags` into the MP3 file (only its tags change, never its sound).; `read_mp3_tags()`: The tags of an MP3 file that this module writes (empty ones for a file without tags; the cover is not read
+- constants: MP3_SUFFIX
 
 ## src/easy_saga/core/episode/finish/non_spoken_placement.py
 When the script's sounds are heard in the finished episode: character sounds, sound design, indications.

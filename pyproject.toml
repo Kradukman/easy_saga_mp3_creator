@@ -30,6 +30,8 @@ dependencies = [
     # Rushes: voice signatures to tell the voices of a rush apart (Apache-2.0; onnxruntime inside, CPU wheels for
     # Windows, Linux and macOS, Python 3.11 to 3.14); the voice model is downloaded on demand
     "sherpa-onnx>=2.0",
+    # Finish: the tags of the finished episode's MP3 (GPL-2.0-or-later, pure Python)
+    "mutagen>=1.47",
 ]
 
 [project.optional-dependencies]

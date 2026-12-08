@@ -1053,5 +1053,12 @@
    "_NO_CLIP_FADE"
   ],
   "inline": 0
+ },
+ "core/episode/finish/mp3_tags.py": {
+  "named": [
+   "_ID3_VERSION",
+   "_UTF16_ENCODING"
+  ],
+  "inline": 0
  }
 }
