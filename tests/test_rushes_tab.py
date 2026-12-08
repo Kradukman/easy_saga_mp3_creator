@@ -380,7 +380,7 @@ class _FakeTranscriber:
     def load_model(self):
         pass  # nothing to load
 
-    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
+    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled, is_voice_filtered=True):
         self.transcribed_paths.append(rush_path)
         on_segment(FIRST_LINE)
         on_progress(50)

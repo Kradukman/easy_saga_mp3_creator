@@ -7,6 +7,7 @@ computer (shown in Tools > Rush analysis…).
 """
 
 import time
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
@@ -36,6 +37,13 @@ def get_speech_transcription() -> "SpeechTranscription":
     return _shared_transcription
 
 
+@dataclass(frozen=True)
+class TranscriptionOptions:
+    """How a file is transcribed (the payload of `request`; None: a rush's options)."""
+
+    is_voice_filtered: bool = True  # see `SpeechTranscriber.transcribe`
+
+
 class _TranscriptionSignals(QObject):
     """Made on the GUI thread: what the worker emits reaches the GUI thread."""
 
@@ -51,14 +59,21 @@ class SpeechTranscription(CancellableTaskQueue):
     progressed = Signal(object, int)  # (Path, percent)
     finished = Signal(object, object)  # (Path, RushTranscript)
 
-    def build_task(self, audio_path: Path, _payload: object, is_cancelled: CancelCheck) -> BackgroundTask:
+    def build_task(
+        self, audio_path: Path, options: TranscriptionOptions | None, is_cancelled: CancelCheck
+    ) -> BackgroundTask:
         running_signals = _TranscriptionSignals()
         running_signals.segment_found.connect(partial(self._on_segment_found, audio_path))
         running_signals.progressed.connect(partial(self._on_progressed, audio_path))
         self.running_helpers = [running_signals]
         self._running_model_key = get_chosen_speech_model().key
         return BackgroundTask(
-            _transcribe_audio, get_shared_speech_transcriber(), audio_path, running_signals, is_cancelled
+            _transcribe_audio,
+            get_shared_speech_transcriber(),
+            audio_path,
+            running_signals,
+            is_cancelled,
+            options or TranscriptionOptions(),
         )
 
     def on_started(self, audio_path: Path) -> None:
@@ -88,7 +103,11 @@ _TranscriptionResult = tuple[str, tuple[SubtitleSegment, ...], MeasuredSpeed | N
 
 
 def _transcribe_audio(
-    transcriber: SpeechTranscriber, audio_path: Path, running_signals: _TranscriptionSignals, is_cancelled: CancelCheck
+    transcriber: SpeechTranscriber,
+    audio_path: Path,
+    running_signals: _TranscriptionSignals,
+    is_cancelled: CancelCheck,
+    options: TranscriptionOptions,
 ) -> _TranscriptionResult:
     """Run in the background: only emits signals, never touches a widget.
 
@@ -96,7 +115,11 @@ def _transcribe_audio(
     transcriber.load_model()
     start_time = time.monotonic()
     language, segments = transcriber.transcribe(
-        audio_path, running_signals.segment_found.emit, running_signals.progressed.emit, is_cancelled
+        audio_path,
+        running_signals.segment_found.emit,
+        running_signals.progressed.emit,
+        is_cancelled,
+        options.is_voice_filtered,
     )
     elapsed_seconds = time.monotonic() - start_time
     try:

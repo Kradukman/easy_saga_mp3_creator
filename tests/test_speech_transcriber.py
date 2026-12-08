@@ -130,3 +130,14 @@ def test_the_real_model_transcribes_a_real_file(real_speech_model_folder, tmp_pa
     assert isinstance(language, str) and language
     assert isinstance(segments, tuple)
     assert progress_reports[-1] == 100
+
+
+def test_a_finished_episode_is_transcribed_without_the_voice_filter(transcriber, rush_path):
+    transcriber.transcribe(rush_path, lambda _line: None, lambda _percent: None, lambda: False)
+    rush_options = transcriber.load_model().transcribe_options
+
+    transcriber.transcribe(rush_path, lambda _line: None, lambda _percent: None, lambda: False, is_voice_filtered=False)
+    episode_options = transcriber.load_model().transcribe_options
+
+    assert rush_options["vad_filter"] and rush_options["vad_parameters"]
+    assert not episode_options["vad_filter"] and episode_options["vad_parameters"] is None

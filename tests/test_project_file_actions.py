@@ -118,7 +118,7 @@ class _OneLineTranscriber:
     def load_model(self):
         pass
 
-    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled):
+    def transcribe(self, rush_path, on_segment, on_progress, is_cancelled, is_voice_filtered=True):
         segment = SubtitleSegment(0.5, 1.5, "Par ici !")
         on_segment(segment)
         return "fr", (segment,)

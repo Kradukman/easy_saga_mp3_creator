@@ -3,7 +3,7 @@
     .venv/bin/python scripts/check_finish_alignment.py <cache_folder> <audio> <script> [<audio> <script> …]
         [--models-folder FOLDER] [--show added,moved,removed]
 
-Each audio is transcribed once with the large multilingual Whisper (as the app does), its lines kept in
+Each audio is transcribed once with the large multilingual Whisper, without the voice filter (as the app does), its lines kept in
 <cache_folder>/<audio name>.srt; the next runs only align. Prints how many dialogs are linked in order, moved, cut, and
 how many heard lines were added, then the lines of the statuses asked for: to tune config/finish.toml.
 """
@@ -58,7 +58,9 @@ def _read_or_transcribe(audio_path: Path, cache_folder: Path, models_folder: Pat
         model_folder, MULTILINGUAL_SPEECH.forced_language, max(1, (os.cpu_count() or 2) // 2)
     )
     start_time = time.monotonic()
-    _language, segments = transcriber.transcribe(audio_path, lambda _segment: None, _print_progress, lambda: False)
+    _language, segments = transcriber.transcribe(
+        audio_path, lambda _segment: None, _print_progress, lambda: False, is_voice_filtered=False
+    )
     print(f"\n{audio_path.name}: transcribed in {time.monotonic() - start_time:.0f} s", flush=True)
     cached_path.write_text(write_srt(segments), encoding="utf-8")
     return segments

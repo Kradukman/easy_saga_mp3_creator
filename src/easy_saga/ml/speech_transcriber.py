@@ -57,8 +57,13 @@ class SpeechTranscriber:
         on_segment: SegmentCallback,
         on_progress: ProgressCallback,
         is_cancelled: CancelCheck,
+        is_voice_filtered: bool = True,
     ) -> tuple[str, tuple[SubtitleSegment, ...]]:
         """Transcribe `audio_path`: each line is given to `on_segment` as soon as it is found.
+
+        `is_voice_filtered`: only the parts the voice detection hears as speech are transcribed (a rush: quick, and
+        no words made up in its silences). A finished episode is not filtered: its voices over music, through a radio
+        effect, are not always heard as speech (2 minutes of a battle were lost) and Whisper hears them well.
 
         Returns:
             The detected language ("fr"…) and every timed line, in order.
@@ -73,8 +78,8 @@ class SpeechTranscriber:
             speech_samples,
             language=self._forced_language,
             beam_size=_BEAM_SIZE,
-            vad_filter=True,
-            vad_parameters=_VAD_PARAMETERS,
+            vad_filter=is_voice_filtered,
+            vad_parameters=_VAD_PARAMETERS if is_voice_filtered else None,
             initial_prompt=_INTERJECTIONS_PROMPT,
             # Each window on its own: a mistake is not carried on (Whisper can loop on long audio otherwise).
             condition_on_previous_text=False,

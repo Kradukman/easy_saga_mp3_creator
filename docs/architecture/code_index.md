@@ -2211,6 +2211,7 @@ The sound library's models (CED and CLAP), shared by the whole app and loaded on
 Speech to text of audio files (rushes, the finished episode): one file at a time for the whole app.
 - uses: audio.audio_file_info, audio.srt_file, core.episode.rushes.rush_transcript, ml.speech_transcriber, ui.common.ai_models, ui.common.background_queue, ui.common.background_task
 - used by: ui.episode.rushes.rushes_transcripts, ui.main_window
+- class `TranscriptionOptions`: How a file is transcribed (the payload of `request`; None: a rush's options).
 - class `_TranscriptionSignals`: Made on the GUI thread: what the worker emits reaches the GUI thread.
   - signals: segment_found(object), progressed(int)
 - class `SpeechTranscription`: The queue of audio files to transcribe (`background_queue.py`); each signal carries the file's path.
