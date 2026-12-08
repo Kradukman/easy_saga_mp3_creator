@@ -64,6 +64,7 @@ class FinishSection(DockableArea):
             final_subtitles=self.srt_page.subtitles,
             final_tags=self.tags_page.get_tags(),
             final_srt_path=self.srt_page.srt_path,
+            final_voices=self.srt_page.voices,
         )
 
     def show_tab(self, tab_index: int) -> None:
@@ -80,7 +81,9 @@ class FinishSection(DockableArea):
         self.audio_box.show_audio_path(audio_path)
         self.tags_page.set_tags(episode.final_tags)
         self.tags_page.set_audio_path(audio_path)
-        self.srt_page.show_saved(episode.final_transcript, episode.final_subtitles, episode.final_srt_path)
+        self.srt_page.show_saved(
+            episode.final_transcript, episode.final_subtitles, episode.final_srt_path, episode.final_voices
+        )
         self.srt_page.set_audio_path(audio_path)
 
     def _connect_changes(self) -> None:
@@ -88,6 +91,7 @@ class FinishSection(DockableArea):
         for change_signal in (
             self.tags_page.tags_changed,
             self.srt_page.transcript_changed,
+            self.srt_page.voices_changed,
             self.srt_page.subtitles_changed,
             self.srt_page.srt_path_changed,
         ):

@@ -312,7 +312,7 @@ What the subtitles of the finished episode can show, read from the script in rea
 ## src/easy_saga/core/episode/finish/heard_voices.py
 The voice of each line heard in the finished episode: a signature per line (the Rushes' voice model, CAM++ by
 - uses: audio.srt_file
-- used by: core.episode.finish.character_voices, core.project.project_model, core.project.transcript_storage
+- used by: core.episode.finish.character_voices, core.project.project_model, core.project.transcript_storage, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
 - class `HeardVoices`: The signature of each heard line (rows of `signatures`, in the lines' order), the lines' times, and the voice
   - methods: is_for
 - functions: `build_heard_voices()`
@@ -1354,7 +1354,7 @@ Cut a Whisper segment into its sentences, from the time of each word.
 ## src/easy_saga/ml/voice_embedder.py
 Voice signatures of the clips of a rush: one vector per clip, close for clips said by the same voice.
 - uses: audio.speech_audio, core.common.vectors, ml.speech_transcriber
-- used by: ui.common.ai_models, ui.episode.rushes.rush_voices
+- used by: ui.common.ai_models, ui.episode.finish.final_analysis_runner, ui.episode.rushes.rush_voices
 - class `VoiceEmbedder`: One voice model, loaded on its first use and kept (thread-safe for loading; one rush at a time).
   - methods: __init__, compute_signatures (+1 private)
 
@@ -1714,7 +1714,7 @@ The names screen readers say, given one way (EN 301 549 11.5; rules: the expert-
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder, ui.common.app_folders
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
@@ -2621,15 +2621,18 @@ The Finish feature of an episode: the finished episode's audio file, its tags (T
 
 ## src/easy_saga/ui/episode/finish/final_analysis_runner.py
 Runs the finished episode's analysis in the background: its speech to text, then its subtitles.
-- uses: core.common.configuration.active, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.sound_listening, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.background_process, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.speech_transcription
+- uses: core.common.configuration.active, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.heard_voices, core.episode.finish.sound_listening, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ml.voice_embedder, ui.common.ai_models, ui.common.background_process, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.speech_transcription
 - used by: ui.episode.finish.srt_page
 - class `AnalysisState`
 - class `FinalAnalysisRunner`
-  - signals: state_changed(object), progressed(int), transcript_ready(object), subtitles_ready(object), failed(str)
-  - methods: __init__, start, stop, is_running (+10 private)
+  - signals: state_changed(object), progressed(int), transcript_ready(object), voices_ready(object), subtitles_ready(object), failed(str)
+  - methods: __init__, start, stop, is_running (+13 private)
 - connects: self._progress_signals.progress_changed → self._on_sounds_progressed
+- connects: self._voice_progress_signals.progress_changed → self._on_voices_progressed
+- connects: task.signals.failed → lambda _error: self._on_voices_found(run_number, transcript, None)
 - connects: task.signals.failed → lambda error_message: self._on_analysis_failed(run_number, error_mess…
 - connects: task.signals.succeeded → lambda subtitles: self._on_analysed(run_number, subtitles)
+- connects: task.signals.succeeded → lambda voices: self._on_voices_found(run_number, transcript, voices)
 - connects: transcription.failed → self._on_transcription_failed
 - connects: transcription.finished → self._on_transcribed
 - connects: transcription.progressed → self._on_transcription_progressed
@@ -2670,11 +2673,11 @@ The Finish feature of an episode: the finished episode's audio file (dropped onc
 
 ## src/easy_saga/ui/episode/finish/srt_page.py
 Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
-- uses: audio.srt_file, core.common.configuration.active, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.docking.dockable_area, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
+- uses: audio.srt_file, core.common.configuration.active, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.docking.dockable_area, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - used by: ui.episode.finish.finish_section
 - class `SrtPage`
-  - signals: transcript_changed(object), subtitles_changed(object), srt_path_changed(str), analysis_settings_requested()
-  - methods: __init__, set_audio_path, set_script, show_saved, subtitles, transcript, start_analysis, go_to_next_to_check, check_all, save_srt, export_srt, retranslate (+10 private)
+  - signals: transcript_changed(object), voices_changed(object), subtitles_changed(object), srt_path_changed(str), analysis_settings_requested()
+  - methods: __init__, set_audio_path, set_script, show_saved, subtitles, transcript, voices, start_analysis, go_to_next_to_check, check_all, save_srt, export_srt, retranslate (+12 private)
 - connects: next_shortcut.activated → self.go_to_next_to_check
 - connects: self.analyse_button.clicked → self.start_analysis
 - connects: self.check_all_button.clicked → self.check_all
@@ -2690,6 +2693,7 @@ Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio 
 - connects: self.runner.state_changed → lambda _state: self.retranslate()
 - connects: self.runner.subtitles_ready → self._on_subtitles_ready
 - connects: self.runner.transcript_ready → self._on_transcript_ready
+- connects: self.runner.voices_ready → self._on_voices_ready
 - connects: self.save_button.clicked → self.save_srt
 - connects: self.status_label.linkActivated → lambda _link: self.analysis_settings_requested.emit()
 - connects: self.stop_button.clicked → self.runner.stop

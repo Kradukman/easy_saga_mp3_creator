@@ -17,10 +17,12 @@ from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.finish.final_analysis import compute_final_signature
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
+from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.finish_script_items import list_finish_items
 from easy_saga.core.episode.finish.subtitle_timing import build_srt_segments
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.ui.common.ai_models import is_voice_model_downloaded
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.hint_label import build_hint_label
@@ -37,6 +39,7 @@ from easy_saga.ui.episode.finish.subtitle_table import SubtitleTable
 
 class SrtPage(DockableArea):
     transcript_changed = Signal(object)  # RushTranscript
+    voices_changed = Signal(object)  # HeardVoices
     subtitles_changed = Signal(object)  # FinalSubtitles
     srt_path_changed = Signal(str)
     analysis_settings_requested = Signal()  # Tools ▸ Rush analysis… (the speech model)
@@ -46,6 +49,7 @@ class SrtPage(DockableArea):
         self._audio_path: Path | None = None
         self._script: AnalyzedScript | None = None
         self._transcript: RushTranscript | None = None
+        self._voices: HeardVoices | None = None
         self._current_signature = ""  # of the transcript and script as they are now ("" before both)
         self.srt_path = ""
         self.player = FinalAudioPlayer()
@@ -75,8 +79,14 @@ class SrtPage(DockableArea):
         self._refresh_signature()
         self.retranslate()
 
-    def show_saved(self, transcript: RushTranscript | None, subtitles: FinalSubtitles, srt_path: str) -> None:
-        self._transcript, self.srt_path = transcript, srt_path
+    def show_saved(
+        self,
+        transcript: RushTranscript | None,
+        subtitles: FinalSubtitles,
+        srt_path: str,
+        voices: HeardVoices | None = None,
+    ) -> None:
+        self._transcript, self.srt_path, self._voices = transcript, srt_path, voices
         self.editor.show_subtitles(subtitles)
         self._refresh_signature()
         self.retranslate()
@@ -89,16 +99,24 @@ class SrtPage(DockableArea):
     def transcript(self) -> RushTranscript | None:
         return self._transcript
 
+    @property
+    def voices(self) -> HeardVoices | None:
+        return self._voices
+
     # ----- Analysis ------------------------------------------------------------------------
 
     def start_analysis(self) -> None:
         if self._audio_path is not None and self._script is not None:
-            self.runner.start(self._audio_path, self._script, self._transcript, self.editor.subtitles)
+            self.runner.start(self._audio_path, self._script, self._transcript, self.editor.subtitles, self._voices)
 
     def _on_transcript_ready(self, transcript: RushTranscript) -> None:
         self._transcript = transcript
         self._refresh_signature()
         self.transcript_changed.emit(transcript)
+
+    def _on_voices_ready(self, voices: HeardVoices) -> None:
+        self._voices = voices
+        self.voices_changed.emit(voices)
 
     def _on_subtitles_ready(self, subtitles: FinalSubtitles) -> None:
         self.editor.show_subtitles(subtitles)
@@ -176,6 +194,7 @@ class SrtPage(DockableArea):
         self.status_label = build_hint_label()
         self.status_label.setTextFormat(Qt.TextFormat.RichText)
         self.status_label.linkActivated.connect(lambda _link: self.analysis_settings_requested.emit())
+        self.models_note_label = build_hint_label()
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
         self.analyse_button, self.stop_button = QPushButton(), QPushButton()
@@ -193,6 +212,7 @@ class SrtPage(DockableArea):
         apply_page_margins(page_layout)
         page_layout.addWidget(self.player)
         page_layout.addWidget(self.status_label)
+        page_layout.addWidget(self.models_note_label)
         page_layout.addWidget(_build_flow_row(self.progress_bar, self.analyse_button, self.stop_button))
         page_layout.addWidget(
             _build_flow_row(self.kind_choices, self.to_check_label, self.next_button, self.check_all_button)
@@ -207,6 +227,7 @@ class SrtPage(DockableArea):
         self.runner.state_changed.connect(lambda _state: self.retranslate())
         self.runner.progressed.connect(self.progress_bar.setValue)
         self.runner.transcript_ready.connect(self._on_transcript_ready)
+        self.runner.voices_ready.connect(self._on_voices_ready)
         self.runner.subtitles_ready.connect(self._on_subtitles_ready)
         self.runner.failed.connect(lambda message: self.status_label.setText(self.tr("Failed: {0}").format(message)))
         self.editor.subtitles_changed.connect(self.subtitles_changed)
@@ -236,6 +257,8 @@ class SrtPage(DockableArea):
         self.stop_button.setVisible(is_running)
         self.progress_bar.setVisible(is_running)
         self.status_label.setText(self._describe_state())
+        self.models_note_label.setText(self._describe_missing_models())
+        self.models_note_label.setVisible(bool(self.models_note_label.text()))
         self._retranslate_checks()
 
     def _retranslate_checks(self) -> None:
@@ -267,6 +290,7 @@ class SrtPage(DockableArea):
             ),
             AnalysisState.WAITING: self.tr("Waiting: another file is being transcribed."),
             AnalysisState.TRANSCRIBING: self.tr("Speech to text of the episode…"),
+            AnalysisState.VOICES: self.tr("Finding who speaks each line (their voices)…"),
             AnalysisState.ANALYSING: self.tr("Finding the dialogs and listening for the sounds…"),
             AnalysisState.STOPPED: self.tr("Stopped."),
         }
@@ -276,13 +300,25 @@ class SrtPage(DockableArea):
             return self.tr("Not analysed yet: Analyse finds the subtitles (it can take a while).")
         if self._is_analysis_outdated():
             return self.tr("The script or the audio changed since the analysis: Analyse again (your edits are kept).")
-        row_count = len(self.editor.subtitles.rows)
-        if are_sound_models_downloaded():
-            return self.tr("{0} subtitles.").format(row_count)
-        return self.tr(
-            "{0} subtitles. Sounds are guessed: download the sound models (Tools ▸ Sound analysis…) to find them in "
-            "the audio."
-        ).format(row_count)
+        return self.tr("{0} subtitles.").format(len(self.editor.subtitles.rows))
+
+    def _describe_missing_models(self) -> str:
+        """What the analysis does without a model, once there are subtitles: each in its own sentence."""
+        if not self.editor.subtitles.rows:
+            return ""
+        notes = []
+        if not are_sound_models_downloaded():
+            notes.append(
+                self.tr("Sounds are guessed: download the sound models (Tools ▸ Sound analysis…) to find them.")
+            )
+        if not is_voice_model_downloaded():
+            notes.append(
+                self.tr(
+                    "Lines not in the script have no character: download the voice model (Tools ▸ Rush analysis…) "
+                    "to know who speaks them."
+                )
+            )
+        return "\n".join(notes)
 
 
 def _build_flow_row(*widgets: QWidget) -> QWidget:

@@ -17,6 +17,8 @@ from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
 from easy_saga.core.episode.finish.mp3_tags import read_mp3_tags
 from easy_saga.core.episode.rushes.rush_transcript import build_rush_transcript
 from easy_saga.core.project.project_model import Episode
+from easy_saga.ui.episode.finish import final_analysis_runner
+from easy_saga.ui.episode.finish import srt_page as srt_page_module
 from easy_saga.ui.episode.finish.finish_section import FinishSection
 from easy_saga.ui.episode.finish.tags_page import TagContext
 from finish_script_fixtures import analyze_finish_script
@@ -128,3 +130,54 @@ def test_the_analysis_of_a_transcribed_episode_finds_its_subtitles(qtbot, tmp_pa
     shown = [row.build_shown_text() for row in section.srt_page.subtitles.rows]
     assert "Joris: Bravo Ossatueur, on a gagné le tournoi !" in shown
     assert section.srt_page.subtitles.signature
+
+
+class _FakeVoiceEmbedder:
+    """A voice per line: line N's signature is [N, 1] made unit (no real model)."""
+
+    def __init__(self) -> None:
+        self.computed_count = 0
+
+    def compute_signatures(self, _audio_path, clip_times, on_progress, _is_cancelled):
+        self.computed_count += 1
+        on_progress(100)
+        rows = numpy.array([[float(index), 1.0] for index in range(len(clip_times))], dtype="float32")
+        return rows / numpy.linalg.norm(rows, axis=1, keepdims=True)
+
+
+def test_who_speaks_each_line_is_found_once_and_saved_with_the_episode(qtbot, tmp_path: Path, monkeypatch):
+    audio_path = _write_mp3(tmp_path)
+    transcript = replace(
+        build_rush_transcript(audio_path, "fr", ()),
+        segments=(SubtitleSegment(0.5, 2.0, "Bravo Ossatueur, on a gagné le tournoi !"),),
+    )
+    fake_embedder = _FakeVoiceEmbedder()
+    monkeypatch.setattr(final_analysis_runner, "is_voice_model_downloaded", lambda: True)
+    monkeypatch.setattr(final_analysis_runner, "get_shared_voice_embedder", lambda: fake_embedder)
+    section = _build_section(qtbot, tmp_path, final_audio_path=str(audio_path), final_transcript=transcript)
+
+    with qtbot.waitSignal(section.srt_page.subtitles_changed, timeout=10000):
+        section.srt_page.analyse_button.click()
+    saved_voices = section.save_into(_bare_episode(tmp_path)).final_voices
+    with qtbot.waitSignal(section.srt_page.subtitles_changed, timeout=10000):
+        section.srt_page.analyse_button.click()
+
+    assert saved_voices is not None and saved_voices.signatures.shape == (1, 2)
+    assert fake_embedder.computed_count == 1  # reused the second time
+
+
+def test_without_the_voice_model_the_analysis_goes_on_and_says_so(qtbot, tmp_path: Path, monkeypatch):
+    audio_path = _write_mp3(tmp_path)
+    transcript = replace(
+        build_rush_transcript(audio_path, "fr", ()),
+        segments=(SubtitleSegment(0.5, 2.0, "Bravo Ossatueur, on a gagné le tournoi !"),),
+    )
+    monkeypatch.setattr(final_analysis_runner, "is_voice_model_downloaded", lambda: False)
+    monkeypatch.setattr(srt_page_module, "is_voice_model_downloaded", lambda: False)
+    section = _build_section(qtbot, tmp_path, final_audio_path=str(audio_path), final_transcript=transcript)
+
+    with qtbot.waitSignal(section.srt_page.subtitles_changed, timeout=10000):
+        section.srt_page.analyse_button.click()
+
+    assert section.save_into(_bare_episode(tmp_path)).final_voices is None
+    assert "voice model" in section.srt_page.models_note_label.text()
