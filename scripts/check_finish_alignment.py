@@ -1,11 +1,13 @@
 """Check the finished episode's subtitles on real episodes: speech to text, then the alignment with the script.
 
     .venv/bin/python scripts/check_finish_alignment.py <cache_folder> <audio> <script> [<audio> <script> …]
-        [--models-folder FOLDER] [--show added,moved,removed]
+        [--models-folder FOLDER] [--show added,moved,removed] [--sounds]
 
-Each audio is transcribed once with the large multilingual Whisper, without the voice filter (as the app does), its lines kept in
-<cache_folder>/<audio name>.srt; the next runs only align. Prints how many dialogs are linked in order, moved, cut, and
-how many heard lines were added, then the lines of the statuses asked for: to tune config/finish.toml.
+Each audio is transcribed once with the large multilingual Whisper, without the voice filter (as the app does),
+its lines kept in <cache_folder>/<audio name>.srt; the next runs only align. Prints how many dialogs are linked in
+order, moved, cut, and how many heard lines were added, then the lines of the statuses asked for: to tune
+config/finish.toml. With --sounds, the whole analysis runs (the sounds listened for with CLAP, as the app does) and
+the sounds' rows are printed.
 """
 
 import argparse
@@ -20,7 +22,12 @@ from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.finish.finish_script_items import list_finish_items
 from easy_saga.core.episode.finish.transcript_alignment import AlignmentStatus, align_transcript
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
-from easy_saga.ml.model_files import MULTILINGUAL_SPEECH, get_model_folder
+from easy_saga.core.episode.finish.final_analysis import align_transcript_with, analyze_final_episode
+from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
+from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.ml.clap_model import ClapModel
+from easy_saga.ml.model_files import CLAP_SOUND_MODEL, MULTILINGUAL_SPEECH, get_model_folder
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
 
 DEFAULT_MODELS_FOLDER = (
@@ -37,6 +44,8 @@ def main() -> int:
     for audio_path, script_path in pairs:
         segments = _read_or_transcribe(Path(audio_path), cache_folder, Path(arguments.models_folder))
         _check_alignment(Path(audio_path), Path(script_path), segments, shown_statuses)
+        if arguments.sounds:
+            _check_sounds(Path(audio_path), Path(script_path), segments, Path(arguments.models_folder))
     return 0
 
 
@@ -46,6 +55,7 @@ def _parse_arguments() -> argparse.Namespace:
     parser.add_argument("files", nargs="+", help="audio and script, in pairs")
     parser.add_argument("--models-folder", default=os.environ.get("EASY_SAGA_MODELS_FOLDER", DEFAULT_MODELS_FOLDER))
     parser.add_argument("--show", default="", help="statuses whose lines are printed: matched,moved,added,removed")
+    parser.add_argument("--sounds", action="store_true", help="place the sounds too, listened for with CLAP")
     return parser.parse_args()
 
 
@@ -88,6 +98,26 @@ def _check_alignment(
             print(f"  {line.start_seconds:8.1f} {line.status.value:8} {line.similarity:.2f} | {line.heard_text[:70]}")
             if item_text:
                 print(f"  {'':17} script | {item_text}")
+
+
+def _check_sounds(
+    audio_path: Path, script_path: Path, segments: tuple[SubtitleSegment, ...], models_folder: Path
+) -> None:
+    clap_model = ClapModel(get_model_folder(CLAP_SOUND_MODEL, models_folder), max(1, (os.cpu_count() or 2) // 2))
+    scorer = ClapSoundScorer(audio_path, clap_model, clap_model, {}, get_configuration().finish.placement)
+    transcript = RushTranscript(str(audio_path), "", 0, 0, segments)
+    start_time = time.monotonic()
+    subtitles = analyze_final_episode(
+        transcript, analyze_script(script_path), scorer, FinalSubtitles(), align_lines=align_transcript_with
+    )
+    print(f"    sounds placed in {time.monotonic() - start_time:.0f} s")
+    sound_rows = [row for row in subtitles.rows if row.status.value.startswith("sound")]
+    print(
+        "    "
+        + ", ".join(f"{status}: {count}" for status, count in Counter(r.status.value for r in sound_rows).items())
+    )
+    for row in sound_rows:
+        print(f"  {row.start_seconds:8.1f} {row.status.value:14} {row.similarity:.2f} | {row.build_shown_text()[:80]}")
 
 
 if __name__ == "__main__":

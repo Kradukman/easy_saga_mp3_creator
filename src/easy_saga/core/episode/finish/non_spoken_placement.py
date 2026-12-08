@@ -23,8 +23,9 @@ from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
 from easy_saga.core.episode.finish.transcript_alignment import AlignedLine, AlignmentStatus
 
-# The sounds a short added line can be: the cries of a character, or of no one ("(rires)").
-_HEARD_AS_LINE_KINDS = (SubtitleKind.CHARACTER_SOUND, SubtitleKind.INDICATION)
+# The sounds a short added line can be: a character's cries. Not an indication of no one: "(transition)" or "(en même
+# temps que la réplique du gars)" took the lines heard near them on the samples.
+_HEARD_AS_LINE_KINDS = (SubtitleKind.CHARACTER_SOUND,)
 
 
 class PlacementStatus(Enum):
