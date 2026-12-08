@@ -184,7 +184,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.dialog_linking
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.dialog_linking
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -504,8 +504,8 @@ The places of an episode's script: its "Place and ambience" lines, grouped by th
 An episode's rushes: what the project keeps about each audio file (its transcript).
 
 ## src/easy_saga/core/episode/rushes/character_completeness.py
-Has every dialog of a character been recorded? Its dialogs in the script with at least one take, in any rush of
-- uses: core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+Has every dialog of a character been recorded? Its dialogs in the script with at least one take of the whole
+- uses: core.common.configuration.active, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rushes_tab
 - class `CharacterCompleteness`: How much of a character is recorded.
   - methods: total, percent
@@ -530,7 +530,7 @@ Which characters a voice of a rush really plays: the share of each character's d
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_parts, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.finish.transcript_alignment, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel
+- used by: core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
   - methods: is_whole_take, is_good_part, ranking_similarity, is_good_in_words, is_said_alike, best_similarity
@@ -542,7 +542,7 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 ## src/easy_saga/core/episode/rushes/dialog_parts.py
 Where a clip (or a line heard) sits inside a dialog: the part of the dialog it says.
 - uses: core.common.text_folding
-- used by: core.episode.rushes.dialog_matching
+- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching
 - class `DialogPart`: The span of a dialog's words a clip says.
   - methods: word_count
 - functions: `find_dialog_part()`: The part of the dialog the clip says (None when they share no word).; `find_sentence_ends()`: The dialog's words that end a sentence or a clause (`normalize_words` indexes): followed by . ? ! … , ; or :,; `is_on_sentences()`: The part starts a sentence or a clause and ends one: a part said on purpose, not a take stopped in one.; `are_parts_in_order()`: Each part starts after the previous one ends, give or take `largest_overlap_words` (a retake would start the; `count_covered_words()`: How many of a dialog's words the spans (first, last: both included) cover together, each word once.

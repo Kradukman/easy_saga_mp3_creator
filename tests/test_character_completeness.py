@@ -52,3 +52,52 @@ def test_a_dialog_split_between_characters_counts_for_each():
     (luc, han) = measure_completeness((_rush("/rushes/a.wav", 6),), shared_lines, ["LUC", "HAN"])
 
     assert (luc.recorded_count, luc.total, han.recorded_count, han.total) == (1, 5, 1, 3)
+
+
+_JOE_SPEECH = DialogLine(10, "JOE", "SCÈNE 2", "Hello Frank. I'm so happy to be here. Are you ready?")  # 11 words
+_PART_1, _PART_2, _PART_3 = (0, 1), (2, 8), (9, 10)
+
+
+def _parts_rush(rush_path, *parts_and_kinds):
+    """A rush whose clips are takes of parts of Joe's speech."""
+    segments = tuple(SubtitleSegment(row, row + 0.5, "…") for row in range(len(parts_and_kinds)))
+    clip_marks = tuple(
+        ClipMarks(ClipLink(_JOE_SPEECH.line_index, _JOE_SPEECH.text, part), kind) for part, kind in parts_and_kinds
+    )
+    return RushTranscript(rush_path, "en", 1, 1, segments, clip_marks)
+
+
+def _is_joe_recorded(*rushes) -> bool:
+    (completeness,) = measure_completeness(rushes, (_JOE_SPEECH,), ["JOE"])
+    return completeness.recorded_count == 1
+
+
+def test_a_dialog_said_in_good_parts_is_recorded():
+    good = TakeKind.GOOD
+    assert _is_joe_recorded(_parts_rush("/r/joe.wav", (_PART_1, good), (_PART_2, good), (_PART_3, good)))
+
+
+def test_failed_parts_and_retakes_between_good_parts_do_not_matter():
+    good, bad = TakeKind.GOOD, TakeKind.BAD
+    rush = _parts_rush(
+        "/r/joe.wav",
+        (_PART_1, good),
+        (_PART_2, good),
+        (_PART_3, bad),  # a mistake
+        (_PART_1, bad),
+        (_PART_2, good),  # the parts again
+        (_PART_3, good),
+    )
+    assert _is_joe_recorded(rush)
+
+
+def test_a_part_only_failed_leaves_the_dialog_missing():
+    good, bad = TakeKind.GOOD, TakeKind.BAD
+    assert not _is_joe_recorded(_parts_rush("/r/joe.wav", (_PART_1, good), (_PART_2, good), (_PART_3, bad)))
+
+
+def test_good_parts_of_two_rushes_cover_the_dialog_together():
+    good = TakeKind.GOOD
+    first = _parts_rush("/r/day1.wav", (_PART_1, good), (_PART_2, good))
+    second = _parts_rush("/r/day2.wav", (_PART_3, good))
+    assert _is_joe_recorded(first, second)
