@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, 
 
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace
+from easy_saga.core.episode.rushes.dialog_takes import ClipPlace
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.color_icons import build_color_icon
 from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus

@@ -37,7 +37,7 @@ import difflib
 import re
 from functools import lru_cache
 from collections import Counter
-from collections.abc import Iterator, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -46,13 +46,11 @@ from easy_saga.core.common.configuration.sections import MatchingRules
 from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.rushes.rush_transcript import (
     NO_MARKS,
-    NOT_TAKE_KINDS,
     ClipLink,
     ClipMarks,
     RushTranscript,
     TakeKind,
     is_outtake,
-    resolve_clip_link,
 )
 from easy_saga.core.episode.rushes.dialog_coverage import (
     ExcludedSpeakers,
@@ -147,74 +145,6 @@ def _link_rush(
     relinked_transcript = _link_transcript(cleaned_transcript, matcher)
     matcher.excluded_speakers = {}
     return relinked_transcript
-
-
-ClipPlace = tuple[str, int]  # (rush path, row in its transcript)
-
-
-def list_takes_by_dialog(
-    transcripts: tuple[RushTranscript, ...],
-    dialog_lines: tuple[DialogLine, ...],
-    is_improvisation_included: bool = False,
-) -> dict[int, list[ClipPlace]]:
-    """The takes of each dialog (by its first line index), in recording order; with its improvisations when asked
-    (they are linked to the dialog they follow, but never count as one of its takes)."""
-    dialog_texts = {dialog_line.line_index: dialog_line.text for dialog_line in dialog_lines}
-    takes_by_dialog: dict[int, list[ClipPlace]] = {}
-    for transcript in transcripts:
-        for row, clip_marks in enumerate(transcript.clip_marks):
-            is_included_improvisation = is_improvisation_included and clip_marks.kind == TakeKind.IMPROVISATION
-            if clip_marks.link is None or is_outtake(transcript, row):
-                continue
-            if clip_marks.kind in NOT_TAKE_KINDS and not is_included_improvisation:
-                continue
-            line_index = resolve_clip_link(clip_marks.link, dialog_texts)
-            if line_index is not None:
-                takes_by_dialog.setdefault(line_index, []).append((transcript.rush_path, row))
-    return takes_by_dialog
-
-
-def count_takes_by_speaker(
-    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...], voice: int | None = None
-) -> list[tuple[str, int]]:
-    """The characters of a rush (of one of its voices, when `voice` is given): the speakers of the dialogs its clips
-    are linked to, with their number of takes, most takes first (then in the order they first speak in the rush)."""
-    take_counts: dict[str, int] = {}
-    for _row, dialog_line in _iter_takes(transcript, dialog_lines, voice):
-        take_counts[dialog_line.speaker] = take_counts.get(dialog_line.speaker, 0) + 1
-    return sorted(take_counts.items(), key=lambda speaker_count: -speaker_count[1])  # stable: first speech order
-
-
-def count_takes_by_character(transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]) -> list[tuple[str, int]]:
-    """Like `count_takes_by_speaker`, but a take of a dialog said by several characters counts for each of them."""
-    take_counts: dict[str, int] = {}
-    for _row, dialog_line in _iter_takes(transcript, dialog_lines, None):
-        for character_name in dialog_line.speakers:
-            take_counts[character_name] = take_counts.get(character_name, 0) + 1
-    return sorted(take_counts.items(), key=lambda name_count: -name_count[1])  # stable: first speech order
-
-
-def list_take_rows(
-    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...], speaker: str, voice: int | None = None
-) -> list[int]:
-    """The rows of the clips that are takes of `speaker` (said by `voice`, when given), in order."""
-    return [row for row, dialog_line in _iter_takes(transcript, dialog_lines, voice) if dialog_line.speaker == speaker]
-
-
-def _iter_takes(
-    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...], voice: int | None
-) -> Iterator[tuple[int, DialogLine]]:
-    """Each take of the rush (a clip linked to a dialog still in the script, not an outtake): (row, its dialog)."""
-    dialogs_by_index = {dialog_line.line_index: dialog_line for dialog_line in dialog_lines}
-    dialog_texts = {line_index: dialog_line.text for line_index, dialog_line in dialogs_by_index.items()}
-    for row, clip_marks in enumerate(transcript.clip_marks):
-        if clip_marks.link is None or clip_marks.kind in NOT_TAKE_KINDS or is_outtake(transcript, row):
-            continue
-        if voice is not None and clip_marks.voice != voice:
-            continue
-        line_index = resolve_clip_link(clip_marks.link, dialog_texts)
-        if line_index is not None:
-            yield row, dialogs_by_index[line_index]
 
 
 def find_similar_clips(

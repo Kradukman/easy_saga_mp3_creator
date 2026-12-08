@@ -61,7 +61,7 @@ from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.place_ranges import PlacedSlot
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID
 from easy_saga.core.episode.montage.rush_tracks import build_clip_name, build_rush_tracks, cut_rush_clip
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog
+from easy_saga.core.episode.rushes.dialog_takes import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind

@@ -295,7 +295,8 @@ without silent endings (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "h
 `MatchingSettings` (partial takes' pause, said-alike threshold) from `ai_models.get_matching_settings`, set in
 `ui/application/dialog_matching_box.py` (Tools ▸ Rush analysis…: `matching_settings_changed` →
 `EpisodePages.link_rushes_again` → each `DialogLinking.schedule`), `measure_similarity` (shown
-in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `list_takes_by_dialog`, `find_similar_clips`) on
+in the Kind cell's tooltip by `RushTranscriptPanel._describe_kind`); `find_similar_clips`; the takes by dialog and
+character: `dialog_takes.py` (`list_takes_by_dialog`, `count_takes_by_speaker`, `list_take_rows`)) on
 `RushTranscript.clip_marks` (`ClipMarks`: `ClipLink` index + text, `TakeKind`, set by user or not; edits
 `with_clip_kind / with_clip_linked / with_clip_unlinked / with_segment_times / with_segments_joined /
 with_segment_split`, a split clip `is_kept_apart`; saved as `"clips"` next to the SRT).
@@ -332,7 +333,7 @@ In the tab: `rushes_voices.py` (`RushesVoices`, owned by the tab) looks for a ru
 `rush_voices.py` (one rush at a time, cancel, speed recorded); the result goes to
 `RushTranscriptPanel.set_found_voices` (dropped if the clips changed; the linking runs again). The block's
 `rush_voices_panel.py` (under the transcript status: `add_below_status`) shows the search and one row per voice
-(a name → `RushBlock._go_to_next_clip_of_character`: `dialog_matching.list_take_rows` +
+(a name → `RushBlock._go_to_next_clip_of_character`: `dialog_takes.list_take_rows` +
 `core/episode/cycling.find_next_wrapping`, the rule of Script's navigator `find_next_cue_line`;
 (▶ → `RushBlock._play_voice`: its clips longest first, `play_clip` stops at the clip's end; Plays / Outtakes →
 `set_voice_as_outtakes`, the linking runs again). Similar voices (under the rows): `core/episode/rushes/voice_merging.find_similar_voice_pairs` (every pair not said

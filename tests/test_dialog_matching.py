@@ -8,15 +8,17 @@ from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _dialog_line
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
-    count_takes_by_character,
-    count_takes_by_speaker,
     find_similar_clips,
     link_clips_to_dialogs,
-    list_take_rows,
-    list_takes_by_dialog,
     MatchingSettings,
     measure_similarity,
     normalize_words,
+)
+from easy_saga.core.episode.rushes.dialog_takes import (
+    count_takes_by_character,
+    count_takes_by_speaker,
+    list_take_rows,
+    list_takes_by_dialog,
 )
 from easy_saga.core.episode.rushes.improvisation_detection import detect_improvisations
 from easy_saga.core.episode.rushes.rush_transcript import (

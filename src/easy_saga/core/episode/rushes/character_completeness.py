@@ -5,7 +5,7 @@ cannot be playing, see `dialog_coverage`)."""
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from easy_saga.core.episode.rushes.dialog_matching import list_takes_by_dialog
+from easy_saga.core.episode.rushes.dialog_takes import list_takes_by_dialog
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 

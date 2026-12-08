@@ -17,7 +17,7 @@ from easy_saga.audio.saturation_detection import Saturation, find_next_saturatio
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.cycling import find_next_wrapping
-from easy_saga.core.episode.rushes.dialog_matching import list_take_rows
+from easy_saga.core.episode.rushes.dialog_takes import list_take_rows
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.common.audio_block import AudioBlock
 from easy_saga.ui.common.theme.style_state import set_text_role

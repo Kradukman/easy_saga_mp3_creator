@@ -12,7 +12,8 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 from shiboken6 import isValid
 
-from easy_saga.core.episode.rushes.dialog_matching import ClipPlace, list_takes_by_dialog, measure_similarity
+from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
+from easy_saga.core.episode.rushes.dialog_takes import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.new_clip_linking import SplitTake, find_split_takes, list_possible_takes
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, resolve_clip_link
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine

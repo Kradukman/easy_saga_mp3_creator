@@ -19,11 +19,8 @@ from easy_saga.core.episode.rushes.dialog_coverage import (
     DialogCoverage,
     measure_dialog_coverage,
 )
-from easy_saga.core.episode.rushes.dialog_matching import (
-    MatchingSettings,
-    count_takes_by_character,
-    measure_similarity,
-)
+from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, measure_similarity
+from easy_saga.core.episode.rushes.dialog_takes import count_takes_by_character
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
