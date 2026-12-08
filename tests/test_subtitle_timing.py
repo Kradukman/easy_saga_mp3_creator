@@ -1,5 +1,7 @@
 """The subtitles as the SRT shows them: kinds left out, long texts cut, two lines at most, shown long enough."""
 
+from dataclasses import replace
+
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.finish.final_subtitles import SubtitleRow, SubtitleStatus
 from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
@@ -62,3 +64,36 @@ def test_wrapping_cuts_near_the_middle():
     first_line, second_line = wrapped.split("\n")
     assert abs(len(first_line) - len(second_line)) < 12
     assert wrap_subtitle_text("Rémi: Bonjour.", _rules()) == "Rémi: Bonjour."
+
+
+_QUICK_ROWS = [
+    _row(61.42, 61.52, "Hein ? Que…", "Joris"),
+    _row(61.52, 61.52, "(Bruit de sable qui bouge)", kind=SubtitleKind.SOUND_DESIGN),
+    _row(62.02, 62.02, "(Petits cris de petit animal)", "Osselait", SubtitleKind.CHARACTER_SOUND),
+    _row(62.52, 62.52, "(Réaction protective très violente)", "Ossatueur", SubtitleKind.CHARACTER_SOUND),
+]
+
+
+def test_quick_lines_are_shown_together_one_per_line_with_a_dash():
+    shown = build_srt_segments(_QUICK_ROWS, _EVERY_KIND, _rules(), is_grouped=True)
+
+    assert (
+        shown[0].text == "- Joris: Hein ? Que…\n- (Bruit de sable qui bouge)\n- Osselait: (Petits cris de petit animal)"
+    )
+    assert shown[0].start_seconds == 61.42
+    assert shown[1].text.replace("\n", " ") == "Ossatueur: (Réaction protective très violente)"  # at most 3 lines
+
+
+def test_without_grouping_or_when_lines_can_be_read_alone_nothing_is_grouped():
+    assert len(build_srt_segments(_QUICK_ROWS, _EVERY_KIND, _rules())) == 4
+    slow_rows = [_row(0.0, 2.0, "Bonjour.", "Rémi"), _row(3.0, 5.0, "Salut.", "Joris")]
+    assert len(build_srt_segments(slow_rows, _EVERY_KIND, _rules(), is_grouped=True)) == 2
+
+
+def test_a_long_line_or_a_far_line_stays_alone():
+    long_text = "Ce duo de choc remporte donc le Pokémon World Tournament pour la cinquième année !"
+    rows = [_row(0.0, 0.2, "Oh !", "Joris"), _row(0.3, 3.0, long_text, "Annonceur")]
+    assert build_srt_segments(rows, _EVERY_KIND, _rules(), is_grouped=True)[0].text == "Joris: Oh !"
+
+    far_rules = replace(_rules(), group_largest_seconds=0.5)
+    assert len(build_srt_segments(_QUICK_ROWS, _EVERY_KIND, far_rules, is_grouped=True)) == 3

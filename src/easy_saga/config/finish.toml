@@ -68,6 +68,10 @@ largest_line_characters = 42
 largest_lines = 2
 # Between two subtitles, at least this long (seconds).
 smallest_gap_seconds = 0.08
+# Quick lines grouped (a check box in Finish ▸ SRT Analysis and Settings ▸ Finish, where these two can be set too):
+# lines too quick to be read alone shown together, a line each with a dash, at most this many, within this many seconds.
+group_largest_lines = 3
+group_largest_seconds = 4.0
 
 [voices]
 # Each character's voice is learnt from its lines linked to the script this alike (and this long, in seconds), when it

@@ -141,6 +141,8 @@ class TimingRules:
     largest_line_characters: int = _number(10, 200)
     largest_lines: int = _number(1, 5)
     smallest_gap_seconds: float = _number(0.0, 5.0)
+    group_largest_lines: int = _number(1, 5)
+    group_largest_seconds: float = _number(0.5, 10.0)
 
 
 @dataclass(frozen=True)

@@ -359,7 +359,7 @@ The user's changes to the finished episode's subtitles, as in the Rushes' transc
 The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
 - uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
 - used by: ui.episode.finish.srt_page
-- functions: `build_srt_segments()`: The subtitles of the rows in the SRT (not cut, of a shown kind), in time order, timed and laid out.; `wrap_subtitle_text()`: The text on one line, or on two lines cut between words as near the middle as both fit.
+- functions: `build_srt_segments()`: The subtitles of the rows in the SRT (not cut, of a shown kind), in time order, timed and laid out; quick lines; `wrap_subtitle_text()`: The text on one line, or on two lines cut between words as near the middle as both fit.
 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
