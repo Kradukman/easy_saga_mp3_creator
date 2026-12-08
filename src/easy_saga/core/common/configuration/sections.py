@@ -116,6 +116,10 @@ class AlignmentRules:
     largest_dialogs_per_sentence: int = _number(1, 5)
     moved_smallest_similarity: float = _share()
     moved_shortest_words: int = _number(1, 100)
+    exchange_reach_dialogs: int = _number(0, 50)
+    part_smallest_similarity: float = _share()
+    part_shortest_words: int = _number(1, 20)
+    exchange_tie_margin: float = _share()
 
 
 @dataclass(frozen=True)

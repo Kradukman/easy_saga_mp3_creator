@@ -35,6 +35,13 @@ largest_dialogs_per_sentence = 2
 # has at least this many words ("oui" alone could be any "oui").
 moved_smallest_similarity = 0.75
 moved_shortest_words = 4
+# Exchanges (Joe's speech said in parts between Frank's lines): a line left is a part of a dialog near it (those of
+# the lines linked around it, and this many more on each side) when it is this alike to the words of the part it
+# says, at least this many words. Two parts of different characters this close in likeness: the voice decides.
+exchange_reach_dialogs = 3
+part_smallest_similarity = 0.7
+part_shortest_words = 2
+exchange_tie_margin = 0.1
 
 [placement]
 # The lines heard that are not in the script and as short as this (words) can be a character's cry ("Aaah !").

@@ -18,13 +18,15 @@ The likeness is the rushes' (`dialog_matching.measure_similarity`: words, or let
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import AlignmentRules
+from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, find_exchange_parts
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
 
 
 class AlignmentStatus(Enum):
@@ -47,6 +49,8 @@ class AlignedLine:
         start_seconds, end_seconds: When it is heard; a cut dialog has the end of the line before it, both times.
         similarity: How alike the heard words and the dialog are (0 when one is missing).
         heard_text: What the speech to text heard ("" for a cut dialog).
+        part: The span of the dialog's words it says (first, last), when the dialog is heard in several parts (an
+            exchange: `dialog_exchanges.py`); None for the whole dialog.
     """
 
     status: AlignmentStatus
@@ -56,6 +60,7 @@ class AlignedLine:
     end_seconds: float
     similarity: float = 0.0
     heard_text: str = ""
+    part: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -67,6 +72,7 @@ class _Link:
     first_dialog: int
     last_dialog: int
     similarity: float
+    part: tuple[int, int] | None = None
 
 
 def align_transcript(
@@ -79,7 +85,9 @@ def align_transcript(
     context = _AlignmentContext(dialogs, segments, rules)
     links_in_order = _find_links_in_order(context)
     moved_links = _find_moved_links(context, links_in_order)
-    return _build_aligned_lines(context, links_in_order, moved_links)
+    exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links])
+    links_in_order = _with_part_spans(context, links_in_order, exchange_links)
+    return _build_aligned_lines(context, [*links_in_order, *exchange_links], moved_links)
 
 
 class _AlignmentContext:
@@ -91,7 +99,8 @@ class _AlignmentContext:
         self.dialogs = dialogs
         self.segments = segments
         self.rules = rules
-        self.dialog_word_sets = [set(normalize_words(dialog.spoken_text)) for dialog in dialogs]
+        self.dialog_words = [normalize_words(dialog.spoken_text) for dialog in dialogs]
+        self.dialog_word_sets = [set(words) for words in self.dialog_words]
         self.segment_words = [normalize_words(segment.text) for segment in segments]
         self.word_candidates = _find_word_candidates(self.dialog_word_sets, self.segment_words, rules)
         self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs), rules.neighbour_reach)
@@ -312,6 +321,50 @@ def _propose_moved_links(
     return proposals
 
 
+def _find_exchange_links(context: _AlignmentContext, links: list[_Link]) -> list[_Link]:
+    """The lines left that are parts of the dialogs near them (`dialog_exchanges.py`), as links of a part."""
+    anchors = [
+        ExchangeAnchor(
+            link.first_segment, link.last_segment, link.first_dialog, link.last_dialog, _find_span(context, link)
+        )
+        for link in links
+    ]
+    exchange_parts = find_exchange_parts(context.segment_words, context.dialog_words, anchors, context.rules)
+    return [
+        _Link(
+            found.segment_index,
+            found.segment_index,
+            found.dialog_index,
+            found.dialog_index,
+            found.part.similarity,
+            (found.part.first_word, found.part.last_word),
+        )
+        for found in exchange_parts
+    ]
+
+
+def _with_part_spans(context: _AlignmentContext, links: list[_Link], exchange_links: list[_Link]) -> list[_Link]:
+    """The links of one dialog that is also heard in other parts: each says its span."""
+    dialogs_in_parts = {link.first_dialog for link in exchange_links}
+    return [
+        replace(link, part=_find_span(context, link))
+        if link.first_dialog == link.last_dialog and link.first_dialog in dialogs_in_parts
+        else link
+        for link in links
+    ]
+
+
+def _find_span(context: _AlignmentContext, link: _Link) -> tuple[int, int] | None:
+    """The span of its dialog a one-dialog link says (None for a line holding several dialogs)."""
+    if link.part is not None or link.first_dialog != link.last_dialog:
+        return link.part
+    heard_words = [
+        word for words in context.segment_words[link.first_segment : link.last_segment + 1] for word in words
+    ]
+    part = find_dialog_part(heard_words, context.dialog_words[link.first_dialog])
+    return (part.first_word, part.last_word) if part is not None else None
+
+
 def _build_aligned_lines(
     context: _AlignmentContext, links_in_order: list[_Link], moved_links: list[_Link]
 ) -> tuple[AlignedLine, ...]:
@@ -349,8 +402,11 @@ def _build_linked_lines(context: _AlignmentContext, link: _Link, status: Alignme
     lengths = [len(dialog.spoken_text) for dialog in dialogs]
     lines = []
     for dialog, dialog_start, dialog_end in zip(dialogs, *_share_time(start_seconds, end_seconds, lengths)):
+        part = link.part if len(dialogs) == 1 else None
         lines.append(
-            AlignedLine(status, dialog.order, segment_indexes, dialog_start, dialog_end, link.similarity, heard_text)
+            AlignedLine(
+                status, dialog.order, segment_indexes, dialog_start, dialog_end, link.similarity, heard_text, part
+            )
         )
     return lines
 

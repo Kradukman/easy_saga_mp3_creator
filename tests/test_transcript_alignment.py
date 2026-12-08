@@ -119,3 +119,89 @@ def test_a_dialog_said_in_short_bursts_with_names_heard_otherwise_takes_them_all
     lines = _align(segments, dialogs)
 
     assert _described(lines) == [(Status.MATCHED, 0, (0, 1, 2)), (Status.MATCHED, 1, (3,))]
+
+
+_EXCHANGE = [
+    ("Joe", "Hello Frank. I'm so happy to be here. Are you ready to give me one of your famous whisky?"),
+    ("Frank", "Good evening my old friend. Good to see you Joe."),
+    ("Joe", "Then pour me a glass, old friend."),
+]
+
+
+def _parts(lines) -> list[tuple[Status, int | None, tuple[int, ...], tuple[int, int] | None]]:
+    return [(line.status, line.item_order, line.segment_indexes, line.part) for line in lines]
+
+
+def test_an_exchange_said_in_parts_links_each_part_to_its_dialog():
+    segments = _segments(
+        "Hello Frank.",
+        "Good evening my old friend.",
+        "I'm so happy to be here.",
+        "Good to see you Joe.",
+        "Are you ready to give me one of your famous whisky?",
+        "Then pour me a glass, old friend.",
+    )
+
+    lines = _align(segments, _EXCHANGE)
+
+    assert _parts(lines) == [
+        (Status.MATCHED, 0, (0,), (0, 1)),
+        (Status.MATCHED, 1, (1,), (0, 4)),
+        (Status.MATCHED, 0, (2,), (2, 8)),
+        (Status.MATCHED, 1, (3,), (5, 9)),
+        (Status.MATCHED, 0, (4,), (9, 19)),
+        (Status.MATCHED, 2, (5,), None),
+    ]
+
+
+def test_a_long_speech_cut_by_lines_not_in_the_script_and_another_characters_line():
+    # Shaped like the opening of a real episode: the server's speech heard in parts, two lines added by the actors
+    # and the customer's line between them.
+    dialogs = [
+        ("Server", "Come on, no fuss! It's the shortage, take the meal that comes. Next! Ah, there you are! Here."),
+        ("Karen", "Hello... Is it real seaweed?"),
+        ("Server", "Yep. Grown right next door."),
+    ]
+    segments = _segments(
+        "Come on, come on, no fuss!",
+        "It's the shortage, take the meal that comes.",
+        "Next!",
+        "Oh, Mathieu!",
+        "Hi!",
+        "Ah, there you are! Here.",
+        "Is it real seaweed?",
+        "Yep. Grown right next door.",
+    )
+
+    lines = _align(segments, dialogs)
+
+    server_lines = [line.segment_indexes for line in lines if line.item_order == 0]
+    assert (5,) in server_lines  # the end of the speech, after the two added lines
+    assert [line.segment_indexes for line in lines if line.status is Status.ADDED] == [(3,), (4,)]
+    assert {line.item_order for line in lines if line.status is Status.MATCHED} == {0, 1, 2}
+
+
+def test_a_dialog_said_in_one_run_has_no_part():
+    lines = _align(_segments(*(text for _speaker, text in _DIALOGS[:3])), _DIALOGS[:3])
+
+    assert all(line.part is None for line in lines)
+
+
+def test_a_line_saying_an_earlier_part_after_a_later_one_stays_added():
+    segments = _segments(
+        "Are you ready to give me one of your famous whisky?", "Good evening my old friend.", "Hello Frank."
+    )
+
+    lines = _align(segments, _EXCHANGE[:2])
+
+    assert (Status.ADDED, None, (2,), None) in _parts(lines)
+
+
+def test_a_far_dialog_is_never_taken_for_a_part():
+    far_dialogs = [*_EXCHANGE, *[("Nobody", f"Unrelated line number {number}.") for number in range(10)]]
+    far_dialogs.append(("Joe", "Hello Frank, you old rascal, how have you been all these long years?"))
+    segments = _segments("Then pour me a glass, old friend.", "Unrelated line number 0.", "Hello Frank.")
+
+    lines = _align(segments, far_dialogs)
+
+    assert all(line.item_order != len(far_dialogs) - 1 for line in lines if line.status is Status.MATCHED)

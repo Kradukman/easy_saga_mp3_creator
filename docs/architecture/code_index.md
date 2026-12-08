@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.final_analysis, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -262,6 +262,14 @@ Go through places one after the other, back to the first after the last (a name 
 
 ## src/easy_saga/core/episode/finish/__init__.py
 The finished episode: its tags, and its subtitles found from the script and the audio (speech and sounds).
+
+## src/easy_saga/core/episode/finish/dialog_exchanges.py
+Exchanges of a finished episode: the heard lines that are parts of the dialogs near them.
+- uses: core.common.configuration.sections, core.episode.rushes.dialog_parts
+- used by: core.episode.finish.transcript_alignment
+- class `ExchangeAnchor`: Heard lines [first_segment, last_segment] already linked to dialogs [first_dialog, last_dialog] (positions);
+- class `ExchangePart`: A heard line found to be a part of a dialog (its position).
+- functions: `find_exchange_parts()`: The heard lines left (in no anchor) that are parts of dialogs near them, in time order.; `is_alike_part()`: Alike enough to the span it says, mostly the dialog's words; its length is checked apart.
 
 ## src/easy_saga/core/episode/finish/episode_tags.py
 The tags of the finished episode's audio file (MP3): what players show of it.
@@ -340,7 +348,7 @@ The subtitles as an SRT shows them: cut to be read, on at most two short lines, 
 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
-- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching
+- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts
 - used by: core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
@@ -548,7 +556,7 @@ Link the clips of the rushes to the script's dialogs, and tell good takes from b
 ## src/easy_saga/core/episode/rushes/dialog_parts.py
 Where a clip (or a line heard) sits inside a dialog: the part of the dialog it says.
 - uses: core.common.text_folding
-- used by: core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching
+- used by: core.episode.finish.dialog_exchanges, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching
 - class `DialogPart`: The span of a dialog's words a clip says.
   - methods: word_count
 - functions: `find_dialog_part()`: The part of the dialog the clip says (None when they share no word).; `find_sentence_ends()`: The dialog's words that end a sentence or a clause (`normalize_words` indexes): followed by . ? ! … , ; or :,; `is_on_sentences()`: The part starts a sentence or a clause and ends one: a part said on purpose, not a take stopped in one.; `are_parts_in_order()`: Each part starts after the previous one ends, give or take `largest_overlap_words` (a retake would start the; `count_covered_words()`: How many of a dialog's words the spans (first, last: both included) cover together, each word once.
