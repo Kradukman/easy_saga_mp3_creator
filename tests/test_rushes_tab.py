@@ -28,7 +28,8 @@ from easy_saga.ui.common.ai_models import (
     is_automatic_completeness_enabled,
     set_automatic_analysis_enabled,
 )
-from easy_saga.ui.episode.rushes import rush_transcription, rush_voices, rush_voices_panel, rushes_voices
+from easy_saga.ui.common import speech_transcription as rush_transcription
+from easy_saga.ui.episode.rushes import rush_voices, rush_voices_panel, rushes_voices
 from easy_saga.ui.episode.rushes.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,

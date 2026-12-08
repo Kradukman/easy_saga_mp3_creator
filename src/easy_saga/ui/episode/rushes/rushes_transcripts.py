@@ -17,7 +17,7 @@ from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_tra
 from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.ui.common.ai_models import is_automatic_analysis_enabled
 from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
-from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
+from easy_saga.ui.common.speech_transcription import get_rush_transcription
 from easy_saga.ui.common.model_download import get_model_download
 
 BlockFinder = Callable[[Path], RushBlock | None]

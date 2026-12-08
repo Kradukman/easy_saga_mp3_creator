@@ -22,7 +22,7 @@ from easy_saga.ui.common import model_download
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
 from easy_saga.ui.common.reaper import reaper_osc_listener, reaper_settings
 from easy_saga.ui.common.theme import active_theme
-from easy_saga.ui.episode.rushes import rush_transcription
+from easy_saga.ui.common import speech_transcription as rush_transcription
 
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.

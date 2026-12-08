@@ -203,7 +203,7 @@ it in a window, docks it beside any other area of the app, and puts it back.
   and progress back with signals.
 - Show progress (`QProgressBar` / `QProgressDialog`) and allow cancelling long tasks.
 - One heavy AI job at a time for the whole app when it already uses every core (speech to text:
-  `ui/episode/rushes/rush_transcription.py`, an app-wide queue); the others say they wait. A model is downloaded
+  `ui/common/speech_transcription.py`, an app-wide queue); the others say they wait. A model is downloaded
   only on the user's click, from its Tools dialog (Tools ▸ AI analysis…, Tools ▸ Rush analysis…), never from a feature
   view: there, a link to the dialog and the action disabled until the model is ready.
 - Prepare an episode's tabs when the episode is first opened, not when a tab is clicked nor when the project opens

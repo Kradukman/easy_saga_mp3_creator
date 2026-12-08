@@ -44,7 +44,7 @@ from easy_saga.ui.episode.episode_page import (
     SOUND_DESIGN_TAB_INDEX,
 )
 from easy_saga.ui.episode.episode_pages import EpisodePages
-from easy_saga.ui.episode.rushes.rush_transcription import get_rush_transcription
+from easy_saga.ui.common.speech_transcription import get_rush_transcription
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_menus import MainMenus
 from easy_saga.ui.navigation.navigation_layout import (

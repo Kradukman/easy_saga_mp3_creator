@@ -260,7 +260,7 @@ Saturation (clipping) is found on load, in the same read as the peaks: `audio/sa
 red curve in `waveform_view.py`, "N saturations" button (text role "danger") in `rush_block.py`: a click goes to
 the next one (`find_next_saturation`, wraps) and `center_on` keeps the zoom.
 Speech to text: `rushes_transcripts.py` (`RushesTranscripts`, owned by the tab) decides which loaded rush needs a
-transcript (none, or its file changed: `is_transcript_current`), queues it on the app-wide `rush_transcription.py`
+transcript (none, or its file changed: `is_transcript_current`), queues it on the app-wide `ui/common/speech_transcription.py`
 (one rush at a time, lines as they come, cancel; quitting cancels) and shows it in the block's
 `rush_transcript_panel.py` (state + one button, the status row shared with the voices: `analysis_status_bar.py`; without the model: a link to Tools ▸ Rush analysis… and a disabled
 Transcribe; automatic analysis off: `NOT_STARTED`, Transcribe starts it) and `rush_transcript_view.py` (table Start | End | Text; click → seek, current row highlighted; F2 / double-click edits
@@ -277,7 +277,7 @@ added (`is_automatic_analysis_enabled`, off by default; also in the Rushes tab h
 (`NOT_STARTED`) for its Analyse button (`RushesTranscripts._start_asked_transcript`: its transcription, then its
 voices: `transcript_finished(path, is_asked_by_user)` → `RushesVoices.on_transcribed`). Turning it on concerns only
 new rushes; `start_waiting_rushes` starts only the rushes that waited for a model.
-Each finished transcription records its model's speed here (`rush_transcription._transcribe_rush`, model
+Each finished transcription records its model's speed here (`speech_transcription._transcribe_rush`, model
 loading excluded → `ai_models.record_speech_speed`); the dialog's model rows show it (`show_measured_speeds`).
 Engine: `ml/speech_transcriber.py` (faster-whisper, int8, VAD tuned to keep cries, interjection prompt, word times:
 each segment cut into its sentences by `ml/transcript_sentences.py`) on samples decoded by `audio/speech_audio.py` (16 kHz
