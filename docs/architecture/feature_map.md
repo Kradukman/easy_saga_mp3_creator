@@ -620,7 +620,10 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   candidate dialogs: bundles of heard lines in a row, `_list_line_bundles`, each measured whole, a line not the
   dialog's words kept only when it makes the bundle more alike; then moved parts, then the parts of exchanges: `dialog_exchanges.find_exchange_parts` on the
   rushes' `dialog_parts.find_dialog_part`, `AlignedLine.part`; with voices, `character_voices.build_voice_part_chooser`
-  decides close calls and one-word parts) → `character_voices` (each character's voice from its confident lines,
+  decides close calls and one-word parts; then the gaps between two dialogs linked in order: `gap_filling.fill_gaps`
+  tries every grouping of the lines left there (a sound or another voice skipped, `make_line_voice` from
+  `final_analysis._make_line_voice`) against the dialogs missing there, `_Link.segment_indexes` for lines not in a row)
+  → `character_voices` (each character's voice from its confident lines,
   `pick_speaker`, `find_line_speakers`: the characters of the added lines) → `non_spoken_placement.place_sounds`
   (between the dialogs around each sound: a short added line of the right voice, else the `SoundScorer`, else
   guessed) → `final_subtitles.build_subtitle_rows` (a part shows its words: `finish_script_items.build_part_text`,

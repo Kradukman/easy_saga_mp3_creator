@@ -120,6 +120,10 @@ class AlignmentRules:
     part_smallest_similarity: float = _share()
     part_shortest_words: int = _number(1, 20)
     exchange_tie_margin: float = _share()
+    gap_largest_lines: int = _number(1, 200)
+    gap_largest_dialogs: int = _number(1, 100)
+    gap_largest_bundle_lines: int = _number(1, 10)
+    gap_smallest_words: int = _number(1, 20)
 
 
 @dataclass(frozen=True)

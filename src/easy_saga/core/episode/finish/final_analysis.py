@@ -17,8 +17,10 @@ from easy_saga.core.episode.finish.character_voices import (
     build_character_voices,
     build_voice_part_chooser,
     find_line_speakers,
+    pick_speaker,
 )
 from easy_saga.core.episode.finish.dialog_exchanges import PartChooser
+from easy_saga.core.episode.finish.gap_filling import LineVoice
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, build_subtitle_rows, merge_user_edits
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, list_finish_items
 from easy_saga.core.episode.finish.heard_voices import HeardVoices
@@ -60,12 +62,12 @@ def align_transcript_with(
     (seconds on an hour), so out of the window's process; that process has its own memory, so the configuration is
     given with each task. With the lines' voices, they choose the parts of exchanges (`build_voice_part_chooser`)."""
     set_configuration(configuration)
-    make_part_chooser = None
+    make_part_chooser = make_line_voice = None
     if heard_voices is not None:
-        make_part_chooser = partial(
-            _make_voice_part_chooser, items, segments, heard_voices, actor_ids_by_speaker or {}, configuration.finish
-        )
-    return align_transcript(items, segments, configuration.finish.alignment, make_part_chooser)
+        voice_arguments = (items, segments, heard_voices, actor_ids_by_speaker or {}, configuration.finish)
+        make_part_chooser = partial(_make_voice_part_chooser, *voice_arguments)
+        make_line_voice = partial(_make_line_voice, *voice_arguments)
+    return align_transcript(items, segments, configuration.finish.alignment, make_part_chooser, make_line_voice)
 
 
 def analyze_final_episode(
@@ -125,3 +127,23 @@ def _make_voice_part_chooser(
         finish_rules.voices,
         finish_rules.alignment,
     )
+
+
+def _make_line_voice(
+    items: Sequence[FinishScriptItem],
+    segments: Sequence[SubtitleSegment],
+    heard_voices: HeardVoices,
+    actor_ids_by_speaker: Mapping[str, str],
+    finish_rules: FinishConfiguration,
+    lines_so_far: tuple[AlignedLine, ...],
+    _dialogs: list[FinishScriptItem],
+) -> LineVoice:
+    """Each heard line's character from its voice (each character's voice learnt from the lines linked so far)."""
+    character_voices = build_character_voices(lines_so_far, items, segments, heard_voices, finish_rules.voices)
+    characters = list(character_voices)
+
+    def find_line_voice(segment_index: int) -> str | None:
+        signature = heard_voices.signatures[segment_index]
+        return pick_speaker(signature, characters, character_voices, actor_ids_by_speaker, finish_rules.voices)
+
+    return find_line_voice

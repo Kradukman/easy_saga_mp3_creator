@@ -220,3 +220,26 @@ def test_a_dialog_heard_as_short_lines_is_measured_once_they_are_combined():
     lines = _align(segments, dialogs)
 
     assert _described(lines) == [(Status.MATCHED, 0, (0,)), (Status.MATCHED, 1, (1, 2, 3))]
+
+
+def test_a_dialog_heard_in_bits_between_two_linked_dialogs_skips_the_sound_between_them():
+    dialogs = [
+        ("Annonceur", "Et c'est Joris qui remporte ce duel grâce à son fidèle Ossatueur !"),
+        ("Joris", "YES HAHA, bravo Ossatueur !"),
+        ("Joris", "Allez Ossatueur, t'es prête ? On va remporter le tournoi !"),
+    ]
+    segments = [
+        SubtitleSegment(15.4, 21.3, "Et c'est Joris qui remporte ce duel grâce à son fidèle Ossatueur !"),
+        SubtitleSegment(21.4, 21.7, "Yes !"),
+        SubtitleSegment(21.8, 21.9, "Applaudissements du public"),
+        SubtitleSegment(22.0, 22.4, "Ha ha !"),
+        SubtitleSegment(22.6, 23.7, "Bravo Satueur !"),
+        SubtitleSegment(29.6, 31.1, "Allez Ossatueur, t'es prête ? On va remporter le tournoi !"),
+    ]
+
+    lines = _align(segments, dialogs)
+
+    joris = next(line for line in lines if line.item_order == 1)
+    assert (joris.status, joris.segment_indexes) == (Status.MATCHED, (1, 3, 4))
+    assert (joris.start_seconds, joris.end_seconds, joris.heard_text) == (21.4, 23.7, "Yes ! Ha ha ! Bravo Satueur !")
+    assert [line.segment_indexes for line in lines if line.status is Status.ADDED] == [(2,)]

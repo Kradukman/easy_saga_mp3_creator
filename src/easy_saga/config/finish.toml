@@ -42,6 +42,13 @@ exchange_reach_dialogs = 3
 part_smallest_similarity = 0.7
 part_shortest_words = 2
 exchange_tie_margin = 0.1
+# Gaps between two dialogs linked in order: the lines left there are tried, grouped in every way (a sound or another
+# voice skipped), against the dialogs missing there. Gaps of at most this many lines and dialogs; groupings of at
+# most this many lines; a grouping says at least this many words.
+gap_largest_lines = 20
+gap_largest_dialogs = 8
+gap_largest_bundle_lines = 6
+gap_smallest_words = 1
 
 [placement]
 # The lines heard that are not in the script and as short as this (words) can be a character's cry ("Aaah !").

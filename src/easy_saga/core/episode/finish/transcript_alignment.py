@@ -25,12 +25,15 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import AlignmentRules
 from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, PartChooser, find_exchange_parts
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
+from easy_saga.core.episode.finish.gap_filling import GapAnchor, GapScript, LineVoice, fill_gaps
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
 from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
 
 
 # Given the lines linked before the exchanges and the dialogs (items), how a line's part is chosen.
 PartChooserMaker = Callable[[tuple["AlignedLine", ...], list[FinishScriptItem]], PartChooser]
+# Given the same, the character of each heard line's voice (for the gaps).
+LineVoiceMaker = Callable[[tuple["AlignedLine", ...], list[FinishScriptItem]], LineVoice]
 
 
 class AlignmentStatus(Enum):
@@ -69,7 +72,8 @@ class AlignedLine:
 
 @dataclass(frozen=True)
 class _Link:
-    """Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions)."""
+    """Heard lines [first_segment, last_segment] linked to dialogs [first_dialog, last_dialog] (positions);
+    `segment_indexes`: the lines it takes when not every line between (a grouping of a gap, sounds skipped)."""
 
     first_segment: int
     last_segment: int
@@ -77,6 +81,10 @@ class _Link:
     last_dialog: int
     similarity: float
     part: tuple[int, int] | None = None
+    segment_indexes: tuple[int, ...] | None = None
+
+    def list_segments(self) -> tuple[int, ...]:
+        return self.segment_indexes or tuple(range(self.first_segment, self.last_segment + 1))
 
 
 def align_transcript(
@@ -84,22 +92,25 @@ def align_transcript(
     segments: Sequence[SubtitleSegment],
     rules: AlignmentRules,
     make_part_chooser: "PartChooserMaker | None" = None,
+    make_line_voice: "LineVoiceMaker | None" = None,
 ) -> tuple[AlignedLine, ...]:
     """Every heard line and every dialog of `items`, linked or not, in the order they are heard.
 
     A cut dialog comes right after the line heard before it in the script's order. `make_part_chooser`: given the
     lines linked before the exchanges and the dialogs, how a line's part is chosen (with the voices); None: the most
-    alike part long enough."""
+    alike part long enough. `make_line_voice`: the same way, each heard line's character from its voice, for the gaps
+    (`gap_filling.py`); None: no voice known."""
     dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and normalize_words(item.spoken_text)]
     context = _AlignmentContext(dialogs, segments, rules)
     links_in_order = _find_links_in_order(context)
     moved_links = _find_moved_links(context, links_in_order)
-    choose_part = None
-    if make_part_chooser is not None:
-        choose_part = make_part_chooser(_build_aligned_lines(context, links_in_order, moved_links), dialogs)
+    lines_so_far = _build_aligned_lines(context, links_in_order, moved_links)
+    choose_part = make_part_chooser(lines_so_far, dialogs) if make_part_chooser is not None else None
     exchange_links = _find_exchange_links(context, [*links_in_order, *moved_links], choose_part)
     links_in_order = _with_part_spans(context, links_in_order, exchange_links)
-    return _build_aligned_lines(context, [*links_in_order, *exchange_links], moved_links)
+    line_voice = make_line_voice(lines_so_far, dialogs) if make_line_voice is not None else None
+    gap_links = _find_gap_links(context, links_in_order, [*moved_links, *exchange_links], line_voice)
+    return _build_aligned_lines(context, [*links_in_order, *exchange_links, *gap_links], moved_links)
 
 
 class _AlignmentContext:
@@ -388,6 +399,38 @@ def _find_exchange_links(
     ]
 
 
+def _find_gap_links(
+    context: _AlignmentContext, links_in_order: list[_Link], other_links: list[_Link], line_voice: LineVoice | None
+) -> list[_Link]:
+    """The dialogs missing between two dialogs linked in order, found among the lines left there (`gap_filling.py`)."""
+    anchors = [
+        GapAnchor(link.first_segment, link.last_segment, link.first_dialog)
+        for link in links_in_order
+        if link.first_dialog == link.last_dialog
+    ]
+    all_links = [*links_in_order, *other_links]
+    used_segments = {index for link in all_links for index in link.list_segments()}
+    used_dialogs = {index for link in all_links for index in range(link.first_dialog, link.last_dialog + 1)}
+    script = GapScript(
+        [segment.text for segment in context.segments],
+        context.segment_words,
+        [dialog.spoken_text for dialog in context.dialogs],
+        [dialog.speaker for dialog in context.dialogs],
+    )
+    gap_links = fill_gaps(script, anchors, used_segments, used_dialogs, context.rules, line_voice)
+    return [
+        _Link(
+            found.segment_indexes[0],
+            found.segment_indexes[-1],
+            found.dialog_index,
+            found.dialog_index,
+            found.similarity,
+            segment_indexes=found.segment_indexes,
+        )
+        for found in gap_links
+    ]
+
+
 def _with_part_spans(context: _AlignmentContext, links: list[_Link], exchange_links: list[_Link]) -> list[_Link]:
     """The links of one dialog that is also heard in other parts: each says its span."""
     dialogs_in_parts = {link.first_dialog for link in exchange_links}
@@ -439,9 +482,9 @@ def _build_aligned_lines(
 
 def _build_linked_lines(context: _AlignmentContext, link: _Link, status: AlignmentStatus) -> list[AlignedLine]:
     """One line per dialog of the link; a heard line holding several dialogs shares its time by their lengths."""
-    linked_segments = context.segments[link.first_segment : link.last_segment + 1]
+    segment_indexes = link.list_segments()
+    linked_segments = [context.segments[index] for index in segment_indexes]
     heard_text = " ".join(segment.text for segment in linked_segments)
-    segment_indexes = tuple(range(link.first_segment, link.last_segment + 1))
     dialogs = context.dialogs[link.first_dialog : link.last_dialog + 1]
     start_seconds, end_seconds = linked_segments[0].start_seconds, linked_segments[-1].end_seconds
     lengths = [len(dialog.spoken_text) for dialog in dialogs]
