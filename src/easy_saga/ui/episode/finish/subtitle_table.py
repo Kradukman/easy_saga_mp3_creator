@@ -57,7 +57,6 @@ class SubtitleTable(DataTable):
         super().__init__(self._build_columns(), lambda shown_row: shown_row.index, is_multi_select=True)
         self.add_row_actions = self._add_row_actions
         self.view.clicked.connect(self._on_cell_clicked)
-        self.view.setWordWrap(True)
         self.view.setEditTriggers(
             QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
         )
@@ -124,9 +123,9 @@ class SubtitleTable(DataTable):
                         choices=self._build_choices(lambda: self.tr("Character"), self._list_speaker_choices,
                                                     "speaker_chosen")),
             TableColumn(lambda: self.tr("Text"), lambda shown: shown.row.text, width_cap=420,
-                        edit_text=lambda shown, text: self.text_edited.emit(shown.index, text)),
+                        edit_text=lambda shown, text: self.text_edited.emit(shown.index, text), is_wrappable=True),
             TableColumn(lambda: self.tr("Heard"), lambda shown: shown.row.heard_text, width_cap=320,
-                        is_italic=lambda _shown: True),
+                        is_italic=lambda _shown: True, is_wrappable=True),
             TableColumn(lambda: self.tr("Found"), self._describe_found, tooltip=self._explain_found,
                         sort_value=lambda shown: shown.row.status.value),
         ]  # fmt: skip

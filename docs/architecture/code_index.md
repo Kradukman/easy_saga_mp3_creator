@@ -2324,21 +2324,25 @@ Rows dragged out of a table and dropped into a table at a place: the shared drag
 
 ## src/easy_saga/ui/common/tables/table_behavior.py
 How every table of the app behaves, whatever builds its rows: given to its view once.
-- uses: ui.common.tables.table_column
+- uses: ui.common.tables.table_column, ui.common.tables.text_wrap
 - used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `TableBehavior`
-  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, copy_current_cell (+4 private)
+  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+7 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
 - constants: DEFAULT_WIDTH_CAP
 - connects: choice_action.triggered → lambda _checked, value=choice.value: self._choose(choices, row, value)
 - connects: copy_shortcut.activated → self.copy_current_cell
+- connects: get_text_wrap_notifier().wrap_changed → self._apply_text_wrap
+- connects: header.customContextMenuRequested → self._show_header_menu
 - connects: header.sectionResized → self._on_section_resized
 - connects: rows_signal → self.schedule_fit
 - connects: self._fit_timer.timeout → self.fit_columns
 - connects: self.choice_menu.aboutToHide → self.choice_menu.deleteLater
+- connects: self.header_menu.aboutToHide → self.header_menu.deleteLater
 - connects: self.row_menu.aboutToHide → self.row_menu.deleteLater
 - connects: view.clicked → self._open_choice_list
 - connects: view.customContextMenuRequested → self._show_row_menu
+- connects: wrap_action.toggled → set_text_wrapped
 
 ## src/easy_saga/ui/common/tables/table_column.py
 What a column of a `DataTable` shows and lets the user do, described once per table.
@@ -2348,6 +2352,13 @@ What a column of a `DataTable` shows and lets the user do, described once per ta
 - class `TableColumn`: One column: how its cell reads a row, and how the user may change it (`choices` or `edit_text`).
   - methods: read_sort_value
 - constants: SEPARATOR
+
+## src/easy_saga/ui/common/tables/text_wrap.py
+Wrap long texts in the tables (a dialog, a line's text): one choice for the whole app, remembered on this computer.
+- used by: ui.common.tables.table_behavior
+- class `_TextWrapNotifier`
+  - signals: wrap_changed(bool)
+- functions: `get_text_wrap_notifier()`: The object announcing every change of the choice.; `is_text_wrapped()`; `set_text_wrapped()`; `get_wrap_action_text()`
 
 ## src/easy_saga/ui/common/take_colors.py
 The colors of the kinds of take, shared by every feature that shows them, or each feature's own.

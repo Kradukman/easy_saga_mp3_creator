@@ -92,7 +92,6 @@ class RushTranscriptView(DataTable):
         self.view.clicked.connect(self._on_cell_clicked_to_seek)
         self.view.activated.connect(self._on_cell_activated_in_transcript)
         self.view.doubleClicked.connect(self._on_cell_activated_in_transcript)
-        self.view.setWordWrap(True)
         row_height = self.fontMetrics().lineSpacing() + _ROW_PADDING
         self.view.verticalHeader().setDefaultSectionSize(row_height)
         self.setFixedHeight((_VISIBLE_ROWS + 1) * row_height + 2 * self.view.frameWidth())
@@ -233,7 +232,8 @@ class RushTranscriptView(DataTable):
             TableColumn(lambda: self.tr("End"), lambda line: format_time_code(line.end_seconds),
                         sort_value=lambda line: line.end_seconds),
             TableColumn(lambda: self.tr("Text"), lambda line: line.text, tooltip=lambda line: line.split_tooltip,
-                        edit_text=lambda line, text: self.text_edited.emit(line.row, text), width_cap=420),
+                        edit_text=lambda line, text: self.text_edited.emit(line.row, text), width_cap=420,
+                        is_wrappable=True),
             TableColumn(lambda: self.tr("Voice"), lambda line: str(line.voice) if line.voice is not None else "",
                         sort_value=lambda line: line.voice if line.voice is not None else -1,
                         choices=ColumnChoices(lambda: self.tr("Voice"), self._list_voice_choices,
@@ -247,7 +247,7 @@ class RushTranscriptView(DataTable):
                         choices=ColumnChoices(lambda: self.tr("Kind"), lambda line: list_kind_choices(line.kind),
                                               lambda line, kind: self.kind_chosen.emit(line.row, kind))),
             TableColumn(lambda: self.tr("Dialog"), lambda line: line.dialog_label, tooltip=self._describe_dialog,
-                        is_italic=lambda line: line.is_link_automatic, width_cap=420),
+                        is_italic=lambda line: line.is_link_automatic, width_cap=420, is_wrappable=True),
         ]  # fmt: skip
 
     def _list_voice_choices(self, line: TranscriptRow) -> list[Choice]:

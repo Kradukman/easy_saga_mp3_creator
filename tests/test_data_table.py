@@ -182,3 +182,42 @@ def test_a_right_click_outside_the_selection_selects_that_row(qtbot):
 def _pick(table, fruit, color):
     color_menu = table.build_choice_menu(table.columns[1].choices, fruit)
     next(action for action in color_menu.actions() if action.text() == color).trigger()
+
+
+def _build_note_table(qtbot) -> DataTable:
+    """A table with a long-text column."""
+    columns = [
+        TableColumn(lambda: "Name", lambda fruit: fruit.name),
+        TableColumn(lambda: "Note", lambda fruit: f"The {fruit.name} is {fruit.color} " * 6, is_wrappable=True),
+    ]
+    table = DataTable(columns, lambda fruit: fruit.name)
+    qtbot.addWidget(table)
+    table.resize(400, 300)
+    table.show()
+    table.set_rows(FRUITS)
+    return table
+
+
+def _find_wrap_action(menu):
+    return next((action for action in menu.actions() if action.text() == "Wrap long texts"), None)
+
+
+def test_long_texts_are_wrapped_in_every_table_from_any_of_them(qtbot):
+    first, second = _build_note_table(qtbot), _build_note_table(qtbot)
+    one_line_height = first.view.rowHeight(0)
+    assert not first.view.wordWrap()
+
+    _find_wrap_action(first.build_row_menu(FRUITS[0])).trigger()
+
+    assert first.view.wordWrap() and second.view.wordWrap()
+    assert first.view.rowHeight(0) > one_line_height  # the whole note shows
+    assert _find_wrap_action(second.behavior.build_header_menu()).isChecked()
+    _find_wrap_action(second.behavior.build_header_menu()).trigger()
+    assert not first.view.wordWrap()
+    assert first.view.rowHeight(0) == one_line_height
+
+
+def test_a_table_without_long_texts_offers_no_wrapping(qtbot):
+    table = _build(qtbot, chosen=[])
+
+    assert _find_wrap_action(table.build_row_menu(FRUITS[0])) is None

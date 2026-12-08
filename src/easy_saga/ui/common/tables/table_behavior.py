@@ -8,7 +8,9 @@ all tables act alike:
   row's right-click menu holds the same lists as submenus, then the owner's actions; when several rows are selected
   and the clicked one is among them, the pick goes to all of them (`list_rows_to_change`, `ColumnChoices.choose_rows`);
   a right-click outside the selection selects that row first;
-- Cmd/Ctrl+C copies the current cell.
+- Cmd/Ctrl+C copies the current cell;
+- a table with long-text columns (`is_wrappable`) has "Wrap long texts" (`text_wrap.py`) at the end of its rows' menu
+  and in its header's menu: its rows grow to show their whole texts.
 """
 
 from collections.abc import Callable
@@ -18,6 +20,12 @@ from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QTableView, QTreeView, QWidget
 
 from easy_saga.ui.common.tables.table_column import SEPARATOR, ColumnChoices, Row
+from easy_saga.ui.common.tables.text_wrap import (
+    get_text_wrap_notifier,
+    get_wrap_action_text,
+    is_text_wrapped,
+    set_text_wrapped,
+)
 
 RowMenuExtender = Callable[[QMenu, Row], None]  # adds the owner's actions to a row's right-click menu
 DEFAULT_WIDTH_CAP = 360
@@ -33,10 +41,12 @@ class TableBehavior(QObject):
         add_row_actions: RowMenuExtender | None = None,
         copy_host: QWidget | None = None,
         has_row_menu: bool = True,
+        has_long_texts: bool = False,
     ) -> None:
         """`get_row_at`: the row of a view index; `choice_columns`: the re-assign list of each column that has one;
         `copy_host`: the widget whose Cmd/Ctrl+C copies the current cell (default: the view); `has_row_menu`: False
-        when the table shows its own right-click menu (holding the same re-assign lists, e.g. for several rows)."""
+        when the table shows its own right-click menu (holding the same re-assign lists, e.g. for several rows);
+        `has_long_texts`: some columns hold long texts, which may be wrapped."""
         super().__init__(view)
         self.view = view
         self._get_row_at = get_row_at
@@ -62,6 +72,12 @@ class TableBehavior(QObject):
         copy_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Copy), copy_host or view)
         copy_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         copy_shortcut.activated.connect(self.copy_current_cell)
+        self.has_long_texts = has_long_texts
+        if has_long_texts:
+            header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            header.customContextMenuRequested.connect(self._show_header_menu)
+            get_text_wrap_notifier().wrap_changed.connect(self._apply_text_wrap)
+            self._apply_text_wrap(is_text_wrapped())
         self.follow_model()
 
     def follow_model(self) -> None:
@@ -86,6 +102,7 @@ class TableBehavior(QObject):
             width_cap = self._width_caps.get(column_number, DEFAULT_WIDTH_CAP)
             header.resizeSection(column_number, min(header.sectionSize(column_number), width_cap))
         self._is_fitting = False
+        self._fit_wrapped_rows()
 
     def get_header(self) -> QHeaderView:
         return self.view.header() if isinstance(self.view, QTreeView) else self.view.horizontalHeader()
@@ -145,7 +162,23 @@ class TableBehavior(QObject):
             if row_menu.actions():
                 row_menu.addSeparator()
             self.add_row_actions(row_menu, row)
+        if self.has_long_texts:
+            if row_menu.actions():
+                row_menu.addSeparator()
+            self.add_wrap_action(row_menu)
         return row_menu
+
+    def add_wrap_action(self, menu: QMenu) -> None:
+        """The checkable "Wrap long texts" (one choice for every table)."""
+        wrap_action = menu.addAction(get_wrap_action_text())
+        wrap_action.setCheckable(True)
+        wrap_action.setChecked(is_text_wrapped())
+        wrap_action.toggled.connect(set_text_wrapped)
+
+    def build_header_menu(self) -> QMenu:
+        header_menu = QMenu(self.view)
+        self.add_wrap_action(header_menu)
+        return header_menu
 
     def copy_current_cell(self) -> None:
         if self.view.currentIndex().isValid():
@@ -178,10 +211,34 @@ class TableBehavior(QObject):
         if self.row_menu.actions():
             self.row_menu.popup(self.view.viewport().mapToGlobal(position))
 
+    def _show_header_menu(self, position: QPoint) -> None:
+        self.header_menu = self.build_header_menu()
+        self.header_menu.aboutToHide.connect(self.header_menu.deleteLater)
+        self.header_menu.popup(self.get_header().mapToGlobal(position))
+
+    def _apply_text_wrap(self, is_wrapped: bool) -> None:
+        """Wrapped: the rows as high as their texts; else one line each, a long text ending with "…"."""
+        self.view.setWordWrap(is_wrapped)
+        if not isinstance(self.view, QTableView):
+            return
+        if is_wrapped:
+            self.view.resizeRowsToContents()
+        else:  # every row back to the table's usual height
+            usual_height = self.view.verticalHeader().defaultSectionSize()
+            for row_number in range(self.view.model().rowCount() if self.view.model() else 0):
+                self.view.setRowHeight(row_number, usual_height)
+
+    def _fit_wrapped_rows(self) -> None:
+        """After the rows or the widths changed: wrapped rows fitted to their texts again."""
+        if self.has_long_texts and self.view.wordWrap() and isinstance(self.view, QTableView):
+            self.view.resizeRowsToContents()
+
     def _on_section_resized(self, column_number: int, _old_size: int, _new_size: int) -> None:
         """A width the user dragged is kept (the last column only stretches: not a choice of the user)."""
         if not self._is_fitting and column_number < self.get_header().count() - 1:
             self._user_sized_columns.add(column_number)
+        if not self._is_fitting and self.has_long_texts and self.view.wordWrap():
+            self._fit_timer.start()  # a narrower column, higher rows: fitted once the drag pauses
 
 
 def configure_table_view(view: QAbstractItemView) -> None:

@@ -4348,17 +4348,17 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>RushTranscriptView</name>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="231"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="230"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="233"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="232"/>
         <source>End</source>
         <translation>Fin</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="235"/>
+        <location filename="../ui/episode/rushes/rush_transcript_view.py" line="234"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
@@ -6263,192 +6263,192 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SubtitleTable</name>
     <message>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="110"/>
         <location filename="../ui/episode/finish/subtitle_table.py" line="111"/>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="112"/>
         <source>Checked</source>
         <translation>Validé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="114"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="113"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="117"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="116"/>
         <source>End</source>
         <translation>Fin</translation>
     </message>
     <message>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="119"/>
         <location filename="../ui/episode/finish/subtitle_table.py" line="120"/>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="121"/>
         <source>Kind</source>
         <translation>Genre</translation>
     </message>
     <message>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="122"/>
         <location filename="../ui/episode/finish/subtitle_table.py" line="123"/>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="124"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="126"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="125"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="128"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="127"/>
         <source>Heard</source>
         <translation>Entendu</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="130"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="129"/>
         <source>Found</source>
         <translation>Trouvé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="148"/>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="174"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="147"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="173"/>
         <source>✓ Checked</source>
         <translation>✓ Validé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="149"/>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="174"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="148"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="173"/>
         <source>To check</source>
         <translation>À vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="158"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="157"/>
         <source>No one</source>
         <translation>Personne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="164"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="163"/>
         <source>Dialog</source>
         <translation>Dialogue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="165"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="164"/>
         <source>Character sound</source>
         <translation>Son de personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="166"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="165"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="167"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="166"/>
         <source>Indication</source>
         <translation>Indication</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="173"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="172"/>
         <source>Not in the SRT</source>
         <translation>Pas dans le SRT</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="179"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="178"/>
         <source>Edited</source>
         <translation>Modifié</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="181"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="180"/>
         <source>In order {0} %</source>
         <translation>Dans l&apos;ordre {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="182"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="181"/>
         <source>Moved {0} %</source>
         <translation>Déplacé {0} %</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="183"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="182"/>
         <source>Not in the script</source>
         <translation>Pas dans le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="184"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="183"/>
         <source>Not heard</source>
         <translation>Pas entendu</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="185"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="184"/>
         <source>Heard as a line</source>
         <translation>Entendu comme une ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="186"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="185"/>
         <source>Sound found</source>
         <translation>Son trouvé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="187"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="186"/>
         <source>Guessed</source>
         <translation>Estimé</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="194"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="193"/>
         <source>Heard in the script&apos;s order; the percentage says how alike the words are.</source>
         <translation>Entendu dans l&apos;ordre du script ; le pourcentage dit à quel point les mots se ressemblent.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="196"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="195"/>
         <source>Heard elsewhere than in the script: check its place.</source>
         <translation>Entendu ailleurs que dans le script : vérifiez sa place.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="197"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="196"/>
         <source>Heard but not in the script: the words heard are shown.</source>
         <translation>Entendu mais pas dans le script : les mots entendus sont affichés.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="198"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="197"/>
         <source>In the script but not heard: never in the SRT.</source>
         <translation>Dans le script mais pas entendu : jamais dans le SRT.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="199"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="198"/>
         <source>The speech to text wrote this sound as a short line.</source>
         <translation>La transcription a écrit ce son comme une courte ligne.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="200"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="199"/>
         <source>Found by the sound models between the dialogs around it.</source>
         <translation>Trouvé par les modèles de sons entre les dialogues qui l&apos;entourent.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="201"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="200"/>
         <source>Not found in the audio: put in the first silence. Check its time.</source>
         <translation>Pas trouvé dans l&apos;audio : placé dans le premier silence. Vérifiez son temps.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="210"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="209"/>
         <source>Edit text</source>
         <translation>Modifier le texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="211"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="210"/>
         <source>Join with the next row</source>
         <translation>Joindre à la ligne suivante</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="214"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="213"/>
         <source>Split at the playhead</source>
         <translation>Couper à la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="218"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="217"/>
         <source>Link to a script line…</source>
         <translation>Lier à une ligne du script…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="220"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="219"/>
         <source>Unlink from the script</source>
         <translation>Délier du script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/finish/subtitle_table.py" line="224"/>
+        <location filename="../ui/episode/finish/subtitle_table.py" line="223"/>
         <source>Delete row</source>
         <translation>Supprimer la ligne</translation>
     </message>
@@ -6809,13 +6809,13 @@ grincement = creak</translation>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="153"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="154"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
         <location filename="../ui/episode/rushes/takes/takes_table.py" line="139"/>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="159"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="160"/>
         <source>Kind</source>
         <translation>Type</translation>
     </message>
@@ -6825,37 +6825,37 @@ grincement = creak</translation>
         <translation>Prises</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="156"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="157"/>
         <source>Found from its voice</source>
         <translation>Trouvé par sa voix</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="161"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="162"/>
         <source>The kind of this take (click to change it)</source>
         <translation>Le type de cette prise (cliquez pour le changer)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="167"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="168"/>
         <source>Score</source>
         <translation>Score</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="174"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="175"/>
         <source>Rush</source>
         <translation>Rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="180"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="181"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="170"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="171"/>
         <source>How alike the take and its dialog are (the linking&apos;s score)</source>
         <translation>À quel point la prise ressemble à sa réplique (le score de la liaison)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/takes/takes_table.py" line="188"/>
+        <location filename="../ui/episode/rushes/takes/takes_table.py" line="189"/>
         <source>Linked to no dialog. The clip says:
 {0}</source>
         <translation>Liée à aucune réplique. Le clip dit :
@@ -6918,6 +6918,14 @@ grincement = creak</translation>
         <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="108"/>
         <source>Clear the formatting of the selected letters</source>
         <translation>Effacer la mise en forme des lettres sélectionnées</translation>
+    </message>
+</context>
+<context>
+    <name>TextWrap</name>
+    <message>
+        <location filename="../ui/common/tables/text_wrap.py" line="38"/>
+        <source>Wrap long texts</source>
+        <translation>Retour à la ligne des textes longs</translation>
     </message>
 </context>
 <context>

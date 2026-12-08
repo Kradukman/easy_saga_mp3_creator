@@ -118,7 +118,8 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `data_table.py` (`DataTable` / `DataTree`: rows → items, kept choice, filters, `replace_row` / `append_row`,
   `is_sortable`), `row_drag.py` (`enable_row_drag` / `enable_row_drop`: rows dragged out, dropped at a position),
   `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a
-  choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C). Every table uses one of
+  choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C; a table with
+  `TableColumn.is_wrappable` columns offers "Wrap long texts", one choice for every table: `text_wrap.py`). Every table uses one of
   them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →
   `table_behavior.py`; a new re-assign list → a column's `choices`. Several rows re-assigned at once (the selected
   rows when the clicked one is among them): `TableBehavior.list_rows_to_change` + `ColumnChoices.choose_rows`

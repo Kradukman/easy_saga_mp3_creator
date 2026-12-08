@@ -70,6 +70,7 @@ class TableColumn:
         choices: The column's re-assign list, or None.
         edit_text: Called with the row and the typed text when the cell is edited in place; None: not editable.
         width_cap: The widest the column starts (pixels); the user can drag it wider.
+        is_wrappable: A long text (a dialog, a line): the table offers "Wrap long texts" (`text_wrap.py`).
     """
 
     title: Callable[[], str]
@@ -83,6 +84,7 @@ class TableColumn:
     edit_text: Callable[[Row, str], None] | None = None
     width_cap: int = 360
     is_hidden: Callable[[], bool] = field(default=lambda: False)
+    is_wrappable: bool = False
 
     def read_sort_value(self, row: Row) -> object:
         if self.sort_value is not None:

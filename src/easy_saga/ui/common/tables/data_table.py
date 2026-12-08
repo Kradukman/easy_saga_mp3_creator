@@ -218,6 +218,7 @@ class DataTable(QWidget):
             self.get_row_at,
             choice_columns={number: column.choices for number, column in enumerate(self.columns) if column.choices},
             width_caps={number: column.width_cap for number, column in enumerate(self.columns)},
+            has_long_texts=any(column.is_wrappable for column in self.columns),
             copy_host=self,
         )
 

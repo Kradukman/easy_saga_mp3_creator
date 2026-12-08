@@ -156,6 +156,7 @@ class ScriptOccurrenceTable(QTableView):
             choice_columns={_CHARACTER_COLUMN: self._build_character_choices()},
             width_caps={_TEXT_COLUMN: 600},
             has_row_menu=False,  # its own menu: the actions of the selected rows (with the same Re-assign to list)
+            has_long_texts=True,  # the lines' text
         )
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._show_lines_menu)
@@ -246,7 +247,6 @@ class ScriptOccurrenceTable(QTableView):
         configure_table_view(self)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.setWordWrap(False)
         self.verticalHeader().setVisible(False)
 
     def _build_character_choices(self) -> ColumnChoices:
@@ -280,6 +280,8 @@ class ScriptOccurrenceTable(QTableView):
         lines_menu = QMenu(self)
         self._add_change_type_menu(lines_menu)
         self._lines_menu_extender(lines_menu, self.get_selected_line_indexes())
+        lines_menu.addSeparator()
+        self.behavior.add_wrap_action(lines_menu)
         show_menu(lines_menu, self.viewport().mapToGlobal(menu_position))
 
     def _add_change_type_menu(self, lines_menu: QMenu) -> None:

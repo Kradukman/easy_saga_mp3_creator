@@ -148,6 +148,7 @@ class TakesTable(QWidget):
                 tooltip=self._describe_dialog,
                 is_italic=lambda take: take.dialog_line is None,
                 width_cap=520,
+                is_wrappable=True,
             ),
             TableColumn(
                 lambda: self.tr("Character"),
