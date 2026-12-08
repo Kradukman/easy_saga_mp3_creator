@@ -110,3 +110,12 @@ def test_nothing_heard_cuts_every_dialog():
     lines = _align([], _DIALOGS[:2])
 
     assert _described(lines) == [(Status.REMOVED, 0, ()), (Status.REMOVED, 1, ())]
+
+
+def test_a_dialog_said_in_short_bursts_with_names_heard_otherwise_takes_them_all():
+    dialogs = [("Neli", "Karen? Eh Karen! Attends-moi, où est-ce que tu vas?"), ("Karen", "Lâche cette grille.")]
+    segments = _segments("Karine !", "Karine !", "Attends-moi, où est-ce que tu vas ?", "Lâche cette grille.")
+
+    lines = _align(segments, dialogs)
+
+    assert _described(lines) == [(Status.MATCHED, 0, (0, 1, 2)), (Status.MATCHED, 1, (3,))]

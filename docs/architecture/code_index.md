@@ -214,7 +214,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.final_analysis, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging
 - class `MatchingRules`
 - class `CoverageRules`
 - class `PossibleTakeRules`
@@ -272,9 +272,9 @@ The tags of the finished episode's audio file (MP3): what players show of it.
 
 ## src/easy_saga/core/episode/finish/final_analysis.py
 The finished episode's subtitles computed from its transcript and the script, in one call (run in the background).
-- uses: audio.srt_file, core.common.configuration.active, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
 - used by: ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
-- functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models.; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
+- functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models.; `align_transcript_with()`: The alignment as the app's Python process runs it (`ui/common/background_process.py`): pure Python and long; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
 
 ## src/easy_saga/core/episode/finish/final_subtitles.py
 The finished episode's subtitles: one row per thing heard (a dialog, a sound) or per dialog cut, checked by the user.
@@ -1748,6 +1748,11 @@ The volume changes of an audio file (a rush, a clip, a library sound): drawn on 
 - connects: reset_selection_action.triggered → lambda: self._change(with_gain_reset(self.rush_gain, *selection), Tru…
 - connects: waveform_view.gain_change_requested → self._on_gain_change_requested
 
+## src/easy_saga/ui/common/background_process.py
+Long pure-Python work in a separate process: the rushes' linking, the finished episode's alignment.
+- used by: ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
+- functions: `run_in_python_process()`: `task_function(*task_arguments)` run in the app's Python process (both must be picklable: a module-level; `forget_python_process()`: Stop the process (a new one starts with the next task).
+
 ## src/easy_saga/ui/common/background_queue.py
 A queue of background jobs, one at a time for the whole app, the others waiting their turn: the rushes'
 - uses: ui.common.background_task
@@ -2563,7 +2568,7 @@ The Finish feature of an episode: the finished episode's audio file, its tags (T
 
 ## src/easy_saga/ui/episode/finish/final_analysis_runner.py
 Runs the finished episode's analysis in the background: its speech to text, then its subtitles.
-- uses: core.common.configuration.active, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.sound_listening, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.speech_transcription
+- uses: core.common.configuration.active, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.sound_listening, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.background_process, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.speech_transcription
 - used by: ui.episode.finish.srt_page
 - class `AnalysisState`
 - class `FinalAnalysisRunner`
@@ -3024,12 +3029,12 @@ The edits made on a take's block (`clip_block.py`) in Rushes ▸ Characters and 
 
 ## src/easy_saga/ui/episode/rushes/dialog_linking.py
 Keep the rushes' clips linked to the script's dialogs: the automatic linking, run in the background.
-- uses: core.common.configuration.active, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_task
+- uses: core.common.configuration.active, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_process, ui.common.background_task
 - used by: ui.episode.rushes.rushes_tab
 - class `DialogLinking`: Links the clips of one episode's rushes to its script's dialogs.
   - signals: linking_finished(), signature_changed()
   - methods: __init__, set_script, set_project_characters, get_casting, schedule, link_now, is_running (+5 private)
-- functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs (in the linking process), then find the improvisations and the
+- functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs (in the app's Python process), then find the improvisations
 - connects: linking_task.signals.failed → self._on_failed
 - connects: linking_task.signals.succeeded → lambda linked: self._on_linked(transcripts, linked)
 - connects: self._delay_timer.timeout → self._start_linking

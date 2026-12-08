@@ -94,9 +94,16 @@ class _AlignmentContext:
         self.dialog_word_sets = [set(normalize_words(dialog.spoken_text)) for dialog in dialogs]
         self.segment_words = [normalize_words(segment.text) for segment in segments]
         self.word_candidates = _find_word_candidates(self.dialog_word_sets, self.segment_words, rules)
-        self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs))
+        self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs), rules.neighbour_reach)
 
     def measure(self, first_segment: int, last_segment: int, first_dialog: int, last_dialog: int) -> float:
+        """How alike the heard lines and the dialogs are; 0 at once when too few of the heard words are the dialogs'
+        (the full measure, letter by letter, is most of the alignment's time)."""
+        heard_words = [word for words in self.segment_words[first_segment : last_segment + 1] for word in words]
+        dialog_words = set().union(*self.dialog_word_sets[first_dialog : last_dialog + 1])
+        shared_count = sum(1 for word in heard_words if word in dialog_words)
+        if not heard_words or shared_count / len(heard_words) < self.rules.measured_smallest_shared_words:
+            return 0.0
         heard_text = " ".join(segment.text for segment in self.segments[first_segment : last_segment + 1])
         dialog_text = " ".join(dialog.spoken_text for dialog in self.dialogs[first_dialog : last_dialog + 1])
         return measure_similarity(heard_text, dialog_text)
@@ -137,18 +144,26 @@ def _find_word_candidates(
     return candidates
 
 
-def _add_neighbour_candidates(word_candidates: list[list[int]], dialog_count: int) -> list[set[int]]:
-    """Also the dialogs right after the previous line's and right before the next line's: "Oui." shares no rare
-    word, but it sits between two lines that do."""
+def _add_neighbour_candidates(word_candidates: list[list[int]], dialog_count: int, reach: int) -> list[set[int]]:
+    """Also, for the `reach` lines after a line, its dialogs and the `reach` next ones, and before it, its dialogs and
+    the `reach` previous ones: "Oui." or a name heard otherwise ("Karine !") shares no rare word, but it sits near
+    lines that do, in the same dialog or the next ones."""
     candidates = [set(found) for found in word_candidates]
     for segment_index, found in enumerate(word_candidates):
         for position in found:
-            for step in (1, 2):
-                if segment_index + 1 < len(candidates) and position + step < dialog_count:
-                    candidates[segment_index + 1].add(position + step)
-                if segment_index > 0 and position - step >= 0:
-                    candidates[segment_index - 1].add(position - step)
+            for distance in range(1, reach + 1):
+                _add_positions(
+                    candidates, segment_index + distance, range(position, position + reach + 1), dialog_count
+                )
+                _add_positions(
+                    candidates, segment_index - distance, range(position - reach, position + 1), dialog_count
+                )
     return candidates
+
+
+def _add_positions(candidates: list[set[int]], segment_index: int, positions: range, dialog_count: int) -> None:
+    if 0 <= segment_index < len(candidates):
+        candidates[segment_index].update(position for position in positions if 0 <= position < dialog_count)
 
 
 def _find_links_in_order(context: _AlignmentContext) -> list[_Link]:
@@ -194,17 +209,37 @@ def _list_possible_links(context: _AlignmentContext, segment_index: int, dialog_
     line to several dialogs; only alike enough ones."""
     if segment_index >= len(context.segments) or dialog_index not in context.candidates[segment_index]:
         return []
-    links = []
-    last_segment = segment_index
-    while last_segment < len(context.segments) and last_segment - segment_index < context.rules.largest_parts:
-        if last_segment > segment_index and not _continues_dialog(context, last_segment, dialog_index):
-            break
-        links += _link_if_alike(context, segment_index, last_segment, dialog_index, dialog_index)
-        last_segment += 1
+    links = _list_sentence_links(context, segment_index, dialog_index)
     largest_last_dialog = min(len(context.dialogs), dialog_index + context.rules.largest_dialogs_per_sentence) - 1
     for last_dialog in range(dialog_index + 1, largest_last_dialog + 1):
         if context.is_part_of(segment_index, dialog_index, last_dialog):
             links += _link_if_alike(context, segment_index, segment_index, dialog_index, last_dialog)
+    return links
+
+
+def _list_sentence_links(context: _AlignmentContext, segment_index: int, dialog_index: int) -> list[_Link]:
+    """The heard lines from `segment_index`, one, two… in a row, linked to the dialog. A next line joins when it is
+    close and mostly the dialog's words, or when the whole is not less alike (names heard otherwise: "Karine !" for
+    "Karen !" is nothing alone, the whole is); the best path decides whether joining is worth it."""
+    links = []
+    previous_similarity = -1.0
+    other_words_count = 0  # lines in a row not mostly the dialog's words
+    last_segment = segment_index
+    while last_segment < len(context.segments) and last_segment - segment_index < context.rules.largest_parts:
+        is_next = last_segment > segment_index
+        if is_next and context.pause_before(last_segment) > context.rules.part_largest_pause_seconds:
+            break
+        is_part = context.is_part_of(last_segment, dialog_index, dialog_index)
+        other_words_count = 0 if is_part else other_words_count + 1
+        if other_words_count > context.rules.largest_other_word_parts:
+            break
+        similarity = context.measure(segment_index, last_segment, dialog_index, dialog_index)
+        if is_next and not is_part and similarity < previous_similarity:
+            break
+        if similarity >= context.rules.smallest_similarity:
+            links.append(_Link(segment_index, last_segment, dialog_index, dialog_index, similarity))
+        previous_similarity = similarity
+        last_segment += 1
     return links
 
 

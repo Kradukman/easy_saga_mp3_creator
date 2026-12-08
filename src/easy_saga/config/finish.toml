@@ -15,10 +15,19 @@ match_floor = 0.3
 candidate_dialogs = 15
 # A word found in more than this share of the dialogs ("je", "de") does not make a dialog a candidate.
 common_word_share = 0.05
+# Lines heard and dialogs are measured (letter by letter, the costly part) only when at least this share of the
+# heard words are the dialog's.
+measured_smallest_shared_words = 0.25
+# A line sharing no rare word ("Oui.", a name heard otherwise) is compared with the dialogs of the lines around it, up
+# to this many lines away, and as many dialogs further.
+neighbour_reach = 2
 # A dialog said as several sentences: at most this many, each mostly made of the dialog's words, with pauses of at
 # most this long (seconds) between them.
 largest_parts = 12
 part_smallest_precision = 0.5
+# A sentence that is not mostly the dialog's words ("Karine !" for "Karen !") joins it when the whole stays as alike;
+# at most this many such sentences in a row.
+largest_other_word_parts = 2
 part_largest_pause_seconds = 4.0
 # One sentence heard holding two dialogs of the script (a quick exchange): its time is shared out by their lengths.
 largest_dialogs_per_sentence = 2

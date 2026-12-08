@@ -3,25 +3,28 @@
 1. Speech to text through the app's queue (`speech_transcription.py`: one Whisper job at a time, whatever the
    feature), without the voice filter (a finished episode's voices over music are kept); skipped when the saved
    transcript is of this file as it is now.
-2. The subtitles (`core/.../final_analysis.py`) on a worker thread: the dialogs linked, the sounds placed (listened
-   for with CLAP when the sound models are downloaded, Tools ▸ Sound analysis…; else heard or guessed only).
+2. The subtitles (`core/.../final_analysis.py`) on a worker thread: the dialogs linked (in the app's Python process,
+   `background_process.py`: pure Python, seconds long), the sounds placed (listened for with CLAP when the sound models
+   are downloaded, Tools ▸ Sound analysis…; else heard or guessed only).
 
 Each step says where it is (`state_changed`, `progressed`); the results come as `transcript_ready` and
 `subtitles_ready`. Stop cancels the speech to text; a result asked for another file or after a stop is dropped.
 """
 
 from enum import Enum
+from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.episode.finish.final_analysis import analyze_final_episode
+from easy_saga.core.episode.finish.final_analysis import align_transcript_with, analyze_final_episode
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ui.common.ai_models import is_speech_model_downloaded
+from easy_saga.ui.common.background_process import run_in_python_process
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.sound_models import SoundModels, are_sound_models_downloaded, get_shared_sound_models
@@ -168,7 +171,12 @@ def _run_analysis(
             audio_path, sound_models.clap_model, sound_models.word_embedder, user_glossary, placement_rules
         )
     subtitles = analyze_final_episode(
-        transcript, analyzed_script, scorer, previous_subtitles, progress_signals.progress_changed.emit
+        transcript,
+        analyzed_script,
+        scorer,
+        previous_subtitles,
+        progress_signals.progress_changed.emit,
+        partial(run_in_python_process, align_transcript_with),
     )
     if sound_models is not None:
         sound_models.word_cache.save()  # the words' vectors found this time
