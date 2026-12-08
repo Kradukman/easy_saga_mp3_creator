@@ -26,7 +26,7 @@ SCRIPT = [
 CLIPS = (
     SubtitleSegment(0.5, 1.5, "Hello all."),
     SubtitleSegment(2.0, 4.0, "Par ici, vite ! La porte est fermée."),
-    SubtitleSegment(4.5, 5.5, "Par ici, vite"),  # a bad take of the same dialog
+    SubtitleSegment(4.5, 5.5, "Par ici, vite ! La"),  # a bad take of the same dialog (stopped in a sentence)
     SubtitleSegment(6.0, 7.5, "Attends-moi, je ne vois rien."),
 )
 

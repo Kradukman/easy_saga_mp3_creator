@@ -290,7 +290,11 @@ mono, PyAV; faster-whisper's own decoder breaks with PyAV 19). Saved: `Episode.r
 Clips ↔ script: the speeches (`script_dialogs.py`: `DialogLine`, `list_dialog_lines`), then
 `core/episode/rushes/dialog_matching.py` (`link_clips_to_dialogs`: in
 recording order, near the expected dialog, good / bad take, joins the parts of a dialog said with pauses (a breath,
-or partial takes of the same voice over other voices' clips: `_find_rows_to_join`); compared in words and in letters
+or partial takes of the same voice, never over another voice's clip: `_find_rows_to_join`); a clip saying only a part
+of a dialog (interleaved exchanges, the director reading the other lines) is a take of that part (`ClipLink.part`,
+`dialog_parts.py`: `find_dialog_part`, Good when whole sentences or clauses said well, `find_sentence_ends`); after a
+first pass, each voice's characters (`dialog_coverage.find_voice_characters`) favour their dialogs and accept a
+one-word part ("Hi") at its place; compared in words and in letters
 without silent endings (`_ClipMatch.is_said_alike`: diction, "hyper espace" / "hyperspace", "vient" / "viens");
 `MatchingSettings` (partial takes' pause, said-alike threshold) from `ai_models.get_matching_settings`, set in
 `ui/application/dialog_matching_box.py` (Tools ▸ Rush analysis…: `matching_settings_changed` →

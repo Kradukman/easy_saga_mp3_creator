@@ -63,7 +63,7 @@ def test_a_click_on_a_dialog_shows_its_takes_as_clip_blocks(qtbot, tmp_path, mon
     clip_blocks = characters_tab.takes_panel.players
     assert [clip_block.segment.text for clip_block in clip_blocks] == [
         "Par ici, vite ! La porte est fermée.",
-        "Par ici, vite",
+        "Par ici, vite ! La",
     ]
     takes_title = characters_tab.takes_panel.sections[0].header_button.text()
     assert takes_title == "Takes of NELI: Par ici, vite ! La porte est fermée. (2)"
@@ -173,16 +173,16 @@ def test_a_similar_clip_not_linked_is_linked_here_in_one_click(qtbot, tmp_path, 
     characters_tab = section.characters_tab
     rushes_tab = section.rushes_tab
     bad_take_row = 2
-    rushes_tab.blocks[0].transcript_panel.unlink(bad_take_row)  # "Par ici, vite" left without a dialog
+    rushes_tab.blocks[0].transcript_panel.unlink(bad_take_row)  # "Par ici, vite ! La" left without a dialog
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)
     similar_clips_table = characters_tab.takes_panel.sections[0].bottom.similar_clips_table
     assert len(characters_tab.takes_panel.players) == 1
     assert similar_clips_table.count_shown() == 1
-    assert similar_clips_table.list_shown_rows()[0][TEXT_COLUMN] == "Par ici, vite"
+    assert similar_clips_table.list_shown_rows()[0][TEXT_COLUMN] == "Par ici, vite ! La"
     assert similar_clips_table.list_shown_rows()[0][LINKED_TO_COLUMN] == "not linked"
-    assert similar_clips_table.list_shown_rows()[0][SIMILARITY_COLUMN] == "60 %"
+    assert similar_clips_table.list_shown_rows()[0][SIMILARITY_COLUMN] == "73 %"
     assert not characters_tab.takes_panel.sections[
         0
     ].bottom.similar_clips_section.header_button.isChecked()  # it has a take: folded
@@ -319,7 +319,7 @@ def test_a_clip_linked_to_another_character_is_not_a_similar_clip_until_unlinked
     characters_tab = section.characters_tab
     joes_last_dialog = section.rushes_tab.dialog_linking.dialog_lines[-1]
     panel = section.rushes_tab.blocks[0].transcript_panel
-    panel.link_to(2, joes_last_dialog)  # "Par ici, vite": JOE's now, not proposed to NELI
+    panel.link_to(2, joes_last_dialog)  # "Par ici, vite ! La": JOE's now, not proposed to NELI
     characters_tab.refresh()
     characters_tab.select_character("NELI")
     characters_tab.choose_dialog(0)

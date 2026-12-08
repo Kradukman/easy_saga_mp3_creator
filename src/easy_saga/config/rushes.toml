@@ -33,6 +33,14 @@ distance_penalty = 0.01
 largest_distance_penalty = 0.3
 # A clip not linked is shown as similar to a dialog from this likeness.
 similar_clip_smallest_similarity = 0.5
+# A part of a dialog (Joe's speech said in parts, the other character's or the director's lines between them): a good
+# take of that part when this share of its words are the dialog's, it is as alike to the words it says as a good take,
+# and it has at least this many words. It competes with whole dialogs at its likeness less this.
+part_smallest_precision = 0.8
+part_shortest_words = 2
+part_score_penalty = 0.1
+# Once a rush is linked, its voices' characters are known: a dialog of the voice's character gets this much more.
+known_voice_bonus = 0.05
 
 [coverage]
 # Under this share of a character's dialogs in a rush, a voice does not play it (1 of Han's 21 dialogs).

@@ -40,15 +40,24 @@ def _linked_texts(transcript, dialog_lines):
     return [texts_by_line[marks.link.line_index] if marks.link else None for marks in transcript.clip_marks]
 
 
-def test_a_clip_like_its_dialog_is_a_good_take_and_half_of_it_a_bad_take():
+def test_a_clip_like_its_dialog_is_a_good_take_and_a_take_stopped_in_a_sentence_a_bad_take():
     dialog_lines = _dialog_lines()
 
     (linked,) = link_clips_to_dialogs(
-        (_transcript("Hello all !", "Par ici, vite ! La porte est fermée !", "Par ici, vite"),), dialog_lines
+        (_transcript("Hello all !", "Par ici, vite ! La porte est fermée !", "Par ici, vite ! La porte"),), dialog_lines
     )
 
     assert [marks.kind for marks in linked.clip_marks] == [TakeKind.GOOD, TakeKind.GOOD, TakeKind.BAD]
-    assert linked.clip_marks[2].link == linked.clip_marks[1].link  # the retake of the same dialog
+    assert linked.clip_marks[1].link.part is None  # the whole dialog
+    assert linked.clip_marks[2].link.line_index == linked.clip_marks[1].link.line_index  # the retake of the same dialog
+    assert linked.clip_marks[2].link.part == (0, 4)  # stopped: the part it says, for the montage
+
+
+def test_a_sentence_of_a_dialog_said_alone_is_a_good_take_of_that_part():
+    (linked,) = link_clips_to_dialogs((_transcript("Hello all !", "Par ici, vite !"),), _dialog_lines())
+
+    assert linked.clip_marks[1].kind == TakeKind.GOOD
+    assert linked.clip_marks[1].link.part == (0, 2)
 
 
 def test_unrelated_words_are_not_linked():
@@ -234,7 +243,7 @@ def test_two_partial_takes_a_long_pause_apart_are_joined_up_to_the_settings_paus
     assert len(with_longer_setting.segments) == 1
 
 
-def test_partial_takes_are_joined_over_a_director_cue_of_another_voice():
+def test_parts_said_around_a_director_cue_are_each_a_good_take_of_their_part():
     recording = _timed_transcript(
         (10.0, 11.0, "Non R2, il n'y a pas de télé ici"),
         (12.0, 13.0, "Continue."),
@@ -244,9 +253,10 @@ def test_partial_takes_are_joined_over_a_director_cue_of_another_voice():
 
     (linked,) = link_clips_to_dialogs((director_apart,), _c3po_dialog_lines())
 
-    assert [(segment.start_seconds, segment.end_seconds) for segment in linked.segments] == [(10.0, 15.0), (12.0, 13.0)]
-    assert linked.clip_marks[0].kind == TakeKind.GOOD
-    assert linked.segments[1].text == "Continue."
+    # Never one clip over the director's cue: each half is a good take of its part of the dialog.
+    assert [segment.text for segment in linked.segments] == [segment.text for segment in recording.segments]
+    assert [marks.kind for marks in (linked.clip_marks[0], linked.clip_marks[2])] == [TakeKind.GOOD, TakeKind.GOOD]
+    assert [linked.clip_marks[0].link.part, linked.clip_marks[2].link.part] == [(0, 9), (10, 16)]
 
 
 def test_a_good_take_is_never_joined_to_a_part_a_long_pause_after_it():
@@ -500,3 +510,73 @@ def test_a_word_with_a_ligature_is_one_word_and_matches_its_spelled_out_form():
 
     assert normalize_words("Mon cœur, ma sœur !") == ["mon", "coeur", "ma", "soeur"]
     assert measure_similarity("mon coeur", "Mon cœur") == 1.0
+
+
+_EXCHANGE_DIALOGS = (
+    DialogLine(
+        2, "Joe", "", "Hello Frank. I'm so happy to be here. Are you ready to give me one of your famous whisky?"
+    ),
+    DialogLine(4, "Frank", "", "Hi. Good to see you Joe."),
+    DialogLine(6, "Joe", "", "Then pour me a glass, old friend."),
+)
+
+
+def _exchange_recording(*voiced_texts: tuple[int, str]) -> RushTranscript:
+    """Clips 2 s long, 0.5 s apart, with their voices."""
+    segments = tuple(
+        SubtitleSegment(row * 2.5, row * 2.5 + 2.0, text) for row, (_voice, text) in enumerate(voiced_texts)
+    )
+    recording = RushTranscript("/rushes/joe_and_frank.wav", "en", 1, 1, segments)
+    return with_clip_voices(recording, tuple(voice for voice, _text in voiced_texts))
+
+
+def _links(linked: RushTranscript) -> list[tuple[TakeKind | None, int | None, tuple[int, int] | None]]:
+    return [
+        (marks.kind, marks.link.line_index if marks.link else None, marks.link.part if marks.link else None)
+        for marks in linked.clip_marks
+    ]
+
+
+def test_an_exchange_said_in_parts_links_each_part_to_its_dialog():
+    recording = _exchange_recording(
+        (1, "Hello Frank."),
+        (2, "Hi."),
+        (1, "I'm so happy to be here."),
+        (2, "Good to see you Joe."),
+        (1, "Are you ready to give me one of your famous whisky?"),
+        (1, "Then pour me a glass, old friend."),
+    )
+
+    (linked,) = link_clips_to_dialogs((recording,), _EXCHANGE_DIALOGS)
+
+    assert _links(linked) == [
+        (TakeKind.GOOD, 2, (0, 1)),
+        (TakeKind.GOOD, 4, (0, 0)),  # one word: its voice plays Frank, and it is where Frank speaks next
+        (TakeKind.GOOD, 2, (2, 8)),
+        (TakeKind.GOOD, 4, (1, 5)),
+        (TakeKind.GOOD, 2, (9, 19)),
+        (TakeKind.GOOD, 6, None),
+    ]
+    assert [segment.text for segment in linked.segments] == [segment.text for segment in recording.segments]
+
+
+def test_a_one_word_part_without_a_known_voice_is_not_a_take():
+    recording = _exchange_recording((1, "Hello Frank."), (1, "Hi."))
+
+    (linked,) = link_clips_to_dialogs((recording,), _EXCHANGE_DIALOGS)
+
+    assert _links(linked)[1] == (None, None, None)
+
+
+def test_a_retake_of_a_part_is_another_take_of_that_part():
+    recording = _exchange_recording(
+        (1, "Hello Frank."), (1, "I'm so happy to be"), (1, "I'm so happy to be here."), (1, "Are you ready?")
+    )
+
+    (linked,) = link_clips_to_dialogs((recording,), _EXCHANGE_DIALOGS)
+
+    assert _links(linked)[:3] == [
+        (TakeKind.GOOD, 2, (0, 1)),
+        (TakeKind.BAD, 2, (2, 7)),  # stopped in the sentence
+        (TakeKind.GOOD, 2, (2, 8)),
+    ]

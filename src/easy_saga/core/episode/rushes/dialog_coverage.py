@@ -116,6 +116,26 @@ def find_excluded_speakers(
     return excluded_speakers
 
 
+VoiceCharacters = dict[int, tuple[str, ...]]  # by voice: the characters it plays, most dialogs first
+
+
+def find_voice_characters(
+    transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...], actor_ids_by_speaker: Mapping[str, str]
+) -> VoiceCharacters:
+    """For each voice of the linked rush (once its voices are found; not the voices set aside): the characters it
+    plays, most dialogs first, without those it cannot be playing (`find_excluded_speakers`). Its improvisations and
+    its clips linked to no dialog are said by one of them."""
+    excluded_speakers = find_excluded_speakers(transcript, dialog_lines, actor_ids_by_speaker)
+    coverages_by_voice: dict[int, list[tuple[str, int]]] = {}
+    for (voice, speaker), coverage in measure_dialog_coverage(transcript, dialog_lines).items():
+        if voice is not None and speaker not in excluded_speakers.get(voice, frozenset()):
+            coverages_by_voice.setdefault(voice, []).append((speaker, coverage.covered))
+    return {
+        voice: tuple(speaker for speaker, _covered in sorted(speakers, key=lambda pair: -pair[1]))
+        for voice, speakers in coverages_by_voice.items()
+    }
+
+
 def is_played_by_another_actor(
     coverages: Mapping[CoverageKey, DialogCoverage],
     voice: int | None,

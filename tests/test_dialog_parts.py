@@ -15,7 +15,7 @@ def test_a_sentence_of_a_dialog_is_its_part():
     part = find_dialog_part(normalize_words("I'm so happy to be here"), _JOE)
 
     assert (part.first_word, part.last_word, part.word_count) == (2, 8, 7)
-    assert part.precision == 1.0 and part.similarity == 1.0
+    assert part.precision == part.similarity == part.coverage == 1.0
 
 
 def test_a_part_said_otherwise_is_less_alike():

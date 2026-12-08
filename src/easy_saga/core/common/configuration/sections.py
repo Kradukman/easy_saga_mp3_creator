@@ -38,6 +38,10 @@ class MatchingRules:
     distance_penalty: float = _share()
     largest_distance_penalty: float = _share()
     similar_clip_smallest_similarity: float = _share()
+    part_smallest_precision: float = _share()
+    part_shortest_words: int = _number(1, 20)
+    part_score_penalty: float = _share()
+    known_voice_bonus: float = _share()
 
 
 @dataclass(frozen=True)

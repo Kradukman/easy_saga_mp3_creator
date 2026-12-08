@@ -54,10 +54,18 @@ from easy_saga.core.episode.rushes.rush_transcript import (
 )
 from easy_saga.core.episode.rushes.dialog_coverage import (
     ExcludedSpeakers,
+    VoiceCharacters,
     find_excluded_speakers,
+    find_voice_characters,
     without_automatic_outtakes,
 )
-from easy_saga.core.episode.rushes.dialog_parts import are_parts_in_order, find_dialog_part
+from easy_saga.core.episode.rushes.dialog_parts import (
+    DialogPart,
+    are_parts_in_order,
+    find_dialog_part,
+    find_sentence_ends,
+    is_on_sentences,
+)
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 # Final letters not heard in French ("vient" / "viens", "et" / "eh", "jedis" / "jedi"): left out of the letters.
@@ -91,6 +99,30 @@ class _ClipMatch:
     letter_similarity: float
     letter_coverage: float
     said_alike_letter_similarity: float  # the setting, from which the letters say "said alike"
+    part: DialogPart | None = None  # the part of the dialog it says, when it says only a part (the linking's)
+    is_part_on_sentences: bool = False  # the part is whole sentences of the dialog (not a take stopped in one)
+
+    def is_whole_take(self) -> bool:
+        """The whole dialog, said well (in words, or said alike)."""
+        return self.is_good_in_words() or self.is_said_alike()
+
+    def is_good_part(self) -> bool:
+        """A part of the dialog said well, as a whole take is but on its span (whole sentences or clauses), and long
+        enough: "T'es mort" for "t'es tellement mort" misses a word (a variation, maybe an improvisation)."""
+        rules = _get_rules()
+        if self.part is None or not self.is_part_on_sentences or self.part.word_count < rules.part_shortest_words:
+            return False
+        is_said_well = (
+            self.part.similarity >= rules.good_take_similarity and self.part.coverage >= rules.good_take_coverage
+        )
+        return is_said_well and self.part.precision >= rules.part_smallest_precision
+
+    @property
+    def ranking_similarity(self) -> float:
+        """What the linking compares the dialogs by: a part said well competes by its likeness to its span."""
+        if self.is_good_part():
+            return max(self.best_similarity, self.part.similarity - _get_rules().part_score_penalty)
+        return self.best_similarity
 
     def is_good_in_words(self) -> bool:
         return self.similarity >= _get_rules().good_take_similarity and self.coverage >= _get_rules().good_take_coverage
@@ -138,12 +170,13 @@ def _link_rush(
     start_position = matcher.last_position
     linked_transcript = _link_transcript(cleaned_transcript, matcher)
     excluded_speakers = find_excluded_speakers(linked_transcript, dialog_lines, actor_ids_by_speaker)
-    if not excluded_speakers:
+    known_speakers = find_voice_characters(linked_transcript, dialog_lines, actor_ids_by_speaker)
+    if not excluded_speakers and not known_speakers:
         return linked_transcript
     matcher.last_position = start_position  # the same rush again, from where it started
-    matcher.excluded_speakers = excluded_speakers
+    matcher.excluded_speakers, matcher.known_speakers = excluded_speakers, known_speakers
     relinked_transcript = _link_transcript(cleaned_transcript, matcher)
-    matcher.excluded_speakers = {}
+    matcher.excluded_speakers, matcher.known_speakers = {}, {}
     return relinked_transcript
 
 
@@ -229,11 +262,13 @@ class _DialogMatcher:
         for position, words in enumerate(self._dialog_words):
             for word in set(words):
                 self._positions_by_word.setdefault(word, []).append(position)
+        self._sentence_ends = [find_sentence_ends(dialog_line.text) for dialog_line in dialog_lines]
         self._positions_by_line_index = {
             dialog_line.line_index: position for position, dialog_line in enumerate(dialog_lines)
         }
         self.last_position = -1  # nothing recorded yet: the first dialog is expected
         self.excluded_speakers: ExcludedSpeakers = {}  # the characters each voice cannot be playing
+        self.known_speakers: VoiceCharacters = {}  # the characters each voice plays (after a first linking)
 
     def find_best_match(
         self, clip_text: str, voice: int | None, is_exclusion_applied: bool = True
@@ -249,7 +284,7 @@ class _DialogMatcher:
             if self.dialog_lines[position].speaker not in excluded
         ]
         matches = [self._measure(clip_words, position) for position in candidates]
-        return max(matches, key=self._score, default=None)
+        return max(matches, key=lambda clip_match: self._score(clip_match, voice), default=None)
 
     def is_excluded(self, position: int, voice: int | None) -> bool:
         return self.dialog_lines[position].speaker in self.excluded_speakers.get(voice, frozenset())
@@ -278,17 +313,33 @@ class _DialogMatcher:
         return set(range(nearby_start, nearby_end)) | set(word_sharing)
 
     def _measure(self, clip_words: list[str], position: int) -> _ClipMatch:
-        return _measure_words(clip_words, self._dialog_words[position], position, self.settings)
+        """The clip against a dialog; when it says less than the dialog, the part it says (`dialog_parts.py`)."""
+        dialog_words = self._dialog_words[position]
+        clip_match = _measure_words(clip_words, dialog_words, position, self.settings)
+        if clip_match.coverage >= 1.0 or not clip_match.matched_word_count:
+            return clip_match
+        part = find_dialog_part(clip_words, dialog_words)
+        if part is None or part.word_count == len(dialog_words):
+            return clip_match
+        return replace(clip_match, part=part, is_part_on_sentences=is_on_sentences(part, self._sentence_ends[position]))
 
-    def _score(self, clip_match: _ClipMatch) -> float:
-        """Similarity, less a little per dialog away from the last one (a retake) or the next one."""
+    def _score(self, clip_match: _ClipMatch, voice: int | None = None) -> float:
+        """Similarity, less a little per dialog away from the last one (a retake) or the next one; a little more for
+        a dialog of a character the voice plays."""
         if clip_match.position in (self.last_position, self.last_position + 1):
             distance = 0
         else:
             distance = abs(clip_match.position - (self.last_position + 1))
-        return clip_match.best_similarity - min(
-            distance * _get_rules().distance_penalty, _get_rules().largest_distance_penalty
-        )
+        distance_penalty = min(distance * _get_rules().distance_penalty, _get_rules().largest_distance_penalty)
+        voice_bonus = _get_rules().known_voice_bonus if self.is_voice_character(clip_match.position, voice) else 0.0
+        return clip_match.ranking_similarity - distance_penalty + voice_bonus
+
+    def is_voice_character(self, position: int, voice: int | None) -> bool:
+        """The dialog's character is one the voice plays (known after a first linking)."""
+        return self.dialog_lines[position].speaker in self.known_speakers.get(voice, ())
+
+    def is_expected_place(self, position: int) -> bool:
+        return position in (self.last_position, self.last_position + 1)
 
 
 def _measure_words(
@@ -353,20 +404,20 @@ def _find_rows_to_join(transcript: RushTranscript, row: int, matcher: _DialogMat
         return [row]
     voice = all_marks[row].voice
     alone_match = matcher.find_best_match(segments[row].text, voice)
-    if alone_match is not None and alone_match.coverage >= 1.0 and _get_take_kind(alone_match) == TakeKind.GOOD:
+    if alone_match is not None and alone_match.coverage >= 1.0 and alone_match.is_whole_take():
         return [row]  # the whole dialog already: nothing to join (and no time spent on it)
     alone_similarities = [_get_similarity(alone_match)]
-    is_partial_take = _get_take_kind(alone_match) != TakeKind.GOOD if alone_match is not None else True
+    is_partial_take = not alone_match.is_whole_take() if alone_match is not None else True
     candidate_rows = [row]
     rows_to_join = [row]
     for next_row in _list_next_rows_of_voice(transcript, row, matcher.settings):
         candidate_rows.append(next_row)
         next_match = matcher.find_best_match(segments[next_row].text, voice)
         alone_similarities.append(_get_similarity(next_match))
-        is_partial_take = is_partial_take and (next_match is None or _get_take_kind(next_match) != TakeKind.GOOD)
+        is_partial_take = is_partial_take and (next_match is None or not next_match.is_whole_take())
         parts = tuple(segments[candidate_row] for candidate_row in candidate_rows)
         joined_match = matcher.find_best_match(_join_segments(parts).text, voice)
-        if joined_match is None or _get_take_kind(joined_match) != TakeKind.GOOD:
+        if joined_match is None or not joined_match.is_whole_take():
             continue
         if not matcher.are_parts_in_order(parts, joined_match.position):
             continue
@@ -380,7 +431,8 @@ def _find_rows_to_join(transcript: RushTranscript, row: int, matcher: _DialogMat
 
 def _list_next_rows_of_voice(transcript: RushTranscript, row: int, settings: MatchingSettings) -> list[int]:
     """The next clips of `row`'s voice that may be joined to it: a few, each at most the partial takes' pause after
-    the previous one, up to a clip the user marked or kept apart (clips of other voices are passed over)."""
+    the previous one, up to a clip the user marked or kept apart, or a clip of another voice (the director reading the
+    other lines, the other character: the parts around it are each a part of the dialog, never one clip over it)."""
     segments, all_marks = transcript.segments, transcript.clip_marks
     voice = all_marks[row].voice
     next_rows: list[int] = []
@@ -388,8 +440,8 @@ def _list_next_rows_of_voice(transcript: RushTranscript, row: int, settings: Mat
     for next_row in range(row + 1, len(segments)):
         if len(next_rows) == _get_rules().join_largest_clip_count - 1:
             break
-        if all_marks[next_row].voice != voice:  # another voice (an outtake, or another actor): passed over
-            continue
+        if all_marks[next_row].voice != voice:
+            break
         if (
             _is_user_marked(all_marks[next_row])
             or all_marks[next_row].is_kept_apart
@@ -446,6 +498,8 @@ def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -
     """The clip's automatic link and kind (its kind is kept if the user chose it)."""
     clip_match = matcher.find_best_match(clip_text, clip_marks.voice)
     take_kind = _get_take_kind(clip_match) if clip_match is not None else None
+    if take_kind is None and clip_match is not None and _is_known_voice_part(clip_match, clip_marks.voice, matcher):
+        take_kind = TakeKind.GOOD  # "Hi": one word, but the voice's character's next words
     if take_kind is None:
         clip_link = None
         excluded_match = _find_excluded_take(clip_text, clip_marks.voice, matcher)
@@ -455,7 +509,10 @@ def _mark_clip(clip_text: str, clip_marks: ClipMarks, matcher: _DialogMatcher) -
             return replace(clip_marks, link=ClipLink(dialog_line.line_index, dialog_line.text), kind=kind)
     else:
         dialog_line = matcher.dialog_lines[clip_match.position]
-        clip_link = ClipLink(dialog_line.line_index, dialog_line.text)
+        part = clip_match.part if clip_match.is_good_part() or not clip_match.is_whole_take() else None
+        clip_link = ClipLink(
+            dialog_line.line_index, dialog_line.text, (part.first_word, part.last_word) if part else None
+        )
         matcher.last_position = clip_match.position
     return replace(
         clip_marks,
@@ -474,9 +531,22 @@ def _find_excluded_take(clip_text: str, voice: int | None, matcher: _DialogMatch
     return clip_match
 
 
+def _is_known_voice_part(clip_match: _ClipMatch, voice: int | None, matcher: _DialogMatcher) -> bool:
+    """A part too short to be sure of alone ("Hi"), all words of the dialog, at its place, of the voice's character."""
+    part = clip_match.part
+    is_clean = (
+        part is not None
+        and clip_match.is_part_on_sentences
+        and part.precision >= 1.0
+        and part.similarity >= _get_rules().good_take_similarity
+    )
+    is_known = matcher.is_voice_character(clip_match.position, voice)
+    return is_clean and is_known and matcher.is_expected_place(clip_match.position)
+
+
 def _get_take_kind(clip_match: _ClipMatch) -> TakeKind | None:
-    """Good take, bad take, or None (the clip is not a take of this dialog)."""
-    if clip_match.is_good_in_words() or clip_match.is_said_alike():
+    """Good take (the whole dialog, or a part of it said well), bad take, or None (not a take of this dialog)."""
+    if clip_match.is_whole_take() or clip_match.is_good_part():
         return TakeKind.GOOD
     is_made_of_dialog_words = clip_match.precision >= _get_rules().bad_take_precision
     if is_made_of_dialog_words and clip_match.matched_word_count >= _get_rules().bad_take_shortest_match_words:

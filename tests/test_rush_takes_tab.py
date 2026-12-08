@@ -146,7 +146,7 @@ def test_a_click_on_a_take_shows_it_below_and_its_kind_is_changed_in_the_table(q
     takes_tab.select_character("NELI")
     table = takes_tab.takes_table
     table.takes_view.setCurrentIndex(table.proxy_model.index(1, DIALOG_COLUMN))
-    assert takes_tab.clip_block is not None and takes_tab.clip_block.segment.text == "Par ici, vite"
+    assert takes_tab.clip_block is not None and takes_tab.clip_block.segment.text == "Par ici, vite ! La"
 
     chosen = table.chosen_take
     table.kinds_chosen.emit([chosen], TakeKind.BLOOPER)  # what the Kind cell's list sends
@@ -179,7 +179,7 @@ def test_an_edit_in_the_characters_tab_shows_in_takes(qtbot, tmp_path, monkeypat
 
     takes_tab.select_character(NOT_LINKED)
     takes_tab.set_shown_kinds(set(FILTER_KINDS))  # its kind went with its link
-    assert [row[:4] for row in takes_tab.takes_table.list_shown_rows()] == [["Par ici, vite", "", "No kind", ""]]
+    assert [row[:4] for row in takes_tab.takes_table.list_shown_rows()] == [["Par ici, vite ! La", "", "No kind", ""]]
     assert takes_tab.count_label.text() == "1 of 1 takes"
 
 
