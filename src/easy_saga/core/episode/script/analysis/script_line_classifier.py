@@ -23,6 +23,7 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     parse_character_cue,
 )
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.analysis.cue_filtering import keep_real_cues
 from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
@@ -103,7 +104,7 @@ def classify_script_lines(
 def _find_cues_in_body(
     lines: tuple[ScriptLine, ...], profile: ScriptFormatProfile, direction_line_indexes: frozenset[int]
 ) -> dict[int, CharacterCue]:
-    """Parse the character cues of the script body with the profile's convention."""
+    """Parse the character cues of the script body with the profile's convention, keeping the real ones."""
     if profile.cue_style in (CharacterCueStyle.NONE, CharacterCueStyle.NATIVE):
         return {}
     cues_by_line_index = {}
@@ -114,7 +115,7 @@ def _find_cues_in_body(
         cue = parse_character_cue(lines, line_index, profile.cue_style, profile.inline_separator)
         if cue is not None:
             cues_by_line_index[line_index] = cue
-    return cues_by_line_index
+    return keep_real_cues(lines, cues_by_line_index)
 
 
 def _choose_display_names(cues) -> dict[str, str]:

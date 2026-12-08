@@ -10,8 +10,9 @@ from easy_saga.core.episode.script.analysis.script_line_classifier import classi
 from easy_saga.core.episode.script.loading.script_loader import load_script
 
 # Bumped when the rules type lines differently: an episode saved with older rules is classified again when opened
-# (2: the glossary recognises sound design and places; 3: "<…>" is a direction, like "(…)").
-RULES_VERSION = 3
+# (2: the glossary recognises sound design and places; 3: "<…>" is a direction, like "(…)"; 4: "Voix off" is a name,
+# a minor character's speech may open the body, a short speech right after a name is not another name).
+RULES_VERSION = 4
 
 
 def analyze_script(path: Path) -> AnalyzedScript:
@@ -38,8 +39,13 @@ def analyze_script(path: Path) -> AnalyzedScript:
 
 
 def classify_again(analyzed_script: AnalyzedScript) -> AnalyzedScript:
-    """The same lines and conventions, typed by the current rules (a saved episode analysed with older ones)."""
-    classified_lines, character_names = classify_script_lines(
-        analyzed_script.loaded_script.lines, analyzed_script.format_profile
+    """The same lines, their conventions found again and typed by the current rules (a saved episode analysed with
+    older ones): the body start may have moved."""
+    format_profile = detect_script_format_profile(analyzed_script.loaded_script.lines)
+    classified_lines, character_names = classify_script_lines(analyzed_script.loaded_script.lines, format_profile)
+    return replace(
+        analyzed_script,
+        format_profile=format_profile,
+        classified_lines=classified_lines,
+        character_names=character_names,
     )
-    return replace(analyzed_script, classified_lines=classified_lines, character_names=character_names)

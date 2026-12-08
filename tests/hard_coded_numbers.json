@@ -189,7 +189,7 @@
  },
  "core/episode/script/analysis/script_format_profile.py": {
   "named": [
-   "_MIN_CUES_PER_REAL_CHARACTER"
+   "_LARGEST_MINOR_SPEECH_LINES"
   ],
   "inline": 0
  },
@@ -1076,6 +1076,13 @@
  "ui/common/subtitle_grouping_choices.py": {
   "named": [
    "_SECONDS_STEP"
+  ],
+  "inline": 0
+ },
+ "core/episode/script/analysis/cue_filtering.py": {
+  "named": [
+   "MIN_CUES_PER_REAL_CHARACTER",
+   "_SMALLEST_SHARE_OF_ONE_FORMATTING"
   ],
   "inline": 0
  }

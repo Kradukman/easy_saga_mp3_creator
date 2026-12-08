@@ -809,7 +809,8 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
 - `loading/`: `script_loader.py` + `readers/` (one per format). New format: a reader (high) + `SCRIPT_READERS_BY_EXTENSION` in the loader (high).
 - `analysis/`: `script_analyzer.py` (entry), `script_line_classifier.py`, `script_line_markers.py`,
   `character_cue_parsing.py`, `direction_classification.py`, `script_format_profile.py`, `type_corrections.py`,
-  `ai_type_refinement.py` (+ `ml/`), `paragraph_joining.py`.
+  `ai_type_refinement.py` (+ `ml/`), `paragraph_joining.py`, `cue_filtering.py` (which parsed cues are real: formatted
+  like the main characters' names, not a speech said right after a name; used by the profile and the classifier).
   Pipeline (`analyze_script`): reader → profile → `join_wrapped_lines` (only lines a reader marked
   `continues_previous_line`: PDF geometry, hard-wrapped .txt/.md; kept apart when they start a known cue, a heading or "[…]") →
   profile again → classifier. The classifier also reads paragraphs: with inline cues a paragraph after a speech

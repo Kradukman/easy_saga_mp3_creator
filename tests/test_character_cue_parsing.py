@@ -31,6 +31,18 @@ def test_centered_name_with_voice_over_suffix():
     assert _qualifier_texts(line_text, cue) == ["VO"]
 
 
+@pytest.mark.parametrize("line_text", ["Voix off", "Voix Off", "VOIX OFF"])
+def test_voix_off_alone_is_the_narrator_s_name(line_text):
+    cue = _parse_first_line(ScriptLine(text=line_text, is_centered=True), CharacterCueStyle.CENTERED_NAME_LINE)
+    assert cue.name == line_text and cue.qualifier_spans == ()
+
+
+def test_voix_off_after_a_name_is_still_a_qualifier():
+    line_text = "Zarbi voix off"
+    cue = _parse_first_line(ScriptLine(text=line_text, is_centered=True), CharacterCueStyle.CENTERED_NAME_LINE)
+    assert cue.name == "Zarbi" and _qualifier_texts(line_text, cue) == ["voix off"]
+
+
 def test_voice_over_prefix_and_parenthesized_qualifier():
     cue = _parse_first_line(ScriptLine(text="VO Tyfus :"), CharacterCueStyle.NAME_LINE_WITH_COLON)
     assert cue.name == "Tyfus"

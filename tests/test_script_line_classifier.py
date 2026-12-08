@@ -205,3 +205,53 @@ def test_angle_brackets_mark_directions_like_parentheses():
     typed_inline = _typed_texts(lines, classified_lines[2])
     assert typed_inline[2:] == [(Type.SOUND_DESIGN, "<bruit de papier>"), (Type.DIALOG, "merci.")]
     assert classified_lines[5].segments[0].element_type == Type.SOUND_DESIGN
+
+
+def _centered(text: str, is_bold: bool = False) -> ScriptLine:
+    return ScriptLine(text=text, is_centered=True, is_bold=is_bold)
+
+
+def _centered_speeches_script() -> list[ScriptLine]:
+    """Laid out like Projet 646: everything centered, each name then its speech, a bold heading above the story."""
+    lines = [_centered("Rémi sans Amis - Épisode 6"), ScriptLine(text=""), ScriptLine(text="Cyril Plisnier")]
+    lines += [ScriptLine(text=""), _centered("Nouveau générique", is_bold=True)]
+    lines += [_centered("Voix Off"), _centered("C’est après avoir échappé aux dures lois du travail…")]
+    for dialog in ("J’en peux plus…", "J’ai faim.", "On mange ?"):
+        lines += [_centered("Rémi"), _centered(dialog), _centered("Vitalis"), _centered("Bientôt.")]
+    lines += [_centered("Vieille dame"), _centered("A TAAAABLE"), _centered("Rémi"), _centered("J’arrive !")]
+    lines += [_centered("Voix off"), _centered("Que d’aventures !")]
+    return lines
+
+
+def test_a_narrator_s_speech_before_the_hero_s_first_line_is_in_the_body():
+    lines = _centered_speeches_script()
+    profile, classified_lines, character_names = _classify(lines)
+
+    assert profile.body_start_line_index == 5
+    assert _typed_texts(lines, classified_lines[4]) == [(Type.FRONT_MATTER, "Nouveau générique")]
+    assert classified_lines[5].speaker_names == ("Voix Off",)
+    assert _typed_texts(lines, classified_lines[6])[0][0] == Type.DIALOG
+    assert character_names == ("Rémi", "Vieille dame", "Vitalis", "Voix Off")
+
+
+def test_a_short_speech_right_after_its_speaker_s_name_is_not_a_name():
+    lines = _centered_speeches_script()
+    _profile, classified_lines, _character_names = _classify(lines)
+    speech_index = next(index for index, line in enumerate(lines) if line.text == "A TAAAABLE")
+
+    assert _typed_texts(lines, classified_lines[speech_index]) == [(Type.DIALOG, "A TAAAABLE")]
+    assert classified_lines[speech_index].speaker_names == ("Vieille dame",)
+    assert classified_lines[speech_index + 1].is_cue_line  # "Rémi", a main character, stays a name
+
+
+def test_a_title_formatted_like_the_names_keeps_its_credits_out_of_the_body():
+    """Bold centered names, dialogs not centered: the centered credits under the title are no speech."""
+    lines = [_centered("La loge 4", is_bold=True), _centered("Scénario : Kradukman"), ScriptLine(text="")]
+    for speaker, dialog in [("Jill", "Bonjour."), ("Cladall", "Salut."), ("Jill", "Ça va ?"), ("Cladall", "Oui.")]:
+        lines += [_centered(speaker, is_bold=True), ScriptLine(text=dialog), ScriptLine(text="")]
+    lines += [_centered("Jill", is_bold=True), ScriptLine(text="Au revoir."), ScriptLine(text="")]
+    lines += [_centered("Cladall", is_bold=True), ScriptLine(text="Ciao."), _centered("Plan large")]
+    profile, _classified_lines, character_names = _classify(lines)
+
+    assert profile.body_start_line_index == 3
+    assert character_names == ("Cladall", "Jill")

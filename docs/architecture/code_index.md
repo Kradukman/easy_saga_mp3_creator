@@ -695,11 +695,18 @@ Second opinion of local AI models on the directions the keyword rules could not 
 ## src/easy_saga/core/episode/script/analysis/character_cue_parsing.py
 Find the character cue (who speaks) in a script line, for each writing convention.
 - uses: core.episode.script.script_line
-- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, ui.episode.script.script_info
+- used by: core.episode.script.analysis.cue_filtering, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.editing.script_elements, core.project.analyzed_script_json, ui.episode.script.script_info
 - class `CharacterCueStyle`: How a writer marks the character who speaks.
 - class `CharacterCue`: Where the name, its qualifiers and the dialog are in a cue line.
 - functions: `parse_character_cue()`: Return the character cue of `lines[line_index]` for this convention, or None.
 - constants: INLINE_SEPARATORS
+
+## src/easy_saga/core/episode/script/analysis/cue_filtering.py
+Which of the lines parsed as character cues really are cues, from the whole script.
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.name_matching, core.episode.script.script_line
+- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
+- functions: `find_main_names()`: The name keys of the characters with at least `MIN_CUES_PER_REAL_CHARACTER` cues.; `keep_real_cues()`: The cues left once the lines formatted unlike the cues and the speeches taken for cues are removed.
+- constants: MIN_CUES_PER_REAL_CHARACTER
 
 ## src/easy_saga/core/episode/script/analysis/direction_classification.py
 Decide whether a direction is sound design, music or an acting/stage indication.
@@ -717,19 +724,19 @@ Join back the lines a file wrapped out of one paragraph (PDF, hard-wrapped text)
 Read a script file and classify its content in one call.
 - uses: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.loading.script_loader
 - used by: core.project.project_storage, ui.episode.script.script_loading
-- functions: `analyze_script()`: Load a script, detect its writer's conventions, join its wrapped lines and classify every line.; `classify_again()`: The same lines and conventions, typed by the current rules (a saved episode analysed with older ones).
+- functions: `analyze_script()`: Load a script, detect its writer's conventions, join its wrapped lines and classify every line.; `classify_again()`: The same lines, their conventions found again and typed by the current rules (a saved episode analysed with
 - constants: RULES_VERSION
 
 ## src/easy_saga/core/episode/script/analysis/script_format_profile.py
 Detect the writer's conventions of a script before classifying its lines.
-- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
 - used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.project.analyzed_script_json
 - class `ScriptFormatProfile`: The conventions used by the writer of one script.
 - functions: `detect_script_format_profile()`: Find the cue convention that explains the most repeated character names.
 
 ## src/easy_saga/core/episode/script/analysis/script_line_classifier.py
 Classify every line of a script into typed segments, using its format profile.
-- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.classified_script, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.analysis.script_analyzer
 - class `_DialogBlockState`: Who is speaking while reading the lines of a speech.
 - functions: `classify_script_lines()`: Classify all lines; return them with the sorted display names of the characters.
@@ -981,7 +988,7 @@ Entry point to read a script file of any supported format.
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
 - uses: core.common.text_folding
-- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.proposed_names, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting
+- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.proposed_names, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting
 - functions: `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `key`, `name_key` by default), in order.
 
 ## src/easy_saga/core/episode/script/playhead_lines.py
@@ -1007,7 +1014,7 @@ Kinds of content found in an audio fiction script.
 ## src/easy_saga/core/episode/script/script_line.py
 One line (paragraph) of a script, with the layout clues needed to classify it.
 - uses: core.episode.script.text_format
-- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_anchor, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
+- used by: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_anchor, core.episode.script.loaded_script, core.episode.script.loading.readers.docx_reader, core.episode.script.loading.readers.fdx_reader, core.episode.script.loading.readers.fountain_reader, core.episode.script.loading.readers.odt_reader, core.episode.script.loading.readers.pdf_reader, core.episode.script.loading.readers.plain_text_reader, core.episode.script.loading.readers.rtf_reader, core.episode.script.loading.script_loader, core.episode.script.script_structure, core.project.analyzed_script_json, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_structure_menu
 - class `TextRun`: Formatting of a part of a line (only formatted parts get a run).
   - methods: has_formatting, has_same_format
 - class `ScriptLine`: Text of one script line plus how it was laid out in the source file.

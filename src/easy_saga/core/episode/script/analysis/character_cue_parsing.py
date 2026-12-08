@@ -47,6 +47,8 @@ _PARENTHESIZED_PATTERN = re.compile(r"\([^)]*\)")
 _VOICE_OVER_SUFFIX_PATTERN = re.compile(r"\s+(v\.?\s?o\.?|off|voix off|hors champ)\s*$", re.IGNORECASE)
 # The same markers written before the name: "VO Tyfus".
 _VOICE_OVER_PREFIX_PATTERN = re.compile(r"^\s*(v\.?\s?o\.?)\s+", re.IGNORECASE)
+# "Voix off" alone is the narrator's name: its "off" is not a qualifier of a character "Voix".
+_NARRATOR_NAME_PATTERN = re.compile(r"^\s*voix\s*$", re.IGNORECASE)
 _SENTENCE_END_CHARACTERS = (".", "!", "?", "…", ";")
 
 
@@ -189,7 +191,10 @@ def _find_qualifier_spans(line_text: str, cue_start: int, cue_end: int) -> list[
         qualifier_spans.append((cue_start + comma_index + 1, cue_start + len(text_before_parentheses.rstrip())))
         text_before_parentheses = text_before_parentheses[:comma_index]
     voice_over_match = _VOICE_OVER_SUFFIX_PATTERN.search(text_before_parentheses.rstrip())
-    if voice_over_match:
+    is_narrator_name = voice_over_match and _NARRATOR_NAME_PATTERN.match(
+        text_before_parentheses[: voice_over_match.start()]
+    )
+    if voice_over_match and not is_narrator_name:
         qualifier_spans.append((cue_start + voice_over_match.start(1), cue_start + voice_over_match.end(1)))
     return sorted(qualifier_spans)
 
