@@ -223,6 +223,10 @@ The values of the configuration files: a class per file, a class per table of th
 - class `VolumeRules`
 - class `SaturationRules`
 - class `RushesConfiguration`
+- class `AlignmentRules`
+- class `PlacementRules`
+- class `TimingRules`
+- class `FinishConfiguration`
 - class `Configuration`: One field per file.
 - constants: COMPUTER_FILES
 
@@ -255,6 +259,16 @@ Episode level of the logic: what belongs to one episode (its script; later its r
 Go through places one after the other, back to the first after the last (a name clicked again and again).
 - used by: core.episode.script.character_highlight, ui.episode.rushes.rush_block
 - functions: `find_next_wrapping()`: The first of `positions` (in order) after `after`, else the first one (wrap); None when there are none.
+
+## src/easy_saga/core/episode/finish/__init__.py
+The finished episode: its tags, and its subtitles found from the script and the audio (speech and sounds).
+
+## src/easy_saga/core/episode/finish/finish_script_items.py
+What the subtitles of the finished episode can show, read from the script in reading order.
+- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
+- class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
+- class `FinishScriptItem`: One thing of the script the subtitles can show.
+- functions: `list_finish_items()`: The script's dialogs, character sounds, sound design and indications, in reading order.; `show_in_parentheses()`: A direction as a subtitle shows it: "(…)", whatever brackets the script used ("<boum>" → "(boum)").; `remove_direction_brackets()`: The words of a direction without its brackets ("[Cri de victoire]" → "Cri de victoire").
 
 ## src/easy_saga/core/episode/montage/__init__.py
 An episode's montage: its clips laid out by character, setup and kind of take, and written for Reaper.
@@ -638,7 +652,7 @@ Suggestions about character names, computed from the analysis: the user only ans
 ## src/easy_saga/core/episode/script/classified_script.py
 Results of the script classification: typed segments of each line.
 - uses: core.episode.script.analysis.script_format_profile, core.episode.script.line_types, core.episode.script.loaded_script, core.episode.script.script_element_type
-- used by: core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.playhead_lines, core.episode.script.proposed_names, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
+- used by: core.episode.finish.finish_script_items, core.episode.montage.montage_sound_cues, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.script_analyzer, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_suggestions, core.episode.script.editing.script_elements, core.episode.script.playhead_lines, core.episode.script.proposed_names, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.analyzed_script_json, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, core.project.recording_setups, ui.common.ai_models, ui.episode.rushes.dialog_linking, ui.episode.rushes.rushes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.character_review.character_overview, ui.episode.script.script_highlighter, ui.episode.script.script_info, ui.episode.script.script_loading, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_design_tab
 - class `ClassifiedSegment`: A part of a line with one type, e.g. "(whispering)" inside a dialog line.
 - class `ClassifiedLine`: Typed segments of one script line, in reading order.
   - methods: cue_segment, is_cue_line, is_scene_heading_line, dialog_segments
@@ -758,7 +772,7 @@ What the user decided about a script line is saved with the line's index and tex
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
 - uses: core.episode.script.script_element_type
-- used by: core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.playhead_lines, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
+- used by: core.episode.finish.finish_script_items, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.playhead_lines, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
 - class `LineSounds`: The sounds a line of the script has.
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
@@ -876,7 +890,7 @@ Questions about the lines of an analyzed script: is it a cue, who speaks, which 
 ## src/easy_saga/core/episode/script/script_overview.py
 Overviews of an analyzed script: scenes, lists of elements per type, character statistics.
 - uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
-- used by: core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.character_suggestions, core.episode.sound_design.sound_cues, core.project.project_characters, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_context_menus, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector
+- used by: core.episode.finish.finish_script_items, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.character_suggestions, core.episode.sound_design.sound_cues, core.project.project_characters, ui.common.character_setup_list, ui.common.character_setup_tree_model, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.montage.montage_characters_tab, ui.episode.montage.montage_section, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_context_menus, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector
 - class `ScriptScene`: A scene heading and the lines it covers.
 - class `ScriptOccurrence`: One classified segment, with its context, for list views.
 - class `CharacterStats`: How much a character speaks.
