@@ -474,7 +474,8 @@ its check box) and `MontageColorButtons` (a row of labeled swatches + Reset, whi
 Settings ▸ Edit and Mix; saved by `montage_settings.read_montage_colors` / `save_montage_color` (QSettings
 `montage/colors/<MontageColors field>`), shown again by `show_saved_colors` at `refresh` / `show_choices`.
 Core `core/episode/montage/`: `montage_model.py` (the data: `MontageNames`, `MontageColors`, `TakesLayout`,
-`MontageOptions`, `MontageClip` / `MontageTrack` / `MontageFolder` / `MontagePlan`), `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations →
+`MontageOptions`, `MontageClip` / `MontageTrack` / `MontageFolder` / `MontagePlan`), `montage_plan.py` (`build_montage_plan`: `list_takes_by_dialog` with improvisations
+(a dialog's parts, `montage_parts.group_takes_by_part`: one after the other in its slot, after its whole takes' tracks) →
 the kinds left out dropped → one slot per dialog in script order, every clip widened by the margin (start clamped at 0,
 speech kept aligned), all its clips start together, next slot after the latest end + `DIALOG_GAP_SECONDS`;
 folders character → setup (only when it uses more than one: `CharacterLine` ranges of `EpisodeRecordingSetups`) →
