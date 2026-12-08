@@ -15,7 +15,7 @@ from shiboken6 import isValid
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
 from easy_saga.core.episode.rushes.dialog_takes import ClipPlace, list_takes_by_dialog
 from easy_saga.core.episode.rushes.new_clip_linking import SplitTake, find_split_takes, list_possible_takes
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, resolve_clip_link
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind, resolve_clip_link
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
@@ -145,7 +145,11 @@ class TakesSource(LineSoundsSource):
             rows = range(possible_take.first_row, possible_take.last_row + 1)
             clip_link = transcript.clip_marks[possible_take.first_row].link
             linked_index = resolve_clip_link(clip_link, dialog_texts) if clip_link is not None else None
-            linked_label = format_dialog_label(dialogs_by_index[linked_index]) if linked_index is not None else ""
+            linked_label = (
+                format_dialog_label(dialogs_by_index[linked_index], _get_good_part(transcript, possible_take.first_row))
+                if linked_index is not None
+                else ""
+            )
             similar_clips.append(
                 SimilarClipRow(
                     possible_take.rush_path,
@@ -217,3 +221,9 @@ class SimilarClipsPart(SectionPart):
         self._shown_line = line
         title = self.tr("Possible takes ({0})") if is_take_missing else self.tr("Similar clips not linked here ({0})")
         self.similar_clips_section.set_title(title.format(similar_count))
+
+
+def _get_good_part(transcript: RushTranscript, row: int) -> tuple[int, int] | None:
+    """The part of its dialog a clip is a good take of (None: the whole dialog, or an attempt)."""
+    clip_marks = transcript.clip_marks[row]
+    return clip_marks.link.part if clip_marks.link is not None and clip_marks.kind == TakeKind.GOOD else None

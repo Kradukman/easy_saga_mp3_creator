@@ -84,3 +84,21 @@ def test_a_clip_linked_to_no_dialog_gets_the_one_character_its_voice_plays():
     assert (takes["Oh, Mathieu !"].speaker, takes["Oh, Mathieu !"].is_speaker_from_voice) == ("LEIA", True)
     assert takes["Ça alors."].speakers == ()
     assert not takes["Qui est là ?"].is_speaker_from_voice
+
+
+def test_a_good_take_of_a_part_carries_its_part_and_an_attempt_its_whole_dialog():
+    rush = RushTranscript(
+        "/r/four.wav",
+        "fr",
+        1,
+        1,
+        (SubtitleSegment(0.0, 1.0, "Vous êtes"), SubtitleSegment(2.0, 3.0, "Vous êtes mon seul espoir.")),
+        (
+            ClipMarks(ClipLink(6, DIALOGS[2].text, (0, 1)), TakeKind.BAD),
+            ClipMarks(ClipLink(6, DIALOGS[2].text, (0, 4)), TakeKind.GOOD),
+        ),
+    )
+
+    attempt, good_part = list_rush_clips((rush,), DIALOGS)
+
+    assert (attempt.part, good_part.part) == (None, (0, 4))

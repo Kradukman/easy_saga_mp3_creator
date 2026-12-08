@@ -14,6 +14,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.text_folding import slice_words
 from easy_saga.core.episode.rushes.dialog_coverage import (
     is_played_by_another_actor,
     DialogCoverage,
@@ -277,7 +278,7 @@ class RushTranscriptPanel(QWidget):
                 row,
                 clip_marks.kind,
                 is_kind_automatic=not clip_marks.is_kind_set_by_user,
-                dialog_label=self._get_dialog_label(clip_marks.link, dialog_texts),
+                dialog_label=self._get_dialog_label(clip_marks, dialog_texts),
                 is_link_automatic=not clip_marks.is_link_set_by_user,
                 voice=clip_marks.voice,
                 is_outtake=is_outtake(self._transcript, row),
@@ -312,6 +313,10 @@ class RushTranscriptPanel(QWidget):
         if line_index is None:
             return ""
         clip_text = self._transcript.segments[row].text
+        if clip_marks.link.part is not None:  # a part: how alike it is to the words of its part
+            part_text = slice_words(dialog_texts[line_index], *clip_marks.link.part)
+            similarity = measure_similarity(clip_text, part_text, self._matching_settings)
+            return self.tr("Similarity to its part of the dialog: {0} %").format(round(similarity * 100))
         similarity = measure_similarity(clip_text, dialog_texts[line_index], self._matching_settings)
         return self.tr("Similarity to its dialog: {0} %").format(round(similarity * 100))
 
@@ -343,7 +348,9 @@ class RushTranscriptPanel(QWidget):
             "Probably not a dialog of {0}: only {1} of their {2} dialogs in this rush (another kind keeps it)"
         ).format(speaker, coverage.covered, coverage.total)
 
-    def _get_dialog_label(self, clip_link: ClipLink | None, dialog_texts: dict[int, str]) -> str:
+    def _get_dialog_label(self, clip_marks: ClipMarks, dialog_texts: dict[int, str]) -> str:
+        """The clip's dialog; for a good take of a part, the part (an attempt shows the dialog it tried)."""
+        clip_link = clip_marks.link
         if clip_link is None:
             return ""
         if not dialog_texts:  # the script is not known yet
@@ -351,7 +358,8 @@ class RushTranscriptPanel(QWidget):
         line_index = resolve_clip_link(clip_link, dialog_texts)
         if line_index is None:
             return self.tr("(dialog not in the script any more) {0}").format(clip_link.line_text)
-        return format_dialog_label(self._dialog_lines_by_index[line_index])
+        part = clip_link.part if clip_marks.kind == TakeKind.GOOD else None
+        return format_dialog_label(self._dialog_lines_by_index[line_index], part)
 
     def show_model_needed(self) -> None:
         """The chosen speech model is not downloaded: nothing can run until it is (Transcribe is disabled)."""

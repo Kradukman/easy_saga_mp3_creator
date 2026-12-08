@@ -12,6 +12,7 @@ from functools import cache
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QIcon
 
+from easy_saga.core.common.text_folding import slice_words
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.color_icons import DOT, build_color_icon
@@ -68,6 +69,9 @@ def get_take_kind_name(take_kind: TakeKind) -> str:
     return names[take_kind]
 
 
-def format_dialog_label(dialog_line: DialogLine) -> str:
-    """ "JOE: Hello all" """
-    return f"{dialog_line.speaker}: {dialog_line.text}"
+def format_dialog_label(dialog_line: DialogLine, part: tuple[int, int] | None = None) -> str:
+    """ "JOE: Hello all"; for a take of a part of the dialog, that part only: "JOE (part): Hello Frank." """
+    if part is None:
+        return f"{dialog_line.speaker}: {dialog_line.text}"
+    part_text = slice_words(dialog_line.text, *part)
+    return QCoreApplication.translate("TakeKindPresentation", "{0} (part): {1}").format(dialog_line.speaker, part_text)

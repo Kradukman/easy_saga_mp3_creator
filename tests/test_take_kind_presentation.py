@@ -6,7 +6,8 @@ from PySide6.QtGui import QColor
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 from easy_saga.ui.common.take_colors import TakeColorFeature, save_are_take_colors_shared, save_take_color
-from easy_saga.ui.common.take_kind_presentation import get_take_kind_icon
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.ui.common.take_kind_presentation import format_dialog_label, get_take_kind_icon
 
 
 @pytest.mark.parametrize(
@@ -42,3 +43,10 @@ def test_the_dot_follows_the_rushes_take_color(qapp):
 def _read_dot_color(take_kind):
     dot_image = get_take_kind_icon(take_kind).pixmap(12, 12).toImage()
     return dot_image.pixelColor(dot_image.width() // 2, dot_image.height() // 2).name()
+
+
+def test_a_take_of_a_part_shows_the_words_of_its_part(qapp):
+    dialog_line = DialogLine(2, "JOE", "", "Hello Frank. I'm so happy to be here!")
+
+    assert format_dialog_label(dialog_line) == "JOE: Hello Frank. I'm so happy to be here!"
+    assert format_dialog_label(dialog_line, (2, 8)) == "JOE (part): I'm so happy to be here!"

@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from easy_saga.audio.time_code import format_time_code
+from easy_saga.core.common.text_folding import slice_words
 from easy_saga.core.episode.rushes.character_takes import CharacterTake
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
@@ -189,8 +190,11 @@ class TakesTable(QWidget):
 
 
 def _get_dialog_text(take: CharacterTake) -> str:
-    """The dialog the take is linked to; for a clip linked to none, what it says (in italics)."""
-    return take.dialog_line.text if take.dialog_line is not None else take.text
+    """The dialog the take is linked to (its part's words only, for a take of a part); for a clip linked to none, what
+    it says (in italics)."""
+    if take.dialog_line is None:
+        return take.text
+    return slice_words(take.dialog_line.text, *take.part) if take.part is not None else take.dialog_line.text
 
 
 def _is_take_of(take: CharacterTake, line_indexes: frozenset[int]) -> bool:

@@ -244,7 +244,7 @@ The French and English dictionaries of `pyspellchecker`, loaded once for the who
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
@@ -2361,9 +2361,9 @@ The colors of the kinds of take, shared by every feature that shows them, or eac
 
 ## src/easy_saga/ui/common/take_kind_presentation.py
 How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
+- uses: core.common.text_folding, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
 - used by: ui.application.take_color_settings, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
-- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"
+- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"; for a take of a part of the dialog, that part only: "JOE (part): Hello Frank."
 - constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
 
 ## src/easy_saga/ui/common/text_scrolling.py
@@ -3122,7 +3122,7 @@ The rush transcript panel's help with clips the speech to text cut or the user m
 
 ## src/easy_saga/ui/episode/rushes/rush_transcript_panel.py
 The speech-to-text part of a rush's block: its state, one action button, and the transcript lines.
-- uses: audio.srt_file, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.common.retranslation, ui.common.take_kind_presentation, ui.common.theme.spacing, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view
+- uses: audio.srt_file, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.common.retranslation, ui.common.take_kind_presentation, ui.common.theme.spacing, ui.episode.rushes.analysis_status_bar, ui.episode.rushes.rush_split_takes, ui.episode.rushes.rush_transcript_view
 - used by: ui.episode.rushes.rush_block, ui.episode.rushes.rushes_transcripts
 - class `RushTranscriptPanel`: Shows where the transcript of a rush stands; its button asks the tab to act.
   - signals: speech_settings_requested(), transcribe_requested(), cancel_requested(), transcript_edited(), clips_rearranged(), speakers_changed(list), script_line_requested(int), display_changed()
@@ -3315,7 +3315,7 @@ Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, charact
 
 ## src/easy_saga/ui/episode/rushes/takes/takes_table.py
 The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rush, Start, one row per take.
-- uses: audio.time_code, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.take_kind_presentation
+- uses: audio.time_code, core.common.text_folding, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.take_kind_presentation
 - used by: ui.episode.rushes.takes.rush_takes_tab
 - class `TakesTable`
   - signals: take_chosen(object), kinds_chosen(list, object)

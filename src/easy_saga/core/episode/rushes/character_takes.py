@@ -32,6 +32,8 @@ class CharacterTake:
         is_kind_set_by_user: The user chose the kind (else the linking did).
         similarity: How alike the clip and its dialog are (0–1; None without a dialog).
         voice_character: Without a dialog, the one character its voice plays (None: unknown).
+        part: The part of its dialog it is a good take of (first, last word); None for the whole dialog, or an attempt
+            (shown with its whole dialog).
     """
 
     rush_path: str
@@ -43,6 +45,7 @@ class CharacterTake:
     is_kind_set_by_user: bool
     similarity: float | None
     voice_character: str | None = None
+    part: tuple[int, int] | None = None
 
     @property
     def speaker(self) -> str | None:
@@ -87,6 +90,7 @@ def list_rush_clips(
                 clip_marks.is_kind_set_by_user,
                 measure_similarity(segment.text, dialog_line.text, settings) if dialog_line is not None else None,
                 find_voice_character(voice_characters, clip_marks.voice) if dialog_line is None else None,
+                clip_marks.link.part if dialog_line is not None and clip_marks.kind == TakeKind.GOOD else None,
             )
             dialog_order = script_order[line_index] if line_index is not None else len(dialog_lines)
             found.append(((dialog_order, rush_number, row), take))
