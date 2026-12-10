@@ -35,6 +35,7 @@ class MontageNames:
     sound_design: str = "Sound design"
     sound: str = "Sound"
     places: str = "Places"
+    ambiance: str = "ambiance"  # after a place's name: the empty track inside its folder ("Taverne ambiance")
 
     def get_kind_label(self, take_kind: TakeKind) -> str:
         """The word before the name of a clip of this kind ("Good", "Not a take"…)."""
@@ -61,10 +62,31 @@ class TakesLayout(Enum):
 
 
 class PlacesLayout(Enum):
-    """Where the places' effects go: a track per place in a Places folder, or every place on one track."""
+    """Where the places' effects go: a track per place in a Places folder, or every place on one track; or the same
+    as folder tracks, the user adding their ambiance tracks inside."""
 
     TRACK_PER_PLACE = "track_per_place"
     ONE_TRACK = "one_track"
+    FOLDER_PER_PLACE = "folder_per_place"
+    ONE_FOLDER = "one_folder"
+
+    @property
+    def is_one_track(self) -> bool:
+        """Whether every place is on one track (or folder): its routing is a `OneTrackRouting`, else a
+        `PlaceTrackRouting`."""
+        return self in (PlacesLayout.ONE_TRACK, PlacesLayout.ONE_FOLDER)
+
+    @property
+    def is_folder(self) -> bool:
+        """Whether the places' effects are on folder tracks, holding the user's ambiance tracks."""
+        return self in (PlacesLayout.FOLDER_PER_PLACE, PlacesLayout.ONE_FOLDER)
+
+    @classmethod
+    def build(cls, is_one_track: bool, is_folder: bool) -> "PlacesLayout":
+        """The layout with every place on one track or a track per place, as tracks or folders."""
+        if is_one_track:
+            return cls.ONE_FOLDER if is_folder else cls.ONE_TRACK
+        return cls.FOLDER_PER_PLACE if is_folder else cls.TRACK_PER_PLACE
 
 
 class OneTrackRouting(Enum):
@@ -235,7 +257,8 @@ class MontageTrack:
 
 @dataclass(frozen=True)
 class MontageFolder:
-    """A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own."""
+    """A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own. It may
+    hold effects and containers, and receive sends."""
 
     name: str
     folders: tuple["MontageFolder", ...] = ()
@@ -243,6 +266,7 @@ class MontageFolder:
     color: str = ""
     plugins: tuple[ReaperPlugin, ...] = ()  # effects on the folder track, in chain order
     containers: tuple[ReaperContainer, ...] = ()  # containers of effects after them (the places')
+    receives: tuple[MontageReceive, ...] = ()  # sends the folder track receives (a place's folder)
 
     def list_tracks(self) -> list[MontageTrack]:
         """Every audio track inside, at any depth."""

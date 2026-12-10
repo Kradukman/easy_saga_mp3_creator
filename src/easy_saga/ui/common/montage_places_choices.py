@@ -3,10 +3,11 @@
 Shown in Edit and Mix ▸ Before ▸ Places and in Settings ▸ Edit and Mix (one value, shown in both:
 `montage_settings.py`). A layout or a routing never chosen shows "Ask when generating": the first Generate that needs
 it asks (`ask_places_choices`, one question at a time) and remembers the answer, changed here later.
-- Layout: a track per place in a Places folder, or one track for every place (`PlacesLayout`);
-- with one track: a Places folder around Characters, the voices going through the containers, or a Places track
-  receiving a send from Characters (`OneTrackRouting`);
-- with a track per place: a send from Characters heard only in its place, always heard, or no send
+- Layout: a track per place in a Places folder, or one track for every place; or the same as folder tracks, the user
+  adding their ambiance tracks inside (`PlacesLayout`);
+- with one track (or folder): a Places folder around Characters, the voices going through the containers, or a
+  Places track receiving a send from Characters (`OneTrackRouting`);
+- with a track (or folder) per place: a send from Characters heard only in its place, always heard, or no send
   (`PlaceTrackRouting`).
 """
 
@@ -81,8 +82,8 @@ class MontagePlacesChoices(QWidget):
         for combo, (choice_type, _save) in self._combos.items():
             self._fill_combo(combo, choice_type, saved_choices[combo])
         layout = saved_choices[self.layout_combo]
-        self._form.setRowVisible(self.one_track_combo, layout == PlacesLayout.ONE_TRACK)
-        self._form.setRowVisible(self.track_combo, layout == PlacesLayout.TRACK_PER_PLACE)
+        self._form.setRowVisible(self.one_track_combo, layout is not None and layout.is_one_track)
+        self._form.setRowVisible(self.track_combo, layout is not None and not layout.is_one_track)
         for combo in self._combos:
             combo.setEnabled(self.add_check_box.isChecked())
 
@@ -124,6 +125,13 @@ def describe_places_choice(choice: Enum) -> str:
         ),
         PlacesLayout.ONE_TRACK: lambda: QCoreApplication.translate(
             "MontagePlacesChoices", "One track for every place, their effects one after the other"
+        ),
+        PlacesLayout.FOLDER_PER_PLACE: lambda: QCoreApplication.translate(
+            "MontagePlacesChoices",
+            "One folder track per place, in a Places folder: you add your ambiance tracks inside",
+        ),
+        PlacesLayout.ONE_FOLDER: lambda: QCoreApplication.translate(
+            "MontagePlacesChoices", "One folder track for every place: you add your ambiance tracks inside"
         ),
         OneTrackRouting.AROUND_CHARACTERS: lambda: QCoreApplication.translate(
             "MontagePlacesChoices", "A Places folder around Characters: the voices go through the places' effects"
@@ -174,7 +182,7 @@ def ask_places_choices(parent: QWidget, layout: PlacesLayout | None = None) -> b
         if layout is None:
             return False
         save_places_layout(layout)
-    if layout == PlacesLayout.ONE_TRACK and read_one_track_routing() is None:
+    if layout.is_one_track and read_one_track_routing() is None:
         routing = _ask_choice(
             parent,
             QCoreApplication.translate("MontagePlacesChoices", "How do the voices reach the places?"),
@@ -183,7 +191,7 @@ def ask_places_choices(parent: QWidget, layout: PlacesLayout | None = None) -> b
         if routing is None:
             return False
         save_one_track_routing(routing)
-    if layout == PlacesLayout.TRACK_PER_PLACE and read_place_track_routing() is None:
+    if not layout.is_one_track and read_place_track_routing() is None:
         routing = _ask_choice(
             parent,
             QCoreApplication.translate("MontagePlacesChoices", "How do the voices reach each place?"),

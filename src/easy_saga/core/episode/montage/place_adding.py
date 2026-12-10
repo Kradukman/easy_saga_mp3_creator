@@ -18,6 +18,9 @@ tracks first (`propose_place_tracks`: by name), then chooses (`PlaceTracksChoice
   overwritten. Their windows are cut out of the places' times (`place_ranges.cut_place_ranges`), the new tracks'
   included;
 - SENDS_BY_USER: the user automates their tracks' sends; only the places without a track get one.
+With `PlaceAddingRequest.is_folder` (Before's layout is a folder one), the new tracks are folder tracks, each holding
+an empty ambiance track for the user's clips (`PlacesLayout.is_folder`). A user's place folder is a track like any
+other: its own effects are the place's; a track inside it named after the same place is not proposed again.
 """
 
 from collections.abc import Mapping, Sequence
@@ -107,7 +110,8 @@ _ENVELOPE_MODES = {
 class PlaceAddingRequest:
     """What the user chose: the places (with Edit and Mix ▸ Places' plugins), their own place tracks (by track index:
     the place's key), what those become, the routing of new tracks, what to do with an effect's automation, the old
-    tracks to remove (ONE_TRACK), and whether a plain effect gets a bypass with no number."""
+    tracks to remove (ONE_TRACK), whether a plain effect gets a bypass with no number, and whether the new tracks are
+    folders."""
 
     places: tuple[MontagePlace, ...]
     track_places: Mapping[int, str] = field(default_factory=dict)
@@ -117,6 +121,7 @@ class PlaceAddingRequest:
     mode: UserAutomationChoice = UserAutomationChoice.OVERWRITE
     removed_indexes: frozenset[int] = frozenset()
     is_bare_bypass_written: bool = False
+    is_folder: bool = False  # the new place tracks are folders (`PlacesLayout.is_folder`)
 
 
 @dataclass(frozen=True)
@@ -147,14 +152,16 @@ def list_place_track_candidates(project: ReaperProject) -> list[int]:
 
 
 def propose_place_tracks(project: ReaperProject, places: Sequence[ScriptPlace], names: MontageNames) -> dict[int, str]:
-    """The place each candidate track is named after (`match_place`), by track index; the Places folder left out."""
+    """The place each candidate track is named after (`match_place`), by track index; the Places folder left out, and
+    a track inside a folder proposed for the same place ("Taverne ambiance" in the folder "Taverne")."""
     proposed = {}
     for index in list_place_track_candidates(project):
         track_name = project.tracks[index].name
         place = match_place(track_name, places)
         if place is not None and fold_text(track_name.strip()) != fold_text(names.places):
             proposed[index] = place.key
-    return proposed
+    parents = _map_parents(build_track_tree(project.tracks))
+    return {index: place_key for index, place_key in proposed.items() if proposed.get(parents[index]) != place_key}
 
 
 def find_last_user_point(project: ReaperProject, track_indexes: Sequence[int]) -> float | None:
@@ -205,17 +212,17 @@ def _add_one_track(
 ) -> PlaceAdding:
     """One track with every place in a container: a mapped place with its tracks' effects, the others with theirs."""
     places = tuple(_take_track_plugins(project, place, request.track_places) for place in request.places)
-    options = MontagePlacesOptions(
-        places, script.place_lines, PlacesLayout.ONE_TRACK, one_track_routing=request.one_track_routing
-    )
+    layout = PlacesLayout.build(is_one_track=True, is_folder=request.is_folder)
+    options = MontagePlacesOptions(places, script.place_lines, layout, one_track_routing=request.one_track_routing)
     characters_name = project.tracks[characters.index].name
     places_folder = build_places_folder(MontageFolder(characters_name), slots, options, names)
     nodes = _remove_nodes(_read_nodes(project), request.removed_indexes)
     if request.one_track_routing == OneTrackRouting.AROUND_CHARACTERS:
-        # Only the folder itself is written: the project's own Characters folder goes inside it.
+        # The folder and its own tracks are written: the project's own Characters folder goes inside it, first.
         folder_only = MontageFolder(places_folder.name, containers=places_folder.containers)
         places_track = ReaperTrack(tuple(write_montage_tracks([folder_only], _NO_CLIP_FADE, find_preset)[0]))
-        nodes = _wrap_node(nodes, characters.index, places_track)
+        own_tracks = _read_new_nodes(write_montage_tracks(places_folder.tracks, _NO_CLIP_FADE, find_preset))
+        nodes = _wrap_node(nodes, characters.index, places_track, own_tracks)
     else:
         new_tracks = write_montage_tracks(
             [places_folder], _NO_CLIP_FADE, find_preset, {characters_name: characters.index}
@@ -237,9 +244,8 @@ def _add_track_per_place(
     """The project with a Places folder at its end, a track per place given (none given: unchanged)."""
     if not places:
         return project
-    options = MontagePlacesOptions(
-        places, script.place_lines, PlacesLayout.TRACK_PER_PLACE, track_routing=request.track_routing
-    )
+    layout = PlacesLayout.build(is_one_track=False, is_folder=request.is_folder)
+    options = MontagePlacesOptions(places, script.place_lines, layout, track_routing=request.track_routing)
     characters_name = project.tracks[characters.index].name
     places_folder = build_places_folder(MontageFolder(characters_name), (), options, names, ranges)
     new_tracks = write_montage_tracks([places_folder], _NO_CLIP_FADE, find_preset, {characters_name: characters.index})
@@ -338,14 +344,16 @@ def _forget_index(node: _Node) -> _Node:
     return _Node(None, node.track, tuple(_forget_index(child) for child in node.children))
 
 
-def _wrap_node(nodes: Sequence[_Node], index: int, folder_track: ReaperTrack) -> tuple[_Node, ...]:
-    """The tree with the track at `index` inside a new folder."""
+def _wrap_node(
+    nodes: Sequence[_Node], index: int, folder_track: ReaperTrack, other_children: Sequence[_Node] = ()
+) -> tuple[_Node, ...]:
+    """The tree with the track at `index` inside a new folder, before the folder's `other_children`."""
     wrapped = []
     for node in nodes:
         if node.index == index:
-            wrapped.append(_Node(None, folder_track, (node,)))
+            wrapped.append(_Node(None, folder_track, (node, *other_children)))
         else:
-            wrapped.append(replace(node, children=_wrap_node(node.children, index, folder_track)))
+            wrapped.append(replace(node, children=_wrap_node(node.children, index, folder_track, other_children)))
     return tuple(wrapped)
 
 
@@ -364,6 +372,15 @@ def _remove_nodes(nodes: Sequence[_Node], removed_indexes: frozenset[int]) -> tu
 def _rebuild(project: ReaperProject, nodes: Sequence[_Node]) -> ReaperProject:
     flat_nodes = flatten_tree(nodes, lambda node: node.children)
     return replace(project, tracks=rebuild_tracks([(node.index, node.track, depth) for node, depth in flat_nodes]))
+
+
+def _map_parents(nodes: Sequence[TrackNode], parent_index: int | None = None) -> dict[int, int | None]:
+    """Each track's folder, by track index (None at the top)."""
+    parents: dict[int, int | None] = {}
+    for node in nodes:
+        parents[node.index] = parent_index
+        parents.update(_map_parents(node.children, node.index))
+    return parents
 
 
 def _list_indexes(node: TrackNode) -> list[int]:

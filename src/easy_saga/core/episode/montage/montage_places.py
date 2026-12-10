@@ -9,6 +9,10 @@ effects play while the montage is in that place (`place_ranges.py`), and are byp
 - one track for every place (`PlacesLayout.ONE_TRACK`), its containers one after the other: a Places folder holding the
   Characters folder (the voices go through them, `OneTrackRouting.AROUND_CHARACTERS`), or a Places track receiving a
   send from Characters (`OneTrackRouting.SEND`).
+The folder layouts (`PlacesLayout.is_folder`) are the same with folder tracks in place of the place tracks: each holds
+an empty "<name> ambiance" track (a Reaper folder needs a track inside), where the user adds their ambiance; the
+effects, their automation and the sends stay on the folder. One folder for every place with a send is the Places folder
+itself; around Characters, its ambiance track comes after Characters.
 Without a Characters folder (no clip), there is no Places folder either.
 """
 
@@ -55,23 +59,65 @@ def build_places_folder(
     if ranges is None:
         ranges = build_place_ranges(slots, places_options.place_lines)
     containers = tuple(_build_container(place, ranges) for place in places_options.places)
-    if places_options.layout == PlacesLayout.ONE_TRACK:
-        if places_options.one_track_routing == OneTrackRouting.AROUND_CHARACTERS:
-            return MontageFolder(names.places, folders=(characters_folder,), containers=containers)
-        places_track = MontageTrack(
-            names.places, (), containers=containers, receives=(MontageReceive(characters_folder.name),)
-        )
-        return MontageFolder(names.places, tracks=(places_track,))
-    place_tracks = tuple(
-        MontageTrack(
+    layout = places_options.layout
+    if layout.is_one_track:
+        return _build_one_track(characters_folder, containers, places_options.one_track_routing, layout, names)
+    place_nodes = tuple(
+        _build_place_node(
             place.name,
-            (),
-            containers=(container,),
-            receives=_build_receives(characters_folder.name, place, ranges, places_options.track_routing),
+            (container,),
+            _build_receives(characters_folder.name, place, ranges, places_options.track_routing),
+            layout,
+            names,
         )
         for place, container in zip(places_options.places, containers, strict=True)
     )
-    return MontageFolder(names.places, tracks=place_tracks)
+    return _build_places_holder(names.places, place_nodes)
+
+
+def _build_one_track(
+    characters_folder: MontageFolder,
+    containers: tuple[ReaperContainer, ...],
+    routing: OneTrackRouting,
+    layout: PlacesLayout,
+    names: MontageNames,
+) -> MontageFolder:
+    """Every place on one track or folder: around Characters, or receiving a send from it."""
+    if routing == OneTrackRouting.AROUND_CHARACTERS:
+        ambiance_tracks = (_build_ambiance_track(names.places, names),) if layout.is_folder else ()
+        return MontageFolder(names.places, folders=(characters_folder,), tracks=ambiance_tracks, containers=containers)
+    receives = (MontageReceive(characters_folder.name),)
+    places_node = _build_place_node(names.places, containers, receives, layout, names)
+    if isinstance(places_node, MontageFolder):
+        return places_node  # the Places folder itself holds the containers
+    return _build_places_holder(names.places, (places_node,))
+
+
+def _build_place_node(
+    name: str,
+    containers: tuple[ReaperContainer, ...],
+    receives: tuple[MontageReceive, ...],
+    layout: PlacesLayout,
+    names: MontageNames,
+) -> MontageTrack | MontageFolder:
+    """A place's track, or its folder holding an empty ambiance track (`PlacesLayout.is_folder`)."""
+    if layout.is_folder:
+        return MontageFolder(
+            name, tracks=(_build_ambiance_track(name, names),), containers=containers, receives=receives
+        )
+    return MontageTrack(name, (), containers=containers, receives=receives)
+
+
+def _build_places_holder(name: str, nodes: Sequence[MontageTrack | MontageFolder]) -> MontageFolder:
+    """The Places folder holding these tracks or folders."""
+    folders = tuple(node for node in nodes if isinstance(node, MontageFolder))
+    tracks = tuple(node for node in nodes if isinstance(node, MontageTrack))
+    return MontageFolder(name, folders=folders, tracks=tracks)
+
+
+def _build_ambiance_track(name: str, names: MontageNames) -> MontageTrack:
+    """The empty track inside a place's folder, for the user's ambiance ("Taverne ambiance")."""
+    return MontageTrack(f"{name} {names.ambiance}", ())
 
 
 def _build_container(place: MontagePlace, ranges: Sequence[PlaceRange]) -> ReaperContainer:

@@ -6,8 +6,8 @@ nested chunks: the tracks are a flat list, and each track's `ISBUS` says how the
 every setting left out with its defaults. Every clip fades in and out over the plan's `clip_fade_seconds` (at most
 half the clip); a muted track has `MUTESOLO 1`; a colored track or folder has `PEAKCOL` (Reaper's custom color flag
 plus the color as red | green << 8 | blue << 16), a colored clip `COLOR <same value> B`; a folder with plugins its
-`<FXCHAIN>` (`reaper_fx_chain.py`), a place's track or folder its containers there too; a track receiving a send
-from a folder (a place's) has `AUXRECV <the folder's index>` and, when its volume is automated, its `<AUXVOLENV>`
+`<FXCHAIN>` (`reaper_fx_chain.py`), a place's track or folder its containers there too; a track or folder receiving a
+send from a folder (a place's) has `AUXRECV <the folder's index>` and, when its volume is automated, its `<AUXVOLENV>`
 (`core/reaper/reaper_envelopes.py`). The audio files are referenced, never copied or changed.
 """
 
@@ -92,6 +92,7 @@ def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:
                     color=node.color,
                     plugins=node.plugins,
                     containers=node.containers,
+                    receives=node.receives,
                     is_folder=True,
                 )
             )

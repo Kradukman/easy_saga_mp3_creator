@@ -96,3 +96,34 @@ def test_the_places_times_given_replace_those_of_the_slots():
     taverne = places_folder.tracks[0]
     assert taverne.containers[0].bypass_points == ((0.0, 1.0), (1.0, 0.0), (2.0, 1.0))
     assert places_folder.tracks[1].containers[0].bypass_points == ((0.0, 1.0),)  # Forêt: no time left
+
+
+def test_a_folder_per_place_holds_its_ambiance_track_its_effects_and_its_send_on_the_folder():
+    project_text = _write(PlacesLayout.FOLDER_PER_PLACE)
+
+    assert _track_names(project_text) == [
+        *("Characters", "Joe", "Joe 1", "Places"),
+        *("Taverne", "Taverne ambiance", "Forêt", "Forêt ambiance"),
+    ]
+    tracks = read_reaper_project(project_text).tracks
+    assert [track.depth_change for track in tracks[3:]] == [1, 1, -1, 1, -2]  # each place's folder in Places
+    taverne_folder = "\n".join(tracks[4].lines)
+    assert '<CONTAINER Container "Taverne"' in taverne_folder and "<PARMENV 0:bypass" in taverne_folder
+    assert "AUXRECV 0 0 1" in taverne_folder and "<AUXVOLENV" in taverne_folder
+    assert "<CONTAINER" not in "\n".join(tracks[5].lines) and not tracks[5].receive_sources  # the user's track
+
+
+def test_one_folder_around_the_characters_ends_with_its_ambiance_track():
+    project_text = _write(PlacesLayout.ONE_FOLDER)
+
+    assert _track_names(project_text) == ["Places", "Characters", "Joe", "Joe 1", "Places ambiance"]
+    tracks = read_reaper_project(project_text).tracks
+    assert tracks[-1].depth_change == -1 and tracks[-2].depth_change == -2  # Joe 1 closes Joe and Characters
+
+
+def test_one_folder_receiving_a_send_is_the_places_folder_itself():
+    project_text = _write(PlacesLayout.ONE_FOLDER, OneTrackRouting.SEND)
+
+    assert _track_names(project_text) == ["Characters", "Joe", "Joe 1", "Places", "Places ambiance"]
+    places = read_reaper_project(project_text).tracks[3]
+    assert places.receive_sources == (0,) and "\n".join(places.lines).count("<CONTAINER") == 2

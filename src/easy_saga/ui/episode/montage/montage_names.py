@@ -24,4 +24,5 @@ def build_montage_names() -> MontageNames:
         characters=QCoreApplication.translate("MontageTab", "Characters"),
         sound_design=QCoreApplication.translate("MontageTab", "Sound design"),
         sound=QCoreApplication.translate("MontageTab", "Sound"),
+        ambiance=QCoreApplication.translate("MontageTab", "ambiance"),
     )

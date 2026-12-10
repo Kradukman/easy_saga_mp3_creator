@@ -72,3 +72,13 @@ def test_an_effects_bypass_points_are_read_none_without_automation():
 
     assert read_bypass_points(lines, 2) == [(0.0, 0.0), (2.5, 1.0)]
     assert read_bypass_points(lines, 9) == []
+
+
+def test_a_folder_per_place_moves_like_a_track_per_place():
+    project = read_reaper_project(swap_the_clips(generate_places_project(PlacesLayout.FOLDER_PER_PLACE)))
+
+    move = move_place_automation(project, SCRIPT)
+
+    assert move.moved_place_names == ("Taverne", "Forêt")
+    taverne = _track_text(write_reaper_project_text(move.project), "Taverne")  # the folder, before its ambiance
+    assert "PT 3.00000000 0 1\n" in taverne and "PT 5.00000000 0 1\n" in taverne  # its bypass and its send moved

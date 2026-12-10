@@ -45,3 +45,16 @@ def test_the_montage_gets_the_places_only_when_added_and_the_script_has_some(qtb
     assert build_places_options((), PLACE_LINES) is None
     save_is_places_added(False)
     assert build_places_options(PLACES, PLACE_LINES) is None
+
+
+def test_a_folder_layout_shows_the_routing_of_its_track_layout(qtbot):
+    places_choices = _build_choices(qtbot)
+
+    save_places_layout(PlacesLayout.ONE_FOLDER)
+    places_choices.show_saved_choices()
+    assert not places_choices.one_track_combo.isHidden() and places_choices.track_combo.isHidden()
+
+    save_places_layout(PlacesLayout.FOLDER_PER_PLACE)
+    places_choices.show_saved_choices()
+    assert places_choices.one_track_combo.isHidden() and not places_choices.track_combo.isHidden()
+    assert places_choices.layout_combo.count() == len(PlacesLayout)

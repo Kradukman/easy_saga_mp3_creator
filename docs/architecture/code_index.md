@@ -397,7 +397,8 @@ The montage's data: what the user chooses (names, colors, options) and what the 
 - class `MontageNames`: The names written in the montage, in the user's language (the tracks are "<tag name> 1", "<tag name> 2"…).
   - methods: get_kind_label
 - class `TakesLayout`: How a character's takes are laid out in its folder.
-- class `PlacesLayout`: Where the places' effects go: a track per place in a Places folder, or every place on one track.
+- class `PlacesLayout`: Where the places' effects go: a track per place in a Places folder, or every place on one track; or the same
+  - methods: is_one_track, is_folder, build
 - class `OneTrackRouting`: How the voices reach the places' one track.
 - class `PlaceTrackRouting`: How the voices reach each place's track.
 - class `MontagePlace`: A place of the script and the plugins of its container (Edit and Mix ▸ Places).
@@ -409,7 +410,7 @@ The montage's data: what the user chooses (names, colors, options) and what the 
 - class `MontageClip`: A passage of a rush placed in the montage.
 - class `MontageReceive`: A send a track receives from a folder of the montage (by its name), its volume automated when there are
 - class `MontageTrack`: An audio track and its clips, in time order; a muted track is not heard in the montage. Its color is
-- class `MontageFolder`: A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own.
+- class `MontageFolder`: A folder track: its folders first, then its tracks; its color is "#rrggbb", or "" for Reaper's own. It may
   - methods: list_tracks
 - class `MontagePlan`: The montage: the Characters folder (one folder per character inside), then the Sound design folder, then the
   - methods: character_folders, list_folders, list_tracks, count_clips, count_sound_clips
@@ -455,7 +456,7 @@ Edit and Mix ▸ Ongoing ▸ Add places: a project being edited gets the script'
 - class `PlaceAddingRequest`: What the user chose: the places (with Edit and Mix ▸ Places' plugins), their own place tracks (by track index:
 - class `PlaceAdding`: The project with its places: those given a container in a new track, those whose effects were automated, and
 - class `_Node`: A track of the new project: its index in the project (None: new), its track, its folder's tracks.
-- functions: `list_place_track_candidates()`: The tracks that could be a place's: every track outside the Characters folder.; `propose_place_tracks()`: The place each candidate track is named after (`match_place`), by track index; the Places folder left out.; `find_last_user_point()`: The time of the last point of any automation of these tracks (an effect's parameter or bypass, the track's; `add_places()`: The project with the script's places (see the module's docstring); `project_folder`: where the rushes named
+- functions: `list_place_track_candidates()`: The tracks that could be a place's: every track outside the Characters folder.; `propose_place_tracks()`: The place each candidate track is named after (`match_place`), by track index; the Places folder left out, and; `find_last_user_point()`: The time of the last point of any automation of these tracks (an effect's parameter or bypass, the track's; `add_places()`: The project with the script's places (see the module's docstring); `project_folder`: where the rushes named
 
 ## src/easy_saga/core/episode/montage/place_automation.py
 Edit and Mix ▸ Ongoing ▸ Move the places' automation: a project being edited gets its places' switching again.

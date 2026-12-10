@@ -1,5 +1,6 @@
 """The plugins of a Reaper project's tracks read back with their settings, and the character each track is for."""
 
+from easy_saga.core.episode.montage.montage_model import PlacesLayout
 from easy_saga.core.reaper.reaper_plugins import PluginKind
 from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, build_place_target
@@ -12,6 +13,7 @@ from easy_saga.core.episode.montage.reaper_fx_reading import (
 from easy_saga.core.episode.montage.script_places import ScriptPlace
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
+from place_fixtures import SCRIPT_PLACES, generate_places_project
 from reaper_fx_fixtures import (
     AU_DELAY,
     JS_METER,
@@ -130,3 +132,14 @@ def test_a_tracks_effects_are_listed_by_their_opening_line_containers_by_their_n
     assert [opening.name for opening in list_effect_openings(obiwan)] == ["ReaPitch"]  # its automation is not one
     assert list_effect_openings(obiwan_1) == []
     assert isinstance(openings[0], EffectOpening)
+
+
+def test_a_place_folders_container_is_proposed_for_the_place_its_ambiance_track_is_not_listed():
+    project = read_reaper_project(generate_places_project(PlacesLayout.FOLDER_PER_PLACE))
+
+    tracks = list_tracks_with_plugins(project, (OBIWAN,), SCRIPT_PLACES)
+
+    assert [(track.name, track.is_folder, track.proposed_match) for track in tracks] == [
+        ("Taverne", True, build_place_target("taverne")),
+        ("Forêt", True, build_place_target("foret")),
+    ]

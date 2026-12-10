@@ -2220,83 +2220,93 @@
 <context>
     <name>MontagePlacesChoices</name>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="90"/>
+        <location filename="../ui/common/montage_places_choices.py" line="91"/>
         <source>Add the places</source>
         <translation>Ajouter les lieux</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="91"/>
+        <location filename="../ui/common/montage_places_choices.py" line="92"/>
         <source>Places:</source>
         <translation>Lieux :</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="92"/>
         <location filename="../ui/common/montage_places_choices.py" line="93"/>
+        <location filename="../ui/common/montage_places_choices.py" line="94"/>
         <source>Voices:</source>
         <translation>Voix :</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="100"/>
+        <location filename="../ui/common/montage_places_choices.py" line="101"/>
         <source>Ask when generating</source>
         <translation>Demander à la génération</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="122"/>
+        <location filename="../ui/common/montage_places_choices.py" line="123"/>
         <source>One track per place, in a Places folder</source>
         <translation>Une piste par lieu, dans un dossier Lieux</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="125"/>
+        <location filename="../ui/common/montage_places_choices.py" line="126"/>
         <source>One track for every place, their effects one after the other</source>
         <translation>Une piste pour tous les lieux, leurs effets à la suite</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="128"/>
+        <location filename="../ui/common/montage_places_choices.py" line="129"/>
+        <source>One folder track per place, in a Places folder: you add your ambiance tracks inside</source>
+        <translation>Une piste dossier par lieu, dans un dossier Lieux : vous y ajoutez vos pistes d’ambiance</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/montage_places_choices.py" line="133"/>
+        <source>One folder track for every place: you add your ambiance tracks inside</source>
+        <translation>Une piste dossier pour tous les lieux : vous y ajoutez vos pistes d’ambiance</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/montage_places_choices.py" line="136"/>
         <source>A Places folder around Characters: the voices go through the places&apos; effects</source>
         <translation>Un dossier Lieux autour de Personnages : les voix passent par les effets des lieux</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="131"/>
+        <location filename="../ui/common/montage_places_choices.py" line="139"/>
         <source>A Places track receiving a send from Characters</source>
         <translation>Une piste Lieux recevant un envoi depuis Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="134"/>
+        <location filename="../ui/common/montage_places_choices.py" line="142"/>
         <source>A send from Characters, heard only in its place</source>
         <translation>Un envoi depuis Personnages, entendu seulement dans son lieu</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="137"/>
+        <location filename="../ui/common/montage_places_choices.py" line="145"/>
         <source>A send from Characters, always heard (only the effects switch)</source>
         <translation>Un envoi depuis Personnages, toujours entendu (seuls les effets basculent)</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="140"/>
+        <location filename="../ui/common/montage_places_choices.py" line="148"/>
         <source>No send: I route the voices myself</source>
         <translation>Pas d&apos;envoi : je route les voix moi-même</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="171"/>
+        <location filename="../ui/common/montage_places_choices.py" line="179"/>
         <source>How should the places be laid out?</source>
         <translation>Comment disposer les lieux ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="180"/>
+        <location filename="../ui/common/montage_places_choices.py" line="188"/>
         <source>How do the voices reach the places?</source>
         <translation>Comment les voix arrivent-elles aux lieux ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="189"/>
+        <location filename="../ui/common/montage_places_choices.py" line="197"/>
         <source>How do the voices reach each place?</source>
         <translation>Comment les voix arrivent-elles à chaque lieu ?</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="201"/>
+        <location filename="../ui/common/montage_places_choices.py" line="209"/>
         <source>Places in the Reaper project</source>
         <translation>Lieux dans le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/common/montage_places_choices.py" line="202"/>
+        <location filename="../ui/common/montage_places_choices.py" line="210"/>
         <source>You can change it later in Settings.</source>
         <translation>Vous pourrez le changer plus tard dans les Réglages.</translation>
     </message>
@@ -2502,6 +2512,11 @@
         <location filename="../ui/episode/montage/montage_names.py" line="26"/>
         <source>Sound</source>
         <translation>Son</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/montage/montage_names.py" line="27"/>
+        <source>ambiance</source>
+        <translation>ambiance</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_tab.py" line="374"/>
@@ -3078,123 +3093,123 @@ Sauvegarde : {4}</translation>
 <context>
     <name>PlaceAutomationFlow</name>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="89"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="94"/>
         <source>Places&apos; automation moved: {0}.</source>
         <translation>Automation des lieux déplacée : {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="93"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="98"/>
         <source>No container for: {0}.</source>
         <translation>Pas de conteneur pour : {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="131"/>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="199"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="136"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="204"/>
         <source>Add places</source>
         <translation>Ajouter les lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="132"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="137"/>
         <source>Some tracks are places. Keep several tracks without containers (each effect&apos;s bypass automated, or you automate their sends), or put every place in a container on one track (their effects moved into it)?</source>
         <translation>Certaines pistes sont des lieux. Garder plusieurs pistes sans conteneur (le contournement de chaque effet automatisé, ou vous automatisez leurs envois), ou mettre chaque lieu dans un conteneur sur une seule piste (leurs effets y sont déplacés) ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="141"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="146"/>
         <source>Several tracks, a bypass per effect</source>
         <translation>Plusieurs pistes, un contournement par effet</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="144"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="149"/>
         <source>Several tracks, I automate the sends</source>
         <translation>Plusieurs pistes, j&apos;automatise les envois</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="147"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="152"/>
         <source>One track, a container per place</source>
         <translation>Une piste, un conteneur par lieu</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="164"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="169"/>
         <source>After my last automation (at {0})</source>
         <translation>Après ma dernière automation (à {0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="167"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="172"/>
         <source>Your places are done up to there: before it, only your automation plays and every other place is bypassed. After it, every place switches by the script.</source>
         <translation>Vos lieux sont faits jusque-là : avant, seule votre automation joue et tous les autres lieux sont contournés. Après, chaque lieu s&apos;active selon le script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="175"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="180"/>
         <source>Keep mine, automate the other places</source>
         <translation>Garder la mienne, automatiser les autres lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="176"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="181"/>
         <source>You worked on one ambiance for a scene: your automation stays as it is, every other place switches by the script over the whole episode.</source>
         <translation>Vous avez travaillé une ambiance pour une scène : votre automation reste telle quelle, tous les autres lieux s&apos;activent selon le script sur tout l&apos;épisode.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="184"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="189"/>
         <source>Mine replaces the script where it is</source>
         <translation>La mienne remplace le script là où elle est</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="185"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="190"/>
         <source>You moved a dialog to another place: from your first point to your last, only your automation plays and every other place is bypassed. Before and after, the script decides.</source>
         <translation>Vous avez déplacé un dialogue dans un autre lieu : de votre premier point au dernier, seule votre automation joue et tous les autres lieux sont contournés. Avant et après, le script décide.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="193"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="198"/>
         <source>Overwrite mine</source>
         <translation>Écraser la mienne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="194"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="199"/>
         <source>Your automation is replaced by the script&apos;s.</source>
         <translation>Votre automation est remplacée par celle du script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="200"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="205"/>
         <source>Your place tracks already have automation. What should the places do?</source>
         <translation>Vos pistes de lieux ont déjà de l&apos;automation. Que doivent faire les lieux ?</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="291"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="296"/>
         <source>The project has no Characters folder: the places would hear no voice.</source>
         <translation>Le projet n&apos;a pas de dossier Personnages : les lieux n&apos;entendraient aucune voix.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="346"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="353"/>
         <source>Their effects are now in the places&apos; containers. Check the tracks to remove; the others stay as they are.</source>
         <translation>Leurs effets sont maintenant dans les conteneurs des lieux. Cochez les pistes à supprimer ; les autres restent telles quelles.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="364"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="371"/>
         <source>Places added: {0}.</source>
         <translation>Lieux ajoutés : {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="370"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="377"/>
         <source>Effects switched by place: {0}.</source>
         <translation>Effets allumés selon le lieu : {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="376"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="383"/>
         <source>Not automated (no effect, or its bypass is not known): {0}.</source>
         <translation>Non automatisés (aucun effet, ou son contournement est inconnu) : {0}.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="382"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="389"/>
         <source>Presets not found in Reaper&apos;s folder (default settings used): {0}</source>
         <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="386"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="393"/>
         <source>Nothing to add.</source>
         <translation>Rien à ajouter.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="390"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="397"/>
         <source>{0}
 Written: {1}
 Backup: {2}</source>
@@ -3206,28 +3221,28 @@ Sauvegarde : {2}</translation>
 <context>
     <name>PlaceMappingDialog</name>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="229"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="234"/>
         <source>Add places</source>
         <translation>Ajouter les lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="237"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="242"/>
         <source>Which of these tracks are a place&apos;s? The others are left as they are.</source>
         <translation>Lesquelles de ces pistes sont celles d&apos;un lieu ? Les autres restent telles quelles.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="261"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="266"/>
         <source>Track</source>
         <translation>Piste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="263"/>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="267"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="268"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="272"/>
         <source>Place</source>
         <translation>Lieu</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/place_automation_flow.py" line="276"/>
+        <location filename="../ui/episode/montage/place_automation_flow.py" line="281"/>
         <source>(not a place)</source>
         <translation>(pas un lieu)</translation>
     </message>

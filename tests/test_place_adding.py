@@ -3,7 +3,13 @@ are automated, or moved into one track's containers."""
 
 from dataclasses import replace
 
-from easy_saga.core.episode.montage.montage_model import MontageFolder, MontageNames, MontagePlace, OneTrackRouting
+from easy_saga.core.episode.montage.montage_model import (
+    MontageFolder,
+    MontageNames,
+    MontagePlace,
+    MontageTrack,
+    OneTrackRouting,
+)
 from easy_saga.core.episode.montage.place_adding import (
     PlaceAddingRequest,
     PlaceTracksChoice,
@@ -189,3 +195,25 @@ def test_one_track_takes_the_users_effects_and_removes_their_track_only_when_ask
     taverne_container = places_text[places_text.index('Container "Taverne"') : places_text.index('Container "Forêt"')]
     assert "reaeq.vst.dylib" in taverne_container and "AUDelay" in taverne_container  # its effects, Echo's too
     _assert_folders_close(removed.project)
+
+
+def test_new_places_are_folders_holding_an_ambiance_track_when_asked():
+    one_folder = _add(_project(), is_folder=True)
+
+    assert [track.name for track in one_folder.project.tracks] == [
+        *("Places", "Characters", "Joe", "Joe 1", "Places ambiance"),
+    ]
+    _assert_folders_close(one_folder.project)
+
+    per_place = _add(_project(USERS_TAVERNE), is_folder=True, **BY_EFFECT)
+
+    assert [track.name for track in per_place.project.tracks][-3:] == ["Places", "Forêt", "Forêt ambiance"]
+    assert per_place.added_place_names == ("Forêt",)
+    _assert_folders_close(per_place.project)
+
+
+def test_a_track_inside_a_folder_of_the_same_place_is_not_proposed():
+    taverne_folder = replace(USERS_TAVERNE, tracks=(MontageTrack("Taverne ambiance", ()),))
+    project = _project(taverne_folder)
+
+    assert propose_place_tracks(project, SCRIPT_PLACES, MontageNames()) == {TAVERNE_INDEX: "taverne"}

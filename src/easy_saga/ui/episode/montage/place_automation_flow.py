@@ -7,7 +7,8 @@ Both back up the Reaper project first and write it over the original or as a new
      their names in italics; not asked when every track is a voice);
   2. with such tracks, what they become (`ask_place_tracks_choice`): a bypass per effect, the user's own sends, or one
      track with every place in a container;
-  3. how the voices reach new place tracks, when never chosen (`ask_places_choices`, as Before);
+  3. how the voices reach new place tracks, when never chosen (`ask_places_choices`, as Before); they are folder
+     tracks when Before's layout is a folder one (`PlacesLayout.is_folder`);
   4. for a bypass per effect, when an effect is already automated, what the places do there
      (`ask_existing_automation`, each answer explained): every place after the user's last point, theirs kept and the
      others by the script, theirs alone in its window, or theirs overwritten;
@@ -44,7 +45,11 @@ from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_places_choices import ask_places_choices
-from easy_saga.ui.common.montage_settings import read_one_track_routing, read_place_track_routing
+from easy_saga.ui.common.montage_settings import (
+    read_one_track_routing,
+    read_place_track_routing,
+    read_places_layout,
+)
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
 from easy_saga.ui.common.theme import style_state
@@ -301,7 +306,8 @@ def _ask_place_adding(
         return None
     is_one_track = choice == PlaceTracksChoice.ONE_TRACK
     has_missing_places = any(place.key not in track_places.values() for place in inputs.places)
-    layout = PlacesLayout.ONE_TRACK if is_one_track else PlacesLayout.TRACK_PER_PLACE
+    is_folder = (read_places_layout() or PlacesLayout.TRACK_PER_PLACE).is_folder
+    layout = PlacesLayout.build(is_one_track, is_folder)
     if (is_one_track or has_missing_places) and not ask_places_choices(parent, layout):
         return None
     mode: UserAutomationChoice | None = UserAutomationChoice.OVERWRITE
@@ -320,6 +326,7 @@ def _ask_place_adding(
         mode,
         removed_indexes,
         IS_BARE_BYPASS_READ_BY_REAPER,
+        is_folder,
     )
 
 

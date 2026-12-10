@@ -533,7 +533,8 @@ Edit and Mix; QSettings `montage/add_places`, `montage/places_layout`, `montage/
 `montage_plan._place_clips` also returns the `PlacedSlot`s → `montage_places.build_places_folder`
 (`place_ranges.build_place_ranges`: a slot's place = last place line in its scene; a place lasts until the next slot
 elsewhere) → `MontagePlan.places_folder` (a track per place with `MontageReceive` from Characters, or one track:
-a folder around Characters, or a track with a send) with `ReaperContainer`s (`reaper_fx_chain.write_container` via
+a folder around Characters, or a track with a send; `PlacesLayout.is_folder`: the same as folder tracks, each holding
+an empty "<name> ambiance" track for the user's clips, `MontageFolder.receives`; `is_one_track` picks the routing) with `ReaperContainer`s (`reaper_fx_chain.write_container` via
 `write_fx_chain(..., containers)`) whose bypass is `core/reaper/reaper_envelopes.py` (`0:bypass`,
 `build_switch_points`); `reaper_project._write_receive` writes `AUXRECV` + `<AUXVOLENV>`.
 Ongoing ▸ Move the places' automation (`OngoingMontageTab.move_places_automation`, enabled by
@@ -548,7 +549,7 @@ Characters, `place_adding.propose_place_tracks` by name) → `ask_place_tracks_c
 layout)` → `ask_existing_automation` (only when `place_adding.find_last_user_point` finds the user's own automation
 points; an `explained_choice_dialog.ask_explained_choice` of `UserAutomationChoice`) → Tidy's
 `ask_kept_tracks(..., explanation)` → `place_adding.add_places`: new
-tracks from Before's `build_places_folder` + `reaper_project.write_montage_tracks(source_indexes=Characters)`, put in
+tracks (folders when Before's layout `is_folder`: `PlaceAddingRequest.is_folder`) from Before's `build_places_folder` + `reaper_project.write_montage_tracks(source_indexes=Characters)`, put in
 the tree (`find_characters_folder`, wrapped or appended) and renumbered (`reaper_project_reading.rebuild_tracks`); a
 user's place track: each effect's bypass by `place_automation.set_effect_bypass` in an `AutomationMode`
 (`reaper_envelopes.write_points_in_mode`: KEEP, OVERWRITE, or AROUND a kept window), or its effects moved into a
