@@ -87,6 +87,12 @@ features_txt/       # The user's feature specs NN_*.txt (git-ignored, read-only 
 - Each public function/class has a docstring: what it does, arguments, return value, and raised errors when relevant.
 - Inline comments explain **why** (a non-obvious choice, an algorithm step, a format quirk), not what the line literally does.
 - Use type hints on every function signature.
+- **Checked by `tests/test_comment_structure.py`** (empty allow-lists: write the docstring or the hint, never add an
+  entry). Not asked: a docstring for a dunder method, a framework override (a capital letter in the name:
+  `keyPressEvent`, `mouseDragEvent`), a property's setter, a method overriding one of easy_saga's base classes, and the
+  convention methods documented once by the skills: `retranslate` (expert-gui-pyside-developer) and Qt's item-model
+  `data`, `flags`, `index`, `parent`. The same rules make easy_documentation_creator's comment report
+  (`../easy_documentation_creator`, `targets/easy_saga.toml`): run it before and after a maintenance change.
 
 ## 5. Re-use existing code
 
@@ -172,6 +178,7 @@ What depends on the kind of line belongs to the line type, in **one** place:
 - Signs a class must be split: more than ~400 lines, several `# -----` sections, groups of methods that never use each
   other's state, a feature whose code is spread across the class.
 - Limits checked by `tests/test_code_quality.py`: class ≤ 400 lines, module ≤ 600 lines, function ≤ 50 lines (aim for 30).
+  A class's lines are its code: the lines of its docstrings (its own and its methods') are not counted.
   Classes over the limit today are listed there and may only shrink; never add to them — split first.
 
 ## 6. Avoid long functions

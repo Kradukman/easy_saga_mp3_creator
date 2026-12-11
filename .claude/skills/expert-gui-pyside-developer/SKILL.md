@@ -73,6 +73,7 @@ src/easy_saga/ui/
   `retranslate()` method, called on a language change through
   `follow_changes(self, on_language_change=self.retranslate)` at the end of `__init__` (`ui/common/retranslation.py`;
   `on_palette_change` for light/dark). Never write a `changeEvent` for it (`tests/test_code_quality.py` checks).
+  `retranslate()` needs no docstring: this rule says what it does (`tests/test_comment_structure.py` knows it).
 - A feature's tabs are a `ViewButtonRow` (`ui/common/view_button_row.py`: Script, Rushes); a characters view is laid out
   like Script ▸ Characters (`layout_helpers.stack_vertically`, a `DataTable` per list, folding sections on the right).
 - Time codes the user may send to someone are copyable: selectable labels, Cmd/Ctrl+C and a Copy menu in tables.
