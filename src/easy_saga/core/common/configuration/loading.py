@@ -36,6 +36,8 @@ class ConfigurationProblem:
 
 @dataclass(frozen=True)
 class LoadedConfiguration:
+    """A configuration as read from its files, with the problems found in them (wrong or missing values)."""
+
     configuration: Configuration
     problems: tuple[ConfigurationProblem, ...] = ()
 
@@ -54,6 +56,7 @@ def list_file_names() -> list[str]:
 
 
 def get_file_path(folder: Path, file_name: str) -> Path:
+    """The path of the configuration file `file_name` (rushes, finish) in `folder`."""
     return folder / f"{file_name}.toml"
 
 

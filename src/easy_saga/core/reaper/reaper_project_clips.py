@@ -26,6 +26,7 @@ class ProjectClip:
 
     @property
     def end(self) -> float:
+        """Where the clip ends, in seconds."""
         return self.position + self.length
 
 

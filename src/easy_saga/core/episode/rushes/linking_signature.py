@@ -23,6 +23,7 @@ def compute_linking_signature(
     matching_settings: MatchingSettings,
     is_text_model_used: bool,
 ) -> str:
+    """The signature of everything a linking reads (see the module's docstring)."""
     linking_inputs = (
         transcripts,
         dialog_lines,

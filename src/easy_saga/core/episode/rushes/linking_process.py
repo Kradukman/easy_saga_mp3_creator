@@ -15,5 +15,6 @@ def link_clips_with(
     actor_ids_by_speaker: dict[str, str],
     matching_settings: MatchingSettings,
 ) -> tuple[RushTranscript, ...]:
+    """Link the clips in another process: the configuration is sent with the work."""
     set_configuration(configuration)
     return link_clips_to_dialogs(transcripts, dialog_lines, actor_ids_by_speaker, matching_settings)

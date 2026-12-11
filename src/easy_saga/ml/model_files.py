@@ -43,6 +43,7 @@ class ModelSpec:
 
     @property
     def size_bytes(self) -> int:
+        """The download size of the model: all its files."""
         return sum(model_file.size_bytes for model_file in self.files)
 
 

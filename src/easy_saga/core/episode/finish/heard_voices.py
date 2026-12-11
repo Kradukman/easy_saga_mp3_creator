@@ -43,6 +43,7 @@ class HeardVoices:
 
 
 def build_heard_voices(signatures: numpy.ndarray, segments: Sequence[SubtitleSegment], model_key: str) -> HeardVoices:
+    """The voices heard in the finished episode: one signature per subtitle segment, with its times."""
     return HeardVoices(
         numpy.asarray(signatures, dtype=numpy.float32),
         tuple(segment.start_seconds for segment in segments),

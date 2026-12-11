@@ -1,3 +1,5 @@
+"""The app's entry point: the Qt application, the saved theme and language, then the main window."""
+
 import multiprocessing
 import sys
 
@@ -11,6 +13,7 @@ from easy_saga.ui.main_window import MainWindow
 
 
 def main() -> int:
+    """Start the app and run it until its window closes; returns Qt's exit code."""
     multiprocessing.freeze_support()  # a packaged app's linking process (`dialog_linking.py`) starts here
     app = QApplication(sys.argv)
     app.setOrganizationName("EasySaga")

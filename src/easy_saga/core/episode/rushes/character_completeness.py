@@ -34,6 +34,7 @@ class CharacterCompleteness:
 
     @property
     def total(self) -> int:
+        """The number of the character's dialogs: recorded and missing."""
         return self.recorded_count + len(self.missing)
 
     @property

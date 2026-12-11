@@ -60,11 +60,15 @@ _RERANKING_LABEL_DESCRIPTIONS = {
 
 
 class TextEmbedder(Protocol):
+    """A model giving the vector of a text (the AI refinement's embeddings)."""
+
     def embed(self, texts: list[str]) -> list[list[float]]:
         """One normalized vector per text."""
 
 
 class LabelReranker(Protocol):
+    """A model giving how well each label answers a question (the AI refinement's re-ranking)."""
+
     def rank_labels(self, question: str, labels: list[str]) -> list[float]:
         """Probability of each label as the answer to the question."""
 

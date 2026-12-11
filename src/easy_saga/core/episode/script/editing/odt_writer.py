@@ -42,6 +42,7 @@ class _OdtStyles:
         self._run_styles: dict[tuple[bool, bool, bool], Style] = {}
 
     def get_paragraph_style(self, page_look: PageLook) -> Style:
+        """The paragraph style of a page look, made once."""
         if page_look not in self._paragraph_styles:
             paragraph_style = Style(name=f"Look{len(self._paragraph_styles)}", family="paragraph")
             paragraph_properties = {}
@@ -59,6 +60,7 @@ class _OdtStyles:
         return self._paragraph_styles[page_look]
 
     def get_run_style(self, text_run: TextRun) -> Style:
+        """The character style of a run's bold, italic and underline, made once."""
         run_key = (text_run.is_bold, text_run.is_italic, text_run.is_underlined)
         if run_key not in self._run_styles:
             run_style = Style(name=f"Words{len(self._run_styles)}", family="text")

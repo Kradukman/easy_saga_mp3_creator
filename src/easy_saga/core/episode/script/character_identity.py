@@ -77,6 +77,7 @@ class CharacterDecisions:
         return replace(self, split_names=self.without_split(shared_name).split_names + ((shared_name, part_names),))
 
     def without_split(self, shared_name: str) -> "CharacterDecisions":
+        """The decisions without the split of the characters sharing `shared_name`."""
         return replace(self, split_names=tuple(split for split in self.split_names if split[0] != shared_name))
 
     def with_dismissed_pair(self, first_name: str, second_name: str) -> "CharacterDecisions":
@@ -239,6 +240,7 @@ def _follow_merges(name: str, kept_names_by_variant: dict[str, str]) -> str:
 
 
 def sorted_name_pair(first_name: str, second_name: str) -> tuple[str, str]:
+    """The two names in alphabetical order: a pair saved the same whatever the order given."""
     return tuple(sorted((first_name, second_name)))
 
 

@@ -23,10 +23,13 @@ LARGEST_EXAMPLE_COUNT = 5
 
 @dataclass(frozen=True)
 class TagCorrection:
+    """What the user changed in a sound's tags: the tags added and those removed."""
+
     added: tuple[str, ...] = ()
     removed: tuple[str, ...] = ()
 
     def is_empty(self) -> bool:
+        """True when the user changed nothing."""
         return not self.added and not self.removed
 
 

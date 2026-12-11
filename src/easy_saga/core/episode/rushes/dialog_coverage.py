@@ -38,6 +38,7 @@ class DialogCoverage:
     total: int
 
     def is_stray(self) -> bool:
+        """True when so few of the dialog's words were said that it counts as said only in passing."""
         return self.covered < _get_rules().stray_dialog_coverage * self.total
 
 

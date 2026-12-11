@@ -125,6 +125,7 @@ class _ClipMatch:
         return self.best_similarity
 
     def is_good_in_words(self) -> bool:
+        """True when the clip says the dialog's words well enough to be a good take."""
         return self.similarity >= _get_rules().good_take_similarity and self.coverage >= _get_rules().good_take_coverage
 
     def is_said_alike(self) -> bool:
@@ -287,6 +288,7 @@ class _DialogMatcher:
         return max(matches, key=lambda clip_match: self._score(clip_match, voice), default=None)
 
     def is_excluded(self, position: int, voice: int | None) -> bool:
+        """True when the dialog's speaker is excluded for that voice."""
         return self.dialog_lines[position].speaker in self.excluded_speakers.get(voice, frozenset())
 
     def are_parts_in_order(self, parts: tuple[SubtitleSegment, ...], position: int) -> bool:
@@ -339,6 +341,7 @@ class _DialogMatcher:
         return self.dialog_lines[position].speaker in self.known_speakers.get(voice, ())
 
     def is_expected_place(self, position: int) -> bool:
+        """True when the dialog is the last one linked or the next: where the recording is expected to be."""
         return position in (self.last_position, self.last_position + 1)
 
 

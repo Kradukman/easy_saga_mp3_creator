@@ -143,6 +143,7 @@ class _ImprovisationDetector:
         self._embed_texts = embed_texts
 
     def mark_transcript(self, transcript: RushTranscript) -> RushTranscript:
+        """The transcript with its improvisations and variations marked; the user's marks are kept."""
         take_positions = self._find_take_positions(transcript)
         marks = list(transcript.clip_marks)
         for row in self._find_improvised_variations(transcript, take_positions):

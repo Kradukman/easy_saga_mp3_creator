@@ -15,4 +15,5 @@ def build_cpu_session(model_path: Path, cpu_thread_count: int | None = None) -> 
 
 
 def load_tokenizer(tokenizer_path: Path) -> Tokenizer:
+    """The tokenizer of a model, from its `tokenizer.json`."""
     return Tokenizer.from_file(str(tokenizer_path))

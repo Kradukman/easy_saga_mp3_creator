@@ -40,6 +40,7 @@ class DialogPart:
 
     @property
     def word_count(self) -> int:
+        """The number of the dialog's words in the part."""
         return self.last_word - self.first_word + 1
 
 

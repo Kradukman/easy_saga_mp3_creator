@@ -217,10 +217,12 @@ def _get_srt_file_name(episode_id: str, transcript_index: int) -> str:
 
 
 def get_final_srt_file_name(episode_id: str) -> str:
+    """The file name of the finished episode's subtitles."""
     return f"{episode_id}-final.srt"
 
 
 def get_final_voices_file_name(episode_id: str) -> str:
+    """The file name of the voices heard in the finished episode."""
     return f"{episode_id}-final.voices.npz"
 
 

@@ -27,6 +27,7 @@ class ReaperItem:
 
     @property
     def end(self) -> float:
+        """Where the item ends, in seconds."""
         return self.position + self.length
 
 
@@ -39,11 +40,13 @@ class ReaperTrack:
 
     @property
     def name(self) -> str:
+        """The track's name ("" when it has none)."""
         words = self._find_words("NAME")
         return words[1] if len(words) > 1 else ""
 
     @property
     def depth_change(self) -> int:
+        """How the track changes the folder depth (ISBUS): 1 opens a folder, a negative number closes some."""
         words = self._find_words("ISBUS")
         return int(words[2]) if len(words) > 2 else 0
 
@@ -69,12 +72,15 @@ class ReaperTrack:
         return any(_has_effects(chunk) or _has_envelope_points(chunk) for chunk in self._list_sub_chunks())
 
     def with_name(self, name: str) -> "ReaperTrack":
+        """The track renamed."""
         return self._with_setting("NAME", f"NAME {quote_for_reaper(name)}")
 
     def with_depth_change(self, depth_change: int) -> "ReaperTrack":
+        """The track with another folder depth change (ISBUS)."""
         return self._with_setting("ISBUS", write_isbus(depth_change))
 
     def with_unmuted(self) -> "ReaperTrack":
+        """The track not muted (itself when it was not)."""
         words = self._find_words("MUTESOLO")
         if len(words) < 2 or words[1] == "0":
             return self

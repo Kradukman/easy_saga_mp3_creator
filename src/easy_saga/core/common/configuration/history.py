@@ -20,6 +20,8 @@ _logger = logging.getLogger(__name__)
 
 
 class VersionReason(Enum):
+    """Why a version of a configuration file was kept in its history."""
+
     LOADED = "loaded"  # found in this state: edited by hand, or copied there
     IMPORTED = "imported"
     REUSED = "reused"  # from another project

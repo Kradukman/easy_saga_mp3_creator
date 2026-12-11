@@ -24,6 +24,7 @@ class AudioFileInfo:
 
     @property
     def duration_seconds(self) -> float:
+        """The file's length in seconds (0 when the header gives no sample rate)."""
         return self.frame_count / self.sample_rate if self.sample_rate else 0.0
 
 

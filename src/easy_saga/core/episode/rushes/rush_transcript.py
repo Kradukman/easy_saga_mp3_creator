@@ -236,6 +236,7 @@ def with_segment_split(transcript: RushTranscript, row: int, at_seconds: float) 
 
 
 def with_clip_marks(transcript: RushTranscript, row: int, clip_marks: ClipMarks) -> RushTranscript:
+    """The transcript with the marks of one clip replaced."""
     return replace(transcript, clip_marks=_replaced(transcript.clip_marks, row, clip_marks))
 
 

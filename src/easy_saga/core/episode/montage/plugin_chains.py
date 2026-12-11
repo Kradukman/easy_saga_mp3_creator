@@ -27,10 +27,12 @@ class ChainTarget:
 
     @property
     def is_place(self) -> bool:
+        """True when the chain is a place's, not a character's."""
         return bool(self.place_key)
 
 
 def build_place_target(place_key: str) -> ChainTarget:
+    """The target of a place's chain."""
     return ChainTarget(place_key=place_key)
 
 
@@ -46,6 +48,7 @@ class PluginChain:
 
     @property
     def target(self) -> ChainTarget:
+        """Whose chain it is: a character and recording setup, or a place."""
         return ChainTarget(self.character_id, self.setup_id, self.place_key)
 
 

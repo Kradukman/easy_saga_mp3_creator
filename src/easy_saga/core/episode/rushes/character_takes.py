@@ -61,6 +61,7 @@ class CharacterTake:
 
     @property
     def is_speaker_from_voice(self) -> bool:
+        """True when the speaker comes from the voice, the take being linked to no dialog."""
         return self.dialog_line is None and self.voice_character is not None
 
 

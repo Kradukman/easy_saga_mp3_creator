@@ -77,6 +77,7 @@ class EpisodeScriptState:
         )
 
     def get_line_lookup(self) -> ScriptLineLookup:
+        """Questions about the lines of the episode's current script."""
         return ScriptLineLookup(self.corrected_script, self.structure, self.is_text_edited)
 
     # ----- Transitions --------------------------------------------------------

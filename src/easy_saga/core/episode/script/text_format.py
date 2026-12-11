@@ -33,6 +33,7 @@ class TextFormat:
 
     @property
     def is_empty(self) -> bool:
+        """True when the format changes nothing."""
         return self == TextFormat()
 
     def merged_with(self, other: "TextFormat") -> "TextFormat":
@@ -71,6 +72,7 @@ class EpisodeFormatting:
 
     @property
     def is_layout_modified(self) -> bool:
+        """True when a line type's layout was changed for the episode."""
         return bool(self.type_formats)
 
     def with_type_format(self, element_type: ScriptElementType, text_format: TextFormat) -> "EpisodeFormatting":
@@ -122,12 +124,14 @@ def text_format_from_json(json_format: object) -> TextFormat:
 
 
 def format_runs_to_json(format_runs: tuple[FormatRun, ...]) -> list:
+    """The runs as JSON values: [start, end, format] each."""
     return [
         [format_run.start, format_run.end, text_format_to_json(format_run.text_format)] for format_run in format_runs
     ]
 
 
 def format_runs_from_json(json_runs: object) -> tuple[FormatRun, ...]:
+    """The runs read back from JSON values; anything else gives none."""
     if not isinstance(json_runs, list):
         return ()
     return tuple(
@@ -136,6 +140,7 @@ def format_runs_from_json(json_runs: object) -> tuple[FormatRun, ...]:
 
 
 def episode_formatting_to_json(formatting: EpisodeFormatting) -> dict:
+    """The episode's formats as JSON values: per line type, per character, per recording setup."""
     return {
         "type_formats": {
             element_type.value: text_format_to_json(text_format)

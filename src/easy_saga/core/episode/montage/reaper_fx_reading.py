@@ -63,6 +63,7 @@ class TrackPlugins:
 
     @property
     def row_key(self) -> tuple[int, str]:
+        """What tells the row apart in the plugins table: the track and its container."""
         return (self.track_index, self.container_name)
 
 

@@ -20,11 +20,17 @@ from easy_saga.ml.clap_audio_features import CLAP_SAMPLE_RATE
 
 
 class AudioEmbedder(Protocol):
-    def embed_audio(self, samples_48k: numpy.ndarray) -> numpy.ndarray: ...
+    """A model turning a sound into a vector comparable with texts (CLAP's audio side)."""
+
+    def embed_audio(self, samples_48k: numpy.ndarray) -> numpy.ndarray:
+        """The vector of 48 kHz mono samples."""
 
 
 class TextEmbedder(Protocol):
-    def embed(self, texts: list[str]) -> list[list[float]]: ...
+    """A model turning texts into vectors comparable with sounds (CLAP's text side)."""
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """One vector per text."""
 
 
 AudioReader = Callable[[Path, float, float, int], numpy.ndarray]

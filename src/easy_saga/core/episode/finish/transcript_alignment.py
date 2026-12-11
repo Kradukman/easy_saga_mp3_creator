@@ -95,6 +95,7 @@ class _Link:
     is_variation: bool = False
 
     def list_segments(self) -> tuple[int, ...]:
+        """The transcript segments of the link, in order."""
         return self.segment_indexes or tuple(range(self.first_segment, self.last_segment + 1))
 
 
@@ -168,6 +169,7 @@ class _AlignmentContext:
         return shared_count / len(words) >= self.rules.part_smallest_precision
 
     def pause_before(self, segment_index: int) -> float:
+        """The silence between a segment and the one before it, in seconds."""
         return self.segments[segment_index].start_seconds - self.segments[segment_index - 1].end_seconds
 
 

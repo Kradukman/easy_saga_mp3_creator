@@ -23,7 +23,10 @@ KEPT_SCORE_COUNT = 30  # best labels kept per model: enough for any tag choice, 
 
 
 class WordEmbedder(Protocol):
-    def embed(self, texts: list[str]) -> list[list[float]]: ...
+    """A model giving the vector of a word or a sentence (to compare tags with words)."""
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """One vector per text."""
 
 
 @dataclass(frozen=True)

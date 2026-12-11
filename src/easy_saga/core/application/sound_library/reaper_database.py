@@ -15,10 +15,12 @@ _SHORTCUT_COUNT_KEY = "NbShortcuts="
 
 
 def get_database_path(resource_folder: Path) -> Path:
+    """Where Reaper keeps the sound library's Media Explorer database, in its resource folder."""
     return resource_folder / "MediaDB" / DATABASE_FILE_NAME
 
 
 def is_database_registered(resource_folder: Path) -> bool:
+    """True when Reaper's `reaper.ini` already lists the sound library's database."""
     ini_path = resource_folder / "reaper.ini"
     return ini_path.is_file() and f"={DATABASE_FILE_NAME}" in ini_path.read_text(encoding="utf-8", errors="replace")
 

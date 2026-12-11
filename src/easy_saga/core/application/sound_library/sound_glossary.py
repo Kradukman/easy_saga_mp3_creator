@@ -32,6 +32,8 @@ from easy_saga.core.common.text_folding import fold_accents
 
 
 class WordKind(Enum):
+    """What a word of the glossary names: a sound, an ambience, a voice, an action, a place…"""
+
     SOUND = "sound"
     AMBIENCE = "ambience"
     VOICE = "voice"

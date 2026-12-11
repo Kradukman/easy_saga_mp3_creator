@@ -19,6 +19,8 @@ from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_v
 
 
 class VoiceSimilarityVerdict(enum.Enum):
+    """Whether two voices of a rush are the same actor, two people, or unsure."""
+
     SAME_ACTOR = "same_actor"
     UNSURE = "unsure"
     TWO_PEOPLE = "two_people"

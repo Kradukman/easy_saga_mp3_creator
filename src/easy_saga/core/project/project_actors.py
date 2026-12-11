@@ -49,4 +49,5 @@ def list_actor_characters(project: Project, actor_id: str) -> list[ProjectCharac
 
 
 def find_actor(project: Project, actor_id: str) -> Actor | None:
+    """The project's actor of that id, or None."""
     return next((actor for actor in project.actors if actor.actor_id == actor_id), None)

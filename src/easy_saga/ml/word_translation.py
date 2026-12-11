@@ -15,7 +15,10 @@ _LONGEST_PROPOSAL_WORDS = 3
 
 
 class BriefAnswerer(Protocol):
-    def answer_briefly(self, system_message: str, question: str, largest_token_count: int = 8) -> str: ...
+    """A language model answering in a few words (the translation of a word)."""
+
+    def answer_briefly(self, system_message: str, question: str, largest_token_count: int = 8) -> str:
+        """The model's short answer, at most `largest_token_count` tokens."""
 
 
 def propose_english_words(

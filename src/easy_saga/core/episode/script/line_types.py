@@ -236,28 +236,35 @@ def list_direction_types() -> tuple[ScriptElementType, ...]:
 
 
 def is_cue_type(element_type: ScriptElementType) -> bool:
+    """True for a type naming a character (a cue)."""
     return get_line_type(element_type).is_cue
 
 
 def is_place_type(element_type: ScriptElementType) -> bool:
+    """True for a type naming a place."""
     return get_line_type(element_type).is_place
 
 
 def is_dialog_type(element_type: ScriptElementType) -> bool:
+    """True for a type of spoken line."""
     return get_line_type(element_type).is_dialog
 
 
 def is_scene_heading_type(element_type: ScriptElementType) -> bool:
+    """True for a scene heading's type."""
     return get_line_type(element_type).is_scene_heading
 
 
 def is_direction_type(element_type: ScriptElementType | None) -> bool:
+    """True for a direction's type (None: not a direction)."""
     return element_type is not None and get_line_type(element_type).is_direction
 
 
 def is_indication_type(element_type: ScriptElementType) -> bool:
+    """True for an indication's type."""
     return get_line_type(element_type).is_indication
 
 
 def is_note_type(element_type: ScriptElementType) -> bool:
+    """True for a note's type."""
     return get_line_type(element_type).is_note

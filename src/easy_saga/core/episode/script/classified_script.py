@@ -51,10 +51,12 @@ class ClassifiedLine:
 
     @property
     def is_cue_line(self) -> bool:
+        """True when the line names a character (a cue)."""
         return self.cue_segment is not None
 
     @property
     def is_scene_heading_line(self) -> bool:
+        """True when the line holds a scene heading."""
         return any(is_scene_heading_type(segment.element_type) for segment in self.segments)
 
     @property

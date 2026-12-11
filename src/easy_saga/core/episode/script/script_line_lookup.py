@@ -17,15 +17,19 @@ from easy_saga.core.episode.script.script_structure import ScriptStructure, Spee
 
 @dataclass(frozen=True)
 class ScriptLineLookup:
+    """Questions about the script's lines (their types, speakers, places), for the editor's line or element."""
+
     analyzed_script: AnalyzedScript | None
     structure: ScriptStructure
     is_text_edited: bool
 
     def get_line(self, line_index: int) -> ClassifiedLine | None:
+        """The classified line, or None (no analysis, or an index outside the script)."""
         classified_lines = self.analyzed_script.classified_lines if self.analyzed_script else ()
         return classified_lines[line_index] if 0 <= line_index < len(classified_lines) else None
 
     def is_cue_line(self, line_index: int) -> bool:
+        """True when the line names a character (a cue)."""
         classified_line = self.get_line(line_index)
         return classified_line is not None and classified_line.cue_segment is not None
 
@@ -40,9 +44,11 @@ class ScriptLineLookup:
         return list(dict.fromkeys(speaker_names))
 
     def list_speakers_of_element(self, element_index: int) -> list[str]:
+        """The speakers of the editor's element."""
         return self.list_speakers([self.element_to_line(element_index)])
 
     def get_first_speaker(self, line_index: int) -> str:
+        """The line's first speaker, or "" when nobody speaks there."""
         speaker_names = self.list_speakers([line_index])
         return speaker_names[0] if speaker_names else ""
 

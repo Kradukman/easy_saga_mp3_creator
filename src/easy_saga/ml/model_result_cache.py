@@ -19,15 +19,21 @@ _EMBEDDING_DECIMALS = 5
 
 
 class TextEmbedderModel(Protocol):
+    """A text embedding model with its name (the cache's key)."""
+
     model_name: str
 
-    def embed(self, texts: list[str]) -> list[list[float]]: ...
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """One vector per text."""
 
 
 class LabelRerankerModel(Protocol):
+    """A label re-ranking model with its name (the cache's key)."""
+
     model_name: str
 
-    def rank_labels(self, question: str, labels: list[str]) -> list[float]: ...
+    def rank_labels(self, question: str, labels: list[str]) -> list[float]:
+        """The probability of each label as the answer to the question."""
 
 
 class ModelResultCache:
@@ -40,10 +46,12 @@ class ModelResultCache:
         self._has_unsaved_results = False
 
     def get(self, model_name: str, input_text: str) -> list[float] | None:
+        """The saved result of the model for that input, or None (thread-safe)."""
         with self._lock:
             return self._results_by_key.get(_build_cache_key(model_name, input_text))
 
     def put(self, model_name: str, input_text: str, model_result: list[float]) -> None:
+        """Keep the model's result for that input; saved at the next save (thread-safe)."""
         with self._lock:
             self._results_by_key[_build_cache_key(model_name, input_text)] = model_result
             self._has_unsaved_results = True
@@ -69,6 +77,7 @@ class CachingTextEmbedder:
         self._cache = cache
 
     def embed(self, texts: list[str]) -> list[list[float]]:
+        """One vector per text: the cached ones, the others computed once and cached."""
         cached_vectors = [self._cache.get(self.model_name, text) for text in texts]
         missing_texts = list(dict.fromkeys(text for text, vector in zip(texts, cached_vectors) if vector is None))
         if missing_texts:
@@ -87,6 +96,7 @@ class CachingLabelReranker:
         self._cache = cache
 
     def rank_labels(self, question: str, labels: list[str]) -> list[float]:
+        """The label probabilities: cached for the same question and labels, else computed and cached."""
         cache_input = "\n".join([question, *labels])
         cached_probabilities = self._cache.get(self.model_name, cache_input)
         if cached_probabilities is not None:

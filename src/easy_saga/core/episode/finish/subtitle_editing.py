@@ -12,6 +12,7 @@ from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, 
 
 
 def with_row_text(subtitles: FinalSubtitles, row_index: int, text: str) -> FinalSubtitles:
+    """The subtitles with the text of one row replaced (spaces around it removed)."""
     return _with_changed_rows(subtitles, {row_index: _edited(subtitles.rows[row_index], text=text.strip())})
 
 
@@ -25,12 +26,14 @@ def with_row_times(
 
 
 def with_rows_speaker(subtitles: FinalSubtitles, row_indexes: list[int], speaker: str) -> FinalSubtitles:
+    """The subtitles with those rows given to `speaker`."""
     return _with_changed_rows(
         subtitles, {row_index: _edited(subtitles.rows[row_index], speaker=speaker) for row_index in row_indexes}
     )
 
 
 def with_rows_kind(subtitles: FinalSubtitles, row_indexes: list[int], kind: SubtitleKind) -> FinalSubtitles:
+    """The subtitles with those rows of kind `kind` (dialog, sound…)."""
     return _with_changed_rows(
         subtitles, {row_index: _edited(subtitles.rows[row_index], kind=kind) for row_index in row_indexes}
     )
@@ -45,6 +48,7 @@ def with_rows_checked(subtitles: FinalSubtitles, row_indexes: list[int], is_chec
 
 
 def without_row(subtitles: FinalSubtitles, row_index: int) -> FinalSubtitles:
+    """The subtitles without one row."""
     return replace(subtitles, rows=subtitles.rows[:row_index] + subtitles.rows[row_index + 1 :])
 
 

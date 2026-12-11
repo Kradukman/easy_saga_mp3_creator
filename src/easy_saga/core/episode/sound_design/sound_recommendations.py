@@ -29,6 +29,7 @@ class RecommendedSound:
 
     @property
     def is_added_by_user(self) -> bool:
+        """True when the user added the sound (it has no score)."""
         return self.score is None
 
 
@@ -42,9 +43,11 @@ class CueRecommendations:
     removed_paths: tuple[str, ...] = ()
 
     def count_to_use(self) -> int:
+        """The number of sounds chosen for the montage."""
         return sum(sound.to_use for sound in self.sounds)
 
     def list_paths(self) -> list[str]:
+        """The paths of the recommended sounds, in order."""
         return [sound.path for sound in self.sounds]
 
     def with_suggestions(self, suggested: list[tuple[str, float]]) -> "CueRecommendations":
@@ -77,6 +80,7 @@ class CueRecommendations:
         return replace(self, sounds=kept_sounds + new_sounds, removed_paths=removed_paths)
 
     def with_to_use(self, path: str, to_use: bool) -> "CueRecommendations":
+        """The recommendations with one sound chosen or not for the montage."""
         sounds = tuple(replace(sound, to_use=to_use) if sound.path == path else sound for sound in self.sounds)
         return replace(self, sounds=sounds)
 
@@ -110,6 +114,7 @@ def put_cue_recommendations(
 
 
 def sound_recommendations_to_json(all_recommendations: tuple[CueRecommendations, ...]) -> list[dict]:
+    """The recommendations as JSON values, for the episode file."""
     return [
         {
             "line_index": recommendations.line_index,

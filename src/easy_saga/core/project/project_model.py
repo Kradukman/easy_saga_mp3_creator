@@ -199,6 +199,7 @@ class Project:
     reaper_track_kinds: tuple[tuple[str, str], ...] = ()
 
     def find_episode(self, episode_id: str) -> Episode | None:
+        """The episode of that id, or None."""
         return next((episode for episode in self.episodes if episode.episode_id == episode_id), None)
 
     def with_episode(self, changed_episode: Episode) -> "Project":
@@ -212,6 +213,7 @@ class Project:
         return replace(self, episodes=episodes)
 
     def without_episode(self, episode_id: str) -> "Project":
+        """The project without the episode of that id."""
         return replace(self, episodes=tuple(episode for episode in self.episodes if episode.episode_id != episode_id))
 
 

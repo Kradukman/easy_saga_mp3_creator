@@ -150,6 +150,8 @@ class TidyingPlan:
 
 @dataclass(frozen=True)
 class TidyingSummary:
+    """What tidying a Reaper project changed, in numbers, to tell the user."""
+
     clips_moved: int
     tracks_removed: int
     folders_removed: int
@@ -265,6 +267,7 @@ class _Context:
         return TrackKind.NONE, FoundBy.NONE
 
     def is_characters_folder(self, tree_node: TrackNode) -> bool:
+        """True when the track is the folder of the characters (by its name, any case or accent)."""
         name = self.project.tracks[tree_node.index].name
         return bool(tree_node.children) and fold_text(name.strip()) in self._characters_folder_names
 
@@ -332,6 +335,7 @@ class _Context:
         return folded_name in self._take_folder_names or folded_name in self._characters_folder_names
 
     def keep(self, index: int, children: tuple[_TidyNode, ...], was_folder: bool) -> _TidyNode:
+        """The track kept as it is, with its tidied children."""
         return _TidyNode(index, self.project.tracks[index], children, was_folder, has_extras=self._has_extras(index))
 
     def _has_extras(self, track_index: int | None) -> bool:

@@ -41,6 +41,7 @@ class SceneSounds:
     ambiances: list[AmbianceSounds] = field(default_factory=list)
 
     def count_sounds(self) -> int:
+        """The number of sounds of the scene's ambiances."""
         return sum(len(ambiance.sounds) for ambiance in self.ambiances)
 
 

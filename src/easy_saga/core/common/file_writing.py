@@ -40,10 +40,12 @@ def write_file_atomically(file_path: Path, write_content: Callable[[IO[bytes]], 
 
 
 def write_text_atomically(file_path: Path, text: str, encoding: str = "utf-8") -> None:
+    """Write `text` whole or not at all (see `write_file_atomically`)."""
     write_file_atomically(file_path, lambda temporary_file: temporary_file.write(text.encode(encoding)))
 
 
 def write_json_atomically(file_path: Path, json_content: object, indent: int | None = None) -> None:
+    """Write `json_content` as JSON, whole or not at all (see `write_file_atomically`)."""
     write_text_atomically(file_path, json.dumps(json_content, ensure_ascii=False, indent=indent))
 
 

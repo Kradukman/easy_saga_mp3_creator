@@ -15,6 +15,7 @@ from easy_saga.core.episode.script.script_line import ScriptLine
 
 
 def is_line_unchanged(lines: tuple[ScriptLine, ...], line_index: int, line_text: str) -> bool:
+    """True when the line is still at `line_index` with the same text."""
     return 0 <= line_index < len(lines) and lines[line_index].text == line_text
 
 

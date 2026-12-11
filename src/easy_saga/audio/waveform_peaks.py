@@ -43,6 +43,7 @@ class WaveformPeaks:
 
     @property
     def peak_count(self) -> int:
+        """The number of blocks: one minimum and one maximum each."""
         return len(self.minimums)
 
     def get_peak_times(self) -> numpy.ndarray:

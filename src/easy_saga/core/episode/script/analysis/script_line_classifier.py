@@ -14,6 +14,7 @@ Inside dialog, "(…)" and "[…]" parts are directions too.
 
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.script.name_matching import name_key
@@ -118,7 +119,7 @@ def _find_cues_in_body(
     return keep_real_cues(lines, cues_by_line_index)
 
 
-def _choose_display_names(cues) -> dict[str, str]:
+def _choose_display_names(cues: Iterable[CharacterCue]) -> dict[str, str]:
     """For each character, keep the most frequent spelling ("Mike Powel" over "Mike powel")."""
     spellings_by_key: dict[str, Counter] = {}
     for cue in cues:

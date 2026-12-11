@@ -23,6 +23,8 @@ def _number(smallest: float, largest: float) -> Any:
 
 @dataclass(frozen=True)
 class MatchingRules:
+    """rushes.toml [matching]: when a clip is a good, bad or partial take of a dialog, and how clips are joined."""
+
     good_take_similarity: float = _share()
     good_take_coverage: float = _share()
     good_take_letter_coverage: float = _share()
@@ -46,17 +48,23 @@ class MatchingRules:
 
 @dataclass(frozen=True)
 class CoverageRules:
+    """rushes.toml [coverage]: when a dialog counts as said only in passing (a stray dialog)."""
+
     stray_dialog_coverage: float = _share()
 
 
 @dataclass(frozen=True)
 class PossibleTakeRules:
+    """rushes.toml [possible_takes]: when a clip is split into several takes, and how far the search looks."""
+
     split_take_smallest_similarity: float = _share()
     largest_window_dialogs: int = _number(1, 1000)
 
 
 @dataclass(frozen=True)
 class ImprovisationRules:
+    """rushes.toml [improvisation]: when a clip is an improvisation or a variation of a dialog."""
+
     largest_gap_seconds: float = _number(0.0, 600.0)
     largest_speaker_step: int = _number(1, 100)
     meaning_margin: float = _share()
@@ -68,6 +76,8 @@ class ImprovisationRules:
 
 @dataclass(frozen=True)
 class VoiceRules:
+    """rushes.toml [voices]: how the voices of a rush are told apart and grouped."""
+
     signature_shortest_seconds: float = _number(0.0, 60.0)
     same_voice_largest_distance: float = _number(0.0, 2.0)
     smallest_group_clips: int = _number(1, 1000)
@@ -78,12 +88,16 @@ class VoiceRules:
 
 @dataclass(frozen=True)
 class VolumeRules:
+    """rushes.toml [volume]: the limits of a rush's volume changes."""
+
     lowest_gain_db: float = _number(-120.0, 0.0)
     highest_gain_db: float = _number(0.0, 60.0)
 
 
 @dataclass(frozen=True)
 class SaturationRules:
+    """rushes.toml [saturation]: when a recording saturates, and how saturated runs are merged."""
+
     level: float = _share()
     minimum_run_samples: int = _number(1, 100_000)
     merge_gap_seconds: float = _number(0.0, 60.0)
@@ -92,6 +106,8 @@ class SaturationRules:
 
 @dataclass(frozen=True)
 class RushesConfiguration:
+    """The values of rushes.toml, one field per table."""
+
     matching: MatchingRules
     coverage: CoverageRules
     possible_takes: PossibleTakeRules
@@ -103,6 +119,8 @@ class RushesConfiguration:
 
 @dataclass(frozen=True)
 class AlignmentRules:
+    """finish.toml [alignment]: how the finished episode's transcript is aligned with the script's dialogs."""
+
     smallest_similarity: float = _share()
     match_floor: float = _share()
     candidate_dialogs: int = _number(1, 1000)
@@ -130,6 +148,8 @@ class AlignmentRules:
 
 @dataclass(frozen=True)
 class PlacementRules:
+    """finish.toml [placement]: where interjections and sound lines are placed in the finished episode."""
+
     interjection_largest_words: int = _number(0, 20)
     largest_window_seconds: float = _number(1.0, 3600.0)
     sound_window_seconds: float = _number(0.2, 10.0)
@@ -140,6 +160,8 @@ class PlacementRules:
 
 @dataclass(frozen=True)
 class TimingRules:
+    """finish.toml [timing]: how long a subtitle stays, how long its lines are, and when lines are grouped."""
+
     smallest_display_seconds: float = _number(0.1, 60.0)
     largest_display_seconds: float = _number(0.5, 60.0)
     reading_characters_per_second: float = _number(1.0, 100.0)
@@ -153,6 +175,8 @@ class TimingRules:
 
 @dataclass(frozen=True)
 class FinishVoiceRules:
+    """finish.toml [voices]: how a character's voice is recognized in the finished episode."""
+
     centroid_smallest_similarity: float = _share()
     centroid_shortest_seconds: float = _number(0.0, 60.0)
     centroid_least_lines: int = _number(1, 100)
@@ -162,6 +186,8 @@ class FinishVoiceRules:
 
 @dataclass(frozen=True)
 class FinishConfiguration:
+    """The values of finish.toml, one field per table."""
+
     alignment: AlignmentRules
     placement: PlacementRules
     timing: TimingRules

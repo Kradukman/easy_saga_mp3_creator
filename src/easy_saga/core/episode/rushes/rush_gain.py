@@ -15,6 +15,8 @@ from easy_saga.core.common.configuration.sections import VolumeRules
 
 @dataclass(frozen=True)
 class GainPassage:
+    """A passage of a rush whose volume the user changed, by `gain_db` decibels."""
+
     start_seconds: float
     end_seconds: float
     gain_db: float
@@ -27,6 +29,7 @@ class RushGain:
     passages: tuple[GainPassage, ...] = ()
 
     def is_changed(self) -> bool:
+        """True when the user changed the volume somewhere."""
         return bool(self.passages)
 
 
@@ -82,6 +85,7 @@ def apply_gain_to_peaks(
 
 
 def is_gain_changed_between(rush_gain: RushGain, start_seconds: float, end_seconds: float) -> bool:
+    """True when a changed passage overlaps the time range."""
     return any(
         passage.start_seconds < end_seconds and start_seconds < passage.end_seconds for passage in rush_gain.passages
     )

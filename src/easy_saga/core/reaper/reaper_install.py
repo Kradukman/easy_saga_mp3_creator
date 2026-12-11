@@ -23,6 +23,7 @@ def get_reaper_resource_folder() -> Path:
 
 
 def is_reaper_installed(resource_folder: Path) -> bool:
+    """True when the folder is Reaper's resource folder (it holds `reaper.ini`)."""
     return (resource_folder / "reaper.ini").is_file()
 
 

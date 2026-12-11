@@ -68,6 +68,7 @@ class GapLink:
 
     @property
     def is_variation(self) -> bool:
+        """True when the lines say the dialog in other words (a variation), not its words."""
         return self.meaning_margin is not None
 
 
@@ -193,6 +194,7 @@ class _GapSearch:
         self.best = cache(self._find_best)
 
     def find_links(self) -> list[GapLink]:
+        """The best links of the gap's lines to its dialogs, both kept in order."""
         links = []
         line_position, dialog_position = 0, 0
         while line_position < len(self.lines) and dialog_position < len(self.dialogs):

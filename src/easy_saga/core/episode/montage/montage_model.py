@@ -190,6 +190,7 @@ class MontageOptions:
     places: MontagePlacesOptions | None = None
 
     def is_tag_included(self, tag: str) -> bool:
+        """True when the takes of that tag (good, bad, improvisation) go into the montage."""
         included_by_tag = {
             GOOD_TAG: self.is_good_included,
             BAD_TAG: self.is_bad_included,
@@ -302,6 +303,7 @@ class MontagePlan:
         return [folder for folder in top_folders if folder is not None]
 
     def list_tracks(self) -> list[MontageTrack]:
+        """Every track of the plan, folder by folder."""
         tracks: list[MontageTrack] = []
         for folder in self.list_folders():
             tracks.extend(folder.list_tracks())
@@ -312,6 +314,7 @@ class MontagePlan:
         return sum(len(track.clips) for track in self.list_tracks())
 
     def count_sound_clips(self) -> int:
+        """The number of sound design clips (0 without a sound design folder)."""
         if self.sound_design_folder is None:
             return 0
         return sum(len(track.clips) for track in self.sound_design_folder.list_tracks())

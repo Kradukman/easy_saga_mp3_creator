@@ -50,6 +50,7 @@ class NameWords:
     phrase: str
 
     def is_meaningful(self) -> bool:
+        """True when the name says something: at least one word known to the glossary."""
         return bool(self.words)
 
 

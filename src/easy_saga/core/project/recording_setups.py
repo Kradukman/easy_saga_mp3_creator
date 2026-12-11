@@ -236,6 +236,8 @@ def with_marker_as_staging(project: Project, character_id: str, marker: str) -> 
 
 
 def with_setup_renamed(project: Project, character_id: str, setup_id: str, setup_name: str) -> Project:
+    """The project with a character's recording setup renamed; a blank name changes nothing."""
+
     def rename_setup(character: ProjectCharacter) -> ProjectCharacter:
         setups = tuple(
             replace(setup, name=setup_name) if setup.setup_id == setup_id else setup

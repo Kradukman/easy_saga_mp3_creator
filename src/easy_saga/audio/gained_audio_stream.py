@@ -15,6 +15,7 @@ GainFactors = Callable[[numpy.ndarray], numpy.ndarray]  # times (seconds) -> lin
 
 
 def no_gain(times_seconds: numpy.ndarray) -> numpy.ndarray:
+    """The gain of a rush whose volume was never changed: 1.0 at every time."""
     return numpy.ones(len(times_seconds), dtype=numpy.float32)
 
 
@@ -31,10 +32,12 @@ class GainedAudioReader:
 
     @property
     def position_seconds(self) -> float:
+        """Where the next read starts, in seconds from the file's start."""
         return self._next_frame / self.sample_rate
 
     @property
     def bytes_per_frame(self) -> int:
+        """The size of one frame of what `read` gives: one float32 per channel."""
         return self.channel_count * 4  # float32
 
     def set_gain(self, gain_factors: GainFactors) -> None:
@@ -42,6 +45,7 @@ class GainedAudioReader:
         self._gain_factors = gain_factors
 
     def seek(self, seconds: float) -> None:
+        """Go to `seconds` (kept inside the file): the next read starts there."""
         self._next_frame = min(max(round(seconds * self.sample_rate), 0), self.frame_count)
         self._sound_file.seek(self._next_frame)
 
@@ -58,4 +62,5 @@ class GainedAudioReader:
         return numpy.clip(gained_block, -1.0, 1.0).astype(numpy.float32).tobytes()
 
     def close(self) -> None:
+        """Close the file; the reader is not used after."""
         self._sound_file.close()

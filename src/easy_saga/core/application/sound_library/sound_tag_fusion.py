@@ -38,6 +38,8 @@ from easy_saga.core.common.text_folding import split_words
 
 
 class FusionMode(Enum):
+    """How the tags of the two models are put together: all of them, weighted, or the second checking the first."""
+
     UNION = "union"
     WEIGHTED = "weighted"
     CASCADE = "cascade"
@@ -70,6 +72,8 @@ DEFAULT_MAX_TAGS = 8
 
 @dataclass(frozen=True)
 class FusionSettings:
+    """The user's choices for the fusion of the two models' tags."""
+
     mode: FusionMode = FusionMode.CASCADE
     tagger_weight: float = DEFAULT_TAGGER_WEIGHT  # weighted mode: CED's share (0–1)
     max_tags: int = DEFAULT_MAX_TAGS

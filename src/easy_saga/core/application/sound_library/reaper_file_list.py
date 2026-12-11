@@ -28,6 +28,7 @@ def write_reaper_file_list(
 
 
 def build_reaper_file_list(library_folders: list[LibraryFolder], tags_by_path: dict[Path, list[str]]) -> str:
+    """The text of the `.ReaperFileList`: the library folders, then each sound with its tags when it has some."""
     lines = [f"PATH {quote_for_reaper(str(library_folder.path))}" for library_folder in library_folders]
     for library_folder in library_folders:
         for sound in library_folder.list_all_audio_files():

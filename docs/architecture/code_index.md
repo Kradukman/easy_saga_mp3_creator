@@ -11,12 +11,14 @@ methods (+N private) · functions · constants · connections (`sender.signal �
 Easy Saga MP3 Creator.
 
 ## src/easy_saga/__main__.py
+Allows `python -m easy_saga`: starts the app.
 - uses: app
 
 ## src/easy_saga/app.py
+The app's entry point: the Qt application, the saved theme and language, then the main window.
 - uses: i18n, ui.common.main_thread_garbage_collector, ui.common.theme.active_theme, ui.main_window
 - used by: __main__
-- functions: `main()`
+- functions: `main()`: Start the app and run it until its window closes; returns Qt's exit code.
 
 ## src/easy_saga/audio/__init__.py
 Audio files without Qt: supported formats, file information, waveform peaks, time codes.
@@ -39,7 +41,7 @@ A rush read for playing, its volume changes applied: float samples, block by blo
 - used by: ui.common.audio_playback
 - class `GainedAudioReader`: Reads an audio file as interleaved float32 frames (mono, or stereo for files of 2 channels or more).
   - methods: __init__, position_seconds, bytes_per_frame, set_gain, seek, read, close
-- functions: `no_gain()`
+- functions: `no_gain()`: The gain of a rush whose volume was never changed: 1.0 at every time.
 
 ## src/easy_saga/audio/saturation_detection.py
 Find where a recording saturates (clipping), block by block, while the file is read for its waveform.
@@ -121,21 +123,21 @@ Scan a folder of the sound library and its subfolders for audio files (no Qt; ru
 ## src/easy_saga/core/application/sound_library/reaper_database.py
 Make the sound library's file list a database of Reaper's Media Explorer.
 - used by: ui.application.sound_library.reaper_export
-- functions: `get_database_path()`; `is_database_registered()`; `register_database()`: Add the database to reaper.ini (once); False when it was already there.; `add_database_to_ini()`: reaper.ini's text with the database listed in the Media Explorer, or None if it is already listed.
+- functions: `get_database_path()`: Where Reaper keeps the sound library's Media Explorer database, in its resource folder.; `is_database_registered()`: True when Reaper's `reaper.ini` already lists the sound library's database.; `register_database()`: Add the database to reaper.ini (once); False when it was already there.; `add_database_to_ini()`: reaper.ini's text with the database listed in the Media Explorer, or None if it is already listed.
 - constants: DATABASE_FILE_NAME, DATABASE_TITLE
 
 ## src/easy_saga/core/application/sound_library/reaper_file_list.py
 The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text file), with the tags.
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.common.file_writing, core.reaper.reaper_text
 - used by: ui.application.sound_library.reaper_export
-- functions: `write_reaper_file_list()`: Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file.; `build_reaper_file_list()`
+- functions: `write_reaper_file_list()`: Write every sound of the library folders, with its tags (`tags_by_path`), through a temporary file.; `build_reaper_file_list()`: The text of the `.ReaperFileList`: the library folders, then each sound with its tags when it has some.
 - constants: DESCRIPTION_TAG_COUNT, SOUND_GENRE
 
 ## src/easy_saga/core/application/sound_library/sound_glossary.py
 French words of sound design (file names, the script's sound-design lines), in English: the language CLAP and
 - uses: core.common.text_folding
 - used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.common.sound_analysis_settings
-- class `WordKind`
+- class `WordKind`: What a word of the glossary names: a sound, an ambience, a voice, an action, a place…
 - functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
 - constants: BUILT_IN_GLOSSARY_PATH, GENERIC_WORDS
 
@@ -143,8 +145,8 @@ French words of sound design (file names, the script's sound-design lines), in E
 Choose the tags of a sound from what both models heard (no model here: their scores only).
 - uses: core.common.text_folding
 - used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
-- class `FusionMode`
-- class `FusionSettings`
+- class `FusionMode`: How the tags of the two models are put together: all of them, weighted, or the second checking the first.
+- class `FusionSettings`: The user's choices for the fusion of the two models' tags.
 - class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
 - functions: `choose_tags()`: The sound's tags, best first: the name's words, then the audio tags (those agreeing with the name first).; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0.
 - constants: CLAP_SPREAD, CLAP_THRESHOLD, UNION_TAGGER_THRESHOLD, WEIGHTED_THRESHOLD, CASCADE_CANDIDATE_THRESHOLD, CASCADE_CANDIDATE_COUNT, CASCADE_CLAP_AGREEMENT, CASCADE_TAGGER_SURE, TAG_SEPARATOR, NAME_AGREEMENT, NAME_RESCUE_AGREEMENT, NAME_RESCUE_TAGGER, NAME_RESCUE_CLAP, UNSUPPORTED_TAGGER_SURE, UNSUPPORTED_CLAP_SURE, IGNORED_LABELS, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
@@ -161,7 +163,7 @@ A sound's final tags: what both models heard checked against its name (`sound_ta
 The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
 - uses: core.common.vectors
 - used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
-- class `TagCorrection`
+- class `TagCorrection`: What the user changed in a sound's tags: the tags added and those removed.
   - methods: is_empty
 - class `CorrectionExamples`: The corrected sounds of the library with their CLAP vectors, to find the ones close to a sound at once.
   - methods: __init__, find_close
@@ -191,7 +193,7 @@ The configuration used now, by every thread of the app. Read a value when it is 
 Every version of the configuration files, beside them: config/history/<file>/<date and time>_<reason>.toml.
 - uses: core.common.configuration.loading, core.common.file_writing
 - used by: ui.common.configuration_files
-- class `VersionReason`
+- class `VersionReason`: Why a version of a configuration file was kept in its history.
 - class `ConfigurationVersion`: A kept version; `reason`: what put the file in this state.
 - functions: `list_versions()`: The versions of a file of this configuration folder, the newest first.; `keep_loaded_versions()`: Each file of the folder as it is now, when it is not the last version kept.; `keep_version()`: The file as it is now.
 - constants: HISTORY_FOLDER_NAME
@@ -202,9 +204,9 @@ Read the configuration files: the shipped values, then the user's personal ones,
 - used by: core.common.configuration.active, core.common.configuration.history, ui.common.configuration_files
 - class `ConfigurationError`: A shipped file is damaged or not whole.
 - class `ConfigurationProblem`: What cannot be used in a file: `place` is "table.name", a table, or "" for the whole file.
-- class `LoadedConfiguration`
+- class `LoadedConfiguration`: A configuration as read from its files, with the problems found in them (wrong or missing values).
 - class `ReadFile`: The values of a file that can be used, and its problems.
-- functions: `list_file_names()`: The configuration files, without ".toml".; `get_file_path()`; `load_configuration()`: Each level changes the values of the one before.; `read_shipped_file()`: Every value of a shipped file.; `read_configuration_file()`: What can be used in a file (`file_name`: which configuration it is, "rushes").
+- functions: `list_file_names()`: The configuration files, without ".toml".; `get_file_path()`: The path of the configuration file `file_name` (rushes, finish) in `folder`.; `load_configuration()`: Each level changes the values of the one before.; `read_shipped_file()`: Every value of a shipped file.; `read_configuration_file()`: What can be used in a file (`file_name`: which configuration it is, "rushes").
 - constants: SHIPPED_FOLDER, CONFIGURATION_FOLDER_NAME, FORMAT_VERSION
 
 ## src/easy_saga/core/common/configuration/rules_signature.py
@@ -215,26 +217,26 @@ A short text for the rules a saved result was computed with: empty for those of 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
 - used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.finish_settings
-- class `MatchingRules`
-- class `CoverageRules`
-- class `PossibleTakeRules`
-- class `ImprovisationRules`
-- class `VoiceRules`
-- class `VolumeRules`
-- class `SaturationRules`
-- class `RushesConfiguration`
-- class `AlignmentRules`
-- class `PlacementRules`
-- class `TimingRules`
-- class `FinishVoiceRules`
-- class `FinishConfiguration`
+- class `MatchingRules`: rushes.toml [matching]: when a clip is a good, bad or partial take of a dialog, and how clips are joined.
+- class `CoverageRules`: rushes.toml [coverage]: when a dialog counts as said only in passing (a stray dialog).
+- class `PossibleTakeRules`: rushes.toml [possible_takes]: when a clip is split into several takes, and how far the search looks.
+- class `ImprovisationRules`: rushes.toml [improvisation]: when a clip is an improvisation or a variation of a dialog.
+- class `VoiceRules`: rushes.toml [voices]: how the voices of a rush are told apart and grouped.
+- class `VolumeRules`: rushes.toml [volume]: the limits of a rush's volume changes.
+- class `SaturationRules`: rushes.toml [saturation]: when a recording saturates, and how saturated runs are merged.
+- class `RushesConfiguration`: The values of rushes.toml, one field per table.
+- class `AlignmentRules`: finish.toml [alignment]: how the finished episode's transcript is aligned with the script's dialogs.
+- class `PlacementRules`: finish.toml [placement]: where interjections and sound lines are placed in the finished episode.
+- class `TimingRules`: finish.toml [timing]: how long a subtitle stays, how long its lines are, and when lines are grouped.
+- class `FinishVoiceRules`: finish.toml [voices]: how a character's voice is recognized in the finished episode.
+- class `FinishConfiguration`: The values of finish.toml, one field per table.
 - class `Configuration`: One field per file.
 - constants: COMPUTER_FILES
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
 - used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, ml.model_result_cache, ui.episode.finish.srt_page, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
-- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`; `write_json_atomically()`; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
+- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`).; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
@@ -329,7 +331,7 @@ The voice of each line heard in the finished episode: a signature per line (the 
 - used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.project.project_model, core.project.transcript_storage, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
 - class `HeardVoices`: The signature of each heard line (rows of `signatures`, in the lines' order), the lines' times, and the voice
   - methods: is_for
-- functions: `build_heard_voices()`
+- functions: `build_heard_voices()`: The voices heard in the finished episode: one signature per subtitle segment, with its times.
 
 ## src/easy_saga/core/episode/finish/mp3_tags.py
 The tags of an MP3 file (ID3), read and written with mutagen.
@@ -355,9 +357,9 @@ When the script's sounds are heard in the finished episode: character sounds, so
 Listen to the finished episode for a sound of the script, with CLAP (the sound library's sound-and-words model).
 - uses: audio.speech_audio, core.application.sound_library.file_name_words, core.common.configuration.sections, ml.clap_audio_features
 - used by: core.episode.finish.final_analysis, ui.episode.finish.final_analysis_runner
-- class `AudioEmbedder`
+- class `AudioEmbedder`: A model turning a sound into a vector comparable with texts (CLAP's audio side).
   - methods: embed_audio
-- class `TextEmbedder`
+- class `TextEmbedder`: A model turning texts into vectors comparable with sounds (CLAP's text side).
   - methods: embed
 - class `ClapSoundScorer`: A `SoundScorer` (`non_spoken_placement`) for one audio file; remembers the windows it has heard.
   - methods: __init__, score_windows (+3 private)
@@ -366,7 +368,7 @@ Listen to the finished episode for a sound of the script, with CLAP (the sound l
 The user's changes to the finished episode's subtitles, as in the Rushes' transcript: each returns new subtitles.
 - uses: core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
 - used by: ui.episode.finish.subtitle_editor
-- functions: `with_row_text()`; `with_row_times()`: The row shown from `start` to `end` (swapped when given the other way).; `with_rows_speaker()`; `with_rows_kind()`; `with_rows_checked()`: Checked (seen and accepted) or not; a row checked or unchecked is kept when the analysis runs again.; `without_row()`; `with_added_row()`: A new empty dialog row from `start` to `end` (a passage selected on the waveform), to be typed.; `with_rows_joined()`: The row and the next one as one: from the first's start to the latest end, their texts one after the other,; `can_split_row()`: The time is inside the row and its text has two words or more to share out.; `with_row_split()`: The row cut in two at `at_seconds`; its words shared out by the time on each side (both keep the speaker).; `with_row_linked()`: The row shows this line of the script (its text, speaker and kind), at the row's time.; `with_row_unlinked()`: The row is not a line of the script any more: it shows what was heard (or keeps its text when nothing was).
+- functions: `with_row_text()`: The subtitles with the text of one row replaced (spaces around it removed).; `with_row_times()`: The row shown from `start` to `end` (swapped when given the other way).; `with_rows_speaker()`: The subtitles with those rows given to `speaker`.; `with_rows_kind()`: The subtitles with those rows of kind `kind` (dialog, sound…).; `with_rows_checked()`: Checked (seen and accepted) or not; a row checked or unchecked is kept when the analysis runs again.; `without_row()`: The subtitles without one row.; `with_added_row()`: A new empty dialog row from `start` to `end` (a passage selected on the waveform), to be typed.; `with_rows_joined()`: The row and the next one as one: from the first's start to the latest end, their texts one after the other,; `can_split_row()`: The time is inside the row and its text has two words or more to share out.; `with_row_split()`: The row cut in two at `at_seconds`; its words shared out by the time on each side (both keep the speaker).; `with_row_linked()`: The row shows this line of the script (its text, speaker and kind), at the row's time.; `with_row_unlinked()`: The row is not a line of the script any more: it shows what was heard (or keeps its text when nothing was).
 
 ## src/easy_saga/core/episode/finish/subtitle_timing.py
 The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
@@ -485,7 +487,7 @@ The plugin chains of an episode: the effects on each character's folder track, e
   - methods: target
 - class `EpisodeChains`: One episode's chains, with what the user calls it ("Episode 2").
 - class `FoundChain`: The plugins a row uses in an episode, and the episode they come from ("" when they are its own or none).
-- functions: `build_place_target()`; `find_own_chain()`: The episode's own chain for this row, or None.; `find_plugin_chain()`: The plugins of a row in an episode: its own chain; else, when `is_reused`, the closest earlier episode's.; `list_reusable_chains()`: The other episodes with a chain of their own for this row (not empty), in project order.; `with_chain()`: The chains with this row's replaced (added when new). An empty chain is kept: the row then has no plugins in
+- functions: `build_place_target()`: The target of a place's chain.; `find_own_chain()`: The episode's own chain for this row, or None.; `find_plugin_chain()`: The plugins of a row in an episode: its own chain; else, when `is_reused`, the closest earlier episode's.; `list_reusable_chains()`: The other episodes with a chain of their own for this row (not empty), in project order.; `with_chain()`: The chains with this row's replaced (added when new). An empty chain is kept: the row then has no plugins in
 - constants: CHARACTER_FOLDER_SETUP_ID
 
 ## src/easy_saga/core/episode/montage/reaper_backups.py
@@ -525,7 +527,7 @@ Tidying a Reaper project being edited: each character's clips gathered on the fe
 - class `AskedTrack`: A track or folder to remove that carries effects, sends or automation: removed only if the user says so.
 - class `_TidyNode`: A track of the tidied project: its index in the project (None: new), its track, its folder's tracks; whether
 - class `TidyingPlan`: The project tidied, before the user's answer about `asked_tracks`.
-- class `TidyingSummary`
+- class `TidyingSummary`: What tidying a Reaper project changed, in numbers, to tell the user.
 - class `_Context`: The project being tidied and the choices: decides what each folder is and packs it.
   - methods: __init__, recognize, is_characters_folder, build_nodes, pack_folder, pack_tracks, keep (+3 private)
 - functions: `recognize_track_kind()`: The kind a name says ("Musique 2": Music), the user's saved kinds first; NONE when unknown.; `get_track_kind_key()`: How a track's kind is saved: its name folded, without its number ("Bruitages 2" → "bruitages").; `list_project_tracks()`: Every track and folder, in order, with its kind: a character's folder without its inside (packed with it).; `plan_tidying()`: The project packed; the tracks to remove that carry effects, sends or automation are asked about.; `apply_tidying()`: The tidied project, keeping the asked tracks in `kept_indexes`, and what changed.; `find_characters_folder()`: The project's folder holding the characters' folders ("Characters", "Personnages"…), at any depth (a Places; `build_backup_path()`: Where a Reaper project is copied before it is tidied: the Easy Saga project's backups of the episode.; `choose_tidied_project_path()`: The new project written next to the original: "<name> tidied.rpp" ("<name> tidied 2.rpp" if taken).
@@ -610,13 +612,13 @@ Tell the improvisations of a rush from the talk around the takes, after the link
 The linking of the clips as the linking process runs it: that process has its own memory, so the configuration is
 - uses: core.common.configuration.active, core.common.configuration.sections, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.dialog_linking
-- functions: `link_clips_with()`
+- functions: `link_clips_with()`: Link the clips in another process: the configuration is sent with the work.
 
 ## src/easy_saga/core/episode/rushes/linking_signature.py
 What a linking of the clips was computed from, in one short text: the same signature at the next opening means the
 - uses: core.common.configuration.active, core.common.configuration.rules_signature, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.dialog_linking
-- functions: `compute_linking_signature()`
+- functions: `compute_linking_signature()`: The signature of everything a linking reads (see the module's docstring).
 
 ## src/easy_saga/core/episode/rushes/new_clip_linking.py
 A new clip linked at once, and the lines that seem to be one take, without reading the whole script.
@@ -632,10 +634,10 @@ A new clip linked at once, and the lines that seem to be one take, without readi
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
 - uses: core.common.configuration.active, core.common.configuration.sections
 - used by: core.episode.montage.montage_plan, core.episode.montage.rush_tracks, core.project.project_model, core.project.project_storage, ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.audio_player_block, ui.common.audio_volume, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
-- class `GainPassage`
+- class `GainPassage`: A passage of a rush whose volume the user changed, by `gain_db` decibels.
 - class `RushGain`: The passages of a rush whose volume was changed, in time order (0 dB elsewhere).
   - methods: is_changed
-- functions: `with_gain_added()`: `delta_db` added to the gain between `start_seconds` and `end_seconds` (clamped to ±24 dB).; `with_gain_reset()`: The span between `start_seconds` and `end_seconds` back to 0 dB.; `get_gain_factors()`: The linear factor (1.0 at 0 dB, about 2.0 at +6 dB) at each time.; `get_gain_db_at()`: The gain in dB at one time (0 dB outside the changed passages).; `apply_gain_to_peaks()`: The peaks as heard with the gain (clipped to full scale), and True where the gain makes them clip.; `is_gain_changed_between()`
+- functions: `with_gain_added()`: `delta_db` added to the gain between `start_seconds` and `end_seconds` (clamped to ±24 dB).; `with_gain_reset()`: The span between `start_seconds` and `end_seconds` back to 0 dB.; `get_gain_factors()`: The linear factor (1.0 at 0 dB, about 2.0 at +6 dB) at each time.; `get_gain_db_at()`: The gain in dB at one time (0 dB outside the changed passages).; `apply_gain_to_peaks()`: The peaks as heard with the gain (clipped to full scale), and True where the gain makes them clip.; `is_gain_changed_between()`: True when a changed passage overlaps the time range.
 
 ## src/easy_saga/core/episode/rushes/rush_transcript.py
 The transcript of a rush (speech to text): whether it still matches the audio file, the user's edits, and what
@@ -645,7 +647,7 @@ The transcript of a rush (speech to text): whether it still matches the audio fi
 - class `ClipLink`: The script dialog line a clip is a take of: its index and its text, so the link follows script edits; `part`:
 - class `ClipMarks`: What is known about one clip; the user's choices are never replaced by the automatic linking.
 - class `RushTranscript`: Everything said in a rush, with time codes.
-- functions: `build_rush_transcript()`: A transcript of `rush_path` as the file is now (its size and modification time are kept).; `is_transcript_current()`: True when the audio file is still there, unchanged since it was transcribed.; `is_outtake()`: True when clip `row` is set aside (never a take). Its kind decides first: Outtake or Blooper (the user's, or; `list_voices()`: The voices found in the rush, in order (none before they are found).; `with_clip_voices()`: The voices just found, one per clip: a new grouping, so no voice is an outtake yet, no pair decided.; `with_voices_merged()`: The two voices are one person: the merged voice's clips take the kept voice (its number, and its Plays /; `with_voices_said_different()`: The user says the two voices are two people: the pair is not proposed for a merge again.; `with_voice_as_outtakes()`: The user says `voice` is not playing (its clips become outtakes), or is playing again.; `with_clip_voice()`: The user puts clip `row` in another voice (it was grouped wrong): it follows that voice, outtake or not.; `with_added_segment()`: The transcript with `segment` inserted in time order (after the lines starting at the same time), and its row.; `with_segment_text()`: The transcript with the text of line `row` corrected (its times unchanged).; `with_segment_times()`: The transcript with clip `row` trimmed or extended (its row stays the same).; `with_segments_joined()`: Clips `first_row` to `last_row` made one (a dialog said with pauses): from the first start to the last end,; `with_segment_split()`: Clip `row` cut in two at `at_seconds` (inside it). Its text is cut at the word in the same proportion of the; `with_clip_marks()`; `with_clip_kind()`: The user chose the kind of take of clip `row` (None: no kind); the automatic linking keeps it.; `with_clip_linked()`: The user linked clip `row` to this dialog; the automatic linking keeps it.; `with_clip_unlinked()`: The user says clip `row` is a take of no dialog; it stays so. Its automatic kind goes with the link,; `without_segment()`: The transcript without line `row` (and its marks).; `resolve_clip_link()`: Where the linked dialog is in the script now (`dialog_texts`: each dialog's text by its first line index):
+- functions: `build_rush_transcript()`: A transcript of `rush_path` as the file is now (its size and modification time are kept).; `is_transcript_current()`: True when the audio file is still there, unchanged since it was transcribed.; `is_outtake()`: True when clip `row` is set aside (never a take). Its kind decides first: Outtake or Blooper (the user's, or; `list_voices()`: The voices found in the rush, in order (none before they are found).; `with_clip_voices()`: The voices just found, one per clip: a new grouping, so no voice is an outtake yet, no pair decided.; `with_voices_merged()`: The two voices are one person: the merged voice's clips take the kept voice (its number, and its Plays /; `with_voices_said_different()`: The user says the two voices are two people: the pair is not proposed for a merge again.; `with_voice_as_outtakes()`: The user says `voice` is not playing (its clips become outtakes), or is playing again.; `with_clip_voice()`: The user puts clip `row` in another voice (it was grouped wrong): it follows that voice, outtake or not.; `with_added_segment()`: The transcript with `segment` inserted in time order (after the lines starting at the same time), and its row.; `with_segment_text()`: The transcript with the text of line `row` corrected (its times unchanged).; `with_segment_times()`: The transcript with clip `row` trimmed or extended (its row stays the same).; `with_segments_joined()`: Clips `first_row` to `last_row` made one (a dialog said with pauses): from the first start to the last end,; `with_segment_split()`: Clip `row` cut in two at `at_seconds` (inside it). Its text is cut at the word in the same proportion of the; `with_clip_marks()`: The transcript with the marks of one clip replaced.; `with_clip_kind()`: The user chose the kind of take of clip `row` (None: no kind); the automatic linking keeps it.; `with_clip_linked()`: The user linked clip `row` to this dialog; the automatic linking keeps it.; `with_clip_unlinked()`: The user says clip `row` is a take of no dialog; it stays so. Its automatic kind goes with the link,; `without_segment()`: The transcript without line `row` (and its marks).; `resolve_clip_link()`: Where the linked dialog is in the script now (`dialog_texts`: each dialog's text by its first line index):
 - constants: SET_ASIDE_KINDS, NOT_TAKE_KINDS, NO_MARKS
 
 ## src/easy_saga/core/episode/rushes/script_dialogs.py
@@ -671,7 +673,7 @@ Group the clips of a rush by voice, from their voice signatures (one normalised 
 Voices of a rush that may be one person: the grouping can split an actor in two (a shout, another tone).
 - uses: core.common.configuration.active, core.common.configuration.sections, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.rush_voices_panel, ui.episode.rushes.similar_voices_panel
-- class `VoiceSimilarityVerdict`
+- class `VoiceSimilarityVerdict`: Whether two voices of a rush are the same actor, two people, or unsure.
 - class `SimilarVoicePair`: Two voices of a rush that may be the same person.
   - methods: list_shared_speakers
 - functions: `find_similar_voice_pairs()`: Every pair of the rush's voices not said different, the most alike first.
@@ -686,9 +688,9 @@ Analysis of a loaded script: writing convention, line types, directions, user an
 Second opinion of local AI models on the directions the keyword rules could not decide.
 - uses: core.common.vectors, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
 - used by: ui.common.ai_models, ui.episode.script.ai_refinement_controller, ui.episode.script.script_highlighter
-- class `TextEmbedder`
+- class `TextEmbedder`: A model giving the vector of a text (the AI refinement's embeddings).
   - methods: embed
-- class `LabelReranker`
+- class `LabelReranker`: A model giving how well each label answers a question (the AI refinement's re-ranking).
   - methods: rank_labels
 - class `TypeExample`: A direction text and its type, used as a reference for the similarity step.
 - class `TypeScore`: How close a direction is to the examples of one type.
@@ -774,7 +776,7 @@ Who really speaks: the user's decisions about character names, applied on top of
 - used by: core.episode.script.character_rename, core.episode.script.character_suggestions, core.project.episode_state, core.project.project_characters, core.project.project_model, core.project.project_storage, ui.episode.script.character_renaming, ui.episode.script.character_review.character_overview, ui.episode.script.script_corrections
 - class `CharacterDecisions`: All the user's decisions about characters (immutable: each change makes a new object).
   - methods: with_merge, without_merges_into, with_split, without_split, with_dismissed_pair, with_dismissed_shared_name, with_group_name, with_line_speakers, without_line_speakers
-- functions: `list_merged_variants()`: The names merged into `kept_name` by the user, also through a chain (Joey -> Jo -> Joe).; `without_unused_merges()`: Forget the merges of names no cue uses anymore: such a name, typed again later, is a new character.; `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.; `sorted_name_pair()`; `reanchor_line_speakers()`: Follow the lines after an edit of the text: a line inserted above moves the group lines' choices below it
+- functions: `list_merged_variants()`: The names merged into `kept_name` by the user, also through a chain (Joey -> Jo -> Joe).; `without_unused_merges()`: Forget the merges of names no cue uses anymore: such a name, typed again later, is a new character.; `is_group_name()`: True for "Tous", "Tout le monde", "Everyone"… and the names the user marked as groups.; `resolve_speaker_names()`: Characters really speaking a line: chosen group speakers, else split parts, each merged.; `apply_character_decisions()`: Return a copy of the analysis where each line lists the characters really speaking it.; `character_decisions_to_json()`: Convert the decisions to a JSON-ready dictionary.; `character_decisions_from_json()`: Rebuild saved decisions; malformed parts are ignored, stale group line choices dropped.; `sorted_name_pair()`: The two names in alphabetical order: a pair saved the same whatever the order given.; `reanchor_line_speakers()`: Follow the lines after an edit of the text: a line inserted above moves the group lines' choices below it
 
 ## src/easy_saga/core/episode/script/character_rename.py
 Rename a character inside a script's text and the user's character decisions.
@@ -912,7 +914,7 @@ How a line looks on the page of a word processor export (Word, LibreOffice): one
 What the user decided about a script line is saved with the line's index and text: the one place that finds the
 - uses: core.episode.script.script_line
 - used by: core.episode.rushes.rush_transcript, core.episode.script.analysis.type_corrections, core.episode.script.character_identity, core.episode.script.script_structure, core.episode.sound_design.sound_recommendations, ui.common.episode_selection
-- functions: `is_line_unchanged()`; `find_anchored_index()`: The saved line now: its index if its text is still there, else the nearest index with the same text.; `match_unchanged_lines()`: Old line index -> new line index, for the lines whose text did not change.
+- functions: `is_line_unchanged()`: True when the line is still at `line_index` with the same text.; `find_anchored_index()`: The saved line now: its index if its text is still there, else the nearest index with the same text.; `match_unchanged_lines()`: Old line index -> new line index, for the lines whose text did not change.
 
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
@@ -921,7 +923,7 @@ The line types of a script and what each one is and does: the one place for logi
 - class `LineSounds`: The sounds a line of the script has.
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
-- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`; `is_place_type()`; `is_dialog_type()`; `is_scene_heading_type()`; `is_direction_type()`; `is_indication_type()`; `is_note_type()`
+- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`: True for a type naming a character (a cue).; `is_place_type()`: True for a type naming a place.; `is_dialog_type()`: True for a type of spoken line.; `is_scene_heading_type()`: True for a scene heading's type.; `is_direction_type()`: True for a direction's type (None: not a direction).; `is_indication_type()`: True for an indication's type.; `is_note_type()`: True for a note's type.
 - constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
 ## src/easy_saga/core/episode/script/loaded_script.py
@@ -1029,7 +1031,7 @@ One line (paragraph) of a script, with the layout clues needed to classify it.
 Questions about the lines of an analyzed script: is it a cue, who speaks, which editor element holds it.
 - uses: core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_structure
 - used by: core.project.episode_state, ui.episode.script.character_actions, ui.episode.script.script_line_selection, ui.episode.script.script_picks
-- class `ScriptLineLookup`
+- class `ScriptLineLookup`: Questions about the script's lines (their types, speakers, places), for the editor's line or element.
   - methods: get_line, is_cue_line, list_speakers, list_speakers_of_element, get_first_speaker, find_cue_line_of, find_speech_at, element_to_line, line_to_element, element_to_line_position, move_ranges_to_elements, find_cue_element_indexes (+1 private)
 
 ## src/easy_saga/core/episode/script/script_overview.py
@@ -1064,7 +1066,7 @@ The user's formatting of the script: letters, a character's name, a setup's cues
 - class `FormatRun`: The user's formatting of a part of a line: [start, end) of its text.
 - class `EpisodeFormatting`: The formatting rules of one episode (the letters' own formats are in the lines).
   - methods: is_layout_modified, with_type_format, without_type_formats, with_character_format, with_setup_format
-- functions: `clip_format_runs()`: The parts of the runs inside [start, end), with offsets from `start` (a line cut into elements).; `text_format_to_json()`: Only the attributes that are set.; `text_format_from_json()`: Unknown or malformed attributes are ignored.; `format_runs_to_json()`; `format_runs_from_json()`; `episode_formatting_to_json()`; `episode_formatting_from_json()`: The saved rules; a missing or malformed part is empty (unknown line types are skipped).
+- functions: `clip_format_runs()`: The parts of the runs inside [start, end), with offsets from `start` (a line cut into elements).; `text_format_to_json()`: Only the attributes that are set.; `text_format_from_json()`: Unknown or malformed attributes are ignored.; `format_runs_to_json()`: The runs as JSON values: [start, end, format] each.; `format_runs_from_json()`: The runs read back from JSON values; anything else gives none.; `episode_formatting_to_json()`: The episode's formats as JSON values: per line type, per character, per recording setup.; `episode_formatting_from_json()`: The saved rules; a missing or malformed part is empty (unknown line types are skipped).
 
 ## src/easy_saga/core/episode/sound_design/__init__.py
 The sound design of an episode: its sound cues by scene and ambiance (the library recommends sounds).
@@ -1096,7 +1098,7 @@ The sounds proposed for each sound cue of an episode, and the user's choices: sa
   - methods: is_added_by_user
 - class `CueRecommendations`: The recommendations of one cue (its line when last saved), and the sounds the user removed from them.
   - methods: count_to_use, list_paths, with_suggestions, with_more, with_added, with_to_use, without
-- functions: `find_cue_recommendations()`: The recommendations of the cue on this line: same index and text, else the nearest saved line with this text; `put_cue_recommendations()`: Save a cue's recommendations, at its line now (in place of the ones found for it).; `sound_recommendations_to_json()`; `sound_recommendations_from_json()`: The saved recommendations (an episode saved before them has none).
+- functions: `find_cue_recommendations()`: The recommendations of the cue on this line: same index and text, else the nearest saved line with this text; `put_cue_recommendations()`: Save a cue's recommendations, at its line now (in place of the ones found for it).; `sound_recommendations_to_json()`: The recommendations as JSON values, for the episode file.; `sound_recommendations_from_json()`: The saved recommendations (an episode saved before them has none).
 
 ## src/easy_saga/core/project/__init__.py
 Project: several episodes (scripts and their analysis), the global characters and the layouts, saved in a folder.
@@ -1125,7 +1127,7 @@ The Finish feature's part of an episode file: the finished episode's audio, its 
 Actors of the saga: who voices which character, and how to reach them.
 - uses: core.project.project_model
 - used by: ui.project.actors.actors_page, ui.project_controller
-- functions: `with_actor_added()`: A new actor; returns the project and the new actor's id.; `with_actor_changed()`: Replace the actor with the same id (name, contacts, notes).; `with_actor_removed()`: Remove an actor; the characters they played are not cast any more.; `with_character_actor()`: Cast a character ("" removes their actor).; `list_actor_characters()`: The characters this actor plays, in project order.; `find_actor()`
+- functions: `with_actor_added()`: A new actor; returns the project and the new actor's id.; `with_actor_changed()`: Replace the actor with the same id (name, contacts, notes).; `with_actor_removed()`: Remove an actor; the characters they played are not cast any more.; `with_character_actor()`: Cast a character ("" removes their actor).; `list_actor_characters()`: The characters this actor plays, in project order.; `find_actor()`: The project's actor of that id, or None.
 - constants: SUGGESTED_CONTACT_KINDS
 
 ## src/easy_saga/core/project/project_characters.py
@@ -1167,13 +1169,13 @@ Recording setups of a character: "Jerefa" and "Jerefa VO" are one character, rec
 - class `CharacterLine`: One speech of a character, in one episode.
 - class `SetupSuggestion`: A marker that may be a recording setup of the character.
 - class `EpisodeRecordingSetups`: The recording setups as one episode's Characters view shows them.
-- functions: `normalize_marker()`: The identity of a marker: "(V.O.)" -> "vo", "Au Téléphone," -> "au telephone".; `list_character_lines()`: Every speech of the character in the saga, in episode order, with its markers and setup.; `list_lines_of_characters()`: The lines of several characters at once (each episode's structure is built once), by character id.; `count_setup_lines()`: Number of lines per setup id ("" for the normal voice).; `list_episode_recording_setups()`: Split the saga-wide lines of the characters by episode (no new analysis), with their suggestions.; `find_line_setup()`: The setup of a speech with these markers, None for the normal voice.; `suggest_recording_setups()`: Markers that may be setups: repeated, or usual setup words; not already decided. Most frequent first.; `with_setup_created()`: A new setup of the character, meaning this marker.; `with_marker_added_to_setup()`: This marker also means an existing setup ("V.O." for the "VO" setup).; `with_marker_as_staging()`: Not a setup: the actor records it like the normal voice (it stays an indication for the montage).; `with_setup_renamed()`; `with_setup_removed()`: Remove a setup: its lines go back to the normal voice and its markers are suggested again.
+- functions: `normalize_marker()`: The identity of a marker: "(V.O.)" -> "vo", "Au Téléphone," -> "au telephone".; `list_character_lines()`: Every speech of the character in the saga, in episode order, with its markers and setup.; `list_lines_of_characters()`: The lines of several characters at once (each episode's structure is built once), by character id.; `count_setup_lines()`: Number of lines per setup id ("" for the normal voice).; `list_episode_recording_setups()`: Split the saga-wide lines of the characters by episode (no new analysis), with their suggestions.; `find_line_setup()`: The setup of a speech with these markers, None for the normal voice.; `suggest_recording_setups()`: Markers that may be setups: repeated, or usual setup words; not already decided. Most frequent first.; `with_setup_created()`: A new setup of the character, meaning this marker.; `with_marker_added_to_setup()`: This marker also means an existing setup ("V.O." for the "VO" setup).; `with_marker_as_staging()`: Not a setup: the actor records it like the normal voice (it stays an indication for the montage).; `with_setup_renamed()`: The project with a character's recording setup renamed; a blank name changes nothing.; `with_setup_removed()`: Remove a setup: its lines go back to the normal voice and its markers are suggested again.
 
 ## src/easy_saga/core/project/transcript_storage.py
 The rushes' transcripts in the project folder: one .srt file each, listed in the episode file.
 - uses: audio.srt_file, core.common.file_writing, core.episode.finish.heard_voices, core.episode.rushes.rush_transcript, core.project.project_model
 - used by: core.project.finish_storage, core.project.project_storage
-- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `final_voices_to_json()`: The episode file's entry for the finished episode's voices (None when none).; `read_final_voices()`: The voices listed in an episode file (None when none, or their file is unreadable: computed again).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `read_word_span()`: A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts).; `get_final_srt_file_name()`; `get_final_voices_file_name()`
+- functions: `rush_transcripts_to_json()`: The episode file's list of transcripts (their .srt files are written by `write_transcript_files`).; `final_transcript_to_json()`: The episode file's entry for the finished episode's transcript (its .srt is written by; `write_transcript_files()`: Write the episode's .srt files (each to a temporary file first, then renamed over the old one).; `final_voices_to_json()`: The episode file's entry for the finished episode's voices (None when none).; `read_final_voices()`: The voices listed in an episode file (None when none, or their file is unreadable: computed again).; `read_final_transcript()`: The finished episode's transcript listed in an episode file (None when none, or its .srt is unreadable: it; `read_rush_transcripts()`: The transcripts listed in an episode file, read from their .srt files (unreadable ones are left out).; `delete_removed_transcript_files()`: Delete the .srt files no episode lists any more (removed rushes or episodes).; `read_word_span()`: A part of a dialog saved as [first, last] (none for a damaged entry, or one saved before parts).; `get_final_srt_file_name()`: The file name of the finished episode's subtitles.; `get_final_voices_file_name()`: The file name of the voices heard in the finished episode.
 - constants: TRANSCRIPTS_FOLDER_NAME
 
 ## src/easy_saga/core/reaper/__init__.py
@@ -1212,7 +1214,7 @@ A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
 ## src/easy_saga/core/reaper/reaper_install.py
 Reaper on this computer: where it keeps its settings, plugin lists, presets and Media Explorer databases (its
 - used by: ui.application.sound_library.reaper_export, ui.common.reaper.reaper_settings
-- functions: `find_reaper_resource_folder()`: Where Reaper keeps its settings and plugin lists on this system (`sys.platform`, the home folder, the; `get_reaper_resource_folder()`: Reaper's resource folder on this computer (it may not exist: Reaper not installed).; `is_reaper_installed()`; `is_reaper_running()`: Whether a Reaper process runs on this computer (False when it cannot be told).
+- functions: `find_reaper_resource_folder()`: Where Reaper keeps its settings and plugin lists on this system (`sys.platform`, the home folder, the; `get_reaper_resource_folder()`: Reaper's resource folder on this computer (it may not exist: Reaper not installed).; `is_reaper_installed()`: True when the folder is Reaper's resource folder (it holds `reaper.ini`).; `is_reaper_running()`: Whether a Reaper process runs on this computer (False when it cannot be told).
 
 ## src/easy_saga/core/reaper/reaper_osc.py
 Reaper's OSC messages (Open Sound Control), as it sends them to a device set up in Preferences ▸ Control/OSC/web.
@@ -1319,9 +1321,9 @@ The AI model files: where they come from, where they are stored, and their downl
 Remember what the models answered, so reopening a script never runs them again.
 - uses: core.common.file_writing
 - used by: ui.common.ai_models, ui.common.sound_models
-- class `TextEmbedderModel`
+- class `TextEmbedderModel`: A text embedding model with its name (the cache's key).
   - methods: embed
-- class `LabelRerankerModel`
+- class `LabelRerankerModel`: A label re-ranking model with its name (the cache's key).
   - methods: rank_labels
 - class `ModelResultCache`: Answers of the models, loaded from and saved to `cache_path`. Thread-safe.
   - methods: __init__, get, put, save
@@ -1333,13 +1335,13 @@ Remember what the models answered, so reopening a script never runs them again.
 ## src/easy_saga/ml/onnx_session.py
 ONNX models and their tokenizers loaded one way: on the CPU, with the number of cores the user chose.
 - used by: ml.clap_model, ml.label_reranker, ml.text_embedder
-- functions: `build_cpu_session()`: `cpu_thread_count` None: onnxruntime's own choice (every core).; `load_tokenizer()`
+- functions: `build_cpu_session()`: `cpu_thread_count` None: onnxruntime's own choice (every core).; `load_tokenizer()`: The tokenizer of a model, from its `tokenizer.json`.
 
 ## src/easy_saga/ml/sound_analysis.py
 Analyse one sound of the library with both models: CED's AudioSet labels and CLAP's closeness to every word of
 - uses: audio.speech_audio, ml.clap_audio_features, ml.clap_model, ml.sound_tagger
 - used by: ui.common.sound_models
-- class `WordEmbedder`
+- class `WordEmbedder`: A model giving the vector of a word or a sentence (to compare tags with words).
   - methods: embed
 - class `SoundModelScores`: What both models heard in a sound.
 - functions: `analyze_sound()`: Both models' best scores for the sound (raises av.FFmpegError if the file cannot be read).
@@ -1385,11 +1387,12 @@ Voice signatures of the clips of a rush: one vector per clip, close for clips sa
 ## src/easy_saga/ml/word_translation.py
 Propose the English of French words with the local LLM (Qwen, the AI analysis' label model).
 - used by: ui.application.sound_library.unknown_words_box
-- class `BriefAnswerer`
+- class `BriefAnswerer`: A language model answering in a few words (the translation of a word).
   - methods: answer_briefly
 - functions: `propose_english_words()`: Background task: a proposal for each word ("" when none), each sent as soon as it is found.
 
 ## src/easy_saga/ui/__init__.py
+PySide6 windows, tabs and widgets only (no business logic), by level: application, project, episode, then feature.
 
 ## src/easy_saga/ui/appearance_controller.py
 The look chosen by the user: theme, appearance (System / Light / Dark) and accent color (a window collaborator).
