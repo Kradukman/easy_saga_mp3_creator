@@ -108,8 +108,23 @@ def _list_units() -> list[CodeUnit]:
                 complexity = 1 + sum(isinstance(sub_node, _BRANCH_NODES) for sub_node in ast.walk(node))
                 units.append(CodeUnit(get_module_name(path), node.name, node.lineno, node.end_lineno - node.lineno + 1, complexity))
             elif isinstance(node, ast.ClassDef):
-                units.append(CodeUnit(get_module_name(path), f"class {node.name}", node.lineno, node.end_lineno - node.lineno + 1, 0))
+                code_line_count = node.end_lineno - node.lineno + 1 - _count_docstring_lines(node)
+                units.append(CodeUnit(get_module_name(path), f"class {node.name}", node.lineno, code_line_count, 0))
     return units
+
+
+def _count_docstring_lines(class_node: ast.ClassDef) -> int:
+    """The lines of the docstrings in a class (its own and its methods'): a class's size is its code, so documenting
+    it never pushes it over the limit."""
+    docstring_line_count = 0
+    for node in ast.walk(class_node):
+        if not isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) or not node.body:
+            continue
+        first_statement = node.body[0]
+        if isinstance(first_statement, ast.Expr) and isinstance(first_statement.value, ast.Constant):
+            if isinstance(first_statement.value.value, str):
+                docstring_line_count += first_statement.end_lineno - first_statement.lineno + 1
+    return docstring_line_count
 
 
 def _print_report() -> None:
