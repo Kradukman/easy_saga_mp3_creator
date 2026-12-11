@@ -37,6 +37,7 @@ _WORDS_SIGNATURE_LENGTH = 8
 
 
 def get_fusion_settings() -> FusionSettings:
+    """The saved fusion of the two sound models' tags, with the user's own words."""
     saved_mode = QSettings().value(FUSION_MODE_SETTING, FusionMode.CASCADE.value)
     fusion_mode = next((mode for mode in FusionMode if mode.value == saved_mode), FusionMode.CASCADE)
     return FusionSettings(
@@ -48,6 +49,7 @@ def get_fusion_settings() -> FusionSettings:
 
 
 def set_fusion_settings(fusion_mode: FusionMode, tagger_weight: float, max_tags: int) -> None:
+    """Save the fusion of the two sound models' tags."""
     QSettings().setValue(FUSION_MODE_SETTING, fusion_mode.value)
     QSettings().setValue(TAGGER_WEIGHT_SETTING, tagger_weight)
     QSettings().setValue(MAX_TAGS_SETTING, max_tags)
@@ -60,18 +62,22 @@ def get_own_words() -> tuple[str, ...]:
 
 
 def set_own_words(words_text: str) -> None:
+    """Save the user's own words for the sound tags."""
     QSettings().setValue(OWN_WORDS_SETTING, words_text)
 
 
 def get_glossary_text() -> str:
+    """The user's glossary as typed (French word = English word, one per line)."""
     return QSettings().value(GLOSSARY_SETTING, "")
 
 
 def set_glossary_text(glossary_text: str) -> None:
+    """Save the user's glossary as typed."""
     QSettings().setValue(GLOSSARY_SETTING, glossary_text)
 
 
 def get_user_glossary() -> dict[str, str]:
+    """The user's glossary: each French word with its English word."""
     return parse_user_glossary(get_glossary_text())
 
 

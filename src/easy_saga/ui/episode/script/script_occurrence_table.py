@@ -106,7 +106,7 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
             and bool(self._occurrences[index.row()].speaker_name)
         )
 
-    def data(self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: QModelIndex | QPersistentModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         occurrence = self._occurrences[index.row()]
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return self._get_column_text(occurrence, index.column())
@@ -114,7 +114,7 @@ class ScriptOccurrenceTableModel(QAbstractTableModel):
             return get_type_color(occurrence.element_type, self._is_dark)
         return None
 
-    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
+    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if orientation != Qt.Orientation.Horizontal or role != Qt.ItemDataRole.DisplayRole:
             return None
         return (self.tr("Scene"), self.tr("Character"), self.tr("Setup"), self.tr("Text"))[section]
@@ -198,6 +198,7 @@ class ScriptOccurrenceTable(QTableView):
         return [self.occurrence_model.get_occurrence(row) for row in sorted(selected_rows)]
 
     def get_occurrence_at(self, proxy_index: QModelIndex) -> ScriptOccurrence | None:
+        """The occurrence of a shown row, or None."""
         if not proxy_index.isValid():
             return None
         return self.occurrence_model.get_occurrence(self._sort_proxy_model.mapToSource(proxy_index).row())

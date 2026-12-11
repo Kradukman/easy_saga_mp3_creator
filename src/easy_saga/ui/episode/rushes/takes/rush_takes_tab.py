@@ -112,9 +112,11 @@ class RushTakesTab(DockableArea):
         return self.character_combo.currentData()
 
     def select_rush(self, rush_path: str | None) -> None:
+        """Show the takes of that rush (None: every rush)."""
         self.rush_combo.setCurrentIndex(max(0, self.rush_combo.findData(rush_path)))
 
     def select_character(self, speaker: str | None) -> None:
+        """Show the takes of that character (None: every character)."""
         self.character_combo.setCurrentIndex(max(0, self.character_combo.findData(speaker)))
 
     def set_shown_kinds(self, shown_kinds: set[TakeKind | None]) -> None:

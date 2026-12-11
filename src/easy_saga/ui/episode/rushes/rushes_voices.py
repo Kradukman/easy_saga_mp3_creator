@@ -39,6 +39,7 @@ class RushesVoices(QObject):
         self._voices.cancelled.connect(self._on_cancelled)
 
     def follow_block(self, block: RushBlock) -> None:
+        """Find the voices of that rush's block when it asks, cancel when it asks."""
         panel = block.voices_panel
         panel.find_requested.connect(partial(self._start, block))
         panel.cancel_requested.connect(partial(self._voices.cancel, block.rush_path))
@@ -58,6 +59,7 @@ class RushesVoices(QObject):
                 self._start(block)
 
     def forget_block(self, block: RushBlock) -> None:
+        """Cancel the voices of a block that is removed."""
         self._voices.cancel(block.rush_path)
 
     def _start(self, block: RushBlock) -> None:

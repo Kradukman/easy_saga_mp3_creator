@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QModelIndex, Qt, Signal
-from PySide6.QtGui import QColor, QKeyEvent, QKeySequence, QPalette, QShortcut
+from PySide6.QtGui import QColor, QKeyEvent, QKeySequence, QPalette, QShortcut, QStandardItem
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QMenu
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -58,6 +58,7 @@ class TranscriptRow:
 
     @property
     def is_set_aside_by_voice(self) -> bool:
+        """True when the clip is set aside because of its voice (not by the user)."""
         return self.is_outtake and (self.is_kind_automatic or self.kind is None)
 
     @property
@@ -110,6 +111,7 @@ class RushTranscriptView(DataTable):
     # ----- Rows -------------------------------------------------------------------------
 
     def set_segments(self, segments: tuple[SubtitleSegment, ...]) -> None:
+        """Show the transcript's lines, one row each."""
         self._highlighted_row = -1
         self._split_takes = []  # the rows are new
         self._segment_starts = [segment.start_seconds for segment in segments]
@@ -168,7 +170,7 @@ class RushTranscriptView(DataTable):
 
     # ----- What the panel asks ----------------------------------------------------------
 
-    def item(self, row: int, column: int):
+    def item(self, row: int, column: int) -> QStandardItem:
         """The cell of a transcript row (its text, tooltip, font…), whatever the sort."""
         return self.get_source_item(row, column)
 
@@ -209,9 +211,11 @@ class RushTranscriptView(DataTable):
         self.select_row(row)
 
     def copy_time_codes(self, row: int) -> None:
+        """Copy the row's start and end times."""
         QApplication.clipboard().setText(self._get_time_codes(self.rows[row]))
 
     def copy_line(self, row: int) -> None:
+        """Copy the row's times and text."""
         line = self.rows[row]
         QApplication.clipboard().setText(f"{self._get_time_codes(line)}  {line.text}")
 

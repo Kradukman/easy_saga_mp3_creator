@@ -35,6 +35,7 @@ def build_selection_mime_data(document: QTextDocument, text_cursor: QTextCursor)
 
 
 def has_elements(mime_data: QMimeData) -> bool:
+    """True when the clipboard holds script elements copied in the app."""
     return mime_data.hasFormat(ELEMENTS_MIME_TYPE)
 
 

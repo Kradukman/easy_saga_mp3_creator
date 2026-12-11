@@ -54,4 +54,5 @@ AREA_KEYS = frozenset(_TITLES)
 
 
 def get_area_title(area_key: str) -> str:
+    """The translated title of an area."""
     return QCoreApplication.translate("AreaTitles", _TITLES[area_key])

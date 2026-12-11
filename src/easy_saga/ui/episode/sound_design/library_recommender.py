@@ -37,6 +37,8 @@ def search_user_library(query_words: tuple[str, ...], excluded_paths: set[str]) 
 
 
 class LibraryRecommender(QObject):
+    """Searches the sound library for a sound cue, in the background."""
+
     search_finished = Signal(object, str, object)  # SoundCue, SUGGEST or SUGGEST_OTHERS, LibrarySearch
     search_failed = Signal(object, str)  # SoundCue, error message
 

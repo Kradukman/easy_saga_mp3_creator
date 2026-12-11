@@ -17,14 +17,17 @@ class SelectionLayers:
         self._find_selections: list[QTextEdit.ExtraSelection] = []
 
     def set_highlight_selections(self, highlight_selections: list[QTextEdit.ExtraSelection]) -> None:
+        """Replace the highlights' layer and draw the layers again."""
         self._highlight_selections = highlight_selections
         self._draw()
 
     def set_playhead_selections(self, playhead_selections: list[QTextEdit.ExtraSelection]) -> None:
+        """Replace the playhead's layer and draw the layers again."""
         self._playhead_selections = playhead_selections
         self._draw()
 
     def set_find_selections(self, find_selections: list[QTextEdit.ExtraSelection]) -> None:
+        """Replace the find bar's layer and draw the layers again."""
         self._find_selections = find_selections
         self._draw()
 

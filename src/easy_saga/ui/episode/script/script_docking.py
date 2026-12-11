@@ -10,6 +10,8 @@ if TYPE_CHECKING:
 
 
 class ScriptDocking(QObject):
+    """The Script feature's pages opened elsewhere: their menus, drags and the toolbars that follow the text."""
+
     def __init__(self, script_tab: "ScriptTab") -> None:
         super().__init__(script_tab)
         self._tab = script_tab

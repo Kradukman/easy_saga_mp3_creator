@@ -31,6 +31,8 @@ _LARGEST_SCREEN_SHARE = 0.9
 
 
 class SoundAnalysisDialog(QDialog):
+    """Tools ▸ Sound analysis…: the sound models, how the tags are chosen, and the Reaper database."""
+
     reaper_export_requested = Signal()  # "Write Reaper database now"
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -52,6 +54,7 @@ class SoundAnalysisDialog(QDialog):
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_dialog(self) -> None:
+        """Show the dialog in front, as tall as its boxes need within the screen."""
         self.models_box.show_state()
         if not self.isVisible():  # the height its boxes need, within the screen
             content_height = self.scroll_area.widget().sizeHint().height() + _BUTTON_ROW_HEIGHT

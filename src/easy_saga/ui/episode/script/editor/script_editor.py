@@ -21,6 +21,7 @@ from PySide6.QtGui import (
     QFont,
     QKeyEvent,
     QMouseEvent,
+    QResizeEvent,
     QTextBlock,
     QTextBlockFormat,
     QTextCharFormat,
@@ -179,6 +180,7 @@ class ScriptEditor(QTextEdit):
         return read_inline_type(text_cursor.charFormat()) or read_line_state(text_cursor.block()).element_type
 
     def has_pending_change(self) -> bool:
+        """True when an edit waits to be analysed."""
         return self._change_timer.isActive()
 
     def flush_pending_change(self) -> None:
@@ -324,7 +326,7 @@ class ScriptEditor(QTextEdit):
 
     # ----- Events ---------------------------------------------------------------
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         fit_line_wrap(self, self._page_layout.text_width)
         contents_rect = self.contentsRect()

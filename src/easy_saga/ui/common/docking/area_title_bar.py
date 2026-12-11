@@ -24,6 +24,8 @@ _UNDOCK_SYMBOL = "⧉"
 
 
 class AreaTitleBar(QFrame):
+    """The slim bar of an area: its name, undock and put back buttons, dragged to dock it elsewhere."""
+
     def __init__(self, area: "DockableArea") -> None:
         super().__init__()
         self._area = area

@@ -26,13 +26,16 @@ def get_text_wrap_notifier() -> _TextWrapNotifier:
 
 
 def is_text_wrapped() -> bool:
+    """True when the tables wrap long texts (saved)."""
     return bool(QSettings().value(_WRAP_SETTING, False, type=bool))
 
 
 def set_text_wrapped(is_wrapped: bool) -> None:
+    """Save whether the tables wrap long texts, and tell every table."""
     QSettings().setValue(_WRAP_SETTING, is_wrapped)
     get_text_wrap_notifier().wrap_changed.emit(is_wrapped)
 
 
 def get_wrap_action_text() -> str:
+    """The translated text of the wrap action."""
     return QCoreApplication.translate("TextWrap", "Wrap long texts")

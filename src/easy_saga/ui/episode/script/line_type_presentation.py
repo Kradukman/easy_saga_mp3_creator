@@ -74,6 +74,7 @@ def get_type_plural_name(element_type: ScriptElementType) -> str:
 
 
 def get_type_style(element_type: ScriptElementType) -> LineTypeStyle:
+    """The look of a line type (color, icon)."""
     return _STYLES[element_type]
 
 

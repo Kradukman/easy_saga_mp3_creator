@@ -58,6 +58,7 @@ class RushCharactersTab(DockableArea):
         return len({speaker for dialog_line in dialog_lines for speaker in dialog_line.speakers})
 
     def select_character(self, speaker: str) -> None:
+        """Choose that character in the episode."""
         self.dialog_lists.select_character(speaker)
 
     def choose_dialog(self, row: int) -> None:

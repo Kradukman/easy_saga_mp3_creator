@@ -76,6 +76,7 @@ class AiRefinementController(QObject):
         return True
 
     def is_running(self) -> bool:
+        """True while the AI refinement runs."""
         return self._cancel_event is not None
 
     def _on_progress(self, reviewed_count: int, total_count: int) -> None:

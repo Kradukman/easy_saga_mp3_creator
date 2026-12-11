@@ -26,6 +26,8 @@ _TEXT_BEFORE_ROLE = Qt.ItemDataRole.UserRole  # the tag's text before the edit (
 
 
 class SoundTagsEditor(QWidget):
+    """The tags of the selected sounds, edited in place: change, Add, Delete."""
+
     tags_edited = Signal(list, list)  # (removed tags, added tags)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -62,6 +64,7 @@ class SoundTagsEditor(QWidget):
         self._show_buttons_state()
 
     def get_tags(self) -> list[str]:
+        """The tags shown, each once, the blank ones left out."""
         texts = [self.tag_list.item(index).text().strip() for index in range(self.tag_list.count())]
         return list(dict.fromkeys(text for text in texts if text))
 
@@ -73,6 +76,7 @@ class SoundTagsEditor(QWidget):
         self.tag_list.editItem(new_item)
 
     def delete_selected_tags(self) -> None:
+        """Remove the selected tags; `tags_edited` when some were removed."""
         selected_items = self.tag_list.selectedItems()
         removed_tags = [item.text() for item in selected_items if item.text()]
         for item in selected_items:

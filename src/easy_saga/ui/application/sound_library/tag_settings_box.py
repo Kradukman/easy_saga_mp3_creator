@@ -43,6 +43,8 @@ _GLOSSARY_SAVE_DELAY_MS = 800
 
 
 class TagSettingsBox(QGroupBox):
+    """How the tags are chosen: the fusion of both models, CED's weight, the most tags, the user's words."""
+
     tags_changed = Signal()  # the mode, the weight or the number of tags changed: show the tags again
     words_changed = Signal()  # the user's words changed: the sounds are to be analysed again
 

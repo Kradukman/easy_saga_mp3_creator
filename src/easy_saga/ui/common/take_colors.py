@@ -72,10 +72,12 @@ def list_feature_kinds(feature: TakeColorFeature | None) -> tuple[TakeKind, ...]
 
 
 def read_are_take_colors_shared() -> bool:
+    """True when the take colors are the same in every project (saved)."""
     return QSettings().value(TAKE_COLORS_SHARED_SETTING, True, bool)
 
 
 def save_are_take_colors_shared(is_shared: bool) -> None:
+    """Save whether the take colors are shared, and tell the app."""
     QSettings().setValue(TAKE_COLORS_SHARED_SETTING, is_shared)
     get_take_colors_notifier().colors_changed.emit()
 

@@ -10,6 +10,8 @@ from easy_saga.ui.common.line_sounds.line_sounds_source import LineSoundsSource
 
 
 class LineSoundsArea(DockableArea):
+    """The area of the chosen script lines and their sounds, following the episode's selection."""
+
     def __init__(self, area_key: str, selection: EpisodeSelection) -> None:
         self.panel = LineSoundsPanel()
         super().__init__(area_key, content=self.panel)
@@ -18,6 +20,7 @@ class LineSoundsArea(DockableArea):
         selection.lines_changed.connect(lambda _lines: self._show_lines())
 
     def add_source(self, source: LineSoundsSource) -> None:
+        """Add a kind of sounds to show; the lines are shown again."""
         self.panel.sources.append(source)
         source.changed.connect(self._refresh)
         self._show_lines()

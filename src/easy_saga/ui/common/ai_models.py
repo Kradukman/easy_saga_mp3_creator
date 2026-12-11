@@ -73,10 +73,12 @@ def get_models_folder() -> Path:
 
 
 def are_ai_models_downloaded() -> bool:
+    """True when the script analysis' AI models are on disk."""
     return are_models_downloaded(get_models_folder())
 
 
 def count_processor_cores() -> int:
+    """The number of processor cores (at least 1): the most threads an analysis may use."""
     return max(1, os.cpu_count() or 1)
 
 
@@ -88,6 +90,7 @@ def get_cpu_thread_count() -> int:
 
 
 def set_cpu_thread_count(thread_count: int) -> None:
+    """Save how many threads the analyses use."""
     QSettings().setValue(CPU_THREADS_SETTING, thread_count)
 
 
@@ -97,6 +100,7 @@ def is_automatic_analysis_enabled() -> bool:
 
 
 def set_automatic_analysis_enabled(is_enabled: bool) -> None:
+    """Save whether each rush added is analysed at once."""
     QSettings().setValue(AUTOMATIC_ANALYSIS_SETTING, is_enabled)
 
 
@@ -112,6 +116,7 @@ def is_automatic_completeness_enabled() -> bool:
 
 
 def set_automatic_completeness_enabled(is_enabled: bool) -> None:
+    """Save whether each rush shows its completeness at once."""
     QSettings().setValue(AUTOMATIC_COMPLETENESS_SETTING, is_enabled)
 
 
@@ -129,16 +134,19 @@ def get_matching_settings() -> MatchingSettings:
 
 
 def set_matching_settings(matching_settings: MatchingSettings) -> None:
+    """Save the user's matching settings (partial take pause, said alike similarity)."""
     settings = QSettings()
     settings.setValue(PARTIAL_TAKE_PAUSE_SETTING, matching_settings.partial_take_largest_pause_seconds)
     settings.setValue(SAID_ALIKE_SETTING, matching_settings.said_alike_letter_similarity)
 
 
 def get_automatic_completeness_text() -> str:
+    """The translated name of the automatic completeness choice."""
     return QCoreApplication.translate("AutomaticAnalysis", "Analyse completeness automatically")
 
 
 def get_automatic_completeness_tooltip() -> str:
+    """The translated tooltip of the automatic completeness choice."""
     return QCoreApplication.translate(
         "AutomaticAnalysis",
         "On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush",
@@ -146,6 +154,7 @@ def get_automatic_completeness_tooltip() -> str:
 
 
 def get_automatic_analysis_tooltip() -> str:
+    """The translated tooltip of the automatic analysis choice."""
     return QCoreApplication.translate(
         "AutomaticAnalysis",
         "On: each rush added is transcribed and its voices found. Off: click Analyse on a rush",
@@ -162,6 +171,7 @@ class MeasuredSpeed:
 
 def record_model_speed(choice_key: str, measured_speed: MeasuredSpeed) -> None:
     # Plain floats: numpy floats (summed segment times) would be pickled, and QSettings cannot read them back.
+    """Save how fast a speech model went on this computer, to estimate the next analyses."""
     QSettings().setValue(
         MODEL_SPEED_SETTING.format(choice_key),
         [float(measured_speed.audio_seconds), float(measured_speed.elapsed_seconds)],
@@ -190,6 +200,7 @@ def get_chosen_speech_model() -> SpeechModelChoice:
 
 
 def set_chosen_speech_model(choice_key: str) -> None:
+    """Save the chosen speech-to-text model."""
     QSettings().setValue(SPEECH_MODEL_SETTING, choice_key)
 
 
@@ -218,10 +229,12 @@ def get_chosen_voice_model() -> VoiceModelChoice:
 
 
 def set_chosen_voice_model(choice_key: str) -> None:
+    """Save the chosen voice model."""
     QSettings().setValue(VOICE_MODEL_SETTING, choice_key)
 
 
 def is_voice_model_downloaded() -> bool:
+    """True when the chosen voice model is on disk."""
     return is_model_downloaded(get_chosen_voice_model().spec, get_models_folder())
 
 
@@ -241,6 +254,7 @@ def is_ai_analysis_enabled() -> bool:
 
 
 def set_ai_analysis_enabled(is_enabled: bool) -> None:
+    """Save whether the script analysis uses the AI models."""
     QSettings().setValue(AI_ANALYSIS_ENABLED_SETTING, is_enabled)
 
 

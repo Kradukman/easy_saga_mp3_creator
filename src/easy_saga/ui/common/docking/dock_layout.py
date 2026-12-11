@@ -33,6 +33,8 @@ _SIDES_BEFORE = (DropSide.LEFT, DropSide.ABOVE)
 
 @dataclass(frozen=True)
 class Leaf:
+    """One area in a layout tree."""
+
     area_key: str
 
 
@@ -47,6 +49,8 @@ class Split:
 
 @dataclass(frozen=True)
 class Tabs:
+    """Areas merged as tabs, with the one shown."""
+
     children: tuple["DockNode", ...]
     current_index: int = 0
 
@@ -55,10 +59,12 @@ DockNode = Leaf | Split | Tabs
 
 
 def build_home_key(area_key: str) -> str:
+    """The key of an area's home: where it is when not undocked."""
     return _HOME_PREFIX + area_key
 
 
 def is_window_key(host_key: str) -> bool:
+    """True for the key of a window of undocked areas."""
     return host_key.startswith(_WINDOW_PREFIX)
 
 
@@ -128,6 +134,7 @@ class DockLayout:
         return home_key
 
     def is_away(self, area_key: str) -> bool:
+        """True when the area is away from its home."""
         return self.get_host_key(area_key) != build_home_key(area_key)
 
     def get_away_copy(self, area_key: str) -> str | None:
@@ -135,6 +142,7 @@ class DockLayout:
         return next((copy_key for copy_key in list_copies(area_key) if self.is_away(copy_key)), None)
 
     def list_away_keys(self) -> list[str]:
+        """The areas away from their home."""
         return [
             area_key
             for host_key, tree in self.trees.items()
@@ -143,6 +151,7 @@ class DockLayout:
         ]
 
     def list_window_keys(self) -> list[str]:
+        """The windows of undocked areas."""
         return [host_key for host_key in self.trees if is_window_key(host_key)]
 
     def get_tree(self, host_key: str) -> DockNode | None:
@@ -222,12 +231,14 @@ class DockLayout:
             self.send_home(area_key)
 
     def reset(self) -> None:
+        """Every area back home, no window left."""
         self.trees.clear()
         self.geometries.clear()
 
     # ----- Saving ------------------------------------------------------------------
 
     def to_json(self) -> str:
+        """The layout as JSON text, saved between sessions."""
         trees = {host_key: _node_to_dict(tree) for host_key, tree in self.trees.items()}
         return json.dumps({"trees": trees, "geometries": self.geometries})
 

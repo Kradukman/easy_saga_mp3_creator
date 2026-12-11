@@ -27,6 +27,7 @@ class _ProposedNames:
         self.keys: frozenset[str] = frozenset()
 
     def set_names(self, names: tuple[str, ...]) -> None:
+        """The names proposed, with their comparison keys."""
         self.names = names
         self.keys = frozenset(self.build_key(name) for name in names)
 
@@ -50,14 +51,17 @@ class LineNameCompleter(QObject):
         self.completer.activated[str].connect(self.name_chosen)
 
     def set_names(self, character_names: tuple[str, ...], place_names: tuple[str, ...]) -> None:
+        """The character and place names proposed while typing."""
         self._character_names.set_names(character_names)
         self._place_names.set_names(place_names)
         self._shown_names = None  # the model is filled again at the next proposal
 
     def is_shown(self) -> bool:
+        """True while the proposals are shown."""
         return self.completer.popup().isVisible()
 
     def hide(self) -> None:
+        """Hide the proposals."""
         self.completer.popup().hide()
 
     def propose_for(self, element_type: ScriptElementType, line_text: str) -> None:

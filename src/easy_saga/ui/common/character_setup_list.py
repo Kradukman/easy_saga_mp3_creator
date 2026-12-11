@@ -127,8 +127,8 @@ class CharacterSetupList(QWidget):
         source_index = self.proxy_model.mapToSource(proxy_index.siblingAtColumn(0))
         return self.tree_model.get_character_name_at(source_index), self.tree_model.get_setup_id_at(source_index)
 
-    def _get_character_name_at(self, proxy_index) -> str:
+    def _get_character_name_at(self, proxy_index: QModelIndex) -> str:
         return self.tree_model.get_character_name_at(self.proxy_model.mapToSource(proxy_index))
 
-    def _get_setup_id_at(self, proxy_index) -> str | None:
+    def _get_setup_id_at(self, proxy_index: QModelIndex) -> str | None:
         return self.tree_model.get_setup_id_at(self.proxy_model.mapToSource(proxy_index))

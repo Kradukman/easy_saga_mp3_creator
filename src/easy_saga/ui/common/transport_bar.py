@@ -49,6 +49,7 @@ class TransportBar(QFrame):
         follow_changes(self, on_language_change=self.retranslate)
 
     def set_playing(self, is_playing: bool) -> None:
+        """Show the bar as playing or not (the play button's text and icon)."""
         self._is_playing = is_playing
         self.retranslate()
 
@@ -59,6 +60,7 @@ class TransportBar(QFrame):
             self._show_position()
 
     def set_duration(self, seconds: float) -> None:
+        """Show the file's length."""
         self._duration_seconds = seconds
         self.retranslate()
 

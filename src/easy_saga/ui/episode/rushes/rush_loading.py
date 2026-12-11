@@ -47,6 +47,7 @@ class RushLoading(QObject):
         self.drop.stop_watching(child_widget)
 
     def is_loading(self, rush_path: Path) -> bool:
+        """True while that rush is read."""
         return rush_path in self._pending_paths
 
     def forget(self, rush_path: Path) -> None:

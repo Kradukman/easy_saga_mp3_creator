@@ -67,6 +67,7 @@ class ScriptLayoutController(QObject):
         self.apply_page_layout()
 
     def set_custom_layouts(self, custom_layouts: tuple[ScriptPageLayout, ...]) -> None:
+        """The user's own page layouts; the chosen one is applied again."""
         self._editor_toolbar.set_custom_layouts(custom_layouts)
         self.apply_page_layout()
 

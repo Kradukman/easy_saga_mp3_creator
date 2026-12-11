@@ -204,6 +204,7 @@ class _ModelRow(QObject):
         self.progress_bar.setVisible(False)
 
     def add_to(self, grid_layout: QGridLayout, first_row: int) -> None:
+        """Put the row's widgets on the grid, from `first_row` (three rows)."""
         grid_layout.addWidget(self.choice_button, first_row, 0)
         grid_layout.addWidget(self.state_label, first_row, _STATE_COLUMN)
         grid_layout.addWidget(self.action_button, first_row, _BUTTON_COLUMN)
@@ -264,6 +265,7 @@ class _ModelRow(QObject):
         )
 
     def show_state(self, error_message: str = "") -> None:
+        """Show the model's state and the button that fits (an error message when the last download failed)."""
         self._error_message = error_message
         is_downloaded = is_model_downloaded(self.model_choice.spec, get_models_folder())
         is_downloading = self._model_download.is_downloading(self.model_choice.spec)
@@ -273,6 +275,7 @@ class _ModelRow(QObject):
         self.progress_bar.setVisible(is_downloading)
 
     def show_progress(self, downloaded_bytes: int, total_bytes: int) -> None:
+        """Show the download's progress."""
         self.progress_bar.setVisible(True)
         self.progress_bar.setMaximum(max(1, total_bytes // BYTES_PER_MEGABYTE))
         self.progress_bar.setValue(downloaded_bytes // BYTES_PER_MEGABYTE)

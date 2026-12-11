@@ -101,6 +101,7 @@ class TakeColorRow(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_saved_colors(self) -> None:
+        """Show the saved color on each swatch of the row."""
         for swatch in self.swatches.values():
             swatch.show_saved_color()
 

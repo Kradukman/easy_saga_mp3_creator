@@ -32,6 +32,8 @@ DEFAULT_WIDTH_CAP = 360
 
 
 class TableBehavior(QObject):
+    """How every table of the app behaves (fitted widths, menus, copy, wrap), given to its view once."""
+
     def __init__(
         self,
         view: QTableView | QTreeView,
@@ -89,6 +91,7 @@ class TableBehavior(QObject):
             rows_signal.connect(self.schedule_fit)
 
     def schedule_fit(self, *_arguments: object) -> None:
+        """Fit the columns soon, once for several changes."""
         self._fit_timer.start()
 
     def fit_columns(self) -> None:
@@ -105,6 +108,7 @@ class TableBehavior(QObject):
         self._fit_wrapped_rows()
 
     def get_header(self) -> QHeaderView:
+        """The view's column header."""
         return self.view.header() if isinstance(self.view, QTreeView) else self.view.horizontalHeader()
 
     def build_choice_menu(self, choices: ColumnChoices, row: Row, parent: QWidget | None = None) -> QMenu:
@@ -176,11 +180,13 @@ class TableBehavior(QObject):
         wrap_action.toggled.connect(set_text_wrapped)
 
     def build_header_menu(self) -> QMenu:
+        """The menu of the column header: wrap long texts."""
         header_menu = QMenu(self.view)
         self.add_wrap_action(header_menu)
         return header_menu
 
     def copy_current_cell(self) -> None:
+        """Copy the current cell's text."""
         if self.view.currentIndex().isValid():
             QApplication.clipboard().setText(str(self.view.currentIndex().data() or ""))
 

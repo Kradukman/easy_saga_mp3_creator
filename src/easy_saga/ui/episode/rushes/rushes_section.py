@@ -61,6 +61,7 @@ class RushesSection(DockableArea):
         follow_changes(self, on_language_change=self.retranslate)
 
     def show_tab(self, tab_index: int) -> None:
+        """Show the tab at that index (brought to the front when it is open elsewhere)."""
         pages = (self.rushes_tab, self.characters_tab, self.takes_tab)
         self.tab_pages.setCurrentWidget(pages[tab_index])
         # A page open elsewhere is brought to the front: the page shown here does not change.

@@ -63,6 +63,7 @@ class SearchProxyModel(QSortFilterProxyModel):
         self.setRecursiveFilteringEnabled(is_recursive)
 
     def set_search_text(self, search_text: str) -> None:
+        """Filter the rows on that text."""
         self.beginFilterChange()
         self._search_text = search_text
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)

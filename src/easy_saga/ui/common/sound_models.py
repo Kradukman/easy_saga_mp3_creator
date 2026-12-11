@@ -29,6 +29,8 @@ _WORD_CACHE_FILE_NAME = "sound_library/clap_words_cache.json"
 
 @dataclass(frozen=True)
 class SoundModels:
+    """The sound library's models, loaded once: the tagger (CED), CLAP, the word embedder and its cache."""
+
     tagger: SoundTagger
     clap_model: ClapModel
     word_embedder: CachingTextEmbedder
@@ -39,6 +41,7 @@ _shared_sound_models: dict[tuple[Path, int], SoundModels] = {}
 
 
 def are_sound_models_downloaded() -> bool:
+    """True when every sound model is on disk."""
     return all(is_model_downloaded(model_spec, get_models_folder()) for model_spec in SOUND_MODELS)
 
 

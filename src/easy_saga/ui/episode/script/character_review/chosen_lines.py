@@ -7,6 +7,8 @@ from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrence
 
 
 class ChosenLines(QObject):
+    """The lines table and the episode's chosen dialogs, kept in step both ways."""
+
     def __init__(self, lines_table: ScriptOccurrenceTable, selection: EpisodeSelection) -> None:
         super().__init__(lines_table)
         self._lines_table = lines_table

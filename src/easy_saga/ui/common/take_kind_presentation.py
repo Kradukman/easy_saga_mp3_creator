@@ -58,6 +58,7 @@ def _build_kind_choice(take_kind: TakeKind, current_kind: TakeKind | None) -> Ch
 
 
 def get_take_kind_name(take_kind: TakeKind) -> str:
+    """The translated name of a take kind."""
     names = {
         TakeKind.GOOD: QCoreApplication.translate("TakeKind", "Good take"),
         TakeKind.BAD: QCoreApplication.translate("TakeKind", "Bad take"),

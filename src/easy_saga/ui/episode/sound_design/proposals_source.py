@@ -32,6 +32,8 @@ from easy_saga.ui.episode.sound_design.sound_cue_details import SoundCueDetails
 
 
 class ProposalsSource(LineSoundsSource):
+    """The library's sounds proposed for the script's sound lines, for the area of the chosen lines."""
+
     recommendations_changed = Signal()  # the project saves them
     script_line_requested = Signal(int)  # Show in script
 
@@ -48,9 +50,11 @@ class ProposalsSource(LineSoundsSource):
         self.recommender.search_failed.connect(self._on_search_failed)
 
     def find_recommendations(self, sound_cue: SoundCue) -> CueRecommendations | None:
+        """The sounds proposed for that cue, or None."""
         return find_cue_recommendations(self.recommendations, sound_cue.line_index, sound_cue.text)
 
     def get_status(self, sound_cue: SoundCue) -> str:
+        """What the cue's section says: searching, or the last notice."""
         if self.recommender.is_searching(sound_cue):
             return self.tr("Searching your library…")
         return self._notices.get(sound_cue, "")
@@ -124,6 +128,7 @@ class ProposalsSource(LineSoundsSource):
             self._save(changed)
 
     def add_files(self, sound_cue: SoundCue, paths: list[Path]) -> None:
+        """Add the user's files to the cue's sounds."""
         self.change(sound_cue, lambda cue: cue.with_added([str(path) for path in paths]))
 
     def _get_recommendations(self, sound_cue: SoundCue) -> CueRecommendations:

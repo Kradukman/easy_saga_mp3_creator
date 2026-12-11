@@ -12,6 +12,8 @@ from easy_saga.ui.common.retranslation import follow_changes
 
 
 class SoundModelsBox(QGroupBox):
+    """The sound models in Tools ▸ Sound analysis…: what they do, then their download."""
+
     models_downloaded = Signal()  # both models are ready: the sounds can be analysed
 
     def __init__(self) -> None:
@@ -26,9 +28,11 @@ class SoundModelsBox(QGroupBox):
         follow_changes(self, on_language_change=self.retranslate)
 
     def is_downloading(self) -> bool:
+        """True while a sound model downloads."""
         return self.download_box.is_downloading()
 
     def show_state(self) -> None:
+        """Show each model's state and the button that fits."""
         self.download_box.show_state()
 
     def retranslate(self) -> None:

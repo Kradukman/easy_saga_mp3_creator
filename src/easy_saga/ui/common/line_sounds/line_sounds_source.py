@@ -26,6 +26,8 @@ class SectionPart(QWidget):
 
 
 class LineSoundsSource(QObject):
+    """Where the sounds of one kind of script line come from; every source inherits it."""
+
     changed = Signal()  # the sounds of some lines: the sections show theirs again
 
     def has_sounds_for(self, line: ScriptSoundLine) -> bool:
@@ -33,6 +35,7 @@ class LineSoundsSource(QObject):
         raise NotImplementedError
 
     def list_sounds(self, line: ScriptSoundLine) -> list[Hashable]:
+        """The keys of the line's sounds, in the order shown."""
         raise NotImplementedError
 
     def get_player_key(self, sound: Hashable) -> Hashable:
@@ -48,6 +51,7 @@ class LineSoundsSource(QObject):
         raise NotImplementedError
 
     def get_title(self, line: ScriptSoundLine, player_count: int) -> str:
+        """The title of the line's section."""
         raise NotImplementedError
 
     def get_empty_text(self, line: ScriptSoundLine) -> str:
@@ -55,9 +59,11 @@ class LineSoundsSource(QObject):
         return ""
 
     def build_top(self, section: "LineSection") -> SectionPart | None:
+        """What the source shows above the line's players (None: nothing)."""
         return None
 
     def build_bottom(self, section: "LineSection") -> SectionPart | None:
+        """What the source shows below the line's players (None: nothing)."""
         return None
 
     def on_shown(self, line: ScriptSoundLine) -> None:

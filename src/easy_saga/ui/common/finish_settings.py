@@ -23,6 +23,7 @@ def read_is_grouping_quick_lines() -> bool:
 
 
 def save_is_grouping_quick_lines(is_grouping: bool) -> None:
+    """Save whether quick lines are grouped in one subtitle."""
     QSettings().setValue(GROUP_QUICK_LINES_SETTING, is_grouping)
 
 
@@ -33,6 +34,7 @@ def read_group_largest_lines() -> int:
 
 
 def save_group_largest_lines(line_count: int) -> None:
+    """Save the most lines a grouped subtitle holds."""
     QSettings().setValue(GROUP_LARGEST_LINES_SETTING, line_count)
 
 
@@ -43,6 +45,7 @@ def read_group_largest_seconds() -> float:
 
 
 def save_group_largest_seconds(seconds: float) -> None:
+    """Save the longest a grouped subtitle lasts."""
     QSettings().setValue(GROUP_LARGEST_SECONDS_SETTING, seconds)
 
 

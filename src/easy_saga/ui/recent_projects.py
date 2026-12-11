@@ -30,6 +30,7 @@ def list_recent_projects() -> list[Path]:
 
 
 def clear_recent_projects() -> None:
+    """Forget the recent projects."""
     QSettings().remove(RECENT_PROJECTS_SETTING)
 
 

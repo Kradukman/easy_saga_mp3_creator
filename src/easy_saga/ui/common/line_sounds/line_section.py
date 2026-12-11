@@ -13,6 +13,8 @@ from easy_saga.ui.common.theme.spacing import SPACING_M
 
 
 class LineSection(QWidget):
+    """One script line of the line sounds area: a folding section with its players."""
+
     def __init__(self, source: LineSoundsSource, line: ScriptSoundLine) -> None:
         super().__init__()
         self.source = source
@@ -43,6 +45,7 @@ class LineSection(QWidget):
 
     @property
     def players(self) -> list[AudioBlock]:
+        """The section's players, in order."""
         return list(self._players_by_key.values())
 
     def refresh(self, is_alone: bool) -> None:

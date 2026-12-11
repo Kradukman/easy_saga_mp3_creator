@@ -74,6 +74,8 @@ _DEFAULT_WINDOW_SIZE = (1300, 800)
 
 
 class MainWindow(QMainWindow):
+    """The main window: the navigation sidebar on the left, the chosen page on the right."""
+
     def __init__(self, languages: LanguageManager) -> None:
         super().__init__()
         self._languages = languages
@@ -113,6 +115,7 @@ class MainWindow(QMainWindow):
 
     @property
     def navigation_layout(self) -> NavigationLayout:
+        """Where each navigation element is: tree, tab or hidden."""
         return self.navigation.layout
 
     # ----- Pages ----------------------------------------------------------------
@@ -138,12 +141,15 @@ class MainWindow(QMainWindow):
         self.episode_pages.get_current_episode_page().show_tab(tab_index)
 
     def apply_navigation_layout(self, layout: NavigationLayout) -> None:
+        """Place the navigation elements as the layout says."""
         self.navigation.apply_layout(layout)
 
     def rename_character(self, old_name: str, new_name: str | None = None) -> None:
+        """Rename a character in the project (asking the name when not given)."""
         self.rename_flow.rename_character(old_name, new_name)
 
     def save_project_as(self) -> bool:
+        """Save the project in a file the user chooses; True when saved."""
         return self.project_files.save_project_as()
 
     def _build_pages(self) -> None:

@@ -100,9 +100,11 @@ class ScriptTab(DockableArea):
         )
 
     def get_title(self) -> str:
+        """The episode's title."""
         return self.state.title
 
     def get_source_format(self) -> str:
+        """The imported file's extension ("" for a script typed in the app)."""
         return self.state.source.file_format if self.state.source else ""
 
     def set_title(self, title: str) -> None:
@@ -168,9 +170,11 @@ class ScriptTab(DockableArea):
         self.views.go_to_script_line(line_index)
 
     def set_navigator_shown(self, is_shown: bool) -> None:
+        """Show or hide the navigator."""
         self.navigator_layout.set_shown(is_shown)
 
     def is_navigator_shown(self) -> bool:
+        """True when the navigator is shown."""
         return self.navigator_layout.is_shown()
 
     def list_scenes(self) -> list[tuple[str, int]]:
@@ -186,9 +190,11 @@ class ScriptTab(DockableArea):
         self.renaming.rename_character(old_name, new_name, other_old_names)
 
     def reassign_cue_lines(self, cue_line_indexes: list[int], new_name: str) -> None:
+        """Give those cue lines to another character."""
         self.renaming.reassign_cue_lines(cue_line_indexes, new_name)
 
     def get_focused_character_name(self) -> str:
+        """The character the user acts on (chosen or under the cursor)."""
         return self.renaming.get_focused_character_name()
 
     def start_ai_type_refinement(self) -> None:
@@ -214,15 +220,19 @@ class ScriptTab(DockableArea):
         return build_script_elements(self.state.corrected_script)
 
     def list_speakers_of_element(self, element_index: int) -> list[str]:
+        """The speakers of an editor's element."""
         return self.state.get_line_lookup().list_speakers_of_element(element_index)
 
     def get_character_names(self) -> tuple[str, ...]:
+        """The script's character names."""
         return self.state.corrected_script.character_names
 
     def get_pdf_look(self) -> tuple[ScriptPageLayout, QFont, dict[str, TextFormat], dict[str, TextFormat]]:
+        """The page layout, font and formats of the PDF."""
         return self.layout_controller.get_pdf_look()
 
     def list_proposed_character_names(self) -> tuple[str, ...]:
+        """The names proposed for a character: the script's and the project's."""
         return list_proposed_character_names(self.state.corrected_script, self.project_knowledge)
 
     def apply_character_highlight(self) -> None:

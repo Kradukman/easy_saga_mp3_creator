@@ -25,6 +25,7 @@ def load_slot_colors() -> list[str]:
 
 
 def save_slot_colors(slot_colors: list[str]) -> None:
+    """Save the colors of the highlight slots."""
     QSettings().setValue(SLOT_COLORS_SETTING, list(slot_colors))
 
 

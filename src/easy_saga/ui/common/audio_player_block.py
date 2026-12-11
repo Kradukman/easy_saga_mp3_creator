@@ -27,6 +27,8 @@ PLAYER_WAVEFORM_HEIGHT = 90
 
 
 class AudioPlayerBlock(AudioBlock):
+    """A small player for one audio file at a time, loaded in the background (see the module's docstring)."""
+
     gain_changed = Signal(object, object)  # (Path, RushGain): the sound's volume changes, once a drag is let go
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -72,6 +74,7 @@ class AudioPlayerBlock(AudioBlock):
         self.retranslate()
 
     def get_audio_path(self) -> Path | None:
+        """The file shown, or None."""
         return self._audio_path
 
     def build_waveform_menu(self) -> QMenu:

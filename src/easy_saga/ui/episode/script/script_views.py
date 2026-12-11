@@ -110,6 +110,7 @@ class ScriptViews(QObject):
             )
 
     def on_list_search_changed(self, search_text: str) -> None:
+        """Keep the list's search text and filter the lines with it."""
         self._list_search_texts[self.list_view_key] = search_text
         self._tab.occurrence_table.set_filter_text(search_text)
 

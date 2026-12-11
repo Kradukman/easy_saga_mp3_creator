@@ -101,12 +101,15 @@ class RushVoicesPanel(QWidget):
             self._show_state(self.state)
 
     def show_model_needed(self) -> None:
+        """Show that the voice model must be downloaded first."""
         self._show_state(MODEL_NEEDED)
 
     def show_waiting(self) -> None:
+        """Show that the voices wait their turn."""
         self._show_state(WAITING)
 
     def show_finding(self, percent_done: int) -> None:
+        """Show the voices being found, with the percent done."""
         self._percent_done = percent_done
         self.status_bar.show_progress(percent_done)
         self._show_state(FINDING)
@@ -227,6 +230,7 @@ class _VoiceRow(QObject):
         )
 
     def add_to(self, grid_layout: QGridLayout, row_index: int) -> None:
+        """Put the row's widgets on that row of the grid."""
         grid_layout.addWidget(self.play_button, row_index, 0)
         grid_layout.addWidget(self.description_label, row_index, 1)
         choices_layout = QHBoxLayout()
@@ -237,6 +241,7 @@ class _VoiceRow(QObject):
         grid_layout.setColumnStretch(1, 1)
 
     def remove_from(self, grid_layout: QGridLayout) -> None:
+        """Take the row's widgets off the grid and delete them."""
         for widget in (self.play_button, self.description_label, *self.choice_buttons.buttons()):
             grid_layout.removeWidget(widget)
             widget.hide()  # gone at once: the deletion waits for the event loop
@@ -244,6 +249,7 @@ class _VoiceRow(QObject):
         self.deleteLater()
 
     def show_voice(self, transcript: RushTranscript, dialog_lines: tuple[DialogLine, ...]) -> None:
+        """Show the voice's clips, its characters, and whether it plays or is set aside."""
         self._clip_count = sum(1 for clip_marks in transcript.clip_marks if clip_marks.voice == self.voice)
         self._speakers = count_takes_by_speaker(transcript, dialog_lines, self.voice)
         is_outtake_voice = self.voice in transcript.outtake_voices

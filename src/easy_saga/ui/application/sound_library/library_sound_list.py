@@ -29,6 +29,8 @@ _TAGS_COLUMN_WIDTH = 320
 
 
 class LibrarySoundList(QTreeWidget):
+    """The sounds of the folder selected in the library tree, with their tags."""
+
     sounds_analysis_requested = Signal(list)  # list[Path]: analyse these sounds, even if already analysed
     tags_edit_requested = Signal(list)  # list[Path]: correct the tags of these sounds
     current_sound_changed = Signal(object)  # Path: the sound clicked or reached with the arrow keys
@@ -84,6 +86,7 @@ class LibrarySoundList(QTreeWidget):
             self._show_tags(sound_item, sound_tags, is_tagged)
 
     def list_shown_paths(self) -> list[Path]:
+        """The sounds shown, in order."""
         return list(self._items_by_path)
 
     def mimeData(self, items: list[QTreeWidgetItem]) -> QMimeData:
@@ -100,6 +103,7 @@ class LibrarySoundList(QTreeWidget):
         self._is_analysis_available = is_available
 
     def get_selected_paths(self) -> list[Path]:
+        """The sounds selected."""
         return [path for path, item in self._items_by_path.items() if item.isSelected()]
 
     def build_context_menu(self) -> QMenu:
@@ -122,6 +126,7 @@ class LibrarySoundList(QTreeWidget):
         return [self.topLevelItem(index).text(_NAME_COLUMN) for index in range(self.topLevelItemCount())]
 
     def get_shown_tags(self, file_name: str) -> str:
+        """The tags shown for the sound of that file name."""
         return next(item.text(_TAGS_COLUMN) for item in self._items_by_path.values() if item.text(0) == file_name)
 
     def _show_tags(self, sound_item: QTreeWidgetItem, sound_tags: list[str], is_analysed: bool) -> None:

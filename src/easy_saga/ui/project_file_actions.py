@@ -29,6 +29,7 @@ class ProjectFileActions(QObject):
         project_controller.autosave_failed.connect(self._on_autosave_failed)
 
     def new_project(self) -> None:
+        """Start a new project, after asking about the unsaved changes."""
         if self.confirm_unsaved_changes():
             self._project_controller.new_project(self.tr("Untitled project"))
             self.project_shown.emit()

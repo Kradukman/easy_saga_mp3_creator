@@ -9,6 +9,8 @@ from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
 
 
 class FinalAudioPlayer(AudioPlayerBlock):
+    """The finished episode's player: its playhead followed by the subtitles, a selected passage made a subtitle."""
+
     position_changed = Signal(float)  # seconds: the playback moved
     subtitle_requested = Signal(float, float)  # (start, end) of the selected passage
 
@@ -17,6 +19,7 @@ class FinalAudioPlayer(AudioPlayerBlock):
         self.position_changed.emit(seconds)
 
     def read_playhead(self) -> float:
+        """The playhead's time, in seconds (0 before the audio is loaded)."""
         return self.playback.get_position_seconds() if self.is_loaded() else 0.0
 
     def build_waveform_menu(self) -> QMenu:

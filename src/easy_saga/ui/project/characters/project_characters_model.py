@@ -58,9 +58,11 @@ class ProjectCharactersModel(TwoLevelTreeModel):
     # ----- Reading the rows ---------------------------------------------------
 
     def get_character(self, row: int) -> ProjectCharacter:
+        """The character of that top row."""
         return self._characters[row]
 
     def get_appearances(self, row: int) -> list[CharacterAppearance]:
+        """The episodes the character of that top row appears in."""
         return self._appearances_by_id.get(self._characters[row].character_id, [])
 
     def get_character_at(self, index: ModelIndex) -> ProjectCharacter:
@@ -74,6 +76,7 @@ class ProjectCharactersModel(TwoLevelTreeModel):
         return self._list_setup_rows(self.get_character_at(index))[index.row()][0]
 
     def find_character_row(self, character_id: str) -> int | None:
+        """The top row of the character of that id, or None."""
         for row, character in enumerate(self._characters):
             if character.character_id == character_id:
                 return row
@@ -90,14 +93,14 @@ class ProjectCharactersModel(TwoLevelTreeModel):
     def columnCount(self, parent: ModelIndex = QModelIndex()) -> int:
         return len(self.header_titles)
 
-    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
+    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
             return self.header_titles[section]
         return None
 
     # ----- Cells --------------------------------------------------------------
 
-    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole, Qt.ItemDataRole.ToolTipRole):
             return None
         if not self.is_top_row(index):
@@ -197,7 +200,7 @@ class ProjectCharactersModel(TwoLevelTreeModel):
             return []
         return [(NORMAL_VOICE_SETUP_ID, None)] + [(setup.setup_id, setup) for setup in character.recording_setups]
 
-    def _get_setup_cell(self, index: ModelIndex, role: int):
+    def _get_setup_cell(self, index: ModelIndex, role: int) -> object:
         character = self.get_character_at(index)
         setup_id, setup = self._list_setup_rows(character)[index.row()]
         if index.column() == NAME_COLUMN:

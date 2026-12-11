@@ -31,6 +31,7 @@ def add_library_folder(folder_path: Path) -> bool:
 
 
 def remove_library_folder(folder_path: Path) -> None:
+    """Remove a folder from the library (saved)."""
     _write_library_folders([folder for folder in _read_library_folders() if folder != folder_path])
 
 

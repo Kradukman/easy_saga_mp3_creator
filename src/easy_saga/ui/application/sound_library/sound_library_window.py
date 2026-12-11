@@ -78,6 +78,8 @@ _TAGS_EDITOR_WIDTH = 260
 
 
 class SoundLibraryWindow(QDialog):
+    """View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged."""
+
     def __init__(self, parent: QWidget, get_script_texts: ScriptTextsGetter = lambda: ([], frozenset())) -> None:
         """`get_script_texts`: the open project's sound-design lines and characters' names (for Words to check)."""
         super().__init__(parent)
@@ -119,9 +121,11 @@ class SoundLibraryWindow(QDialog):
         self.rescan_library()
 
     def show_analysis_settings(self) -> None:
+        """Show Tools ▸ Sound analysis…."""
         self.analysis_dialog.show_dialog()
 
     def rescan_library(self) -> None:
+        """Show the library's folders and scan them again."""
         library_folders = list_library_folders()
         self.folder_tree.show_library_folders(library_folders)
         self.content.show_and_scan(library_folders)
@@ -136,6 +140,7 @@ class SoundLibraryWindow(QDialog):
         self.content.scan_new_folders(library_folders, added_folders)
 
     def analyze_all(self) -> None:
+        """Analyse the sounds of every library folder."""
         for library_folder in self.content.list_folders():
             self.analyze_folder(library_folder)
 
@@ -162,6 +167,7 @@ class SoundLibraryWindow(QDialog):
         tag_dialog.deleteLater()
 
     def is_scanning(self) -> bool:
+        """True while a folder is scanned."""
         return self.content.is_scanning()
 
     def retranslate(self) -> None:

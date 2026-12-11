@@ -192,6 +192,7 @@ class RushesTab(DockableArea):
         )
 
     def get_rush_gain(self, rush_path: Path) -> RushGain:
+        """The volume changes of that rush (none when it is not in the tab)."""
         block = self.find_block(rush_path)
         return block.volume.rush_gain if block is not None else RushGain()
 
@@ -204,10 +205,12 @@ class RushesTab(DockableArea):
                 self.rushes_changed.emit()
 
     def get_transcript(self, rush_path: Path) -> RushTranscript | None:
+        """The transcript of that rush, or None."""
         block = self.find_block(rush_path)
         return block.transcript_panel.get_transcript() if block is not None else None
 
     def find_block(self, rush_path: Path) -> RushBlock | None:
+        """The block of that rush, or None."""
         return next((block for block in self.blocks if block.rush_path == rush_path), None)
 
     def add_rush_files(self, rush_paths: list[Path]) -> None:

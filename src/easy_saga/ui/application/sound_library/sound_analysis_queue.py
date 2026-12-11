@@ -18,6 +18,8 @@ from easy_saga.ui.common.background_task import BackgroundTask
 
 
 class SoundAnalysisQueue(QObject):
+    """Analyses the library's sounds one after the other in the background, and stops on demand."""
+
     sound_analysed = Signal(object, object)  # (LibrarySound as queued, SoundAnalysis)
     progressed = Signal(int, int)  # (sounds done, sounds asked) since the queue was last empty
     finished = Signal(int)  # the queue is empty; how many sounds could not be read
@@ -31,6 +33,7 @@ class SoundAnalysisQueue(QObject):
         self._failed_count = 0
 
     def is_running(self) -> bool:
+        """True while a sound is analysed."""
         return self._running_sound is not None
 
     def add_sounds(self, sounds: list[tuple[LibrarySound, NameWords]]) -> None:

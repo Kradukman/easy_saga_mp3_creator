@@ -36,6 +36,10 @@ _SAVE_DELAY_MS = 5000
 
 
 class LibraryContent(QObject):
+    """What the sound library holds: each library folder's latest list and the sounds' analyses, saved soon after a
+    change.
+    """
+
     folder_listed = Signal(object)  # LibraryFolder: a library folder's list, saved or newly scanned
     content_changed = Signal()  # folders scanned or forgotten, sounds analysed: the counts changed
 
@@ -61,23 +65,28 @@ class LibraryContent(QObject):
         self.content_changed.emit()
 
     def scan_new_folders(self, library_folders: list[Path], added_folders: list[Path]) -> None:
+        """Forget the folders removed, scan the folders added."""
         self._forget_folders_not_in(library_folders)
         for added_folder in added_folders:
             self._start_scan(added_folder)
         self.content_changed.emit()
 
     def forget_folders_not_in(self, library_folders: list[Path]) -> None:
+        """Forget the folders no longer in the library, and save."""
         self._forget_folders_not_in(library_folders)
         self.save_soon()
         self.content_changed.emit()
 
     def is_scanning(self) -> bool:
+        """True while a folder is scanned."""
         return bool(self._running_scans)
 
     def is_listed(self, library_folder: Path) -> bool:
+        """True when the folder's list is known (saved or scanned)."""
         return library_folder in self._listed_folders
 
     def list_folders(self) -> list[LibraryFolder]:
+        """The library folders' latest lists."""
         return list(self._listed_folders.values())
 
     def list_sounds_to_analyse(self, folder: LibraryFolder, model_names: tuple[str, ...]) -> list[LibrarySound]:
@@ -140,10 +149,12 @@ class LibraryContent(QObject):
         return build_library_tagging(self._listed_folders.values(), fusion_settings)
 
     def save_soon(self) -> None:
+        """Save in a moment, once for several changes."""
         if not self._save_timer.isActive():
             self._save_timer.start()
 
     def save_now(self) -> None:
+        """Save the library's lists now."""
         self._save_timer.stop()
         save_library_index(get_library_index_path(), self.list_folders())
 

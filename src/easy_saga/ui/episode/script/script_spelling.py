@@ -45,6 +45,7 @@ class ScriptSpelling(QObject):
         self.retranslate()
 
     def set_dictionary_words(self, dictionary_words: tuple[str, ...]) -> None:
+        """The project's own words, never underlined; the spelling is checked again."""
         self._dictionary_words = dictionary_words
         self.refresh()
 

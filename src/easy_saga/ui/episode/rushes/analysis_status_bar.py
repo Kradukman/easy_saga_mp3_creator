@@ -12,6 +12,8 @@ from easy_saga.ui.common.theme.spacing import SPACING_S
 
 
 class AnalysisStatusBar(QWidget):
+    """The status row of a rush analysis: what it does, a settings link, one action button and a progress bar."""
+
     settings_requested = Signal()  # the link of the status ("Tools ▸ Rush analysis…")
     action_clicked = Signal()
 
@@ -51,4 +53,5 @@ class AnalysisStatusBar(QWidget):
             self.progress_bar.setValue(percent_done)
 
     def set_progress_visible(self, is_visible: bool) -> None:
+        """Show or hide the progress bar."""
         self.progress_bar.setVisible(is_visible)

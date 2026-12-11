@@ -24,6 +24,8 @@ _BAR_WIDTH = 220
 
 
 class EpisodePreparation(QObject):
+    """Prepares an episode's tabs the first time it is opened, in the background, so they switch at once afterwards."""
+
     def __init__(
         self,
         parent: QWidget,
@@ -69,6 +71,7 @@ class EpisodePreparation(QObject):
         QTimer.singleShot(0, self._sound_design_tab.refresh)  # its sounds listed now, not at the first click
 
     def is_done(self) -> bool:
+        """True once the episode is prepared."""
         return self._is_done
 
     def _on_preparation_changed(self) -> None:

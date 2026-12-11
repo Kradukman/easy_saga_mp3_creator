@@ -33,10 +33,13 @@ _RIGHT_ALIGNED = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 
 
 def get_kind_text(take_kind: TakeKind | None) -> str:
+    """The translated name of a take kind ("No kind" for None)."""
     return get_take_kind_name(take_kind) if take_kind is not None else QApplication.translate("TakesTable", "No kind")
 
 
 class TakesTable(QWidget):
+    """The takes of the rushes, one row per take, filtered by kind, rush and character."""
+
     take_chosen = Signal(object)  # CharacterTake, or None: another clip chosen
     kinds_chosen = Signal(list, object)  # list[CharacterTake], TakeKind or None
 
@@ -65,6 +68,7 @@ class TakesTable(QWidget):
 
     @property
     def chosen_take(self) -> CharacterTake | None:
+        """The take of the chosen row, or None."""
         return self.data_table.chosen_row
 
     def set_row_actions(self, add_row_actions: RowMenuExtender) -> None:
@@ -101,6 +105,7 @@ class TakesTable(QWidget):
             self._apply_filters()
 
     def count_shown(self) -> int:
+        """The number of takes shown."""
         return self.data_table.count_shown()
 
     def choose_clip(self, clip: tuple[str, int] | None) -> None:

@@ -30,6 +30,8 @@ def list_local_dropped_paths(event: QDragEnterEvent | QDropEvent, accepts: Calla
 
 
 class FileDrop(QObject):
+    """Watches a widget for dropped files: the paths it accepts, in the order dropped (see the module's docstring)."""
+
     files_dropped = Signal(list)  # list[Path], in the order dropped
 
     def __init__(self, drop_target: QWidget, read_paths: DroppedPathsReader) -> None:

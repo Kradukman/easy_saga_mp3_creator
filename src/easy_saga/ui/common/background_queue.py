@@ -19,6 +19,10 @@ CancelCheck = Callable[[], bool]
 
 
 class CancellableTaskQueue(QObject):
+    """Runs one background job at a time for the whole app, the others waiting their turn; each can be cancelled.
+    Subclasses give `build_task` and `on_succeeded`.
+    """
+
     waiting = Signal(object)  # key: queued behind another job
     failed = Signal(object, str)  # (key, error message)
     cancelled = Signal(object)  # key

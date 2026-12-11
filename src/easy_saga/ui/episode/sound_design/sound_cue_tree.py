@@ -26,6 +26,8 @@ _LINE_ROLE = Qt.ItemDataRole.UserRole + 2  # the script line of any row (None: n
 
 
 class SoundCueTree(DockableArea):
+    """The episode's sound cues as a tree: Scene ▸ Ambiance ▸ sound."""
+
     sound_chosen = Signal(object)  # SoundCue, or None (nothing chosen, or the chosen sound is gone)
     sound_clicked = Signal(object)  # SoundCue, also when it is the chosen one already
     script_line_requested = Signal(int)  # a row double-clicked: show this line in the script
@@ -90,6 +92,7 @@ class SoundCueTree(DockableArea):
         return texts
 
     def choose_sound_at_line(self, line_index: int) -> None:
+        """Choose the sound cue of that script line."""
         self._choose_sound_row(self._find_sound_index(lambda sound_cue: sound_cue.line_index == line_index))
 
     def choose_sound(self, sound_cue: SoundCue) -> None:

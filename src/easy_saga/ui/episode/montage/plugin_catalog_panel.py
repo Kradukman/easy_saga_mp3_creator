@@ -53,6 +53,7 @@ def encode_plugins(plugins: list[ReaperPlugin]) -> bytes:
 
 
 def decode_plugins(data: bytes) -> list[ReaperPlugin]:
+    """The plugins carried by a drag from the catalog."""
     return [
         ReaperPlugin(PluginKind(kind), name, developer, key, uid)
         for kind, name, developer, key, uid in json.loads(data.decode("utf-8"))

@@ -20,6 +20,8 @@ LINES_PER_STEP = 60
 
 
 class LineSoundsPanel(QScrollArea):
+    """The chosen script lines in script order, each with its players."""
+
     def __init__(self) -> None:
         super().__init__()
         self.sources: list[LineSoundsSource] = []
@@ -43,6 +45,7 @@ class LineSoundsPanel(QScrollArea):
 
     @property
     def players(self) -> list[AudioBlock]:
+        """Every player of the panel, section by section."""
         return [player for section in self.sections for player in section.players]
 
     def show_lines(self, lines: tuple[ScriptSoundLine, ...]) -> None:

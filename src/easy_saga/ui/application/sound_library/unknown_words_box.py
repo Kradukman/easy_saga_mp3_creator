@@ -45,6 +45,8 @@ class _ProposalSignals(QObject):
 
 
 class UnknownWordsBox(QGroupBox):
+    """Words to check: the words of file names and sound lines the glossary does not know, with proposals."""
+
     words_added = Signal(list)  # list[tuple[str, str]]: (word, english) to add to the user's glossary
 
     def __init__(self) -> None:
@@ -71,6 +73,7 @@ class UnknownWordsBox(QGroupBox):
         follow_changes(self, on_language_change=self.retranslate)
 
     def set_texts_getter(self, get_texts: TextsGetter) -> None:
+        """Give what reads the open project's sound lines and character names."""
         self._get_texts = get_texts
 
     def find_words(self) -> None:

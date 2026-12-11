@@ -32,12 +32,14 @@ class CharacterLinesTableModel(QAbstractTableModel):
         self.normal_voice_title = ""
 
     def set_lines(self, character_lines: list[CharacterLine], setup_names_by_id: dict[str, str]) -> None:
+        """Show those lines, with the names of the recording setups."""
         self.beginResetModel()
         self._character_lines = character_lines
         self._setup_names_by_id = setup_names_by_id
         self.endResetModel()
 
     def get_line(self, row: int) -> CharacterLine:
+        """The line of that row."""
         return self._character_lines[row]
 
     def rowCount(self, parent: _ModelIndex = QModelIndex()) -> int:
@@ -46,7 +48,7 @@ class CharacterLinesTableModel(QAbstractTableModel):
     def columnCount(self, parent: _ModelIndex = QModelIndex()) -> int:
         return 0 if parent.isValid() else len(self.header_titles)
 
-    def data(self, index: _ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: _ModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             return None
         character_line = self._character_lines[index.row()]
@@ -58,7 +60,7 @@ class CharacterLinesTableModel(QAbstractTableModel):
             return ", ".join(character_line.marker_texts)
         return character_line.dialog_text
 
-    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
+    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
             return self.header_titles[section]
         return None

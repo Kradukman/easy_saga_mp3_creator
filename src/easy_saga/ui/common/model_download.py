@@ -43,6 +43,7 @@ class ModelDownload(QObject):
         return is_speech_model_downloaded()
 
     def is_downloading(self, model_spec: ModelSpec) -> bool:
+        """True while the model is downloading."""
         return model_spec.name in self._cancel_events
 
     def start(self, model_spec: ModelSpec) -> None:
@@ -62,6 +63,7 @@ class ModelDownload(QObject):
         download_task.start()
 
     def cancel(self, model_spec: ModelSpec) -> None:
+        """Cancel the model's download (nothing when it is not downloading)."""
         if model_spec.name in self._cancel_events:
             self._cancel_events[model_spec.name].set()
 

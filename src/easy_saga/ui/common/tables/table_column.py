@@ -87,6 +87,7 @@ class TableColumn:
     is_wrappable: bool = False
 
     def read_sort_value(self, row: Row) -> object:
+        """What the row sorts by in the column: its sort value, else its text (any case)."""
         if self.sort_value is not None:
             return self.sort_value(row)
         return self.text(row).casefold()

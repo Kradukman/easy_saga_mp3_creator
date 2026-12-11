@@ -74,9 +74,11 @@ class MappingTab(DockableArea):
             self.show_tracks()
 
     def set_project_folder(self, project_folder: Path | None) -> None:
+        """The project's folder, where the Reaper projects are looked for."""
         self.picker.set_project_folder(project_folder)
 
     def set_generated_projects(self, project_paths: tuple[str, ...]) -> None:
+        """The Reaper projects the app made for the episode."""
         self.picker.set_generated_projects(project_paths)
 
     def show_tracks(self) -> None:

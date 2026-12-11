@@ -30,6 +30,8 @@ from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 
 
 class TakesSource(LineSoundsSource):
+    """The takes of the script's dialogs, for the area of the chosen lines: one clip block per take."""
+
     def __init__(self, rushes_tab: RushesTab, dialog_parent: QWidget) -> None:
         super().__init__(dialog_parent)
         self._rushes_tab = rushes_tab
@@ -49,10 +51,12 @@ class TakesSource(LineSoundsSource):
     # ----- Takes ------------------------------------------------------------------------
 
     def get_dialog_lines(self) -> tuple[DialogLine, ...]:
+        """The script's dialogs (read again when the rushes changed)."""
         self._read_takes()
         return self._dialog_lines
 
     def get_takes_by_dialog(self) -> dict[int, list[ClipPlace]]:
+        """The takes of each dialog, by its line index (read again when the rushes changed)."""
         self._read_takes()
         return self._takes_by_dialog
 
@@ -165,6 +169,7 @@ class TakesSource(LineSoundsSource):
         return similar_clips
 
     def has_takes(self, dialog_line: DialogLine) -> bool:
+        """True when the dialog has a take."""
         return bool(self.list_sounds(dialog_line))
 
     def _show_match(self, clip_block: ClipBlock, dialog_line: DialogLine) -> None:

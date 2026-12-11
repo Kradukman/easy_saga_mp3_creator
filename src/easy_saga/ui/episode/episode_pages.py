@@ -81,18 +81,23 @@ class EpisodePages(QStackedWidget):
         return tuple(self.get_episode_page(tab_index).get_episode() for tab_index in range(self.count()))
 
     def get_episode_page(self, page_index: int) -> EpisodePage:
+        """The page of the episode at that index."""
         return self.widget(page_index)
 
     def get_script_tab(self, page_index: int) -> ScriptTab:
+        """The Script tab of the episode at that index."""
         return self.get_episode_page(page_index).script_tab
 
     def get_current_episode_page(self) -> EpisodePage:
+        """The page of the episode shown."""
         return self.currentWidget()
 
     def get_current_script_tab(self) -> ScriptTab:
+        """The Script tab of the episode shown."""
         return self.get_current_episode_page().script_tab
 
     def get_episode_title(self, page_index: int) -> str:
+        """The title of the episode at that index."""
         return self.get_script_tab(page_index).get_title()
 
     def set_tab_choices(self, tab_sections: list[str], shown_list_views: list[str]) -> None:
@@ -129,6 +134,7 @@ class EpisodePages(QStackedWidget):
         ]
 
     def find_script_tab(self, episode_id: str) -> ScriptTab | None:
+        """The Script tab of the episode of that id, or None when it is not open."""
         episode_page = self._find_episode_page(episode_id)
         return episode_page.script_tab if episode_page is not None else None
 
@@ -147,6 +153,7 @@ class EpisodePages(QStackedWidget):
             self.setCurrentIndex((self.currentIndex() + step) % self.count())
 
     def rename_episode(self, episode_id: str, title: str) -> None:
+        """Rename the episode when it is open; a blank title changes nothing."""
         script_tab = self.find_script_tab(episode_id)
         if script_tab is not None and title.strip():
             script_tab.set_title(title.strip())
@@ -258,10 +265,12 @@ class EpisodePages(QStackedWidget):
         self.get_current_script_tab().start_ai_type_refinement()
 
     def stop_ai_type_refinement(self) -> None:
+        """Stop the AI refinement of every open episode."""
         for tab_index in range(self.count()):
             self.get_script_tab(tab_index).stop_ai_type_refinement()
 
     def close_current_episode(self) -> None:
+        """Close the episode shown."""
         self.remove_episode(self.get_current_script_tab().get_episode().episode_id)
 
     def remove_episode(self, episode_id: str) -> None:

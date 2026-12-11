@@ -9,6 +9,8 @@ from easy_saga.ui.docking_controller import DockingController
 
 
 class DockingMenu(QObject):
+    """View ▸ Undock: every area of the page shown (and every one away), ticked when it is away."""
+
     def __init__(self, undock_menu: QMenu, docking: DockingController) -> None:
         super().__init__(undock_menu)
         self._undock_menu = undock_menu
@@ -18,6 +20,7 @@ class DockingMenu(QObject):
         undock_menu.addAction("")
 
     def fill(self) -> None:
+        """Fill the menu with the areas shown or away, each ticked when away."""
         self._undock_menu.clear()
         for area in self._docking.areas.values():
             if area.isVisible() or area.is_away():

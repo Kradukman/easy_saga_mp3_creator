@@ -31,6 +31,7 @@ class SpreadCalls(QObject):
         self._waiting_calls.pop(key, None)
 
     def is_waiting(self) -> bool:
+        """True while calls wait their turn."""
         return bool(self._waiting_calls)
 
     def run_all(self) -> None:

@@ -43,6 +43,7 @@ class ScriptLoading(QObject):
             self.drop.watch(text_viewport, is_pass_through=True)  # copied lines dropped there go to the text
 
     def is_loading(self) -> bool:
+        """True while a script file is read."""
         return self._latest_requested_path is not None
 
     def forget_loading(self) -> None:

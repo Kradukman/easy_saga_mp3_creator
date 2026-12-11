@@ -118,6 +118,7 @@ class DialogLinking(QObject):
         self._start_linking()
 
     def is_running(self) -> bool:
+        """True while a linking runs or is about to start."""
         return self._is_running or self._delay_timer.isActive()
 
     def _start_linking(self) -> None:

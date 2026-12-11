@@ -124,6 +124,7 @@ class DockingController(QObject):
     # ----- Moving an area ----------------------------------------------------------------
 
     def undock(self, area_key: str, position: QPoint | None = None) -> None:
+        """Undock the area into a window of its own (moved to `position` when given)."""
         area_key = self._get_shown_copy(area_key)
         host_key = self.layout.get_host_key(area_key)
         is_already_alone = is_window_key(host_key) and self.layout.get_tree(host_key) == Leaf(area_key)
@@ -145,17 +146,20 @@ class DockingController(QObject):
         self.save()
 
     def put_back(self, area_key: str) -> None:
+        """Put the area back home, and save the layout."""
         self._capture_sizes()
         self.layout.send_copies_home(area_key)
         self._apply()
         self.save()
 
     def put_everything_back(self) -> None:
+        """Put every area back home, and save the layout."""
         self.layout.reset()
         self._apply()
         self.save()
 
     def dock(self, area_key: str, target_key: str, side: DropSide) -> None:
+        """Dock the area on a side of the target area, and save the layout."""
         area_key = self._get_shown_copy(area_key)
         self._capture_sizes()
         if self.layout.place(area_key, target_key, side):
@@ -164,6 +168,7 @@ class DockingController(QObject):
             self.save()
 
     def can_dock(self, area_key: str, target_key: str) -> bool:
+        """True when the area may be docked on the target."""
         return self.layout.can_place(area_key, target_key)
 
     def show_area(self, area_key: str, is_focus_moved: bool = True) -> None:
@@ -201,6 +206,7 @@ class DockingController(QObject):
             open_window.hide()
 
     def save(self) -> None:
+        """Save the layout, with each window's place and size."""
         for window_key, dock_window in self._windows.items():
             geometry = bytes(dock_window.saveGeometry().toBase64().data())
             self.layout.geometries[window_key] = geometry.decode("ascii")

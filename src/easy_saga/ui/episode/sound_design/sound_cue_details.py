@@ -13,6 +13,8 @@ from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class SoundCueDetails(QWidget):
+    """The chosen sound cue: its scene, ambiance, English words and Show in script."""
+
     script_line_requested = Signal(int)  # Show in script
 
     def __init__(self) -> None:

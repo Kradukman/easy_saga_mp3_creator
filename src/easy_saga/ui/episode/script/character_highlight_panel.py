@@ -134,6 +134,7 @@ class CharacterHighlightPanel(DockableArea):
         return current_item.data(_CHARACTER_NAME_ROLE) if current_item is not None else ""
 
     def clear_highlight(self) -> None:
+        """Highlight no character."""
         self.character_list.clearSelection()
 
     # ----- Events -------------------------------------------------------------

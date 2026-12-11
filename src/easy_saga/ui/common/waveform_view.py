@@ -13,6 +13,7 @@ and no outline, so only they show; the peak downsampling keeps them visible at a
 
 import numpy
 import pyqtgraph
+from pyqtgraph.GraphicsScene.mouseEvents import HoverEvent, MouseDragEvent
 from PySide6.QtCore import QPoint, QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QKeyEvent
 
@@ -44,12 +45,12 @@ class _EdgesOnlyRegion(pyqtgraph.LinearRegionItem):
     """A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
     so a drag inside it is the waveform's (a volume change, a new selection)."""
 
-    def hoverEvent(self, event) -> None:
+    def hoverEvent(self, event: HoverEvent) -> None:
         """Never claim the drag: pyqtgraph would give it to the band (which refuses it) and to nothing else.
         The edges are lines of their own: they still highlight and are still dragged."""
         self.setMouseHover(False)
 
-    def mouseDragEvent(self, event) -> None:
+    def mouseDragEvent(self, event: MouseDragEvent) -> None:
         event.ignore()
 
 
@@ -153,6 +154,7 @@ class WaveformView(pyqtgraph.PlotWidget):
         self.gain_change_requested.emit(span_start, span_end, added_db, is_finished)
 
     def clear_peaks(self) -> None:
+        """Show no waveform, the playhead at the start."""
         self._duration_seconds = 0.0
         self._peaks = None
         for curve in self._list_curves():
@@ -179,6 +181,7 @@ class WaveformView(pyqtgraph.PlotWidget):
         )
 
     def get_clip_band(self) -> tuple[float, float] | None:
+        """The start and end of the clip's band, in seconds, or None."""
         if self._clip_band is None:
             return None
         band_start, band_end = self._clip_band.getRegion()
@@ -207,6 +210,7 @@ class WaveformView(pyqtgraph.PlotWidget):
         return float(selection_start), float(selection_end)
 
     def clear_selection(self) -> None:
+        """Hide the selection."""
         self.selection.setVisible(False)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
@@ -216,6 +220,7 @@ class WaveformView(pyqtgraph.PlotWidget):
         super().keyPressEvent(event)
 
     def get_visible_time_range(self) -> tuple[float, float]:
+        """The start and end of what is shown, in seconds."""
         visible_start, visible_end = self.view_box.viewRange()[0]
         return visible_start, visible_end
 
@@ -228,9 +233,11 @@ class WaveformView(pyqtgraph.PlotWidget):
             self._follow_playhead(seconds)
 
     def zoom_in(self) -> None:
+        """Zoom in around the playhead."""
         self._zoom_around_playhead(1 / _ZOOM_STEP)
 
     def zoom_out(self) -> None:
+        """Zoom out around the playhead."""
         self._zoom_around_playhead(_ZOOM_STEP)
 
     def center_on(self, seconds: float) -> None:
@@ -240,6 +247,7 @@ class WaveformView(pyqtgraph.PlotWidget):
         self.view_box.setXRange(seconds - half_width, seconds + half_width, padding=0)
 
     def fit_whole_file(self) -> None:
+        """Show the whole file."""
         self.view_box.setXRange(0, max(self._duration_seconds, _SHORTEST_VIEW_SECONDS), padding=0)
 
     def apply_theme_colors(self) -> None:

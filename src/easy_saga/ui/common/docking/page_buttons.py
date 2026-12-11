@@ -32,6 +32,7 @@ class PageButtons(QObject):
         self.button_drag.dropped_outside.connect(self._undock_page)
 
     def watch(self, button: QWidget) -> None:
+        """Make a page's button draggable and give it the page's menu (right-click)."""
         self._buttons.append(button)
         self.button_drag.watch(button)
         button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -40,6 +41,7 @@ class PageButtons(QObject):
         )
 
     def build_page_menu(self, button: QWidget) -> QMenu:
+        """The menu of a page's button: where to move the page."""
         page_menu = QMenu(button)
         add_docking_action(page_menu, self._find_page(button))
         return page_menu

@@ -8,7 +8,9 @@
 """
 
 import pyqtgraph
+from pyqtgraph.GraphicsScene.mouseEvents import MouseClickEvent, MouseDragEvent
 from PySide6.QtCore import QPoint, QPointF, Qt, Signal
+from PySide6.QtWidgets import QGraphicsSceneWheelEvent
 
 # A horizontal swipe of one wheel step (120) moves the view by this part of its width.
 _SWIPE_STEP_FRACTION = 0.1
@@ -28,7 +30,7 @@ class WaveformViewBox(pyqtgraph.ViewBox):
         self.setMouseEnabled(x=True, y=False)
         self._is_gain_drag = False
 
-    def mouseDragEvent(self, event, axis: int | None = None) -> None:
+    def mouseDragEvent(self, event: MouseDragEvent, axis: int | None = None) -> None:
         is_pan = event.button() == Qt.MouseButton.MiddleButton or (
             event.button() == Qt.MouseButton.LeftButton and event.modifiers() & Qt.KeyboardModifier.ShiftModifier
         )
@@ -49,14 +51,14 @@ class WaveformViewBox(pyqtgraph.ViewBox):
         else:
             event.ignore()  # pyqtgraph's right-drag would zoom vertically
 
-    def mouseClickEvent(self, event) -> None:
+    def mouseClickEvent(self, event: MouseClickEvent) -> None:
         if event.button() == Qt.MouseButton.RightButton:
             event.accept()
             self.context_menu_requested.emit(event.screenPos().toPoint())
             return
         super().mouseClickEvent(event)
 
-    def wheelEvent(self, event, axis: int | None = None) -> None:
+    def wheelEvent(self, event: QGraphicsSceneWheelEvent, axis: int | None = None) -> None:
         if event.orientation() == Qt.Orientation.Horizontal:
             event.accept()
             visible_start, visible_end = self.viewRange()[0]
@@ -65,7 +67,7 @@ class WaveformViewBox(pyqtgraph.ViewBox):
             return
         super().wheelEvent(event, axis)
 
-    def _pan_with(self, event) -> None:
+    def _pan_with(self, event: MouseDragEvent) -> None:
         """Move the view by the mouse's move since the last event (time only)."""
         event.accept()
         moved_by = self.mapToView(QPointF(event.pos())) - self.mapToView(QPointF(event.lastPos()))

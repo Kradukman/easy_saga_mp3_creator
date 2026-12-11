@@ -28,6 +28,8 @@ def read_shown_kinds() -> frozenset[SubtitleKind]:
 
 
 class SubtitleKindChoices(QWidget):
+    """Which kinds of non-spoken lines the SRT holds: one check box per kind, saved."""
+
     kinds_changed = Signal(object)  # frozenset[SubtitleKind]
 
     def __init__(self) -> None:

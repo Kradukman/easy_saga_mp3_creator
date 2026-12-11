@@ -31,6 +31,7 @@ class ColorSwatch(QToolButton):
         self.show_saved_color()
 
     def show_saved_color(self) -> None:
+        """Show the saved color on the swatch, its tooltip and its menu."""
         color = self._read_color()
         self.setIcon(build_color_swatch_icon(color))
         self.setToolTip(color)

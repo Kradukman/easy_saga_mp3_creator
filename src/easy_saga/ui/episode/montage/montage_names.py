@@ -10,6 +10,7 @@ from easy_saga.core.episode.montage.montage_model import MontageNames
 
 
 def build_montage_names() -> MontageNames:
+    """The translated names the montage writes in the Reaper project (takes, tracks, folders)."""
     return MontageNames(
         good_take=QCoreApplication.translate("MontageTab", "Good take"),
         bad_take=QCoreApplication.translate("MontageTab", "Bad take"),

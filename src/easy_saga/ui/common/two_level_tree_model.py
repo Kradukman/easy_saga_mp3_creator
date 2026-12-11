@@ -12,10 +12,14 @@ _TOP_ROW_INTERNAL_ID = 0
 
 
 class TwoLevelTreeModel(QAbstractItemModel):
+    """A Qt tree model of two levels: top rows, each with child rows; subclasses give the counts and the data."""
+
     def count_top_rows(self) -> int:
+        """The number of top rows."""
         raise NotImplementedError
 
     def count_child_rows(self, top_row: int) -> int:
+        """The number of child rows of a top row."""
         raise NotImplementedError
 
     @staticmethod

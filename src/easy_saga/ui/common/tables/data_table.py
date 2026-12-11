@@ -43,6 +43,8 @@ RowColors = Callable[[Row], tuple[QColor | None, QColor | None]]  # (background,
 
 
 class DataTable(QWidget):
+    """The table of the app: rows shown by columns, sorted, filtered, searched, with the shared behavior."""
+
     row_chosen = Signal(object)  # the row, or None: another row is chosen (or none)
     row_activated = Signal(object)  # the row: double-click or Enter on a cell not edited in place
 
@@ -151,6 +153,7 @@ class DataTable(QWidget):
         self._filter_keeping_choice(lambda: self.proxy_model.set_search_text(search_text))
 
     def count_shown(self) -> int:
+        """The number of rows shown (after the filter and the search)."""
         return self.proxy_model.rowCount()
 
     def list_shown_rows(self) -> list[list[str]]:
@@ -171,6 +174,7 @@ class DataTable(QWidget):
         return texts
 
     def get_row_at(self, proxy_index: QModelIndex | QPersistentModelIndex) -> Row | None:
+        """The row of a shown index, or None."""
         return proxy_index.siblingAtColumn(0).data(_ROW_ROLE) if proxy_index.isValid() else None
 
     # ----- Columns ----------------------------------------------------------------------
@@ -183,6 +187,7 @@ class DataTable(QWidget):
             self.set_rows(self.rows)  # texts built in the language (kinds' names…)
 
     def refresh_hidden_columns(self) -> None:
+        """Hide or show each column as it asks, then fit the widths."""
         for column_number, column in enumerate(self.columns):
             self._set_column_hidden(column_number, column.is_hidden())
         self.behavior.schedule_fit()
@@ -255,12 +260,15 @@ class DataTable(QWidget):
         return self.behavior.choice_menu
 
     def fit_columns(self) -> None:
+        """Fit the columns' widths to their content."""
         self.behavior.fit_columns()
 
     def build_choice_menu(self, choices: ColumnChoices, row: Row, parent: QWidget | None = None) -> QMenu:
+        """The menu of a choice column's values for that row."""
         return self.behavior.build_choice_menu(choices, row, parent)
 
     def build_row_menu(self, row: Row) -> QMenu:
+        """The menu of a row (right-click)."""
         return self.behavior.build_row_menu(row)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
@@ -377,11 +385,13 @@ class _RowFilterModel(QSortFilterProxyModel):
         self.setRecursiveFilteringEnabled(True)  # a parent stays when one of its children is shown
 
     def set_row_filter(self, predicate: Callable[[Row], bool] | None) -> None:
+        """Show only the rows `predicate` keeps (None: every row)."""
         self.beginFilterChange()
         self._predicate = predicate
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def set_search_text(self, search_text: str) -> None:
+        """Show only the rows holding that text."""
         self.beginFilterChange()
         self._search_text = search_text.strip()
         self.endFilterChange(QSortFilterProxyModel.Direction.Rows)

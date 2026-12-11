@@ -115,6 +115,7 @@ class LayoutSaveChoicesDialog(QDialog):
         dialog_layout.addWidget(dialog_buttons)
 
     def get_choices(self) -> dict[ScriptElementType, LineTypeChoice]:
+        """Per line type, the format chosen and whether it goes into the layout."""
         return {
             element_type: (
                 type_formats[self.format_combos[element_type].currentIndex()].text_format,

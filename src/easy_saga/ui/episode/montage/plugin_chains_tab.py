@@ -78,6 +78,7 @@ class PluginChainsTab(DockableArea):
         self.show_chosen_plugins()
 
     def show_chosen_plugins(self) -> None:
+        """Show the chain of the chosen row, with where it comes from."""
         chosen_row = self.get_chosen_row()
         if chosen_row.target is None:
             self.chain_panel.set_target(chosen_row.title, None, chosen_row.note)

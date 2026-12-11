@@ -89,6 +89,7 @@ class ReaperSettingsPage(QWidget):
         self.show_status()
 
     def show_status(self) -> None:
+        """Say what the link with Reaper does: port error, receiving, listening, or off."""
         listener = get_osc_listener()
         if listener.port_error:
             text = self.tr("Port {0} can't be opened (another program uses it?): {1}").format(

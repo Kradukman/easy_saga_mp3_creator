@@ -55,6 +55,8 @@ class TagContext:
 
 
 class TagsPage(DockableArea):
+    """Finish ▸ Tags: the tags of the finished episode's MP3, proposed from the project and written on demand."""
+
     tags_changed = Signal(object)  # EpisodeTags: typed by the user or proposed
 
     def __init__(self, read_context: Callable[[], TagContext] = TagContext) -> None:
@@ -74,9 +76,11 @@ class TagsPage(DockableArea):
         self._show_tags()
 
     def get_tags(self) -> EpisodeTags | None:
+        """The tags shown, or None before any."""
         return self._tags
 
     def set_audio_path(self, audio_path: Path | None) -> None:
+        """The MP3 the tags are written to (None: none yet)."""
         self._audio_path = audio_path
         self.retranslate()
 

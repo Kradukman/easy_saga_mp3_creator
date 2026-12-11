@@ -18,6 +18,8 @@ DEFAULT_MAX_HEIGHT_RATIO = 1 / 3  # of the window's height
 
 
 class ScaledImageLabel(QLabel):
+    """A picture fitting the width it is given, keeping its proportions, sharp on HiDPI screens."""
+
     def __init__(
         self, image_path: Path, max_height_ratio: float = DEFAULT_MAX_HEIGHT_RATIO, parent: QWidget | None = None
     ) -> None:

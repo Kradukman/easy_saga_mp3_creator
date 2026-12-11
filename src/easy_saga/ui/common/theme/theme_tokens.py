@@ -52,6 +52,7 @@ class ThemeTokens:
     type_note: str
 
     def color(self, token_name: str) -> QColor:
+        """The color of a token, as a QColor."""
         return QColor(getattr(self, token_name))
 
 
@@ -72,6 +73,7 @@ class ThemeDefinition:
     fades_secondary_text: bool = True
 
     def tokens(self, is_dark: bool) -> ThemeTokens:
+        """The theme's tokens, dark or light."""
         return self.dark if is_dark else self.light
 
 

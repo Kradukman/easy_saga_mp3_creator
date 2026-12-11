@@ -185,6 +185,7 @@ class NavigationSidebar(QTreeView):
         return episode_item
 
     def find_item(self, page_key: str) -> QStandardItem | None:
+        """The tree's item of that page, or None."""
         matches = self.tree_model.match(
             self.tree_model.index(0, 0),
             _PAGE_KEY_ROLE,

@@ -65,6 +65,7 @@ class PairSuggestionsPanel(QWidget):
         raise NotImplementedError
 
     def get_texts(self) -> PairTexts:
+        """The panel's texts (title, buttons, hints): each subclass gives its own."""
         raise NotImplementedError
 
     def set_pairs(self, pairs: list) -> None:
@@ -73,6 +74,7 @@ class PairSuggestionsPanel(QWidget):
         self._rebuild_rows()
 
     def pair_count(self) -> int:
+        """The number of pairs suggested."""
         return len(self._pairs)
 
     def focus_first_pair(self) -> None:

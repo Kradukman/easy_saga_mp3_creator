@@ -21,6 +21,7 @@ def read_reaper_resource_folder() -> Path:
 
 
 def save_reaper_resource_folder(folder: str) -> None:
+    """Save Reaper's resource folder."""
     QSettings().setValue(REAPER_RESOURCE_FOLDER_SETTING, folder)
 
 
@@ -49,6 +50,7 @@ def read_is_playhead_followed() -> bool:
 
 
 def save_is_playhead_followed(is_followed: bool) -> None:
+    """Save whether the script follows Reaper's playhead, and tell the app."""
     QSettings().setValue(REAPER_FOLLOW_PLAYHEAD_SETTING, is_followed)
     get_reaper_settings_notifier().changed.emit()
 
@@ -60,5 +62,6 @@ def read_playhead_color() -> str:
 
 
 def save_playhead_color(color: str) -> None:
+    """Save the color of Reaper's playhead in the script, and tell the app."""
     QSettings().setValue(REAPER_PLAYHEAD_COLOR_SETTING, color)
     get_reaper_settings_notifier().changed.emit()

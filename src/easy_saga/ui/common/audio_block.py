@@ -23,6 +23,7 @@ it goes here; if only one kind of audio needs it (a transcript, a clip's edges, 
 """
 
 import weakref
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -89,6 +90,7 @@ def read_jump_unit() -> str:
 
 
 def save_jump_unit(unit: str) -> None:
+    """Save the unit of the arrow keys' jumps: seconds or percent."""
     QSettings().setValue(JUMP_UNIT_SETTING, unit)
 
 
@@ -99,6 +101,7 @@ def read_jump_value(unit: str) -> float:
 
 
 def save_jump_value(unit: str, value: float) -> None:
+    """Save the length of the arrow keys' jumps in that unit."""
     setting, _default, _limits = _describe_jump(unit)
     QSettings().setValue(setting, value)
 
@@ -165,7 +168,7 @@ def find_block_of_widget(widget: QWidget) -> "AudioBlock | None":
     return None
 
 
-def _install_key(owner: QWidget, key: Qt.Key, on_pressed) -> QShortcut:
+def _install_key(owner: QWidget, key: Qt.Key, on_pressed: Callable[[], None]) -> QShortcut:
     key_shortcut = QShortcut(QKeySequence(key), owner)
     key_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
     key_shortcut.activated.connect(on_pressed)
@@ -269,6 +272,10 @@ def pause_every_block() -> None:
 
 
 class AudioBlock(QFrame):
+    """A card showing and playing one audio file: header, waveform, transport bar and keys; every audio block inherits
+    it.
+    """
+
     playback_started = Signal()  # this block starts playing (every other block is paused)
     activated = Signal()  # the user acted on this block: Space now plays / pauses it
 
@@ -314,6 +321,7 @@ class AudioBlock(QFrame):
         self.transport_bar.setVisible(is_shown)
 
     def is_loaded(self) -> bool:
+        """True when the audio is loaded and shown."""
         return self._is_audio_shown
 
     def forget_audio(self) -> None:
@@ -323,6 +331,7 @@ class AudioBlock(QFrame):
         self.show_waveform(False)
 
     def pause(self) -> None:
+        """Pause the playing."""
         self.playback.pause()
 
     def jump(self, direction: int) -> None:
@@ -366,10 +375,12 @@ class AudioBlock(QFrame):
     # ----- Hooks: what a block may do otherwise -----------------------------------------
 
     def toggle_play_pause(self) -> None:
+        """Play, or pause when playing; nothing before the audio is loaded."""
         if self.is_loaded():
             self.playback.toggle_play_pause()
 
     def stop(self) -> None:
+        """Stop the playing."""
         self.playback.stop()
 
     def show_whole(self) -> None:

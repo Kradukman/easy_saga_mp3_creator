@@ -16,6 +16,8 @@ _MINIMUM_SIZE = (420, 360)
 
 
 class TagEditDialog(QDialog):
+    """Right-click sounds ▸ Edit tags…: their tags in the editor; nothing changes before OK."""
+
     def __init__(self, shown_tags: list[str], sound_count: int, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._tags_before = shown_tags

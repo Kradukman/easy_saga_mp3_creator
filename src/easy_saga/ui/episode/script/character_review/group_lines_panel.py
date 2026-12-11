@@ -30,6 +30,7 @@ class GroupLinesPanel(QWidget):
         self._rebuild_rows()
 
     def line_count(self) -> int:
+        """The number of the group's lines."""
         return len(self._group_lines)
 
     def _rebuild_rows(self) -> None:

@@ -53,6 +53,7 @@ class NavigationLayoutController(QObject):
         self.layout_changed.emit()
 
     def move_element(self, element_key: str, placement: Placement) -> None:
+        """Move the element to that placement."""
         self.apply_layout(self.layout.with_placement(element_key, placement))
 
     def show_layout_dialog(self) -> None:

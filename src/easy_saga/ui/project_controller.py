@@ -109,9 +109,11 @@ class ProjectController(QObject):
         return replace(self._project, episodes=self._episode_pages.list_episodes())
 
     def get_project_name(self) -> str:
+        """The project's name."""
         return self._project.name
 
     def get_characters(self) -> tuple[ProjectCharacter, ...]:
+        """The project's characters."""
         return self._project.characters
 
     def get_character_appearances(self) -> dict[str, list[CharacterAppearance]]:
@@ -139,9 +141,11 @@ class ProjectController(QObject):
         return character, character_lines, suggest_recording_setups(character, character_lines)
 
     def create_setup(self, character_id: str, marker: str, setup_name: str) -> None:
+        """Create a recording setup for a character, from a marker."""
         self._change_characters(with_setup_created(self._project, character_id, marker, setup_name))
 
     def add_marker_to_setup(self, character_id: str, marker: str, setup_id: str) -> None:
+        """Add a marker to a character's recording setup."""
         self._change_characters(with_marker_added_to_setup(self._project, character_id, setup_id, marker))
 
     def stage_marker(self, character_id: str, marker: str) -> None:
@@ -149,12 +153,15 @@ class ProjectController(QObject):
         self._change_characters(with_marker_as_staging(self._project, character_id, marker))
 
     def rename_setup(self, character_id: str, setup_id: str, setup_name: str) -> None:
+        """Rename a character's recording setup."""
         self._change_characters(with_setup_renamed(self._project, character_id, setup_id, setup_name))
 
     def remove_setup(self, character_id: str, setup_id: str) -> None:
+        """Remove a character's recording setup."""
         self._change_characters(with_setup_removed(self._project, character_id, setup_id))
 
     def get_actors(self) -> tuple[Actor, ...]:
+        """The project's actors."""
         return self._project.actors
 
     def add_actor(self, name: str) -> str:
@@ -165,6 +172,7 @@ class ProjectController(QObject):
         return actor_id
 
     def change_actor(self, actor: Actor) -> None:
+        """Replace an actor by its changed version; the project has unsaved changes."""
         self._project = with_actor_changed(self._project, actor)
         self._mark_project_changed()
 
@@ -177,9 +185,11 @@ class ProjectController(QObject):
         self._change_characters_and_actors(with_character_actor(self._project, character_id, actor_id))
 
     def get_page_layouts(self) -> tuple[ScriptPageLayout, ...]:
+        """The project's page layouts."""
         return self._project.page_layouts
 
     def has_unsaved_changes(self) -> bool:
+        """True when the project changed since it was saved."""
         return self._has_unsaved_changes
 
     # ----- New, open, save ----------------------------------------------------

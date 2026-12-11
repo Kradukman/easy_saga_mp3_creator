@@ -110,6 +110,7 @@ class ScriptExportDialog(QDialog):
             self.character_radio.setChecked(True)
 
     def get_choice(self) -> ExportChoice:
+        """What the user chose to export, and in which format."""
         file_format = self.format_combo.currentData()
         if self.scenes_radio.isChecked():
             checked_numbers = [

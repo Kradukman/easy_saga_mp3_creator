@@ -71,7 +71,7 @@ class CharacterSetupTreeModel(TwoLevelTreeModel):
     def columnCount(self, parent: ModelIndex = QModelIndex()) -> int:
         return COLUMN_COUNT
 
-    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if role != Qt.ItemDataRole.DisplayRole:
             return None
         if not self.is_top_row(index):
@@ -87,7 +87,7 @@ class CharacterSetupTreeModel(TwoLevelTreeModel):
             character_stats.first_scene_title,
         )[index.column()]
 
-    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole):
+    def headerData(self, section: int, orientation: Qt.Orientation, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if orientation != Qt.Orientation.Horizontal or role != Qt.ItemDataRole.DisplayRole:
             return None
         # Named context: the subclasses (Script's model) show the same translated titles.

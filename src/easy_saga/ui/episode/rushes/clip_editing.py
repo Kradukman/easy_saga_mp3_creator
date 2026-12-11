@@ -34,6 +34,8 @@ Clip = tuple[Path, int]  # (rush path, row of the clip in its transcript)
 
 
 class ClipEditing(QObject):
+    """The edits made on a take's block in Rushes ▸ Characters and Rushes ▸ Takes, in one place."""
+
     clips_changed = Signal()  # a clip was set aside, unlinked, linked or moved: the lists change
 
     def __init__(self, rushes_tab: RushesTab, dialog_parent: QWidget, list_shown_blocks: ClipBlocksGetter) -> None:

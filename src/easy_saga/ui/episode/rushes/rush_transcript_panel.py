@@ -103,9 +103,11 @@ class RushTranscriptPanel(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_transcript(self) -> RushTranscript | None:
+        """The rush's transcript, or None before the analysis."""
         return self._transcript
 
     def show_transcript(self, transcript: RushTranscript) -> None:
+        """Show the transcript and its clips' marks."""
         self._transcript = transcript
         self.transcript_view.set_segments(transcript.segments)
         self._show_clip_marks()
@@ -123,6 +125,7 @@ class RushTranscriptPanel(QWidget):
             self._show_clip_marks()
 
     def get_dialog_lines(self) -> tuple[DialogLine, ...]:
+        """The script's dialogs the clips are linked to."""
         return tuple(self._dialog_lines_by_index.values())
 
     def get_shown_transcript(self) -> RushTranscript | None:
@@ -240,6 +243,7 @@ class RushTranscriptPanel(QWidget):
         self.transcript_edited.emit()
 
     def delete_line(self, row: int) -> None:
+        """Delete a line of the transcript; `transcript_edited`."""
         if self._transcript is None:
             return
         self._transcript = without_segment(self._transcript, row)
@@ -370,6 +374,7 @@ class RushTranscriptPanel(QWidget):
         self._show_state(NOT_STARTED)
 
     def show_waiting(self) -> None:
+        """Show that the analysis waits its turn."""
         self._show_state(WAITING)
 
     def show_transcribing(self, percent_done: int | None) -> None:
@@ -381,6 +386,7 @@ class RushTranscriptPanel(QWidget):
         self._show_state(TRANSCRIBING)
 
     def append_segment(self, segment: SubtitleSegment) -> None:
+        """Show one more line, while the speech to text runs."""
         self.transcript_view.add_segment(segment)
 
     def show_stopped(self, error_message: str = "") -> None:

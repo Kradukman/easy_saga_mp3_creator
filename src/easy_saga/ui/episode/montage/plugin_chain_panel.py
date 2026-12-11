@@ -87,6 +87,7 @@ class PluginChainPanel(QWidget):
         self._change_chain(tuple(chain), insert_position)
 
     def remove_chosen(self) -> None:
+        """Remove the chosen plugin from the chain."""
         chosen_row = self.chain_table.chosen_row
         if chosen_row is not None:
             self._remove_at(chosen_row[0])

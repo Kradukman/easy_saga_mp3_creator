@@ -10,6 +10,8 @@ from easy_saga.ui.project_controller import ProjectController
 
 
 class PageLayoutEditing(QObject):
+    """Creating and editing the user's page layouts, from the layout list of an episode."""
+
     def __init__(self, window: QMainWindow, project_controller: ProjectController, episode_pages: EpisodePages) -> None:
         super().__init__(window)
         self._window = window

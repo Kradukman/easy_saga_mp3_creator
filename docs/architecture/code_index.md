@@ -1539,7 +1539,7 @@ The "Analyze" action of the library's right-click menus (a folder, the chosen so
 What the sound library holds: each library folder's latest list (saved or scanned) and the sounds' analyses.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, ui.common.background_task, ui.common.sound_analysis_settings
 - used by: ui.application.sound_library.sound_library_window
-- class `LibraryContent`
+- class `LibraryContent`: What the sound library holds: each library folder's latest list and the sounds' analyses, saved soon after a
   - signals: folder_listed(object), content_changed()
   - methods: __init__, show_and_scan, scan_new_folders, forget_folders_not_in, is_scanning, is_listed, list_folders, list_sounds_to_analyse, list_name_texts, find_sounds, add_name_words, set_analysis, set_corrections, set_gain, build_tagging, save_soon, save_now (+6 private)
 - connects: QCoreApplication.instance().aboutToQuit → self._save_if_pending
@@ -1557,7 +1557,7 @@ Drops on the sound library window: folders, or audio files (their folder is adde
 The folders of the sound library as a tree: one top item per library folder, its subfolders below, and how many
 - uses: core.application.sound_library.library_scan, ui.application.sound_library.analyze_action, ui.common.context_menu, ui.common.tables.table_behavior
 - used by: ui.application.sound_library.sound_library_window
-- class `LibraryFolderTree`
+- class `LibraryFolderTree`: The folders of the sound library as a tree, with how many sounds each holds.
   - signals: folder_selected(object), analysis_requested(object)
   - methods: __init__, set_analysis_available, build_context_menu, retranslate, show_library_folders, show_scanned_folder, get_selected_path, get_selected_folder, get_selected_library_folder (+6 private)
 - connects: self.customContextMenuRequested → self._on_context_menu_requested
@@ -1566,19 +1566,19 @@ The folders of the sound library as a tree: one top item per library folder, its
 ## src/easy_saga/ui/application/sound_library/library_folders_setting.py
 The folders of the sound library, kept per computer in QSettings (shared by every project), in the order added.
 - used by: ui.application.sound_library.sound_library_window
-- functions: `list_library_folders()`: The library folders still on disk (the missing ones are forgotten).; `add_library_folder()`: Add `folder_path` to the library; False if it is already in it (itself or a folder holding it).; `remove_library_folder()`
+- functions: `list_library_folders()`: The library folders still on disk (the missing ones are forgotten).; `add_library_folder()`: Add `folder_path` to the library; False if it is already in it (itself or a folder holding it).; `remove_library_folder()`: Remove a folder from the library (saved).
 - constants: LIBRARY_FOLDERS_SETTING
 
 ## src/easy_saga/ui/application/sound_library/library_sound_drag.py
 Dragging sounds out of the library's list: what the drag carries.
 - used by: ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_sound_list
-- functions: `build_library_sounds_mime_data()`; `are_library_sounds()`: The drag comes from the library's own list.
+- functions: `build_library_sounds_mime_data()`: What dragged library sounds carry: their files, and a mark that they come from the library.; `are_library_sounds()`: The drag comes from the library's own list.
 
 ## src/easy_saga/ui/application/sound_library/library_sound_list.py
 The sounds of the folder selected in the library tree: its own audio files and those of its subfolders.
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, ui.application.sound_library.analyze_action, ui.application.sound_library.library_sound_drag, ui.common.context_menu, ui.common.retranslation, ui.common.tables.table_behavior, ui.common.theme.active_theme
 - used by: ui.application.sound_library.sound_library_window
-- class `LibrarySoundList`
+- class `LibrarySoundList`: The sounds of the folder selected in the library tree, with their tags.
   - signals: sounds_analysis_requested(list), tags_edit_requested(list), current_sound_changed(object), sound_double_clicked(object)
   - methods: __init__, retranslate, show_folder, show_sound_tags, list_shown_paths, mimeData, supportedDropActions, set_analysis_available, get_selected_paths, build_context_menu, list_shown_names, get_shown_tags (+4 private)
 - class `_SoundItem`: A row that sorts the size by its bytes and the texts ignoring case.
@@ -1591,14 +1591,14 @@ The sounds of the folder selected in the library tree: its own audio files and t
 Write the sound library with its tags as Reaper's "Easy Saga sound library" database, and add it to Reaper's
 - uses: core.application.sound_library.library_scan, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.reaper.reaper_install, ui.common.reaper.reaper_settings
 - used by: ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window
-- class `ReaperExportState`
+- class `ReaperExportState`: What became of the Reaper database: not written, listed in Reaper, or listed once Reaper is closed.
 - functions: `export_to_reaper()`: Write the database (every sound, with its tags) and list it in Reaper if possible.
 
 ## src/easy_saga/ui/application/sound_library/sound_analysis_dialog.py
 Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound library): the sound models and their
 - uses: ui.application.sound_library.reaper_export, ui.application.sound_library.sound_models_box, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.common.hint_label, ui.common.retranslation, ui.common.theme, ui.common.window_display
 - used by: ui.application.sound_library.sound_library_window
-- class `SoundAnalysisDialog`
+- class `SoundAnalysisDialog`: Tools ▸ Sound analysis…: the sound models, how the tags are chosen, and the Reaper database.
   - signals: reaper_export_requested()
   - methods: __init__, show_dialog, show_reaper_state, retranslate (+1 private)
 - connects: self.close_buttons.rejected → self.close
@@ -1609,7 +1609,7 @@ Tools ▸ Sound analysis… (also the "Analysis settings…" button of the sound
 Analyse sounds of the library one after the other in the background (Analyze, Analyze all), and stop on demand.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models
 - used by: ui.application.sound_library.sound_library_window
-- class `SoundAnalysisQueue`
+- class `SoundAnalysisQueue`: Analyses the library's sounds one after the other in the background, and stops on demand.
   - signals: sound_analysed(object, object), progressed(int, int), finished(int)
   - methods: __init__, is_running, add_sounds, stop (+5 private)
 - connects: analysis_task.signals.failed → partial(self._on_failed, self._running_sound.path)
@@ -1619,7 +1619,7 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.dockable_area, ui.common.file_drop, ui.common.remembered_splitter, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.docking_controller, ui.main_window
-- class `SoundLibraryWindow`
+- class `SoundLibraryWindow`: View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
   - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate (+20 private)
 - functions: `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
 - constants: AUTO_PLAY_SETTING
@@ -1654,7 +1654,7 @@ View ▸ Sound library…: the folders of sounds shared by every project, scanne
 The sound models in Tools ▸ Sound analysis…: what they do, then their download shown like in every Tools dialog
 - uses: ml.model_files, ui.common.hint_label, ui.common.model_download_box, ui.common.retranslation
 - used by: ui.application.sound_library.sound_analysis_dialog
-- class `SoundModelsBox`
+- class `SoundModelsBox`: The sound models in Tools ▸ Sound analysis…: what they do, then their download.
   - signals: models_downloaded()
   - methods: __init__, is_downloading, show_state, retranslate (+1 private)
 - connects: self.download_box.models_ready → self.models_downloaded
@@ -1663,7 +1663,7 @@ The sound models in Tools ▸ Sound analysis…: what they do, then their downlo
 The tags of the selected sounds, editable in place: double-click (or F2) a tag to change its text, Add types a new
 - uses: ui.common.retranslation, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog
-- class `SoundTagsEditor`
+- class `SoundTagsEditor`: The tags of the selected sounds, edited in place: change, Add, Delete.
   - signals: tags_edited(list, list)
   - methods: __init__, show_tags, get_tags, add_tag, delete_selected_tags, retranslate (+5 private)
 - connects: self.add_button.clicked → self.add_tag
@@ -1676,7 +1676,7 @@ The tags of the selected sounds, editable in place: double-click (or F2) a tag t
 Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound_tags_editor.py`): double-click a tag
 - uses: ui.application.sound_library.sound_tags_editor, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window
-- class `TagEditDialog`
+- class `TagEditDialog`: Right-click sounds ▸ Edit tags…: their tags in the editor; nothing changes before OK.
   - methods: __init__, get_removed_tags, get_added_tags
 - connects: button_box.accepted → self.accept
 - connects: button_box.rejected → self.reject
@@ -1685,7 +1685,7 @@ Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound
 How the tags are chosen, in Tools ▸ Sound analysis…: the way both models' answers are combined (cascade, weighted,
 - uses: core.application.sound_library.sound_tag_fusion, ui.common.accessible_names, ui.common.hint_label, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_analysis_dialog
-- class `TagSettingsBox`
+- class `TagSettingsBox`: How the tags are chosen: the fusion of both models, CED's weight, the most tags, the user's words.
   - signals: tags_changed(), words_changed()
   - methods: __init__, retranslate, add_glossary_lines (+7 private)
 - connects: self._glossary_save_timer.timeout → self._save_glossary
@@ -1701,7 +1701,7 @@ Words to check, in Tools ▸ Sound analysis…: the words of the library's file 
 - used by: ui.application.sound_library.sound_analysis_dialog
 - class `_ProposalSignals`: Made on the GUI thread: each proposal reaches the table there.
   - signals: word_proposed(str, str)
-- class `UnknownWordsBox`
+- class `UnknownWordsBox`: Words to check: the words of file names and sound lines the glossary does not know, with proposals.
   - signals: words_added(list)
   - methods: __init__, set_texts_getter, find_words, add_checked_words, retranslate (+4 private)
 - connects: proposal_task.signals.failed → lambda _error: self.status_label.setText('')
@@ -1746,22 +1746,22 @@ The app's AI models: where they are stored, whether the AI step is on, and the s
 - used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
-- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`; `count_processor_cores()`; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`; `get_automatic_completeness_text()`; `get_automatic_completeness_tooltip()`; `get_automatic_analysis_tooltip()`; `record_model_speed()`; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`; `is_voice_model_downloaded()`; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_text_embedder_maker()`: How to build the text model in another process (Finish's alignment), or None when it is not downloaded.; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
+- functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`: True when the script analysis' AI models are on disk.; `count_processor_cores()`: The number of processor cores (at least 1): the most threads an analysis may use.; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`: Save how many threads the analyses use.; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`: Save whether each rush added is analysed at once.; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`: Save whether each rush shows its completeness at once.; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`: Save the user's matching settings (partial take pause, said alike similarity).; `get_automatic_completeness_text()`: The translated name of the automatic completeness choice.; `get_automatic_completeness_tooltip()`: The translated tooltip of the automatic completeness choice.; `get_automatic_analysis_tooltip()`: The translated tooltip of the automatic analysis choice.; `record_model_speed()`: Save how fast a speech model went on this computer, to estimate the next analyses.; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`: Save the chosen speech-to-text model.; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`: Save the chosen voice model.; `is_voice_model_downloaded()`: True when the chosen voice model is on disk.; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`: Save whether the script analysis uses the AI models.; `get_shared_ai_models()`: The models of the app, created once (they load their weights on first use).; `get_text_embedder_maker()`: How to build the text model in another process (Finish's alignment), or None when it is not downloaded.; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
 - constants: AI_ANALYSIS_ENABLED_SETTING, SPEECH_MODEL_SETTING, VOICE_MODEL_SETTING, CPU_THREADS_SETTING, AUTOMATIC_ANALYSIS_SETTING, AUTOMATIC_COMPLETENESS_SETTING, PARTIAL_TAKE_PAUSE_SETTING, SAID_ALIKE_SETTING, MODEL_SPEED_SETTING, MODELS_FOLDER_ENVIRONMENT_VARIABLE
 
 ## src/easy_saga/ui/common/app_folders.py
 This computer's folders of the app, one way: its data (models, sound library list, AI caches, the user's themes)
 - used by: ui.common.ai_models, ui.common.audio_block, ui.common.configuration_files, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.theme_icons, ui.common.theme.theme_tokens
-- functions: `get_app_data_folder()`; `get_app_cache_folder()`
+- functions: `get_app_data_folder()`: The app's own data folder (the system's place for it).; `get_app_cache_folder()`: The app's cache folder: what can be computed again (waveforms, model results).
 
 ## src/easy_saga/ui/common/audio_block.py
 The parent of every audio block of the app: a card that shows and plays one audio file.
 - uses: audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.app_folders, ui.common.audio_playback, ui.common.audio_volume, ui.common.context_menu, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.common.flow_layout, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.transport_bar, ui.common.waveform_view
 - used by: ui.application.settings_dialog, ui.application.sound_library.sound_library_window, ui.common.audio_player_block, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source, ui.episode.finish.srt_page, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_loading, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
-- class `AudioBlock`
+- class `AudioBlock`: A card showing and playing one audio file: header, waveform, transport bar and keys; every audio block inherits
   - signals: playback_started(), activated()
   - methods: __init__, show_audio, show_waveform, is_loaded, forget_audio, pause, jump, link_area, mousePressEvent, hideEvent, release, retranslate, toggle_play_pause, stop, show_whole, go_to_time, on_position, on_playing_changed, build_waveform_menu, add_below (+3 private)
-- functions: `read_jump_unit()`: How the arrows jump: `JUMP_IN_SECONDS` (until the user chooses) or `JUMP_IN_PERCENT`.; `save_jump_unit()`; `read_jump_value()`: The jump in this unit (seconds, or percent of the sound), each unit keeping its own value.; `save_jump_value()`; `get_jump_limits()`: The smallest and largest jump in this unit.; `get_waveform_cache_folder()`: Where the waveforms are saved once computed (this computer's cache folder).; `install_space_to_play()`: Space and the arrows, anywhere in `owner` (a tab, a window).; `install_arrows_to_jump()`: ← and →, anywhere in `owner`, jump back and forward in the block playing, else in the one used last; `find_block_to_jump()`: The block the arrows move in `owner`: the one playing, else the one used last there, else None.; `find_block_of_widget()`: The block `widget` is a part of, or is in an area linked to; None for any other widget.; `find_block_to_play()`: The block Space acts on in `owner`: the one used last there, else the first one shown and loaded.; `pause_every_block()`: Stop the sound of every block (e.g. a window closing).
+- functions: `read_jump_unit()`: How the arrows jump: `JUMP_IN_SECONDS` (until the user chooses) or `JUMP_IN_PERCENT`.; `save_jump_unit()`: Save the unit of the arrow keys' jumps: seconds or percent.; `read_jump_value()`: The jump in this unit (seconds, or percent of the sound), each unit keeping its own value.; `save_jump_value()`: Save the length of the arrow keys' jumps in that unit.; `get_jump_limits()`: The smallest and largest jump in this unit.; `get_waveform_cache_folder()`: Where the waveforms are saved once computed (this computer's cache folder).; `install_space_to_play()`: Space and the arrows, anywhere in `owner` (a tab, a window).; `install_arrows_to_jump()`: ← and →, anywhere in `owner`, jump back and forward in the block playing, else in the one used last; `find_block_to_jump()`: The block the arrows move in `owner`: the one playing, else the one used last there, else None.; `find_block_of_widget()`: The block `widget` is a part of, or is in an area linked to; None for any other widget.; `find_block_to_play()`: The block Space acts on in `owner`: the one used last there, else the first one shown and loaded.; `pause_every_block()`: Stop the sound of every block (e.g. a window closing).
 - constants: JUMP_UNIT_SETTING, JUMP_SECONDS_SETTING, JUMP_PERCENT_SETTING, JUMP_IN_SECONDS, JUMP_IN_PERCENT, DEFAULT_JUMP_SECONDS, DEFAULT_JUMP_PERCENT, JUMP_SECONDS_LIMITS, JUMP_PERCENT_LIMITS
 - connects: application.focusChanged → _on_focus_changed
 - connects: button_signal → self.activated
@@ -1802,7 +1802,7 @@ Play an audio file (a rush, a sound of the library): play / pause / stop / seek,
 A small player for one audio file at a time: its name and status, then the waveform and the controller of every
 - uses: audio.audio_file_info, audio.waveform_peaks, audio.waveform_peaks_cache, core.episode.rushes.rush_gain, ui.common.audio_block, ui.common.background_task, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window, ui.episode.finish.final_audio_player, ui.episode.sound_design.recommendation_block
-- class `AudioPlayerBlock`
+- class `AudioPlayerBlock`: A small player for one audio file at a time, loaded in the background (see the module's docstring).
   - signals: gain_changed(object, object)
   - methods: __init__, load, clear, get_audio_path, build_waveform_menu, retranslate (+3 private)
 - constants: PLAYER_WAVEFORM_HEIGHT
@@ -1830,7 +1830,7 @@ Long pure-Python work in a separate process: the rushes' linking, the finished e
 A queue of background jobs, one at a time for the whole app, the others waiting their turn: the rushes'
 - uses: ui.common.background_task
 - used by: ui.common.speech_transcription, ui.episode.rushes.rush_voices
-- class `CancellableTaskQueue`
+- class `CancellableTaskQueue`: Runs one background job at a time for the whole app, the others waiting their turn; each can be cancelled.
   - signals: waiting(object), failed(object, str), cancelled(object)
   - methods: __init__, is_busy_with, request, cancel, cancel_all, build_task, on_started, on_succeeded (+4 private)
 - connects: QApplication.instance().aboutToQuit → self.cancel_all
@@ -1919,7 +1919,7 @@ Light / dark appearance: follow the OS or force one, using Qt's built-in color s
 Where this computer's and the project's configuration files are, and putting them to use.
 - uses: core.common.configuration.active, core.common.configuration.history, core.common.configuration.loading, ui.common.app_folders
 - used by: ui.project_controller
-- functions: `get_personal_configuration_folder()`; `get_project_configuration_folder()`; `use_configuration_of()`: The values of this project from now on (None: no project folder, the personal ones); their versions are kept.; `copy_project_configuration()`: A project saved under another name: its configuration files, and their versions.
+- functions: `get_personal_configuration_folder()`: The user's own configuration files, used by every project without its own.; `get_project_configuration_folder()`: A project's configuration files, in its folder.; `use_configuration_of()`: The values of this project from now on (None: no project folder, the personal ones); their versions are kept.; `copy_project_configuration()`: A project saved under another name: its configuration files, and their versions.
 
 ## src/easy_saga/ui/common/context_menu.py
 A menu built for one click, shown one way: opened only when it has actions, freed once closed.
@@ -1967,7 +1967,7 @@ An area's menu (right-click on its bar, or Shift+F10): what a drag of the bar do
 Pages shown one at a time, some (or all) of them dockable areas.
 - uses: ui.common.docking.dock_host, ui.common.docking.dockable_area
 - used by: ui.episode.episode_page, ui.episode.finish.finish_section, ui.episode.montage.montage_section, ui.episode.rushes.rushes_section, ui.episode.script.script_pages, ui.main_window
-- class `AreaStack`
+- class `AreaStack`: Pages shown one at a time; a page that is a dockable area shows its home (see the module's docstring).
   - signals: page_needed(object)
   - methods: addWidget, setCurrentWidget, show_page, currentWidget (+1 private)
 - connects: page.away_changed → lambda _is_away: self._leave_empty_page()
@@ -1976,7 +1976,7 @@ Pages shown one at a time, some (or all) of them dockable areas.
 The slim bar of an area: its name, undock and put back buttons; dragged to dock the area elsewhere, or moved by
 - uses: ui.common.context_menu, ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.area_titles, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
 - used by: ui.common.docking.dockable_area
-- class `AreaTitleBar`
+- class `AreaTitleBar`: The slim bar of an area: its name, undock and put back buttons, dragged to dock it elsewhere.
   - methods: __init__, retranslate, mousePressEvent, mouseMoveEvent, mouseReleaseEvent, mouseDoubleClickEvent, contextMenuEvent, keyPressEvent (+1 private)
 - connects: self.put_back_button.clicked → lambda: self._area.put_back()
 - connects: self.undock_button.clicked → lambda: self._area.undock()
@@ -1984,7 +1984,7 @@ The slim bar of an area: its name, undock and put back buttons; dragged to dock 
 ## src/easy_saga/ui/common/docking/area_titles.py
 The translated name of every area (its title bar, its tab, its window, the View menu).
 - used by: ui.common.docking.area_move_menu, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.docking_controller, ui.docking_menu, ui.navigation.navigation_sidebar
-- functions: `get_area_title()`
+- functions: `get_area_title()`: The translated title of an area.
 - constants: AREA_KEYS
 
 ## src/easy_saga/ui/common/docking/dock_host.py
@@ -2008,12 +2008,12 @@ Where areas are shown: the home of one area (in its page) or a window. A host dr
 Where the areas are (data only, no widgets): the one layout of the app, saved between sessions.
 - used by: ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.dock_host, ui.common.docking.dockable_area, ui.docking_controller
 - class `DropSide`: Where an area lands on the area it is dropped on.
-- class `Leaf`
+- class `Leaf`: One area in a layout tree.
 - class `Split`: Nodes side by side (horizontal) or one above the other; no sizes: shared equally.
-- class `Tabs`
+- class `Tabs`: Areas merged as tabs, with the one shown.
 - class `DockLayout`: Host key -> its tree; window key -> its saved geometry (text).
   - methods: get_host_key, is_away, get_away_copy, list_away_keys, list_window_keys, get_tree, get_shown_tree, restricted_to, can_place, open_window, place, send_home, send_copies_home, close_window, reset, to_json, from_json (+4 private)
-- functions: `build_home_key()`; `is_window_key()`; `is_part_of()`: True when the area is a part of the other one (at any depth), not the other one itself.; `list_copies()`: The area and its twins, in their order.; `list_area_keys()`: The areas of a tree, in order.; `keep_areas()`: The tree with only these areas (None when none is left): an empty or single-child node disappears.; `has_same_shape()`: The same areas arranged the same way, whatever their sizes and the tab shown.
+- functions: `build_home_key()`: The key of an area's home: where it is when not undocked.; `is_window_key()`: True for the key of a window of undocked areas.; `is_part_of()`: True when the area is a part of the other one (at any depth), not the other one itself.; `list_copies()`: The area and its twins, in their order.; `list_area_keys()`: The areas of a tree, in order.; `keep_areas()`: The tree with only these areas (None when none is left): an empty or single-child node disappears.; `has_same_shape()`: The same areas arranged the same way, whatever their sizes and the tab shown.
 - constants: TWIN_AREAS
 
 ## src/easy_saga/ui/common/docking/dockable_area.py
@@ -2022,10 +2022,10 @@ The parent class of every area of the app (tree, table, tab, panel): it can be u
 - used by: ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.docking.area_drag, ui.common.docking.area_move_menu, ui.common.docking.area_stack, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.docking.page_buttons, ui.common.line_sounds.line_sounds_area, ui.docking_controller, ui.docking_menu, ui.episode.finish.finish_section, ui.episode.finish.srt_page, ui.episode.finish.tags_page, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.plugin_chains_tab, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.scene_navigation_panel, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_view_selector, ui.episode.script.script_views, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.navigation.sidebar_panel, ui.project.actors.actors_page, ui.project.characters.project_characters_tab
 - class `Docking`: Who decides where the areas go.
   - methods: undock, put_back, dock, can_dock, show_area, areas
-- class `DockableArea`
+- class `DockableArea`: The parent of every area of the app: undocked, merged, docked beside another area, put back.
   - signals: away_changed(bool)
   - methods: __init__, home, get_home, is_away, set_away, show_bar, undock, put_back, dock_on, can_dock_on, show_where_it_is, refresh_if_needed, list_parts, is_shown_anywhere, showEvent (+4 private)
-- functions: `get_logical_parent()`: The widget's parent as if every area were at home.; `iterate_logical_ancestors()`: The widget's parents, the nearest first, as if every area were at home.; `is_logically_inside()`
+- functions: `get_logical_parent()`: The widget's parent as if every area were at home.; `iterate_logical_ancestors()`: The widget's parents, the nearest first, as if every area were at home.; `is_logically_inside()`: True when `widget` is inside `owner`, an undocked area counting as still inside its home.
 - connects: borrowed_shortcut.activated → shortcut.activated
 - connects: borrowed_shortcut.activatedAmbiguously → shortcut.activated
 
@@ -2043,8 +2043,8 @@ Pages reached by a tab or a button have no title bar at home: the button opens t
 What is chosen in an episode, shared by its features: one character, and lines: dialogs and sounds
 - uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.line_anchor, core.episode.sound_design.sound_cues
 - used by: ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_area, ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source, ui.episode.episode_page, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.characters.takes_source, ui.episode.rushes.rushes_section, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.chosen_lines, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_design_tab
-- class `SelectionFocus`
-- class `EpisodeSelection`
+- class `SelectionFocus`: What was chosen last: a character or dialogs.
+- class `EpisodeSelection`: What is chosen in an episode, shared by its features: one character and some lines.
   - signals: character_changed(str), dialogs_changed(tuple), cues_changed(tuple), lines_changed(tuple)
   - methods: __init__, dialog_line, do_dialogs_lead, choose_character, choose_dialogs, choose_lines, find_dialogs_at, find_cues_at, follow_dialogs, follow_cues, follow_characters, rename_character (+4 private)
 
@@ -2052,7 +2052,7 @@ What is chosen in an episode, shared by its features: one character, and lines: 
 Drops of files on a widget, watched one way for the whole app (scripts, rushes, sounds, library folders).
 - uses: ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window, ui.common.audio_file_drop, ui.episode.finish.final_audio_box, ui.episode.montage.reaper_project_picker, ui.episode.rushes.rush_loading, ui.episode.script.script_loading, ui.episode.sound_design.proposals_source, ui.navigation.navigation_sidebar
-- class `FileDrop`
+- class `FileDrop`: Watches a widget for dropped files: the paths it accepts, in the order dropped (see the module's docstring).
   - signals: files_dropped(list)
   - methods: __init__, watch, stop_watching, eventFilter
 - functions: `list_local_dropped_paths()`: The dragged files when every one is a local file `accepts` takes, else [].
@@ -2066,7 +2066,7 @@ Show a file in the computer's file manager, selected: Finder on macOS, File Expl
 Finish's choices kept on this computer: the quick lines of the SRT grouped or not, and how (Finish ▸ SRT Analysis
 - uses: core.common.configuration.active, core.common.configuration.sections
 - used by: ui.common.subtitle_grouping_choices, ui.episode.finish.srt_page
-- functions: `read_is_grouping_quick_lines()`: Whether the SRT groups the quick lines (on until the user turns it off).; `save_is_grouping_quick_lines()`; `read_group_largest_lines()`: At most this many lines in a group (the configuration's until the user sets it).; `save_group_largest_lines()`; `read_group_largest_seconds()`: The lines of a group start within this many seconds of the first (the configuration's until the user sets it).; `save_group_largest_seconds()`; `read_timing_rules()`: The configuration's timing rules with the user's grouping thresholds.; `get_limits()`: The smallest and largest value a timing rule may take (the configuration's limits).
+- functions: `read_is_grouping_quick_lines()`: Whether the SRT groups the quick lines (on until the user turns it off).; `save_is_grouping_quick_lines()`: Save whether quick lines are grouped in one subtitle.; `read_group_largest_lines()`: At most this many lines in a group (the configuration's until the user sets it).; `save_group_largest_lines()`: Save the most lines a grouped subtitle holds.; `read_group_largest_seconds()`: The lines of a group start within this many seconds of the first (the configuration's until the user sets it).; `save_group_largest_seconds()`: Save the longest a grouped subtitle lasts.; `read_timing_rules()`: The configuration's timing rules with the user's grouping thresholds.; `get_limits()`: The smallest and largest value a timing rule may take (the configuration's limits).
 - constants: GROUP_QUICK_LINES_SETTING, GROUP_LARGEST_LINES_SETTING, GROUP_LARGEST_SECONDS_SETTING
 
 ## src/easy_saga/ui/common/flow_layout.py
@@ -2080,7 +2080,7 @@ A layout that wraps: items left to right, on a new line when the next one does n
 The character highlight colors of the application settings, and their small color squares.
 - uses: core.episode.script.character_highlight, ui.common.color_icons
 - used by: ui.application.highlight_colors_page, ui.application.settings_dialog, ui.common.color_choice, ui.common.color_swatch, ui.episode.script.character_highlight_panel, ui.episode.script.editor.text_format_toolbar, ui.main_window
-- functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
+- functions: `load_slot_colors()`: The saved slot colors ("#rrggbb", slot 1 first), or the 10 defaults when none are saved.; `save_slot_colors()`: Save the colors of the highlight slots.; `build_color_swatch_icon()`: The color square of a highlight color (`color_icons.py`, like every color icon of the app).
 - constants: SLOT_COLORS_SETTING
 
 ## src/easy_saga/ui/common/hint_label.py
@@ -2115,14 +2115,14 @@ The sounds of the chosen script lines (a dialog's takes, a sound line's library 
 One script line of the area: a folding section with its players, and what its source adds above and below.
 - uses: ui.common.audio_block, ui.common.collapsible_section, ui.common.episode_selection, ui.common.hint_label, ui.common.line_sounds.line_sounds_source, ui.common.theme.spacing
 - used by: ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source, ui.episode.rushes.characters.takes_source, ui.episode.sound_design.proposals_source
-- class `LineSection`
+- class `LineSection`: One script line of the line sounds area: a folding section with its players.
   - methods: __init__, players, refresh, release (+1 private)
 
 ## src/easy_saga/ui/common/line_sounds/line_sounds_area.py
 The area of the chosen script lines and their sounds. It follows the episode's selection wherever it is docked, when
 - uses: ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.line_sounds.line_sounds_panel, ui.common.line_sounds.line_sounds_source
 - used by: ui.episode.rushes.characters.rush_characters_tab, ui.episode.sound_design.sound_design_tab
-- class `LineSoundsArea`
+- class `LineSoundsArea`: The area of the chosen script lines and their sounds, following the episode's selection.
   - methods: __init__, add_source, showEvent (+2 private)
 - connects: selection.lines_changed → lambda _lines: self._show_lines()
 - connects: source.changed → self._refresh
@@ -2131,7 +2131,7 @@ The area of the chosen script lines and their sounds. It follows the episode's s
 The chosen script lines, in script order, each with its players (`line_section.py`).
 - uses: ui.common.audio_block, ui.common.episode_selection, ui.common.hint_label, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_source, ui.common.retranslation, ui.common.theme.spacing
 - used by: ui.common.line_sounds.line_sounds_area
-- class `LineSoundsPanel`
+- class `LineSoundsPanel`: The chosen script lines in script order, each with its players.
   - methods: __init__, players, show_lines, refresh, retranslate (+7 private)
 - constants: PLAYERS_PER_STEP, LINES_PER_STEP
 - connects: self.more_button.clicked → self._on_more_clicked
@@ -2142,7 +2142,7 @@ Where the sounds of one kind of script line come from: the parent class of every
 - used by: ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_area, ui.common.line_sounds.line_sounds_panel, ui.episode.rushes.characters.takes_source, ui.episode.sound_design.proposals_source
 - class `SectionPart`: What a source adds above or below the players of a line.
   - methods: show_line
-- class `LineSoundsSource`
+- class `LineSoundsSource`: Where the sounds of one kind of script line come from; every source inherits it.
   - signals: changed()
   - methods: has_sounds_for, list_sounds, get_player_key, build_player, update_player, get_title, get_empty_text, build_top, build_bottom, on_shown
 
@@ -2150,7 +2150,7 @@ Where the sounds of one kind of script line come from: the parent class of every
 How well a sound matches its script line, said the same way by every player: "Match: 74 %", "Added by you".
 - uses: ui.common.theme.style_state
 - used by: ui.episode.rushes.clip_block, ui.episode.sound_design.recommendation_block
-- class `MatchLabel`
+- class `MatchLabel`: How well a sound matches its line, said the same way by every player.
   - methods: __init__, show_match
 
 ## src/easy_saga/ui/common/main_thread_garbage_collector.py
@@ -2177,7 +2177,7 @@ The downloads of the AI models, shared by the whole app (Tools ▸ AI analysis�
 How a group of models is shown in a Tools dialog, the same everywhere (AI analysis, Sound analysis; a rush
 - uses: ml.model_files, ui.common.ai_models, ui.common.hint_label, ui.common.model_download, ui.common.retranslation, ui.common.theme.style_state
 - used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box
-- class `ModelDownloadBox`
+- class `ModelDownloadBox`: A group of models in a Tools dialog: their state, the download button and its progress.
   - signals: models_ready()
   - methods: __init__, are_ready, is_downloading, show_state (+4 private)
 - functions: `describe_model_state()`: "downloaded", "not downloaded" or "download failed: …".; `describe_download_progress()`: "Downloading… 120 / 480 MB".
@@ -2215,7 +2215,7 @@ The montage's places choices: whether the places are added, how they are laid ou
 The montage's clip margin, fades, sound design, kinds of take placed, takes layout and colors: set in Settings ▸
 - uses: core.episode.montage.montage_model, core.episode.montage.reaper_project_tidying, core.episode.rushes.rush_transcript, ui.common.take_colors
 - used by: ui.application.settings_dialog, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.episode.montage.episode_plugin_chains, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow
-- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`; `read_is_take_kind_included()`: Whether the montage places the clips of this kind (good, bad and improvisation at first, not the others).; `save_is_take_kind_included()`; `read_is_plugins_on_folders()`: Whether the montage puts each character's (and setup's) plugins on its folder track (on until unchecked).; `save_is_plugins_on_folders()`; `read_is_plugins_reused()`: Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier; `save_is_plugins_reused()`; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`; `read_is_places_added()`: Whether the generated montage has the places (on until the user unchecks it).; `save_is_places_added()`; `read_places_layout()`; `save_places_layout()`; `read_one_track_routing()`; `save_one_track_routing()`; `read_place_track_routing()`; `save_place_track_routing()`
+- functions: `read_clip_margin_seconds()`: The margin added before and after every clip of the montage (0 s until the user sets one).; `save_clip_margin_seconds()`: Save the margin kept around each clip of the montage.; `read_clip_fade_seconds()`: The fade in and fade out of every clip of the montage (0.25 s until the user sets one).; `save_clip_fade_seconds()`: Save the fades of the montage's clips.; `read_is_sound_design_added()`: Whether the montage gets the episode's sound design (on until the user turns it off, here or in the tab).; `save_is_sound_design_added()`: Save whether the montage gets the sound design.; `read_is_take_kind_included()`: Whether the montage places the clips of this kind (good, bad and improvisation at first, not the others).; `save_is_take_kind_included()`: Save whether the takes of that kind go into the montage.; `read_is_plugins_on_folders()`: Whether the montage puts each character's (and setup's) plugins on its folder track (on until unchecked).; `save_is_plugins_on_folders()`: Save whether the plugin chains go on the folders rather than on each track.; `read_is_plugins_reused()`: Whether a character (or setup) without plugins of its own in an episode uses those of the closest earlier; `save_is_plugins_reused()`: Save whether the plugin chains of the last montage are used again.; `read_takes_layout()`: How the montage lays out each character's takes (a folder per kind until the user chooses another layout; a; `save_takes_layout()`: Save how the takes are laid out on the tracks.; `read_montage_colors()`: The colors of the montage's tracks and folders: the user's, else the yellows and greens of `MontageColors`. The; `save_montage_color()`: Save one color: `color_name` is a field of `MontageColors` ("good_track"…), `color` is "#rrggbb". A take; `read_is_new_project_created_when_tidying()`: Whether tidying a Reaper project writes a new one beside it (off until the user chooses: the original is; `save_is_new_project_created_when_tidying()`: Save whether tidying writes a new Reaper project rather than changing the open one.; `read_is_kind_tidied()`: Whether the tracks of this kind (sound design, music, ambiance) are tidied with the characters (off at first).; `save_is_kind_tidied()`: Save whether the tracks of that kind are tidied.; `read_is_places_added()`: Whether the generated montage has the places (on until the user unchecks it).; `save_is_places_added()`: Save whether the montage gets the places.; `read_places_layout()`: The saved layout of the places, or None (never chosen).; `save_places_layout()`: Save the layout of the places.; `read_one_track_routing()`: The saved routing of one track for every place, or None (never chosen).; `save_one_track_routing()`: Save the routing of one track for every place.; `read_place_track_routing()`: The saved routing of a track per place, or None (never chosen).; `save_place_track_routing()`: Save the routing of a track per place.
 - constants: MONTAGE_CLIP_MARGIN_SETTING, MONTAGE_CLIP_FADE_SETTING, MONTAGE_ADD_SOUND_DESIGN_SETTING, MONTAGE_TAKES_LAYOUT_SETTING, MONTAGE_PLUGINS_ON_FOLDERS_SETTING, MONTAGE_REUSE_PLUGINS_SETTING, MONTAGE_TIDY_CREATES_NEW_PROJECT_SETTING, MONTAGE_ADD_PLACES_SETTING, MONTAGE_PLACES_LAYOUT_SETTING, MONTAGE_ONE_TRACK_ROUTING_SETTING, MONTAGE_PLACE_TRACK_ROUTING_SETTING, MONTAGE_COLOR_NAMES_BY_KIND
 
 ## src/easy_saga/ui/common/navigation_element_drag.py
@@ -2228,7 +2228,7 @@ Dragging an element between the tabs and the project tree (an episode section, a
 - class `ElementDropTarget`: `target` takes the dragged elements whose key starts with `key_prefix`; outlined while one hovers.
   - signals: element_dropped(str)
   - methods: __init__, eventFilter (+1 private)
-- functions: `build_section_key()`: Element key of an episode section ("section:rushes").; `build_list_key()`: Element key of a Script list ("list:dialog").; `build_element_mime_data()`; `read_dragged_element()`: The element key being dragged, None for anything else (files, episodes…).; `start_element_drag()`: Drag this element (blocks until it is dropped or cancelled, as every Qt drag). True when it was dropped outside; `is_drag_distance()`: True once the mouse moved far enough from the press to start a drag (not a click).; `read_dragged_element_with_prefix()`: The dragged element key when it is of this kind ("section:", "list:"), else None.
+- functions: `build_section_key()`: Element key of an episode section ("section:rushes").; `build_list_key()`: Element key of a Script list ("list:dialog").; `build_element_mime_data()`: What a dragged navigation element carries: its key.; `read_dragged_element()`: The element key being dragged, None for anything else (files, episodes…).; `start_element_drag()`: Drag this element (blocks until it is dropped or cancelled, as every Qt drag). True when it was dropped outside; `is_drag_distance()`: True once the mouse moved far enough from the press to start a drag (not a click).; `read_dragged_element_with_prefix()`: The dragged element key when it is of this kind ("section:", "list:"), else None.
 - constants: ELEMENT_MIME_TYPE, SECTION_KEY_PREFIX, LIST_KEY_PREFIX
 
 ## src/easy_saga/ui/common/pair_suggestions_panel.py
@@ -2253,7 +2253,7 @@ Reaper's playhead, heard live: the OSC messages Reaper sends to this computer (`
 - class `ReaperOscListener`: The UDP port Reaper sends its OSC messages to, and what they say.
   - signals: time_changed(float), playing_changed(bool), receiving_changed()
   - methods: __init__, is_listening, follow_setting, start, stop, send_playhead (+2 private)
-- functions: `read_osc_port()`; `save_osc_port()`; `read_reaper_listen_port()`: The port Reaper's OSC device listens on: where the playhead is sent to move it.; `save_reaper_listen_port()`; `get_osc_listener()`: The app's one listener (created on first use; it listens once started).
+- functions: `read_osc_port()`: The saved port the app listens on for Reaper's messages.; `save_osc_port()`: Save the port the app listens on for Reaper's messages.; `read_reaper_listen_port()`: The port Reaper's OSC device listens on: where the playhead is sent to move it.; `save_reaper_listen_port()`: Save the port Reaper listens on, where the app sends its playhead moves.; `get_osc_listener()`: The app's one listener (created on first use; it listens once started).
 - constants: REAPER_OSC_PORT_SETTING, DEFAULT_OSC_PORT, REAPER_LISTEN_PORT_SETTING, DEFAULT_REAPER_LISTEN_PORT
 - connects: get_reaper_settings_notifier().changed → _listener.follow_setting
 - connects: udp_socket.readyRead → self._read_datagrams
@@ -2264,7 +2264,7 @@ The settings about Reaper on this computer (QSettings `reaper/…`, Settings ▸
 - used by: ui.application.reaper_settings_page, ui.application.sound_library.reaper_export, ui.common.reaper.reaper_osc_listener, ui.episode.montage.montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chains_tab, ui.episode.script.playhead_follow
 - class `_ReaperSettingsNotifier`
   - signals: changed()
-- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.; `save_reaper_resource_folder()`; `get_reaper_settings_notifier()`: The object telling every Script tab that following or its color changed.; `read_is_playhead_followed()`: Whether Script ▸ Script follows Reaper's playhead (off until the user turns it on in Settings ▸ Reaper).; `save_is_playhead_followed()`; `read_playhead_color()`: The color of the script's lines under Reaper's playhead ("#rrggbb"): the user's, else the theme's warning; `save_playhead_color()`
+- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.; `save_reaper_resource_folder()`: Save Reaper's resource folder.; `get_reaper_settings_notifier()`: The object telling every Script tab that following or its color changed.; `read_is_playhead_followed()`: Whether Script ▸ Script follows Reaper's playhead (off until the user turns it on in Settings ▸ Reaper).; `save_is_playhead_followed()`: Save whether the script follows Reaper's playhead, and tell the app.; `read_playhead_color()`: The color of the script's lines under Reaper's playhead ("#rrggbb"): the user's, else the theme's warning; `save_playhead_color()`: Save the color of Reaper's playhead in the script, and tell the app.
 - constants: REAPER_RESOURCE_FOLDER_SETTING, REAPER_FOLLOW_PLAYHEAD_SETTING, REAPER_PLAYHEAD_COLOR_SETTING
 
 ## src/easy_saga/ui/common/recording_setup_panel.py
@@ -2294,7 +2294,7 @@ Follow the language and the light/dark palette: the one place for the `changeEve
 ## src/easy_saga/ui/common/scaled_image_label.py
 A picture that fits the width it is given (the app's logo above the project tree): scaled down keeping its
 - used by: ui.navigation.sidebar_panel
-- class `ScaledImageLabel`
+- class `ScaledImageLabel`: A picture fitting the width it is given, keeping its proportions, sharp on HiDPI screens.
   - methods: __init__, hasHeightForWidth, heightForWidth, sizeHint, minimumSizeHint, get_shown_size, resizeEvent (+2 private)
 - constants: APP_LOGO_PATH, DEFAULT_MAX_HEIGHT_RATIO
 
@@ -2322,15 +2322,15 @@ Similar character names: ask the user whether it is a typo (same character) or t
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
 - uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger, ui.common.app_folders
 - used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.episode.finish.final_analysis_runner, ui.episode.sound_design.library_recommender
-- functions: `get_fusion_settings()`; `set_fusion_settings()`; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`; `get_glossary_text()`; `set_glossary_text()`; `get_user_glossary()`; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
+- functions: `get_fusion_settings()`: The saved fusion of the two sound models' tags, with the user's own words.; `set_fusion_settings()`: Save the fusion of the two sound models' tags.; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`: Save the user's own words for the sound tags.; `get_glossary_text()`: The user's glossary as typed (French word = English word, one per line).; `set_glossary_text()`: Save the user's glossary as typed.; `get_user_glossary()`: The user's glossary: each French word with its English word.; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
 - constants: LIBRARY_INDEX_FILE_NAME, FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
 ## src/easy_saga/ui/common/sound_models.py
 The sound library's models (CED and CLAP), shared by the whole app and loaded on their first use.
 - uses: core.application.sound_library.file_name_words, core.application.sound_library.library_scan, ml.clap_model, ml.model_files, ml.model_result_cache, ml.sound_analysis, ml.sound_tagger, ui.common.ai_models, ui.common.app_folders
 - used by: ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.sound_design.library_recommender
-- class `SoundModels`
-- functions: `are_sound_models_downloaded()`; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
+- class `SoundModels`: The sound library's models, loaded once: the tagger (CED), CLAP, the word embedder and its cache.
+- functions: `are_sound_models_downloaded()`: True when every sound model is on disk.; `get_shared_sound_models()`: The models, created once per models folder and number of cores (they load their weights on first use).; `analyze_library_sound()`: Background task: both models on one sound of the library, checked against its name (the word vectors are
 
 ## src/easy_saga/ui/common/speech_transcription.py
 Speech to text of audio files (rushes, the finished episode): one file at a time for the whole app.
@@ -2371,7 +2371,7 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
 - uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
 - used by: ui.common.dialogs_table, ui.episode.finish.subtitle_table, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
-- class `DataTable`
+- class `DataTable`: The table of the app: rows shown by columns, sorted, filtered, searched, with the shared behavior.
   - signals: row_chosen(object), row_activated(object)
   - methods: __init__, setAccessibleName, set_rows, append_row, replace_row, get_source_item, choose_row_by_key, set_row_filter, set_search_text, count_shown, list_shown_rows, get_row_at, retranslate, refresh_hidden_columns, enable_row_drag, enable_row_drop, add_row_actions, add_row_actions, choice_menu, fit_columns, build_choice_menu, build_row_menu, keyPressEvent (+11 private)
 - class `DataTree`: A `DataTable` whose rows have child rows (`children(row)`), shown as a tree, expanded.
@@ -2397,7 +2397,7 @@ Rows dragged out of a table and dropped into a table at a place: the shared drag
 How every table of the app behaves, whatever builds its rows: given to its view once.
 - uses: ui.common.tables.table_column, ui.common.tables.text_wrap
 - used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
-- class `TableBehavior`
+- class `TableBehavior`: How every table of the app behaves (fitted widths, menus, copy, wrap), given to its view once.
   - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+7 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
 - constants: DEFAULT_WIDTH_CAP
@@ -2429,7 +2429,7 @@ Wrap long texts in the tables (a dialog, a line's text): one choice for the whol
 - used by: ui.common.tables.table_behavior
 - class `_TextWrapNotifier`
   - signals: wrap_changed(bool)
-- functions: `get_text_wrap_notifier()`: The object announcing every change of the choice.; `is_text_wrapped()`; `set_text_wrapped()`; `get_wrap_action_text()`
+- functions: `get_text_wrap_notifier()`: The object announcing every change of the choice.; `is_text_wrapped()`: True when the tables wrap long texts (saved).; `set_text_wrapped()`: Save whether the tables wrap long texts, and tell every table.; `get_wrap_action_text()`: The translated text of the wrap action.
 
 ## src/easy_saga/ui/common/take_colors.py
 The colors of the kinds of take, shared by every feature that shows them, or each feature's own.
@@ -2438,14 +2438,14 @@ The colors of the kinds of take, shared by every feature that shows them, or eac
 - class `TakeColorFeature`: A feature that shows the colors of the kinds of take.
 - class `_TakeColorsNotifier`
   - signals: colors_changed()
-- functions: `get_take_colors_notifier()`: The object announcing every change of the take colors (a color, a reset, sharing turned on or off).; `list_feature_kinds()`: The kinds a feature colors; None: the shared set, every kind.; `read_are_take_colors_shared()`; `save_are_take_colors_shared()`; `read_take_color()`: The color a feature shows for a kind ("#rrggbb"): the shared one while shared, else its own. None: the shared; `save_take_color()`: Save the color of a kind where `read_take_color` reads it for the same feature.; `reset_take_colors()`: The default colors again for every kind of the feature (of the shared set when it is shared, or None).
+- functions: `get_take_colors_notifier()`: The object announcing every change of the take colors (a color, a reset, sharing turned on or off).; `list_feature_kinds()`: The kinds a feature colors; None: the shared set, every kind.; `read_are_take_colors_shared()`: True when the take colors are the same in every project (saved).; `save_are_take_colors_shared()`: Save whether the take colors are shared, and tell the app.; `read_take_color()`: The color a feature shows for a kind ("#rrggbb"): the shared one while shared, else its own. None: the shared; `save_take_color()`: Save the color of a kind where `read_take_color` reads it for the same feature.; `reset_take_colors()`: The default colors again for every kind of the feature (of the shared set when it is shared, or None).
 - constants: TAKE_COLORS_SHARED_SETTING, ALL_TAKE_KINDS
 
 ## src/easy_saga/ui/common/take_kind_presentation.py
 How takes and their dialogs are shown: the translated name and the color of each kind of take, the label of a
 - uses: core.common.text_folding, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.tables.table_column, ui.common.take_colors
 - used by: ui.application.take_color_settings, ui.episode.rushes.characters.takes_source, ui.episode.rushes.clip_block, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table
-- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`; `format_dialog_label()`: "JOE: Hello all"; for a take of a part of the dialog, that part only: "JOE (part): Hello Frank."
+- functions: `get_take_kind_icon()`: A round dot in the kind's color, as Rushes shows it (an empty icon for no kind).; `list_kind_choices()`: The re-assign list of a take's kind, the same in every table: the kinds of take, then those set aside (Outtake,; `get_take_kind_name()`: The translated name of a take kind.; `format_dialog_label()`: "JOE: Hello all"; for a take of a part of the dialog, that part only: "JOE (part): Hello Frank."
 - constants: TAKE_KINDS_IN_MENU_ORDER, SET_ASIDE_KINDS_IN_MENU_ORDER, ALL_KINDS_IN_MENU_ORDER
 
 ## src/easy_saga/ui/common/text_scrolling.py
@@ -2469,7 +2469,7 @@ The theme in use: apply it to the whole app (style, palette, stylesheet) and giv
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
 - used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
-- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `read_chosen_theme_id()`: The theme the user chose, else the one the system's contrast preference asks for.; `prefers_more_contrast()`; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`
+- functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `read_chosen_theme_id()`: The theme the user chose, else the one the system's contrast preference asks for.; `prefers_more_contrast()`: True when the system asks for more contrast.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`: The theme in use (the default one before any is applied).
 - constants: THEME_SETTING, ACCESSIBLE_THEME_ID, ACCENT_COLOR_SETTING
 - connects: style_hints.accessibility().contrastPreferenceChanged → _on_system_contrast_changed
 - connects: style_hints.colorSchemeChanged → _on_system_color_scheme_changed
@@ -2528,7 +2528,7 @@ The controller under a waveform (rush, clip, library sound): Play / Pause, Stop,
 ## src/easy_saga/ui/common/two_level_tree_model.py
 A Qt tree model of two levels: top rows (e.g. characters), each with child rows (e.g. its recording setups).
 - used by: ui.common.character_setup_tree_model, ui.episode.script.character_review.character_stats_model, ui.project.characters.project_characters_model
-- class `TwoLevelTreeModel`
+- class `TwoLevelTreeModel`: A Qt tree model of two levels: top rows, each with child rows; subclasses give the counts and the data.
   - methods: count_top_rows, count_child_rows, is_top_row, get_top_row, index, parent, rowCount
 
 ## src/easy_saga/ui/common/view_button_row.py
@@ -2588,7 +2588,7 @@ Where every area of the app is: the one place where the dock layout changes.
 View ▸ Undock: every area of the page shown (and every one that is away), ticked when it is away.
 - uses: ui.common.docking.area_titles, ui.common.docking.dockable_area, ui.docking_controller
 - used by: ui.main_window
-- class `DockingMenu`
+- class `DockingMenu`: View ▸ Undock: every area of the page shown (and every one away), ticked when it is away.
   - methods: __init__, fill (+1 private)
 - connects: undock_action.triggered → lambda is_checked, area=area: self._move(area, is_checked)
 - connects: undock_menu.aboutToShow → self.fill
@@ -2654,7 +2654,7 @@ The episodes of the project, one page each (Script | Rushes | Montage), one show
 Prepare an episode the first time it is opened, so its tabs switch at once afterwards.
 - uses: ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_tab, ui.episode.rushes.characters.rush_characters_tab, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.rush_takes_tab, ui.episode.sound_design.sound_design_tab
 - used by: ui.episode.episode_page
-- class `EpisodePreparation`
+- class `EpisodePreparation`: Prepares an episode's tabs the first time it is opened, in the background, so they switch at once afterwards.
   - methods: __init__, start, is_done (+2 private)
 - connects: self._rushes_tab.preparation_changed → self._on_preparation_changed
 
@@ -2672,8 +2672,8 @@ The Finish feature of an episode: the finished episode's audio file, its tags (T
 Runs the finished episode's analysis in the background: its speech to text, then its subtitles.
 - uses: core.common.configuration.active, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.heard_voices, core.episode.finish.sound_listening, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ml.voice_embedder, ui.common.ai_models, ui.common.background_process, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.speech_transcription
 - used by: ui.episode.finish.srt_page
-- class `AnalysisState`
-- class `FinalAnalysisRunner`
+- class `AnalysisState`: Where the finished episode's analysis is: its step, or why it cannot run.
+- class `FinalAnalysisRunner`: Runs the finished episode's analysis in the background: speech to text, voices, then subtitles.
   - signals: state_changed(object), progressed(int), transcript_ready(object), voices_ready(object), subtitles_ready(object), failed(str)
   - methods: __init__, start, stop, is_running (+13 private)
 - connects: self._progress_signals.progress_changed → self._on_sounds_progressed
@@ -2692,7 +2692,7 @@ Runs the finished episode's analysis in the background: its speech to text, then
 The finished episode's audio file, shared by the Finish tabs: its name, Choose…, and drops of an audio file
 - uses: ui.common.audio_file_drop, ui.common.file_drop, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.finish.finish_section
-- class `FinalAudioBox`
+- class `FinalAudioBox`: The finished episode's audio file, shared by the Finish tabs: its name, Choose…, and drops.
   - signals: audio_chosen(object)
   - methods: __init__, audio_path, show_audio_path, retranslate (+2 private)
 - connects: self.choose_button.clicked → self._choose_audio_file
@@ -2702,7 +2702,7 @@ The finished episode's audio file, shared by the Finish tabs: its name, Choose�
 The finished episode's player in Finish ▸ SRT Analysis: the sound library's player (`AudioPlayerBlock`) with what
 - uses: ui.common.audio_player_block
 - used by: ui.episode.finish.srt_page
-- class `FinalAudioPlayer`
+- class `FinalAudioPlayer`: The finished episode's player: its playhead followed by the subtitles, a selected passage made a subtitle.
   - signals: position_changed(float), subtitle_requested(float, float)
   - methods: on_position, read_playhead, build_waveform_menu
 - connects: add_action.triggered → lambda: self.subtitle_requested.emit(*selection)
@@ -2711,7 +2711,7 @@ The finished episode's player in Finish ▸ SRT Analysis: the sound library's pl
 The Finish feature of an episode: the finished episode's audio file (dropped once, anywhere on the feature, or
 - uses: core.episode.script.classified_script, core.project.project_model, ui.common.docking.area_stack, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.retranslation, ui.common.view_button_row, ui.episode.finish.final_audio_box, ui.episode.finish.srt_page, ui.episode.finish.tags_page
 - used by: ui.episode.episode_page
-- class `FinishSection`
+- class `FinishSection`: The Finish feature of an episode: its audio file, then its Tags and SRT Analysis tabs.
   - signals: changed()
   - methods: __init__, set_script, save_into, show_tab, retranslate (+5 private)
 - constants: TAGS_VIEW, SRT_VIEW
@@ -2724,7 +2724,7 @@ The Finish feature of an episode: the finished episode's audio file (dropped onc
 Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
 - uses: audio.srt_file, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.finish_settings, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.subtitle_grouping_choices, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - used by: ui.episode.finish.finish_section
-- class `SrtPage`
+- class `SrtPage`: Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
   - signals: transcript_changed(object), voices_changed(object), subtitles_changed(object), srt_path_changed(str), analysis_settings_requested()
   - methods: __init__, showEvent, set_audio_path, set_script, show_saved, subtitles, transcript, voices, start_analysis, go_to_next_to_check, check_all, save_srt, export_srt, retranslate (+12 private)
 - connects: next_shortcut.activated → self.go_to_next_to_check
@@ -2752,7 +2752,7 @@ Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio 
 Every change the user makes to the finished episode's subtitles, from the table and the waveform: the changes of
 - uses: core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.subtitle_editing, core.episode.rushes.script_dialogs, ui.common.dialog_picker_dialog, ui.episode.finish.subtitle_table
 - used by: ui.episode.finish.srt_page
-- class `SubtitleEditor`
+- class `SubtitleEditor`: Every change the user makes to the finished episode's subtitles, from the table and the waveform.
   - signals: subtitles_changed(object)
   - methods: __init__, show_subtitles, set_script_items, add_row, check_all, link_row (+2 private)
 - connects: table.checked_chosen → lambda indexes, is_checked: self._change(with_rows_checked(self.subti…
@@ -2770,7 +2770,7 @@ Every change the user makes to the finished episode's subtitles, from the table 
 Which kinds of non-spoken lines the finished episode's SRT holds: Character sounds, Sound design, Indications.
 - uses: core.episode.finish.finish_script_items, ui.common.flow_layout, ui.common.retranslation, ui.common.theme
 - used by: ui.episode.finish.srt_page
-- class `SubtitleKindChoices`
+- class `SubtitleKindChoices`: Which kinds of non-spoken lines the SRT holds: one check box per kind, saved.
   - signals: kinds_changed(object)
   - methods: __init__, retranslate (+1 private)
 - functions: `read_shown_kinds()`: The kinds the SRT holds (the dialogs always).
@@ -2793,7 +2793,7 @@ Finish ▸ Tags: the tags of the finished episode's MP3, proposed from the proje
 - uses: core.episode.finish.episode_tags, core.episode.finish.mp3_tags, ui.common.accessible_names, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.retranslation, ui.common.theme, ui.common.theme.spacing
 - used by: ui.episode.episode_tag_context, ui.episode.finish.finish_section
 - class `TagContext`: What the project says about the episode, to propose its tags.
-- class `TagsPage`
+- class `TagsPage`: Finish ▸ Tags: the tags of the finished episode's MP3, proposed from the project and written on demand.
   - signals: tags_changed(object)
   - methods: __init__, set_tags, get_tags, set_audio_path, refresh_if_needed, showEvent, propose_tags, write_tags, retranslate (+9 private)
 - connects: line_field.textEdited → self._on_field_edited
@@ -2863,7 +2863,7 @@ Edit and Mix ▸ Characters: the plugins of each character and of each of its re
 The names the montage writes in a Reaper project (folders, tracks), in the user's language.
 - uses: core.episode.montage.montage_model
 - used by: ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow
-- functions: `build_montage_names()`
+- functions: `build_montage_names()`: The translated names the montage writes in the Reaper project (takes, tracks, folders).
 
 ## src/easy_saga/ui/episode/montage/montage_section.py
 Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of each character and setup), Places
@@ -2960,7 +2960,7 @@ Edit and Mix ▸ Characters' "Plugins" panel: the plugins installed for Reaper, 
 - class `PluginCatalogPanel`: Search, Refresh, the categories and the plugins Reaper found.
   - signals: plugin_activated(object)
   - methods: __init__, load_catalog, retranslate, showEvent (+7 private)
-- functions: `encode_plugins()`: Plugins as a drag carries them.; `decode_plugins()`
+- functions: `encode_plugins()`: Plugins as a drag carries them.; `decode_plugins()`: The plugins carried by a drag from the catalog.
 - constants: PLUGINS_MIME_TYPE
 - connects: self.categories_list.currentItemChanged → self._show_plugins
 - connects: self.choose_folder_button.clicked → self._on_choose_folder_clicked
@@ -3026,7 +3026,7 @@ Changing a Reaper project from Edit and Mix ▸ Ongoing, step by step, with the 
 - uses: core.common.file_writing, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.reaper.reaper_project_reading, ui.common.hint_label, ui.common.theme, ui.common.theme.spacing
 - used by: ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow
 - class `TidyingRequest`: What to tidy and where: the Reaper project, the Easy Saga project's folder (for the backup), the episode.
-- class `TidyingOutcome`
+- class `TidyingOutcome`: What a tidying wrote: the project, its backup, and the summary told to the user.
 - class `ProjectChange`: A change to write in a Reaper project: the project, the Easy Saga project's folder (for the backup), the
 - class `AskedTracksDialog`: One check box per track or folder left empty that carries effects, sends or automation (or others, as
   - methods: __init__, get_kept_indexes
@@ -3041,7 +3041,7 @@ The Rushes tab of an episode: drop an audio file, see its waveform, play it, see
 The status row of a rush analysis (its transcript, its voices), one way: what it is doing, a link to the settings
 - uses: ui.common.hint_label, ui.common.theme.spacing
 - used by: ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices_panel
-- class `AnalysisStatusBar`
+- class `AnalysisStatusBar`: The status row of a rush analysis: what it does, a settings link, one action button and a progress bar.
   - signals: settings_requested(), action_clicked()
   - methods: __init__, show_status, show_progress, set_progress_visible
 - connects: self.action_button.clicked → self.action_clicked
@@ -3054,8 +3054,8 @@ The Characters tab of the Rushes feature: each character's dialogs and, for the 
 The left column of Rushes ▸ Characters, like Script ▸ Characters: "Search a character" above the characters
 - uses: core.episode.rushes.dialog_takes, core.episode.rushes.script_dialogs, ui.common.color_icons, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.layout_helpers, ui.common.remembered_splitter, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.active_theme, ui.common.theme.spacing
 - used by: ui.episode.rushes.characters.rush_characters_tab
-- class `CharacterRow`
-- class `DialogRow`
+- class `CharacterRow`: A character of the list: its dialogs, its takes, its dialogs recorded.
+- class `DialogRow`: A dialog of the chosen character, with its number of takes.
 - class `CharacterDialogLists`: The characters and the chosen one's dialogs, each with its number of takes.
   - methods: __init__, set_dialogs, select_character, choose_dialog_at, retranslate (+15 private)
 - functions: `get_completeness_token()`: The theme color of a character's mark: "danger" (nothing recorded), "warning" (some) or "success" (all).
@@ -3093,7 +3093,7 @@ Clips whose text is close to the chosen dialog but which are not its takes: wher
 The takes of the script's dialogs, for the area of the chosen lines: one clip block per take, in recording order;
 - uses: core.episode.rushes.dialog_matching, core.episode.rushes.dialog_takes, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.collapsible_section, ui.common.episode_selection, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_source, ui.common.take_kind_presentation, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_tab
 - used by: ui.episode.rushes.characters.rush_characters_tab
-- class `TakesSource`
+- class `TakesSource`: The takes of the script's dialogs, for the area of the chosen lines: one clip block per take.
   - methods: __init__, get_dialog_lines, get_takes_by_dialog, reload, has_sounds_for, list_sounds, get_player_key, build_player, update_player, get_title, get_empty_text, build_bottom, list_similar_clips, has_takes (+6 private)
 - class `SimilarClipsPart`: Under a dialog alone: the clips close to it that are not its takes, folded unless it has none.
   - methods: __init__, show_line
@@ -3123,7 +3123,7 @@ One take of a dialog in Rushes ▸ Characters and Rushes ▸ Takes: a clip of a 
 The edits made on a take's block (`clip_block.py`) in Rushes ▸ Characters and Rushes ▸ Takes, in one place.
 - uses: core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, ui.common.dialog_picker_dialog, ui.episode.rushes.clip_block, ui.episode.rushes.rushes_tab
 - used by: ui.episode.rushes.characters.takes_source, ui.episode.rushes.takes.rush_takes_tab
-- class `ClipEditing`
+- class `ClipEditing`: The edits made on a take's block in Rushes ▸ Characters and Rushes ▸ Takes, in one place.
   - signals: clips_changed()
   - methods: __init__, build_clip_block, set_kind, set_kinds, link_clip, move_clip, unlink_clip, unlink_clips (+7 private)
 - connects: clip_block.gain_changed → lambda rush_gain, is_finished: self._set_rush_gain(clip_block, rush_g…
@@ -3366,7 +3366,7 @@ The Takes tab of the Rushes feature: every take of a character, filtered on kind
 The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown (several at once).
 - uses: core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.take_colors, ui.common.take_kind_presentation, ui.common.theme.spacing
 - used by: ui.episode.rushes.takes.rush_takes_tab
-- class `KindFilterButton`
+- class `KindFilterButton`: The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown.
   - signals: shown_kinds_changed(set)
   - methods: __init__, get_shown_kinds, set_shown_kinds, retranslate (+3 private)
 - class `_StayOpenMenu`: A click on Select all or Deselect all acts without closing the menu (the kinds' check boxes never close it).
@@ -3403,10 +3403,10 @@ Rushes ▸ Takes: every take of the rushes in a table, filtered on rush, charact
 The takes of the rushes in Rushes ▸ Takes: Dialog, Character, Kind, Score, Rush, Start, one row per take.
 - uses: audio.time_code, core.common.text_folding, core.episode.rushes.character_takes, core.episode.rushes.rush_transcript, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.take_colors, ui.common.take_kind_presentation
 - used by: ui.episode.rushes.takes.rush_takes_tab
-- class `TakesTable`
+- class `TakesTable`: The takes of the rushes, one row per take, filtered by kind, rush and character.
   - signals: take_chosen(object), kinds_chosen(list, object)
   - methods: __init__, retranslate, chosen_take, set_row_actions, list_takes_to_change, show_takes, set_shown_kinds, set_shown_rush, set_shown_speaker, set_shown_dialogs, count_shown, choose_clip, choose_take_of, list_shown_rows (+5 private)
-- functions: `get_kind_text()`
+- functions: `get_kind_text()`: The translated name of a take kind ("No kind" for None).
 - constants: DIALOG_COLUMN, CHARACTER_COLUMN, KIND_COLUMN, SCORE_COLUMN, RUSH_COLUMN, START_COLUMN, NOT_LINKED
 - connects: get_take_colors_notifier().colors_changed → self.takes_view.viewport().update
 - connects: self.data_table.row_chosen → self.take_chosen
@@ -3507,7 +3507,7 @@ Script ▸ Characters' tree of the episode's characters and their setups (`Chara
 The lines of a character and the dialogs chosen in the episode: the rows selected choose them, and show them.
 - uses: ui.common.episode_selection, ui.episode.script.script_occurrence_table
 - used by: ui.episode.script.character_review.character_overview
-- class `ChosenLines`
+- class `ChosenLines`: The lines table and the episode's chosen dialogs, kept in step both ways.
   - methods: __init__, show (+1 private)
 - connects: lines_table.lines_selected → self._on_lines_selected
 - connects: selection.dialogs_changed → lambda _dialogs: self.show()
@@ -3545,13 +3545,13 @@ How the script editor stores the element type of each line in the Qt document.
 - uses: core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format
 - used by: ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter
 - class `EditorLineState`: Type of an editor line, the type it was created with (None if loaded), its place in a speech,
-- functions: `read_line_state()`: The state stored in a block (a new or pasted block without one is a Character line).; `write_line_state()`; `keep_source_layout()`: A retyped line keeps the paragraph layout it had in the source file.; `read_inline_type()`: Type given to some words of a line ("(whispering)" in a dialog), or None.; `build_inline_type_format()`: Character format setting (or, with None, removing) the type of some words.; `list_inline_ranges()`: (start, end, type) of the typed words of a line, adjacent parts of one type merged.; `build_source_run_format()`: Character format holding the source formatting of a run (drawn only in original formatting).; `read_source_run()`: The source formatting stored in a character format, as a run over [start, end).; `list_source_runs()`: The formatted parts of a line, touching parts with the same formatting joined.; `build_user_format()`: A character format holding the set attributes of the user's format (to merge on a selection).; `without_user_format()`: The same character format without any of the user's formatting (types and source formats kept).; `read_user_format()`: The user's format stored in a character format (empty when there is none).; `list_format_runs()`: The user's formatted parts of a line, touching parts with the same format joined.
+- functions: `read_line_state()`: The state stored in a block (a new or pasted block without one is a Character line).; `write_line_state()`: Write a line's state (type, origin, in speech, centered, indented) into its block format.; `keep_source_layout()`: A retyped line keeps the paragraph layout it had in the source file.; `read_inline_type()`: Type given to some words of a line ("(whispering)" in a dialog), or None.; `build_inline_type_format()`: Character format setting (or, with None, removing) the type of some words.; `list_inline_ranges()`: (start, end, type) of the typed words of a line, adjacent parts of one type merged.; `build_source_run_format()`: Character format holding the source formatting of a run (drawn only in original formatting).; `read_source_run()`: The source formatting stored in a character format, as a run over [start, end).; `list_source_runs()`: The formatted parts of a line, touching parts with the same formatting joined.; `build_user_format()`: A character format holding the set attributes of the user's format (to merge on a selection).; `without_user_format()`: The same character format without any of the user's formatting (types and source formats kept).; `read_user_format()`: The user's format stored in a character format (empty when there is none).; `list_format_runs()`: The user's formatted parts of a line, touching parts with the same format joined.
 - constants: ELEMENT_TYPE_PROPERTY, ORIGIN_TYPE_PROPERTY, IN_SPEECH_PROPERTY, INLINE_TYPE_PROPERTY, SOURCE_CENTERED_PROPERTY, SOURCE_INDENTED_PROPERTY, SOURCE_BOLD_PROPERTY, SOURCE_ITALIC_PROPERTY, SOURCE_UNDERLINED_PROPERTY, SOURCE_FONT_FAMILY_PROPERTY, SOURCE_FONT_SIZE_PROPERTY
 
 ## src/easy_saga/ui/episode/script/editor/editor_clipboard.py
 Copy / cut / paste in the script editor keep the type of each line, also from one episode to another.
 - uses: core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, ui.episode.script.editor.editor_document
-- functions: `build_selection_mime_data()`: Plain text, plus the selected lines as typed elements for the script editors.; `has_elements()`; `read_pasted_elements()`: The typed lines of copied script lines ([] for anything else).
+- functions: `build_selection_mime_data()`: Plain text, plus the selected lines as typed elements for the script editors.; `has_elements()`: True when the clipboard holds script elements copied in the app.; `read_pasted_elements()`: The typed lines of copied script lines ([] for anything else).
 
 ## src/easy_saga/ui/episode/script/editor/editor_document.py
 The editor's document seen as script elements: one non-empty block per element, its state in the block.
@@ -3698,7 +3698,7 @@ How each line type looks in the app: its translated name (singular and plural), 
 - uses: core.episode.script.script_element_type, ui.common.color_icons, ui.common.theme.active_theme
 - used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector
 - class `LineTypeStyle`: The theme token of its color ("" keeps the text color: `theme_tokens.ThemeTokens.type_*`), and the style of
-- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
+- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`: The look of a line type (color, icon).; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.
@@ -3756,7 +3756,7 @@ The user's corrections of the analysis, undoable: line types (right-click), char
 The cursor and the selection in the script's text choose the episode's dialogs and sounds
 - uses: core.episode.rushes.script_dialogs, ui.episode.script.script_line_selection, ui.episode.script.script_tab
 - used by: ui.episode.script.script_views
-- class `ScriptCursorSelection`
+- class `ScriptCursorSelection`: The cursor and the selection in the script's text choose the episode's dialogs and sounds.
   - methods: __init__, schedule, eventFilter (+3 private)
 - connects: script_tab.episode_changed → self._on_episode_changed
 - connects: self._pause_timer.timeout → self._choose_at_cursor
@@ -3765,7 +3765,7 @@ The cursor and the selection in the script's text choose the episode's dialogs a
 The Script feature's pages opened elsewhere (text, lists, Characters view): their buttons' menus and drags, and the
 - uses: ui.episode.script.script_tab
 - used by: ui.episode.script.script_tab
-- class `ScriptDocking`
+- class `ScriptDocking`: The Script feature's pages opened elsewhere: their menus, drags and the toolbars that follow the text.
   - methods: __init__ (+1 private)
 - connects: script_tab.occurrence_page.away_changed → lambda _is_away: script_tab.views.refresh_list()
 - connects: script_tab.text_area.away_changed → lambda _is_away: self._place_tools()
@@ -4060,7 +4060,7 @@ The Sound design feature tab: the episode's sound cues by scene and ambiance, an
 Search the sound library for a sound cue, in the background (the window never waits).
 - uses: core.application.sound_library.library_index, core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, ui.common.background_task, ui.common.sound_analysis_settings, ui.common.sound_models
 - used by: ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_design_tab
-- class `LibraryRecommender`
+- class `LibraryRecommender`: Searches the sound library for a sound cue, in the background.
   - signals: search_finished(object, str, object), search_failed(object, str)
   - methods: __init__, is_searching, search (+4 private)
 - functions: `search_user_library()`: Background task: the user's library, with the tag settings and the CLAP model of this computer.
@@ -4072,7 +4072,7 @@ Search the sound library for a sound cue, in the background (the window never wa
 The library's sounds proposed for the script's sound lines, for the area of the chosen lines: one block per sound,
 - uses: core.episode.sound_design.library_sound_ranking, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_file_drop, ui.common.episode_selection, ui.common.file_drop, ui.common.hint_label, ui.common.line_sounds.line_section, ui.common.line_sounds.line_sounds_source, ui.episode.sound_design.library_recommender, ui.episode.sound_design.recommendation_block, ui.episode.sound_design.sound_cue_details
 - used by: ui.episode.sound_design.sound_design_tab
-- class `ProposalsSource`
+- class `ProposalsSource`: The library's sounds proposed for the script's sound lines, for the area of the chosen lines.
   - signals: recommendations_changed(), script_line_requested(int)
   - methods: __init__, find_recommendations, get_status, find_place, has_sounds_for, list_sounds, get_player_key, build_player, update_player, get_title, build_top, build_bottom, on_shown, suggest, change, add_files (+5 private)
 - class `CueTop`: Above a sound line's sounds: its details (when it is alone), Suggest, Suggest others, what the search says.
@@ -4093,7 +4093,7 @@ The library's sounds proposed for the script's sound lines, for the area of the 
 One proposed sound of a cue: the library's player (an audio block, `audio_block.py`: name, waveform, play) with
 - uses: core.episode.sound_design.sound_recommendations, ui.common.audio_player_block, ui.common.line_sounds.match_label
 - used by: ui.episode.sound_design.proposals_source
-- class `RecommendationBlock`
+- class `RecommendationBlock`: One proposed sound of a cue: its player, "To use", how close it is to the cue, and remove.
   - signals: to_use_toggled(str, bool), remove_requested(str)
   - methods: __init__, show_sound, retranslate
 - connects: self.remove_button.clicked → lambda: self.remove_requested.emit(recommended_sound.path)
@@ -4103,7 +4103,7 @@ One proposed sound of a cue: the library's player (an audio block, `audio_block.
 The top of the Sound design tab's right column: the chosen sound cue, its scene and ambiance, its English words
 - uses: core.episode.sound_design.sound_cues, ui.common.accessible_names, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.sound_design.proposals_source
-- class `SoundCueDetails`
+- class `SoundCueDetails`: The chosen sound cue: its scene, ambiance, English words and Show in script.
   - signals: script_line_requested(int)
   - methods: __init__, show_sound, retranslate (+2 private)
 - connects: self.show_in_script_button.clicked → self._on_show_in_script_clicked
@@ -4112,7 +4112,7 @@ The top of the Sound design tab's right column: the chosen sound cue, its scene 
 The left column of the Sound design tab: the episode's sound cues as a tree, Scene ▸ Ambiance ▸ sound.
 - uses: core.episode.sound_design.sound_cues, ui.common.docking.dockable_area, ui.common.layout_helpers, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior
 - used by: ui.episode.sound_design.sound_design_tab
-- class `SoundCueTree`
+- class `SoundCueTree`: The episode's sound cues as a tree: Scene ▸ Ambiance ▸ sound.
   - signals: sound_chosen(object), sound_clicked(object), script_line_requested(int)
   - methods: __init__, show_scene_sounds, set_sound_counts, list_shown_texts, choose_sound_at_line, choose_sound, retranslate (+10 private)
 - constants: TEXT_COLUMN, COUNT_COLUMN
@@ -4125,7 +4125,7 @@ The left column of the Sound design tab: the episode's sound cues as a tree, Sce
 The Sound design feature tab of an episode (between Rushes and Montage): its sound cues by scene and ambiance on
 - uses: core.episode.script.classified_script, core.episode.sound_design.sound_cues, core.episode.sound_design.sound_recommendations, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.line_sounds.line_sounds_area, ui.common.remembered_splitter, ui.common.retranslation, ui.common.theme.spacing, ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source, ui.episode.sound_design.sound_cue_tree
 - used by: ui.episode.episode_page, ui.episode.episode_preparation
-- class `SoundDesignTab`
+- class `SoundDesignTab`: The Sound design feature of an episode: its sound cues, and the library's sounds proposed for them.
   - signals: script_line_requested(int), recommendations_changed(), sound_library_requested()
   - methods: __init__, get_sound_recommendations, set_script, refresh, retranslate, showEvent, refresh_if_needed (+6 private)
 - connects: self.cue_tree.script_line_requested → self.script_line_requested
@@ -4148,7 +4148,7 @@ The menu bar of the main window: its menus and actions, their shortcuts and thei
 Main window: the navigation sidebar on the left, the chosen page on the right.
 - uses: i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.docking.area_stack, ui.common.highlight_colors, ui.common.keyboard_context_menu, ui.common.remembered_splitter, ui.common.retranslation, ui.common.speech_transcription, ui.common.window_display, ui.docking_controller, ui.docking_menu, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.page_layout_editing, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
-- class `MainWindow`
+- class `MainWindow`: The main window: the navigation sidebar on the left, the chosen page on the right.
   - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, show_reaper_settings, closeEvent (+30 private)
 - connects: characters_tab.actor_assigned → controller.set_character_actor
 - connects: characters_tab.character_changed → self.rename_flow.on_project_character_changed
@@ -4212,11 +4212,11 @@ The project tree on the left of the window: the tree, which elements it shows, a
 Which elements the project tree shows, and where the others are: as tabs, or hidden.
 - uses: ui.common.navigation_element_drag, ui.episode.episode_page, ui.episode.script.script_view_selector
 - used by: ui.main_window, ui.navigation.navigation_layout_controller, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar
-- class `Placement`
+- class `Placement`: Where a navigation element is: in the tree, as a tab, or hidden.
 - class `NavigationElement`: An element the user can place: its key, its level, where it may go and where it goes by default.
 - class `NavigationLayout`: The placement of every element (immutable: changes give a new layout).
   - methods: __init__, get_placement, is_in, with_placement, list_keys_in, to_json, from_json
-- functions: `get_list_view_key()`: The view key of a Script list element, None for another element.; `get_section()`: The episode section ("rushes") of a section element ("section:rushes"), None for another element.; `get_navigation_element()`; `get_element_title()`: The element's name in the current language (tree nodes, menus, Customize tree dialog).; `load_navigation_layout()`; `save_navigation_layout()`; `build_episode_page_key()`: Page key of an episode ("episode:ep_7f3a").; `build_episode_element_page_key()`: Page key of a section or list node of an episode ("episode:ep_7f3a/section:rushes").; `build_scene_page_key()`: Page key of a scene node ("episode:ep_7f3a/scene:12").; `get_episode_id()`: The episode of an episode page key (or of one of its nodes), None for another page.; `parse_episode_page_key()`: (episode id, element key, scene line) of an episode page key; None for another page.
+- functions: `get_list_view_key()`: The view key of a Script list element, None for another element.; `get_section()`: The episode section ("rushes") of a section element ("section:rushes"), None for another element.; `get_navigation_element()`: The navigation element of that key.; `get_element_title()`: The element's name in the current language (tree nodes, menus, Customize tree dialog).; `load_navigation_layout()`: The saved layout, or the default one.; `save_navigation_layout()`: Save the layout.; `build_episode_page_key()`: Page key of an episode ("episode:ep_7f3a").; `build_episode_element_page_key()`: Page key of a section or list node of an episode ("episode:ep_7f3a/section:rushes").; `build_scene_page_key()`: Page key of a scene node ("episode:ep_7f3a/scene:12").; `get_episode_id()`: The episode of an episode page key (or of one of its nodes), None for another page.; `parse_episode_page_key()`: (episode id, element key, scene line) of an episode page key; None for another page.
 - constants: PROJECT_LEVEL, EPISODE_LEVEL, SCRIPT_LEVEL, CHARACTERS_PAGE_KEY, ACTORS_PAGE_KEY, SCRIPT_SECTION_KEY, RUSHES_SECTION_KEY, SOUND_DESIGN_SECTION_KEY, MONTAGE_SECTION_KEY, FINISH_SECTION_KEY, SECTION_KEYS, SCENES_ELEMENT_KEY, EPISODE_KEY_PREFIX, NAVIGATION_ELEMENTS, DEFAULT_NAVIGATION_LAYOUT
 
 ## src/easy_saga/ui/navigation/navigation_layout_controller.py
@@ -4258,14 +4258,14 @@ Navigation sidebar: the project's pages and its episodes, in a tree.
 The left panel of the main window: the app's logo, fitted to the tree's width, above the project tree.
 - uses: ui.common.docking.dockable_area, ui.common.scaled_image_label, ui.navigation.navigation_sidebar
 - used by: ui.main_window
-- class `SidebarPanel`
+- class `SidebarPanel`: The left panel of the main window: the app's logo above the project tree.
   - methods: __init__
 
 ## src/easy_saga/ui/page_layout_editing.py
 Creating and editing the user's page layouts, from the layout list of an episode.
 - uses: core.episode.script.editing.page_layouts, ui.episode.episode_pages, ui.episode.script.editor.page_layout_dialog, ui.project_controller
 - used by: ui.main_window
-- class `PageLayoutEditing`
+- class `PageLayoutEditing`: Creating and editing the user's page layouts, from the layout list of an episode.
   - methods: __init__, edit_layout
 
 ## src/easy_saga/ui/project/__init__.py
@@ -4375,5 +4375,5 @@ File ▸ New / Open / Open recent / Save project: the dialogs and messages aroun
 The projects opened or saved last, for File ▸ Open recent (kept per computer in QSettings, newest first).
 - uses: core.project.project_storage
 - used by: ui.project_controller, ui.project_file_actions
-- functions: `remember_recent_project()`: Put `project_folder` first in the list (once), keeping the 10 newest.; `list_recent_projects()`: The recent project folders still on disk, newest first (the missing ones are forgotten).; `clear_recent_projects()`; `get_recent_project_label()`: The name shown in the menu: the project's name, with its parent folder when another project has the same.
+- functions: `remember_recent_project()`: Put `project_folder` first in the list (once), keeping the 10 newest.; `list_recent_projects()`: The recent project folders still on disk, newest first (the missing ones are forgotten).; `clear_recent_projects()`: Forget the recent projects.; `get_recent_project_label()`: The name shown in the menu: the project's name, with its parent folder when another project has the same.
 - constants: RECENT_PROJECTS_SETTING, LARGEST_RECENT_PROJECT_COUNT

@@ -58,6 +58,7 @@ class HighlightColorsPage(QWidget):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_slot_colors(self) -> list[str]:
+        """The colors chosen for the highlight slots."""
         return list(self._slot_colors)
 
     def retranslate(self) -> None:

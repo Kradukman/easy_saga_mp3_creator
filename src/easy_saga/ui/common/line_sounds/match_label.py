@@ -6,6 +6,8 @@ from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class MatchLabel(QLabel):
+    """How well a sound matches its line, said the same way by every player."""
+
     def __init__(self) -> None:
         super().__init__()
         set_text_role(self, "muted")

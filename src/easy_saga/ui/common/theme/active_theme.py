@@ -90,6 +90,7 @@ def read_chosen_theme_id() -> str:
 
 
 def prefers_more_contrast() -> bool:
+    """True when the system asks for more contrast."""
     style_hints = QGuiApplication.styleHints()
     return style_hints.accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast
 
@@ -135,6 +136,7 @@ def current_theme() -> ThemeDefinition:
 
 
 def current_theme_id() -> str:
+    """The theme in use (the default one before any is applied)."""
     return _active_theme.theme.theme_id if _active_theme is not None else DEFAULT_THEME_ID
 
 

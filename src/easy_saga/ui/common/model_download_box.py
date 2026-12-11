@@ -37,6 +37,8 @@ def describe_download_progress(downloaded_bytes: int, total_bytes: int) -> str:
 
 
 class ModelDownloadBox(QWidget):
+    """A group of models in a Tools dialog: their state, the download button and its progress."""
+
     models_ready = Signal()  # every model of the box is downloaded
 
     def __init__(self, models: tuple[ModelSpec, ...], name_model: Callable[[ModelSpec], str] | None = None) -> None:
@@ -68,12 +70,15 @@ class ModelDownloadBox(QWidget):
         follow_changes(self, on_language_change=self.show_state)
 
     def are_ready(self) -> bool:
+        """True when every model of the box is on disk."""
         return all(is_model_downloaded(model_spec, get_models_folder()) for model_spec in self._models)
 
     def is_downloading(self) -> bool:
+        """True while a model of the box downloads."""
         return any(self._model_download.is_downloading(model_spec) for model_spec in self._models)
 
     def show_state(self) -> None:
+        """Show each model's size and state, and the button that fits."""
         model_lines = [
             self.tr("• {0} ({1} MB): {2}").format(
                 self._name_model(model_spec),

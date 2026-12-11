@@ -305,12 +305,14 @@ class EpisodePage(QWidget):
         self.show_section(SECTIONS[tab_index])
 
     def get_current_section(self) -> str:
+        """The key of the feature shown (script, rushes, sounds, montage, finish)."""
         return self._get_section_of(self.section_pages.currentWidget())
 
     def _get_section_of(self, section_page: QWidget) -> str:
         return next(section for section, widget in self._sections.items() if widget is section_page)
 
     def get_current_tab_index(self) -> int:
+        """The index of the feature shown."""
         return self.section_pages.currentIndex()
 
     def retranslate(self) -> None:

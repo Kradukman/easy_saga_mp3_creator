@@ -33,6 +33,8 @@ from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW, VIEW_K
 
 
 class Placement(Enum):
+    """Where a navigation element is: in the tree, as a tab, or hidden."""
+
     TREE = "tree"
     TAB = "tab"
     HIDDEN = "hidden"
@@ -103,6 +105,7 @@ _ELEMENTS_BY_KEY = {element.key: element for element in NAVIGATION_ELEMENTS}
 
 
 def get_navigation_element(element_key: str) -> NavigationElement:
+    """The navigation element of that key."""
     return _ELEMENTS_BY_KEY[element_key]
 
 
@@ -143,9 +146,11 @@ class NavigationLayout:
         return isinstance(other, NavigationLayout) and self._placements == other._placements
 
     def get_placement(self, element_key: str) -> Placement:
+        """Where the element is."""
         return self._placements[element_key]
 
     def is_in(self, element_key: str, placement: Placement) -> bool:
+        """True when the element is at that placement."""
         return self._placements[element_key] == placement
 
     def with_placement(self, element_key: str, placement: Placement) -> "NavigationLayout":
@@ -163,6 +168,7 @@ class NavigationLayout:
         ]
 
     def to_json(self) -> str:
+        """The layout as JSON text, saved between sessions."""
         return json.dumps({element_key: placement.value for element_key, placement in self._placements.items()})
 
     @classmethod
@@ -187,11 +193,13 @@ DEFAULT_NAVIGATION_LAYOUT = NavigationLayout()
 
 
 def load_navigation_layout() -> NavigationLayout:
+    """The saved layout, or the default one."""
     saved_json = QSettings().value(_LAYOUT_SETTING)
     return NavigationLayout.from_json(saved_json) if isinstance(saved_json, str) else NavigationLayout()
 
 
 def save_navigation_layout(layout: NavigationLayout) -> None:
+    """Save the layout."""
     QSettings().setValue(_LAYOUT_SETTING, layout.to_json())
 
 

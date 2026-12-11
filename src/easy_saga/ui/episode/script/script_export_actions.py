@@ -62,13 +62,26 @@ _WRITERS_BY_FORMAT = {
 class ExportedScript(Protocol):
     """What the export reads from the Script tab."""
 
-    def flush_pending_edits(self) -> None: ...
-    def get_title(self) -> str: ...
-    def get_source_format(self) -> str: ...  # the imported file's extension ("" for a script typed in the app)
-    def get_character_names(self) -> tuple[str, ...]: ...
-    def list_current_elements(self) -> list[ScriptElement]: ...
-    def list_speakers_of_element(self, element_index: int) -> list[str]: ...
-    def get_pdf_look(self) -> tuple[ScriptPageLayout, QFont, dict[str, TextFormat], dict[str, TextFormat]]: ...
+    def flush_pending_edits(self) -> None:
+        """Analyse the edits not analysed yet."""
+
+    def get_title(self) -> str:
+        """The episode's title."""
+
+    def get_source_format(self) -> str:
+        """The imported file's extension ("" for a script typed in the app)."""
+
+    def get_character_names(self) -> tuple[str, ...]:
+        """The script's character names."""
+
+    def list_current_elements(self) -> list[ScriptElement]:
+        """The script's elements as they are now."""
+
+    def list_speakers_of_element(self, element_index: int) -> list[str]:
+        """The speakers of an element."""
+
+    def get_pdf_look(self) -> tuple[ScriptPageLayout, QFont, dict[str, TextFormat], dict[str, TextFormat]]:
+        """The page layout, font and formats of the PDF."""
 
 
 class ScriptExportActions(QObject):
@@ -108,6 +121,7 @@ class ScriptExportActions(QObject):
         return self._export(scenes_choice, self._exported_script.list_current_elements(), is_format_asked=True)
 
     def export_character(self, character_name: str) -> None:
+        """Open the export dialog on a character's lines."""
         self.open_export_dialog(character_name=character_name)
 
     def export_fountain(self) -> bool:

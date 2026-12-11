@@ -195,6 +195,7 @@ class SettingsDialog(QDialog):
         self._show_accent_color()
 
     def show_tab(self, tab_index: int) -> None:
+        """Show the settings tab at that index."""
         self.settings_tabs.setCurrentIndex(tab_index)
 
     def retranslate(self) -> None:

@@ -48,6 +48,8 @@ from easy_saga.ui.common.speech_transcription import TranscriptionOptions, get_s
 
 
 class AnalysisState(Enum):
+    """Where the finished episode's analysis is: its step, or why it cannot run."""
+
     IDLE = "idle"
     NO_SPEECH_MODEL = "no_speech_model"  # the speech-to-text model is not downloaded
     WAITING = "waiting"  # another file is being transcribed
@@ -60,6 +62,8 @@ class AnalysisState(Enum):
 
 
 class FinalAnalysisRunner(QObject):
+    """Runs the finished episode's analysis in the background: speech to text, voices, then subtitles."""
+
     state_changed = Signal(object)  # AnalysisState
     progressed = Signal(int)  # percent of the current step
     transcript_ready = Signal(object)  # RushTranscript
@@ -119,6 +123,7 @@ class FinalAnalysisRunner(QObject):
         self._set_state(AnalysisState.STOPPED)
 
     def is_running(self) -> bool:
+        """True while a step runs or waits its turn."""
         running_states = (
             AnalysisState.WAITING,
             AnalysisState.TRANSCRIBING,

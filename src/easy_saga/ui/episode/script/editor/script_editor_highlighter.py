@@ -67,6 +67,7 @@ class ScriptEditorHighlighter(QSyntaxHighlighter):
         self._page_layout = page_layout
 
     def set_palette(self, palette: QPalette) -> None:
+        """Color the text for that palette (dark or light), then again every line."""
         self._is_dark = is_dark_palette(palette)
         self._dimmed_color = palette.color(QPalette.ColorRole.PlaceholderText)
         self.rehighlight()

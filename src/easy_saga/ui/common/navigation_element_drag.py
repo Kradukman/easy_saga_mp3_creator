@@ -30,6 +30,7 @@ def build_list_key(view_key: str) -> str:
 
 
 def build_element_mime_data(element_key: str) -> QMimeData:
+    """What a dragged navigation element carries: its key."""
     mime_data = QMimeData()
     mime_data.setData(ELEMENT_MIME_TYPE, element_key.encode("utf-8"))
     return mime_data
@@ -79,6 +80,7 @@ class ElementDragStarter(QObject):
         self._press_position: QPoint | None = None
 
     def watch(self, widget: QWidget) -> None:
+        """Let the widget's elements be dragged."""
         widget.installEventFilter(self)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:

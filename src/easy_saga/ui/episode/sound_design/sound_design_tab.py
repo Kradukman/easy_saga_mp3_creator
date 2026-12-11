@@ -30,6 +30,8 @@ _SPLITTER_SIZES = [420, 580]
 
 
 class SoundDesignTab(DockableArea):
+    """The Sound design feature of an episode: its sound cues, and the library's sounds proposed for them."""
+
     script_line_requested = Signal(int)  # show this line of the script
     recommendations_changed = Signal()  # the project saves them
     sound_library_requested = Signal()  # open it, to drag its sounds here
@@ -56,6 +58,7 @@ class SoundDesignTab(DockableArea):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_sound_recommendations(self) -> tuple[CueRecommendations, ...]:
+        """The sounds proposed for every cue (saved with the project)."""
         return self.proposals.recommendations
 
     def set_script(self, analyzed_script: AnalyzedScript) -> None:

@@ -24,6 +24,8 @@ _VIEW_KEYS = (TAGS_VIEW, SRT_VIEW)
 
 
 class FinishSection(DockableArea):
+    """The Finish feature of an episode: its audio file, then its Tags and SRT Analysis tabs."""
+
     changed = Signal()  # something saved with the episode changed (file, tags, transcript, subtitles, SRT path)
 
     def __init__(self, episode: Episode, read_tag_context: Callable[[], TagContext] = TagContext) -> None:
@@ -52,6 +54,7 @@ class FinishSection(DockableArea):
         follow_changes(self, on_language_change=self.retranslate)
 
     def set_script(self, analyzed_script: AnalyzedScript) -> None:
+        """Give the episode's analysed script to the subtitles."""
         self.srt_page.set_script(analyzed_script)
 
     def save_into(self, episode: Episode) -> Episode:
@@ -68,6 +71,7 @@ class FinishSection(DockableArea):
         )
 
     def show_tab(self, tab_index: int) -> None:
+        """Show the tab at that index (brought to the front when it is open elsewhere)."""
         pages = self._list_pages()
         self.tab_pages.setCurrentWidget(pages[tab_index])
         self.view_selector.select_view(_VIEW_KEYS[pages.index(self.tab_pages.currentWidget())])

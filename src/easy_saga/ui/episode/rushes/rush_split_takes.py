@@ -26,6 +26,7 @@ class RushSplitTakes(QObject):
         self._get_casting: CastingGetter = dict
 
     def set_casting_getter(self, get_casting: CastingGetter) -> None:
+        """Give what reads the casting (who plays whom)."""
         self._get_casting = get_casting
 
     def get_casting(self) -> dict[str, str]:

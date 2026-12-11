@@ -12,6 +12,8 @@ from easy_saga.ui.common.docking.dockable_area import DockableArea
 
 
 class AreaStack(QStackedWidget):
+    """Pages shown one at a time; a page that is a dockable area shows its home (see the module's docstring)."""
+
     page_needed = Signal(object)  # the shown page was opened elsewhere: show this one instead (by the owner)
 
     def addWidget(self, page: QWidget) -> int:

@@ -35,6 +35,7 @@ class SharedLinesPanel(QWidget):
             self._rebuild_rows()
 
     def candidate_count(self) -> int:
+        """The number of names that may share lines."""
         return len(self._all_candidates())
 
     def _all_candidates(self) -> list[SharedLineCandidate]:
@@ -52,6 +53,7 @@ class SharedLinesPanel(QWidget):
             self._rows_layout.addWidget(_SharedNameBlock(self, candidate))
 
     def forget_manual_candidate(self, name: str) -> None:
+        """Forget a name the user added as sharing lines."""
         self._manual_candidates = [candidate for candidate in self._manual_candidates if candidate.name != name]
 
 

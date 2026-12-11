@@ -46,6 +46,8 @@ class TidyingRequest:
 
 @dataclass(frozen=True)
 class TidyingOutcome:
+    """What a tidying wrote: the project, its backup, and the summary told to the user."""
+
     written_path: Path
     backup_path: Path
     summary: TidyingSummary
@@ -165,6 +167,7 @@ class AskedTracksDialog(QDialog):
         dialog_layout.addWidget(dialog_buttons)
 
     def get_kept_indexes(self) -> frozenset[int]:
+        """The tracks the user keeps (not ticked for removal)."""
         return frozenset(
             asked.index
             for asked, check_box in zip(self._asked_tracks, self.remove_check_boxes, strict=True)

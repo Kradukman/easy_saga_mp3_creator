@@ -18,6 +18,8 @@ from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_fold
 
 
 class ReaperExportState(Enum):
+    """What became of the Reaper database: not written, listed in Reaper, or listed once Reaper is closed."""
+
     NOT_INSTALLED = "not_installed"  # no Reaper settings on this computer: nothing written
     READY = "ready"  # written, and listed in Reaper's Media Explorer
     CLOSE_REAPER = "close_reaper"  # written, but Reaper runs: it will be listed once Reaper is closed

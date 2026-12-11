@@ -18,6 +18,8 @@ _PATH_ROLE = Qt.ItemDataRole.UserRole + 1  # the folder's path, on every item
 
 
 class LibraryFolderTree(QTreeWidget):
+    """The folders of the sound library as a tree, with how many sounds each holds."""
+
     folder_selected = Signal(object)  # LibraryFolder, or None (nothing selected, or not scanned yet)
     analysis_requested = Signal(object)  # LibraryFolder: analyse its sounds and those of its subfolders
 
@@ -84,6 +86,7 @@ class LibraryFolderTree(QTreeWidget):
         self._on_selection_changed()
 
     def get_selected_path(self) -> Path | None:
+        """The selected folder, or None."""
         selected_items = self.selectedItems()
         return selected_items[0].data(0, _PATH_ROLE) if selected_items else None
 

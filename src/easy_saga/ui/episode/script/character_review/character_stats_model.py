@@ -79,7 +79,7 @@ class CharacterStatsTreeModel(CharacterSetupTreeModel):
             self.character_name_edited.emit(old_name, new_name)
         return True
 
-    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole):
+    def data(self, index: ModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> object:
         if role == Qt.ItemDataRole.EditRole and self._is_character_name_cell(index):
             return self.get_character_name(index.row())
         return super().data(index, role)

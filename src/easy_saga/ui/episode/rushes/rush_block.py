@@ -62,6 +62,7 @@ class RushBlock(AudioBlock):
         self.retranslate()
 
     def get_audio_info(self) -> AudioFileInfo | None:
+        """What the rush's header says (rate, length), or None before it is read."""
         return self._audio_info
 
     def get_waveform_peaks(self) -> WaveformPeaks | None:
@@ -69,6 +70,7 @@ class RushBlock(AudioBlock):
         return self._waveform_peaks
 
     def show_loading(self, percent_read: int = 0) -> None:
+        """Show how much of the rush is read."""
         self._loading_percent = percent_read
         self.retranslate()
 

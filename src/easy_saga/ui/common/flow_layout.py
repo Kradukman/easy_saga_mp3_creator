@@ -27,6 +27,7 @@ class FlowLayout(QLayout):
         self.invalidate()
 
     def count(self) -> int:
+        """The number of items in the layout."""
         return len(self._items)
 
     def itemAt(self, index: int) -> QLayoutItem | None:

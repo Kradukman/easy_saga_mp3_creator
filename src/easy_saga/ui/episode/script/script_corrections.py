@@ -99,7 +99,9 @@ class _CorrectionsCommand(QUndoCommand):
         self._after = (list(after[0]), *after[1:])
 
     def redo(self) -> None:
+        """Apply the corrections after the change."""
         self._corrections.apply_corrections(self._after)
 
     def undo(self) -> None:
+        """Apply the corrections before the change."""
         self._corrections.apply_corrections(self._before)

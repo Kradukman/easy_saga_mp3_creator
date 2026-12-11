@@ -41,6 +41,7 @@ class SimilarClipsTable(DataTable):
         self.add_row_actions = self._add_clip_actions
 
     def set_similar_clips(self, similar_clips: list[SimilarClipRow]) -> None:
+        """Show the clips, each row with its Play and Link here buttons."""
         self.set_rows(similar_clips)
         for row in range(self.proxy_model.rowCount()):  # the buttons: the visible way to Play / Link here
             button_index = self.proxy_model.index(row, BUTTON_COLUMN)

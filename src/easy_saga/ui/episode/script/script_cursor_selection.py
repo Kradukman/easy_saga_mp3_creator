@@ -20,6 +20,8 @@ _PAUSE_MILLISECONDS = 150
 
 
 class ScriptCursorSelection(QObject):
+    """The cursor and the selection in the script's text choose the episode's dialogs and sounds."""
+
     def __init__(self, script_tab: "ScriptTab") -> None:
         super().__init__(script_tab)
         self._tab = script_tab

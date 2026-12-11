@@ -31,6 +31,7 @@ class ElementTypeGutter(QWidget):
         editor.cursorPositionChanged.connect(self.update)
 
     def set_page_layout(self, page_layout: ScriptPageLayout) -> None:
+        """Draw the gutter for that page layout."""
         self._page_layout = page_layout
         self.update()
 

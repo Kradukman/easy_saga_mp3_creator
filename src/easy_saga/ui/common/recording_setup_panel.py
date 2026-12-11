@@ -48,9 +48,11 @@ class RecordingSetupPanel(QWidget):
         self._rebuild_rows()
 
     def suggestion_count(self) -> int:
+        """The number of recording setups suggested."""
         return len(self._suggestions)
 
     def focus_first_suggestion(self) -> None:
+        """Give the focus to the first suggestion."""
         focus_row(self._suggestion_rows, 0, self.isVisible())
 
     def _rebuild_rows(self) -> None:

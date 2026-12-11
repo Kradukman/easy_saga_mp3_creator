@@ -73,6 +73,7 @@ class AreaDrag:
         QApplication.setOverrideCursor(Qt.CursorShape.ClosedHandCursor)
 
     def move_to(self, global_position: QPointF) -> None:
+        """Follow the mouse: show where the area would land, or that it cannot land there."""
         position = global_position.toPoint()
         hovered_area = find_area_at(position)
         is_allowed = hovered_area is None or hovered_area is self._area or self._area.can_dock_on(hovered_area)
@@ -97,6 +98,7 @@ class AreaDrag:
             self._area.undock(global_position.toPoint())
 
     def cancel(self) -> None:
+        """Stop the drag without moving the area."""
         self._show_landing(None, self._side)
         QApplication.restoreOverrideCursor()
 

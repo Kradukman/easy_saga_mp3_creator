@@ -21,6 +21,8 @@ _LISTED_NAMES = 2  # up to this many kinds are named on the button; more: "5 of 
 
 
 class KindFilterButton(QPushButton):
+    """The kind filter of Rushes ▸ Takes: a button whose menu ticks the kinds shown."""
+
     shown_kinds_changed = Signal(set)  # set[TakeKind | None]: None for the clips with no kind
 
     def __init__(
@@ -55,6 +57,7 @@ class KindFilterButton(QPushButton):
         follow_changes(self, on_language_change=self.retranslate)
 
     def get_shown_kinds(self) -> set[TakeKind | None]:
+        """The kinds ticked (None: the clips with no kind)."""
         return {take_kind for take_kind, check_box in self.kind_check_boxes.items() if check_box.isChecked()}
 
     def set_shown_kinds(self, shown_kinds: set[TakeKind | None], is_users_choice: bool = True) -> None:

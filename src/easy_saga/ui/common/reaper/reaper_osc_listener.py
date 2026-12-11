@@ -26,10 +26,12 @@ _PLAYHEAD_ADDRESS = "/time"
 
 
 def read_osc_port() -> int:
+    """The saved port the app listens on for Reaper's messages."""
     return QSettings().value(REAPER_OSC_PORT_SETTING, DEFAULT_OSC_PORT, int)
 
 
 def save_osc_port(port: int) -> None:
+    """Save the port the app listens on for Reaper's messages."""
     QSettings().setValue(REAPER_OSC_PORT_SETTING, port)
 
 
@@ -39,6 +41,7 @@ def read_reaper_listen_port() -> int:
 
 
 def save_reaper_listen_port(port: int) -> None:
+    """Save the port Reaper listens on, where the app sends its playhead moves."""
     QSettings().setValue(REAPER_LISTEN_PORT_SETTING, port)
 
 
@@ -57,6 +60,7 @@ class ReaperOscListener(QObject):
 
     @property
     def is_listening(self) -> bool:
+        """True while the port is open."""
         return self._socket is not None
 
     def follow_setting(self) -> None:
@@ -82,6 +86,7 @@ class ReaperOscListener(QObject):
         self.receiving_changed.emit()
 
     def stop(self) -> None:
+        """Close the port; `receiving_changed` when something was being received."""
         if self._socket is not None:
             self._socket.close()
             self._socket.deleteLater()

@@ -49,6 +49,7 @@ class RushCharactersLabel(QLabel):
         self.retranslate()
 
     def get_speakers(self) -> list[str]:
+        """The characters shown, in order."""
         return [speaker for speaker, _take_count in self._speakers]
 
     def get_plain_text(self) -> str:

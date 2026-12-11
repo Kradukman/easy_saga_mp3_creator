@@ -51,6 +51,7 @@ class AppearanceController(QObject):
         self._show_theme_choices()
 
     def change_appearance(self, appearance_code: str) -> None:
+        """Use and save the color appearance (light, dark, system); the menu and the settings show it."""
         QSettings().setValue(COLOR_THEME_SETTING, appearance_code)
         self._apply_saved_choices()
         self._menus.check_color_theme(appearance_code)
@@ -59,6 +60,7 @@ class AppearanceController(QObject):
         )
 
     def change_theme(self, theme_id: str) -> None:
+        """Use and save the theme; the theme choices show it."""
         QSettings().setValue(THEME_SETTING, theme_id)
         self._apply_saved_choices()
         self._show_theme_choices()
@@ -69,6 +71,7 @@ class AppearanceController(QObject):
         self._apply_saved_choices()
 
     def reload_theme_files(self) -> None:
+        """Read the theme files again (a theme edited by the user), then show the choices."""
         reload_themes()
         self._show_theme_choices()
 

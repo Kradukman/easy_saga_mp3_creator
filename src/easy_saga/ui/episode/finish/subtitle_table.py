@@ -79,6 +79,7 @@ class SubtitleTable(DataTable):
         self._can_split = can_split
 
     def select_index(self, row_index: int) -> None:
+        """Choose the row of that subtitle and scroll it to the middle."""
         self.choose_row_by_key(row_index)
         self.view.scrollTo(self.view.currentIndex(), QAbstractItemView.ScrollHint.PositionAtCenter)
 
@@ -92,6 +93,7 @@ class SubtitleTable(DataTable):
             self.view.scrollTo(self.view.currentIndex(), QAbstractItemView.ScrollHint.EnsureVisible)
 
     def list_selected_indexes(self) -> list[int]:
+        """The subtitles of the selected rows."""
         return [shown_row.index for shown_row in self.behavior.list_selected_rows()]
 
     def build_row_menu(self, row: int | ShownRow) -> QMenu:
@@ -99,6 +101,7 @@ class SubtitleTable(DataTable):
         return super().build_row_menu(self.rows[row] if isinstance(row, int) else row)
 
     def edit_text(self, row_index: int) -> None:
+        """Start editing the text of that subtitle."""
         text_index = self.proxy_model.mapFromSource(self.model.index(row_index, TEXT_COLUMN))
         self.view.setCurrentIndex(text_index)
         self.view.edit(text_index)
@@ -159,6 +162,7 @@ class SubtitleTable(DataTable):
         ]
 
     def describe_kind(self, kind: SubtitleKind) -> str:
+        """The translated name of a subtitle kind."""
         names = {
             SubtitleKind.DIALOG: self.tr("Dialog"),
             SubtitleKind.CHARACTER_SOUND: self.tr("Character sound"),

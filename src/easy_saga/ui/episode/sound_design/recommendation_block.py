@@ -13,6 +13,8 @@ from easy_saga.ui.common.line_sounds.match_label import MatchLabel
 
 
 class RecommendationBlock(AudioPlayerBlock):
+    """One proposed sound of a cue: its player, "To use", how close it is to the cue, and remove."""
+
     to_use_toggled = Signal(str, bool)  # path, to use
     remove_requested = Signal(str)  # path
 

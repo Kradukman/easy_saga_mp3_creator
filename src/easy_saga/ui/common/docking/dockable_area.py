@@ -21,16 +21,29 @@ from easy_saga.ui.common.docking.dock_layout import DropSide, is_part_of
 class Docking(Protocol):
     """Who decides where the areas go."""
 
-    def undock(self, area_key: str, position: QPoint | None = None) -> None: ...
-    def put_back(self, area_key: str) -> None: ...
-    def dock(self, area_key: str, target_key: str, side: DropSide) -> None: ...
-    def can_dock(self, area_key: str, target_key: str) -> bool: ...
-    def show_area(self, area_key: str, is_focus_moved: bool = True) -> None: ...
+    def undock(self, area_key: str, position: QPoint | None = None) -> None:
+        """Undock the area into a window of its own (at `position` when given)."""
+
+    def put_back(self, area_key: str) -> None:
+        """Put the area back home."""
+
+    def dock(self, area_key: str, target_key: str, side: DropSide) -> None:
+        """Dock the area on a side of the target area."""
+
+    def can_dock(self, area_key: str, target_key: str) -> bool:
+        """True when the area may be docked on the target."""
+
+    def show_area(self, area_key: str, is_focus_moved: bool = True) -> None:
+        """Show the area where it is (its window, its tab), giving it the focus when asked."""
+
     @property
-    def areas(self) -> dict[str, "DockableArea"]: ...
+    def areas(self) -> dict[str, "DockableArea"]:
+        """Every area by its key."""
 
 
 class DockableArea(QWidget):
+    """The parent of every area of the app: undocked, merged, docked beside another area, put back."""
+
     away_changed = Signal(bool)  # away from its home, or back
 
     def __init__(self, area_key: str, has_title_bar: bool = True, content: QWidget | None = None) -> None:
@@ -69,6 +82,7 @@ class DockableArea(QWidget):
         return self._home
 
     def is_away(self) -> bool:
+        """True when the area is away from its home."""
         return self._is_away
 
     def set_away(self, is_away: bool) -> None:
@@ -95,17 +109,21 @@ class DockableArea(QWidget):
             self.docking.undock(self.area_key, position)
 
     def put_back(self) -> None:
+        """Put the area back home."""
         if self.docking is not None:
             self.docking.put_back(self.area_key)
 
     def dock_on(self, target: "DockableArea", side: DropSide) -> None:
+        """Dock the area on a side of `target`."""
         if self.docking is not None:
             self.docking.dock(self.area_key, target.area_key, side)
 
     def can_dock_on(self, target: "DockableArea") -> bool:
+        """True when the area may be docked on `target`."""
         return self.docking is not None and self.docking.can_dock(self.area_key, target.area_key)
 
     def show_where_it_is(self, is_focus_moved: bool = True) -> None:
+        """Show the area where it is (its window, its tab)."""
         if self.docking is not None:
             self.docking.show_area(self.area_key, is_focus_moved)
 
@@ -185,4 +203,5 @@ def iterate_logical_ancestors(widget: QWidget) -> Iterator[QWidget]:
 
 
 def is_logically_inside(widget: QWidget, owner: QWidget) -> bool:
+    """True when `widget` is inside `owner`, an undocked area counting as still inside its home."""
     return any(ancestor is owner for ancestor in iterate_logical_ancestors(widget))

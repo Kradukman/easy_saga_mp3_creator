@@ -15,6 +15,8 @@ from easy_saga.ui.common.theme.style_state import set_text_role
 
 
 class FinalAudioBox(QWidget):
+    """The finished episode's audio file, shared by the Finish tabs: its name, Choose…, and drops."""
+
     audio_chosen = Signal(object)  # Path: a file chosen or dropped (not when `show_audio_path` is called)
 
     def __init__(self, drop_target: QWidget) -> None:
@@ -39,6 +41,7 @@ class FinalAudioBox(QWidget):
 
     @property
     def audio_path(self) -> Path | None:
+        """The finished episode's audio file, or None."""
         return self._audio_path
 
     def show_audio_path(self, audio_path: Path | None) -> None:

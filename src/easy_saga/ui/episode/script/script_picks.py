@@ -25,6 +25,7 @@ class ScriptPicks(QObject):
         self._picked_line_indexes: set[int] = set()
 
     def list_line_indexes(self) -> list[int]:
+        """The lines picked, in script order."""
         return sorted(self._picked_line_indexes)
 
     def toggle(self, line_index: int) -> None:

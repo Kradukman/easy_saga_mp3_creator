@@ -7,8 +7,10 @@ from PySide6.QtCore import QStandardPaths
 
 
 def get_app_data_folder() -> Path:
+    """The app's own data folder (the system's place for it)."""
     return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
 
 
 def get_app_cache_folder() -> Path:
+    """The app's cache folder: what can be computed again (waveforms, model results)."""
     return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.CacheLocation))

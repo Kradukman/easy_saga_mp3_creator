@@ -143,12 +143,15 @@ class ScriptFindBar(QFrame):
             self._target.setFocus()
 
     def go_to_next_match(self) -> None:
+        """Go to the next match."""
         self._go_to_match(self._current_match_index + 1)
 
     def go_to_previous_match(self) -> None:
+        """Go to the previous match."""
         self._go_to_match(self._current_match_index - 1)
 
     def get_match_count(self) -> int:
+        """The number of matches."""
         return len(self._match_ranges)
 
     def show_replace(self) -> None:
@@ -377,7 +380,7 @@ class ScriptFindBar(QFrame):
             )
 
 
-def _build_tool_button(text: str, on_clicked) -> QToolButton:
+def _build_tool_button(text: str, on_clicked: Callable[[], None]) -> QToolButton:
     tool_button = QToolButton(autoRaise=True)
     tool_button.setText(text)
     tool_button.clicked.connect(on_clicked)

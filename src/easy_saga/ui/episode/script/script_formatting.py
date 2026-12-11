@@ -177,6 +177,7 @@ class ScriptFormatting(QObject):
         return self._script_editor.get_element_text(element_index)
 
     def change_formatting(self, formatting: EpisodeFormatting) -> None:
+        """Use the episode's new formats; `formatting_changed`."""
         self.formatting = formatting
         self._draw_rules()
         self.formatting_changed.emit()

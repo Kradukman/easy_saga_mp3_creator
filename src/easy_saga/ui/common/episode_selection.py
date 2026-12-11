@@ -21,6 +21,8 @@ from easy_saga.core.episode.sound_design.sound_cues import SoundCue
 
 
 class SelectionFocus(Enum):
+    """What was chosen last: a character or dialogs."""
+
     CHARACTER = "character"
     DIALOG = "dialog"
 
@@ -29,6 +31,8 @@ ScriptSoundLine = DialogLine | SoundCue  # a line of the script with sounds: tak
 
 
 class EpisodeSelection(QObject):
+    """What is chosen in an episode, shared by its features: one character and some lines."""
+
     character_changed = Signal(str)  # the character's name ("": none)
     dialogs_changed = Signal(tuple)  # DialogLines, in script order; or what leads changed
     cues_changed = Signal(tuple)  # SoundCues, in script order
@@ -79,6 +83,7 @@ class EpisodeSelection(QObject):
         return find_dialogs_at(self.dialog_lines, line_indexes)
 
     def find_cues_at(self, line_indexes: Iterable[int]) -> tuple[SoundCue, ...]:
+        """The episode's sound cues on those lines."""
         line_indexes = set(line_indexes)
         return tuple(sound_cue for sound_cue in self.sound_cues if sound_cue.line_index in line_indexes)
 

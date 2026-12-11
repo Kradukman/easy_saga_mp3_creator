@@ -67,5 +67,6 @@ class ExplainedChoiceDialog(QDialog):
         dialog_layout.addWidget(dialog_buttons)
 
     def get_chosen_value(self) -> ChoiceValue:
+        """The value of the choice the user ticked."""
         checked_index = next(index for index, button in enumerate(self.choice_buttons) if button.isChecked())
         return self._choices[checked_index].value

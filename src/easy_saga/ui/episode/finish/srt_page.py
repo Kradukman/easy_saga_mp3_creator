@@ -41,6 +41,8 @@ from easy_saga.ui.episode.finish.subtitle_table import SubtitleTable
 
 
 class SrtPage(DockableArea):
+    """Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved."""
+
     transcript_changed = Signal(object)  # RushTranscript
     voices_changed = Signal(object)  # HeardVoices
     subtitles_changed = Signal(object)  # FinalSubtitles
@@ -75,6 +77,7 @@ class SrtPage(DockableArea):
         self.grouping_choices.show_saved_choices()  # it may have changed in Settings ▸ Finish
 
     def set_audio_path(self, audio_path: Path | None) -> None:
+        """Load the finished episode's audio in the player (cleared when there is none)."""
         self._audio_path = audio_path
         if audio_path is not None and audio_path.is_file():
             self.player.load(audio_path)
@@ -83,6 +86,7 @@ class SrtPage(DockableArea):
         self.retranslate()
 
     def set_script(self, analyzed_script: AnalyzedScript) -> None:
+        """Give the episode's analysed script: the lines the subtitles can come from."""
         self._script = analyzed_script
         self.editor.set_script_items(list_finish_items(analyzed_script))
         self._refresh_signature()
@@ -95,6 +99,7 @@ class SrtPage(DockableArea):
         srt_path: str,
         voices: HeardVoices | None = None,
     ) -> None:
+        """Show what the episode saved: transcript, subtitles, SRT file, voices."""
         self._transcript, self.srt_path, self._voices = transcript, srt_path, voices
         self.editor.show_subtitles(subtitles)
         self._refresh_signature()
@@ -102,19 +107,23 @@ class SrtPage(DockableArea):
 
     @property
     def subtitles(self) -> FinalSubtitles:
+        """The subtitles shown."""
         return self.editor.subtitles
 
     @property
     def transcript(self) -> RushTranscript | None:
+        """The finished episode's transcript, or None before the analysis."""
         return self._transcript
 
     @property
     def voices(self) -> HeardVoices | None:
+        """The voices heard in the finished episode, or None before the analysis."""
         return self._voices
 
     # ----- Analysis ------------------------------------------------------------------------
 
     def start_analysis(self) -> None:
+        """Analyse the finished episode (needs its audio and the script)."""
         if self._audio_path is not None and self._script is not None:
             self.runner.start(
                 self._audio_path,
@@ -170,6 +179,7 @@ class SrtPage(DockableArea):
         self.table.view.setFocus()
 
     def check_all(self) -> None:
+        """Mark every row checked, after asking when some were not checked yet."""
         to_check_count = len(self.editor.subtitles.list_rows_to_check(read_shown_kinds()))
         if to_check_count:
             answer = QMessageBox.question(

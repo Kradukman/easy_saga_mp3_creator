@@ -26,6 +26,7 @@ class CollapsibleSection(QWidget):
         layout.addWidget(content_widget)
 
     def set_title(self, title: str) -> None:
+        """Change the title shown on the section's header."""
         self.header_button.setText(title)
 
     def _on_header_toggled(self, is_open: bool) -> None:

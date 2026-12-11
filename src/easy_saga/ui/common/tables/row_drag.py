@@ -92,6 +92,7 @@ class RowDropTarget(QObject):
         view.viewport().installEventFilter(self)
 
     def accepts(self, mime_data: QMimeData) -> bool:
+        """True when the dragged data is of a kind the target takes."""
         return any(mime_data.hasFormat(mime_type) for mime_type in self._mime_types)
 
     def find_position(self, point: QPoint) -> int:

@@ -28,6 +28,8 @@ from easy_saga.ui.episode.finish.subtitle_table import SubtitleTable
 
 
 class SubtitleEditor(QObject):
+    """Every change the user makes to the finished episode's subtitles, from the table and the waveform."""
+
     subtitles_changed = Signal(object)  # FinalSubtitles: changed by the user
 
     def __init__(self, table: SubtitleTable, read_playhead: Callable[[], float]) -> None:
@@ -76,6 +78,7 @@ class SubtitleEditor(QObject):
         self.table.edit_text(new_index)
 
     def check_all(self) -> None:
+        """Mark every row checked."""
         self._change(with_rows_checked(self.subtitles, list(range(len(self.subtitles.rows))), True))
 
     def link_row(self, row_index: int) -> None:

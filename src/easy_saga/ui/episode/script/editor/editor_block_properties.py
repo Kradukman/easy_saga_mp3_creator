@@ -76,6 +76,7 @@ def read_line_state(block: QTextBlock) -> EditorLineState:
 
 
 def write_line_state(block_format: QTextBlockFormat, line_state: EditorLineState) -> None:
+    """Write a line's state (type, origin, in speech, centered, indented) into its block format."""
     block_format.setProperty(ELEMENT_TYPE_PROPERTY, line_state.element_type.value)
     block_format.setProperty(ORIGIN_TYPE_PROPERTY, line_state.origin_type.value if line_state.origin_type else "")
     block_format.setProperty(IN_SPEECH_PROPERTY, line_state.is_in_speech)

@@ -82,6 +82,7 @@ class ScriptEditorToolbar(QWidget):
         follow_changes(self, on_language_change=self.retranslate, on_palette_change=self.retranslate)
 
     def get_page_layout(self) -> ScriptPageLayout:
+        """The page layout chosen."""
         return find_page_layout(self._page_layout_key, self._custom_layouts)
 
     def set_type_choice_shown(self, is_shown: bool) -> None:
@@ -107,6 +108,7 @@ class ScriptEditorToolbar(QWidget):
             self.updateGeometry()
 
     def get_script_font(self) -> QFont:
+        """The font chosen, at the size chosen."""
         script_font = QFont(self.font_combo.currentFont())
         script_font.setPointSize(self.font_size_spin_box.value())
         return script_font

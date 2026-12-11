@@ -62,6 +62,7 @@ class AudioPlayback(QObject):
         self.position_changed.emit(0.0)
 
     def unload(self) -> None:
+        """Stop and close the file."""
         self._stop_sink()
         if self._reader is not None:
             self._reader.close()
@@ -74,20 +75,24 @@ class AudioPlayback(QObject):
             self._reader.set_gain(gain_factors)
 
     def is_playing(self) -> bool:
+        """True while playing."""
         return self._is_playing
 
     def get_position_seconds(self) -> float:
+        """Where the playing is, in seconds (with what the sound card played since the last start)."""
         if self._is_playing and self._audio_sink is not None:
             return self._position_seconds + self._audio_sink.processedUSecs() / 1_000_000
         return self._position_seconds
 
     def toggle_play_pause(self) -> None:
+        """Play, or pause when playing."""
         if self._is_playing:
             self.pause()
         else:
             self._play()
 
     def pause(self) -> None:
+        """Pause, keeping the position."""
         if self._is_playing:
             self._position_seconds = self.get_position_seconds()
             self._stop_sink()

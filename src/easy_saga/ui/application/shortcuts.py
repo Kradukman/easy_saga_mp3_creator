@@ -51,6 +51,7 @@ class ShortcutRegistry:
         return list(self._shortcuts.values())
 
     def get_sequence(self, action_id: str) -> QKeySequence:
+        """The keys of an action."""
         return self._shortcuts[action_id].action.shortcut()
 
     def set_shortcut(self, action_id: str, sequence: QKeySequence) -> None:
@@ -65,6 +66,7 @@ class ShortcutRegistry:
         QSettings().remove(_SETTING_PREFIX + action_id)
 
     def reset_all(self) -> None:
+        """Every action back to its default keys."""
         for action_id in self._shortcuts:
             self.reset(action_id)
 

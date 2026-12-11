@@ -17,10 +17,12 @@ _logger = logging.getLogger(__name__)
 
 
 def get_personal_configuration_folder() -> Path:
+    """The user's own configuration files, used by every project without its own."""
     return get_app_data_folder() / CONFIGURATION_FOLDER_NAME
 
 
 def get_project_configuration_folder(project_folder: Path) -> Path:
+    """A project's configuration files, in its folder."""
     return project_folder / CONFIGURATION_FOLDER_NAME
 
 

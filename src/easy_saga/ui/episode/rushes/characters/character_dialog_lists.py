@@ -36,6 +36,8 @@ _RIGHT_ALIGNED = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 
 @dataclass(frozen=True)
 class CharacterRow:
+    """A character of the list: its dialogs, its takes, its dialogs recorded."""
+
     speaker: str
     dialog_count: int
     take_count: int
@@ -48,6 +50,8 @@ _COMPLETENESS_SYMBOLS = {"danger": "✗", "warning": "!", "success": "✓"}  # n
 
 @dataclass(frozen=True)
 class DialogRow:
+    """A dialog of the chosen character, with its number of takes."""
+
     dialog_line: DialogLine
     take_count: int
 
@@ -100,6 +104,7 @@ class CharacterDialogLists(QWidget):
         self._show_chosen_character()
 
     def select_character(self, speaker: str) -> None:
+        """Choose that character in the episode."""
         self._selection.choose_character(speaker)
 
     def choose_dialog_at(self, row: int) -> None:

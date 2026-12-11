@@ -11,6 +11,8 @@ from easy_saga.ui.navigation.navigation_sidebar import NavigationSidebar
 
 
 class SidebarPanel(DockableArea):
+    """The left panel of the main window: the app's logo above the project tree."""
+
     def __init__(self, sidebar: NavigationSidebar) -> None:
         super().__init__("tree")
         self.logo_label = ScaledImageLabel(APP_LOGO_PATH)

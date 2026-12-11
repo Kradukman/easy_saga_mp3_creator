@@ -35,9 +35,11 @@ class MainMenus(QObject):
         self.retranslate()
 
     def check_language(self, language_code: str) -> None:
+        """Tick the language in the menu."""
         self.language_actions[language_code].setChecked(True)
 
     def check_color_theme(self, theme_code: str) -> None:
+        """Tick the color appearance in the menu."""
         self.color_theme_actions[theme_code].setChecked(True)
 
     def set_theme_choices(self, theme_names: dict[str, str], current_theme_id: str) -> dict[str, QAction]:
