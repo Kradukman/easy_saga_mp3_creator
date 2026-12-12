@@ -1,5 +1,6 @@
 """The main window: language switch, the first episode, importing scripts as episodes, the menus (File, Go, Language,
-View, Tools), the project tree beside the pages, the window title and the shortcuts that work outside text editing."""
+View, Tools, Help), the project tree beside the pages, the window title and the shortcuts that work outside text
+editing."""
 
 from pathlib import Path
 
@@ -246,6 +247,7 @@ def test_sound_library_is_in_the_view_menu_settings_in_file_and_there_is_no_appl
         "&Language",
         "&View",
         "&Tools",
+        "&Help",
     ]
     assert menus.view_menu.actions()[0] is menus.sound_library_action
     assert menus.sound_library_action.text() == "Sound library…"

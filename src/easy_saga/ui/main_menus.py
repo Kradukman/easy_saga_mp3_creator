@@ -20,7 +20,7 @@ _RENAME_CHARACTER_SHORTCUT = QKeySequence("Ctrl+Shift+R") if sys.platform == "da
 
 
 class MainMenus(QObject):
-    """File, Go, Language, View, Tools: the actions are attributes (`new_project_action`…)."""
+    """File, Go, Language, View, Tools, Help: the actions are attributes (`new_project_action`…)."""
 
     def __init__(self, window: QMainWindow, shortcut_registry: ShortcutRegistry, current_language: str) -> None:
         super().__init__(window)
@@ -31,6 +31,7 @@ class MainMenus(QObject):
         self._build_language_menu(current_language)
         self._build_view_menu()
         self._build_tools_menu()
+        self._build_help_menu()
         follow_changes(window, on_language_change=self.retranslate)
         self.retranslate()
 
@@ -141,6 +142,10 @@ class MainMenus(QObject):
         self.rename_character_action = self._add_action(self.tools_menu, "character.rename", _RENAME_CHARACTER_SHORTCUT)
         self.undo_rename_action = self._add_action(self.tools_menu, "character.undo_rename", QKeySequence("Ctrl+Alt+Z"))
 
+    def _build_help_menu(self) -> None:
+        self.help_menu = self._window.menuBar().addMenu("")
+        self.accessibility_action = self._add_action(self.help_menu, "help.accessibility")
+
     def _add_action(
         self, menu: QMenu, action_id: str, default_shortcut: QKeySequence | QKeySequence.StandardKey | None = None
     ) -> QAction:
@@ -183,6 +188,8 @@ class MainMenus(QObject):
             self.reanalyze_with_ai_action: self.tr("Re-analyze script with AI"),
             self.rename_character_action: self.tr("Rename character…"),
             self.undo_rename_action: self.tr("Undo the rename"),
+            self.help_menu: self.tr("&Help"),
+            self.accessibility_action: self.tr("Accessibility…"),
         }
         for menu_item, item_text in texts_by_item.items():
             if isinstance(menu_item, QMenu):

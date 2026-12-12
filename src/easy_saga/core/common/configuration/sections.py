@@ -88,10 +88,11 @@ class VoiceRules:
 
 @dataclass(frozen=True)
 class VolumeRules:
-    """rushes.toml [volume]: the limits of a rush's volume changes."""
+    """rushes.toml [volume]: the limits of a rush's volume changes, and the step of one key press."""
 
     lowest_gain_db: float = _number(-120.0, 0.0)
     highest_gain_db: float = _number(0.0, 60.0)
+    keyboard_step_db: float = _number(0.1, 12.0)
 
 
 @dataclass(frozen=True)

@@ -18,9 +18,11 @@ EN 301 549 v3.2.1 (2021-03), the European standard for public procurement of ICT
 - **11.5** the app works with assistive technology through the platform's accessibility API (Qt's `QAccessible`:
   VoiceOver on macOS, NVDA / Narrator on Windows): every control has a name, a role, a state and a value;
 - **11.7** the app follows the user's system settings (contrast preference, text size);
-- **12** documentation says how to use the accessibility features.
+- **12** documentation says how to use the accessibility features: the accessibility statement,
+  `src/easy_saga/help/accessibility.<language>.md` (Help ▸ Accessibility…, `ui/application/accessibility_dialog.py`).
+  **Keep it true**: a new accessibility feature, key or known limit goes in both files (English and French).
 
-Out of scope today (say so if asked): the waveform for screen readers, the accessibility statement, a manual audit.
+Out of scope today (say so if asked): a manual audit with VoiceOver / NVDA.
 Not required by AA: bigger click targets (WCAG 2.5.5 is AAA).
 
 ## 2. Names: every control is read by a screen reader
@@ -40,7 +42,10 @@ Not required by AA: bigger click targets (WCAG 2.5.5 is AAA).
   - context menus open from the keyboard: Shift+F10 and the Menu key, app-wide (`ui/common/keyboard_context_menu.py`);
   - reorderable lists and tables: Alt+↑ / Alt+↓ (`ui/common/tables/row_drag.py` and the navigation tree);
   - docking: the area bar's menu ▸ Move to ▸ (`ui/common/docking/`);
-  - dropped files: the matching Open / Add / Browse… action.
+  - dropped files: the matching Open / Add / Browse… action;
+  - the waveform (`ui/common/waveform_keyboard.py`): Shift+←/→ select, ↑/↓ volume, [ / ] clip edges, Home / End,
+    + − 0 zoom; its state and each key's result are said (`waveform_accessibility.py`): a new waveform gesture gets
+    a key there.
 - No keyboard trap: Esc closes what opened, and the focus can always leave a widget by the keyboard (a widget that
   uses Tab itself, as the script editor for line types, needs another way out: check it when changing its keys).
 - Tab order follows the reading order (left to right, top to bottom); fix it with `QWidget.setTabOrder` when a layout
@@ -94,3 +99,4 @@ Not required by AA: bigger click targets (WCAG 2.5.5 is AAA).
 4. No color alone; colors with meaning are tokens.
 5. Accessible theme: light and dark screenshots (`scripts/screenshot_ui.py`), text not clipped at its larger size.
 6. Quick real check when a screen changes a lot: VoiceOver (Cmd+F5) reads it in order, with names.
+7. The accessibility statement still says what the app does (§1, clause 12).

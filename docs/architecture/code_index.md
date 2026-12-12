@@ -67,7 +67,7 @@ SubRip subtitles (.srt): timed lines of text, the format of the rushes' transcri
 
 ## src/easy_saga/audio/time_code.py
 Times shown to the user as hh:mm:ss.mmm.
-- used by: audio.srt_file, ui.common.audio_volume, ui.common.transport_bar, ui.common.waveform_view, ui.episode.finish.subtitle_table, ui.episode.montage.place_automation_flow, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
+- used by: audio.srt_file, ui.common.audio_volume, ui.common.transport_bar, ui.common.waveform_accessibility, ui.common.waveform_keyboard, ui.common.waveform_view, ui.episode.finish.subtitle_table, ui.episode.montage.place_automation_flow, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.clip_block, ui.episode.rushes.rush_block, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - functions: `format_time_code()`: `seconds` as hh:mm:ss.mmm (negative times count as 0); an .srt file separates the milliseconds by ",".; `parse_time_code()`: Seconds from a time code typed by the user: hh:mm:ss.mmm, mm:ss.mmm or ss.mmm (a comma works as the decimal
 
 ## src/easy_saga/audio/waveform_peaks.py
@@ -186,7 +186,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.common.finish_settings, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.common.finish_settings, ui.common.waveform_keyboard, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -222,7 +222,7 @@ The values of the configuration files: a class per file, a class per table of th
 - class `PossibleTakeRules`: rushes.toml [possible_takes]: when a clip is split into several takes, and how far the search looks.
 - class `ImprovisationRules`: rushes.toml [improvisation]: when a clip is an improvisation or a variation of a dialog.
 - class `VoiceRules`: rushes.toml [voices]: how the voices of a rush are told apart and grouped.
-- class `VolumeRules`: rushes.toml [volume]: the limits of a rush's volume changes.
+- class `VolumeRules`: rushes.toml [volume]: the limits of a rush's volume changes, and the step of one key press.
 - class `SaturationRules`: rushes.toml [saturation]: when a recording saturates, and how saturated runs are merged.
 - class `RushesConfiguration`: The values of rushes.toml, one field per table.
 - class `AlignmentRules`: finish.toml [alignment]: how the finished episode's transcript is aligned with the script's dialogs.
@@ -633,7 +633,7 @@ A new clip linked at once, and the lines that seem to be one take, without readi
 ## src/easy_saga/core/episode/rushes/rush_gain.py
 The volume changes of a rush: passages made louder or quieter, never written into the audio file.
 - uses: core.common.configuration.active, core.common.configuration.sections
-- used by: core.episode.montage.montage_plan, core.episode.montage.rush_tracks, core.project.project_model, core.project.project_storage, ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.audio_player_block, ui.common.audio_volume, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
+- used by: core.episode.montage.montage_plan, core.episode.montage.rush_tracks, core.project.project_model, core.project.project_storage, ui.application.sound_library.sound_library_window, ui.common.audio_block, ui.common.audio_player_block, ui.common.audio_volume, ui.common.waveform_keyboard, ui.common.waveform_view, ui.episode.montage.montage_tab, ui.episode.rushes.clip_block, ui.episode.rushes.clip_editing, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab
 - class `GainPassage`: A passage of a rush whose volume the user changed, by `gain_db` decibels.
 - class `RushGain`: The passages of a rush whose volume was changed, in time order (0 dB elsewhere).
   - methods: is_changed
@@ -1275,6 +1275,12 @@ Text written for Reaper's files (a project .rpp, a media explorer file list), qu
 - used by: core.application.sound_library.reaper_file_list, core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
 - functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `quote_when_needed()`: A word as Reaper writes it when it may: bare when it has no space nor quote (`PRESETNAME my_preset`,; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `indent_of()`: The spaces before a line's setting.
 
+## src/easy_saga/help/__init__.py
+Texts shipped with the app for the user to read in it, one Markdown file per language (`<name>.<language>.md`):
+- used by: ui.application.accessibility_dialog
+- functions: `read_help_text()`: The Markdown text `name` in this language, in English when it has no such translation.
+- constants: HELP_FOLDER
+
 ## src/easy_saga/i18n/__init__.py
 UI translations (Qt Linguist .ts sources compiled to .qm).
 - used by: app, ui.application.settings_dialog, ui.main_menus, ui.main_window
@@ -1411,6 +1417,14 @@ The look chosen by the user: theme, appearance (System / Light / Dark) and accen
 
 ## src/easy_saga/ui/application/__init__.py
 Application level: settings of the app itself (shortcuts, AI analysis) and the sound library.
+
+## src/easy_saga/ui/application/accessibility_dialog.py
+Help > Accessibility…: the accessibility statement (EN 301 549 clause 12: the documentation says how to use the
+- uses: help, ui.common.retranslation, ui.common.theme
+- used by: ui.main_window
+- class `AccessibilityDialog`: The statement, readable and selectable (its link opens in the browser), and Close.
+  - methods: __init__, retranslate, showEvent (+1 private)
+- connects: self.close_buttons.rejected → self.close
 
 ## src/easy_saga/ui/application/ai_analysis_dialog.py
 Tools > AI analysis…: explain the local AI, download its models, turn it on or off.
@@ -1773,6 +1787,7 @@ The parent of every audio block of the app: a card that shows and plays one audi
 - connects: self.waveform_view.context_menu_requested → self._show_block_waveform_menu
 - connects: self.waveform_view.seek_requested → self.activated
 - connects: self.waveform_view.seek_requested → self.playback.seek
+- connects: self.waveform_view.selecting_jump_requested → partial(self.jump, is_selecting=True)
 - connects: transport_bar.fit_clicked → lambda: self.show_whole()
 - connects: transport_bar.play_pause_clicked → lambda: self.toggle_play_pause()
 - connects: transport_bar.stop_clicked → lambda: self.stop()
@@ -2286,7 +2301,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.dialog_picker_dialog, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.subtitle_grouping_choices, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.finish.final_audio_box, ui.episode.finish.finish_section, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.open_in_reaper_button, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.accessibility_dialog, ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.dialog_picker_dialog, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.subtitle_grouping_choices, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.finish.final_audio_box, ui.episode.finish.finish_section, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.open_in_reaper_button, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -2462,7 +2477,7 @@ The extra selections of a script text view, in layers: the character highlight, 
 
 ## src/easy_saga/ui/common/theme/__init__.py
 The app's look: themes (JSON color tokens), the one stylesheet built from them, spacing and text roles.
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.shortcuts_page, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.tag_settings_box, ui.common.docking.area_title_bar, ui.common.view_button_row, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.explained_choice_dialog, ui.episode.montage.place_automation_flow, ui.episode.montage.reaper_tidying_flow, ui.episode.script.character_review.character_overview, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_navigator, ui.episode.script.script_tab_widgets, ui.navigation.navigation_layout_dialog, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.accessibility_dialog, ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.shortcuts_page, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.tag_settings_box, ui.common.docking.area_title_bar, ui.common.view_button_row, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.explained_choice_dialog, ui.episode.montage.place_automation_flow, ui.episode.montage.reaper_tidying_flow, ui.episode.script.character_review.character_overview, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_navigator, ui.episode.script.script_tab_widgets, ui.navigation.navigation_layout_dialog, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
@@ -2540,17 +2555,30 @@ The tabs of a feature as a row of buttons (Script feature: Script, Scenes, Chara
   - methods: __init__, select_view
 - connects: view_button.clicked → lambda _checked, key=view_key: self.view_selected.emit(key)
 
+## src/easy_saga/ui/common/waveform_accessibility.py
+What a screen reader says about a waveform (EN 301 549 11.5; rules: the expert-accessibility skill).
+- uses: audio.time_code
+- used by: ui.common.waveform_keyboard, ui.common.waveform_view
+- class `WaveformState`: What the description of a waveform says; times in seconds, spans as (start, end).
+- functions: `describe_waveform()`: The waveform's state in sentences, then its keys (with the clip's keys in a clip block).; `describe_span()`: A passage said aloud: "00:00:10.000 to 00:00:15.000".; `announce()`: Have the screen reader say `text` now, the focus staying where it is.
+
+## src/easy_saga/ui/common/waveform_keyboard.py
+The keys of a focused waveform: what the mouse does on it, done from the keyboard (EN 301 549; rules: the
+- uses: audio.time_code, core.common.configuration.active, core.episode.rushes.rush_gain, ui.common.waveform_accessibility, ui.common.waveform_view
+- used by: ui.common.waveform_view
+- functions: `handle_waveform_key()`: Act on a key pressed on the waveform; False when it is not one of its keys.
+
 ## src/easy_saga/ui/common/waveform_view.py
 The waveform of an audio file (a rush, a sound of the library), its playhead, and the zoom in time (pyqtgraph).
-- uses: audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.retranslation, ui.common.theme.active_theme, ui.common.waveform_view_box
-- used by: ui.common.audio_block, ui.common.audio_volume
+- uses: audio.time_code, audio.waveform_peaks, core.episode.rushes.rush_gain, ui.common.retranslation, ui.common.theme.active_theme, ui.common.waveform_accessibility, ui.common.waveform_keyboard, ui.common.waveform_view_box
+- used by: ui.common.audio_block, ui.common.audio_volume, ui.common.waveform_keyboard
 - class `_TimeAxisItem`: Ticks as hh:mm:ss, with milliseconds once zoomed under a second between ticks.
   - methods: tickStrings
 - class `_EdgesOnlyRegion`: A band on the waveform (a clip, a selection) whose two edges are dragged; the band itself does not move,
   - methods: hoverEvent, mouseDragEvent
 - class `WaveformView`: Shows the peaks of one file; a click or a drag of the playhead asks to seek there.
-  - signals: seek_requested(float), context_menu_requested(QPoint), clip_edges_changed(float, float), gain_change_requested(float, float, float, bool)
-  - methods: __init__, show_peaks, set_gain, get_drawn_maximums, clear_peaks, show_clip, get_clip_band, get_selection, clear_selection, keyPressEvent, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+12 private)
+  - signals: seek_requested(float), context_menu_requested(QPoint), clip_edges_changed(float, float), gain_change_requested(float, float, float, bool), selecting_jump_requested(int)
+  - methods: __init__, show_peaks, set_gain, get_gain, get_drawn_maximums, get_gain_span, clear_peaks, show_clip, set_clip_band, get_clip_band, get_selection, clear_selection, extend_selection_to, keyPressEvent, contextMenuEvent, focusInEvent, has_audio, get_duration_seconds, get_playhead_seconds, set_audio_name, retranslate, refresh_description, get_visible_time_range, set_playhead, zoom_in, zoom_out, center_on, fit_whole_file, apply_theme_colors, get_saturated_curve_values (+11 private)
 - constants: CLIP_MARGIN_SECONDS
 - connects: self._clip_band.sigRegionChangeFinished → self._on_clip_edges_dropped
 - connects: self._clip_band.sigRegionChanged → self._keep_clip_edges_in_view
@@ -4141,12 +4169,12 @@ The Sound design feature tab of an episode (between Rushes and Montage): its sou
 The menu bar of the main window: its menus and actions, their shortcuts and their texts.
 - uses: i18n, ui.application.shortcuts, ui.common.color_theme, ui.common.retranslation
 - used by: ui.appearance_controller, ui.main_window
-- class `MainMenus`: File, Go, Language, View, Tools: the actions are attributes (`new_project_action`…).
-  - methods: __init__, check_language, check_color_theme, set_theme_choices, retranslate (+7 private)
+- class `MainMenus`: File, Go, Language, View, Tools, Help: the actions are attributes (`new_project_action`…).
+  - methods: __init__, check_language, check_color_theme, set_theme_choices, retranslate (+8 private)
 
 ## src/easy_saga/ui/main_window.py
 Main window: the navigation sidebar on the left, the chosen page on the right.
-- uses: i18n, ui.appearance_controller, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.docking.area_stack, ui.common.highlight_colors, ui.common.keyboard_context_menu, ui.common.remembered_splitter, ui.common.retranslation, ui.common.speech_transcription, ui.common.window_display, ui.docking_controller, ui.docking_menu, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.page_layout_editing, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
+- uses: i18n, ui.appearance_controller, ui.application.accessibility_dialog, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts, ui.application.sound_library.sound_library_window, ui.character_rename_flow, ui.common.color_theme, ui.common.docking.area_stack, ui.common.highlight_colors, ui.common.keyboard_context_menu, ui.common.remembered_splitter, ui.common.retranslation, ui.common.speech_transcription, ui.common.window_display, ui.docking_controller, ui.docking_menu, ui.episode.episode_page, ui.episode.episode_pages, ui.episode.script.script_tab, ui.main_menus, ui.navigation.navigation_layout, ui.navigation.navigation_layout_controller, ui.navigation.navigation_sidebar, ui.navigation.sidebar_panel, ui.page_layout_editing, ui.project.actors.actors_page, ui.project.characters.project_characters_tab, ui.project_controller, ui.project_file_actions
 - used by: app
 - class `MainWindow`: The main window: the navigation sidebar on the left, the chosen page on the right.
   - methods: __init__, navigation_layout, show_page, show_episode_tab, apply_navigation_layout, rename_character, save_project_as, show_reaper_settings, closeEvent (+30 private)

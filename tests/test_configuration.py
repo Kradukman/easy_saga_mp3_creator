@@ -72,7 +72,7 @@ def test_the_shipped_values_are_those_the_code_had():
             "same_actor_likeness": 0.7,
             "two_people_likeness": 0.3,
         },
-        "volume": {"lowest_gain_db": -24.0, "highest_gain_db": 24.0},
+        "volume": {"lowest_gain_db": -24.0, "highest_gain_db": 24.0, "keyboard_step_db": 1.0},
         "saturation": {
             "level": 0.999,
             "minimum_run_samples": 3,

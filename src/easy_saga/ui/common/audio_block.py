@@ -13,7 +13,8 @@ holds what they all have, once:
 - **← and → jump back and forward** in the block playing, else in the one used last (selected: clicked, its own
   parts such as a rush's SRT focused, or an area linked to it by `AudioBlock.link_area` focused), else nothing; by
   seconds or by a percentage of the sound (Settings ▸ General: `read_jump_unit`, `read_jump_value`). A text being
-  edited keeps its arrows, and so does a table or tree linked to no block;
+  edited keeps its arrows, and so does a table or tree linked to no block; on a focused waveform, Shift with them
+  selects (its other keys: `waveform_keyboard.py`);
 - the waveforms come from the cache when the file did not change (`get_waveform_cache_folder`).
 A block changes what differs through hooks: `on_position` (a clip stops at its end), `toggle_play_pause`, `stop`,
 `show_whole`, `go_to_time`, `build_waveform_menu`, `on_playing_changed`; `jump` is shared by every block.
@@ -307,6 +308,7 @@ class AudioBlock(QFrame):
     ) -> None:
         """The file was read: draw its waveform, get ready to play it (with its volume changes, when given)."""
         self.waveform_view.show_peaks(waveform_peaks, duration_seconds)
+        self.waveform_view.set_audio_name(file_path.name)
         self.transport_bar.set_duration(duration_seconds)
         self.playback.load(file_path)
         if gain is not None:
@@ -334,9 +336,9 @@ class AudioBlock(QFrame):
         """Pause the playing."""
         self.playback.pause()
 
-    def jump(self, direction: int) -> None:
+    def jump(self, direction: int, is_selecting: bool = False) -> None:
         """← (-1) or → (1): move the playhead by the jump of Settings, playing or paused as before, inside the sound
-        (inside its clip in a clip block)."""
+        (inside its clip in a clip block); `is_selecting` (Shift): the selection follows, from where it started."""
         if not self.is_loaded():
             return
         span_start, span_end = self.waveform_view.get_clip_band() or (0.0, self._duration_seconds)
@@ -344,8 +346,11 @@ class AudioBlock(QFrame):
         step = read_jump_value(unit)
         if unit == JUMP_IN_PERCENT:
             step = step / _PERCENT_OF_WHOLE * (span_end - span_start)
-        position = min(max(self.playback.get_position_seconds() + direction * step, span_start), span_end)
+        position_before = self.playback.get_position_seconds()
+        position = min(max(position_before + direction * step, span_start), span_end)
         self.playback.seek(position)
+        if is_selecting:
+            self.waveform_view.extend_selection_to(position_before, position)
         visible_start, visible_end = self.waveform_view.get_visible_time_range()
         if not visible_start <= position <= visible_end:
             self.waveform_view.center_on(position)
@@ -403,6 +408,8 @@ class AudioBlock(QFrame):
     def on_playing_changed(self, is_playing: bool) -> None:
         """The playback started or stopped: the controller shows it; a start pauses every other block."""
         self.transport_bar.set_playing(is_playing)
+        if not is_playing:
+            self.waveform_view.refresh_description()
         if is_playing:
             for block in list(_live_blocks):
                 if block is not self and isValid(block):
@@ -443,6 +450,7 @@ class AudioBlock(QFrame):
         self.playback.playing_changed.connect(lambda is_playing: self.on_playing_changed(is_playing))
         self.waveform_view.seek_requested.connect(self.playback.seek)
         self.waveform_view.seek_requested.connect(self.activated)
+        self.waveform_view.selecting_jump_requested.connect(partial(self.jump, is_selecting=True))
         self.waveform_view.context_menu_requested.connect(self._show_block_waveform_menu)
         transport_bar = self.transport_bar
         transport_bar.play_pause_clicked.connect(lambda: self.toggle_play_pause())

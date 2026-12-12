@@ -244,7 +244,7 @@ def test_a_clip_shows_its_rushs_volume_and_a_drag_changes_only_its_passage(qtbot
     expected_passages = (GainPassage(0.0, 1.0, 3.0), GainPassage(2.0, 4.0, 6.0))
     assert rushes_tab.get_rush_gain(rush_path).passages == expected_passages  # the Rushes tab's block too
     assert bad_take.volume.rush_gain.passages == expected_passages  # the other clip of the same rush
-    assert good_take.waveform_view._get_gain_span() == (2.0, 4.0)
+    assert good_take.waveform_view.get_gain_span() == (2.0, 4.0)
 
     reset_clip = next(
         action for action in good_take.build_waveform_menu().actions() if action.text() == "Reset volume of the clip"

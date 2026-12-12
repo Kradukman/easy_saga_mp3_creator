@@ -24,6 +24,7 @@ from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
+from easy_saga.ui.application.accessibility_dialog import AccessibilityDialog
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX, SettingsDialog
@@ -92,6 +93,7 @@ class MainWindow(QMainWindow):
         # Kept between openings, so a download goes on when the dialog is closed.
         self.ai_analysis_dialog = AiAnalysisDialog(self)
         self.rush_analysis_dialog = RushAnalysisDialog(self)
+        self.accessibility_dialog = AccessibilityDialog(lambda: self._languages.current, self)
         self.menus = MainMenus(self, self.shortcut_registry, languages.current)
         self.settings_dialog = SettingsDialog(self.shortcut_registry, self)
         self.appearance = AppearanceController(self.menus, self.settings_dialog)
@@ -278,6 +280,7 @@ class MainWindow(QMainWindow):
             menus.reanalyze_with_ai_action: episode_pages.start_ai_type_refinement,
             menus.rename_character_action: self.rename_flow.rename_focused_character,
             menus.undo_rename_action: self.rename_flow.undo_last_rename,
+            menus.accessibility_action: lambda: show_in_front(self.accessibility_dialog),
         }
         for menu_action, on_triggered in triggered_handlers.items():
             menu_action.triggered.connect(lambda _checked=False, handler=on_triggered: handler())

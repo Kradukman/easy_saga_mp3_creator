@@ -28,6 +28,14 @@ QFrame[role="areaBar"] QToolButton:focus {
     background: $accent_soft;
 }
 
+/* A waveform has keys (expert-accessibility): its focus is a frame, there even unfocused so nothing moves. */
+WaveformView {
+    border: ${focus_row_width}px solid transparent;
+}
+WaveformView:focus {
+    border-color: $accent;
+}
+
 /* A review row answered with the keyboard: its focus is always visible. */
 #keyboardAnswerRow:focus {
     border: ${focus_row_width}px solid $accent;

@@ -85,6 +85,8 @@ two_people_likeness = 0.3
 # The limits of a volume change, in decibels.
 lowest_gain_db = -24.0
 highest_gain_db = 24.0
+# One press of Up or Down on a focused waveform changes the volume by this much.
+keyboard_step_db = 1.0
 
 [saturation]
 # A sample is saturated from this share of full scale (0.999: about -0.01 dBFS), this many in a row on one channel.

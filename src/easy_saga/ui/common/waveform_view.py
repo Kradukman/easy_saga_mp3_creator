@@ -7,6 +7,8 @@ the view never leaves the file. A left-drag selects a passage (`get_selection`);
 `waveform_view_box.py`.
 The peaks are drawn as heard: with the rush's volume changes (`set_gain`); a drag up or down asks to change the
 volume of the clip, the selection or the whole rush (`gain_change_requested`), a label showing the dB.
+Everything the mouse does has keys (`waveform_keyboard.py`), and a screen reader hears its name, its state and the
+keys' results (`waveform_accessibility.py`); the focus is drawn by the theme.
 The saturated peaks (and those the gain makes clip) are drawn again on top in the danger (red) color: 0 elsewhere
 and no outline, so only they show; the peak downsampling keeps them visible at any zoom.
 """
@@ -15,13 +17,15 @@ import numpy
 import pyqtgraph
 from pyqtgraph.GraphicsScene.mouseEvents import HoverEvent, MouseDragEvent
 from PySide6.QtCore import QPoint, QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QKeyEvent
+from PySide6.QtGui import QColor, QContextMenuEvent, QFocusEvent, QKeyEvent
 
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.audio.waveform_peaks import WaveformPeaks
 from easy_saga.core.episode.rushes.rush_gain import RushGain, apply_gain_to_peaks
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.common.waveform_accessibility import WaveformState, announce, describe_span, describe_waveform
+from easy_saga.ui.common.waveform_keyboard import handle_waveform_key
 from easy_saga.ui.common.waveform_view_box import WaveformViewBox
 
 _ZOOM_STEP = 2.0
@@ -61,6 +65,7 @@ class WaveformView(pyqtgraph.PlotWidget):
     context_menu_requested = Signal(QPoint)  # right-click, global position
     clip_edges_changed = Signal(float, float)  # a clip edge was dropped: (start, end) in seconds
     gain_change_requested = Signal(float, float, float, bool)  # (start, end, dB added, is the drag finished)
+    selecting_jump_requested = Signal(int)  # Shift+← (-1) or Shift+→ (1): jump and select
 
     def __init__(self) -> None:
         super().__init__(viewBox=WaveformViewBox(), axisItems={"bottom": _TimeAxisItem("bottom")})
@@ -71,6 +76,8 @@ class WaveformView(pyqtgraph.PlotWidget):
         self._peaks: WaveformPeaks | None = None
         self._rush_gain = RushGain()
         self._dragged_gain_db = 0.0  # added by the drag going on (for its label)
+        self._audio_name = ""  # the file's name, for screen readers
+        self._selection_anchor: float | None = None  # where a selection made with Shift+arrows started
         self.plot_item = self.getPlotItem()
         self.view_box = self.plot_item.getViewBox()
         self._set_up_plot()
@@ -95,7 +102,8 @@ class WaveformView(pyqtgraph.PlotWidget):
         self.playhead.sigPositionChangeFinished.connect(self._on_playhead_dropped)
         self.scene().sigMouseClicked.connect(self._on_scene_clicked)
         self.apply_theme_colors()
-        follow_changes(self, on_palette_change=self.apply_theme_colors)
+        self.retranslate()
+        follow_changes(self, on_language_change=self.retranslate, on_palette_change=self.apply_theme_colors)
 
     def show_peaks(self, peaks: WaveformPeaks, duration_seconds: float) -> None:
         """Draw `peaks` and show the whole file."""
@@ -112,11 +120,17 @@ class WaveformView(pyqtgraph.PlotWidget):
         self.clear_selection()
         self.playhead.setValue(0)
         self.fit_whole_file()
+        self.refresh_description()
 
     def set_gain(self, rush_gain: RushGain) -> None:
         """Draw the peaks with these volume changes."""
         self._rush_gain = rush_gain
         self._draw_peaks()
+        self.refresh_description()
+
+    def get_gain(self) -> RushGain:
+        """The volume changes drawn."""
+        return self._rush_gain
 
     def get_drawn_maximums(self) -> numpy.ndarray:
         """The highest values drawn (the peaks with the gain, clipped to full scale)."""
@@ -136,14 +150,14 @@ class WaveformView(pyqtgraph.PlotWidget):
         self._saturated_maximum_curve.setData(peak_times, numpy.where(is_shown_red, maximums, 0))
         self._saturated_minimum_curve.setData(peak_times, numpy.where(is_shown_red, minimums, 0))
 
-    def _get_gain_span(self) -> tuple[float, float]:
+    def get_gain_span(self) -> tuple[float, float]:
         """What a volume drag changes: the clip (a clip block), else the selection, else the whole rush."""
         return self.get_clip_band() or self.get_selection() or (0.0, self._duration_seconds)
 
     def _on_gain_dragged(self, added_db: float, is_finished: bool) -> None:
         if self._duration_seconds <= 0:
             return
-        span_start, span_end = self._get_gain_span()
+        span_start, span_end = self.get_gain_span()
         self._dragged_gain_db += added_db
         self.gain_label.setText(f"{self._dragged_gain_db:+.1f} dB")
         visible_start, _visible_end = self.get_visible_time_range()
@@ -179,6 +193,12 @@ class WaveformView(pyqtgraph.PlotWidget):
             min(self._duration_seconds, end_seconds + CLIP_MARGIN_SECONDS),
             padding=0,
         )
+        self.refresh_description()
+
+    def set_clip_band(self, start_seconds: float, end_seconds: float) -> None:
+        """Move the clip's edges (from the keyboard), as a drag of them would: `clip_edges_changed` is sent (pyqtgraph
+        ends `setRegion` as a drop)."""
+        self._clip_band.setRegion((start_seconds, end_seconds))
 
     def get_clip_band(self) -> tuple[float, float] | None:
         """The start and end of the clip's band, in seconds, or None."""
@@ -201,6 +221,7 @@ class WaveformView(pyqtgraph.PlotWidget):
     def _on_clip_edges_dropped(self) -> None:
         band_start, band_end = self.get_clip_band()
         self.clip_edges_changed.emit(band_start, band_end)
+        self.refresh_description()
 
     def get_selection(self) -> tuple[float, float] | None:
         """The selected passage (start, end in seconds), or None."""
@@ -212,12 +233,85 @@ class WaveformView(pyqtgraph.PlotWidget):
     def clear_selection(self) -> None:
         """Hide the selection."""
         self.selection.setVisible(False)
+        self._selection_anchor = None
+        self.refresh_description()
+
+    def extend_selection_to(self, playhead_before: float, playhead_after: float) -> None:
+        """Shift+arrows: select from where the first of them found the playhead to where it is now."""
+        if self._selection_anchor is None or self.get_selection() is None:
+            self._selection_anchor = playhead_before
+        selection_start, selection_end = sorted((self._selection_anchor, playhead_after))
+        if selection_end - selection_start < _SMALLEST_SELECTION_SECONDS:
+            self.clear_selection()
+            announce(self, self.tr("No selection"))
+            return
+        self.selection.setRegion((selection_start, selection_end))
+        self.selection.setVisible(True)
+        self.refresh_description()
+        announce(self, self.tr("Selection {0}").format(describe_span(selection_start, selection_end)))
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape and self.selection.isVisible():
             self.clear_selection()
+            announce(self, self.tr("No selection"))
+            return
+        if handle_waveform_key(self, event):
             return
         super().keyPressEvent(event)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """The menu key or Shift+F10: the waveform's menu, at the playhead (a right-click is the view box's)."""
+        if event.reason() == QContextMenuEvent.Reason.Mouse:
+            super().contextMenuEvent(event)
+            return
+        event.accept()
+        playhead_point = self.mapFromScene(self.view_box.mapViewToScene(QPointF(self.playhead.value(), 0)))
+        self.context_menu_requested.emit(self.viewport().mapToGlobal(playhead_point))
+
+    def focusInEvent(self, event: QFocusEvent) -> None:
+        self.refresh_description()
+        super().focusInEvent(event)
+
+    def has_audio(self) -> bool:
+        """True once a file's peaks are shown."""
+        return self._peaks is not None and self._duration_seconds > 0
+
+    def get_duration_seconds(self) -> float:
+        """The length of the file shown."""
+        return self._duration_seconds
+
+    def get_playhead_seconds(self) -> float:
+        """Where the playhead is."""
+        return float(self.playhead.value())
+
+    def set_audio_name(self, audio_name: str) -> None:
+        """The file's name, said by screen readers with the waveform's name."""
+        self._audio_name = audio_name
+        self.retranslate()
+
+    def retranslate(self) -> None:
+        if self._audio_name:
+            self.setAccessibleName(self.tr("Waveform of {0}").format(self._audio_name))
+        else:
+            self.setAccessibleName(self.tr("Waveform"))
+        self.refresh_description()
+
+    def refresh_description(self) -> None:
+        """What a screen reader says about the waveform now (after an action; not at each tick of the playback)."""
+        if not self.has_audio():
+            self.setAccessibleDescription("")
+            return
+        waveform_state = WaveformState(
+            playhead_seconds=self.get_playhead_seconds(),
+            duration_seconds=self._duration_seconds,
+            selection=self.get_selection(),
+            clip=self.get_clip_band(),
+            changed_volume_passages=len(self._rush_gain.passages),
+            saturated_passages=len(self._peaks.saturations),
+        )
+        description = describe_waveform(waveform_state)
+        if description != self.accessibleDescription():
+            self.setAccessibleDescription(description)
 
     def get_visible_time_range(self) -> tuple[float, float]:
         """The start and end of what is shown, in seconds."""
@@ -231,6 +325,8 @@ class WaveformView(pyqtgraph.PlotWidget):
         self.playhead.setValue(seconds)
         if is_playing:
             self._follow_playhead(seconds)
+        else:
+            self.refresh_description()
 
     def zoom_in(self) -> None:
         """Zoom in around the playhead."""
@@ -326,8 +422,11 @@ class WaveformView(pyqtgraph.PlotWidget):
         if is_finished and selection_end - selection_start < _SMALLEST_SELECTION_SECONDS:
             self.clear_selection()
             return
+        self._selection_anchor = None
         self.selection.setRegion((selection_start, selection_end))
         self.selection.setVisible(True)
+        if is_finished:
+            self.refresh_description()
 
     def _on_playhead_dropped(self) -> None:
         self.seek_requested.emit(float(self.playhead.value()))

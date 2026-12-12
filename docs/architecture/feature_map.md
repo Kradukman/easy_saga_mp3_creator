@@ -219,6 +219,14 @@ settings…, `library_folder_drop.py` (drops → `folders_dropped` → `add_fold
   by its owner, `DataTable.setAccessibleName` → its view). `tests/test_accessible_names.py` walks the whole app and
   fails on a focusable control without a name: a new control → a name in its `retranslate` (high).
 - Look: the Accessible theme and the theme options (see Look above); the system's contrast preference picks it.
+- The waveform (every audio block): `ui/common/waveform_keyboard.py` (`handle_waveform_key`, called by
+  `WaveformView.keyPressEvent`: Shift+←/→ → `selecting_jump_requested` → `AudioBlock.jump(is_selecting=True)` →
+  `WaveformView.extend_selection_to`; ↑/↓ → `gain_change_requested`; [ / ] → `set_clip_band`; Home/End, + − 0);
+  `ui/common/waveform_accessibility.py` (`describe_waveform` → the view's accessible description, refreshed after each
+  action and on pause, never at each tick; `announce` = `QAccessibleAnnouncementEvent`). Name "Waveform of <file>"
+  from `AudioBlock.show_audio`; Shift+F10 → `WaveformView.contextMenuEvent`; focus frame in `theme_base.qss`.
+- The statement: `easy_saga/help/accessibility.<language>.md` (`help.read_help_text`, English when no translation),
+  shown by `ui/application/accessibility_dialog.py` from Help ▸ Accessibility… (`MainMenus.accessibility_action`).
 - Keyboard ways of the drags: `ui/common/keyboard_context_menu.py` (Shift+F10 / Menu key → the focused control's
   right-click menu at its current row; installed by `MainWindow`); `row_drag.RowKeyboardMove` (Alt+↑/↓ in a
   `DataTable` whose rows are dropped in itself, through the same `on_drop`); `NavigationSidebar.move_episode`
