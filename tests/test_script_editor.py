@@ -3,6 +3,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QTextCursor
 
+from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
 from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
@@ -122,6 +123,35 @@ def test_type_change_is_undone_with_the_standard_shortcut(qtbot):
     assert _types(script_editor) == [Type.INDICATION]
     qtbot.keySequence(script_editor, QKeySequence(QKeySequence.StandardKey.Undo))
     assert _types(script_editor) == [Type.DIALOG]
+
+
+def test_dictated_lines_start_after_the_current_line_and_undo_as_one_step(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.SCENE, "La taverne")])
+    script_editor.write_dictated_lines(
+        [DictatedLine(Type.CHARACTER, "Joe"), DictatedLine(Type.DIALOG, "Salut les gars.")]
+    )
+    assert script_editor.get_elements() == [
+        ScriptElement(Type.SCENE, "La taverne"),
+        ScriptElement(Type.CHARACTER, "Joe"),
+        ScriptElement(Type.DIALOG, "Salut les gars."),
+    ]
+    qtbot.keySequence(script_editor, QKeySequence(QKeySequence.StandardKey.Undo))
+    assert script_editor.get_elements() == [ScriptElement(Type.SCENE, "La taverne")]
+
+
+def test_dictated_words_without_a_type_continue_the_current_line(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Salut.")])
+    script_editor.write_dictated_lines([DictatedLine(None, "Ça va ?")])
+    assert script_editor.get_elements()[-1] == ScriptElement(Type.DIALOG, "Salut. Ça va ?")
+
+
+def test_a_dictated_type_takes_an_empty_line_and_an_empty_script_starts_with_a_dialog(qtbot):
+    script_editor = _build_editor(qtbot, [])
+    script_editor.write_dictated_lines([DictatedLine(None, "Hello guys")])
+    assert script_editor.get_elements() == [ScriptElement(Type.DIALOG, "Hello guys")]
+    _press(qtbot, script_editor, Qt.Key.Key_Return)  # an empty Character line
+    script_editor.write_dictated_lines([DictatedLine(Type.INDICATION, "Il rit")])
+    assert _types(script_editor) == [Type.DIALOG, Type.INDICATION]
 
 
 def test_character_lines_propose_known_names(qtbot):

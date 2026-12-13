@@ -4,12 +4,12 @@
 <context>
     <name>AccessibilityDialog</name>
     <message>
-        <location filename="../ui/application/accessibility_dialog.py" line="35"/>
+        <location filename="../ui/application/accessibility_dialog.py" line="41"/>
         <source>Accessibility</source>
         <translation>Accessibilité</translation>
     </message>
     <message>
-        <location filename="../ui/application/accessibility_dialog.py" line="36"/>
+        <location filename="../ui/application/accessibility_dialog.py" line="42"/>
         <source>Accessibility statement</source>
         <translation>Déclaration d&apos;accessibilité</translation>
     </message>
@@ -1242,8 +1242,8 @@
         <translation>Retirer « {0} » du projet ? Son script et son analyse seront supprimés au prochain enregistrement.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/episode_pages.py" line="404"/>
-        <location filename="../ui/episode/episode_pages.py" line="406"/>
+        <location filename="../ui/episode/episode_pages.py" line="405"/>
+        <location filename="../ui/episode/episode_pages.py" line="407"/>
         <source>Episode {0}</source>
         <translation>Épisode {0}</translation>
     </message>
@@ -1775,6 +1775,54 @@
         <source>Notes</source>
         <comment>list tab</comment>
         <translation>Notes</translation>
+    </message>
+</context>
+<context>
+    <name>LiveTyping</name>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="71"/>
+        <source>🎤 Livetyping</source>
+        <translation>🎤 Livetyping</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="73"/>
+        <source>Livetyping</source>
+        <translation>Livetyping</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="76"/>
+        <source>Dictate the script ({0}): say “type” and a line type, then its words: “type Character Joe. type Dialog Hello guys”. Words without “type” continue the current line.</source>
+        <translation>Dicter le script ({0}) : dites « type » et un type de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars ». Les mots sans « type » continuent la ligne en cours.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="91"/>
+        <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
+        <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="94"/>
+        <source>No microphone found.</source>
+        <translation>Aucun micro trouvé.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="121"/>
+        <source>Writing…</source>
+        <translation>Écriture…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="121"/>
+        <source>Listening…</source>
+        <translation>Écoute…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="135"/>
+        <source>No sound from the microphone: allow it in the system&apos;s privacy settings.</source>
+        <translation>Aucun son du micro : autorisez-le dans les réglages de confidentialité du système.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/live_typing.py" line="164"/>
+        <source>Livetyping stopped: {0}</source>
+        <translation>Livetyping arrêté : {0}</translation>
     </message>
 </context>
 <context>
@@ -5221,47 +5269,47 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptTab</name>
     <message>
-        <location filename="../ui/episode/script/script_tab.py" line="68"/>
+        <location filename="../ui/episode/script/script_tab.py" line="69"/>
         <source>Untitled</source>
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="87"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="88"/>
         <source>Show original</source>
         <translation>Afficher l’original</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="88"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="89"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="89"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="90"/>
         <source>Lines of the list</source>
         <translation>Lignes de la liste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="91"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="92"/>
         <source>Search the list</source>
         <translation>Rechercher dans la liste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="93"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="94"/>
         <source>Show or hide the navigator: scenes and characters</source>
         <translation>Afficher ou masquer le navigateur : scènes et personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="96"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="97"/>
         <source>Apply to:</source>
         <translation>Appliquer à :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="97"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="98"/>
         <source>Find in the script ({0})</source>
         <translation>Rechercher dans le script ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="101"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="102"/>
         <source>Type your script here: Return goes from character to dialog and back, Tab changes the line type.
 
 Or drop script files here ({0}): each one becomes an episode.</source>
@@ -5299,27 +5347,27 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>ScriptViews</name>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="241"/>
+        <location filename="../ui/episode/script/script_views.py" line="242"/>
         <source>Esc: read view · {0}-click a character name: pick that line</source>
         <translation>Échap : vue lecture · {0}-clic sur un nom de personnage : choisir cette ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="244"/>
+        <location filename="../ui/episode/script/script_views.py" line="245"/>
         <source>Click the script to edit it</source>
         <translation>Cliquez sur le script pour l’éditer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="252"/>
+        <location filename="../ui/episode/script/script_views.py" line="253"/>
         <source>Search a scene</source>
         <translation>Rechercher une scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="254"/>
+        <location filename="../ui/episode/script/script_views.py" line="255"/>
         <source>Search scene, character or text</source>
         <translation>Rechercher une scène, un personnage ou un texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_views.py" line="255"/>
+        <location filename="../ui/episode/script/script_views.py" line="256"/>
         <source>Search</source>
         <translation>Rechercher</translation>
     </message>

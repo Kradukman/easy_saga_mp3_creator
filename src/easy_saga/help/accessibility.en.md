@@ -48,6 +48,12 @@ color blindness.
   | + / − / 0 | zoom in, zoom out, whole file |
   | Esc | no selection |
 
+**Voice**
+- Livetyping writes the script from your voice, for those who type with difficulty. In the Script tab's editor,
+  click 🎤 Livetyping or press **Ctrl+Shift+D** (Cmd+Shift+D on macOS). Say "type" and a line type, then its words:
+  "type Character Joe. type Dialog Hello guys". Words said without "type" continue the current line. Its state
+  (Listening…, Writing…) is written beside the button. It uses the speech model of Tools ▸ Rush analysis….
+
 **Subtitles**
 - Finish ▸ SRT Analysis writes subtitles of the episode for deaf and hard-of-hearing listeners, with each speaker's
   name and the script's indications.
@@ -65,4 +71,4 @@ If something in the app can't be used with your setup, please open an issue at
 <https://github.com/Kradukman/easy_saga_mp3_creator/issues>. Say what you tried, with which screen reader or
 setting, and what happened.
 
-*Statement written on 12 December 2026.*
+*Statement written on 12 December 2026, updated on 13 December 2026.*

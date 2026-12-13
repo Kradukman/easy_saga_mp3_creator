@@ -30,7 +30,7 @@ class EpisodePages(QStackedWidget):
     page_removal_started = Signal(object)  # EpisodePage, before it is removed
     episode_changed = Signal(str)  # episode id whose content changed
     ai_analysis_requested = Signal()
-    speech_settings_requested = Signal()  # a rush's link to Tools > Rush analysis…
+    speech_settings_requested = Signal()  # a rush's or Livetyping's link to Tools > Rush analysis…
     sound_library_requested = Signal()  # Sound design's button
     layout_editing_requested = Signal(object, bool)  # (layout, is_new)
     setup_created = Signal(str, str, str)  # character id, marker, setup name
@@ -343,6 +343,7 @@ class EpisodePages(QStackedWidget):
         self._connect_finish_section(episode_page)
         script_tab.script_files_chosen.connect(self.import_script_files)
         script_tab.ai_analysis_requested.connect(self.ai_analysis_requested)
+        script_tab.speech_settings_requested.connect(self.speech_settings_requested)
         episode_page.rushes_tab.speech_settings_requested.connect(self.speech_settings_requested)
         script_tab.layout_editing_requested.connect(self.layout_editing_requested)
         script_tab.set_highlight_own_colors(self._highlight_own_colors)

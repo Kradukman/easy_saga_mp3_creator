@@ -31,6 +31,7 @@ from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
 from easy_saga.ui.episode.script.format_scope_choice import FormatScopeChoice
+from easy_saga.ui.episode.script.live_typing import LiveTyping
 from easy_saga.ui.episode.script.playhead_follow import attach_playhead_follow
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
@@ -138,6 +139,8 @@ def _build_tools(script_tab: "ScriptTab") -> None:
     tools_layout.addWidget(script_tab.navigator_button)
     tools_layout.addWidget(script_tab.editor_toolbar, stretch=1)
     tools_layout.addStretch()  # keeps the ☰ on the left when the editor toolbar is hidden
+    script_tab.live_typing = LiveTyping(script_tab.script_editor)  # shown while editing (`update_tools_visibility`)
+    tools_layout.addWidget(script_tab.live_typing)
     script_tab.find_button = QToolButton(autoRaise=True)
     script_tab.find_button.setText("🔍")
     tools_layout.addWidget(script_tab.find_button)

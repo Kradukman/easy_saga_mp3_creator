@@ -52,6 +52,8 @@ class LineTypeSpec:
             The other text exports (Final Draft between speeches, Word, plain text) write the same words.
         fdx_paragraph_type: Final Draft's paragraph type ("Action": a paragraph whose type is read from its text).
         fdx_speech_paragraph_type: Final Draft's type inside a speech, when it differs ("Parenthetical"…).
+        dictation_names: What the user says after "type" to dictate a line of this type (Livetyping), in English and
+            French, accents and case ignored; none for the types the user never chooses.
     """
 
     element_type: ScriptElementType
@@ -76,6 +78,7 @@ class LineTypeSpec:
     fountain_prefix: str = ""
     fdx_paragraph_type: str = "Action"
     fdx_speech_paragraph_type: str = ""
+    dictation_names: tuple[str, ...] = ()
 
     @property
     def is_spoken(self) -> bool:
@@ -100,6 +103,7 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix=".",
         fdx_paragraph_type="Scene Heading",
+        dictation_names=("scene", "sequence"),
     ),
     LineTypeSpec(
         ScriptElementType.CHARACTER,
@@ -111,6 +115,7 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix="@",
         fdx_paragraph_type="Character",
+        dictation_names=("character", "personnage"),
     ),
     LineTypeSpec(
         ScriptElementType.DIALOG,
@@ -122,6 +127,7 @@ _LINE_TYPES = (
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="DIAL",
         fdx_paragraph_type="Dialogue",
+        dictation_names=("dialog", "dialogue"),
     ),
     LineTypeSpec(
         ScriptElementType.INDICATION,
@@ -132,6 +138,7 @@ _LINE_TYPES = (
         selection_cycle_order=0,
         default_tag="IND",
         fdx_speech_paragraph_type="Parenthetical",
+        dictation_names=("indication", "didascalie", "direction"),
     ),
     LineTypeSpec(
         ScriptElementType.SOUND_DESIGN,
@@ -145,6 +152,7 @@ _LINE_TYPES = (
         default_tag="SFX",
         fountain_prefix="SFX: ",
         fdx_speech_paragraph_type="Sound Design",
+        dictation_names=("sound design", "sound effect", "bruitage", "effet sonore"),
     ),
     LineTypeSpec(
         ScriptElementType.MUSIC,
@@ -156,6 +164,7 @@ _LINE_TYPES = (
         default_tag="MUS",
         fountain_prefix="MUSIC: ",
         fdx_speech_paragraph_type="Music",
+        dictation_names=("music", "musique"),
     ),
     LineTypeSpec(
         ScriptElementType.PLACE,
@@ -168,6 +177,7 @@ _LINE_TYPES = (
         default_tag="AMB",
         fountain_prefix="AMB: ",
         fdx_speech_paragraph_type="Place",
+        dictation_names=("place and ambience", "lieu et ambiance", "place", "ambience", "ambiance", "lieu"),
     ),
     LineTypeSpec(
         ScriptElementType.NOTE,
@@ -178,6 +188,7 @@ _LINE_TYPES = (
         default_tag="NOTE",
         starts_fountain_paragraph=True,
         fdx_paragraph_type="Note",
+        dictation_names=("note",),
     ),
     LineTypeSpec(
         ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE, fdx_paragraph_type="General"

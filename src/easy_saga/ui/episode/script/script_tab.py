@@ -51,6 +51,7 @@ class ScriptTab(DockableArea):
     """One episode: the script editor (default), its read view or the original text, the type lists and characters."""
 
     ai_analysis_requested = Signal()  # the user clicked the "download the AI models" link
+    speech_settings_requested = Signal()  # Livetyping's link to Tools ▸ Rush analysis… (the speech model)
     episode_changed = Signal()  # something saved in the project changed (text, analysis, decisions, layout)
     script_files_chosen = Signal(list)  # list[Path]: script files dropped or chosen with the button
     layout_editing_requested = Signal(object, bool)  # (layout, is_new), from the layout list
@@ -326,6 +327,7 @@ class ScriptTab(DockableArea):
         self.loading.load_failed.connect(self._update_file_name_label)
         self.loading.script_files_chosen.connect(self.script_files_chosen)
         self.ai_status_label.linkActivated.connect(lambda _link: self.ai_analysis_requested.emit())
+        self.live_typing.speech_settings_requested.connect(self.speech_settings_requested)
         self.ai_refinement.script_refined.connect(self._on_ai_script_refined)
         self.character_actions.rename_requested.connect(self.character_rename_requested)
         self.character_actions.merge_requested.connect(self.character_rename_typed)  # renamed to the kept name

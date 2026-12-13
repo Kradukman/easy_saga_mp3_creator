@@ -141,3 +141,19 @@ def test_a_finished_episode_is_transcribed_without_the_voice_filter(transcriber,
 
     assert rush_options["vad_filter"] and rush_options["vad_parameters"]
     assert not episode_options["vad_filter"] and episode_options["vad_parameters"] is None
+
+
+def test_a_dictated_phrase_is_one_text_in_the_asked_language(transcriber):
+    phrase_text = transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "Type Personnage Joe.")
+    assert phrase_text == "Par ici ! Vite ! Oh non."
+    options = transcriber._whisper_model.transcribe_options
+    assert options["language"] == "fr"
+    assert options["initial_prompt"] == "Type Personnage Joe."
+    assert "vad_filter" not in options  # the phrase was already cut at the speaker's pause
+
+
+def test_a_one_language_model_forces_its_language_for_a_phrase_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _FakeWhisperModel)
+    english_transcriber = SpeechTranscriber(tmp_path / "model", forced_language="en")
+    english_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "")
+    assert english_transcriber._whisper_model.transcribe_options["language"] == "en"

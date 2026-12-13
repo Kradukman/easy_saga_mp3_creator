@@ -50,6 +50,13 @@ daltonisme.
   | + / − / 0 | zoomer, dézoomer, tout le fichier |
   | Échap | plus de sélection |
 
+**Voix**
+- Livetyping écrit le script sous votre dictée, pour qui tape difficilement au clavier. Dans l'éditeur de l'onglet
+  Script, cliquez sur 🎤 Livetyping ou appuyez sur **Ctrl+Maj+D** (Cmd+Maj+D sur macOS). Dites « type » et un type
+  de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars ». Les mots dits sans « type »
+  continuent la ligne en cours. Son état (Écoute…, Écriture…) est écrit à côté du bouton. Il utilise le modèle de
+  parole d'Outils ▸ Analyse des rushes….
+
 **Sous-titres**
 - Finition ▸ Analyse SRT écrit les sous-titres de l'épisode pour les personnes sourdes et malentendantes, avec le
   nom de chaque personnage et les indications du script.
@@ -70,4 +77,4 @@ Si quelque chose dans l'application ne peut pas être utilisé avec votre config
 <https://github.com/Kradukman/easy_saga_mp3_creator/issues>. Dites ce que vous avez essayé, avec quel lecteur d'écran
 ou quel réglage, et ce qui s'est passé.
 
-*Déclaration rédigée le 12 décembre 2026.*
+*Déclaration rédigée le 12 décembre 2026, mise à jour le 13 décembre 2026.*

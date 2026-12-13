@@ -6,12 +6,14 @@ invent words in them. The language is detected per file, unless the model is for
 The audio is decoded by `audio/speech_audio.py` (16 kHz mono), not by faster-whisper's own decoder.
 Each segment is cut into its sentences from the time of its words (`transcript_sentences.py`): a rush whose takes
 are separated by short pauses would otherwise come as one line holding every take.
+A short phrase from the microphone (Livetyping, `transcribe_phrase`) is given as samples, with the same model.
 """
 
 import threading
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy
 from faster_whisper import WhisperModel
 from faster_whisper.transcribe import Segment
 
@@ -95,6 +97,24 @@ class SpeechTranscriber:
             on_progress(_get_percent_done(found_segment.end, total_seconds))
         on_progress(100)
         return file_information.language, tuple(segments)
+
+    def transcribe_phrase(self, speech_samples: numpy.ndarray, language: str | None, prompt: str) -> str:
+        """The text of one short spoken phrase (16 kHz mono samples), for dictation.
+
+        The phrase was cut from the microphone at the speaker's pause, so no voice detection here. `prompt` is given
+        as earlier text: the model then writes its words as they are written there. `language` ("fr"…) is used
+        unless the model is made for one language; None lets Whisper detect it.
+        """
+        whisper_model = self.load_model()
+        found_segments, _phrase_information = whisper_model.transcribe(
+            speech_samples,
+            language=self._forced_language or language,
+            beam_size=_BEAM_SIZE,
+            initial_prompt=prompt,
+            condition_on_previous_text=False,
+            without_timestamps=True,
+        )
+        return " ".join(found_segment.text.strip() for found_segment in found_segments).strip()
 
     def load_model(self) -> WhisperModel:
         """Load the model on its first use (slow: seconds), then give the loaded one."""

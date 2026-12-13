@@ -143,6 +143,7 @@ class ScriptViews(QObject):
         tab.editor_toolbar.setVisible(is_editor_shown)
         is_editing = is_editor_shown and not tab.script_editor.isReadOnly()
         tab.format_row.setVisible(is_editing)
+        tab.live_typing.setVisible(is_editing)  # hidden, it stops listening
         if not is_text_shown:
             tab.find_bar.hide()  # its search stays: Cmd+F on the Script tab brings it back
         tab.navigator.setVisible(is_script_tab_shown and tab.navigator_layout.is_shown())

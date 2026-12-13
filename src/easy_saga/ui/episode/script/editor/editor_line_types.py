@@ -3,6 +3,7 @@
 - Return: Character -> Dialog, Dialog -> Character, a direction -> back to its origin type; in the middle of a
   line, a split (both parts keep the type).
 - Tab / Shift+Tab: the selected words of a dialog (their inline type), the selected lines, or the current line.
+- Livetyping: the dictated lines written at the cursor (`write_dictated_lines`), each phrase one step of the undo.
 The rules themselves are `core/episode/script/editing/element_type_navigation.py` and the line type catalog.
 """
 
@@ -20,7 +21,8 @@ from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_origin_type,
     get_type_after_return,
 )
-from easy_saga.core.episode.script.line_types import get_line_type, is_dialog_type, is_direction_type
+from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
+from easy_saga.core.episode.script.line_types import SPEECH_TYPE, get_line_type, is_dialog_type, is_direction_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     EditorLineState,
@@ -67,6 +69,22 @@ class EditorLineTypes(QObject):
         text_cursor.insertBlock(self._build_block_format(next_line_state), QTextCharFormat())
         self._text_edit.setTextCursor(text_cursor)
 
+    def write_dictated_lines(self, dictated_lines: list[DictatedLine]) -> None:
+        """Write a dictated phrase at the cursor, in one undo step: a typed line starts after the current line (or
+        takes the current line when it is empty); words without a type continue the current line (an empty script:
+        a dialog)."""
+        text_cursor = self._text_edit.textCursor()
+        text_cursor.clearSelection()
+        text_cursor.beginEditBlock()
+        for dictated_line in dictated_lines:
+            if dictated_line.element_type is None:
+                self._continue_line(text_cursor, dictated_line.text)
+            else:
+                self._start_line(text_cursor, dictated_line.element_type)
+                text_cursor.insertText(dictated_line.text)
+        text_cursor.endEditBlock()
+        self._text_edit.setTextCursor(text_cursor)
+
     def cycle_type(self, step: int) -> None:
         """Tab / Shift+Tab: the selected words, the selected lines, or the current line."""
         document = self._text_edit.document()
@@ -87,6 +105,25 @@ class EditorLineTypes(QObject):
             origin_type = get_origin_type(line_state.element_type, line_state.origin_type, line_state.is_in_speech)
             next_line_state = keep_source_layout(EditorLineState(next_type, origin_type, is_next_in_speech), line_state)
             self._write_line_state(text_cursor.block(), next_line_state)
+
+    def _start_line(self, text_cursor: QTextCursor, element_type: ScriptElementType) -> None:
+        """A line of this type for the dictated words: the current one if empty, else a new one after it."""
+        line_state = read_line_state(text_cursor.block())
+        new_line_state = _retype_line_state(line_state, element_type)
+        if not text_cursor.block().text().strip():
+            self._write_line_state(text_cursor.block(), keep_source_layout(new_line_state, line_state))
+            text_cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
+            return
+        text_cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
+        text_cursor.insertBlock(self._build_block_format(new_line_state), QTextCharFormat())
+
+    def _continue_line(self, text_cursor: QTextCursor, dictated_text: str) -> None:
+        """The words at the cursor, a space between them and the words already there."""
+        if self._text_edit.document().characterCount() <= 1:  # an empty script: the words are said by someone
+            self._start_line(text_cursor, SPEECH_TYPE)
+        text_before = text_cursor.block().text()[: text_cursor.positionInBlock()]
+        is_space_needed = bool(text_before) and not text_before[-1].isspace()
+        text_cursor.insertText((" " if is_space_needed else "") + dictated_text)
 
     def _retype_selected_lines(self, text_cursor: QTextCursor, element_type: ScriptElementType) -> None:
         """Retype each line touched by the cursor (or selection), in one undo step."""

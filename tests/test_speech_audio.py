@@ -5,7 +5,12 @@ import numpy
 import pytest
 import soundfile
 
-from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE, read_mono_audio_range, read_speech_audio
+from easy_saga.audio.speech_audio import (
+    SPEECH_SAMPLE_RATE,
+    SpeechResampler,
+    read_mono_audio_range,
+    read_speech_audio,
+)
 
 
 @pytest.mark.parametrize("audio_format", ["WAV", "AIFF", "FLAC", "OGG", "MP3"])
@@ -41,3 +46,19 @@ def test_a_range_is_read_alone_at_its_place(tmp_path, audio_format):
     assert len(samples) == 2 * SPEECH_SAMPLE_RATE
     loud_from = numpy.argmax(numpy.abs(samples) > 0.1) / SPEECH_SAMPLE_RATE
     assert abs(loud_from - 1.0) < 0.06  # the tone starts 1 s in (an MP3 encoder's delay is a few ms)
+
+
+def test_live_stereo_48_khz_pieces_become_16_khz_mono():
+    resampler = SpeechResampler(48000, 2)
+    one_tenth = numpy.full(4800 * 2, 0.5, dtype=numpy.float32)  # a tenth of a second, both channels interleaved
+    resampled_pieces = [resampler.resample(one_tenth) for _piece in range(10)]
+    resampled_samples = numpy.concatenate(resampled_pieces)
+    assert resampled_samples.dtype == numpy.float32
+    assert abs(len(resampled_samples) - SPEECH_SAMPLE_RATE) < 100  # the filter keeps a few for the next piece
+    # A steady level, mixed to mono as the files are (PyAV's downmix): no click where the pieces join.
+    assert numpy.ptp(resampled_samples[1000:]) < 0.01
+    assert resampled_samples[-1] > 0.4
+
+
+def test_an_empty_piece_gives_no_samples():
+    assert len(SpeechResampler(16000, 1).resample(numpy.zeros(0, dtype=numpy.float32))) == 0

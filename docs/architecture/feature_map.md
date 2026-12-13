@@ -694,6 +694,16 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   Reaper listens on, `read_reaper_listen_port`).
 - **Tools row of the Script tab** — `script_tab_widgets._build_tools`: ☰ navigator toggle + editor toolbar
   (editor only). `ScriptViews.update_tools_visibility`: the row and the navigator show on the Script tab only.
+- **Livetyping (dictation)** — `live_typing.py` (`LiveTyping`, `ScriptTab.live_typing`, in the tools row: 🎤 button,
+  Ctrl+Shift+D, status text; shown while editing only, `update_tools_visibility`; hidden → off, `hideEvent`). Off by
+  default, not saved. `microphone_capture.py` (`QAudioSource`, default input → `audio/speech_audio.SpeechResampler`,
+  16 kHz mono) → `ml/phrase_detection.PhraseDetector` (Silero VAD of faster-whisper on the last 1.5 s; a phrase ends
+  after 0.8 s of silence, 25 s at most) → `BackgroundTask(SpeechTranscriber.transcribe_phrase)` on the rushes' shared
+  model (`ai_models.get_shared_speech_transcriber`), one at a time, `DICTATION_PROMPT`, the script's dialog language
+  → `core/.../editing/dictation_commands.parse_dictation` ("type" + `LineTypeSpec.dictation_names`, EN and FR) →
+  `ScriptEditor.write_dictated_lines` → `EditorLineTypes.write_dictated_lines` (one undo step per phrase). No model:
+  link → `ScriptTab.speech_settings_requested` → `EpisodePages` → Tools ▸ Rush analysis…. Only zeros for 3 s → off
+  ("allow the microphone": macOS gives silence when refused). A new spoken name: `dictation_names` in `line_types.py`.
 - **Formatting (WYSIWYG)** — data: `core/episode/script/text_format.py` (`TextFormat`, `FormatRun` in `ScriptLine` /
   `ScriptElement.format_runs`, `EpisodeFormatting` in `Episode.formatting`: line-type changes, characters' and setups'
   formats); layouts carry `text_formats` (`with_type_formats` = the episode's modified layout). Editor: format runs as

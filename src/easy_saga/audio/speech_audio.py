@@ -58,6 +58,30 @@ def read_mono_audio_range(
     return samples[first_index : first_index + round((end_seconds - start_seconds) * sample_rate)]
 
 
+class SpeechResampler:
+    """Live audio (a microphone's interleaved float32 samples, any rate and channels) as 16 kHz mono, piece by piece.
+
+    The same PyAV resampler as the files, kept between the pieces so their joins make no click.
+    """
+
+    def __init__(self, sample_rate: int, channel_count: int) -> None:
+        self._sample_rate = sample_rate
+        self._layout = "mono" if channel_count == 1 else "stereo" if channel_count == 2 else f"{channel_count}c"
+        self._channel_count = channel_count
+        self._resampler = av.audio.resampler.AudioResampler(format="flt", layout="mono", rate=SPEECH_SAMPLE_RATE)
+
+    def resample(self, interleaved_samples: numpy.ndarray) -> numpy.ndarray:
+        """These samples (channels interleaved) at 16 kHz mono; a few may come with the next piece."""
+        usable_count = len(interleaved_samples) - len(interleaved_samples) % self._channel_count
+        if not usable_count:
+            return numpy.zeros(0, dtype=numpy.float32)
+        packed_samples = interleaved_samples[:usable_count].astype(numpy.float32).reshape(1, -1)
+        audio_frame = av.AudioFrame.from_ndarray(packed_samples, format="flt", layout=self._layout)
+        audio_frame.sample_rate = self._sample_rate
+        resampled_parts = _to_samples(self._resampler.resample(audio_frame))
+        return numpy.concatenate(resampled_parts) if resampled_parts else numpy.zeros(0, dtype=numpy.float32)
+
+
 def _to_samples(resampled_frames: list[av.AudioFrame]) -> list[numpy.ndarray]:
     # Packed mono float frames: shape (1, samples).
     return [resampled_frame.to_ndarray().reshape(-1) for resampled_frame in resampled_frames]

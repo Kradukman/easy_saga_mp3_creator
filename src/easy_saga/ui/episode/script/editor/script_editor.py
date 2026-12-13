@@ -34,6 +34,7 @@ from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.dialog_spelling import SpellingIssue
+from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, is_cue_type
@@ -388,6 +389,12 @@ class ScriptEditor(QTextEdit):
     def set_current_type(self, element_type: ScriptElementType) -> None:
         """Give this type to the selected words, the selected lines, or the current line."""
         self._line_types.set_type(element_type)
+        self._on_cursor_moved()
+
+    def write_dictated_lines(self, dictated_lines: list[DictatedLine]) -> None:
+        """Livetyping: write a dictated phrase at the cursor, in one undo step (`EditorLineTypes`)."""
+        self._line_types.write_dictated_lines(dictated_lines)
+        self.ensureCursorVisible()
         self._on_cursor_moved()
 
     # ----- The user's formatting -----------------------------------------------
