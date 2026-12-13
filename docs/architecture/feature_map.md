@@ -142,7 +142,10 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `MainWindow._show_episode_node` / `show_page` (high), where it shows as a tab (mid).
 
 ## Application level — `ui/application/`
-Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight_colors_page.py`: selection
+Settings window (`settings_dialog.py`: General, Shortcuts, Highlight, …, Dictate (`dictation_settings_page.py`: the
+dictation's language, pieces' length, names before "says", AI check, and the cues' `DataTable`, typed or recorded
+by a `PhraseListener`; saved by `ui/common/dictation_settings.py`, read by `ScriptDictation` at each start); Highlight
+(`highlight_colors_page.py`: selection
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
 `EpisodePages.set_highlight_slot_colors`); Edit and Mix ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
 read by the Montage tab), shortcuts (`shortcuts.py`,

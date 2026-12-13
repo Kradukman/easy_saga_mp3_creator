@@ -294,6 +294,7 @@ class MainWindow(QMainWindow):
         self.ai_analysis_dialog.ai_analysis_toggled.connect(self._on_ai_analysis_toggled)
         self.settings_dialog.language_chosen.connect(self._change_language)
         self.settings_dialog.ai_analysis_requested.connect(self._show_ai_analysis_dialog)
+        self.settings_dialog.speech_settings_requested.connect(self._show_rush_analysis_dialog)
         self.settings_dialog.highlight_colors_page.slot_colors_changed.connect(self._change_highlight_slot_colors)
         self.navigation.layout_changed.connect(self._refresh_sidebar)
         self.project_files.project_shown.connect(self._show_current_episode)

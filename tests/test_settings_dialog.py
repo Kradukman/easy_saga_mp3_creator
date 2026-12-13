@@ -108,7 +108,7 @@ def test_the_montage_colors_are_set_here_and_follow_a_change_made_in_the_montage
     assert settings_dialog.character_colors.swatches["bad_track"].toolTip() == "#ff0000"
 
 
-def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_reaper_and_finish_tabs(qtbot):
+def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_reaper_finish_and_dictate_tabs(qtbot):
     window = _build_window(qtbot)
 
     settings_tabs = window.settings_dialog.settings_tabs
@@ -120,6 +120,7 @@ def test_the_settings_have_the_general_shortcuts_highlight_edit_and_mix_reaper_a
         "Edit and Mix",
         "Reaper",
         "Finish",
+        "Dictate",
     ]
 
 

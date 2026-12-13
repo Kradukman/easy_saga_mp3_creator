@@ -3,7 +3,8 @@
 Tabs: General (language, look: theme, appearance, accent color; AI analysis; the arrows' jump in the audio players;
 take colors, shared or per feature),
 Shortcuts, Highlight (the colors of the characters selected in a Script tab), Edit and Mix (the clip margin and fades,
-sound design, plugins, colors, places, tidying) and Reaper. The dialog only emits the choices:
+sound design, plugins, colors, places, tidying), Reaper, Finish and Dictate (`dictation_settings_page.py`: the
+cues of the script's dictation, its language and checks). The dialog only emits the choices:
 the window applies them; the montage's clip margin and fades are only stored values, so the dialog saves them (read
 when a montage is built).
 """
@@ -36,6 +37,7 @@ from easy_saga.ui.common.audio_block import (
 )
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.i18n import LANGUAGES
+from easy_saga.ui.application.dictation_settings_page import DictationSettingsPage
 from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
 from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
@@ -77,6 +79,7 @@ class SettingsDialog(QDialog):
     themes_folder_requested = Signal()
     themes_reload_requested = Signal()
     ai_analysis_requested = Signal()
+    speech_settings_requested = Signal()  # Dictate's link to Tools ▸ Rush analysis… (the speech model)
 
     def __init__(self, shortcut_registry: ShortcutRegistry, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -101,6 +104,10 @@ class SettingsDialog(QDialog):
         self.reaper_page = ReaperSettingsPage()
         self.settings_tabs.addTab(self.reaper_page, "")
         self.settings_tabs.addTab(self._build_finish_tab(), "")
+        self.dictation_page = DictationSettingsPage()
+        self.dictation_page.ai_settings_requested.connect(self.ai_analysis_requested)
+        self.dictation_page.speech_settings_requested.connect(self.speech_settings_requested)
+        self.settings_tabs.addTab(self.dictation_page, "")
         close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close_buttons.rejected.connect(self.close)
         dialog_layout = QVBoxLayout(self)
@@ -231,6 +238,7 @@ class SettingsDialog(QDialog):
             self.tr("Edit and Mix"),
             self.tr("Reaper"),
             self.tr("Finish"),
+            self.tr("Dictate"),
         )
         for tab_index, tab_title in enumerate(tab_titles):
             self.settings_tabs.setTabText(tab_index, tab_title)

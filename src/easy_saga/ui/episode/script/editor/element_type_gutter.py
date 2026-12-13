@@ -3,7 +3,7 @@
 With Tab changing types, the user must always see the current one. Only the visible
 lines are painted, so long scripts stay fast.
 Beside the tag of the cursor's line, when it can be dictated alone (a dialog, an indication), a 🎤 starts dictating it;
-on the line being dictated a ⏹ (in the danger color; the status text also says it) stops. A click on it emits
+on the line being dictated a stop square (in the danger color; the status text also says it) stops. A click on it emits
 `dictation_clicked`; the keyboard way is Cmd+D or the right-click menu (the gutter takes no focus).
 """
 
@@ -23,7 +23,8 @@ GUTTER_WIDTH = 66  # the tag, and the dictation mark before it
 _TAG_RIGHT_PADDING = 8
 _TAG_FONT_SCALE = 0.75
 _DICTATION_MARK_WIDTH = 18
-_DICTATE_MARK, _STOP_MARK = "🎤", "⏹"
+_DICTATE_MARK = "🎤"
+_STOP_SQUARE_SHARE = 0.55  # of the line's height
 
 
 class ElementTypeGutter(QWidget):
@@ -109,12 +110,14 @@ class ElementTypeGutter(QWidget):
         mark_block = self._find_mark_block()
         if mark_block is None or not mark_block.isValid():
             return
-        is_dictating = self._dictated_block_number is not None
-        painter.setPen(
-            current_tokens().color("danger") if is_dictating else self.palette().color(QPalette.ColorRole.Text)
-        )
-        painter.drawText(
-            self._build_mark_rect(mark_block),
-            Qt.AlignmentFlag.AlignCenter,
-            _STOP_MARK if is_dictating else _DICTATE_MARK,
-        )
+        mark_rect = self._build_mark_rect(mark_block)
+        if self._dictated_block_number is not None:
+            # Stop: a square drawn, not a character (every system has no ⏹ glyph), in the danger color.
+            side = min(mark_rect.width(), mark_rect.height()) * _STOP_SQUARE_SHARE
+            stop_square = QRectF(0, 0, side, side)
+            stop_square.moveCenter(mark_rect.center())
+            painter.fillRect(stop_square, current_tokens().color("danger"))
+            return
+        painter.setFont(self.font())  # the text's size, not the tags' smaller one: a mark to click
+        painter.setPen(self.palette().color(QPalette.ColorRole.Text))
+        painter.drawText(mark_rect, Qt.AlignmentFlag.AlignCenter, _DICTATE_MARK)

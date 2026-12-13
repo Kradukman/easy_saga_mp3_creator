@@ -1217,6 +1217,138 @@
     </message>
 </context>
 <context>
+    <name>DictationSettingsPage</name>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="105"/>
+        <source>Dictate the script in the Script tab&apos;s editor: 🎤 Livetyping ({0}) writes whole lines, started by their cues: “Perso Joe”, or a character&apos;s name and “says”: “Joe says hello”. {1} dictates only the words of the dialog or indication the cursor is in.</source>
+        <translation>Dictez le script dans l’éditeur de l’onglet Script : 🎤 Livetyping ({0}) écrit des lignes entières, commencées par leurs signaux : « Perso Joe », ou le nom d’un personnage et « dit » : « Joe dit salut ». {1} dicte seulement les mots du dialogue ou de l’indication où est le curseur.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="110"/>
+        <source>Language spoken:</source>
+        <translation>Langue parlée :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="111"/>
+        <source>Automatic (the script&apos;s dialogs)</source>
+        <translation>Automatique (les dialogues du script)</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="113"/>
+        <source>Write a long sentence every:</source>
+        <translation>Écrire une longue phrase toutes les :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="114"/>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="116"/>
+        <source>Said without a pause, a sentence is written in pieces this long, then corrected at the pause.</source>
+        <translation>Dite sans pause, une phrase s’écrit par morceaux de cette durée, puis est corrigée à la pause.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="118"/>
+        <source>Names before a dialog&apos;s cue:</source>
+        <translation>Noms avant le signal d’un dialogue :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="119"/>
+        <source>The script&apos;s characters</source>
+        <translation>Les personnages du script</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="120"/>
+        <source>Any word</source>
+        <translation>N’importe quel mot</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="122"/>
+        <source>Any word: a new character works at once, but “she says” in a dialog also starts a new line.</source>
+        <translation>N’importe quel mot : un nouveau personnage marche tout de suite, mais « elle dit » dans un dialogue commence aussi une nouvelle ligne.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="124"/>
+        <source>Check each sentence with the local AI model</source>
+        <translation>Vérifier chaque phrase avec le modèle d’IA local</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="125"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="163"/>
+        <source>Cues</source>
+        <translation>Signaux</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="126"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="311"/>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="126"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="311"/>
+        <source>Record a cue</source>
+        <translation>Enregistrer un signal</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="127"/>
+        <source>Restore the defaults</source>
+        <translation>Rétablir les signaux d’origine</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="161"/>
+        <source>Line type</source>
+        <translation>Type de ligne</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="220"/>
+        <source>Dictation needs the speech model: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
+        <translation>La dictée a besoin du modèle de parole : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="223"/>
+        <source>The check needs the AI model: &lt;a href=&quot;ai&quot;&gt;Tools ▸ AI analysis…&lt;/a&gt;</source>
+        <translation>La vérification a besoin du modèle d’IA : &lt;a href=&quot;ai&quot;&gt;Outils ▸ Analyse par IA…&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="230"/>
+        <source>Dialog after a character&apos;s name</source>
+        <translation>Dialogue après le nom d’un personnage</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="238"/>
+        <source>No cue: this line type is not started by voice.</source>
+        <translation>Aucun signal : ce type de ligne ne se commence pas à la voix.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="240"/>
+        <source>Said after a character&apos;s name: “{0} hello” starts that character&apos;s dialog.</source>
+        <translation>Dit après le nom d’un personnage : « {0} bonjour » commence le dialogue de ce personnage.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="243"/>
+        <source>“{0} …” starts a line of this type. Commas between several cues.</source>
+        <translation>« {0} … » commence une ligne de ce type. Des virgules entre plusieurs signaux.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="279"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="298"/>
+        <source>Nothing heard.</source>
+        <translation>Rien entendu.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="302"/>
+        <source>Heard: “{0}”, added to the cues.</source>
+        <translation>Entendu : « {0} », ajouté aux signaux.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="312"/>
+        <source>Say the cue, then pause…</source>
+        <translation>Dites le signal, puis faites une pause…</translation>
+    </message>
+</context>
+<context>
     <name>EpisodePage</name>
     <message>
         <location filename="../ui/episode/episode_page.py" line="320"/>
@@ -1676,17 +1808,17 @@
 <context>
     <name>LineDictation</name>
     <message>
-        <location filename="../ui/episode/script/line_dictation.py" line="43"/>
+        <location filename="../ui/episode/script/line_dictation.py" line="42"/>
         <source>Dictate this line</source>
         <translation>Dicter cette ligne</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_dictation.py" line="50"/>
+        <location filename="../ui/episode/script/line_dictation.py" line="49"/>
         <source>⏹ Stop dictating</source>
         <translation>⏹ Arrêter la dictée</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_dictation.py" line="50"/>
+        <location filename="../ui/episode/script/line_dictation.py" line="49"/>
         <source>🎤 Dictate this line</source>
         <translation>🎤 Dicter cette ligne</translation>
     </message>
@@ -1712,99 +1844,99 @@
 <context>
     <name>LineTypePresentation</name>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="47"/>
+        <location filename="../ui/common/line_type_presentation.py" line="47"/>
         <source>Scene</source>
         <translation>Scène</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="48"/>
+        <location filename="../ui/common/line_type_presentation.py" line="48"/>
         <source>Character</source>
         <translation>Personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="49"/>
+        <location filename="../ui/common/line_type_presentation.py" line="49"/>
         <source>Dialog</source>
         <translation>Réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="50"/>
+        <location filename="../ui/common/line_type_presentation.py" line="50"/>
         <source>Indication</source>
         <translation>Indication</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="51"/>
+        <location filename="../ui/common/line_type_presentation.py" line="51"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="52"/>
+        <location filename="../ui/common/line_type_presentation.py" line="52"/>
         <source>Music</source>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="53"/>
+        <location filename="../ui/common/line_type_presentation.py" line="53"/>
         <source>Place and ambience</source>
         <translation>Lieu et ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="54"/>
+        <location filename="../ui/common/line_type_presentation.py" line="54"/>
         <source>Note</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="55"/>
+        <location filename="../ui/common/line_type_presentation.py" line="55"/>
         <source>Front matter</source>
         <translation>Page de garde</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="56"/>
+        <location filename="../ui/common/line_type_presentation.py" line="56"/>
         <source>Other</source>
         <translation>Autre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="64"/>
+        <location filename="../ui/common/line_type_presentation.py" line="64"/>
         <source>Scenes</source>
         <comment>list tab</comment>
         <translation>Scènes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="65"/>
+        <location filename="../ui/common/line_type_presentation.py" line="65"/>
         <source>Characters</source>
         <comment>list tab</comment>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="66"/>
+        <location filename="../ui/common/line_type_presentation.py" line="66"/>
         <source>Dialog</source>
         <comment>list tab</comment>
         <translation>Dialogues</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="67"/>
+        <location filename="../ui/common/line_type_presentation.py" line="67"/>
         <source>Indications</source>
         <comment>list tab</comment>
         <translation>Indications</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="68"/>
+        <location filename="../ui/common/line_type_presentation.py" line="68"/>
         <source>Sound design</source>
         <comment>list tab</comment>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="69"/>
+        <location filename="../ui/common/line_type_presentation.py" line="69"/>
         <source>Music</source>
         <comment>list tab</comment>
         <translation>Musique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="70"/>
+        <location filename="../ui/common/line_type_presentation.py" line="70"/>
         <source>Places</source>
         <comment>list tab</comment>
         <translation>Lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/line_type_presentation.py" line="71"/>
+        <location filename="../ui/common/line_type_presentation.py" line="71"/>
         <source>Notes</source>
         <comment>list tab</comment>
         <translation>Notes</translation>
@@ -1813,17 +1945,17 @@
 <context>
     <name>LiveTyping</name>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="52"/>
+        <location filename="../ui/episode/script/live_typing.py" line="51"/>
         <source>🎤 Livetyping</source>
         <translation>🎤 Livetyping</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="54"/>
+        <location filename="../ui/episode/script/live_typing.py" line="53"/>
         <source>Livetyping</source>
         <translation>Livetyping</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="57"/>
+        <location filename="../ui/episode/script/live_typing.py" line="56"/>
         <source>Dictate the script ({0}): say a line type&apos;s cue, then its words: “type Character Joe. type Dialog Hello guys”, or a character&apos;s name and “says”: “Joe says hello”. Words without a cue continue the current line. The cues are set in Settings ▸ Dictate.</source>
         <translation>Dicter le script ({0}) : dites le signal d’un type de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars », ou le nom d’un personnage et « dit » : « Joe dit salut ». Les mots sans signal continuent la ligne en cours. Les signaux se règlent dans Réglages ▸ Dictée.</translation>
     </message>
@@ -2069,17 +2201,17 @@
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="460"/>
+        <location filename="../ui/main_window.py" line="461"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="466"/>
+        <location filename="../ui/main_window.py" line="467"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="467"/>
+        <location filename="../ui/main_window.py" line="468"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
@@ -5436,249 +5568,254 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="202"/>
+        <location filename="../ui/application/settings_dialog.py" line="209"/>
         <source>Settings</source>
         <translation>Réglages</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="203"/>
+        <location filename="../ui/application/settings_dialog.py" line="210"/>
         <source>Language:</source>
         <translation>Langue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="204"/>
+        <location filename="../ui/application/settings_dialog.py" line="211"/>
         <source>Look</source>
         <translation>Apparence de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="205"/>
+        <location filename="../ui/application/settings_dialog.py" line="212"/>
         <source>Theme:</source>
         <translation>Thème :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="206"/>
+        <location filename="../ui/application/settings_dialog.py" line="213"/>
         <source>Open themes folder</source>
         <translation>Ouvrir le dossier des thèmes</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="208"/>
+        <location filename="../ui/application/settings_dialog.py" line="215"/>
         <source>Add your own theme: put a .json theme file in this folder, then click Reload.</source>
         <translation>Ajoutez votre propre thème : placez un fichier de thème .json dans ce dossier, puis cliquez sur Recharger.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="210"/>
+        <location filename="../ui/application/settings_dialog.py" line="217"/>
         <source>Reload</source>
         <translation>Recharger</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="211"/>
+        <location filename="../ui/application/settings_dialog.py" line="218"/>
         <source>Read the theme files again</source>
         <translation>Relire les fichiers de thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="212"/>
+        <location filename="../ui/application/settings_dialog.py" line="219"/>
         <source>Appearance:</source>
         <translation>Apparence :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="213"/>
+        <location filename="../ui/application/settings_dialog.py" line="220"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="213"/>
+        <location filename="../ui/application/settings_dialog.py" line="220"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="213"/>
+        <location filename="../ui/application/settings_dialog.py" line="220"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="217"/>
+        <location filename="../ui/application/settings_dialog.py" line="224"/>
         <source>Accent color:</source>
         <translation>Couleur d&apos;accent :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="218"/>
+        <location filename="../ui/application/settings_dialog.py" line="225"/>
         <source>Reset</source>
         <translation>Rétablir</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="219"/>
+        <location filename="../ui/application/settings_dialog.py" line="226"/>
         <source>Use the accent color of the theme</source>
         <translation>Utiliser la couleur d&apos;accent du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="221"/>
+        <location filename="../ui/application/settings_dialog.py" line="228"/>
         <source>Analysis</source>
         <translation>Analyse</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="222"/>
+        <location filename="../ui/application/settings_dialog.py" line="229"/>
         <source>AI analysis:</source>
         <translation>Analyse IA :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="223"/>
+        <location filename="../ui/application/settings_dialog.py" line="230"/>
         <source>AI analysis settings…</source>
         <translation>Réglages de l’analyse IA…</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="225"/>
+        <location filename="../ui/application/settings_dialog.py" line="232"/>
         <source>Take colors</source>
         <translation>Couleurs des prises</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="232"/>
+        <location filename="../ui/application/settings_dialog.py" line="239"/>
         <source>Reaper</source>
         <translation>Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="233"/>
+        <location filename="../ui/application/settings_dialog.py" line="240"/>
         <source>Finish</source>
         <translation>Finition</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="239"/>
+        <location filename="../ui/application/settings_dialog.py" line="241"/>
+        <source>Dictate</source>
+        <translation>Dictée</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/settings_dialog.py" line="247"/>
         <source>Audio players</source>
         <translation>Lecteurs audio</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="240"/>
+        <location filename="../ui/application/settings_dialog.py" line="248"/>
         <source>Arrow keys jump:</source>
         <translation>Les flèches avancent :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="241"/>
+        <location filename="../ui/application/settings_dialog.py" line="249"/>
         <source>By seconds</source>
         <translation>De quelques secondes</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="242"/>
+        <location filename="../ui/application/settings_dialog.py" line="250"/>
         <source>By a percentage of the sound</source>
         <translation>D’un pourcentage du son</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="245"/>
+        <location filename="../ui/application/settings_dialog.py" line="253"/>
         <source>← and → move back and forward in the sound playing, else in the one used last (a percentage of the clip in a clip).</source>
         <translation>← et → reculent et avancent dans le son en lecture, sinon dans le dernier utilisé (un pourcentage du clip dans un clip).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="249"/>
+        <location filename="../ui/application/settings_dialog.py" line="257"/>
         <source>Jump:</source>
         <translation>Saut :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="290"/>
+        <location filename="../ui/application/settings_dialog.py" line="298"/>
         <source>Edit and Mix ▸ Ongoing: a backup is always kept in the Easy Saga project (also in the tab).</source>
         <translation>Montage et mixage ▸ En cours : une sauvegarde est toujours gardée dans le projet Easy Saga (aussi dans l&apos;onglet).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="254"/>
+        <location filename="../ui/application/settings_dialog.py" line="262"/>
         <source>Clip margin:</source>
         <translation>Marge des clips :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="139"/>
-        <location filename="../ui/application/settings_dialog.py" line="255"/>
+        <location filename="../ui/application/settings_dialog.py" line="146"/>
         <location filename="../ui/application/settings_dialog.py" line="263"/>
+        <location filename="../ui/application/settings_dialog.py" line="271"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="258"/>
+        <location filename="../ui/application/settings_dialog.py" line="266"/>
         <source>Every clip of the montage starts this much earlier and ends this much later than its take, so no breath or word ending is cut.</source>
         <translation>Chaque clip du montage commence autant plus tôt et finit autant plus tard que sa prise, pour ne couper ni respiration ni fin de mot.</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="262"/>
+        <location filename="../ui/application/settings_dialog.py" line="270"/>
         <source>Fades:</source>
         <translation>Fondus :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="266"/>
+        <location filename="../ui/application/settings_dialog.py" line="274"/>
         <source>Every clip of the montage fades in and out over this time (0: no fade; never more than half of the clip).</source>
         <translation>Chaque clip du montage apparaît et disparaît en fondu sur cette durée (0 : pas de fondu ; jamais plus de la moitié du clip).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="270"/>
+        <location filename="../ui/application/settings_dialog.py" line="278"/>
         <source>Re-use the plugins of earlier episodes</source>
         <translation>Réutiliser les plugins des épisodes précédents</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="277"/>
+        <location filename="../ui/application/settings_dialog.py" line="285"/>
         <source>Add the sound design</source>
         <translation>Ajouter le sound design</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="228"/>
+        <location filename="../ui/application/settings_dialog.py" line="235"/>
         <source>General</source>
         <translation>Général</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="139"/>
+        <location filename="../ui/application/settings_dialog.py" line="146"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="229"/>
+        <location filename="../ui/application/settings_dialog.py" line="236"/>
         <source>Shortcuts</source>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="230"/>
+        <location filename="../ui/application/settings_dialog.py" line="237"/>
         <source>Highlight</source>
         <translation>Surlignage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="231"/>
+        <location filename="../ui/application/settings_dialog.py" line="238"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="273"/>
+        <location filename="../ui/application/settings_dialog.py" line="281"/>
         <source>A character (or setup) without plugins of its own in an episode uses those of the closest earlier episode (Edit and Mix ▸ Characters).</source>
         <translation>Un personnage (ou un réglage) sans plugins propres dans un épisode utilise ceux de l&apos;épisode précédent le plus proche (Montage et mixage ▸ Personnages).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="280"/>
+        <location filename="../ui/application/settings_dialog.py" line="288"/>
         <source>The generated Reaper project gets a Sound design folder with the sounds to use of the script&apos;s sound cues (also in Edit and Mix ▸ Before).</source>
         <translation>Le projet Reaper généré reçoit un dossier Sound design avec les sons à utiliser des sons du script (aussi dans Montage et mixage ▸ Avant).</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="284"/>
+        <location filename="../ui/application/settings_dialog.py" line="292"/>
         <source>Character colors:</source>
         <translation>Couleurs des personnages :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="285"/>
+        <location filename="../ui/application/settings_dialog.py" line="293"/>
         <source>Sound design colors:</source>
         <translation>Couleurs du sound design :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="286"/>
+        <location filename="../ui/application/settings_dialog.py" line="294"/>
         <source>Tidying a Reaper project:</source>
         <translation>Rangement d&apos;un projet Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="287"/>
+        <location filename="../ui/application/settings_dialog.py" line="295"/>
         <source>Edit the original project</source>
         <translation>Modifier le projet d&apos;origine</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="288"/>
+        <location filename="../ui/application/settings_dialog.py" line="296"/>
         <source>Create a new project</source>
         <translation>Créer un nouveau projet</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="376"/>
+        <location filename="../ui/application/settings_dialog.py" line="384"/>
         <source>Theme default</source>
         <translation>Celle du thème</translation>
     </message>
     <message>
-        <location filename="../ui/application/settings_dialog.py" line="381"/>
+        <location filename="../ui/application/settings_dialog.py" line="389"/>
         <source>Accent color</source>
         <translation>Couleur d&apos;accent</translation>
     </message>

@@ -768,6 +768,7 @@
   "named": [
    "GUTTER_WIDTH",
    "_DICTATION_MARK_WIDTH",
+   "_STOP_SQUARE_SHARE",
    "_TAG_FONT_SCALE",
    "_TAG_RIGHT_PADDING"
   ],
@@ -1102,6 +1103,12 @@
    "JUMP_PERCENT_LIMITS",
    "JUMP_SECONDS_LIMITS",
    "_PERCENT_OF_WHOLE"
+  ],
+  "inline": 0
+ },
+ "ui/application/dictation_settings_page.py": {
+  "named": [
+   "_PIECE_SECONDS_STEP"
   ],
   "inline": 0
  }

@@ -10,11 +10,10 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QHideEvent, QKeySequence
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
+from easy_saga.ui.common.dictation_settings import LIVE_TYPING_SHORTCUT
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.episode.script.script_dictation import ScriptDictation
-
-LIVE_TYPING_SHORTCUT = "Ctrl+Shift+D"  # Cmd+Shift+D on macOS
 
 
 class LiveTyping(QWidget):

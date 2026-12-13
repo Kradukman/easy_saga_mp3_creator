@@ -19,6 +19,8 @@ from easy_saga.core.episode.script.editing.dictation_cues import (
     dictation_cues_to_json,
 )
 
+LIVE_TYPING_SHORTCUT = "Ctrl+Shift+D"  # Cmd+Shift+D on macOS: Livetyping on / off
+LINE_DICTATION_SHORTCUT = "Ctrl+D"  # Cmd+D on macOS: dictate the cursor's line, or stop
 DICTATION_CUES_SETTING = "dictation/cues"
 DICTATION_LANGUAGE_SETTING = "dictation/language"
 PIECE_SECONDS_SETTING = "dictation/piece_seconds"
