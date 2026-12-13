@@ -2,7 +2,7 @@
 
 The samples arrive in small pieces (16 kHz mono float32). Every quarter of a second, the voice detection bundled with
 faster-whisper (Silero) looks at the last 1.5 s only, so each check costs about 2 ms whatever the phrase's length: a
-phrase starts with the first speech heard and ends after 0.8 s without speech (or at 25 s, under Whisper's 30 s window).
+phrase starts with the first speech heard and ends after 0.5 s without speech (or at 25 s, under Whisper's 30 s window).
 Before a phrase, only the last 1.5 s are kept.
 """
 
@@ -18,7 +18,7 @@ SpeechFinder = Callable[[numpy.ndarray], list[tuple[int, int]]]
 
 _CHECK_SAMPLES = SPEECH_SAMPLE_RATE // 4
 _WINDOW_SAMPLES = SPEECH_SAMPLE_RATE * 3 // 2
-_END_SILENCE_SAMPLES = SPEECH_SAMPLE_RATE * 8 // 10
+_END_SILENCE_SAMPLES = SPEECH_SAMPLE_RATE // 2
 _PAD_SAMPLES = SPEECH_SAMPLE_RATE // 5  # kept around the speech: the first and last sounds are not cut
 _MAX_PHRASE_SAMPLES = SPEECH_SAMPLE_RATE * 25
 _VAD_OPTIONS = VadOptions(min_speech_duration_ms=200, min_silence_duration_ms=300, speech_pad_ms=0)

@@ -1380,12 +1380,12 @@ What a sound is, in AudioSet's 527 labels ("Thump, thud", "Stream", "Crowd"…):
 - constants: TAGGER_SAMPLE_RATE, CHUNK_SAMPLES
 
 ## src/easy_saga/ml/speech_transcriber.py
-Speech to text of an audio file, with time codes: a Whisper model run by faster-whisper, on the CPU.
+Speech to text of an audio file, with time codes: a Whisper model run by faster-whisper.
 - uses: audio.speech_audio, audio.srt_file, ml.transcript_sentences
 - used by: ml.voice_embedder, ui.common.ai_models, ui.common.speech_transcription
 - class `TranscriptionCancelledError`: The user cancelled the transcription (or quit the app).
 - class `SpeechTranscriber`: Transcribes audio files with the Whisper model stored in `model_folder` (CTranslate2 format).
-  - methods: __init__, transcribe, transcribe_phrase, load_model
+  - methods: __init__, transcribe, transcribe_phrase, load_model (+4 private)
 
 ## src/easy_saga/ml/text_embedder.py
 Turn short texts into vectors whose cosine similarity measures how close their meanings are.

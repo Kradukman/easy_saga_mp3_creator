@@ -335,7 +335,8 @@
  },
  "ml/speech_transcriber.py": {
   "named": [
-   "_BEAM_SIZE"
+   "_BEAM_SIZE",
+   "_PHRASE_BEAM_SIZE"
   ],
   "inline": 0
  },

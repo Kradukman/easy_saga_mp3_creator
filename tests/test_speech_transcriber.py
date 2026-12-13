@@ -157,3 +157,75 @@ def test_a_one_language_model_forces_its_language_for_a_phrase_too(monkeypatch, 
     english_transcriber = SpeechTranscriber(tmp_path / "model", forced_language="en")
     english_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "")
     assert english_transcriber._whisper_model.transcribe_options["language"] == "en"
+
+
+class _GpuFailingWhisperModel(_FakeWhisperModel):
+    """Loads on the GPU, but fails there when `fails_on_gpu_load`; runs fail on the GPU when `fails_on_gpu_run`."""
+
+    fails_on_gpu_load = False
+    fails_on_gpu_run = False
+    devices_created: list[str] = []
+
+    def __init__(self, model_folder, device, compute_type, cpu_threads=0):
+        _GpuFailingWhisperModel.devices_created.append(device)
+        if device == "mps" and _GpuFailingWhisperModel.fails_on_gpu_load:
+            raise RuntimeError("Metal backend not available")
+        super().__init__(model_folder, device, compute_type, cpu_threads)
+        self.device = device
+
+    def transcribe(self, speech_samples, **options):
+        if self.device == "mps" and _GpuFailingWhisperModel.fails_on_gpu_run:
+            raise RuntimeError("Metal kernel failed")
+        return super().transcribe(speech_samples, **options)
+
+
+@pytest.fixture
+def gpu_transcriber(monkeypatch, tmp_path):
+    """A transcriber on a computer with a GPU, whose model can be told to fail there."""
+    _GpuFailingWhisperModel.fails_on_gpu_load = False
+    _GpuFailingWhisperModel.fails_on_gpu_run = False
+    _GpuFailingWhisperModel.devices_created = []
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _GpuFailingWhisperModel)
+    monkeypatch.setattr(speech_transcriber_module, "_count_gpu_devices", lambda: 1)
+    return SpeechTranscriber(tmp_path / "model")
+
+
+def test_the_model_runs_on_the_gpu_when_there_is_one(gpu_transcriber):
+    gpu_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "")
+    assert _GpuFailingWhisperModel.devices_created == ["mps"]
+    assert gpu_transcriber._whisper_model.transcribe_options["beam_size"] == 1  # a phrase: greedy, quicker
+
+
+def test_a_model_the_gpu_cannot_load_is_loaded_on_the_cpu(gpu_transcriber):
+    _GpuFailingWhisperModel.fails_on_gpu_load = True
+    assert (
+        gpu_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "") == "Par ici ! Vite ! Oh non."
+    )
+    assert _GpuFailingWhisperModel.devices_created == ["mps", "cpu"]
+
+
+def test_a_phrase_that_fails_on_the_gpu_is_done_again_on_the_cpu(gpu_transcriber):
+    _GpuFailingWhisperModel.fails_on_gpu_run = True
+    assert (
+        gpu_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "") == "Par ici ! Vite ! Oh non."
+    )
+    gpu_transcriber.transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "")
+    assert _GpuFailingWhisperModel.devices_created == ["mps", "cpu"]  # the CPU is kept from then on
+
+
+def test_a_file_that_fails_on_the_gpu_is_done_again_on_the_cpu(gpu_transcriber, rush_path):
+    _GpuFailingWhisperModel.fails_on_gpu_run = True
+    found_lines = []
+    _language, segments = gpu_transcriber.transcribe(
+        rush_path, found_lines.append, lambda _percent: None, lambda: False
+    )
+    assert len(segments) == 3
+    assert found_lines == list(segments)  # each line given once
+
+
+def test_without_a_gpu_the_model_runs_on_the_cpu(monkeypatch, tmp_path):
+    _GpuFailingWhisperModel.devices_created = []
+    monkeypatch.setattr(speech_transcriber_module, "WhisperModel", _GpuFailingWhisperModel)
+    monkeypatch.setattr(speech_transcriber_module, "_count_gpu_devices", lambda: 0)
+    SpeechTranscriber(tmp_path / "model").transcribe_phrase(numpy.zeros(16000, dtype="float32"), "fr", "")
+    assert _GpuFailingWhisperModel.devices_created == ["cpu"]
