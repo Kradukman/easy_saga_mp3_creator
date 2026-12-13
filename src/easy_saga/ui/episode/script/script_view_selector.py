@@ -33,7 +33,7 @@ from easy_saga.ui.common.navigation_element_drag import (
     build_list_key,
 )
 from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_plural_name
+from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_plural_name
 
 # View keys: the full script, one per element type, and the doubtful segments.
 SCRIPT_VIEW = "script"

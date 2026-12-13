@@ -816,7 +816,7 @@
   ],
   "inline": 0
  },
- "ui/episode/script/line_type_presentation.py": {
+ "ui/common/line_type_presentation.py": {
   "named": [
    "_COLOR_ICON_SIZE"
   ],

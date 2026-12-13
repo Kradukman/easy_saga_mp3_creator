@@ -16,7 +16,7 @@ from easy_saga.core.episode.script.line_types import is_dictated_alone_type
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.common.theme.active_theme import current_theme, current_tokens
-from easy_saga.ui.episode.script.line_type_presentation import get_type_color
+from easy_saga.ui.common.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 
 GUTTER_WIDTH = 66  # the tag, and the dictation mark before it

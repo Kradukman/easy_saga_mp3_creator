@@ -1046,7 +1046,7 @@ The names the script editor proposes while a line is typed: this episode's first
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_cues, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_cues, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.common.line_type_presentation, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
@@ -1956,7 +1956,7 @@ Choose a color: a menu of color squares (one click), or the system color dialog.
 
 ## src/easy_saga/ui/common/color_icons.py
 Small color icons, drawn one way for the whole app: sharp on high-density screens, outlined so a light or dark
-- used by: ui.common.highlight_colors, ui.common.take_kind_presentation, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel, ui.episode.script.line_type_presentation
+- used by: ui.common.highlight_colors, ui.common.line_type_presentation, ui.common.take_kind_presentation, ui.episode.rushes.characters.character_dialog_lists, ui.episode.script.character_highlight_panel
 - functions: `build_color_icon()`: A `size`-pixel square or dot of `color` ("#rrggbb", or "transparent" for an empty outline), with `symbol` on; `build_empty_icon()`: A transparent icon: names stay aligned whether a color is shown or not.
 - constants: SQUARE, DOT
 
@@ -2219,6 +2219,13 @@ How well a sound matches its script line, said the same way by every player: "Ma
 - used by: ui.episode.rushes.clip_block, ui.episode.sound_design.recommendation_block
 - class `MatchLabel`: How well a sound matches its line, said the same way by every player.
   - methods: __init__, show_match
+
+## src/easy_saga/ui/common/line_type_presentation.py
+How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
+- uses: core.episode.script.script_element_type, ui.common.color_icons, ui.common.theme.active_theme
+- used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector
+- class `LineTypeStyle`: The theme token of its color ("" keeps the text color: `theme_tokens.ThemeTokens.type_*`), and the style of
+- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`: The look of a line type (color, icon).; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
 
 ## src/easy_saga/ui/common/main_thread_garbage_collector.py
 Run Python's garbage collector on the GUI thread only.
@@ -2555,7 +2562,7 @@ The app's look: themes (JSON color tokens), the one stylesheet built from them, 
 ## src/easy_saga/ui/common/theme/active_theme.py
 The theme in use: apply it to the whole app (style, palette, stylesheet) and give its tokens to widgets.
 - uses: ui.common.color_theme, ui.common.theme.theme_stylesheet, ui.common.theme.theme_tokens
-- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.line_type_presentation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
+- used by: app, ui.appearance_controller, ui.application.sound_library.library_sound_list, ui.common.docking.area_drag, ui.common.line_type_presentation, ui.common.reaper.reaper_settings, ui.common.waveform_view, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.rush_transcript_view, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_view_selector
 - class `_ActiveTheme`
 - functions: `available_themes()`: Every theme by id, read once (and again by `reload_themes`).; `reload_themes()`: Read the theme files again (the user added or edited one), then re-apply the current choice.; `apply_saved_theme()`: At startup: the saved theme, appearance and accent; then follow the OS when the appearance is System.; `read_chosen_theme_id()`: The theme the user chose, else the one the system's contrast preference asks for.; `prefers_more_contrast()`: True when the system asks for more contrast.; `apply_theme()`: Switch the whole app to this theme and appearance, live (an unknown theme falls back to Studio).; `current_tokens()`: The colors of the theme in use (Studio light before any theme is applied, as in tests).; `get_theme_tokens()`: The light or dark colors of the theme in use (Studio before any theme is applied), for content drawn by the; `current_theme()`: The theme in use, with its options (Studio before any theme is applied).; `current_theme_id()`: The theme in use (the default one before any is applied).
 - constants: THEME_SETTING, ACCESSIBLE_THEME_ID, ACCENT_COLOR_SETTING
@@ -3529,7 +3536,7 @@ The AI second opinion on the directions of a script: run in the background, canc
 
 ## src/easy_saga/ui/episode/script/change_type_menu.py
 The "Change type ▸" menu shared by the script view and the script editor.
-- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.episode.script.line_type_presentation
+- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.line_type_presentation
 - used by: ui.episode.script.editor.script_editor, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view
 - functions: `build_change_type_menu()`: The submenu; `on_type_chosen(element_type)` is called when the user picks a type.
 - connects: type_action.triggered → lambda _checked, chosen_type=element_type: on_type_chosen(chosen_type)
@@ -3682,7 +3689,7 @@ The user's formatting in the editor's document: replace it on lines, clear it, r
 
 ## src/easy_saga/ui/episode/script/editor/element_type_gutter.py
 Narrow column on the left of the script editor showing the type of each line (CHAR, DIAL, SFX…).
-- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, ui.common.color_theme, ui.common.line_type_presentation, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties
 - used by: ui.episode.script.editor.script_editor
 - class `ElementTypeGutter`: Paints the layout's tag of each visible line of `editor`, in the type color, and the dictation mark.
   - signals: dictation_clicked()
@@ -3705,7 +3712,7 @@ While a Character or a Place line is typed, the known names starting like it are
 
 ## src/easy_saga/ui/episode/script/editor/page_layout_dialog.py
 Dialog to create or edit one of the user's own page layouts, with a live preview.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.accessible_names, ui.common.theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.accessible_names, ui.common.line_type_presentation, ui.common.theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.script_editor, ui.episode.script.editor.text_format_toolbar
 - used by: ui.page_layout_editing
 - class `PageLayoutDialog`: Edit a layout; `get_page_layout()` gives the result, `is_deletion_requested` tells if Delete was chosen.
   - methods: __init__, get_page_layout, retranslate (+9 private)
@@ -3742,7 +3749,7 @@ WYSIWYG script editor: one typed element per line, Return / Tab to move between 
 
 ## src/easy_saga/ui/episode/script/editor/script_editor_highlighter.py
 Draw the editor lines in the chosen page layout, then the user's formatting on top.
-- uses: core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
+- uses: core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.script_line, core.episode.script.text_format, ui.common.color_theme, ui.common.line_type_presentation, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties
 - used by: ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.script_editor
 - class `ScriptEditorHighlighter`: Applies the layout's text style to each line, and colors the typed words of dialogs.
   - methods: __init__, set_spelling_check, set_name_formats, set_page_layout, set_palette, highlightBlock (+5 private)
@@ -3750,7 +3757,7 @@ Draw the editor lines in the chosen page layout, then the user's formatting on t
 
 ## src/easy_saga/ui/episode/script/editor/script_editor_toolbar.py
 Toolbar of the script editor: type of the current line, page layout, font and size.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.flow_layout, ui.common.retranslation, ui.common.theme, ui.episode.script.editor.script_page_layouts, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.flow_layout, ui.common.line_type_presentation, ui.common.retranslation, ui.common.theme, ui.episode.script.editor.script_page_layouts
 - used by: ui.episode.script.script_layout_controller, ui.episode.script.script_tab_widgets
 - class `ScriptEditorToolbar`: Type combo (shows and changes the current line type), layout combo, font list and size.
   - signals: element_type_chosen(object), page_layout_changed(object), layout_editing_requested(object, bool), layout_save_requested(bool), layout_changes_reset_requested(), script_font_changed(QFont)
@@ -3794,7 +3801,7 @@ The "Apply to" list next to the formatting toolbar: where a format chosen for th
 
 ## src/easy_saga/ui/episode/script/layout_saving.py
 Save the formatting of an episode as a layout: the questions asked, and what changes in the episode.
-- uses: core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.theme, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.line_type_presentation, ui.common.theme
 - used by: ui.episode.script.script_layout_controller
 - class `LayoutSavePlan`: The layout to save, and the lines whose own formatting goes once it is saved (element index -> runs left).
 - class `LayoutSaveChoicesDialog`: One row per line type formatted in several ways: the format to keep, and "the other lines take it".
@@ -3815,13 +3822,6 @@ Dictating one line of the script (a dialog or an indication): the user types the
 - connects: script_editor.gutter.dictation_clicked → script_dictation.toggle_line
 - connects: self.menu_action.triggered → script_dictation.toggle_line
 - connects: self.toggle_action.triggered → script_dictation.toggle_line
-
-## src/easy_saga/ui/episode/script/line_type_presentation.py
-How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
-- uses: core.episode.script.script_element_type, ui.common.color_icons, ui.common.theme.active_theme
-- used by: ui.episode.script.change_type_menu, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_view_selector
-- class `LineTypeStyle`: The theme token of its color ("" keeps the text color: `theme_tokens.ThemeTokens.type_*`), and the style of
-- functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`: The look of a line type (color, icon).; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
 
 ## src/easy_saga/ui/episode/script/live_typing.py
 Livetyping: the 🎤 Livetyping button of the Script tab's tools row, and the dictation's status beside it.
@@ -3952,7 +3952,7 @@ File ▸ Export…: what to export (the whole script, some scenes, a character's
 
 ## src/easy_saga/ui/episode/script/script_find_bar.py
 Find panel of the Script tab, like the one of a code editor: matches highlighted, "3 of 12", next / previous.
-- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.retranslation, ui.common.search_field, ui.common.theme, ui.common.theme.active_theme, ui.common.theme.style_state, ui.episode.script.editor.editor_document, ui.episode.script.line_type_presentation
+- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.line_type_presentation, ui.common.retranslation, ui.common.search_field, ui.common.theme, ui.common.theme.active_theme, ui.common.theme.style_state, ui.episode.script.editor.editor_document
 - used by: ui.episode.script.script_tab_widgets
 - class `ScriptFindBar`: Search field, line-type filter, match count, previous / next and close buttons, floating over the text.
   - methods: __init__, set_target, place_over, focus_search, close_panel, go_to_next_match, go_to_previous_match, get_match_count, show_replace, replace_current_match, replace_all_matches, eventFilter, showEvent, retranslate (+15 private)
@@ -3968,7 +3968,7 @@ Find panel of the Script tab, like the one of a code editor: matches highlighted
 
 ## src/easy_saga/ui/episode/script/script_formatting.py
 Where a format chosen in the Script tab goes: the selected letters, a character, a setup, or a line type.
-- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.text_format, core.project.recording_setups, ui.episode.script.editor.script_editor, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, core.episode.script.name_matching, core.episode.script.script_element_type, core.episode.script.text_format, core.project.recording_setups, ui.common.line_type_presentation, ui.episode.script.editor.script_editor
 - used by: ui.episode.script.script_layout_controller
 - class `ScriptFormatting`: The episode's formatting rules, and the decision of where each new format goes.
   - signals: formatting_changed()
@@ -3977,7 +3977,7 @@ Where a format chosen in the Script tab goes: the selected letters, a character,
 
 ## src/easy_saga/ui/episode/script/script_highlighter.py
 Color the script text by element type (character, dialog, sound design…), and the character highlight.
-- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.script_element_type, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.line_type_presentation
+- uses: core.episode.script.analysis.ai_type_refinement, core.episode.script.character_highlight, core.episode.script.classified_script, core.episode.script.script_element_type, ui.common.color_theme, ui.common.line_type_presentation, ui.common.theme.active_theme
 - used by: ui.episode.script.editor.script_editor, ui.episode.script.script_tab_widgets, ui.episode.script.script_text_view
 - class `ScriptHighlighter`: Applies one text format per element type to the classified segments of each line.
   - methods: __init__, set_classified_lines, update_colors, highlightBlock (+1 private)
@@ -4051,7 +4051,7 @@ Whether the navigator (scenes and characters) is shown next to the script, and h
 
 ## src/easy_saga/ui/episode/script/script_occurrence_table.py
 Sortable table of script segments (dialog, sound design, music…) with their context.
-- uses: core.episode.script.script_element_type, core.episode.script.script_overview, core.project.episode_state, ui.common.color_theme, ui.common.context_menu, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.change_type_menu, ui.episode.script.line_type_presentation, ui.episode.script.script_line_drag
+- uses: core.episode.script.script_element_type, core.episode.script.script_overview, core.project.episode_state, ui.common.color_theme, ui.common.context_menu, ui.common.line_type_presentation, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.tables.table_column, ui.episode.script.change_type_menu, ui.episode.script.script_line_drag
 - used by: ui.episode.script.character_review.character_overview, ui.episode.script.character_review.chosen_lines, ui.episode.script.script_tab_widgets
 - class `ScriptOccurrenceTableModel`: Rows of ScriptOccurrence: scene, speaking character, recording setup, text (colored by type).
   - methods: __init__, set_occurrences, set_is_dark, get_occurrence, is_column_empty, rowCount, columnCount, flags, mimeTypes, mimeData, is_speaker_cell, data, headerData (+1 private)
@@ -4188,7 +4188,7 @@ Read-only script text with a right-click menu to change the type of the selected
 
 ## src/easy_saga/ui/episode/script/script_view_selector.py
 The Script feature's tabs: Script (the full script), then Scenes, Characters, Dialog… (one list each).
-- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_overview, ui.common.color_theme, ui.common.context_menu, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.active_theme, ui.common.theme.style_state, ui.common.view_button_row, ui.episode.script.line_type_presentation
+- uses: core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.script_overview, ui.common.color_theme, ui.common.context_menu, ui.common.docking.dockable_area, ui.common.docking.page_buttons, ui.common.line_type_presentation, ui.common.navigation_element_drag, ui.common.retranslation, ui.common.theme.active_theme, ui.common.theme.style_state, ui.common.view_button_row
 - used by: ui.episode.episode_pages, ui.episode.script.script_context_menus, ui.episode.script.script_tab, ui.episode.script.script_tab_widgets, ui.episode.script.script_views, ui.navigation.navigation_layout
 - class `ScriptViewSelector`: The feature's tabs: exclusive view buttons with counts, colored like the text, dragged to the tree.
   - signals: list_dropped(str)

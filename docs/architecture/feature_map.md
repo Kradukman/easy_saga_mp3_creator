@@ -781,7 +781,7 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   in project.json) → `EpisodePages.set_dictionary_words` → every tab. "Check spelling" switch: QSettings.
 - **Original text view** — `script_text_view.py` (read-only, right-click Change type → `type_change_requested`),
   `script_highlighter.py` (draws the type colors), `change_type_menu.py`.
-- **Line type presentation** — `ui/episode/script/line_type_presentation.py`: the one place for a type's translated
+- **Line type presentation** — `ui/common/line_type_presentation.py`: the one place for a type's translated
   name (singular, plural of the list tabs), light/dark colors, style and color icon; used by the menus, view selector,
   find bar, gutter, highlighters, layout popup. Dark mode test: `is_dark_palette` in `ui/common/color_theme.py`.
 - **Lists** — `script_occurrence_table.py` (Dialog, Sound design, To check… rows → `line_activated`; several

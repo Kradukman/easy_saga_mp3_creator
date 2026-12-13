@@ -17,7 +17,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.episode.script.line_type_presentation import build_type_icon, get_type_name
+from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
 from easy_saga.core.episode.script.editing.page_layouts import (
     BBC_RADIO_LAYOUT,
     DEFAULT_LAYOUT_KEY,

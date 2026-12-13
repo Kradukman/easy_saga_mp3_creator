@@ -28,7 +28,7 @@ from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.episode.script.line_type_presentation import get_type_color, get_type_style
+from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_style
 
 
 def build_highlight_selections(

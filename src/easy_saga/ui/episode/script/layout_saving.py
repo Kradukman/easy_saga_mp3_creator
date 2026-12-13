@@ -32,7 +32,7 @@ from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout,
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatRun, TextFormat
-from easy_saga.ui.episode.script.line_type_presentation import get_type_name
+from easy_saga.ui.common.line_type_presentation import get_type_name
 
 
 @dataclass(frozen=True)

@@ -5,7 +5,7 @@ Everything that depends on the type is a field of its `LineTypeSpec`: is it a di
 comes after Return, how Fountain writes it… Other modules ask the catalog (`get_line_type(element_type)`,
 `list_line_types(...)`) instead of testing `element_type == ScriptElementType.X`. A new behavior that depends
 on the type is a new field here. How a type looks in the app (name, color) is in
-`ui/episode/script/line_type_presentation.py`.
+`ui/common/line_type_presentation.py`.
 """
 
 from collections.abc import Callable

@@ -33,7 +33,7 @@ LONG_FUNCTIONS = {}
 LINE_TYPE_HOMES = (
     "core/episode/script/script_element_type.py",
     "core/episode/script/line_types.py",
-    "ui/episode/script/line_type_presentation.py",
+    "ui/common/line_type_presentation.py",
     "core/episode/script/analysis/",
     "core/episode/script/loading/",
     "core/episode/script/editing/page_layouts.py",  # the built-in layouts: a format per line type
@@ -174,7 +174,7 @@ def test_ruff_finds_nothing():
 # Colors of content, not of the app's chrome: they stay where they are (see the expert-ui-designer skill).
 CONTENT_COLOR_HOMES = (
     "ui/common/theme/",  # the theme files and their tokens
-    "ui/episode/script/line_type_presentation.py",  # the color of each line type
+    "ui/common/line_type_presentation.py",  # the color of each line type
     "ui/common/take_kind_presentation.py",  # the color of each kind of take (and its dot's outline)
     "ui/episode/script/editor/text_format_toolbar.py",  # the user's default text and background colors
     "ui/episode/script/layout_saving.py",  # a color in an example of a docstring

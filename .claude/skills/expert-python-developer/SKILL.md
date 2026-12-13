@@ -163,7 +163,7 @@ What depends on the kind of line belongs to the line type, in **one** place:
   writing, its default tag… Ask the catalog (`get_line_type(element_type).is_direction`); never write
   `if element_type == ScriptElementType.X`, a set of types or a dict keyed by type in another module. A new behavior
   that depends on the type = a new field in `LineTypeSpec`.
-- **UI**: `ui/episode/script/line_type_presentation.py` — translated names (singular/plural), colors, icons.
+- **UI**: `ui/common/line_type_presentation.py` — translated names (singular/plural), colors, icons.
 - Same rule for other concepts: names of characters (comparison key, whole-word matching) in
   `core/episode/script/name_matching.py`; text formats in `text_format.py`; scenes in `script_overview.py`.
 - Before writing a helper, grep `docs/architecture/code_index.md` for the concept; if it exists, use it; if a second place

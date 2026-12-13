@@ -103,7 +103,7 @@ src/easy_saga/ui/
 - A shared piece used by one feature only stays in that feature's folder (e.g. `rushes/analysis_status_bar.py`,
   `sound_library/analyze_action.py`) and moves to `ui/common/` once a second feature needs it.
 - How a line type looks (translated name, plural, colors, icon) comes only from
-  `ui/episode/script/line_type_presentation.py`; what a line type does comes from `core/episode/script/line_types.py`
+  `ui/common/line_type_presentation.py`; what a line type does comes from `core/episode/script/line_types.py`
   (see `expert-python-developer` § 5b).
 - A tab or window **assembles collaborators**; it does not hold the feature logic. A new feature in a big widget
   (`ScriptTab`, `MainWindow`, `ScriptEditor`) = a new collaborator module it owns (see `expert-python-developer` § 5c).

@@ -34,7 +34,7 @@ from easy_saga.core.episode.script.editing.page_layouts import (
     ScriptPageLayout,
 )
 from easy_saga.core.episode.script.text_format import TextFormat
-from easy_saga.ui.episode.script.line_type_presentation import get_type_name
+from easy_saga.ui.common.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar

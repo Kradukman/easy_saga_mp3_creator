@@ -22,7 +22,7 @@ from easy_saga.core.episode.script.line_types import is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.ui.episode.script.line_type_presentation import get_type_name
+from easy_saga.ui.common.line_type_presentation import get_type_name
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 
 THIS_LINE, ALL_CHARACTER_LINES, ALL_SETUP_LINES, ALL_TYPE_LINES = "this_line", "character", "setup", "type"
