@@ -54,7 +54,7 @@ Find where a recording saturates (clipping), block by block, while the file is r
 
 ## src/easy_saga/audio/speech_audio.py
 A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (or any other rate a model wants:
-- used by: core.episode.finish.sound_listening, ml.phrase_detection, ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder, ui.episode.script.live_typing, ui.episode.script.microphone_capture
+- used by: core.episode.finish.sound_listening, ml.phrase_detection, ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder, ui.common.microphone_capture, ui.episode.script.live_typing
 - class `SpeechResampler`: Live audio (a microphone's interleaved float32 samples, any rate and channels) as 16 kHz mono, piece by piece.
   - methods: __init__, resample
 - functions: `read_speech_audio()`: The whole file as 16 kHz mono float32 samples (about 230 MB for an hour).; `read_mono_audio()`: The whole file as mono float32 samples at `sample_rate` (same errors as `read_speech_audio`).; `read_mono_audio_range()`: The samples of [start, end] only, mono float32 at `sample_rate`: a few seconds of a long episode without
@@ -2196,6 +2196,15 @@ Run Python's garbage collector on the GUI thread only.
 - functions: `collect_garbage_if_needed()`: Collect the generations that reached Python's usual thresholds (cheap when nothing is due).
 - connects: self._check_timer.timeout → collect_garbage_if_needed
 
+## src/easy_saga/ui/common/microphone_capture.py
+The computer's default microphone, heard as 16 kHz mono samples for speech to text (Livetyping).
+- uses: audio.speech_audio
+- used by: ui.episode.script.live_typing
+- class `MicrophoneCapture`: Records the default microphone while started; `samples_heard` gives 16 kHz mono float32 samples.
+  - signals: samples_heard(object)
+  - methods: __init__, start, stop, is_recording (+1 private)
+- connects: self._recorded_device.readyRead → self._on_ready_read
+
 ## src/easy_saga/ui/common/model_download.py
 The downloads of the AI models, shared by the whole app (Tools ▸ AI analysis…, Rush analysis…, Sound analysis…):
 - uses: ml.model_files, ui.common.ai_models, ui.common.background_task
@@ -3751,7 +3760,7 @@ How each line type looks in the app: its translated name (singular and plural), 
 
 ## src/easy_saga/ui/episode/script/live_typing.py
 Livetyping: the script dictated by voice into the editor (the 🎤 Livetyping button of the Script tab's tools row).
-- uses: audio.speech_audio, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.line_types, ml.phrase_detection, ui.common.ai_models, ui.common.background_task, ui.common.hint_label, ui.common.retranslation, ui.episode.script.editor.script_editor, ui.episode.script.microphone_capture
+- uses: audio.speech_audio, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.line_types, ml.phrase_detection, ui.common.ai_models, ui.common.background_task, ui.common.hint_label, ui.common.microphone_capture, ui.common.retranslation, ui.episode.script.editor.script_editor
 - used by: ui.episode.script.script_tab_widgets
 - class `LiveTyping`: The Livetyping button and its status; writes the dictated phrases in `script_editor`.
   - signals: speech_settings_requested()
@@ -3762,15 +3771,6 @@ Livetyping: the script dictated by voice into the editor (the 🎤 Livetyping bu
 - connects: self.toggle_button.toggled → self._on_toggled
 - connects: transcription_task.signals.failed → partial(self._on_transcription_failed, self._session)
 - connects: transcription_task.signals.succeeded → partial(self._on_phrase_transcribed, self._session)
-
-## src/easy_saga/ui/episode/script/microphone_capture.py
-The computer's default microphone, heard as 16 kHz mono samples for speech to text (Livetyping).
-- uses: audio.speech_audio
-- used by: ui.episode.script.live_typing
-- class `MicrophoneCapture`: Records the default microphone while started; `samples_heard` gives 16 kHz mono float32 samples.
-  - signals: samples_heard(object)
-  - methods: __init__, start, stop, is_recording (+1 private)
-- connects: self._recorded_device.readyRead → self._on_ready_read
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.

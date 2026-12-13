@@ -24,7 +24,7 @@ from easy_saga.ui.common.background_task import BackgroundTask
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
-from easy_saga.ui.episode.script.microphone_capture import MicrophoneCapture
+from easy_saga.ui.common.microphone_capture import MicrophoneCapture
 
 LIVE_TYPING_SHORTCUT = "Ctrl+Shift+D"  # Cmd+Shift+D on macOS
 _SILENT_MICROPHONE_SAMPLES = 3 * SPEECH_SAMPLE_RATE  # only zeros for 3 s: the microphone is not allowed
