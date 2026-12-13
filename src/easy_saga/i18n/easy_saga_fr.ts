@@ -1674,6 +1674,24 @@
     </message>
 </context>
 <context>
+    <name>LineDictation</name>
+    <message>
+        <location filename="../ui/episode/script/line_dictation.py" line="43"/>
+        <source>Dictate this line</source>
+        <translation>Dicter cette ligne</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/line_dictation.py" line="50"/>
+        <source>⏹ Stop dictating</source>
+        <translation>⏹ Arrêter la dictée</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/line_dictation.py" line="50"/>
+        <source>🎤 Dictate this line</source>
+        <translation>🎤 Dicter cette ligne</translation>
+    </message>
+</context>
+<context>
     <name>LineSoundsPanel</name>
     <message>
         <location filename="../ui/common/line_sounds/line_sounds_panel.py" line="81"/>
@@ -1795,49 +1813,19 @@
 <context>
     <name>LiveTyping</name>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="71"/>
+        <location filename="../ui/episode/script/live_typing.py" line="52"/>
         <source>🎤 Livetyping</source>
         <translation>🎤 Livetyping</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="73"/>
+        <location filename="../ui/episode/script/live_typing.py" line="54"/>
         <source>Livetyping</source>
         <translation>Livetyping</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/live_typing.py" line="76"/>
-        <source>Dictate the script ({0}): say “type” and a line type, then its words: “type Character Joe. type Dialog Hello guys”. Words without “type” continue the current line.</source>
-        <translation>Dicter le script ({0}) : dites « type » et un type de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars ». Les mots sans « type » continuent la ligne en cours.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="91"/>
-        <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
-        <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="94"/>
-        <source>No microphone found.</source>
-        <translation>Aucun micro trouvé.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="121"/>
-        <source>Writing…</source>
-        <translation>Écriture…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="121"/>
-        <source>Listening…</source>
-        <translation>Écoute…</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="135"/>
-        <source>No sound from the microphone: allow it in the system&apos;s privacy settings.</source>
-        <translation>Aucun son du micro : autorisez-le dans les réglages de confidentialité du système.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/live_typing.py" line="164"/>
-        <source>Livetyping stopped: {0}</source>
-        <translation>Livetyping arrêté : {0}</translation>
+        <location filename="../ui/episode/script/live_typing.py" line="57"/>
+        <source>Dictate the script ({0}): say a line type&apos;s cue, then its words: “type Character Joe. type Dialog Hello guys”, or a character&apos;s name and “says”: “Joe says hello”. Words without a cue continue the current line. The cues are set in Settings ▸ Dictate.</source>
+        <translation>Dicter le script ({0}) : dites le signal d’un type de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars », ou le nom d’un personnage et « dit » : « Joe dit salut ». Les mots sans signal continuent la ligne en cours. Les signaux se règlent dans Réglages ▸ Dictée.</translation>
     </message>
 </context>
 <context>
@@ -3174,6 +3162,29 @@ Sauvegarde : {4}</translation>
         <location filename="../ui/episode/script/editor/page_layout_dialog.py" line="120"/>
         <source>Direction inside a speech</source>
         <translation>Indication dans une réplique</translation>
+    </message>
+</context>
+<context>
+    <name>PhraseListener</name>
+    <message>
+        <location filename="../ui/common/phrase_listener.py" line="70"/>
+        <source>Speech model not downloaded: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
+        <translation>Modèle de parole non téléchargé : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/phrase_listener.py" line="72"/>
+        <source>No microphone found.</source>
+        <translation>Aucun micro trouvé.</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/phrase_listener.py" line="120"/>
+        <source>No sound from the microphone: allow it in the system&apos;s privacy settings.</source>
+        <translation>Aucun son du micro : autorisez-le dans les réglages de confidentialité du système.</translation>
+    </message>
+    <message>
+        <location filename="../ui/common/phrase_listener.py" line="177"/>
+        <source>Dictation stopped: {0}</source>
+        <translation>Dictée arrêtée : {0}</translation>
     </message>
 </context>
 <context>
@@ -4705,6 +4716,41 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
     </message>
 </context>
 <context>
+    <name>ScriptDictation</name>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="96"/>
+        <source>Dictate a line: put the cursor in a dialog or an indication.</source>
+        <translation>Dicter une ligne : placez le curseur dans un dialogue ou une indication.</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="292"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="295"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="297"/>
+        <source>Writing…</source>
+        <translation>Écriture…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="292"/>
+        <source>Dictating the line…</source>
+        <translation>Dictée de la ligne…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="295"/>
+        <source>Listening…</source>
+        <translation>Écoute…</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="303"/>
+        <source>“{0}” → “{1}”</source>
+        <translation>« {0} » → « {1} »</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_dictation.py" line="306"/>
+        <source>Corrected: {0}</source>
+        <translation>Corrigé : {0}</translation>
+    </message>
+</context>
+<context>
     <name>ScriptEditorToolbar</name>
     <message>
         <location filename="../ui/episode/script/editor/script_editor_toolbar.py" line="121"/>
@@ -5289,42 +5335,42 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="88"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="90"/>
         <source>Show original</source>
         <translation>Afficher l’original</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="89"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="91"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="90"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="92"/>
         <source>Lines of the list</source>
         <translation>Lignes de la liste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="92"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="94"/>
         <source>Search the list</source>
         <translation>Rechercher dans la liste</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="94"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="96"/>
         <source>Show or hide the navigator: scenes and characters</source>
         <translation>Afficher ou masquer le navigateur : scènes et personnages</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="97"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="99"/>
         <source>Apply to:</source>
         <translation>Appliquer à :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="98"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="100"/>
         <source>Find in the script ({0})</source>
         <translation>Rechercher dans le script ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_tab_widgets.py" line="102"/>
+        <location filename="../ui/episode/script/script_tab_widgets.py" line="104"/>
         <source>Type your script here: Return goes from character to dialog and back, Tab changes the line type.
 
 Or drop script files here ({0}): each one becomes an episode.</source>

@@ -54,7 +54,7 @@ Find where a recording saturates (clipping), block by block, while the file is r
 
 ## src/easy_saga/audio/speech_audio.py
 A rush's audio as speech-to-text models want it: 16 kHz, mono, float32 samples (or any other rate a model wants:
-- used by: core.episode.finish.sound_listening, ml.phrase_detection, ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder, ui.common.microphone_capture, ui.episode.script.live_typing
+- used by: core.episode.finish.sound_listening, ml.phrase_detection, ml.sound_analysis, ml.sound_tagger, ml.speech_transcriber, ml.voice_embedder, ui.common.microphone_capture, ui.common.phrase_listener
 - class `SpeechResampler`: Live audio (a microphone's interleaved float32 samples, any rate and channels) as 16 kHz mono, piece by piece.
   - methods: __init__, resample
 - functions: `read_speech_audio()`: The whole file as 16 kHz mono float32 samples (about 230 MB for an hour).; `read_mono_audio()`: The whole file as mono float32 samples at `sample_rate` (same errors as `read_speech_audio`).; `read_mono_audio_range()`: The samples of [start, end] only, mono float32 at `sample_rate`: a few seconds of a long episode without
@@ -138,7 +138,7 @@ The sound library as a Reaper Media Explorer database (a ".ReaperFileList" text 
 ## src/easy_saga/core/application/sound_library/sound_glossary.py
 French words of sound design (file names, the script's sound-design lines), in English: the language CLAP and
 - uses: core.common.text_folding
-- used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.common.sound_analysis_settings
+- used by: core.application.sound_library.file_name_words, core.episode.script.analysis.direction_classification, ui.common.sound_analysis_settings, ui.episode.script.script_dictation
 - class `WordKind`: What a word of the glossary names: a sound, an ambience, a voice, an action, a place…
 - functions: `load_built_in_glossary()`: The built-in glossary, French → English (read once from its data file).; `load_glossary_kinds()`: What each built-in entry is about (`WordKind`).; `french_word_forms()`: The word as written, then what it may be a form of (singular, masculine, infinitive), most likely first.; `parse_user_glossary()`: The user's lines "word = english words" (blank lines and lines without "=" are ignored).
 - constants: BUILT_IN_GLOSSARY_PATH, GENERIC_WORDS
@@ -188,7 +188,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.configuration_files, ui.common.finish_settings, ui.common.waveform_keyboard, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_commands, ml.phrase_detection, ui.common.configuration_files, ui.common.dictation_settings, ui.common.finish_settings, ui.common.waveform_keyboard, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking, ui.episode.script.script_dictation
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -218,7 +218,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, ui.common.finish_settings
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_correction, ui.common.dictation_settings, ui.common.finish_settings
 - class `MatchingRules`: rushes.toml [matching]: when a clip is a good, bad or partial take of a dialog, and how clips are joined.
 - class `CoverageRules`: rushes.toml [coverage]: when a dialog counts as said only in passing (a stray dialog).
 - class `PossibleTakeRules`: rushes.toml [possible_takes]: when a clip is split into several takes, and how far the search looks.
@@ -232,6 +232,9 @@ The values of the configuration files: a class per file, a class per table of th
 - class `TimingRules`: finish.toml [timing]: how long a subtitle stays, how long its lines are, and when lines are grouped.
 - class `FinishVoiceRules`: finish.toml [voices]: how a character's voice is recognized in the finished episode.
 - class `FinishConfiguration`: The values of finish.toml, one field per table.
+- class `PhraseRules`: dictation.toml [phrases]: when a dictated phrase ends, and where a long one is cut into pieces.
+- class `DictationCorrectionRules`: dictation.toml [correction]: when a dictated word is corrected into a known word.
+- class `DictationConfiguration`: The values of dictation.toml, one field per table.
 - class `Configuration`: One field per file.
 - constants: COMPUTER_FILES
 
@@ -243,13 +246,13 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
 The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
-- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling
+- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, ui.common.dictation_settings, ui.episode.script.script_dictation
 - functions: `load_dictionary()`: `language`: FRENCH or ENGLISH. Distance 1: the suggestions stay instant.
 - constants: FRENCH, ENGLISH
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.editing.dictation_commands, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table, ui.episode.script.script_dictation
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
@@ -810,7 +813,7 @@ Results of the script classification: typed segments of each line.
 ## src/easy_saga/core/episode/script/dialog_spelling.py
 Spelling and spacing of the dialogs: what is probably a typo, and how to fix it. Offline, from a dictionary.
 - uses: core.common.spelling_dictionaries, core.episode.script.name_matching
-- used by: ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.live_typing, ui.episode.script.script_spelling
+- used by: core.episode.script.editing.dictation_correction, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_dictation, ui.episode.script.script_spelling
 - class `SpellingIssue`: A possible mistake in a dialog line: `start`–`end` in the line's text.
 - class `DialogSpellChecker`: Finds the issues of dialog lines in one language, accepting the names and the user's words.
   - methods: __init__, set_accepted_words, find_issues, is_accepted_word, suggest_corrections (+1 private)
@@ -821,12 +824,32 @@ Spelling and spacing of the dialogs: what is probably a typo, and how to fix it.
 The edited script: typed elements, type navigation, clipboard, page layouts and Fountain export.
 
 ## src/easy_saga/core/episode/script/editing/dictation_commands.py
-Livetyping: a dictated phrase read as script lines ("type Character Joe. type Dialog Hello guys").
-- uses: core.common.text_folding, core.episode.script.line_types, core.episode.script.script_element_type
-- used by: ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.live_typing
+Livetyping: a dictated phrase read as script lines, with the user's cues (`dictation_cues.py`).
+- uses: core.common.configuration.active, core.common.text_folding, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type
+- used by: ui.episode.script.editor.editor_dictation, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.script_editor, ui.episode.script.script_dictation
 - class `DictatedLine`: A piece of a dictated phrase: a new line of `element_type`, or (None) words that continue the current line.
-- functions: `parse_dictation()`: The lines a dictated phrase asks for, in order.
-- constants: DICTATION_KEYWORD, DICTATION_PROMPT
+- class `_Command`: A cue found in the phrase: from word `first_word` to before `after_word`; the lines it starts.
+- class `_CueMatcher`: The cues as folded words, ready to be found in a phrase.
+  - methods: __init__
+- functions: `parse_dictation()`: The lines a dictated phrase asks for, in order (default cues when `dictation_cues` is None).; `build_dictation_prompt()`: Earlier text given to the speech model: it then writes the user's cues and the characters' names as here.; `build_names_prompt()`: The characters' names as earlier text for the speech model, so it spells them as the script does.
+
+## src/easy_saga/core/episode/script/editing/dictation_correction.py
+Correct a dictated sentence: misheard words into the script's names and words, without ever rewriting it.
+- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.name_matching
+- used by: ui.episode.script.script_dictation
+- class `WordCorrection`: A word (or two) of the sentence replaced: what was heard, what is written.
+- class `DictationVocabulary`: What a dictated word may be corrected into.
+  - methods: is_doubtful, is_known
+- functions: `fix_doubtful_words()`: The sentence with the names spelled as in the script and its doubtful words replaced by alike known words.; `keep_safe_changes()`: The sentence with only the proposed changes that turn one or two words, one of them doubtful, into known words; `prepare_vocabulary()`: Read the dictionary's spellings now (0.2 s the first time), in the background, not at the first sentence.; `build_check_system_message()`: What the local AI model is asked: fix misheard words only, keep the language and the wording.
+
+## src/easy_saga/core/episode/script/editing/dictation_cues.py
+The spoken cues that start a line in Livetyping, as the user set them in Settings ▸ Dictate.
+- uses: core.episode.script.line_types, core.episode.script.script_element_type
+- used by: core.episode.script.editing.dictation_commands, ui.common.dictation_settings, ui.episode.script.script_dictation
+- class `DictationCues`: The cues of every dictated line type, the speaker cues, and which names may come before a speaker cue.
+  - methods: list_cues
+- functions: `list_dictated_types()`: The line types that can be started by voice: those with spoken names, in the catalog's order.; `build_default_cues()`: "type character", "type personnage"…: the keyword and each spoken name of the type.; `build_default_dictation_cues()`: The cues as shipped: "type <name>" for every type, "says" / "dit" after a known character.; `split_cue_text()`: "perso, type character" → ("perso", "type character"): the cues typed in a cell, without empty ones.; `join_cues()`: The cues as one cell's text.; `dictation_cues_to_json()`: The cues as JSON text (the line types by their saved value).; `dictation_cues_from_json()`: The cues saved by `dictation_cues_to_json`; what is missing or unreadable gets its defaults.
+- constants: DICTATION_KEYWORD, DEFAULT_SPEAKER_CUES
 
 ## src/easy_saga/core/episode/script/editing/docx_writer.py
 Write script elements as a Word document (.docx), laid out like a script page.
@@ -929,11 +952,11 @@ What the user decided about a script line is saved with the line's index and tex
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
 - uses: core.episode.script.script_element_type
-- used by: core.episode.finish.finish_script_items, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.playhead_lines, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.live_typing, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
+- used by: core.episode.finish.finish_script_items, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_cues, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.playhead_lines, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_dictation, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
 - class `LineSounds`: The sounds a line of the script has.
 - class `LineTypeSpec`: What a line type is and how it behaves.
   - methods: is_spoken, shown_as
-- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`: True for a type naming a character (a cue).; `is_place_type()`: True for a type naming a place.; `is_dialog_type()`: True for a type of spoken line.; `is_scene_heading_type()`: True for a scene heading's type.; `is_direction_type()`: True for a direction's type (None: not a direction).; `is_indication_type()`: True for an indication's type.; `is_note_type()`: True for a note's type.
+- functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`: True for a type naming a character (a cue).; `is_place_type()`: True for a type naming a place.; `is_dialog_type()`: True for a type of spoken line.; `is_scene_heading_type()`: True for a scene heading's type.; `is_direction_type()`: True for a direction's type (None: not a direction).; `is_indication_type()`: True for an indication's type.; `is_dictated_alone_type()`: True when the line's words can be dictated alone (a dialog, an indication).; `is_note_type()`: True for a note's type.
 - constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
 ## src/easy_saga/core/episode/script/loaded_script.py
@@ -1004,7 +1027,7 @@ Entry point to read a script file of any supported format.
 ## src/easy_saga/core/episode/script/name_matching.py
 When two character names are the same name, and where a name is written in a text.
 - uses: core.common.text_folding
-- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.proposed_names, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting
+- used by: core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.character_highlight, core.episode.script.character_identity, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.proposed_names, core.episode.script.text_format, core.project.project_characters, ui.character_rename_flow, ui.common.character_menu, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_formatting
 - functions: `name_key()`: The identity of a name, without case, extra spaces or accents: "Élève  1" -> "eleve 1".; `build_whole_word_pattern()`: A pattern finding any of the names as a whole word, ignoring case, accents and the number of spaces.; `add_missing_names()`: `names`, then the other names that are not one of them (by `key`, `name_key` by default), in order.
 
 ## src/easy_saga/core/episode/script/playhead_lines.py
@@ -1023,7 +1046,7 @@ The names the script editor proposes while a line is typed: this episode's first
 
 ## src/easy_saga/core/episode/script/script_element_type.py
 Kinds of content found in an audio fiction script.
-- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- used by: core.episode.script.analysis.ai_type_refinement, core.episode.script.analysis.direction_classification, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.script_line_markers, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_cues, core.episode.script.editing.element_type_navigation, core.episode.script.editing.layout_formats, core.episode.script.editing.page_layouts, core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.script.text_format, core.project.analyzed_script_json, core.project.episode_state, ui.episode.script.change_type_menu, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.editor_user_formatting, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.layout_saving, ui.episode.script.line_type_presentation, ui.episode.script.script_corrections, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_highlighter, ui.episode.script.script_occurrence_table, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - class `ScriptElementType`: What a piece of script text is, once classified.
   - methods:  (+1 private)
 
@@ -1355,11 +1378,13 @@ ONNX models and their tokenizers loaded one way: on the CPU, with the number of 
 - functions: `build_cpu_session()`: `cpu_thread_count` None: onnxruntime's own choice (every core).; `load_tokenizer()`: The tokenizer of a model, from its `tokenizer.json`.
 
 ## src/easy_saga/ml/phrase_detection.py
-Cut a live microphone stream into spoken phrases, at the speaker's pauses (Livetyping).
-- uses: audio.speech_audio
-- used by: ui.episode.script.live_typing
-- class `PhraseDetector`: Gives the phrases of a stream of samples as soon as the speaker pauses after each.
-  - methods: __init__, add_samples, is_in_phrase (+1 private)
+Cut a live microphone stream into spoken phrases at the speaker's pauses, and a long phrase into pieces (dictation).
+- uses: audio.speech_audio, core.common.configuration.active
+- used by: ui.common.phrase_listener
+- class `HeardPiece`: What the speaker said since the previous piece of the phrase.
+  - methods: is_phrase_end, is_whole_phrase
+- class `PhraseDetector`: Gives the pieces and phrases of a stream of samples as the speaker talks and pauses.
+  - methods: __init__, add_samples, is_in_phrase, finish (+4 private)
 - functions: `find_speech_with_silero()`: The speech in these 16 kHz samples, by the Silero voice detection of faster-whisper.
 
 ## src/easy_saga/ml/sound_analysis.py
@@ -1777,7 +1802,7 @@ The names screen readers say, given one way (EN 301 549 11.5; rules: the expert-
 ## src/easy_saga/ui/common/ai_models.py
 The app's AI models: where they are stored, whether the AI step is on, and the shared loaded models.
 - uses: core.episode.rushes.dialog_matching, core.episode.script.analysis.ai_type_refinement, core.episode.script.classified_script, ml.label_reranker, ml.model_files, ml.model_result_cache, ml.speech_transcriber, ml.text_embedder, ml.voice_embedder, ui.common.app_folders
-- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.live_typing
+- used by: ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.rush_analysis_dialog, ui.application.sound_library.unknown_words_box, ui.common.dialog_picker_dialog, ui.common.model_download, ui.common.model_download_box, ui.common.phrase_listener, ui.common.sound_models, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_voices, ui.episode.rushes.rushes_tab, ui.episode.rushes.rushes_transcripts, ui.episode.rushes.rushes_voices, ui.episode.rushes.takes.rush_takes_tab, ui.episode.script.ai_refinement_controller, ui.episode.script.script_dictation
 - class `SharedAiModels`: The models, wrapped with the cache of their answers.
 - class `MeasuredSpeed`: How long a model took on this computer for the last rush it analysed.
 - functions: `get_models_folder()`: Folder where the models are downloaded (in the app data folder).; `are_ai_models_downloaded()`: True when the script analysis' AI models (with the chosen LLM) are on disk.; `get_chosen_language_model()`: The local LLM the user chose (Tools ▸ AI analysis…; the light one by default).; `set_chosen_language_model()`: Save the chosen local LLM.; `is_language_model_downloaded()`: True when the chosen local LLM is on disk.; `count_processor_cores()`: The number of processor cores (at least 1): the most threads an analysis may use.; `get_cpu_thread_count()`: Processor cores the rush analyses may use (half of them by default: the computer stays usable).; `set_cpu_thread_count()`: Save how many threads the analyses use.; `is_automatic_analysis_enabled()`: New rushes are analysed as soon as they are added; off (the default), only when the user clicks Analyse.; `set_automatic_analysis_enabled()`: Save whether each rush added is analysed at once.; `get_automatic_analysis_text()`: The setting's name, the same in Tools > Rush analysis… and in the Rushes tab.; `is_automatic_completeness_enabled()`: Every rush shows its characters' completeness; off (the default), a rush shows it once its Analyse; `set_automatic_completeness_enabled()`: Save whether each rush shows its completeness at once.; `get_matching_settings()`: What the user adjusted in the linking of the clips to the dialogs (the defaults otherwise).; `set_matching_settings()`: Save the user's matching settings (partial take pause, said alike similarity).; `get_automatic_completeness_text()`: The translated name of the automatic completeness choice.; `get_automatic_completeness_tooltip()`: The translated tooltip of the automatic completeness choice.; `get_automatic_analysis_tooltip()`: The translated tooltip of the automatic analysis choice.; `record_model_speed()`: Save how fast a speech model went on this computer, to estimate the next analyses.; `get_model_speed()`: The speed measured for the model on this computer, or None before its first rush.; `get_chosen_speech_model()`: The speech-to-text model the user chose for the rushes (Tools > Rush analysis…; multilingual by default).; `set_chosen_speech_model()`: Save the chosen speech-to-text model.; `is_speech_model_downloaded()`: True when the chosen speech-to-text model is ready (it is downloaded from Tools > Rush analysis…).; `get_shared_speech_transcriber()`: The chosen speech-to-text model, created once per model and number of cores (it loads on first use).; `get_chosen_voice_model()`: The voice model the user chose (Tools > Rush analysis…; CAM++ by default).; `set_chosen_voice_model()`: Save the chosen voice model.; `is_voice_model_downloaded()`: True when the chosen voice model is on disk.; `get_shared_voice_embedder()`: The chosen voice model, created once per model and number of cores (it loads on first use).; `is_ai_analysis_enabled()`: The user's choice (on by default); the AI only runs when the models are downloaded too.; `set_ai_analysis_enabled()`: Save whether the script analysis uses the AI models.; `get_shared_ai_models()`: The models of the app with the chosen LLM, created once (they load their weights on first use).; `get_text_embedder_maker()`: How to build the text model in another process (Finish's alignment), or None when it is not downloaded.; `get_shared_text_embedder()`: The text model's embedding (cached answers), or None when it is not downloaded.; `run_ai_type_refinement()`: Background task: retype the uncertain directions, then save the new model answers.
@@ -1874,7 +1899,7 @@ A queue of background jobs, one at a time for the whole app, the others waiting 
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
-- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.background_queue, ui.common.model_download, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.live_typing, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.unknown_words_box, ui.common.audio_player_block, ui.common.background_queue, ui.common.model_download, ui.common.phrase_listener, ui.common.speech_transcription, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_loading, ui.episode.rushes.rush_voices, ui.episode.script.ai_refinement_controller, ui.episode.script.script_dictation, ui.episode.script.script_loading, ui.episode.sound_design.library_recommender
 - class `BackgroundTaskSignals`: Signals of a BackgroundTask (a QRunnable cannot emit signals itself).
   - signals: succeeded(object), failed(str)
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
@@ -1978,6 +2003,13 @@ A read-only table of script dialogs, one per row (character, scene, text): the d
 - used by: ui.common.dialog_picker_dialog, ui.episode.rushes.missing_dialogs_dialog
 - functions: `build_dialogs_table()`: One row per dialog (keyed by its line); without the Character column when they are all one character's.
 - constants: SPEAKER_COLUMN, SCENE_COLUMN, TEXT_COLUMN
+
+## src/easy_saga/ui/common/dictation_settings.py
+The dictation's settings of this computer (Settings ▸ Dictate), read by the Script tab's dictation at each start.
+- uses: core.common.configuration.active, core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues
+- used by: ui.episode.script.script_dictation
+- functions: `read_dictation_cues()`: The user's cues (the defaults until they change some).; `save_dictation_cues()`: Save the cues.; `read_dictation_language()`: AUTOMATIC_LANGUAGE, FRENCH or ENGLISH.; `save_dictation_language()`: Save the language spoken.; `read_piece_seconds()`: How often a sentence said without a pause is written (seconds; the configuration's until the user sets it).; `get_piece_seconds_limits()`: The shortest and longest piece the user may choose (the configuration's limits).; `save_piece_seconds()`: Save how often a long sentence is written.; `is_ai_check_enabled()`: Whether each dictated sentence is checked by the local AI model.; `set_ai_check_enabled()`: Save whether the sentences are checked by the local AI model.
+- constants: DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, DICTATION_LANGUAGES
 
 ## src/easy_saga/ui/common/docking/__init__.py
 Dockable areas: the parent class of every area of the app, where areas can be put, and dragging them there.
@@ -2197,9 +2229,9 @@ Run Python's garbage collector on the GUI thread only.
 - connects: self._check_timer.timeout → collect_garbage_if_needed
 
 ## src/easy_saga/ui/common/microphone_capture.py
-The computer's default microphone, heard as 16 kHz mono samples for speech to text (Livetyping).
+The computer's default microphone, heard as 16 kHz mono samples for speech to text (dictation).
 - uses: audio.speech_audio
-- used by: ui.episode.script.live_typing
+- used by: ui.common.phrase_listener
 - class `MicrophoneCapture`: Records the default microphone while started; `samples_heard` gives 16 kHz mono float32 samples.
   - signals: samples_heard(object)
   - methods: __init__, start, stop, is_recording (+1 private)
@@ -2287,6 +2319,18 @@ Pairs to review, one row each: are the two the same (merge, keeping one) or diff
 - connects: different_button.clicked → lambda: self._answer_different(row_index, suggestion)
 - connects: same_button.clicked → lambda: self._answer_same(row_index, suggestion, kept_combo.currentDa…
 
+## src/easy_saga/ui/common/phrase_listener.py
+The microphone heard as phrases and transcribed live, shared by every dictation (the script's, a cue recorded).
+- uses: audio.speech_audio, ml.phrase_detection, ui.common.ai_models, ui.common.background_task, ui.common.microphone_capture
+- used by: ui.episode.script.script_dictation
+- class `_Transcription`: A piece or a whole phrase waiting to be transcribed.
+- class `PhraseListener`: Listens while started; gives each phrase's words as they are heard, then the whole phrase.
+  - signals: piece_heard(int, str), phrase_heard(int, str), busy_changed(bool), stopped(str)
+  - methods: __init__, start, stop, cancel, get_next_phrase_number, is_on, is_busy (+8 private)
+- connects: self._microphone.samples_heard → self._on_samples_heard
+- connects: transcription_task.signals.failed → partial(self._on_transcription_failed, transcription)
+- connects: transcription_task.signals.succeeded → partial(self._on_transcribed, transcription)
+
 ## src/easy_saga/ui/common/reaper/__init__.py
 What every feature shares to talk to Reaper on this computer: its folder setting, its OSC listener (the playhead).
 
@@ -2330,7 +2374,7 @@ A splitter that keeps the sizes the user dragged it to, between sessions and epi
 
 ## src/easy_saga/ui/common/retranslation.py
 Follow the language and the light/dark palette: the one place for the `changeEvent` of every widget.
-- used by: ui.application.accessibility_dialog, ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.dialog_picker_dialog, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.subtitle_grouping_choices, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.finish.final_audio_box, ui.episode.finish.finish_section, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.open_in_reaper_button, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.live_typing, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
+- used by: ui.application.accessibility_dialog, ui.application.ai_analysis_dialog, ui.application.analysis_resources_box, ui.application.dialog_matching_box, ui.application.highlight_colors_page, ui.application.reaper_settings_page, ui.application.rush_analysis_dialog, ui.application.settings_dialog, ui.application.shortcuts_page, ui.application.sound_library.library_sound_list, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_library_window, ui.application.sound_library.sound_models_box, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.application.take_color_settings, ui.common.audio_block, ui.common.character_setup_list, ui.common.color_choice, ui.common.dialog_picker_dialog, ui.common.docking.area_title_bar, ui.common.docking.dock_host, ui.common.line_sounds.line_sounds_panel, ui.common.model_download_box, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.pair_suggestions_panel, ui.common.recording_setup_panel, ui.common.subtitle_grouping_choices, ui.common.tables.data_table, ui.common.transport_bar, ui.common.waveform_view, ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.finish.final_audio_box, ui.episode.finish.finish_section, ui.episode.finish.srt_page, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.tags_page, ui.episode.montage.generated_projects_list, ui.episode.montage.mapping_tab, ui.episode.montage.montage_section, ui.episode.montage.montage_tab, ui.episode.montage.montage_takes_choices, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.open_in_reaper_button, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_chains_tab, ui.episode.montage.plugin_mapping_table, ui.episode.montage.reaper_project_picker, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.rush_voices_panel, ui.episode.rushes.rushes_section, ui.episode.rushes.rushes_tab, ui.episode.rushes.takes.kind_filter_button, ui.episode.rushes.takes.rush_takes_tab, ui.episode.rushes.takes.takes_table, ui.episode.script.character_highlight_panel, ui.episode.script.character_review.character_overview, ui.episode.script.character_review.group_lines_panel, ui.episode.script.character_review.shared_lines_panel, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.playhead_follow, ui.episode.script.scene_navigation_panel, ui.episode.script.script_export_dialog, ui.episode.script.script_find_bar, ui.episode.script.script_occurrence_table, ui.episode.script.script_tab, ui.episode.script.script_view_selector, ui.episode.sound_design.sound_cue_details, ui.episode.sound_design.sound_cue_tree, ui.episode.sound_design.sound_design_tab, ui.main_menus, ui.main_window, ui.navigation.navigation_layout_dialog, ui.navigation.navigation_sidebar, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `_ChangeFollower`
   - methods: __init__, eventFilter
 - functions: `follow_changes()`: Call `on_language_change` after a language change, `on_palette_change` after a palette change of `widget`.
@@ -2365,7 +2409,7 @@ Similar character names: ask the user whether it is a typo (same character) or t
 ## src/easy_saga/ui/common/sound_analysis_settings.py
 The sound analysis settings, kept per computer in QSettings (Tools ▸ Sound analysis…): how both models' answers
 - uses: core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, ml.clap_model, ml.sound_tagger, ui.common.app_folders
-- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.episode.finish.final_analysis_runner, ui.episode.sound_design.library_recommender
+- used by: ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_settings_box, ui.application.sound_library.unknown_words_box, ui.episode.finish.final_analysis_runner, ui.episode.script.script_dictation, ui.episode.sound_design.library_recommender
 - functions: `get_fusion_settings()`: The saved fusion of the two sound models' tags, with the user's own words.; `set_fusion_settings()`: Save the fusion of the two sound models' tags.; `get_own_words()`: The user's words, each once, in their order (blank ones dropped).; `set_own_words()`: Save the user's own words for the sound tags.; `get_glossary_text()`: The user's glossary as typed (French word = English word, one per line).; `set_glossary_text()`: Save the user's glossary as typed.; `get_user_glossary()`: The user's glossary: each French word with its English word.; `get_analysis_model_names()`: What an analysis was made with: both models, what an analysis holds, the built-in glossary, and the user's words; `get_library_index_path()`: The sound library's saved list (folders, sounds, analyses), read by the library and the Sound design tab.
 - constants: LIBRARY_INDEX_FILE_NAME, FUSION_MODE_SETTING, TAGGER_WEIGHT_SETTING, MAX_TAGS_SETTING, OWN_WORDS_SETTING, GLOSSARY_SETTING
 
@@ -3611,6 +3655,13 @@ Copy / cut / paste in the script editor keep the type of each line, also from on
 - uses: core.episode.script.editing.script_element_clipboard, core.episode.script.editing.script_elements, ui.episode.script.editor.editor_document
 - functions: `build_selection_mime_data()`: Plain text, plus the selected lines as typed elements for the script editors.; `has_elements()`: True when the clipboard holds script elements copied in the app.; `read_pasted_elements()`: The typed lines of copied script lines ([] for anything else).
 
+## src/easy_saga/ui/episode/script/editor/editor_dictation.py
+A dictated sentence in the script editor: written as its pieces are heard, then rewritten whole, one undo step.
+- uses: core.episode.script.editing.dictation_commands
+- used by: ui.episode.script.editor.script_editor, ui.episode.script.script_dictation
+- class `DictatedSentence`: Where one dictated sentence is in the editor, and its rewriting.
+  - methods: __init__, write, get_end_position (+2 private)
+
 ## src/easy_saga/ui/episode/script/editor/editor_document.py
 The editor's document seen as script elements: one non-empty block per element, its state in the block.
 - uses: core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.line_types, ui.episode.script.editor.editor_block_properties
@@ -3622,7 +3673,7 @@ The typing rules of line types in the script editor: Return, Tab / Shift+Tab, an
 - uses: core.episode.script.editing.dictation_commands, core.episode.script.editing.element_type_navigation, core.episode.script.line_types, core.episode.script.script_element_type, ui.episode.script.editor.editor_block_properties
 - used by: ui.episode.script.editor.script_editor
 - class `EditorLineTypes`: Changes the types of the editor's lines and words; `build_block_format` lays a line out for its type.
-  - methods: __init__, set_type, insert_next_line, write_dictated_lines, cycle_type (+5 private)
+  - methods: __init__, set_type, insert_next_line, insert_dictated_lines, cycle_type (+5 private)
 
 ## src/easy_saga/ui/episode/script/editor/editor_user_formatting.py
 The user's formatting in the editor's document: replace it on lines, clear it, read how letters look.
@@ -3631,10 +3682,11 @@ The user's formatting in the editor's document: replace it on lines, clear it, r
 
 ## src/easy_saga/ui/episode/script/editor/element_type_gutter.py
 Narrow column on the left of the script editor showing the type of each line (CHAR, DIAL, SFX…).
-- uses: core.episode.script.editing.page_layouts, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
+- uses: core.episode.script.editing.page_layouts, core.episode.script.line_types, ui.common.color_theme, ui.common.theme.active_theme, ui.episode.script.editor.editor_block_properties, ui.episode.script.line_type_presentation
 - used by: ui.episode.script.editor.script_editor
-- class `ElementTypeGutter`: Paints the layout's tag of each visible line of `editor`, in the type color.
-  - methods: __init__, set_page_layout, paintEvent
+- class `ElementTypeGutter`: Paints the layout's tag of each visible line of `editor`, in the type color, and the dictation mark.
+  - signals: dictation_clicked()
+  - methods: __init__, set_dictated_block_number, mousePressEvent, set_page_layout, paintEvent (+3 private)
 - constants: GUTTER_WIDTH
 - connects: editor.cursorPositionChanged → self.update
 - connects: editor.document().contentsChanged → self.update
@@ -3676,11 +3728,11 @@ Write script elements to a PDF that looks like the editor: the layout and the us
 
 ## src/easy_saga/ui/episode/script/editor/script_editor.py
 WYSIWYG script editor: one typed element per line, Return / Tab to move between types.
-- uses: core.episode.script.character_highlight, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.context_menu, ui.common.retranslation, ui.common.text_view_selections, ui.episode.script.change_type_menu, ui.episode.script.editor, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
-- used by: ui.episode.script.character_actions, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.live_typing, ui.episode.script.script_formatting, ui.episode.script.script_layout_controller, ui.episode.script.script_spelling, ui.episode.script.script_tab_widgets
+- uses: core.episode.script.character_highlight, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.editing.page_layouts, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_element_type, core.episode.script.text_format, ui.common.context_menu, ui.common.retranslation, ui.common.text_view_selections, ui.episode.script.change_type_menu, ui.episode.script.editor, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_dictation, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_page_layouts, ui.episode.script.script_highlighter, ui.episode.script.script_text_view
+- used by: ui.episode.script.character_actions, ui.episode.script.editor.page_layout_dialog, ui.episode.script.editor.pdf_export, ui.episode.script.line_dictation, ui.episode.script.script_dictation, ui.episode.script.script_formatting, ui.episode.script.script_layout_controller, ui.episode.script.script_spelling, ui.episode.script.script_tab_widgets
 - class `ScriptEditor`: Edits a list of ScriptElement; emits `elements_changed` 0.5 s after the user stops typing.
   - signals: elements_changed(), current_type_changed(object), read_requested(), edit_requested(), cue_pick_requested(int), line_clicked(int), picks_clear_requested(), text_format_requested(object)
-  - methods: __init__, set_elements, replace_element_texts, replace_text_ranges, set_spelling_check, get_elements, list_element_blocks, get_element_text, get_current_element_index, go_to_element, get_type_at, get_current_type, has_pending_change, flush_pending_change, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, set_read_only_view, set_read_only_menu_actions, set_context_menu_extender, set_highlight_ranges, set_playhead_ranges, set_find_selections, set_name_formats, set_proposed_names, set_page_layout, get_page_layout, set_script_font, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type, write_dictated_lines, apply_user_format, set_element_format_runs, clear_user_format, get_selection_place, get_shown_format_at_cursor (+12 private)
+  - methods: __init__, set_elements, replace_element_texts, replace_text_ranges, set_spelling_check, get_elements, list_element_blocks, get_element_text, get_current_element_index, go_to_element, get_type_at, get_current_type, has_pending_change, flush_pending_change, createMimeDataFromSelection, canInsertFromMimeData, insertFromMimeData, set_read_only_view, set_read_only_menu_actions, set_edit_menu_actions, set_context_menu_extender, set_highlight_ranges, set_playhead_ranges, set_find_selections, set_name_formats, set_proposed_names, set_page_layout, get_page_layout, set_script_font, resizeEvent, mousePressEvent, mouseReleaseEvent, keyPressEvent, set_current_type, start_dictated_sentence, write_dictated_sentence, apply_user_format, set_element_format_runs, clear_user_format, get_selection_place, get_shown_format_at_cursor (+12 private)
 - functions: `fit_line_wrap()`: Lines as long as the layout's (as in the exports), or shorter when the editor is narrower: no side scroll.
 - connects: self._change_timer.timeout → self.elements_changed
 - connects: self.cursorPositionChanged → self._on_cursor_moved
@@ -3751,6 +3803,19 @@ Save the formatting of an episode as a layout: the questions asked, and what cha
 - connects: dialog_buttons.accepted → self.accept
 - connects: dialog_buttons.rejected → self.reject
 
+## src/easy_saga/ui/episode/script/line_dictation.py
+Dictating one line of the script (a dialog or an indication): the user types the character, then dictates its words.
+- uses: ui.common.retranslation, ui.episode.script.editor.script_editor, ui.episode.script.script_dictation
+- used by: ui.episode.script.script_tab_widgets
+- class `LineDictation`: The shortcut, the menu entry and the gutter's mark of the dictation of one line.
+  - methods: __init__, retranslate (+1 private)
+- constants: LINE_DICTATION_SHORTCUT
+- connects: script_dictation.state_changed → self._show_state
+- connects: script_editor.cursorPositionChanged → self._show_state
+- connects: script_editor.gutter.dictation_clicked → script_dictation.toggle_line
+- connects: self.menu_action.triggered → script_dictation.toggle_line
+- connects: self.toggle_action.triggered → script_dictation.toggle_line
+
 ## src/easy_saga/ui/episode/script/line_type_presentation.py
 How each line type looks in the app: its translated name (singular and plural), its colors, its icon.
 - uses: core.episode.script.script_element_type, ui.common.color_icons, ui.common.theme.active_theme
@@ -3759,18 +3824,17 @@ How each line type looks in the app: its translated name (singular and plural), 
 - functions: `get_type_name()`: The name of one line of this type, in the current language ("Scene", "Sound design").; `get_type_plural_name()`: The name of the lines of this type, as a list tab says it ("Scenes", "Notes").; `get_type_style()`: The look of a line type (color, icon).; `get_type_color()`: The color of the type in the current theme, light or dark, None to keep the text color.; `build_type_icon()`: A small square of the type color (empty for a type drawn in the text color).
 
 ## src/easy_saga/ui/episode/script/live_typing.py
-Livetyping: the script dictated by voice into the editor (the 🎤 Livetyping button of the Script tab's tools row).
-- uses: audio.speech_audio, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.line_types, ml.phrase_detection, ui.common.ai_models, ui.common.background_task, ui.common.hint_label, ui.common.microphone_capture, ui.common.retranslation, ui.episode.script.editor.script_editor
+Livetyping: the 🎤 Livetyping button of the Script tab's tools row, and the dictation's status beside it.
+- uses: ui.common.hint_label, ui.common.retranslation, ui.episode.script.script_dictation
 - used by: ui.episode.script.script_tab_widgets
-- class `LiveTyping`: The Livetyping button and its status; writes the dictated phrases in `script_editor`.
+- class `LiveTyping`: The Livetyping button and the dictation's status.
   - signals: speech_settings_requested()
-  - methods: __init__, is_on, hideEvent, retranslate (+11 private)
+  - methods: __init__, is_on, hideEvent, retranslate (+2 private)
 - constants: LIVE_TYPING_SHORTCUT
-- connects: self._microphone.samples_heard → self._on_samples_heard
+- connects: script_dictation.state_changed → self._show_state
+- connects: script_dictation.status_changed → self.status_label.setText
 - connects: self.status_label.linkActivated → lambda _link: self.speech_settings_requested.emit()
 - connects: self.toggle_button.toggled → self._on_toggled
-- connects: transcription_task.signals.failed → partial(self._on_transcription_failed, self._session)
-- connects: transcription_task.signals.succeeded → partial(self._on_phrase_transcribed, self._session)
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.
@@ -3832,6 +3896,22 @@ The cursor and the selection in the script's text choose the episode's dialogs a
   - methods: __init__, schedule, eventFilter (+3 private)
 - connects: script_tab.episode_changed → self._on_episode_changed
 - connects: self._pause_timer.timeout → self._choose_at_cursor
+
+## src/easy_saga/ui/episode/script/script_dictation.py
+Dictation into the Script tab's editor: whole lines with their cues (Livetyping), or one line's words (Cmd+D).
+- uses: core.application.sound_library.sound_glossary, core.common.configuration.active, core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.line_types, ui.common.ai_models, ui.common.background_task, ui.common.dictation_settings, ui.common.phrase_listener, ui.common.sound_analysis_settings, ui.episode.script.editor.editor_dictation, ui.episode.script.editor.script_editor
+- used by: ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.script_tab_widgets
+- class `_DictationStart`: What a start of the dictation applies to the phrases said from `first_phrase_number` on.
+- class `ScriptDictation`: Livetyping and the dictation of one line, into `script_editor`.
+  - signals: state_changed(), status_changed(str)
+  - methods: __init__, start_livetyping, start_line, toggle_line, stop, cancel, is_on, is_livetyping, get_dictated_block_number, can_dictate_line (+15 private)
+- connects: check_task.signals.failed → lambda _error: self._sentences.pop(phrase_number, None)
+- connects: check_task.signals.succeeded → partial(self._on_checked, phrase_number, dictation_start, fixed_text)
+- connects: script_editor.cursorPositionChanged → self._on_cursor_moved
+- connects: self._listener.busy_changed → lambda _is_busy: self._show_state()
+- connects: self._listener.phrase_heard → self._on_phrase_heard
+- connects: self._listener.piece_heard → self._on_piece_heard
+- connects: self._listener.stopped → self._on_stopped_by_itself
 
 ## src/easy_saga/ui/episode/script/script_docking.py
 The Script feature's pages opened elsewhere (text, lists, Characters view): their buttons' menus and drags, and the
@@ -4090,7 +4170,7 @@ One episode of the project: its script in the editor (the default) or colored by
 
 ## src/easy_saga/ui/episode/script/script_tab_widgets.py
 The widgets of the Script tab and how they are laid out (like Qt Designer's `setupUi`).
-- uses: core.episode.script.loading.script_loader, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.flow_layout, ui.common.search_field, ui.common.theme, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.live_typing, ui.episode.script.playhead_follow, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
+- uses: core.episode.script.loading.script_loader, ui.common.docking.dockable_area, ui.common.episode_selection, ui.common.flow_layout, ui.common.search_field, ui.common.theme, ui.episode.script.character_review.character_overview, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.editor.text_format_toolbar, ui.episode.script.format_scope_choice, ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.playhead_follow, ui.episode.script.script_dictation, ui.episode.script.script_find_bar, ui.episode.script.script_highlighter, ui.episode.script.script_navigator, ui.episode.script.script_occurrence_table, ui.episode.script.script_pages, ui.episode.script.script_tab, ui.episode.script.script_text_view, ui.episode.script.script_view_selector
 - used by: ui.episode.script.script_tab
 - functions: `build_script_tab_widgets()`: Create the tab's widgets (its attributes) and lay them out; `selection`: what is chosen in the episode.; `retranslate_script_tab_widgets()`: The fixed texts of the tab's widgets in the current language (like Qt Designer's `retranslateUi`).
 - connects: script_tab.occurrence_table.lines_selected → lambda line_indexes: _choose_lines_of_list_rows(script_tab.selection,…

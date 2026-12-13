@@ -53,9 +53,14 @@ daltonisme.
 **Voix**
 - Livetyping écrit le script sous votre dictée, pour qui tape difficilement au clavier. Dans l'éditeur de l'onglet
   Script, cliquez sur 🎤 Livetyping ou appuyez sur **Ctrl+Maj+D** (Cmd+Maj+D sur macOS). Dites « type » et un type
-  de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars ». Les mots dits sans « type »
-  continuent la ligne en cours. Son état (Écoute…, Écriture…) est écrit à côté du bouton. Il utilise le modèle de
-  parole d'Outils ▸ Analyse des rushes….
+  de ligne, puis ses mots : « type Personnage Joe. type Dialogue Salut les gars », ou le nom d'un personnage et
+  « dit » : « Joe dit salut ». Les mots dits sans signal continuent la ligne en cours. Vos mots s'écrivent pendant que
+  vous parlez, puis sont corrigés à chaque pause.
+- Pour dicter seulement les mots d'un dialogue ou d'une indication, placez le curseur dans cette ligne et appuyez sur
+  **Ctrl+D** (Cmd+D sur macOS), ou choisissez Dicter cette ligne dans son menu contextuel. Appuyez de nouveau pour
+  arrêter ; quitter la ligne arrête aussi.
+- L'état (Écoute…, Dictée de la ligne…, Écriture…, les mots corrigés) est écrit à côté du bouton 🎤 Livetyping. La
+  dictée utilise le modèle de parole d'Outils ▸ Analyse des rushes….
 
 **Sous-titres**
 - Finition ▸ Analyse SRT écrit les sous-titres de l'épisode pour les personnes sourdes et malentendantes, avec le

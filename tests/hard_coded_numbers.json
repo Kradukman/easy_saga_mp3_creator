@@ -767,6 +767,7 @@
  "ui/episode/script/editor/element_type_gutter.py": {
   "named": [
    "GUTTER_WIDTH",
+   "_DICTATION_MARK_WIDTH",
    "_TAG_FONT_SCALE",
    "_TAG_RIGHT_PADDING"
   ],

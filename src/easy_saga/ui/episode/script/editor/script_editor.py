@@ -35,6 +35,7 @@ from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.dialog_spelling import SpellingIssue
 from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
+from easy_saga.ui.episode.script.editor.editor_dictation import DictatedSentence
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, is_cue_type
@@ -108,6 +109,7 @@ class ScriptEditor(QTextEdit):
         self._line_types = EditorLineTypes(self, self._build_block_format, self._highlighter.rehighlightBlock)
         self._context_menu_extender: ContextMenuExtender | None = None
         self._read_only_menu_actions: list[QAction] = []
+        self._edit_menu_actions: list[QAction] = []
         self.has_picked_lines = False  # set by the owner, which keeps and draws the picked Character lines
         self._selection_layers = SelectionLayers(self)  # the character highlight (and picks), the find matches on top
         self.set_script_font(get_default_script_font())
@@ -239,6 +241,11 @@ class ScriptEditor(QTextEdit):
     def set_read_only_menu_actions(self, actions: list[QAction]) -> None:
         """Actions added at the end of the context menu of the read view (e.g. Show original)."""
         self._read_only_menu_actions = actions
+
+    def set_edit_menu_actions(self, actions: list[QAction]) -> None:
+        """Actions added after Change type in the context menu while editing (e.g. Dictate this line); a hidden one is
+        left out."""
+        self._edit_menu_actions = actions
 
     def set_context_menu_extender(self, context_menu_extender: ContextMenuExtender) -> None:
         """Let the owner add actions about the element under the cursor to the context menu."""
@@ -391,11 +398,18 @@ class ScriptEditor(QTextEdit):
         self._line_types.set_type(element_type)
         self._on_cursor_moved()
 
-    def write_dictated_lines(self, dictated_lines: list[DictatedLine]) -> None:
-        """Livetyping: write a dictated phrase at the cursor, in one undo step (`EditorLineTypes`)."""
-        self._line_types.write_dictated_lines(dictated_lines)
-        self.ensureCursorVisible()
-        self._on_cursor_moved()
+    def start_dictated_sentence(self, position: int | None = None) -> DictatedSentence:
+        """A dictated sentence to be written at `position` (None: the cursor), then rewritten (`editor_dictation`)."""
+        sentence_position = self.textCursor().position() if position is None else position
+        return DictatedSentence(self, sentence_position, self._line_types.insert_dictated_lines)
+
+    def write_dictated_sentence(self, dictated_sentence: DictatedSentence, dictated_lines: list[DictatedLine]) -> bool:
+        """Write this version of a dictated sentence; False when the user changed it (it is theirs now)."""
+        is_written = dictated_sentence.write(dictated_lines)
+        if is_written:
+            self.ensureCursorVisible()
+            self._on_cursor_moved()
+        return is_written
 
     # ----- The user's formatting -----------------------------------------------
 
@@ -458,6 +472,7 @@ class ScriptEditor(QTextEdit):
             context_menu.addMenu(
                 build_change_type_menu(context_menu, self.palette(), self.get_current_type(), self.set_current_type)
             )
+            context_menu.addActions(self._edit_menu_actions)
         mouse_block = mouse_cursor.block()
         if self._context_menu_extender is not None and mouse_block.text().strip():
             self._context_menu_extender(context_menu, get_element_index(mouse_block), mouse_cursor.positionInBlock())

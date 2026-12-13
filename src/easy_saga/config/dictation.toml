@@ -1,0 +1,33 @@
+# Dictation (Livetyping, a line dictated): when a phrase ends, where a long one is cut, how a sentence is corrected.
+#
+# These are the values shipped with the app. To change some, write them (only them) in a file of the same name, in the
+# app's data folder: config/dictation.toml (it is about this computer's microphone, not about a saga).
+# Shares and likenesses go from 0 to 1.
+version = 1
+
+[phrases]
+# A phrase ends after this long without speech (seconds). Shorter: written sooner, but a breath may cut a sentence.
+end_pause_seconds = 0.5
+# A phrase said without a pause is written in pieces this long (seconds). Also in Settings ▸ Dictate, which wins.
+piece_seconds = 2.0
+# Each piece is cut at the quietest moment of this length (seconds) in its last part of this length, so no word is cut
+# in two.
+quiet_moment_seconds = 0.1
+cut_search_seconds = 0.5
+
+[correction]
+# A word unknown to both dictionaries (French and English) is replaced by a character's name, a glossary word or a
+# word of the script this alike (letters, accents and case ignored); a word of a dictionary is never replaced. Measured: "Margerite" /
+# "Marguerite" 0.95, "grincemant" / "grincement" 0.9, "Kevin" / "Kévin" 1.0; "chez" / "chef" 0.75 and "sabord" /
+# "sapeur" 0.5 stay apart.
+similar_word_smallest_similarity = 0.85
+# Shorter words are never replaced: a likeness means little on them ("bet" is 0.86 alike to "bete").
+shortest_corrected_letters = 4
+# A word heard as this many ("Margue rite" for "Marguerite"): they may be joined into one known word.
+largest_joined_words = 2
+# The words of the script a dictated word may become: from this many letters (shorter ones are in the dictionary).
+shortest_script_word_letters = 4
+# The speech model and the AI model are told the characters' names: at most this many (the first ones of the script).
+largest_names_told = 30
+# The local AI model's corrected sentence: at most this many word pieces.
+checked_sentence_largest_tokens = 120

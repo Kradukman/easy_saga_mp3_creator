@@ -125,11 +125,14 @@ def test_type_change_is_undone_with_the_standard_shortcut(qtbot):
     assert _types(script_editor) == [Type.DIALOG]
 
 
+def _dictate(script_editor, dictated_lines):
+    """A dictated sentence written once at the cursor."""
+    return script_editor.write_dictated_sentence(script_editor.start_dictated_sentence(), dictated_lines)
+
+
 def test_dictated_lines_start_after_the_current_line_and_undo_as_one_step(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.SCENE, "La taverne")])
-    script_editor.write_dictated_lines(
-        [DictatedLine(Type.CHARACTER, "Joe"), DictatedLine(Type.DIALOG, "Salut les gars.")]
-    )
+    _dictate(script_editor, [DictatedLine(Type.CHARACTER, "Joe"), DictatedLine(Type.DIALOG, "Salut les gars.")])
     assert script_editor.get_elements() == [
         ScriptElement(Type.SCENE, "La taverne"),
         ScriptElement(Type.CHARACTER, "Joe"),
@@ -141,17 +144,68 @@ def test_dictated_lines_start_after_the_current_line_and_undo_as_one_step(qtbot)
 
 def test_dictated_words_without_a_type_continue_the_current_line(qtbot):
     script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Salut.")])
-    script_editor.write_dictated_lines([DictatedLine(None, "Ça va ?")])
+    _dictate(script_editor, [DictatedLine(None, "Ça va ?")])
     assert script_editor.get_elements()[-1] == ScriptElement(Type.DIALOG, "Salut. Ça va ?")
 
 
 def test_a_dictated_type_takes_an_empty_line_and_an_empty_script_starts_with_a_dialog(qtbot):
     script_editor = _build_editor(qtbot, [])
-    script_editor.write_dictated_lines([DictatedLine(None, "Hello guys")])
+    _dictate(script_editor, [DictatedLine(None, "Hello guys")])
     assert script_editor.get_elements() == [ScriptElement(Type.DIALOG, "Hello guys")]
     _press(qtbot, script_editor, Qt.Key.Key_Return)  # an empty Character line
-    script_editor.write_dictated_lines([DictatedLine(Type.INDICATION, "Il rit")])
+    _dictate(script_editor, [DictatedLine(Type.INDICATION, "Il rit")])
     assert _types(script_editor) == [Type.DIALOG, Type.INDICATION]
+
+
+def test_a_dictated_sentence_is_rewritten_as_it_is_heard_and_undone_as_one_step(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.CHARACTER, "Joe"), ScriptElement(Type.DIALOG, "Salut.")])
+    dictated_sentence = script_editor.start_dictated_sentence()
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va")])  # a first piece
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va les")])  # with the next one
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va, les gars ?")])  # heard whole
+    assert script_editor.get_elements()[-1] == ScriptElement(Type.DIALOG, "Salut. Ça va, les gars ?")
+    assert script_editor.textCursor().atEnd()  # the cursor followed the sentence
+    qtbot.keySequence(script_editor, QKeySequence(QKeySequence.StandardKey.Undo))
+    assert script_editor.get_elements()[-1] == ScriptElement(Type.DIALOG, "Salut.")
+
+
+def test_a_dictated_sentence_rewritten_into_lines_of_other_types(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.SCENE, "La taverne")])
+    dictated_sentence = script_editor.start_dictated_sentence()
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Joe dit")])
+    script_editor.write_dictated_sentence(
+        dictated_sentence, [DictatedLine(Type.CHARACTER, "Joe"), DictatedLine(Type.DIALOG, "Salut.")]
+    )
+    assert script_editor.get_elements() == [
+        ScriptElement(Type.SCENE, "La taverne"),
+        ScriptElement(Type.CHARACTER, "Joe"),
+        ScriptElement(Type.DIALOG, "Salut."),
+    ]
+
+
+def test_the_user_typing_elsewhere_keeps_their_cursor_and_their_own_undo_step(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "Salut."), ScriptElement(Type.CHARACTER, "")])
+    first_line_end = len("Salut.")
+    dictated_sentence = script_editor.start_dictated_sentence(first_line_end)
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça")])
+    script_editor.moveCursor(QTextCursor.MoveOperation.End)
+    script_editor.insertPlainText("Léa")  # the user types the next character meanwhile
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va ?")])
+    assert [element.text for element in script_editor.get_elements()] == ["Salut. Ça va ?", "Léa"]
+    assert script_editor.textCursor().atEnd()  # still after "Léa"
+    qtbot.keySequence(script_editor, QKeySequence(QKeySequence.StandardKey.Undo))  # undoes the sentence's rewrite
+    assert [element.text for element in script_editor.get_elements()][1] == "Léa"
+
+
+def test_a_dictated_sentence_the_user_changed_is_theirs(qtbot):
+    script_editor = _build_editor(qtbot, [ScriptElement(Type.DIALOG, "Salut.")])
+    dictated_sentence = script_editor.start_dictated_sentence()
+    script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va")])
+    text_cursor = script_editor.textCursor()
+    text_cursor.setPosition(len("Salut. Ça"))
+    text_cursor.insertText(" bien,")  # typed inside the sentence
+    assert not script_editor.write_dictated_sentence(dictated_sentence, [DictatedLine(None, "Ça va, toi ?")])
+    assert script_editor.get_elements() == [ScriptElement(Type.DIALOG, "Salut. Ça bien, va")]
 
 
 def test_character_lines_propose_known_names(qtbot):

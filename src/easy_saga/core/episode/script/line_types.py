@@ -54,6 +54,7 @@ class LineTypeSpec:
         fdx_speech_paragraph_type: Final Draft's type inside a speech, when it differs ("Parenthetical"…).
         dictation_names: What the user says after "type" to dictate a line of this type (Livetyping), in English and
             French, accents and case ignored; none for the types the user never chooses.
+        is_dictated_alone: Its words can be dictated alone, line by line (Cmd+D): the long lines, typed slowly.
     """
 
     element_type: ScriptElementType
@@ -79,6 +80,7 @@ class LineTypeSpec:
     fdx_paragraph_type: str = "Action"
     fdx_speech_paragraph_type: str = ""
     dictation_names: tuple[str, ...] = ()
+    is_dictated_alone: bool = False
 
     @property
     def is_spoken(self) -> bool:
@@ -128,6 +130,7 @@ _LINE_TYPES = (
         default_tag="DIAL",
         fdx_paragraph_type="Dialogue",
         dictation_names=("dialog", "dialogue"),
+        is_dictated_alone=True,
     ),
     LineTypeSpec(
         ScriptElementType.INDICATION,
@@ -139,6 +142,7 @@ _LINE_TYPES = (
         default_tag="IND",
         fdx_speech_paragraph_type="Parenthetical",
         dictation_names=("indication", "didascalie", "direction"),
+        is_dictated_alone=True,
     ),
     LineTypeSpec(
         ScriptElementType.SOUND_DESIGN,
@@ -274,6 +278,11 @@ def is_direction_type(element_type: ScriptElementType | None) -> bool:
 def is_indication_type(element_type: ScriptElementType) -> bool:
     """True for an indication's type."""
     return get_line_type(element_type).is_indication
+
+
+def is_dictated_alone_type(element_type: ScriptElementType | None) -> bool:
+    """True when the line's words can be dictated alone (a dialog, an indication)."""
+    return element_type is not None and get_line_type(element_type).is_dictated_alone
 
 
 def is_note_type(element_type: ScriptElementType) -> bool:

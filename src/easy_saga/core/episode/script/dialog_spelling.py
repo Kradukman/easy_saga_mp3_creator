@@ -65,18 +65,26 @@ class DialogSpellChecker:
         issues += _find_spacing_issues(text, self.language)
         return sorted(issues, key=lambda issue: issue.start)
 
-    def is_accepted_word(self, word: str) -> bool:
-        """True when the word is fine: known, a name, an elision, the user's, or too short to judge."""
+    def is_accepted_word(self, word: str, is_capital_a_name: bool = True) -> bool:
+        """True when the word is fine: known, a name, an elision, the user's, or too short to judge.
+
+        `is_capital_a_name`: an unknown capitalized word is taken for a name ("Tyfus"); False for a word heard by the
+        speech model, which writes a capital to any name it thinks it heard ("Margerite").
+        """
         bare_word = word.strip("'’")
         if len(bare_word) <= 1 or name_key(bare_word) in self._accepted_keys:
             return True
         if any(apostrophe in bare_word for apostrophe in _APOSTROPHES):
-            return _is_elision(bare_word) or all(self.is_accepted_word(part) for part in re.split("['’]", bare_word))
+            return _is_elision(bare_word) or all(
+                self.is_accepted_word(part, is_capital_a_name) for part in re.split("['’]", bare_word)
+            )
         if "-" in bare_word:  # "peut-être" is known; "dis-moi" is two words
-            return self._is_known(bare_word) or all(self.is_accepted_word(part) for part in bare_word.split("-"))
+            return self._is_known(bare_word) or all(
+                self.is_accepted_word(part, is_capital_a_name) for part in bare_word.split("-")
+            )
         if self._is_known(bare_word):
             return True
-        return bare_word[0].isupper()  # an unknown capitalized word: a name ("Tyfus", "Gaïa")
+        return is_capital_a_name and bare_word[0].isupper()  # an unknown capitalized word: a name ("Tyfus", "Gaïa")
 
     def suggest_corrections(self, word: str) -> list[str]:
         """The likely right spellings of a word, the most frequent first, in the word's case style."""

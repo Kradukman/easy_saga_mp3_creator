@@ -3,7 +3,8 @@
 - Return: Character -> Dialog, Dialog -> Character, a direction -> back to its origin type; in the middle of a
   line, a split (both parts keep the type).
 - Tab / Shift+Tab: the selected words of a dialog (their inline type), the selected lines, or the current line.
-- Livetyping: the dictated lines written at the cursor (`write_dictated_lines`), each phrase one step of the undo.
+- Dictation: the dictated lines written at a cursor (`insert_dictated_lines`; the sentence's place and undo step:
+  `editor_dictation.py`).
 The rules themselves are `core/episode/script/editing/element_type_navigation.py` and the line type catalog.
 """
 
@@ -69,21 +70,16 @@ class EditorLineTypes(QObject):
         text_cursor.insertBlock(self._build_block_format(next_line_state), QTextCharFormat())
         self._text_edit.setTextCursor(text_cursor)
 
-    def write_dictated_lines(self, dictated_lines: list[DictatedLine]) -> None:
-        """Write a dictated phrase at the cursor, in one undo step: a typed line starts after the current line (or
-        takes the current line when it is empty); words without a type continue the current line (an empty script:
-        a dialog)."""
-        text_cursor = self._text_edit.textCursor()
-        text_cursor.clearSelection()
-        text_cursor.beginEditBlock()
+    def insert_dictated_lines(self, text_cursor: QTextCursor, dictated_lines: list[DictatedLine]) -> None:
+        """Write dictated lines at `text_cursor` (the caller makes the undo step): a typed line starts after the
+        cursor's line (or takes it when it is empty); words without a type continue the line (an empty script: a
+        dialog)."""
         for dictated_line in dictated_lines:
             if dictated_line.element_type is None:
                 self._continue_line(text_cursor, dictated_line.text)
             else:
                 self._start_line(text_cursor, dictated_line.element_type)
                 text_cursor.insertText(dictated_line.text)
-        text_cursor.endEditBlock()
-        self._text_edit.setTextCursor(text_cursor)
 
     def cycle_type(self, step: int) -> None:
         """Tab / Shift+Tab: the selected words, the selected lines, or the current line."""

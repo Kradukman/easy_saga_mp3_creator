@@ -1,8 +1,8 @@
-"""The computer's default microphone, heard as 16 kHz mono samples for speech to text (Livetyping).
+"""The computer's default microphone, heard as 16 kHz mono samples for speech to text (dictation).
 
 Qt's `QAudioSource` records in the device's own format (its preferred rate and channels, float when it can); the
 samples are made 16 kHz mono by `audio/speech_audio.SpeechResampler`. On macOS, a microphone the user did not allow
-gives silence, not an error: the owner sees it in the samples (`LiveTyping`).
+gives silence, not an error: the owner sees it in the samples (`phrase_listener.py`).
 """
 
 import numpy

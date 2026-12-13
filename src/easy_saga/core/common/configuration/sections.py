@@ -196,12 +196,43 @@ class FinishConfiguration:
 
 
 @dataclass(frozen=True)
+class PhraseRules:
+    """dictation.toml [phrases]: when a dictated phrase ends, and where a long one is cut into pieces."""
+
+    end_pause_seconds: float = _number(0.1, 5.0)
+    piece_seconds: float = _number(1.0, 10.0)
+    quiet_moment_seconds: float = _number(0.01, 1.0)
+    cut_search_seconds: float = _number(0.05, 5.0)
+
+
+@dataclass(frozen=True)
+class DictationCorrectionRules:
+    """dictation.toml [correction]: when a dictated word is corrected into a known word."""
+
+    similar_word_smallest_similarity: float = _share()
+    shortest_corrected_letters: int = _number(1, 20)
+    largest_joined_words: int = _number(1, 5)
+    shortest_script_word_letters: int = _number(1, 20)
+    largest_names_told: int = _number(0, 200)
+    checked_sentence_largest_tokens: int = _number(10, 1000)
+
+
+@dataclass(frozen=True)
+class DictationConfiguration:
+    """The values of dictation.toml, one field per table."""
+
+    phrases: PhraseRules
+    correction: DictationCorrectionRules
+
+
+@dataclass(frozen=True)
 class Configuration:
     """One field per file."""
 
     rushes: RushesConfiguration
     finish: FinishConfiguration
+    dictation: DictationConfiguration
 
 
 # The files about the computer, not about a saga: a project has none.
-COMPUTER_FILES = frozenset({"interface", "models"})
+COMPUTER_FILES = frozenset({"interface", "models", "dictation"})

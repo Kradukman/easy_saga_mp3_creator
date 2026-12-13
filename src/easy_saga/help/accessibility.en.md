@@ -51,8 +51,12 @@ color blindness.
 **Voice**
 - Livetyping writes the script from your voice, for those who type with difficulty. In the Script tab's editor,
   click 🎤 Livetyping or press **Ctrl+Shift+D** (Cmd+Shift+D on macOS). Say "type" and a line type, then its words:
-  "type Character Joe. type Dialog Hello guys". Words said without "type" continue the current line. Its state
-  (Listening…, Writing…) is written beside the button. It uses the speech model of Tools ▸ Rush analysis….
+  "type Character Joe. type Dialog Hello guys", or a character's name and "says": "Joe says hello". Words said without
+  a cue continue the current line. Your words are written while you speak, then corrected at each pause.
+- To dictate only the words of a dialog or an indication, put the cursor in that line and press **Ctrl+D** (Cmd+D on
+  macOS), or choose Dictate this line in its right-click menu. Press it again to stop; leaving the line stops too.
+- The state (Listening…, Dictating the line…, Writing…, the words corrected) is written beside the 🎤 Livetyping
+  button. Dictation uses the speech model of Tools ▸ Rush analysis….
 
 **Subtitles**
 - Finish ▸ SRT Analysis writes subtitles of the episode for deaf and hard-of-hearing listeners, with each speaker's

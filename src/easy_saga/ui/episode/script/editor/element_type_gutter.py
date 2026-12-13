@@ -2,33 +2,55 @@
 
 With Tab changing types, the user must always see the current one. Only the visible
 lines are painted, so long scripts stay fast.
+Beside the tag of the cursor's line, when it can be dictated alone (a dialog, an indication), a 🎤 starts dictating it;
+on the line being dictated a ⏹ (in the danger color; the status text also says it) stops. A click on it emits
+`dictation_clicked`; the keyboard way is Cmd+D or the right-click menu (the gutter takes no focus).
 """
 
-from PySide6.QtCore import QPoint, QRectF, Qt
-from PySide6.QtGui import QFont, QPainter, QPaintEvent, QPalette
+from PySide6.QtCore import QPoint, QRectF, Qt, Signal
+from PySide6.QtGui import QFont, QMouseEvent, QPainter, QPaintEvent, QPalette, QTextBlock
 from PySide6.QtWidgets import QTextEdit, QWidget
+
+from easy_saga.core.episode.script.line_types import is_dictated_alone_type
 
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.common.theme.active_theme import current_theme
+from easy_saga.ui.common.theme.active_theme import current_theme, current_tokens
 from easy_saga.ui.episode.script.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 
-GUTTER_WIDTH = 52
+GUTTER_WIDTH = 66  # the tag, and the dictation mark before it
 _TAG_RIGHT_PADDING = 8
 _TAG_FONT_SCALE = 0.75
+_DICTATION_MARK_WIDTH = 18
+_DICTATE_MARK, _STOP_MARK = "🎤", "⏹"
 
 
 class ElementTypeGutter(QWidget):
-    """Paints the layout's tag of each visible line of `editor`, in the type color."""
+    """Paints the layout's tag of each visible line of `editor`, in the type color, and the dictation mark."""
+
+    dictation_clicked = Signal()  # the 🎤 or ⏹ of the cursor's line
 
     def __init__(self, editor: QTextEdit) -> None:
         super().__init__(editor)
         self._editor = editor
         self._page_layout = US_PODCAST_LAYOUT
+        self._dictated_block_number: int | None = None
         editor.verticalScrollBar().valueChanged.connect(self.update)
         editor.document().contentsChanged.connect(self.update)
         editor.cursorPositionChanged.connect(self.update)
+
+    def set_dictated_block_number(self, block_number: int | None) -> None:
+        """The line being dictated alone (its ⏹), None when none is."""
+        self._dictated_block_number = block_number
+        self.update()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        mark_block = self._find_mark_block()
+        if mark_block is not None and self._build_mark_rect(mark_block).contains(event.position()):
+            self.dictation_clicked.emit()
+            return
+        super().mousePressEvent(event)
 
     def set_page_layout(self, page_layout: ScriptPageLayout) -> None:
         """Draw the gutter for that page layout."""
@@ -66,4 +88,33 @@ class ElementTypeGutter(QWidget):
             alignment = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
             painter.drawText(tag_rect, alignment, self._page_layout.tags.get(line_state.element_type, ""))
             block = block.next()
+        self._paint_dictation_mark(painter)
         painter.end()
+
+    def _find_mark_block(self) -> QTextBlock | None:
+        """The line showing a dictation mark: the one being dictated, else the cursor's line if it can be."""
+        if self._dictated_block_number is not None:
+            return self._editor.document().findBlockByNumber(self._dictated_block_number)
+        cursor_block = self._editor.textCursor().block()
+        if self._editor.isReadOnly() or not is_dictated_alone_type(read_line_state(cursor_block).element_type):
+            return None
+        return cursor_block
+
+    def _build_mark_rect(self, block: QTextBlock) -> QRectF:
+        line_top = block.layout().position().y() - self._editor.verticalScrollBar().value()
+        line_height = block.layout().lineAt(0).height() if block.layout().lineCount() else self.fontMetrics().height()
+        return QRectF(0, line_top, _DICTATION_MARK_WIDTH, line_height)
+
+    def _paint_dictation_mark(self, painter: QPainter) -> None:
+        mark_block = self._find_mark_block()
+        if mark_block is None or not mark_block.isValid():
+            return
+        is_dictating = self._dictated_block_number is not None
+        painter.setPen(
+            current_tokens().color("danger") if is_dictating else self.palette().color(QPalette.ColorRole.Text)
+        )
+        painter.drawText(
+            self._build_mark_rect(mark_block),
+            Qt.AlignmentFlag.AlignCenter,
+            _STOP_MARK if is_dictating else _DICTATE_MARK,
+        )

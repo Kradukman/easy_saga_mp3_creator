@@ -1,6 +1,11 @@
-"""Tests of the Livetyping phrases read as script lines."""
+"""Tests of the Livetyping phrases read as script lines, with the default cues and the user's."""
 
-from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine, parse_dictation
+from easy_saga.core.episode.script.editing.dictation_commands import (
+    DictatedLine,
+    build_dictation_prompt,
+    parse_dictation,
+)
+from easy_saga.core.episode.script.editing.dictation_cues import DictationCues, build_default_dictation_cues
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -47,3 +52,47 @@ def test_a_command_without_words_starts_an_empty_line() -> None:
 
 def test_a_phrase_without_words_gives_nothing() -> None:
     assert parse_dictation(" . ") == []
+
+
+def test_a_cue_of_the_user_starts_its_line() -> None:
+    perso_cues = DictationCues({ScriptElementType.CHARACTER: ("perso",), ScriptElementType.DIALOG: ("dialogue",)})
+    assert parse_dictation("Perso Joe. Dialogue salut.", perso_cues) == [
+        DictatedLine(ScriptElementType.CHARACTER, "Joe"),
+        DictatedLine(ScriptElementType.DIALOG, "Salut."),
+    ]
+    assert parse_dictation("type character Joe", perso_cues) == [DictatedLine(None, "type character Joe")]
+
+
+def test_a_known_character_and_a_speaker_cue_start_its_dialog() -> None:
+    assert parse_dictation("Joe says hello bastards", character_names=("Joe", "Kévin")) == [
+        DictatedLine(ScriptElementType.CHARACTER, "Joe"),
+        DictatedLine(ScriptElementType.DIALOG, "Hello bastards"),
+    ]
+    assert parse_dictation("Ok. kevin dit on y va !", character_names=("Joe", "Kévin")) == [
+        DictatedLine(None, "Ok."),
+        DictatedLine(ScriptElementType.CHARACTER, "Kévin"),  # spelled as in the script
+        DictatedLine(ScriptElementType.DIALOG, "On y va !"),
+    ]
+
+
+def test_a_name_of_several_words_before_a_speaker_cue() -> None:
+    assert parse_dictation("Mère Michel dit bonjour", character_names=("Michel", "Mère Michel")) == [
+        DictatedLine(ScriptElementType.CHARACTER, "Mère Michel"),
+        DictatedLine(ScriptElementType.DIALOG, "Bonjour"),
+    ]
+
+
+def test_a_speaker_cue_after_an_unknown_word_depends_on_the_users_choice() -> None:
+    known_only = build_default_dictation_cues()
+    any_name = DictationCues(known_only.cues_by_type, known_only.speaker_cues, is_any_name_speaker=True)
+    assert parse_dictation("Elle dit non.", known_only, ("Joe",)) == [DictatedLine(None, "Elle dit non.")]
+    assert parse_dictation("Elle dit non.", any_name, ("Joe",)) == [
+        DictatedLine(ScriptElementType.CHARACTER, "Elle"),
+        DictatedLine(ScriptElementType.DIALOG, "Non."),
+    ]
+
+
+def test_the_prompt_holds_the_cues_and_the_names() -> None:
+    prompt = build_dictation_prompt(build_default_dictation_cues(), ("Marguerite", "Kévin"))
+    assert "Type scene Marguerite." in prompt and "Marguerite says…" in prompt
+    assert prompt.endswith("Marguerite, Kévin.")
