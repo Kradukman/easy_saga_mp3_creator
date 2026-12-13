@@ -116,19 +116,34 @@
 <context>
     <name>AiAnalysisDialog</name>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="45"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="73"/>
         <source>AI analysis</source>
         <translation>Analyse par IA</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="48"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="76"/>
         <source>Small AI models, run on this computer only (nothing is sent online), give a second opinion on the directions the rules could not decide: indication, sound design or music. They learn from your own type corrections. The models are downloaded once.</source>
         <translation>De petits modèles d’IA, exécutés uniquement sur cet ordinateur (rien n’est envoyé en ligne), donnent un second avis sur les didascalies que les règles n’ont pas su trancher : indication, sound design ou musique. Ils apprennent de vos propres corrections de type. Les modèles sont téléchargés une seule fois.</translation>
     </message>
     <message>
-        <location filename="../ui/application/ai_analysis_dialog.py" line="53"/>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="82"/>
+        <source>Language model (also translates the sound library&apos;s words and checks dictated sentences):</source>
+        <translation>Modèle de langage (traduit aussi les mots de la sonothèque et vérifie les phrases dictées) :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="86"/>
         <source>Analyze scripts with AI</source>
         <translation>Analyser les scripts avec l’IA</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="102"/>
+        <source>Qwen 2.5 1.5B: better, above all in French; about 3 times slower ({0} MB)</source>
+        <translation>Qwen 2.5 1.5B : meilleur, surtout en français ; environ 3 fois plus lent ({0} Mo)</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/ai_analysis_dialog.py" line="105"/>
+        <source>Qwen 2.5 0.5B: quick ({0} MB)</source>
+        <translation>Qwen 2.5 0.5B : rapide ({0} Mo)</translation>
     </message>
 </context>
 <context>
@@ -578,22 +593,22 @@
 <context>
     <name>AutomaticAnalysis</name>
     <message>
-        <location filename="../ui/common/ai_models.py" line="109"/>
+        <location filename="../ui/common/ai_models.py" line="128"/>
         <source>Analyse new rushes automatically</source>
         <translation>Analyser automatiquement les nouveaux rushes</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="145"/>
+        <location filename="../ui/common/ai_models.py" line="164"/>
         <source>Analyse completeness automatically</source>
         <translation>Analyser automatiquement la complétude</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="150"/>
+        <location filename="../ui/common/ai_models.py" line="169"/>
         <source>On: every rush shows how much of its characters is recorded. Off: click Analyse completeness on a rush</source>
         <translation>Activé : chaque rush montre quelle part de ses personnages est enregistrée. Désactivé : cliquez sur Analyser la complétude dans un rush</translation>
     </message>
     <message>
-        <location filename="../ui/common/ai_models.py" line="158"/>
+        <location filename="../ui/common/ai_models.py" line="177"/>
         <source>On: each rush added is transcribed and its voices found. Off: click Analyse on a rush</source>
         <translation>Activé : chaque rush ajouté est transcrit et ses voix trouvées. Désactivé : cliquez sur Analyser dans un rush</translation>
     </message>
@@ -2191,32 +2206,32 @@
 <context>
     <name>ModelDownloadBox</name>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="83"/>
+        <location filename="../ui/common/model_download_box.py" line="89"/>
         <source>• {0} ({1} MB): {2}</source>
         <translation>• {0} ({1} Mo) : {2}</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="92"/>
+        <location filename="../ui/common/model_download_box.py" line="98"/>
         <source>Cancel download</source>
         <translation>Annuler le téléchargement</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="92"/>
+        <location filename="../ui/common/model_download_box.py" line="98"/>
         <source>Download models</source>
         <translation>Télécharger les modèles</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="128"/>
+        <location filename="../ui/common/model_download_box.py" line="134"/>
         <source>The models are ready.</source>
         <translation>Les modèles sont prêts.</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="137"/>
+        <location filename="../ui/common/model_download_box.py" line="143"/>
         <source>Download failed: {0}</source>
         <translation>Échec du téléchargement : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/common/model_download_box.py" line="139"/>
+        <location filename="../ui/common/model_download_box.py" line="145"/>
         <source>Download cancelled.</source>
         <translation>Téléchargement annulé.</translation>
     </message>
@@ -7164,62 +7179,62 @@ grincement = creak</translation>
 <context>
     <name>UnknownWordsBox</name>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="89"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="88"/>
         <source>Every word of your file names and sound-design lines is known.</source>
         <translation>Tous les mots de vos noms de fichiers et de vos lignes de bruitage sont connus.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="91"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="90"/>
         <source>Proposing English words…</source>
         <translation>Proposition des mots anglais…</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="95"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="94"/>
         <source>Type the English of each word (Tools ▸ AI analysis… downloads a model that proposes it).</source>
         <translation>Tapez l’anglais de chaque mot (Outils ▸ Analyse IA… télécharge un modèle qui le propose).</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="115"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="114"/>
         <source>{0} words added to your glossary.</source>
         <translation>{0} mots ajoutés à votre glossaire.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="118"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="117"/>
         <source>Words to check</source>
         <translation>Mots à vérifier</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="121"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="120"/>
         <source>The words of your file names and of your scripts&apos; sound-design lines that the glossary does not know. Correct the English, check the rows to keep, add them to your glossary.</source>
         <translation>Les mots de vos noms de fichiers et des lignes de bruitage de vos scripts que le glossaire ne connaît pas. Corrigez l’anglais, cochez les lignes à garder, ajoutez-les à votre glossaire.</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="125"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="124"/>
         <source>Word</source>
         <translation>Mot</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="125"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="124"/>
         <source>English</source>
         <translation>Anglais</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="125"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="124"/>
         <source>Found</source>
         <translation>Trouvé</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="126"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="125"/>
         <source>Find words</source>
         <translation>Chercher les mots</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="127"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="126"/>
         <source>Add checked to my glossary</source>
         <translation>Ajouter les cochés à mon glossaire</translation>
     </message>
     <message>
-        <location filename="../ui/application/sound_library/unknown_words_box.py" line="135"/>
+        <location filename="../ui/application/sound_library/unknown_words_box.py" line="134"/>
         <source>{0}×</source>
         <translation>{0}×</translation>
     </message>

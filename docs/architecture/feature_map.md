@@ -146,7 +146,9 @@ Settings window (`settings_dialog.py`: General, Shortcuts, Highlight (`highlight
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
 `EpisodePages.set_highlight_slot_colors`); Edit and Mix ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
 read by the Montage tab), shortcuts (`shortcuts.py`,
-`shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`; models in `ui/common/ai_models.py`,
+`shortcuts_page.py`), AI analysis models dialog (`ai_analysis_dialog.py`: the LLM chosen there, Qwen 2.5 0.5B or 1.5B
+(`model_files.LANGUAGE_MODEL_CHOICES`, `ai_models.get_chosen_language_model`), serves every user of
+`get_shared_ai_models().label_reranker`; `LabelReranker.answer` generates with the key/value cache; models in `ui/common/ai_models.py`,
 `ml/`). Language: `i18n/__init__.py` (LanguageManager) + Language menu.
 
 **Sound library** — `ui/application/sound_library/` + `core/application/sound_library/` + `ml/` (shared by every

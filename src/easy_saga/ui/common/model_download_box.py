@@ -69,6 +69,12 @@ class ModelDownloadBox(QWidget):
         self.show_state()
         follow_changes(self, on_language_change=self.show_state)
 
+    def set_models(self, models: tuple[ModelSpec, ...]) -> None:
+        """Show other models (another choice of the user); a download already started goes on."""
+        self._models = models
+        self._status_text = ""
+        self.show_state()
+
     def are_ready(self) -> bool:
         """True when every model of the box is on disk."""
         return all(is_model_downloaded(model_spec, get_models_folder()) for model_spec in self._models)

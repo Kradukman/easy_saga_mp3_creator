@@ -10,7 +10,7 @@ from easy_saga.ui.common.sound_analysis_settings import get_glossary_text
 
 
 def _build_dialog(qtbot, texts, monkeypatch, has_model):
-    monkeypatch.setattr(unknown_words_box, "is_model_downloaded", lambda _spec, _folder: has_model)
+    monkeypatch.setattr(unknown_words_box, "is_language_model_downloaded", lambda: has_model)
     shared_models = SimpleNamespace(label_reranker=SimpleNamespace(model=None))
     monkeypatch.setattr(unknown_words_box, "get_shared_ai_models", lambda: shared_models)
     monkeypatch.setattr(

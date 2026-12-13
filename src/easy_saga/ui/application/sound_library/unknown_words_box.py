@@ -22,11 +22,10 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.application.sound_library.unknown_words import find_unknown_words
-from easy_saga.ml.model_files import LABEL_MODEL, is_model_downloaded
 from easy_saga.ml.word_translation import propose_english_words
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
-from easy_saga.ui.common.ai_models import get_models_folder, get_shared_ai_models
+from easy_saga.ui.common.ai_models import get_shared_ai_models, is_language_model_downloaded
 from easy_saga.ui.common.background_task import BackgroundTask
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
@@ -87,7 +86,7 @@ class UnknownWordsBox(QGroupBox):
         self.add_button.setEnabled(bool(unknown_words))
         if not unknown_words:
             self.status_label.setText(self.tr("Every word of your file names and sound-design lines is known."))
-        elif is_model_downloaded(LABEL_MODEL, get_models_folder()):
+        elif is_language_model_downloaded():
             self.status_label.setText(self.tr("Proposing English words…"))
             self._start_proposals([word for word, _count in unknown_words])
         else:

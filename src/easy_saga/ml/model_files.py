@@ -70,6 +70,9 @@ _E5_URL = "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd
 _QWEN_URL = (
     "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e"
 )
+_LARGER_QWEN_URL = (
+    "https://huggingface.co/onnx-community/Qwen2.5-1.5B-Instruct/resolve/d54957e3af1be04546436e874a60fe386041b244"
+)
 
 # Multilingual sentence embeddings (MIT license), int8: fast on any CPU, good in French.
 EMBEDDING_MODEL = ModelSpec(
@@ -107,7 +110,44 @@ LABEL_MODEL = ModelSpec(
         ),
     ),
 )
+# The same family three times larger (Apache-2.0 license), int8: better French, about 3 times slower. Same tokenizer.
+LARGER_LABEL_MODEL = ModelSpec(
+    "qwen2.5-1.5b-instruct-int8",
+    (
+        ModelFile(
+            "model.onnx",
+            f"{_LARGER_QWEN_URL}/onnx/model_int8.onnx",
+            "ee8364373c6fb35644c67fd8127cbee6c3d98ac889f8bb32ea4ac04a29650787",
+            1578954293,
+        ),
+        ModelFile(
+            "tokenizer.json",
+            f"{_LARGER_QWEN_URL}/tokenizer.json",
+            "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+            7031673,
+        ),
+    ),
+)
 ALL_MODELS = (EMBEDDING_MODEL, LABEL_MODEL)
+
+
+@dataclass(frozen=True)
+class LanguageModelChoice:
+    """A local LLM the user can choose (Tools ▸ AI analysis…): it types the directions, translates the sound library's
+    words and checks dictated sentences.
+
+    Attributes:
+        key: Saved in the settings ("light", "better").
+        spec: Its files.
+    """
+
+    key: str
+    spec: ModelSpec
+
+
+LIGHT_LANGUAGE_MODEL = LanguageModelChoice("light", LABEL_MODEL)
+BETTER_LANGUAGE_MODEL = LanguageModelChoice("better", LARGER_LABEL_MODEL)
+LANGUAGE_MODEL_CHOICES = (LIGHT_LANGUAGE_MODEL, BETTER_LANGUAGE_MODEL)  # from light to accurate
 
 _WHISPER_URL = (
     "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
@@ -169,9 +209,9 @@ def is_model_downloaded(model_spec: ModelSpec, models_folder: Path) -> bool:
     return True
 
 
-def are_models_downloaded(models_folder: Path) -> bool:
-    """True when every AI model of the app is ready to use."""
-    return all(is_model_downloaded(model_spec, models_folder) for model_spec in ALL_MODELS)
+def are_models_downloaded(models_folder: Path, label_model: ModelSpec = LABEL_MODEL) -> bool:
+    """True when the script analysis' AI models (the text model and `label_model`, the chosen LLM) are ready."""
+    return all(is_model_downloaded(model_spec, models_folder) for model_spec in (EMBEDDING_MODEL, label_model))
 
 
 def download_all_models(

@@ -18,11 +18,13 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import (
     EMBEDDING_MODEL,
-    LABEL_MODEL,
     CAMPPLUS_VOICES,
+    LANGUAGE_MODEL_CHOICES,
+    LIGHT_LANGUAGE_MODEL,
     MULTILINGUAL_SPEECH,
     SPEECH_MODEL_CHOICES,
     VOICE_MODEL_CHOICES,
+    LanguageModelChoice,
     SpeechModelChoice,
     VoiceModelChoice,
     are_models_downloaded,
@@ -36,6 +38,7 @@ from easy_saga.ml.voice_embedder import VoiceEmbedder
 from easy_saga.ui.common.app_folders import get_app_data_folder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
+LANGUAGE_MODEL_SETTING = "ai/language_model"  # key of the LanguageModelChoice (the local LLM)
 SPEECH_MODEL_SETTING = "speech/model"  # key of the SpeechModelChoice used for the rushes
 VOICE_MODEL_SETTING = "analysis/voice_model"  # key of the VoiceModelChoice that tells the voices of a rush apart
 CPU_THREADS_SETTING = "analysis/cpu_threads"  # processor cores the rush analyses may use
@@ -58,8 +61,8 @@ class SharedAiModels:
     result_cache: ModelResultCache
 
 
-# One set of models per folder (normally a single one for the whole app).
-_shared_models_by_folder: dict[Path, SharedAiModels] = {}
+# One set of models per folder and chosen LLM (normally a single one for the whole app).
+_shared_models_by_folder: dict[tuple[Path, str], SharedAiModels] = {}
 _shared_speech_transcribers_by_folder: dict[tuple[Path, int], SpeechTranscriber] = {}
 _shared_voice_embedders: dict[tuple[Path, int], VoiceEmbedder] = {}
 
@@ -73,8 +76,24 @@ def get_models_folder() -> Path:
 
 
 def are_ai_models_downloaded() -> bool:
-    """True when the script analysis' AI models are on disk."""
-    return are_models_downloaded(get_models_folder())
+    """True when the script analysis' AI models (with the chosen LLM) are on disk."""
+    return are_models_downloaded(get_models_folder(), get_chosen_language_model().spec)
+
+
+def get_chosen_language_model() -> LanguageModelChoice:
+    """The local LLM the user chose (Tools ▸ AI analysis…; the light one by default)."""
+    chosen_key = QSettings().value(LANGUAGE_MODEL_SETTING, LIGHT_LANGUAGE_MODEL.key)
+    return next((choice for choice in LANGUAGE_MODEL_CHOICES if choice.key == chosen_key), LIGHT_LANGUAGE_MODEL)
+
+
+def set_chosen_language_model(choice_key: str) -> None:
+    """Save the chosen local LLM."""
+    QSettings().setValue(LANGUAGE_MODEL_SETTING, choice_key)
+
+
+def is_language_model_downloaded() -> bool:
+    """True when the chosen local LLM is on disk."""
+    return is_model_downloaded(get_chosen_language_model().spec, get_models_folder())
 
 
 def count_processor_cores() -> int:
@@ -259,20 +278,33 @@ def set_ai_analysis_enabled(is_enabled: bool) -> None:
 
 
 def get_shared_ai_models() -> SharedAiModels:
-    """The models of the app, created once (they load their weights on first use)."""
+    """The models of the app with the chosen LLM, created once (they load their weights on first use)."""
     models_folder = get_models_folder()
-    if models_folder not in _shared_models_by_folder:
-        result_cache = ModelResultCache(get_app_data_folder() / _AI_CACHE_FILE_NAME)
-        _shared_models_by_folder[models_folder] = SharedAiModels(
-            text_embedder=CachingTextEmbedder(
-                TextEmbedder(get_model_folder(EMBEDDING_MODEL, models_folder)), result_cache
-            ),
+    language_model = get_chosen_language_model().spec
+    models_key = (models_folder, language_model.name)
+    if models_key not in _shared_models_by_folder:
+        # Another LLM chosen earlier: the same text model and cache file (one writer of the file).
+        earlier_models = next(
+            (models for (folder, _name), models in _shared_models_by_folder.items() if folder == models_folder), None
+        )
+        result_cache = (
+            earlier_models.result_cache
+            if earlier_models
+            else ModelResultCache(get_app_data_folder() / _AI_CACHE_FILE_NAME)
+        )
+        text_embedder = (
+            earlier_models.text_embedder
+            if earlier_models
+            else CachingTextEmbedder(TextEmbedder(get_model_folder(EMBEDDING_MODEL, models_folder)), result_cache)
+        )
+        _shared_models_by_folder[models_key] = SharedAiModels(
+            text_embedder=text_embedder,
             label_reranker=CachingLabelReranker(
-                LabelReranker(get_model_folder(LABEL_MODEL, models_folder)), result_cache
+                LabelReranker(get_model_folder(language_model, models_folder)), result_cache
             ),
             result_cache=result_cache,
         )
-    return _shared_models_by_folder[models_folder]
+    return _shared_models_by_folder[models_key]
 
 
 def get_text_embedder_maker() -> Callable[[], TextEmbedder] | None:

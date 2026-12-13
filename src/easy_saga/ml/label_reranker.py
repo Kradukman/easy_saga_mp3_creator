@@ -4,8 +4,9 @@ Re-ranking, not free generation: the model reads the question, and we compare th
 probabilities it gives to the first token of each allowed label. The answer is
 therefore always one of the labels, with a confidence, in a single forward pass
 (~0.3 s on a laptop CPU with Qwen2.5-0.5B-Instruct int8).
-It can also answer a few words freely (`answer_briefly`: one forward pass per word piece, ~0.1 s each), used to
-propose the English of a word, which the user then checks.
+It can also answer freely (`answer`, `answer_briefly`): used to propose the English of a word, which the user then
+checks, and to check a dictated sentence. Each word piece of the answer is one forward pass over that piece only: the
+model keeps what it computed for the earlier ones (its key/value cache), so a sentence takes 0.5–1 s, not 10 s.
 The model is loaded on the first call, not when the app starts.
 """
 
@@ -31,9 +32,8 @@ class LabelReranker:
     Thread-safe: the model may be loaded and used from a background thread.
     """
 
-    model_name = "qwen2.5-0.5b-instruct-int8"
-
     def __init__(self, model_folder: Path) -> None:
+        self.model_name = model_folder.name  # the cache's key: answers of another model are not reused
         self._model_folder = model_folder
         self._loading_lock = threading.Lock()
         self._session: onnxruntime.InferenceSession | None = None
@@ -42,18 +42,65 @@ class LabelReranker:
     def answer_briefly(self, system_message: str, question: str, largest_token_count: int = 8) -> str:
         """The model's short answer (greedy, up to `largest_token_count` tokens, stopped at a line end or a full
         stop)."""
+        return self._generate(system_message, question, largest_token_count, is_stopped_at_full_stop=True)
+
+    def answer(self, system_message: str, question: str, largest_token_count: int) -> str:
+        """The model's answer (greedy, up to `largest_token_count` tokens, stopped at its end or a line end): a
+        sentence or more."""
+        return self._generate(system_message, question, largest_token_count, is_stopped_at_full_stop=False)
+
+    def _generate(
+        self, system_message: str, question: str, largest_token_count: int, is_stopped_at_full_stop: bool
+    ) -> str:
         self._load_model_once()
         prompt_text = _CHAT_PROMPT_TEMPLATE.format(system_message=system_message, question=question)
-        prompt_token_ids = self._tokenizer.encode(prompt_text).ids[-_MAX_PROMPT_TOKENS:]
+        new_token_ids = self._tokenizer.encode(prompt_text).ids[-_MAX_PROMPT_TOKENS:]
         end_token_id = self._tokenizer.token_to_id("<|im_end|>")
+        past_key_values = self._build_empty_past_key_values()
+        past_token_count = 0
         answer_token_ids: list[int] = []
         for _ in range(largest_token_count):
-            next_token_id = int(self._compute_next_token_logits(prompt_token_ids + answer_token_ids).argmax())
+            next_token_logits, past_key_values = self._run_step(new_token_ids, past_token_count, past_key_values)
+            past_token_count += len(new_token_ids)
+            next_token_id = int(next_token_logits.argmax())
             next_text = self._tokenizer.decode([next_token_id])
-            if next_token_id == end_token_id or "\n" in next_text or next_text.strip() == ".":
+            if next_token_id == end_token_id or "\n" in next_text:
+                break
+            if is_stopped_at_full_stop and next_text.strip() == ".":
                 break
             answer_token_ids.append(next_token_id)
+            new_token_ids = [next_token_id]
         return self._tokenizer.decode(answer_token_ids).strip()
+
+    def _run_step(
+        self, new_token_ids: list[int], past_token_count: int, past_key_values: dict[str, numpy.ndarray]
+    ) -> tuple[numpy.ndarray, dict[str, numpy.ndarray]]:
+        """One forward pass over the new tokens only, after the `past_token_count` ones the cache holds.
+
+        Returns the scores of the next token, and the cache now holding the new tokens too.
+        """
+        input_ids = numpy.array([new_token_ids], dtype=numpy.int64)
+        total_token_count = past_token_count + len(new_token_ids)
+        model_inputs = {
+            "input_ids": input_ids,
+            "attention_mask": numpy.ones((1, total_token_count), dtype=numpy.int64),
+            "position_ids": numpy.arange(past_token_count, total_token_count, dtype=numpy.int64)[numpy.newaxis, :],
+            **past_key_values,
+        }
+        output_names = [model_output.name for model_output in self._session.get_outputs()]
+        model_outputs = dict(zip(output_names, self._session.run(output_names, self._keep_expected(model_inputs))))
+        # The exported model gives the cache back as "present.<layer>.<key|value>", taken as "past_key_values.…".
+        next_past_key_values = {
+            output_name.replace("present", "past_key_values", 1): output_value
+            for output_name, output_value in model_outputs.items()
+            if output_name.startswith("present")
+        }
+        return model_outputs["logits"][0, -1], next_past_key_values
+
+    def _keep_expected(self, model_inputs: dict[str, numpy.ndarray]) -> dict[str, numpy.ndarray]:
+        """Only the inputs this exported model asks for (some have no position ids)."""
+        expected_input_names = {model_input.name for model_input in self._session.get_inputs()}
+        return {name: value for name, value in model_inputs.items() if name in expected_input_names}
 
     def rank_labels(self, question: str, labels: list[str]) -> list[float]:
         """Probability of each label as the answer to `question` (same order, summing to 1).
@@ -95,9 +142,7 @@ class LabelReranker:
             "position_ids": numpy.arange(len(prompt_token_ids), dtype=numpy.int64)[numpy.newaxis, :],
         }
         model_inputs.update(self._build_empty_past_key_values())
-        expected_input_names = {model_input.name for model_input in self._session.get_inputs()}
-        model_inputs = {name: value for name, value in model_inputs.items() if name in expected_input_names}
-        logits = self._session.run(["logits"], model_inputs)[0]  # (1, tokens, vocabulary)
+        logits = self._session.run(["logits"], self._keep_expected(model_inputs))[0]  # (1, tokens, vocabulary)
         return logits[0, -1]
 
     def _build_empty_past_key_values(self) -> dict[str, numpy.ndarray]:
