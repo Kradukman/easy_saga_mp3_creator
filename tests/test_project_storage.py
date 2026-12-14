@@ -10,6 +10,7 @@ from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.project.project_model import Episode, Project, build_empty_episode
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
+    FORMAT_VERSION,
     PROJECT_FILE_NAME,
     SOURCES_FOLDER_NAME,
     ProjectFileError,
@@ -119,9 +120,14 @@ def test_an_episode_saved_with_a_single_rush_or_none_opens(tmp_path: Path):
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     assert load_project(project_folder).project.episodes[0].rush_paths == ()
 
-    json_episode["rush_path"] = "/rushes/old.wav"  # saved before several rushes
+    json_episode["rush_path"] = "/rushes/old.wav"  # saved before several rushes, by version 1
+    json_episode["format_version"] = 1
     episode_file.write_text(json.dumps(json_episode), encoding="utf-8")
     assert load_project(project_folder).project.episodes[0].rush_paths == ("/rushes/old.wav",)
+
+    save_project(project_folder, load_project(project_folder).project)  # saved again: in today's version
+    json_episode = json.loads(episode_file.read_text(encoding="utf-8"))
+    assert (json_episode["format_version"], json_episode["rush_paths"]) == (FORMAT_VERSION, ["/rushes/old.wav"])
 
 
 def test_a_project_saved_before_the_reaper_track_kinds_opens_without_any(tmp_path: Path):
@@ -191,6 +197,7 @@ def test_plugins_saved_with_the_characters_by_an_earlier_version_go_to_every_epi
     save_project(project_folder, project)
     project_file = project_folder / PROJECT_FILE_NAME
     json_project = json.loads(project_file.read_text(encoding="utf-8"))
+    json_project["format_version"] = 1  # the plugins were kept with the characters
     json_project["characters"] = [
         {
             "id": "c9",

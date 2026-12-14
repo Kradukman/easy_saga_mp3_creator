@@ -61,7 +61,9 @@ from easy_saga.core.project.transcript_storage import (
 )
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 
-FORMAT_VERSION = 1
+# The version of the files this app writes; an older file is brought up to it when read (`_EPISODE_MIGRATIONS`, and
+# the project-level plugins of version 1 in `load_project`). 2: an episode's rushes are always a list ("rush_paths").
+FORMAT_VERSION = 2
 PROJECT_FOLDER_SUFFIX = ".esaga"
 PROJECT_FILE_NAME = "project.json"
 EPISODES_FOLDER_NAME = "episodes"
@@ -132,7 +134,9 @@ def load_project(project_folder: Path) -> LoadedProject:
         )
         dictionary_words = tuple(str(word) for word in json_project.get("dictionary_words", []))
         reaper_track_kinds = tuple((str(name), str(kind)) for name, kind in json_project.get("reaper_track_kinds", []))
-        older_chains = _read_project_level_chains(json_project.get("characters", []))
+        # Version 1 kept the plugins with the characters; they go to each episode once, then are saved there.
+        is_version_1 = json_project["format_version"] == 1
+        older_chains = _read_project_level_chains(json_project.get("characters", [])) if is_version_1 else []
     except (KeyError, TypeError, ValueError) as error:
         raise ProjectFileError(f"Damaged project file: {error}") from error
     episodes, unreadable_episode_files = _load_episodes(project_folder, episode_entries)
@@ -209,6 +213,7 @@ def episode_from_json(json_episode: dict) -> Episode:
         ProjectFileError: the episode is damaged or from a newer version.
     """
     _check_format_version(json_episode)
+    json_episode = _migrate_episode(json_episode)
     try:
         loaded_script = loaded_script_from_json(json_episode["script"])
         rule_based_script, automatic_script = _read_analyses(json_episode, loaded_script)
@@ -266,11 +271,29 @@ def _read_analyses(json_episode: dict, loaded_script: LoadedScript) -> tuple[Ana
 
 
 def _rush_paths_from_json(json_episode: dict) -> tuple[str, ...]:
-    """The episode's rushes; an episode saved with a single "rush_path" (before several rushes) gives one."""
+    return tuple(str(rush_path) for rush_path in json_episode.get("rush_paths", []))
+
+
+def _migrate_episode(json_episode: dict) -> dict:
+    """The episode's JSON brought up to `FORMAT_VERSION`, one version after the other (the file is not changed: the
+    next save writes the new version)."""
+    format_version = json_episode["format_version"]
+    while format_version < FORMAT_VERSION:
+        json_episode = _EPISODE_MIGRATIONS[format_version](json_episode)
+        format_version += 1
+    return {**json_episode, "format_version": format_version}
+
+
+def _migrate_episode_1_to_2(json_episode: dict) -> dict:
+    """Version 1 could keep a single rush ("rush_path", before several rushes): it becomes the list "rush_paths"."""
     if "rush_paths" in json_episode:
-        return tuple(str(rush_path) for rush_path in json_episode["rush_paths"])
+        return json_episode
     single_rush_path = str(json_episode.get("rush_path", ""))
-    return (single_rush_path,) if single_rush_path else ()
+    return {**json_episode, "rush_paths": [single_rush_path] if single_rush_path else []}
+
+
+# The step from each version to the next: version → function giving the next version's JSON.
+_EPISODE_MIGRATIONS = {1: _migrate_episode_1_to_2}
 
 
 def _rush_gains_from_json(json_rush_gains: object) -> tuple[tuple[str, RushGain], ...]:
