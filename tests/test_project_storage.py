@@ -1,12 +1,13 @@
 """Tests for saving and loading a project folder: nothing is analyzed again, nothing is lost."""
 
 import json
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 
 import pytest
 
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
+from easy_saga.core.project.project_model import Episode, Project, build_empty_episode
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
     PROJECT_FILE_NAME,
@@ -16,7 +17,30 @@ from easy_saga.core.project.project_storage import (
     save_project,
 )
 from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
-from project_storage_fixtures import SCRIPT_TEXT, _build_project
+from project_storage_fixtures import SCRIPT_TEXT, _build_project, _finished_episode
+
+
+def test_every_field_of_an_episode_and_of_a_project_is_saved(tmp_path: Path):
+    """A field added to Episode or Project must be set here (else this test says so) and so be checked as saved."""
+    project = _build_project(tmp_path)
+    episode = replace(
+        _finished_episode(project.episodes[0]),
+        export_path="/exports/Episode 1.fountain",
+        linking_signature="linked with these rules",
+        montage_project_paths=("/montage/Episode 1.rpp",),
+        followed_reaper_project="/montage/Episode 1.rpp",
+        plugin_chains=(PluginChain("ch_1", "", (ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib"),)),),
+    )
+    project = replace(project, episodes=(episode, *project.episodes[1:]))
+    default_episode = build_empty_episode("Default")
+    default_project = Project(name="")
+    unset_fields = _list_default_fields(episode, default_episode) + _list_default_fields(project, default_project)
+    assert not unset_fields, "set them in this test, then save and load them in project_storage.py"
+    project_folder = tmp_path / "Ma saga.esaga"
+
+    save_project(project_folder, project)
+
+    assert load_project(project_folder).project == project
 
 
 def test_a_saved_project_loads_back_equal(tmp_path: Path):
@@ -189,3 +213,8 @@ def test_plugins_saved_with_the_characters_by_an_earlier_version_go_to_every_epi
             ("c9", "", ["ReaEQ"]),
             ("c9", "s9", ["Delay"]),
         ]
+
+
+def _list_default_fields(saved: Episode | Project, default: Episode | Project) -> list[str]:
+    """The fields `saved` leaves as in `default` (not checked as saved, then)."""
+    return [field.name for field in fields(saved) if getattr(saved, field.name) == getattr(default, field.name)]

@@ -3,7 +3,13 @@
 from dataclasses import replace
 from pathlib import Path
 
+import numpy
+
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.finish.episode_tags import EpisodeTags
+from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleRow, SubtitleStatus
+from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
+from easy_saga.core.episode.finish.heard_voices import build_heard_voices
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
@@ -17,6 +23,7 @@ from easy_saga.core.episode.sound_design.sound_recommendations import CueRecomme
 from easy_saga.core.project.project_model import (
     Actor,
     ActorContact,
+    Episode,
     Project,
     ProjectCharacter,
     RecordingSetup,
@@ -103,4 +110,26 @@ def _build_project(tmp_path: Path) -> Project:
         dismissed_similar_pairs=(("Dupond", "Dupont"),),
         dictionary_words=("glandouille", "Kergaria"),
         reaper_track_kinds=(("bruitages", "sound_design"),),
+    )
+
+
+def _finished_episode(episode: Episode) -> Episode:
+    """The episode with every Finish field set: its final audio, transcript, subtitles, tags, SRT and voices."""
+    transcript = RushTranscript("/audio/Episode 1.mp3", "fr", 1234, 5678, (SubtitleSegment(1.0, 2.5, "Bonjour."),))
+    rows = (
+        SubtitleRow(1.0, 2.5, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Rémi", "Bonjour.", 4, "Bonjour.", 1.0),
+        SubtitleRow(
+            3.0, 3.0, SubtitleKind.SOUND_DESIGN, SubtitleStatus.SOUND_GUESSED, "", "(boum)", 6, is_checked=False
+        ),
+        SubtitleRow(4.0, 5.0, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Rémi", "Je vole !", 4, script_part=(2, 3)),
+    )
+    tags = EpisodeTags("Épisode 1", "Piwil", "Rémi sans amis", 1, 8, "2026", "Audio drama", ("Fox", "Zoé"))
+    return replace(
+        episode,
+        final_audio_path="/audio/Episode 1.mp3",
+        final_transcript=transcript,
+        final_subtitles=FinalSubtitles(rows, "signature"),
+        final_tags=tags,
+        final_srt_path="/audio/Episode 1.srt",
+        final_voices=build_heard_voices(numpy.array([[0.6, 0.8]], dtype="float32"), transcript.segments, "campplus"),
     )

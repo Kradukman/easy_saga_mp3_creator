@@ -4,38 +4,10 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-import numpy
-
-from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.episode.finish.episode_tags import EpisodeTags
-from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, SubtitleRow, SubtitleStatus
-from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
-from easy_saga.core.episode.finish.heard_voices import build_heard_voices
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.project.project_storage import EPISODES_FOLDER_NAME, load_project, save_project
 from easy_saga.core.project.transcript_storage import TRANSCRIPTS_FOLDER_NAME
-from project_storage_fixtures import _build_project
-
-
-def _finished_episode(episode):
-    transcript = RushTranscript("/audio/Episode 1.mp3", "fr", 1234, 5678, (SubtitleSegment(1.0, 2.5, "Bonjour."),))
-    rows = (
-        SubtitleRow(1.0, 2.5, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Rémi", "Bonjour.", 4, "Bonjour.", 1.0),
-        SubtitleRow(
-            3.0, 3.0, SubtitleKind.SOUND_DESIGN, SubtitleStatus.SOUND_GUESSED, "", "(boum)", 6, is_checked=False
-        ),
-        SubtitleRow(4.0, 5.0, SubtitleKind.DIALOG, SubtitleStatus.MATCHED, "Rémi", "Je vole !", 4, script_part=(2, 3)),
-    )
-    tags = EpisodeTags("Épisode 1", "Piwil", "Rémi sans amis", 1, 8, "2026", "Audio drama", ("Fox", "Zoé"))
-    return replace(
-        episode,
-        final_audio_path="/audio/Episode 1.mp3",
-        final_transcript=transcript,
-        final_subtitles=FinalSubtitles(rows, "signature"),
-        final_tags=tags,
-        final_srt_path="/audio/Episode 1.srt",
-        final_voices=build_heard_voices(numpy.array([[0.6, 0.8]], dtype="float32"), transcript.segments, "campplus"),
-    )
+from project_storage_fixtures import _build_project, _finished_episode
 
 
 def test_the_finished_episode_loads_back_equal(tmp_path: Path):
