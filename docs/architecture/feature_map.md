@@ -22,7 +22,7 @@ The page stack (episode pages, Characters, Actors), window title, routing of eve
 It connects everything (`_connect_menus` / `_connect_dialogs` / `_connect_pages` / `_connect_project`): when two
 features must talk, the wire is here. Its collaborators:
 - `ui/main_menus.py` (`MainWindow.menus`): menus (File with Settings… before Quit, shown in the app's menu on macOS;
-  Go; Language; View, starting with Sound library…; Tools) and actions, registered shortcuts, texts. New menu action:
+  Go; Language, ending with Edit translations…; View, starting with Sound library…; Tools) and actions, registered shortcuts, texts. New menu action:
   `_add_action(menu, "id", QKeySequence)` + text in `MainMenus.retranslate` + handler in `MainWindow._connect_menus`;
   shortcuts registry: `ui/application/shortcuts.py`.
 - `ui/project_file_actions.py` (`MainWindow.project_files`): new / open / save / save as, unsaved changes, reopen;
@@ -898,7 +898,13 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
 
 ## Translations — `i18n/`
 Every visible string: `self.tr()` (or `QCoreApplication.translate` outside a QObject), then lupdate → French in
-`easy_saga_fr.ts` → lrelease (`.qm` committed). Contexts are class names.
+`easy_saga_fr.ts` → lrelease (`.qm` committed). Contexts are class names. `LanguageManager` (`i18n/__init__.py`)
+installs the app's `.qm` and Qt's own, then the user's rewritten texts last (asked first, English too):
+`i18n/translation_catalog.py` (`TranslationOverrides(QTranslator)`, saved in the app data folder's
+`translations.json` given by `app.py`; `read_ts_entries` reads the shipped `.ts`; `is_translation_safe` checks the
+placeholders). Language ▸ Edit translations… → `ui/application/translation_editor_dialog.py` (a `DataTable`, always
+wrapped, multi-line English and French cells; each change → `LanguageManager.apply_overrides`, the whole app
+retranslated); Location and Description: `ui/application/translation_places.py` (the `ui/` folder → a place).
 
 ## Tests — `tests/`
 Flat, `test_<module>.py`; GUI tests offscreen with pytest-qt (`conftest.py` isolates the app data and clears the

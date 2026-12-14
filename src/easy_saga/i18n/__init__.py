@@ -4,7 +4,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QLibraryInfo, QTranslator
 
+from easy_saga.i18n.translation_catalog import TranslationOverrides
+
 I18N_DIR = Path(__file__).parent
+TRANSLATION_SOURCE_PATH = I18N_DIR / "easy_saga_fr.ts"  # every text of the app (Language ▸ Edit translations…)
 LANGUAGES = {"en": "English", "fr": "Français"}
 DEFAULT_LANGUAGE = "en"
 
@@ -14,12 +17,15 @@ class LanguageManager:
 
     English is the source language, so it needs no translator. Besides the app's
     own texts, Qt's built-in texts ("Copy", "Select All", "Undo"...) are translated
-    with the files shipped with Qt. Widgets update by handling QEvent.LanguageChange.
+    with the files shipped with Qt. The texts the user rewrote (Language ▸ Edit translations…) are asked first, in
+    English too. Widgets update by handling QEvent.LanguageChange.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, overrides_path: Path | None = None) -> None:
+        """`overrides_path`: the JSON file of the texts the user rewrote (None: none kept after the app quits)."""
         self._translators: list[QTranslator] = []
         self.current = DEFAULT_LANGUAGE
+        self.overrides = TranslationOverrides(overrides_path)
 
     def set_language(self, code: str) -> bool:
         """Switch the app to `code`; return False (and stay in English) if its file is missing."""
@@ -34,8 +40,14 @@ class LanguageManager:
                 return False
             self._install_translator(app_translator)
             self._install_qt_builtin_translator(code)
+        self.overrides.language = code
+        self._install_translator(self.overrides)  # installed last: asked first
         self.current = code
         return True
+
+    def apply_overrides(self) -> None:
+        """Show the texts the user just rewrote: every widget shows its texts again."""
+        self.set_language(self.current)
 
     def _install_translator(self, translator: QTranslator) -> None:
         QCoreApplication.instance().installTranslator(translator)

@@ -360,6 +360,13 @@
   ],
   "inline": 0
  },
+ "ui/application/translation_editor_dialog.py": {
+  "named": [
+   "_HEIGHT_IN_LINES",
+   "_WIDTH_IN_CHARACTERS"
+  ],
+  "inline": 0
+ },
  "ui/application/ai_analysis_dialog.py": {
   "named": [],
   "inline": 1

@@ -100,6 +100,8 @@ class MainMenus(QObject):
             language_group.addAction(language_action)
             self.language_menu.addAction(language_action)
             self.language_actions[language_code] = language_action
+        self.language_menu.addSeparator()
+        self.edit_translations_action = self._add_action(self.language_menu, "language.edit_translations")
 
     def _build_view_menu(self) -> None:
         self.view_menu = self._window.menuBar().addMenu("")
@@ -180,6 +182,7 @@ class MainMenus(QObject):
             self.go_previous_episode_action: self.tr("Previous episode"),
             self.go_next_episode_action: self.tr("Next episode"),
             self.language_menu: self.tr("&Language"),
+            self.edit_translations_action: self.tr("Edit translations…"),
             **self._list_view_texts(),
             self.tools_menu: self.tr("&Tools"),
             self.ai_analysis_action: self.tr("AI analysis…"),

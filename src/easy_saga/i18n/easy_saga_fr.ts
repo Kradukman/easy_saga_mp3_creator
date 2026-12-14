@@ -1975,232 +1975,237 @@
 <context>
     <name>MainMenus</name>
     <message>
-        <location filename="../ui/main_menus.py" line="160"/>
+        <location filename="../ui/main_menus.py" line="162"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="161"/>
+        <location filename="../ui/main_menus.py" line="163"/>
         <source>New &amp;project</source>
         <translation>Nouveau &amp;projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="162"/>
+        <location filename="../ui/main_menus.py" line="164"/>
         <source>&amp;Open project…</source>
         <translation>&amp;Ouvrir un projet…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="163"/>
+        <location filename="../ui/main_menus.py" line="165"/>
         <source>Open &amp;recent</source>
         <translation>Ouvrir un projet &amp;récent</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="164"/>
+        <location filename="../ui/main_menus.py" line="166"/>
         <source>&amp;Save project</source>
         <translation>&amp;Enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="165"/>
+        <location filename="../ui/main_menus.py" line="167"/>
         <source>Save project &amp;as…</source>
         <translation>Enregistrer le projet &amp;sous…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="166"/>
+        <location filename="../ui/main_menus.py" line="168"/>
         <source>&amp;New episode</source>
         <translation>&amp;Nouvel épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="167"/>
+        <location filename="../ui/main_menus.py" line="169"/>
         <source>&amp;Import script…</source>
         <translation>&amp;Importer un script…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="168"/>
+        <location filename="../ui/main_menus.py" line="170"/>
         <source>&amp;Export…</source>
         <translation>&amp;Exporter…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="169"/>
+        <location filename="../ui/main_menus.py" line="171"/>
         <source>&amp;Close episode</source>
         <translation>&amp;Fermer l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="171"/>
+        <location filename="../ui/main_menus.py" line="173"/>
         <source>&amp;Quit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="172"/>
+        <location filename="../ui/main_menus.py" line="174"/>
         <source>&amp;Go</source>
         <translation>&amp;Aller</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="173"/>
+        <location filename="../ui/main_menus.py" line="175"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="174"/>
+        <location filename="../ui/main_menus.py" line="176"/>
         <source>Actors</source>
         <translation>Comédiens</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="175"/>
+        <location filename="../ui/main_menus.py" line="177"/>
         <source>Script of the episode</source>
         <translation>Script de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="176"/>
+        <location filename="../ui/main_menus.py" line="178"/>
         <source>Rushes of the episode</source>
         <translation>Rushs de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="177"/>
+        <location filename="../ui/main_menus.py" line="179"/>
         <source>Sound design of the episode</source>
         <translation>Sound design de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="179"/>
+        <location filename="../ui/main_menus.py" line="181"/>
         <source>Finish of the episode</source>
         <translation>Finition de l&apos;épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="180"/>
+        <location filename="../ui/main_menus.py" line="182"/>
         <source>Previous episode</source>
         <translation>Épisode précédent</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="181"/>
+        <location filename="../ui/main_menus.py" line="183"/>
         <source>Next episode</source>
         <translation>Épisode suivant</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="191"/>
+        <location filename="../ui/main_menus.py" line="185"/>
+        <source>Edit translations…</source>
+        <translation>Modifier les traductions…</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_menus.py" line="194"/>
         <source>&amp;Help</source>
         <translation>&amp;Aide</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="192"/>
+        <location filename="../ui/main_menus.py" line="195"/>
         <source>Accessibility…</source>
         <translation>Accessibilité…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="203"/>
+        <location filename="../ui/main_menus.py" line="206"/>
         <source>Sound library…</source>
         <translation>Sonothèque…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="170"/>
+        <location filename="../ui/main_menus.py" line="172"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="178"/>
+        <location filename="../ui/main_menus.py" line="180"/>
         <source>Edit and Mix of the episode</source>
         <translation>Montage et mixage de l’épisode</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="182"/>
+        <location filename="../ui/main_menus.py" line="184"/>
         <source>&amp;Language</source>
         <translation>&amp;Langue</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="202"/>
+        <location filename="../ui/main_menus.py" line="205"/>
         <source>&amp;View</source>
         <translation>&amp;Affichage</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="204"/>
+        <location filename="../ui/main_menus.py" line="207"/>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="205"/>
+        <location filename="../ui/main_menus.py" line="208"/>
         <source>Project tree</source>
         <translation>Arborescence du projet</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="206"/>
+        <location filename="../ui/main_menus.py" line="209"/>
         <source>Navigator</source>
         <translation>Navigateur</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="207"/>
+        <location filename="../ui/main_menus.py" line="210"/>
         <source>Scenes</source>
         <translation>Scènes</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="208"/>
+        <location filename="../ui/main_menus.py" line="211"/>
         <source>Customize tree…</source>
         <translation>Personnaliser l’arborescence…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="209"/>
+        <location filename="../ui/main_menus.py" line="212"/>
         <source>Undock</source>
         <translation>Détacher</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="210"/>
+        <location filename="../ui/main_menus.py" line="213"/>
         <source>Put everything back</source>
         <translation>Tout remettre en place</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="211"/>
+        <location filename="../ui/main_menus.py" line="214"/>
         <source>Theme</source>
         <translation>Thème</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="212"/>
+        <location filename="../ui/main_menus.py" line="215"/>
         <source>Appearance</source>
         <translation>Apparence</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="213"/>
+        <location filename="../ui/main_menus.py" line="216"/>
         <source>System</source>
         <translation>Système</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="214"/>
+        <location filename="../ui/main_menus.py" line="217"/>
         <source>Light</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="215"/>
+        <location filename="../ui/main_menus.py" line="218"/>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="184"/>
+        <location filename="../ui/main_menus.py" line="187"/>
         <source>&amp;Tools</source>
         <translation>&amp;Outils</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="185"/>
+        <location filename="../ui/main_menus.py" line="188"/>
         <source>AI analysis…</source>
         <translation>Analyse par IA…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="186"/>
+        <location filename="../ui/main_menus.py" line="189"/>
         <source>Rush analysis…</source>
         <translation>Analyse des rushes…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="187"/>
+        <location filename="../ui/main_menus.py" line="190"/>
         <source>Sound analysis…</source>
         <translation>Analyse des sons…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="188"/>
+        <location filename="../ui/main_menus.py" line="191"/>
         <source>Re-analyze script with AI</source>
         <translation>Réanalyser le script avec l’IA</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="189"/>
+        <location filename="../ui/main_menus.py" line="192"/>
         <source>Rename character…</source>
         <translation>Renommer le personnage…</translation>
     </message>
     <message>
-        <location filename="../ui/main_menus.py" line="190"/>
+        <location filename="../ui/main_menus.py" line="193"/>
         <source>Undo the rename</source>
         <translation>Annuler le renommage</translation>
     </message>
@@ -2208,22 +2213,22 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/main_window.py" line="88"/>
+        <location filename="../ui/main_window.py" line="89"/>
         <source>Untitled project</source>
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="461"/>
+        <location filename="../ui/main_window.py" line="464"/>
         <source>New actor</source>
         <translation>Nouveau comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="467"/>
+        <location filename="../ui/main_window.py" line="470"/>
         <source>Remove actor</source>
         <translation>Supprimer le comédien</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="468"/>
+        <location filename="../ui/main_window.py" line="471"/>
         <source>Remove “{0}”? Their characters will have no actor.</source>
         <translation>Supprimer « {0} » ? Ses personnages n’auront plus de comédien.</translation>
     </message>
@@ -2233,17 +2238,17 @@
         <translation>Ma mise en page {0}</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="233"/>
+        <location filename="../ui/main_window.py" line="235"/>
         <source>Actors</source>
         <translation>Comédiens</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="237"/>
+        <location filename="../ui/main_window.py" line="239"/>
         <source>{0}{1} — {2} — Easy Saga MP3 Creator</source>
         <translation>{0}{1} — {2} — Easy Saga MP3 Creator</translation>
     </message>
     <message>
-        <location filename="../ui/main_window.py" line="231"/>
+        <location filename="../ui/main_window.py" line="233"/>
         <source>Characters</source>
         <translation>Personnages</translation>
     </message>
@@ -7306,6 +7311,198 @@ grincement = creak</translation>
         <location filename="../ui/common/tables/text_wrap.py" line="41"/>
         <source>Wrap long texts</source>
         <translation>Retour à la ligne des textes longs</translation>
+    </message>
+</context>
+<context>
+    <name>TranslationEditorDialog</name>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="84"/>
+        <source>Edit translations</source>
+        <translation>Modifier les traductions</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="87"/>
+        <source>Double-click or F2 to rewrite a text in English or in French: Enter starts a new line, Tab or a click elsewhere saves it. The whole app shows it at once. Right-click a row to go back to the original.</source>
+        <translation>Double-cliquez ou F2 pour réécrire un texte en anglais ou en français : Entrée commence une nouvelle ligne, Tab ou un clic ailleurs l’enregistre. Toute l’application l’affiche aussitôt. Clic droit sur une ligne pour revenir à l’original.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="92"/>
+        <source>Search a text or a place…</source>
+        <translation>Chercher un texte ou un endroit…</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="93"/>
+        <source>Only my changes</source>
+        <translation>Seulement mes modifications</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="94"/>
+        <source>Texts of the app</source>
+        <translation>Textes de l’application</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="105"/>
+        <source>Description</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="107"/>
+        <source>Location</source>
+        <translation>Emplacement</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="111"/>
+        <source>English (original)</source>
+        <translation>Anglais (original)</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="112"/>
+        <source>French</source>
+        <translation>Français</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="150"/>
+        <source>Changed by you. Original: {0}</source>
+        <translation>Modifié par vous. Original : {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="153"/>
+        <source>Back to the original English</source>
+        <translation>Revenir à l’anglais d’origine</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="155"/>
+        <source>Back to the original French</source>
+        <translation>Revenir au français d’origine</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="157"/>
+        <source>Back to both originals</source>
+        <translation>Revenir aux deux originaux</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="166"/>
+        <source>Not changed: a text may only hold the placeholders of the original, such as {0}.</source>
+        <translation>Non modifié : un texte ne peut contenir que les champs de l’original, comme {0}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="173"/>
+        <source>Saved: the app shows your text.</source>
+        <translation>Enregistré : l’application affiche votre texte.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_editor_dialog.py" line="176"/>
+        <location filename="../ui/application/translation_editor_dialog.py" line="182"/>
+        <source>Back to the original.</source>
+        <translation>Retour à l’original.</translation>
+    </message>
+</context>
+<context>
+    <name>TranslationPlaces</name>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="16"/>
+        <source>Main window</source>
+        <translation>Fenêtre principale</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="17"/>
+        <source>Menu bar</source>
+        <translation>Barre de menus</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="18"/>
+        <source>Project tree</source>
+        <translation>Arborescence du projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="19"/>
+        <source>Settings and tools</source>
+        <translation>Réglages et outils</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="20"/>
+        <source>Sound library</source>
+        <translation>Sonothèque</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="21"/>
+        <source>Project</source>
+        <translation>Projet</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="22"/>
+        <source>Project ▸ Actors</source>
+        <translation>Projet ▸ Acteurs</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="23"/>
+        <source>Project ▸ Characters</source>
+        <translation>Projet ▸ Personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="24"/>
+        <source>Episode</source>
+        <translation>Épisode</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="25"/>
+        <source>Episode ▸ Script</source>
+        <translation>Épisode ▸ Script</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="26"/>
+        <source>Episode ▸ Script ▸ Editor</source>
+        <translation>Épisode ▸ Script ▸ Éditeur</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="27"/>
+        <source>Episode ▸ Script ▸ Characters</source>
+        <translation>Épisode ▸ Script ▸ Personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="28"/>
+        <source>Episode ▸ Rushes</source>
+        <translation>Épisode ▸ Rushs</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="29"/>
+        <source>Episode ▸ Rushes ▸ Characters</source>
+        <translation>Épisode ▸ Rushs ▸ Personnages</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="30"/>
+        <source>Episode ▸ Rushes ▸ Takes</source>
+        <translation>Épisode ▸ Rushs ▸ Prises</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="31"/>
+        <source>Episode ▸ Sound design</source>
+        <translation>Épisode ▸ Sound design</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="32"/>
+        <source>Episode ▸ Edit and Mix</source>
+        <translation>Épisode ▸ Montage et mixage</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="33"/>
+        <source>Episode ▸ Finish</source>
+        <translation>Épisode ▸ Finition</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="34"/>
+        <source>Several places</source>
+        <translation>Plusieurs endroits</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="35"/>
+        <source>Window areas</source>
+        <translation>Zones de la fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/translation_places.py" line="37"/>
+        <source>Messages</source>
+        <translation>Messages</translation>
     </message>
 </context>
 <context>

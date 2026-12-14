@@ -7,9 +7,12 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
 from easy_saga.i18n import DEFAULT_LANGUAGE, LanguageManager
+from easy_saga.ui.common.app_folders import get_app_data_folder
 from easy_saga.ui.common.theme.active_theme import apply_saved_theme
 from easy_saga.ui.common.main_thread_garbage_collector import MainThreadGarbageCollector
 from easy_saga.ui.main_window import MainWindow
+
+TRANSLATIONS_FILE_NAME = "translations.json"
 
 
 def main() -> int:
@@ -22,7 +25,7 @@ def main() -> int:
     _garbage_collector = MainThreadGarbageCollector(app)  # kept alive until the app quits
     apply_saved_theme(app)  # style, palette and stylesheet of the saved theme and appearance
 
-    languages = LanguageManager()
+    languages = LanguageManager(get_app_data_folder() / TRANSLATIONS_FILE_NAME)  # the texts the user rewrote
     languages.set_language(QSettings().value("language", DEFAULT_LANGUAGE))
 
     window = MainWindow(languages)

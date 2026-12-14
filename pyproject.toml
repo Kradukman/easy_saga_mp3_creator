@@ -48,6 +48,7 @@ easy_saga = [
     "config/*.toml",
     "help/*.md",
     "i18n/*.qm",
+    "i18n/*.ts",
     "ui/common/theme/*.qss",
     "ui/common/theme/themes/*.json",
     "ui/common/images/*.jpg",
