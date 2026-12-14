@@ -20,6 +20,7 @@ from enum import Enum
 
 from easy_saga.core.common.text_folding import split_words, split_words_with_spans
 
+from easy_saga.core.episode.script.analysis.script_line_markers import DIRECTION_ENCLOSURES
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import (
     LineSounds,
@@ -30,7 +31,9 @@ from easy_saga.core.episode.script.line_types import (
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
 
 # The brackets a script writes its directions in; a subtitle shows them all as "(…)".
-_DIRECTION_BRACKETS_PATTERN = re.compile(r"^\s*[(\[{<]\s*(.*?)\s*[)\]}>]?\s*$", re.DOTALL)
+_OPENING_BRACKETS = re.escape("".join(DIRECTION_ENCLOSURES))
+_CLOSING_BRACKETS = re.escape("".join(DIRECTION_ENCLOSURES.values()))
+_DIRECTION_BRACKETS_PATTERN = re.compile(rf"^\s*[{_OPENING_BRACKETS}]\s*(.*?)\s*[{_CLOSING_BRACKETS}]?\s*$", re.DOTALL)
 
 
 class SubtitleKind(Enum):

@@ -30,14 +30,20 @@ from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
+    DIRECTION_ENCLOSURES,
     find_multiline_direction_lines,
     is_scene_heading,
     is_enclosed_direction,
     is_writer_note,
 )
 
-# "(whispering)", "[door creaks]" or "<thud>" inside a dialog line.
-_INLINE_DIRECTION_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]|<[^>]*>")
+# "(whispering)", "[door creaks]", "{laughs}" or "<thud>" inside a dialog line: one alternative per bracket pair.
+_INLINE_DIRECTION_PATTERN = re.compile(
+    "|".join(
+        f"{re.escape(opening)}[^{re.escape(closing)}]*{re.escape(closing)}"
+        for opening, closing in DIRECTION_ENCLOSURES.items()
+    )
+)
 # Final Draft / Fountain element types that are not handled as cue or dialog.
 _NATIVE_TYPES_BY_FDX_TYPE = {
     "Scene Heading": ScriptElementType.SCENE,
@@ -246,7 +252,7 @@ def _classify_native_line(
 
 
 def _split_dialog_text(line_text: str, start: int, end: int) -> list[ClassifiedSegment]:
-    """Dialog segments, with "(…)" / "[…]" / "<…>" parts classified as directions."""
+    """Dialog segments, with their bracketed parts ("(…)", "{…}"…: `DIRECTION_ENCLOSURES`) classified as directions."""
     segments = []
     dialog_start = start
     for direction_match in _INLINE_DIRECTION_PATTERN.finditer(line_text, start, end):

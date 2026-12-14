@@ -8,14 +8,13 @@ the correction is dropped instead of landing on the wrong text.
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.analysis.script_line_markers import DIRECTION_ENCLOSURES
 from easy_saga.core.episode.script.line_anchor import is_line_unchanged
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
 
 USER_CORRECTION_RULE_NAME = "user_correction"
-# Opening bracket -> closing bracket, included when the user selects only the inside.
-_ENCLOSING_BRACKETS = {"(": ")", "[": "]", "{": "}"}
 
 
 @dataclass(frozen=True)
@@ -48,7 +47,7 @@ def snap_range_to_text(line_text: str, start: int, end: int) -> tuple[int, int] 
     start += len(selected_text) - len(selected_text.lstrip())
     end -= len(selected_text) - len(selected_text.rstrip())
     is_inside_brackets = (
-        start > 0 and end < len(line_text) and _ENCLOSING_BRACKETS.get(line_text[start - 1]) == line_text[end]
+        start > 0 and end < len(line_text) and DIRECTION_ENCLOSURES.get(line_text[start - 1]) == line_text[end]
     )
     if is_inside_brackets:
         return start - 1, end + 1

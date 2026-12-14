@@ -11,8 +11,9 @@ from easy_saga.core.episode.script.loading.script_loader import load_script
 
 # Bumped when the rules type lines differently: an episode saved with older rules is classified again when opened
 # (2: the glossary recognises sound design and places; 3: "<…>" is a direction, like "(…)"; 4: "Voix off" is a name,
-# a minor character's speech may open the body, a short speech right after a name is not another name).
-RULES_VERSION = 4
+# a minor character's speech may open the body, a short speech right after a name is not another name; 5: "{…}" in
+# a dialog is a direction, like the other brackets).
+RULES_VERSION = 5
 
 
 def analyze_script(path: Path) -> AnalyzedScript:

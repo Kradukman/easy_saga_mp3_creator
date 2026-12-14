@@ -14,15 +14,14 @@ read) are shown together, one per line with a dash ("- Joris: Hein ? Que…" / "
 most `group_largest_lines` of them, within `group_largest_seconds` of the first; a long line (wrapped, cut) stays alone.
 """
 
-import re
 from collections.abc import Iterable, Sequence
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import TimingRules
+from easy_saga.core.common.sentence_ends import is_sentence_end
 from easy_saga.core.episode.finish.final_subtitles import SubtitleRow
 from easy_saga.core.episode.finish.finish_script_items import SubtitleKind
 
-_SENTENCE_END_PATTERN = re.compile(r"[.?!…]+[\"'»”)\]]*$")
 _SPEAKER_SEPARATOR = ": "
 _GROUP_DASH = "- "  # before each line of grouped quick lines
 
@@ -100,10 +99,7 @@ def _cut_text(text: str, largest_characters: int) -> list[str]:
 def _find_sentence_cut(words: list[str], largest_characters: int) -> int:
     """After the last word ending a sentence, if the part then holds at least half; else after every word."""
     for cut_index in range(len(words), 0, -1):
-        if (
-            _SENTENCE_END_PATTERN.search(words[cut_index - 1])
-            and len(" ".join(words[:cut_index])) >= largest_characters / 2
-        ):
+        if is_sentence_end(words[cut_index - 1]) and len(" ".join(words[:cut_index])) >= largest_characters / 2:
             return cut_index
     return len(words)
 

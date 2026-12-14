@@ -17,7 +17,8 @@ _MAX_HEADING_WORDS = 8
 _NOTE_PREFIX = "//"
 # Opening character -> closing character of a direction written in brackets.
 # "<explosion>" is how some writers note their sound design.
-_DIRECTION_ENCLOSURES = {"(": ")", "[": "]", "{": "}", "<": ">"}
+# The one set of direction brackets: a whole line, a part of a dialog, a correction and a subtitle all use it.
+DIRECTION_ENCLOSURES = {"(": ")", "[": "]", "{": "}", "<": ">"}
 # A direction opened and not closed on its line is looked for over at most this many more lines.
 _MAX_DIRECTION_CONTINUATION_LINES = 10
 
@@ -45,7 +46,7 @@ def is_enclosed_direction(script_line: ScriptLine) -> bool:
     stripped_text = script_line.text.strip()
     if not stripped_text:
         return False
-    closing_character = _DIRECTION_ENCLOSURES.get(stripped_text[0])
+    closing_character = DIRECTION_ENCLOSURES.get(stripped_text[0])
     return closing_character is not None and stripped_text.endswith(closing_character)
 
 
@@ -76,7 +77,7 @@ def find_multiline_direction_lines(lines: tuple[ScriptLine, ...]) -> set[int]:
 def _find_closing_line_index(lines: tuple[ScriptLine, ...], opening_line_index: int) -> int | None:
     """The line closing the bracket left open by this line, or None (closed on the line, or never)."""
     stripped_text = lines[opening_line_index].text.strip()
-    closing_character = _DIRECTION_ENCLOSURES.get(stripped_text[:1])
+    closing_character = DIRECTION_ENCLOSURES.get(stripped_text[:1])
     if closing_character is None:
         return None
     opening_character = stripped_text[0]

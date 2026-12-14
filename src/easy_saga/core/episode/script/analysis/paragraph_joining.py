@@ -18,6 +18,7 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
 )
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.analysis.script_line_markers import (
+    DIRECTION_ENCLOSURES,
     is_enclosed_direction,
     is_scene_heading,
     is_writer_note,
@@ -25,7 +26,6 @@ from easy_saga.core.episode.script.analysis.script_line_markers import (
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_line import ScriptLine
 
-_OPENING_BRACKETS = ("(", "[", "{", "<")
 # Same threshold as the format profile: a real character speaks at least this many times.
 _MIN_CUES_OF_A_SPEAKING_CHARACTER = 3
 # Styles where a cue is found in the text itself (the others give no cue to check).
@@ -109,7 +109,7 @@ def _is_bracketed_direction(script_line: ScriptLine) -> bool:
     An italic line is not enough: the end of a wrapped italic direction is italic too.
     """
     stripped_text = script_line.text.lstrip()
-    return stripped_text[:1] in _OPENING_BRACKETS and is_enclosed_direction(replace(script_line, is_italic=False))
+    return stripped_text[:1] in DIRECTION_ENCLOSURES and is_enclosed_direction(replace(script_line, is_italic=False))
 
 
 def _is_name_only_cue(lines: tuple[ScriptLine, ...], line_index: int, profile: ScriptFormatProfile) -> bool:

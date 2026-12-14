@@ -246,6 +246,11 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
+## src/easy_saga/core/common/sentence_ends.py
+Whether a word ends a sentence, one way for every feature.
+- used by: core.episode.finish.subtitle_timing, ml.transcript_sentences
+- functions: `is_sentence_end()`: True when the word (spaces around it ignored) ends a sentence and is not an abbreviation.
+
 ## src/easy_saga/core/common/spelling_dictionaries.py
 The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
 - used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, ui.application.dictation_settings_page, ui.application.translation_editor_dialog, ui.common.dictation_settings, ui.episode.script.script_dictation
@@ -313,7 +318,7 @@ The finished episode's subtitles: one row per thing heard (a dialog, a sound) or
 
 ## src/easy_saga/core/episode/finish/finish_script_items.py
 What the subtitles of the finished episode can show, read from the script in reading order.
-- uses: core.common.text_folding, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
+- uses: core.common.text_folding, core.episode.script.analysis.script_line_markers, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_overview
 - used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement, core.episode.finish.subtitle_editing, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.project.finish_storage, ui.episode.finish.srt_page, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - class `SubtitleKind`: What a subtitle shows: each kind can be left out of the SRT on its own.
 - class `FinishScriptItem`: One thing of the script the subtitles can show.
@@ -379,7 +384,7 @@ The user's changes to the finished episode's subtitles, as in the Rushes' transc
 
 ## src/easy_saga/core/episode/finish/subtitle_timing.py
 The subtitles as an SRT shows them: cut to be read, on at most two short lines, shown long enough.
-- uses: audio.srt_file, core.common.configuration.sections, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
+- uses: audio.srt_file, core.common.configuration.sections, core.common.sentence_ends, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items
 - used by: ui.episode.finish.srt_page
 - functions: `build_srt_segments()`: The subtitles of the rows in the SRT (not cut, of a shown kind), in time order, timed and laid out; quick lines; `wrap_subtitle_text()`: The text on one line, or on two lines cut between words as near the middle as both fit.
 
@@ -758,12 +763,13 @@ Classify every line of a script into typed segments, using its format profile.
 ## src/easy_saga/core/episode/script/analysis/script_line_markers.py
 Simple checks on a line: heading, writer's note, direction look, direction over several lines.
 - uses: core.episode.script.analysis.direction_classification, core.episode.script.script_element_type, core.episode.script.script_line
-- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
+- used by: core.episode.finish.finish_script_items, core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier, core.episode.script.analysis.type_corrections
 - functions: `is_scene_heading()`: True for a heading: a Word heading style, or a short "Sequence 1"-like line.; `is_writer_note()`: True for a writer's comment line such as "// idea for later".; `is_enclosed_direction()`: True if the whole line is a direction: inside brackets/parentheses, or entirely italic.; `looks_like_direction()`: True if the line is enclosed/italic, or names a sound or a music ("Bruitage de porte").; `find_multiline_direction_lines()`: Indexes of the lines of directions written over several paragraphs: "[On voit…" … "…le canap’]".
+- constants: DIRECTION_ENCLOSURES
 
 ## src/easy_saga/core/episode/script/analysis/type_corrections.py
 User corrections of segment types ("this indication is really a sound design").
-- uses: core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.script_element_type, core.episode.script.script_line
+- uses: core.episode.script.analysis.script_line_markers, core.episode.script.classified_script, core.episode.script.line_anchor, core.episode.script.script_element_type, core.episode.script.script_line
 - used by: core.episode.script.analysis.ai_type_refinement, core.project.episode_state, core.project.project_model, core.project.project_storage, ui.episode.script.script_corrections, ui.episode.script.script_text_view
 - class `TypeCorrection`: The user's choice of type for a part of a line.
 - functions: `snap_range_to_text()`: Adjust a selected range: trim spaces, include brackets around a selected inside.; `apply_type_corrections()`: Return a copy of the analysis where the corrected ranges have the user's types.; `remove_corrections_overlapping()`: Return the corrections without those touching this range (back to the automatic type).; `type_corrections_to_json()`: Convert corrections to JSON-ready dictionaries.; `type_corrections_from_json()`: Rebuild saved corrections, dropping those whose line changed or which are malformed.
@@ -1437,7 +1443,7 @@ Turn short texts into vectors whose cosine similarity measures how close their m
 
 ## src/easy_saga/ml/transcript_sentences.py
 Cut a Whisper segment into its sentences, from the time of each word.
-- uses: audio.srt_file
+- uses: audio.srt_file, core.common.sentence_ends
 - used by: ml.speech_transcriber
 - class `TimedWord`: A word of a transcript with its time (seconds); its text keeps Whisper's leading space (" Comment", "-il").
 - functions: `split_into_sentences()`: One line per sentence of `words`, timed from its words (nothing when there are no words).

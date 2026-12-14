@@ -207,6 +207,21 @@ def test_angle_brackets_mark_directions_like_parentheses():
     assert classified_lines[5].segments[0].element_type == Type.SOUND_DESIGN
 
 
+def test_curly_brackets_in_a_dialog_mark_a_direction_too():
+    lines = [
+        ScriptLine(text="KAREN -- Bonjour."),
+        ScriptLine(text="SERVEUR -- Salut."),
+        ScriptLine(text="KAREN -- Ah {elle rit} merci."),
+        ScriptLine(text="SERVEUR -- De rien."),
+        ScriptLine(text="KAREN -- Au revoir."),
+    ]
+    _profile, classified_lines, _names = _classify(lines)
+
+    typed_inline = _typed_texts(lines, classified_lines[2])
+    assert [text for _type, text in typed_inline[2:]] == ["{elle rit}", "merci."]
+    assert typed_inline[2][0] != Type.DIALOG and typed_inline[3][0] == Type.DIALOG
+
+
 def _centered(text: str, is_bold: bool = False) -> ScriptLine:
     return ScriptLine(text=text, is_centered=True, is_bold=is_bold)
 

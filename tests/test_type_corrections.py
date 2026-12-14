@@ -67,6 +67,11 @@ def test_indication_corrected_to_sound_design(tmp_path: Path):
     assert _typed_texts(analyzed_script, 2) == [(Type.INDICATION, EXPLOSIONS_LINE)]  # original untouched
 
 
+def test_snap_range_includes_every_direction_bracket():
+    for line_text in ("<porte qui claque>", "{porte qui claque}", "[porte qui claque]"):
+        assert snap_range_to_text(line_text, 1, len(line_text) - 1) == (0, len(line_text))
+
+
 def test_correction_inside_dialog_splits_it(tmp_path: Path):
     analyzed_script = _analyze_sample(tmp_path)
     line_text = analyzed_script.loaded_script.lines[0].text

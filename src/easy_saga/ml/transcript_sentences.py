@@ -14,10 +14,9 @@ import re
 from dataclasses import dataclass
 
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.sentence_ends import is_sentence_end
 
-_SENTENCE_END_PATTERN = re.compile(r"[.?!…]+[\"'»”)\]]*$")
 _PUNCTUATION_ONLY_PATTERN = re.compile(r"^\W+$")
-_ABBREVIATIONS = frozenset({"m.", "mme.", "mlle.", "dr.", "mr.", "mrs.", "ms.", "st.", "vs.", "etc."})
 
 
 @dataclass(frozen=True)
@@ -34,16 +33,9 @@ def split_into_sentences(words: list[TimedWord]) -> list[SubtitleSegment]:
     sentences: list[list[TimedWord]] = [[]]
     for word in words:
         sentences[-1].append(word)
-        if _is_sentence_end(word.text):
+        if is_sentence_end(word.text):
             sentences.append([])
     return [_build_sentence_segment(sentence_words) for sentence_words in sentences if _has_spoken_word(sentence_words)]
-
-
-def _is_sentence_end(word_text: str) -> bool:
-    stripped_text = word_text.strip()
-    if stripped_text.lower() in _ABBREVIATIONS:
-        return False
-    return bool(_SENTENCE_END_PATTERN.search(stripped_text))
 
 
 def _is_punctuation_only(word_text: str) -> bool:
