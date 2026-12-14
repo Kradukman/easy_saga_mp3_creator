@@ -38,7 +38,7 @@ def export_to_reaper(library_folders: list[LibraryFolder], tagging: SoundTagging
     write_reaper_file_list(get_database_path(resource_folder), library_folders, tags_by_path)
     if is_database_registered(resource_folder):
         return ReaperExportState.READY
-    if is_reaper_running():
+    if is_reaper_running() is not False:  # running, or cannot be told: reaper.ini is left alone
         return ReaperExportState.CLOSE_REAPER
     register_database(resource_folder)
     return ReaperExportState.READY

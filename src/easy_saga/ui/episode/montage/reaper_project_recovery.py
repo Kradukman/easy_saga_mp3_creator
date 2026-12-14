@@ -14,11 +14,14 @@ from PySide6.QtCore import QCoreApplication, QDateTime, QLocale
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
 from easy_saga.core.episode.montage.reaper_backups import ProjectBackup, back_up_reaper_project
+from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
 
 
 def ask_reaper_project_path(parent: QWidget, title: str, start_folder: str) -> Path | None:
     """A Reaper project the user picks (None: cancelled)."""
-    chosen_path, _selected_filter = QFileDialog.getOpenFileName(parent, title, start_folder, _get_file_filter())
+    chosen_path, _selected_filter = QFileDialog.getOpenFileName(
+        parent, title, start_folder, get_reaper_project_filter()
+    )
     return Path(chosen_path) if chosen_path else None
 
 
@@ -56,7 +59,7 @@ def _choose_restored_path(parent: QWidget, project_path: Path) -> Path | None:
         parent,
         QCoreApplication.translate("ReaperProjectRecovery", "Restore the backup"),
         str(Path.home() / project_path.name),
-        _get_file_filter(),
+        get_reaper_project_filter(),
     )
     return Path(chosen_path) if chosen_path else None
 
@@ -71,7 +74,3 @@ def _confirm_replacement(parent: QWidget, restored_path: Path, backup: ProjectBa
         ).format(restored_path.name, backup_date),
     )
     return answer == QMessageBox.StandardButton.Yes
-
-
-def _get_file_filter() -> str:
-    return QCoreApplication.translate("ReaperProjectRecovery", "Reaper projects (*.rpp)")

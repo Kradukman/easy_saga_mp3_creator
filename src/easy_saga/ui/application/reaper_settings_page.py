@@ -6,6 +6,8 @@
 - **Follow the script with Reaper's playhead:** Script ▸ Script highlights the lines under the playhead, in the color
   chosen here.
 - **Reaper's folder:** where Reaper keeps its plugin lists and presets (the Plugins panel of Edit and Mix ▸ Characters).
+- **Reaper's program:** what Edit and Mix ▸ Open in Reaper opens projects with (where Reaper's installer puts it at
+  first); without it, the app the system gives `.rpp` files.
 """
 
 from PySide6.QtWidgets import (
@@ -33,9 +35,11 @@ from easy_saga.ui.common.reaper.reaper_osc_listener import (
 from easy_saga.ui.common.reaper.reaper_settings import (
     read_is_playhead_followed,
     read_playhead_color,
+    read_reaper_program,
     read_reaper_resource_folder,
     save_is_playhead_followed,
     save_playhead_color,
+    save_reaper_program,
     save_reaper_resource_folder,
 )
 from easy_saga.ui.common.retranslation import follow_changes
@@ -47,7 +51,7 @@ _HIGHEST_PORT = 65535
 
 
 class ReaperSettingsPage(QWidget):
-    """The OSC steps, port and status; the follow check box and its color; Reaper's folder."""
+    """The OSC steps, port and status; the follow check box and its color; Reaper's folder and program."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -73,6 +77,10 @@ class ReaperSettingsPage(QWidget):
         self.folder_label.setWordWrap(True)
         self.choose_folder_button = QPushButton()
         self.choose_folder_button.clicked.connect(self._on_choose_folder_clicked)
+        self.program_label = QLabel()
+        self.program_label.setWordWrap(True)
+        self.choose_program_button = QPushButton()
+        self.choose_program_button.clicked.connect(self._on_choose_program_clicked)
         self._lay_out()
         get_osc_listener().receiving_changed.connect(self.show_status)
         self.show_choices()
@@ -86,6 +94,7 @@ class ReaperSettingsPage(QWidget):
         self.follow_check_box.blockSignals(False)
         self.color_swatch.show_saved_color()
         self.folder_label.setText(str(read_reaper_resource_folder()))
+        self.program_label.setText(str(read_reaper_program()))
         self.show_status()
 
     def show_status(self) -> None:
@@ -133,14 +142,16 @@ class ReaperSettingsPage(QWidget):
         self.color_label.setText(self.tr("Highlight color:"))
         self.folder_title_label.setText(self.tr("Reaper's folder:"))
         self.choose_folder_button.setText(self.tr("Choose…"))
+        self.program_title_label.setText(self.tr("Reaper's program:"))
+        self.choose_program_button.setText(self.tr("Choose…"))
+        self.choose_program_button.setToolTip(self.tr("What Edit and Mix ▸ Open in Reaper opens projects with"))
         self.show_status()
 
     def _lay_out(self) -> None:
         self.port_label, self.status_title_label, self.listen_port_label = QLabel(), QLabel(), QLabel()
-        self.color_label, self.folder_title_label = QLabel(), QLabel()
-        folder_row = QHBoxLayout()
-        folder_row.addWidget(self.folder_label, stretch=1)
-        folder_row.addWidget(self.choose_folder_button)
+        self.color_label, self.folder_title_label, self.program_title_label = QLabel(), QLabel(), QLabel()
+        folder_row = _build_choice_row(self.folder_label, self.choose_folder_button)
+        program_row = _build_choice_row(self.program_label, self.choose_program_button)
         form_layout = QFormLayout()
         form_layout.addRow(self.port_label, self.port_spin_box)
         form_layout.addRow(self.listen_port_label, self.listen_port_spin_box)
@@ -150,6 +161,7 @@ class ReaperSettingsPage(QWidget):
         follow_layout.addRow(self.follow_check_box)
         follow_layout.addRow(self.color_label, self.color_swatch)
         follow_layout.addRow(self.folder_title_label, folder_row)
+        follow_layout.addRow(self.program_title_label, program_row)
         link_form_labels(follow_layout)
         page_layout = QVBoxLayout(self)
         spacing.apply_page_margins(page_layout)
@@ -174,3 +186,20 @@ class ReaperSettingsPage(QWidget):
         if chosen_folder:
             save_reaper_resource_folder(chosen_folder)
             self.folder_label.setText(chosen_folder)
+
+    def _on_choose_program_clicked(self) -> None:
+        # On macOS the file dialog lets the user pick an app (REAPER.app) as one file.
+        chosen_program, _selected_filter = QFileDialog.getOpenFileName(
+            self, self.tr("Choose Reaper's program"), str(read_reaper_program().parent)
+        )
+        if chosen_program:
+            save_reaper_program(chosen_program)
+            self.program_label.setText(chosen_program)
+
+
+def _build_choice_row(value_label: QLabel, choose_button: QPushButton) -> QHBoxLayout:
+    """A chosen path and its Choose… button, on one row."""
+    choice_row = QHBoxLayout()
+    choice_row.addWidget(value_label, stretch=1)
+    choice_row.addWidget(choose_button)
+    return choice_row

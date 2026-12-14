@@ -242,9 +242,14 @@ The values of the configuration files: a class per file, a class per table of th
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
-- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.reaper_project_tidying, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, i18n.translation_catalog, ml.model_result_cache, ui.episode.finish.srt_page, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
-- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
+- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.reaper_project_tidying, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, i18n.translation_catalog, ml.model_result_cache, ui.episode.finish.srt_page, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow, ui.episode.script.script_export_actions, ui.project_file_actions
+- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `make_safe_file_stem()`: `text` as a file name valid on every system: the characters Windows refuses become "-", the dots and spaces; `with_extension()`: `path` ending with `extension` (".rpp"): kept when it already does (any case), else the extension is added; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
+
+## src/easy_saga/core/common/path_keys.py
+One file path written two ways found equal: the key to compare paths that come from different programs.
+- used by: core.episode.script.playhead_lines
+- functions: `make_path_key()`: The path as compared: normalized, and lower case where the system ignores the case (Windows).
 
 ## src/easy_saga/core/common/sentence_ends.py
 Whether a word ends a sentence, one way for every feature.
@@ -523,7 +528,7 @@ The plugins of a Reaper project's tracks, read back with their settings, and wha
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
 - uses: core.common.file_writing, core.episode.montage.montage_model, core.reaper.reaper_envelopes, core.reaper.reaper_folders, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_text
-- used by: core.episode.montage.place_adding, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker
+- used by: core.episode.montage.place_adding, ui.common.reaper.reaper_file_filter, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets).; `write_montage_tracks()`: The lines of each track of these folders, in Reaper's order (a track's lines as a project read from disk holds; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
 - constants: REAPER_PROJECT_EXTENSION
@@ -1042,7 +1047,7 @@ When two character names are the same name, and where a name is written in a tex
 
 ## src/easy_saga/core/episode/script/playhead_lines.py
 The script's lines under Reaper's playhead: the dialog a heard clip plays, or what lies between two dialogs.
-- uses: core.common.text_folding, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.episode.script.line_types, core.reaper.reaper_project_clips
+- uses: core.common.path_keys, core.common.text_folding, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.episode.script.line_types, core.reaper.reaper_project_clips
 - used by: core.episode.montage.place_automation, ui.episode.script.playhead_follow
 - class `DialogClip`: A heard clip of the project and the dialog it plays (its first script line).
 - class `PlayheadLines`: The script lines to highlight: those of the dialogs played, or those between two dialogs.
@@ -1256,8 +1261,8 @@ A track's effects as Reaper writes them in a project: its `<FXCHAIN>` chunk.
 
 ## src/easy_saga/core/reaper/reaper_install.py
 Reaper on this computer: where it keeps its settings, plugin lists, presets and Media Explorer databases (its
-- used by: ui.application.sound_library.reaper_export, ui.common.reaper.reaper_settings
-- functions: `find_reaper_resource_folder()`: Where Reaper keeps its settings and plugin lists on this system (`sys.platform`, the home folder, the; `get_reaper_resource_folder()`: Reaper's resource folder on this computer (it may not exist: Reaper not installed).; `is_reaper_installed()`: True when the folder is Reaper's resource folder (it holds `reaper.ini`).; `is_reaper_running()`: Whether a Reaper process runs on this computer (False when it cannot be told).
+- used by: ui.application.sound_library.reaper_export, ui.common.reaper.reaper_settings, ui.episode.montage.open_in_reaper_button
+- functions: `find_reaper_resource_folder()`: Where Reaper keeps its settings and plugin lists on this system (`sys.platform`, the home folder, the; `get_reaper_resource_folder()`: Reaper's resource folder on this computer (it may not exist: Reaper not installed).; `is_reaper_installed()`: True when the folder is Reaper's resource folder (it holds `reaper.ini`).; `find_default_reaper_program()`: Where Reaper's installer puts the program on this system (`sys.platform`): the app on macOS, `reaper.exe` in; `get_default_reaper_program()`: Where Reaper's program usually is on this computer (it may not be there: installed elsewhere, or not at all).; `build_open_command()`: The command opening `project_path` with Reaper's `program`: on macOS an app is opened by `open -a`.; `is_reaper_running()`: Whether a Reaper process runs on this computer; None when it cannot be told (no process list command): the
 
 ## src/easy_saga/core/reaper/reaper_osc.py
 Reaper's OSC messages (Open Sound Control), as it sends them to a device set up in Preferences ▸ Control/OSC/web.
@@ -1559,10 +1564,11 @@ Settings ▸ Highlight: the colors given to the characters selected in a Script 
 Settings ▸ Reaper: how Reaper talks to the app, and what the app does with it.
 - uses: ui.common.accessible_names, ui.common.color_swatch, ui.common.hint_label, ui.common.reaper.reaper_osc_listener, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme, ui.common.theme.style_state
 - used by: ui.application.settings_dialog
-- class `ReaperSettingsPage`: The OSC steps, port and status; the follow check box and its color; Reaper's folder.
-  - methods: __init__, show_choices, show_status, retranslate (+3 private)
+- class `ReaperSettingsPage`: The OSC steps, port and status; the follow check box and its color; Reaper's folder and program.
+  - methods: __init__, show_choices, show_status, retranslate (+4 private)
 - connects: get_osc_listener().receiving_changed → self.show_status
 - connects: self.choose_folder_button.clicked → self._on_choose_folder_clicked
+- connects: self.choose_program_button.clicked → self._on_choose_program_clicked
 - connects: self.follow_check_box.toggled → save_is_playhead_followed
 - connects: self.listen_port_spin_box.valueChanged → save_reaper_listen_port
 - connects: self.port_spin_box.valueChanged → self._on_port_changed
@@ -2403,6 +2409,12 @@ The microphone heard as phrases and transcribed live, shared by every dictation 
 ## src/easy_saga/ui/common/reaper/__init__.py
 What every feature shares to talk to Reaper on this computer: its folder setting, its OSC listener (the playhead).
 
+## src/easy_saga/ui/common/reaper/reaper_file_filter.py
+The file type of Reaper projects in the file dialogs, one way for every dialog (Edit and Mix, Script's playhead).
+- uses: core.episode.montage.reaper_project
+- used by: ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_recovery, ui.episode.script.playhead_follow
+- functions: `get_reaper_project_filter()`: The translated file type, "Reaper projects (*.rpp *.RPP)".
+
 ## src/easy_saga/ui/common/reaper/reaper_osc_listener.py
 Reaper's playhead, heard live: the OSC messages Reaper sends to this computer (`core/reaper/reaper_osc.py`).
 - uses: core.reaper.reaper_osc, ui.common.reaper.reaper_settings
@@ -2418,11 +2430,11 @@ Reaper's playhead, heard live: the OSC messages Reaper sends to this computer (`
 ## src/easy_saga/ui/common/reaper/reaper_settings.py
 The settings about Reaper on this computer (QSettings `reaper/…`, Settings ▸ Reaper): its resource folder (where its
 - uses: core.reaper.reaper_install, ui.common.theme.active_theme
-- used by: ui.application.reaper_settings_page, ui.application.sound_library.reaper_export, ui.common.reaper.reaper_osc_listener, ui.episode.montage.montage_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chains_tab, ui.episode.script.playhead_follow
+- used by: ui.application.reaper_settings_page, ui.application.sound_library.reaper_export, ui.common.reaper.reaper_osc_listener, ui.episode.montage.montage_tab, ui.episode.montage.open_in_reaper_button, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chains_tab, ui.episode.script.playhead_follow
 - class `_ReaperSettingsNotifier`
   - signals: changed()
-- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.; `save_reaper_resource_folder()`: Save Reaper's resource folder.; `get_reaper_settings_notifier()`: The object telling every Script tab that following or its color changed.; `read_is_playhead_followed()`: Whether Script ▸ Script follows Reaper's playhead (off until the user turns it on in Settings ▸ Reaper).; `save_is_playhead_followed()`: Save whether the script follows Reaper's playhead, and tell the app.; `read_playhead_color()`: The color of the script's lines under Reaper's playhead ("#rrggbb"): the user's, else the theme's warning; `save_playhead_color()`: Save the color of Reaper's playhead in the script, and tell the app.
-- constants: REAPER_RESOURCE_FOLDER_SETTING, REAPER_FOLLOW_PLAYHEAD_SETTING, REAPER_PLAYHEAD_COLOR_SETTING
+- functions: `read_reaper_resource_folder()`: Reaper's resource folder: the one the user chose, else where Reaper keeps it on this system.; `save_reaper_resource_folder()`: Save Reaper's resource folder.; `read_reaper_program()`: Reaper's program: the one the user chose, else where its installer puts it on this system.; `save_reaper_program()`: Save Reaper's program (an app on macOS, reaper.exe on Windows, the reaper file on Linux).; `get_reaper_settings_notifier()`: The object telling every Script tab that following or its color changed.; `read_is_playhead_followed()`: Whether Script ▸ Script follows Reaper's playhead (off until the user turns it on in Settings ▸ Reaper).; `save_is_playhead_followed()`: Save whether the script follows Reaper's playhead, and tell the app.; `read_playhead_color()`: The color of the script's lines under Reaper's playhead ("#rrggbb"): the user's, else the theme's warning; `save_playhead_color()`: Save the color of Reaper's playhead in the script, and tell the app.
+- constants: REAPER_RESOURCE_FOLDER_SETTING, REAPER_PROGRAM_SETTING, REAPER_FOLLOW_PLAYHEAD_SETTING, REAPER_PLAYHEAD_COLOR_SETTING
 
 ## src/easy_saga/ui/common/recording_setup_panel.py
 Setups to review: is "VO" (or "au téléphone") a recording setup of this character?
@@ -3059,7 +3071,7 @@ Edit and Mix, the feature of an episode: its tabs, Characters (the plugins of ea
 
 ## src/easy_saga/ui/episode/montage/montage_tab.py
 Edit and Mix ▸ Before: generate the rough montage of an episode's rushes as a Reaper project.
-- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.script_places, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.au_factory_presets, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices, ui.episode.montage.open_in_reaper_button
+- uses: audio.audio_file_info, core.common.file_writing, core.episode.montage.montage_model, core.episode.montage.montage_plan, core.episode.montage.montage_sound_cues, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.script_places, core.episode.rushes.rush_gain, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.project.recording_setups, core.reaper.au_factory_presets, core.reaper.reaper_plugins, core.reaper.reaper_presets, ui.common.docking.dockable_area, ui.common.hint_label, ui.common.montage_color_buttons, ui.common.montage_places_choices, ui.common.montage_settings, ui.common.reaper.reaper_file_filter, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.theme.spacing, ui.common.theme.style_state, ui.episode.montage.montage_names, ui.episode.montage.montage_takes_choices, ui.episode.montage.open_in_reaper_button
 - used by: ui.episode.episode_page, ui.episode.episode_preparation, ui.episode.montage.montage_section, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow
 - class `MontageInputs`: What the montage is made from, as the episode has it now.
 - class `MontageTab`: The montage's choices (Rushes, Sound design), a button that writes it as a Reaper project, and what it wrote.
@@ -3103,7 +3115,7 @@ Edit and Mix ▸ Ongoing: tidy the Reaper project of an episode being edited.
 
 ## src/easy_saga/ui/episode/montage/open_in_reaper_button.py
 Edit and Mix's "Open in Reaper" button: Before's (once a project is generated) and Ongoing's (the project open).
-- uses: ui.common.retranslation
+- uses: core.reaper.reaper_install, ui.common.reaper.reaper_settings, ui.common.retranslation
 - used by: ui.episode.montage.montage_tab, ui.episode.montage.ongoing_montage_tab
 - class `OpenInReaperButton`: Opens its project in Reaper; hidden without one.
   - methods: __init__, show_project, retranslate (+1 private)
@@ -3194,7 +3206,7 @@ Choosing the Reaper project a tab of Edit and Mix works on (Ongoing, Mapping): C
 
 ## src/easy_saga/ui/episode/montage/reaper_project_recovery.py
 Finding a Reaper project again from Edit and Mix ▸ Ongoing: choosing one (Choose…, Browse… for a project that is
-- uses: core.episode.montage.reaper_backups
+- uses: core.episode.montage.reaper_backups, ui.common.reaper.reaper_file_filter
 - used by: ui.episode.montage.reaper_project_picker
 - functions: `ask_reaper_project_path()`: A Reaper project the user picks (None: cancelled).; `restore_backup()`: Copy `backup` back to `project_path` (or where the user chooses when its folder is gone); the restored path, or
 
@@ -3904,7 +3916,7 @@ Livetyping: the 🎤 Livetyping button of the Script tab's tools row, and the di
 
 ## src/easy_saga/ui/episode/script/playhead_follow.py
 Script ▸ Script follows Reaper's playhead: the lines Reaper plays are highlighted while it plays.
-- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.character_highlight, core.episode.script.playhead_lines, core.reaper.reaper_project_clips, core.reaper.reaper_project_files, core.reaper.reaper_project_reading, ui.common.reaper.reaper_osc_listener, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.text_view_selections, ui.common.theme.style_state
+- uses: core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.character_highlight, core.episode.script.playhead_lines, core.reaper.reaper_project_clips, core.reaper.reaper_project_files, core.reaper.reaper_project_reading, ui.common.reaper.reaper_file_filter, ui.common.reaper.reaper_osc_listener, ui.common.reaper.reaper_settings, ui.common.retranslation, ui.common.text_view_selections, ui.common.theme.style_state
 - used by: ui.episode.script.script_tab_widgets
 - class `PlayheadFollow`: The Follow Reaper bar of Script ▸ Script, and the highlight of the lines Reaper plays.
   - signals: followed_project_changed(), reaper_settings_requested()
@@ -3992,13 +4004,13 @@ The Script feature's pages opened elsewhere (text, lists, Characters view): thei
 
 ## src/easy_saga/ui/episode/script/script_export_actions.py
 Export the script of an episode: the export dialog (whole script, scenes, a character's lines), in a format.
-- uses: core.episode.script.editing.docx_writer, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.text_format, ui.episode.script.editor.pdf_export, ui.episode.script.script_export_dialog
+- uses: core.common.file_writing, core.episode.script.editing.docx_writer, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.text_format, ui.episode.script.editor.pdf_export, ui.episode.script.script_export_dialog
 - used by: ui.episode.script.script_loading, ui.episode.script.script_tab
 - class `ExportedScript`: What the export reads from the Script tab.
   - methods: flush_pending_edits, get_title, get_source_format, get_character_names, list_current_elements, list_speakers_of_element, get_pdf_look
 - class `ScriptExportActions`: File ▸ Export… and the "Export…" right-clicks of the scenes and characters.
   - signals: export_path_changed()
-  - methods: __init__, open_export_dialog, export_scenes, export_character, export_fountain (+6 private)
+  - methods: __init__, open_export_dialog, export_scenes, export_character, export_fountain (+7 private)
 - constants: LAST_SCRIPT_FOLDER_SETTING, FOUNTAIN_EXTENSION
 
 ## src/easy_saga/ui/episode/script/script_export_dialog.py
@@ -4581,7 +4593,7 @@ The open project: its folder, global characters and layouts, what changed, and s
 
 ## src/easy_saga/ui/project_file_actions.py
 File ▸ New / Open / Open recent / Save project: the dialogs and messages around the project folder (a .esaga folder).
-- uses: core.project.project_storage, ui.project_controller, ui.recent_projects
+- uses: core.common.file_writing, core.project.project_storage, ui.project_controller, ui.recent_projects
 - used by: ui.character_rename_flow, ui.main_window
 - class `ProjectFileActions`: New, open, save, save as, the question about unsaved changes, reopening the last project.
   - signals: project_shown()

@@ -2565,118 +2565,113 @@
 <context>
     <name>MontageTab</name>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="164"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="165"/>
         <source>No clip of the rushes is linked to a dialog yet: analyse the rushes in the Rushes tab.</source>
         <translation>Aucun clip des rushes n’est encore relié à un dialogue : analysez les rushes dans l’onglet Rushes.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="176"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
         <source>Cannot write the montage</source>
         <translation>Impossible d’écrire le montage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="177"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="178"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="182"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="183"/>
         <source>Written: {0}
 {1}</source>
         <translation>Écrit : {0}
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="185"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="186"/>
         <source>Presets not found in Reaper&apos;s folder (default settings used): {0}</source>
         <translation>Préréglages introuvables dans le dossier de Reaper (réglages par défaut utilisés) : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="202"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="203"/>
         <source>A Characters folder with a folder per character (and per setup), with its good takes, bad takes and improvisations (the kinds checked below): in a folder per kind, or on plain tracks where each clip has its kind&apos;s color and name (&quot;Good: …&quot;). Every take of a dialog starts at the same time; only the first track is heard: keep the take you like. Or a track per rush, each clip at its time in the rush, with the other clips too if you like (not a take, outtakes, bloopers).</source>
         <translation>Un dossier Personnages avec un dossier par personnage (et par réglage), avec ses bonnes prises, ses prises ratées et ses improvisations (les types cochés ci-dessous) : dans un dossier par type, ou sur des pistes simples où chaque clip a la couleur et le nom de son type (« Bonne : … »). Toutes les prises d’un dialogue commencent au même moment ; seule la première piste est audible : gardez la prise que vous préférez. Ou une piste par rush, chaque clip à son moment dans le rush, avec aussi les autres clips si vous le souhaitez (hors prise, chutes, bêtisier).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="158"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="159"/>
         <source>No clip of the rushes is linked to a dialog yet (analyse the rushes in the Rushes tab) and no sound is to use (Sound design tab).</source>
         <translation>Aucun clip des rushs n’est encore lié à un dialogue (analysez les rushs dans l’onglet Rushs) et aucun son n’est à utiliser (onglet Sound design).</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="195"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="402"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="196"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="403"/>
         <source>Edit and Mix</source>
         <translation>Montage et mixage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="197"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="198"/>
         <source>A rough montage of the episode for Reaper, in the order of the script, from what is chosen below.</source>
         <translation>Un premier montage de l’épisode pour Reaper, dans l’ordre du script, à partir de ce qui est choisi ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="199"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="200"/>
         <source>Rushes</source>
         <translation>Rushs</translation>
     </message>
     <message>
         <location filename="../ui/episode/montage/montage_names.py" line="26"/>
-        <location filename="../ui/episode/montage/montage_tab.py" line="216"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="217"/>
         <source>Sound design</source>
         <translation>Sound design</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="209"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="210"/>
         <source>Set plugins on character folder track</source>
         <translation>Placer les plugins sur la piste dossier du personnage</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="212"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="213"/>
         <source>Each character&apos;s plugins on its folder track, and each setup&apos;s on its setup folder: chosen in Edit and Mix ▸ Characters. Reaper loads them with their default settings.</source>
         <translation>Les plugins de chaque personnage sur sa piste dossier, et ceux de chaque réglage sur son dossier de réglage : choisis dans Montage et mixage ▸ Personnages. Reaper les charge avec leurs réglages par défaut.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="219"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="220"/>
         <source>A Sound design folder with the sounds to use of each sound of the script (Sound design tab). Each sound takes its place between the dialogs; its sounds start together, one track each: only Sound 1 is heard.</source>
         <translation>Un dossier Sound design avec les sons à utiliser de chaque son du script (onglet Sound design). Chaque son prend sa place entre les dialogues ; ses sons commencent ensemble, une piste chacun : seul Son 1 est audible.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="224"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="225"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="226"/>
         <source>Places</source>
         <translation>Lieux</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="228"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="229"/>
         <source>Each place of the script (Edit and Mix ▸ Places) gets a container with its plugins, named after it: its effects play while the montage is in that place and are bypassed elsewhere. Not with a track per rush, whose clips do not follow the script.</source>
         <translation>Chaque lieu du script (Montage et mixage ▸ Lieux) reçoit un conteneur portant son nom avec ses plugins : ses effets jouent tant que le montage est dans ce lieu et sont contournés ailleurs. Pas avec une piste par rush, dont les clips ne suivent pas le script.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="233"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="234"/>
         <source>Generate Reaper project…</source>
         <translation>Générer le projet Reaper…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="250"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="251"/>
         <source>No backup: {0}</source>
         <translation>Pas de sauvegarde : {0}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="264"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="265"/>
         <source>Generate Reaper project</source>
         <translation>Générer le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="266"/>
-        <source>Reaper projects (*.rpp)</source>
-        <translation>Projets Reaper (*.rpp)</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="384"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="385"/>
         <source>{0}; {1} places</source>
         <translation>{0} ; {1} lieux</translation>
     </message>
@@ -2742,12 +2737,12 @@
         <translation>ambiance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="374"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="375"/>
         <source>{0} characters, {1} clips on {2} tracks</source>
         <translation>{0} personnages, {1} clips sur {2} pistes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/montage_tab.py" line="379"/>
+        <location filename="../ui/episode/montage/montage_tab.py" line="380"/>
         <source>{0}, of which {1} sounds</source>
         <translation>{0}, dont {1} sons</translation>
     </message>
@@ -3205,19 +3200,19 @@ Sauvegarde : {4}</translation>
 <context>
     <name>OpenInReaperButton</name>
     <message>
-        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="35"/>
-        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="43"/>
-        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="50"/>
+        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="39"/>
+        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="47"/>
+        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="54"/>
         <source>Open in Reaper</source>
         <translation>Ouvrir dans Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="43"/>
+        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="47"/>
         <source>{0} no longer exists.</source>
         <translation>{0} n&apos;existe plus.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="51"/>
+        <location filename="../ui/episode/montage/open_in_reaper_button.py" line="55"/>
         <source>No application opens Reaper projects on this computer: is Reaper installed?</source>
         <translation>Aucune application n&apos;ouvre les projets Reaper sur cet ordinateur : Reaper est-il installé ?</translation>
     </message>
@@ -3524,67 +3519,62 @@ Sauvegarde : {2}</translation>
 <context>
     <name>PlayheadFollow</name>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="148"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="149"/>
         <source>Read: {0} ({1})</source>
         <translation>Lu : {0} ({1})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="171"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="172"/>
         <source>Go to the dialog in Reaper</source>
         <translation>Aller à la réplique dans Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="182"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="183"/>
         <source>Choose the Reaper project to follow, in the bar above the script</source>
         <translation>Choisissez le projet Reaper à suivre, dans la barre au-dessus du script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="184"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="185"/>
         <source>Not a dialog</source>
         <translation>Pas une réplique</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="186"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="187"/>
         <source>This dialog has no heard clip in the Reaper project</source>
         <translation>Cette réplique n’a aucun clip entendu dans le projet Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="194"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="195"/>
         <source>Follow Reaper:</source>
         <translation>Suivre Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="195"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="196"/>
         <source>Open Settings ▸ Reaper</source>
         <translation>Ouvrir Réglages ▸ Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="225"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="226"/>
         <source>Choose the project…</source>
         <translation>Choisir le projet…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="229"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="230"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="237"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="238"/>
         <source>Reaper project to follow</source>
         <translation>Projet Reaper à suivre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="237"/>
-        <source>Reaper projects (*.rpp)</source>
-        <translation>Projets Reaper (*.rpp)</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="253"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="254"/>
         <source>Nothing comes from Reaper yet: set up its OSC (click)</source>
         <translation>Rien ne vient encore de Reaper : configurez son OSC (cliquez)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="255"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="256"/>
         <source>Choose the Reaper project to follow</source>
         <translation>Choisissez le projet Reaper à suivre</translation>
     </message>
@@ -3897,54 +3887,59 @@ Sauvegarde : {2}</translation>
 <context>
     <name>ProjectFileActions</name>
     <message>
-        <location filename="../ui/project_file_actions.py" line="34"/>
+        <location filename="../ui/project_file_actions.py" line="35"/>
         <source>Untitled project</source>
         <translation>Projet sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="42"/>
+        <location filename="../ui/project_file_actions.py" line="43"/>
         <source>Open project (a .esaga folder)</source>
         <translation>Ouvrir un projet (dossier .esaga)</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="52"/>
+        <location filename="../ui/project_file_actions.py" line="53"/>
         <source>No recent projects</source>
         <translation>Aucun projet récent</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="60"/>
+        <location filename="../ui/project_file_actions.py" line="61"/>
         <source>Clear menu</source>
         <translation>Effacer la liste</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="71"/>
-        <location filename="../ui/project_file_actions.py" line="78"/>
+        <location filename="../ui/project_file_actions.py" line="72"/>
+        <location filename="../ui/project_file_actions.py" line="79"/>
         <source>Cannot open project</source>
         <translation>Impossible d’ouvrir le projet</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="71"/>
+        <location filename="../ui/project_file_actions.py" line="72"/>
         <source>{0} is not a project folder.</source>
         <translation>{0} n’est pas un dossier de projet.</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="79"/>
+        <location filename="../ui/project_file_actions.py" line="80"/>
         <source>{0} could not be read:
 {1}</source>
         <translation>{0} n’a pas pu être lu :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="84"/>
+        <location filename="../ui/project_file_actions.py" line="85"/>
         <source>Damaged episodes</source>
         <translation>Épisodes endommagés</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="85"/>
+        <location filename="../ui/project_file_actions.py" line="86"/>
         <source>These episode files could not be read and were left out:
 {0}</source>
         <translation>Ces fichiers d’épisode n’ont pas pu être lus et ont été ignorés :
 {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/project_file_actions.py" line="107"/>
+        <source>Project</source>
+        <translation>Projet</translation>
     </message>
     <message>
         <location filename="../ui/project_file_actions.py" line="111"/>
@@ -3957,40 +3952,40 @@ Sauvegarde : {2}</translation>
         <translation>Projets Easy Saga (*{0})</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="122"/>
-        <location filename="../ui/project_file_actions.py" line="148"/>
+        <location filename="../ui/project_file_actions.py" line="120"/>
+        <location filename="../ui/project_file_actions.py" line="146"/>
         <source>Cannot save project</source>
         <translation>Impossible d’enregistrer le projet</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="123"/>
+        <location filename="../ui/project_file_actions.py" line="121"/>
         <source>{0} is a file, not a project folder.</source>
         <translation>{0} est un fichier, pas un dossier de projet.</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="136"/>
+        <location filename="../ui/project_file_actions.py" line="134"/>
         <source>Unsaved project</source>
         <translation>Projet non enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="137"/>
+        <location filename="../ui/project_file_actions.py" line="135"/>
         <source>Save the project “{0}”?</source>
         <translation>Enregistrer le projet « {0} » ?</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="148"/>
+        <location filename="../ui/project_file_actions.py" line="146"/>
         <source>The project could not be written:
 {0}</source>
         <translation>Le projet n’a pas pu être écrit :
 {0}</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="150"/>
+        <location filename="../ui/project_file_actions.py" line="148"/>
         <source>Project saved</source>
         <translation>Projet enregistré</translation>
     </message>
     <message>
-        <location filename="../ui/project_file_actions.py" line="159"/>
+        <location filename="../ui/project_file_actions.py" line="157"/>
         <source>Automatic save failed: {0}</source>
         <translation>L’enregistrement automatique a échoué : {0}</translation>
     </message>
@@ -4039,6 +4034,14 @@ Sauvegarde : {2}</translation>
     </message>
 </context>
 <context>
+    <name>ReaperFileFilter</name>
+    <message>
+        <location filename="../ui/common/reaper/reaper_file_filter.py" line="15"/>
+        <source>Reaper projects ({0})</source>
+        <translation>Projets Reaper ({0})</translation>
+    </message>
+</context>
+<context>
     <name>ReaperProjectPicker</name>
     <message>
         <location filename="../ui/episode/montage/reaper_project_picker.py" line="89"/>
@@ -4071,116 +4074,127 @@ Sauvegarde : {2}</translation>
 <context>
     <name>ReaperProjectRecovery</name>
     <message>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="42"/>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="57"/>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="68"/>
+        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="45"/>
+        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="60"/>
+        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="71"/>
         <source>Restore the backup</source>
         <translation>Restaurer la sauvegarde</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="43"/>
+        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="46"/>
         <source>{0} could not be restored:
 {1}</source>
         <translation>{0} n&apos;a pas pu être restauré :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="69"/>
+        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="72"/>
         <source>Replace {0} with the backup of {1}? The project as it is now is backed up first.</source>
         <translation>Remplacer {0} par la sauvegarde du {1} ? Le projet tel qu&apos;il est maintenant est d&apos;abord sauvegardé.</translation>
-    </message>
-    <message>
-        <location filename="../ui/episode/montage/reaper_project_recovery.py" line="77"/>
-        <source>Reaper projects (*.rpp)</source>
-        <translation>Projets Reaper (*.rpp)</translation>
     </message>
 </context>
 <context>
     <name>ReaperSettingsPage</name>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="95"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="104"/>
         <source>Port {0} can&apos;t be opened (another program uses it?): {1}</source>
         <translation>Le port {0} ne peut pas être ouvert (un autre programme l&apos;utilise ?) : {1}</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="99"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="108"/>
         <source>Receiving Reaper&apos;s playhead.</source>
         <translation>La tête de lecture de Reaper est reçue.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="101"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="110"/>
         <source>Listening on port {0}: nothing from Reaper yet. Press play in Reaper to check.</source>
         <translation>À l&apos;écoute sur le port {0} : rien de Reaper pour l&apos;instant. Lancez la lecture dans Reaper pour vérifier.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="105"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="114"/>
         <source>Not listening: turn on &quot;Follow the script&quot; below.</source>
         <translation>Pas à l&apos;écoute : activez « Suivre le script » ci-dessous.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="109"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="118"/>
         <source>Reaper&apos;s playhead (OSC)</source>
         <translation>Tête de lecture de Reaper (OSC)</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="112"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="121"/>
         <source>Once in Reaper: Preferences ▸ Control/OSC/web ▸ Add. Control surface mode: OSC (Open Sound Control); pattern config: Default; mode: Configure device IP + local port; device IP: 127.0.0.1; device port: the first port below; local listen port: the second port below. OK, then OK.</source>
         <translation>Une fois dans Reaper : Préférences ▸ Control/OSC/web ▸ Add. Control surface mode : OSC (Open Sound Control) ; Pattern config : Default ; Mode : Configure device IP + local port ; Device IP : 127.0.0.1 ; Device port : le premier port ci-dessous ; Local listen port : le second port ci-dessous. OK, puis OK.</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="117"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="126"/>
         <source>Port Reaper sends to:</source>
         <translation>Port vers lequel Reaper envoie :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="118"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="127"/>
         <source>Port Reaper listens on:</source>
         <translation>Port où Reaper écoute :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="121"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="130"/>
         <source>Reaper&apos;s &quot;local listen port&quot;: where the app sends the playhead (Script ▸ Go to the dialog in Reaper)</source>
         <translation>Le « local listen port » de Reaper : là où l’app envoie la tête de lecture (Script ▸ Aller à la réplique dans Reaper)</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="124"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="133"/>
         <source>Status:</source>
         <translation>État :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="125"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="134"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="126"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="135"/>
         <source>Follow the script with Reaper&apos;s playhead</source>
         <translation>Suivre le script avec la tête de lecture de Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="129"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="138"/>
         <source>Script ▸ Script highlights the dialog Reaper plays, and between two dialogs the indications, sounds, music, places and notes between them</source>
         <translation>Script ▸ Script surligne la réplique que Reaper lit, et entre deux répliques les indications, sons, musiques, lieux et notes entre elles</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="133"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="142"/>
         <source>Highlight color:</source>
         <translation>Couleur de surlignage :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="134"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="143"/>
         <source>Reaper&apos;s folder:</source>
         <translation>Dossier de Reaper :</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="135"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="144"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="146"/>
         <source>Choose…</source>
         <translation>Choisir…</translation>
     </message>
     <message>
-        <location filename="../ui/application/reaper_settings_page.py" line="172"/>
+        <location filename="../ui/application/reaper_settings_page.py" line="145"/>
+        <source>Reaper&apos;s program:</source>
+        <translation>Programme de Reaper :</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/reaper_settings_page.py" line="147"/>
+        <source>What Edit and Mix ▸ Open in Reaper opens projects with</source>
+        <translation>Ce qu&apos;utilise Montage et mixage ▸ Ouvrir dans Reaper pour ouvrir les projets</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/reaper_settings_page.py" line="184"/>
         <source>Choose Reaper&apos;s folder</source>
         <translation>Choisir le dossier de Reaper</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/reaper_settings_page.py" line="193"/>
+        <source>Choose Reaper&apos;s program</source>
+        <translation>Choisir le programme de Reaper</translation>
     </message>
 </context>
 <context>
@@ -4970,76 +4984,75 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptExportActions</name>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="132"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="133"/>
         <source>Export script</source>
         <translation>Exporter le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="134"/>
-        <location filename="../ui/episode/script/script_export_actions.py" line="215"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="135"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="214"/>
         <source>Fountain scripts (*.fountain)</source>
         <translation>Scripts Fountain (*.fountain)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="175"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="174"/>
         <source>Cannot export script</source>
         <translation>Impossible d’exporter le script</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="176"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="175"/>
         <source>{0} could not be written:
 {1}</source>
         <translation>{0} n’a pas pu être écrit :
 {1}</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="192"/>
-        <location filename="../ui/episode/script/script_export_actions.py" line="234"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="237"/>
         <source>Untitled</source>
         <translation>Sans titre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="196"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="195"/>
         <source>scenes</source>
         <translation>scènes</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="214"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="213"/>
         <source>PDF files (*.pdf)</source>
         <translation>Fichiers PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="216"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="215"/>
         <source>Word documents (*.docx)</source>
         <translation>Documents Word (*.docx)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="217"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="216"/>
         <source>LibreOffice documents (*.odt)</source>
         <translation>Documents LibreOffice (*.odt)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="218"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="217"/>
         <source>Rich Text documents (*.rtf)</source>
         <translation>Documents texte enrichi (*.rtf)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="219"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="218"/>
         <source>Final Draft scripts (*.fdx)</source>
         <translation>Scripts Final Draft (*.fdx)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="220"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="219"/>
         <source>Text files (*.txt)</source>
         <translation>Fichiers texte (*.txt)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="221"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="220"/>
         <source>Markdown files (*.md)</source>
         <translation>Fichiers Markdown (*.md)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_export_actions.py" line="200"/>
+        <location filename="../ui/episode/script/script_export_actions.py" line="199"/>
         <source>Export</source>
         <translation>Exporter</translation>
     </message>
@@ -5914,49 +5927,49 @@ Ou déposez des scripts ici ({0}) : chacun devient un épisode.</translation>
 <context>
     <name>SimilarClipsTable</name>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="69"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="70"/>
         <source>not linked</source>
         <translation>non lié</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="64"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="65"/>
         <source>Similarity</source>
         <translation>Ressemblance</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="74"/>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="80"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="75"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="81"/>
         <source>Play</source>
         <translation>Lecture</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="75"/>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="82"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="76"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="83"/>
         <source>Link here</source>
         <translation>Lier ici</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="95"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="96"/>
         <source>Join these lines into one, then make it a take of this dialog</source>
         <translation>Joindre ces lignes en une seule, puis en faire une prise de ce dialogue</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="56"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="57"/>
         <source>Rush</source>
         <translation>Rush</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="58"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="59"/>
         <source>Start</source>
         <translation>Début</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="62"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="63"/>
         <source>Text</source>
         <translation>Texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="69"/>
+        <location filename="../ui/episode/rushes/characters/similar_clips_table.py" line="70"/>
         <source>Linked to</source>
         <translation>Lié à</translation>
     </message>

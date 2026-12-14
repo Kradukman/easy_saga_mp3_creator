@@ -17,6 +17,7 @@ A clip linked to no dialog (music, ambiance, a sound) does not count.
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
+from easy_saga.core.common.path_keys import make_path_key
 from easy_saga.core.common.text_folding import fold_text
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, resolve_clip_link
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
@@ -49,11 +50,12 @@ def map_dialog_clips(
     clips: Sequence[ProjectClip], transcripts: Sequence[RushTranscript], dialog_lines: Sequence[DialogLine]
 ) -> list[DialogClip]:
     """The heard clips that play a dialog, with it, in project order."""
-    transcripts_by_path = {transcript.rush_path: transcript for transcript in transcripts}
+    # Reaper may write a rush's path another way than the app (on Windows: case, separators): compared by key.
+    transcripts_by_path = {make_path_key(transcript.rush_path): transcript for transcript in transcripts}
     dialog_texts = {dialog_line.line_index: dialog_line.text for dialog_line in dialog_lines}
     dialog_clips = []
     for clip in clips:
-        line_index = _find_dialog_by_rush(clip, transcripts_by_path.get(clip.source_path), dialog_texts)
+        line_index = _find_dialog_by_rush(clip, transcripts_by_path.get(make_path_key(clip.source_path)), dialog_texts)
         if line_index is None:
             line_index = _find_dialog_by_name(clip.name, dialog_lines)
         if line_index is not None:

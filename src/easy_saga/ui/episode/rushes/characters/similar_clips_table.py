@@ -4,6 +4,7 @@ as buttons on each row and in its right-click menu. Lines that seem to be one ta
 here joins them first. A `DataTable` (`ui/common/tables/`): resizable columns, sortable, Cmd/Ctrl+C."""
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QPushButton, QWidget
@@ -53,7 +54,7 @@ class SimilarClipsTable(DataTable):
 
     def _build_columns(self) -> list[TableColumn]:
         return [
-            TableColumn(lambda: self.tr("Rush"), lambda clip: clip.rush_path.rsplit("/", 1)[-1]),
+            TableColumn(lambda: self.tr("Rush"), lambda clip: Path(clip.rush_path).name),
             TableColumn(
                 lambda: self.tr("Start"),
                 lambda clip: format_time_code(clip.start_seconds),

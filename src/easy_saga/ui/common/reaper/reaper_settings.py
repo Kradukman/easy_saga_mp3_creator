@@ -1,12 +1,13 @@
 """The settings about Reaper on this computer (QSettings `reaper/…`, Settings ▸ Reaper): its resource folder (where its
-plugin lists and presets are), whether Script ▸ Script follows its playhead and in which color (a change is told by
-`get_reaper_settings_notifier().changed`). The OSC port is in `reaper_osc_listener.py`."""
+plugin lists and presets are), its program (Edit and Mix ▸ Open in Reaper opens projects with it), whether
+Script ▸ Script follows its playhead and in which color (a change is told by `get_reaper_settings_notifier().changed`).
+The OSC port is in `reaper_osc_listener.py`."""
 
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, Signal
 
-from easy_saga.core.reaper.reaper_install import get_reaper_resource_folder
+from easy_saga.core.reaper.reaper_install import get_default_reaper_program, get_reaper_resource_folder
 from easy_saga.ui.common.theme.active_theme import current_tokens
 
 REAPER_RESOURCE_FOLDER_SETTING = "reaper/resource_folder"
@@ -23,6 +24,22 @@ def read_reaper_resource_folder() -> Path:
 def save_reaper_resource_folder(folder: str) -> None:
     """Save Reaper's resource folder."""
     QSettings().setValue(REAPER_RESOURCE_FOLDER_SETTING, folder)
+
+
+REAPER_PROGRAM_SETTING = "reaper/program"
+
+
+def read_reaper_program() -> Path:
+    """Reaper's program: the one the user chose, else where its installer puts it on this system."""
+    chosen_program = QSettings().value(REAPER_PROGRAM_SETTING, "", str)
+    if chosen_program:
+        return Path(chosen_program)
+    return get_default_reaper_program()
+
+
+def save_reaper_program(program: str) -> None:
+    """Save Reaper's program (an app on macOS, reaper.exe on Windows, the reaper file on Linux)."""
+    QSettings().setValue(REAPER_PROGRAM_SETTING, program)
 
 
 REAPER_FOLLOW_PLAYHEAD_SETTING = "reaper/follow_playhead"

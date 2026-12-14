@@ -866,8 +866,10 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
 ## Shared core — `core/common/` (no Qt; `audio/` and `ml/` may use it too)
 - `text_folding.py` (accents, œ/æ/ß, words), `file_writing.py` (written whole: project, transcripts, library list,
   Reaper list, AI cache, waveform cache; `read_json_or_none`; `format_file_date` for dated copies: configuration
-  history, Reaper backups; `find_free_path`), `vectors.py` (`normalize`, `normalize_rows`, `dot`),
-  `spelling_dictionaries.py` (loaded once).
+  history, Reaper backups; `find_free_path`; `make_safe_file_stem` / `with_extension`: file names from the user's text,
+  valid on every system), `vectors.py` (`normalize`, `normalize_rows`, `dot`), `spelling_dictionaries.py` (loaded once),
+  `sentence_ends.py` (`is_sentence_end`: transcripts and subtitles), `path_keys.py` (`make_path_key`: a path compared
+  whatever its writing, e.g. Reaper's clips against the rushes).
 
 ## Reaper — `core/reaper/` (no Qt, no feature) and `ui/common/reaper/`
 - `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list; `split_reaper_line` reads a line back),
@@ -877,14 +879,16 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   `PluginCatalog.list_categories` / `filter_plugins`; `find_reaper_resource_folder`; chosen per episode in
   `plugin_chains.py`), `reaper_presets.py` (VST, VST3, AU and JS presets).
 - `reaper_install.py` (`find_reaper_resource_folder` / `get_reaper_resource_folder`, `is_reaper_installed`,
-  `is_reaper_running`: shared by the plugins and the sound library's Media Explorer database), `reaper_osc.py`
+  `is_reaper_running` (None: cannot tell, treated as running): shared by the plugins and the sound library's Media
+  Explorer database; `find_default_reaper_program` and `build_open_command`: Open in Reaper), `reaper_osc.py`
   (`decode_osc_packet`, `encode_osc_message`), `reaper_project_clips.py` (`list_heard_clips`: a project's heard clips,
   their rush (a name alone resolved from the project's folder) and offset), `reaper_project_files.py` (the newest copy).
-- `ui/common/reaper/reaper_settings.py` (QSettings `reaper/…`: Reaper's folder, `read_is_playhead_followed`,
+- `ui/common/reaper/reaper_settings.py` (QSettings `reaper/…`: Reaper's folder, its program, `read_is_playhead_followed`,
   `read_playhead_color`; `get_reaper_settings_notifier`), `reaper_osc_listener.py` (`get_osc_listener`: a
   `QUdpSocket` on 127.0.0.1:`reaper/osc_port`, `time_changed` / `playing_changed`, `is_receiving`, `port_error`;
   `follow_setting` starts it while following is on; `send_playhead` to `reaper/osc_reaper_port`, 8000). Settings ▸ Reaper: `ui/application/reaper_settings_page.py`
-  (`SettingsDialog.REAPER_TAB_INDEX`, `MainWindow.show_reaper_settings`).
+  (`SettingsDialog.REAPER_TAB_INDEX`, `MainWindow.show_reaper_settings`). `reaper_file_filter.py`
+  (`get_reaper_project_filter`: `*.rpp *.RPP` in every file dialog).
 - The montage's own Reaper logic stays in montage: `reaper_project.py` (writer of a `MontagePlan`), tidying, backups,
   `reaper_fx_reading.py` (plugins matched to characters).
 - `core/episode/script/line_anchor.py`: a saved decision found again on its line after edits (structure, types,

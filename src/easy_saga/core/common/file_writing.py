@@ -8,11 +8,15 @@ and Reaper's own reaper.ini.
 Also how a dated copy is named (`format_file_date`: the configuration's history, the Reaper project backups), how the
 dated copies of a file are found again (`list_dated_copies`: those backups, Reaper's own timestamped copies) and a name
 not taken yet (`find_free_path`: "Episode 1 tidied 2.rpp").
+
+And a file name made from the user's text, valid on macOS, Windows and Linux (`make_safe_file_stem`: an episode title
+"Acte 1 : Départ ?"), with its extension added, never cutting a dotted title (`with_extension`: "Ep 1.5" + ".rpp").
 """
 
 import json
 import logging
 import os
+import re
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +25,20 @@ from typing import IO
 _logger = logging.getLogger(__name__)
 TEMPORARY_SUFFIX = ".tmp"
 FILE_DATE_FORMAT = "%Y%m%d-%H%M%S-%f"  # sorts in time order, and never twice the same
+# Characters Windows refuses in a file name (and "/" everywhere), and the control characters.
+_UNSAFE_FILE_NAME_CHARACTERS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_UNSAFE_CHARACTER_REPLACEMENT = "-"
+# Names Windows keeps for its devices, whatever their extension ("CON.txt" cannot be created).
+_RESERVED_WINDOWS_NAMES = frozenset(
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{number}" for number in range(1, 10)),
+        *(f"LPT{number}" for number in range(1, 10)),
+    }
+)
 
 
 def write_file_atomically(file_path: Path, write_content: Callable[[IO[bytes]], None]) -> None:
@@ -82,6 +100,24 @@ def list_dated_copies(folder: Path, name_start: str, date_format: str, suffix: s
             continue
         copies.append((moment, copy_path))
     return copies
+
+
+def make_safe_file_stem(text: str) -> str:
+    """`text` as a file name valid on every system: the characters Windows refuses become "-", the dots and spaces
+    Windows drops at the end are removed, a Windows device name ("CON") gets a "_" before it. Empty if nothing is left
+    (the caller proposes its own name then)."""
+    safe_stem = _UNSAFE_FILE_NAME_CHARACTERS.sub(_UNSAFE_CHARACTER_REPLACEMENT, text).strip().rstrip(". ")
+    if safe_stem.upper() in _RESERVED_WINDOWS_NAMES:
+        return f"_{safe_stem}"
+    return safe_stem
+
+
+def with_extension(path: Path, extension: str) -> Path:
+    """`path` ending with `extension` (".rpp"): kept when it already does (any case), else the extension is added
+    after the whole name, so a dotted name keeps its end ("Ep 1.5" → "Ep 1.5.rpp", not "Ep 1.rpp")."""
+    if path.suffix.lower() == extension.lower():
+        return path
+    return path.with_name(path.name + extension)
 
 
 def find_free_path(wished_path: Path, number_format: str = " {0}") -> Path:

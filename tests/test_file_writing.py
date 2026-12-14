@@ -5,6 +5,8 @@ from datetime import datetime
 import pytest
 
 from easy_saga.core.common.file_writing import (
+    make_safe_file_stem,
+    with_extension,
     TEMPORARY_SUFFIX,
     find_free_path,
     format_file_date,
@@ -82,3 +84,29 @@ def test_a_file_date_sorts_in_time_order():
     later = format_file_date(datetime(2026, 12, 3, 10, 0, 0, 1))
 
     assert earlier == "20261203-090507-000000" and earlier < later
+
+
+@pytest.mark.parametrize(
+    ("text", "safe_stem"),
+    [
+        ("Acte 1 : Départ ?", "Acte 1 - Départ -"),
+        ('Le "grand" <soir>|fin*', "Le -grand- -soir--fin-"),
+        ("Joe / Jack\\Bob", "Joe - Jack-Bob"),
+        ("Fin...  ", "Fin"),
+        ("con", "_con"),
+        ("COM3", "_COM3"),
+        ("Épisode 1.5", "Épisode 1.5"),
+        ("???", "---"),
+        ("", ""),
+    ],
+)
+def test_a_file_stem_is_valid_on_every_system(text, safe_stem):
+    assert make_safe_file_stem(text) == safe_stem
+
+
+@pytest.mark.parametrize(
+    ("chosen_name", "kept_name"),
+    [("Ep 1.5", "Ep 1.5.rpp"), ("Ep 1", "Ep 1.rpp"), ("Ep 1.rpp", "Ep 1.rpp"), ("Ep 1.RPP", "Ep 1.RPP")],
+)
+def test_an_extension_is_added_without_cutting_a_dotted_name(tmp_path, chosen_name, kept_name):
+    assert with_extension(tmp_path / chosen_name, ".rpp") == tmp_path / kept_name

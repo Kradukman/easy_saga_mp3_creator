@@ -96,8 +96,10 @@ def no_real_ai_models(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_real_reaper(monkeypatch, tmp_path):
-    """Tests never write to the Reaper of this computer: its resource folder is an empty temporary one."""
+    """Tests never write to nor start the Reaper of this computer: its resource folder is an empty temporary one, its
+    program is not there (Open in Reaper falls back to the system's app, which the tests replace)."""
     monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: tmp_path / "no_reaper")
+    monkeypatch.setattr(reaper_settings, "get_default_reaper_program", lambda: tmp_path / "no_reaper" / "reaper")
 
 
 @pytest.fixture(autouse=True)

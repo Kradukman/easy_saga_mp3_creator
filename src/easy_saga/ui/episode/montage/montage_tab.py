@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
-from easy_saga.core.common.file_writing import find_free_path
+from easy_saga.core.common.file_writing import find_free_path, make_safe_file_stem, with_extension
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
 from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset
@@ -65,6 +65,7 @@ from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
 from easy_saga.ui.episode.montage.open_in_reaper_button import OpenInReaperButton
+from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
 from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
@@ -263,10 +264,10 @@ class MontageTab(DockableArea):
             self,
             self.tr("Generate Reaper project"),
             str(self._get_default_project_path()),
-            self.tr("Reaper projects (*.rpp)"),
+            get_reaper_project_filter(),
         )
         if chosen_path:
-            self.generate_reaper_project(Path(chosen_path).with_suffix(f".{REAPER_PROJECT_EXTENSION}"))
+            self.generate_reaper_project(with_extension(Path(chosen_path), f".{REAPER_PROJECT_EXTENSION}"))
 
     def _build_rushes_section(self) -> QVBoxLayout:
         """Rushes: its title, what it places, the kinds of clip to include (each with its color) and the takes' layout,
@@ -399,7 +400,7 @@ class MontageTab(DockableArea):
             folder = Path(inputs.transcripts[0].rush_path).parent
         else:
             folder = Path.home()
-        file_stem = inputs.episode_title.replace("/", "-").replace("\\", "-") or self.tr("Edit and Mix")
+        file_stem = make_safe_file_stem(inputs.episode_title) or self.tr("Edit and Mix")
         return find_free_path(folder / f"{file_stem}.{REAPER_PROJECT_EXTENSION}", _VERSION_FORMAT)
 
 

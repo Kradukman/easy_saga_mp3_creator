@@ -13,6 +13,7 @@ from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 
+from easy_saga.core.common.file_writing import make_safe_file_stem, with_extension
 from easy_saga.core.episode.script.editing.docx_writer import save_docx_file
 from easy_saga.core.episode.script.editing.fdx_writer import save_fdx_file
 from easy_saga.core.episode.script.editing.fountain_writer import save_fountain_file
@@ -135,9 +136,7 @@ class ScriptExportActions(QObject):
         )
         if not chosen_path:
             return False
-        script_path = Path(chosen_path)
-        if script_path.suffix.lower() != FOUNTAIN_EXTENSION:
-            script_path = script_path.with_suffix(FOUNTAIN_EXTENSION)
+        script_path = with_extension(Path(chosen_path), FOUNTAIN_EXTENSION)
         if not self._write_file(script_path, FOUNTAIN_FORMAT, self._exported_script.list_current_elements()):
             return False
         self.export_path = str(script_path)
@@ -189,13 +188,13 @@ class ScriptExportActions(QObject):
         if is_format_asked:
             file_formats += tuple(other for other in EXPORT_FORMATS if other != export_choice.file_format)
         file_filters = [self._get_file_filter(file_format) for file_format in file_formats]
-        name_parts = [self._exported_script.get_title() or self.tr("Untitled")]
+        name_parts = [self._get_title_stem()]
         if export_choice.kind == CHARACTER:
             name_parts.append(export_choice.character_name)
         elif export_choice.kind == SCENES:
             name_parts.append(self.tr("scenes"))
         last_folder = Path(QSettings().value(LAST_SCRIPT_FOLDER_SETTING, str(Path.home())))
-        proposed_path = last_folder / (" - ".join(name_parts) + _get_extension(file_formats[0]))
+        proposed_path = last_folder / (make_safe_file_stem(" - ".join(name_parts)) + _get_extension(file_formats[0]))
         chosen_path, selected_filter = QFileDialog.getSaveFileName(
             self._parent_widget, self.tr("Export"), str(proposed_path), ";;".join(file_filters)
         )
@@ -207,7 +206,7 @@ class ScriptExportActions(QObject):
         ]
         filter_format = file_formats[file_filters.index(selected_filter)] if selected_filter in file_filters else None
         file_format = (typed_formats or [filter_format or file_formats[0]])[0]
-        return export_path.with_suffix(_get_extension(file_format)), file_format
+        return with_extension(export_path, _get_extension(file_format)), file_format
 
     def _get_file_filter(self, file_format: str) -> str:
         return {
@@ -231,7 +230,11 @@ class ScriptExportActions(QObject):
         if self.export_path:
             return Path(self.export_path)
         last_folder = Path(QSettings().value(LAST_SCRIPT_FOLDER_SETTING, str(Path.home())))
-        return last_folder / ((self._exported_script.get_title() or self.tr("Untitled")) + FOUNTAIN_EXTENSION)
+        return last_folder / (self._get_title_stem() + FOUNTAIN_EXTENSION)
+
+    def _get_title_stem(self) -> str:
+        """The episode title as a file name valid on every system ("Untitled" when it has none)."""
+        return make_safe_file_stem(self._exported_script.get_title()) or self.tr("Untitled")
 
 
 def _get_extension(file_format: str) -> str:

@@ -40,6 +40,7 @@ from easy_saga.core.episode.script.playhead_lines import (
 from easy_saga.core.reaper.reaper_project_clips import list_heard_clips
 from easy_saga.core.reaper.reaper_project_files import REAPER_BACKUPS_FOLDER, find_newest_project_file
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
+from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
 from easy_saga.ui.common.reaper.reaper_osc_listener import get_osc_listener
 from easy_saga.ui.common.reaper.reaper_settings import (
     get_reaper_settings_notifier,
@@ -234,7 +235,7 @@ class PlayheadFollow(QObject):
         chosen = self.project_combo.itemData(item_index)
         if chosen == _BROWSE:
             chosen, _selected_filter = QFileDialog.getOpenFileName(
-                self.bar, self.tr("Reaper project to follow"), self.followed_path, self.tr("Reaper projects (*.rpp)")
+                self.bar, self.tr("Reaper project to follow"), self.followed_path, get_reaper_project_filter()
             )
         self.follow_project(chosen or "")
 

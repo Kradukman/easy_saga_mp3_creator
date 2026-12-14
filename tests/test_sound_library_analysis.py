@@ -158,6 +158,18 @@ def test_reaper_open_waits_for_it_to_be_closed(qtbot, tmp_path, analysed_paths, 
     assert DATABASE_FILE_NAME not in (reaper_folder / "reaper.ini").read_text()
 
 
+def test_reaper_ini_is_left_alone_when_it_cannot_be_told_whether_reaper_runs(qtbot, tmp_path, monkeypatch):
+    reaper_folder = tmp_path / "REAPER"
+    reaper_folder.mkdir()
+    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n", encoding="utf-8")
+    monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: reaper_folder)
+    monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: None)
+
+    # No library folder: no sound's tags are asked for.
+    assert reaper_export.export_to_reaper([], tagging=None) == reaper_export.ReaperExportState.CLOSE_REAPER
+    assert DATABASE_FILE_NAME not in (reaper_folder / "reaper.ini").read_text(encoding="utf-8")
+
+
 def test_weighted_mode_is_a_setting(qtbot, tmp_path, analysed_paths):
     set_fusion_settings(FusionMode.WEIGHTED, 1.0, 8)
     _write_files(tmp_path, "Sons/horse.wav")
