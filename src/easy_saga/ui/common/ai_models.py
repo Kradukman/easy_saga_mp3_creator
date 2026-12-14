@@ -35,7 +35,7 @@ from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmb
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
 from easy_saga.ml.voice_embedder import VoiceEmbedder
-from easy_saga.ui.common.app_folders import get_app_data_folder
+from easy_saga.ui.common.app_folders import get_app_data_folder, get_app_local_data_folder
 
 AI_ANALYSIS_ENABLED_SETTING = "ai/analysis_enabled"
 LANGUAGE_MODEL_SETTING = "ai/language_model"  # key of the LanguageModelChoice (the local LLM)
@@ -68,11 +68,11 @@ _shared_voice_embedders: dict[tuple[Path, int], VoiceEmbedder] = {}
 
 
 def get_models_folder() -> Path:
-    """Folder where the models are downloaded (in the app data folder)."""
+    """Folder where the models are downloaded (in the app's local data folder)."""
     custom_models_folder = os.environ.get(MODELS_FOLDER_ENVIRONMENT_VARIABLE)
     if custom_models_folder:
         return Path(custom_models_folder)
-    return get_app_data_folder() / "models"
+    return get_app_local_data_folder() / "models"
 
 
 def are_ai_models_downloaded() -> bool:

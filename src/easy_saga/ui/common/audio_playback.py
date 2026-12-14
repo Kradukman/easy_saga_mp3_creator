@@ -3,12 +3,14 @@
 Qt's media player cannot make a passage louder (its volume stops at 1.0, for the whole file), so the app plays the
 rush itself: `GainedAudioReader` reads the file block by block and applies the gain, and Qt's `QAudioSink` pulls
 the samples from a small device. The file is only read. A seek or a pause restarts the sink at the new place.
+A device that does not take the file's rate or channels (Windows, some Linux devices) gets its own preferred ones:
+the reader converts.
 """
 
 from pathlib import Path
 
 from PySide6.QtCore import QIODevice, QObject, QTimer, Signal
-from PySide6.QtMultimedia import QAudio, QAudioFormat, QAudioSink, QMediaDevices
+from PySide6.QtMultimedia import QAudio, QAudioDevice, QAudioFormat, QAudioSink, QMediaDevices
 
 from easy_saga.audio.gained_audio_stream import GainedAudioReader, GainFactors, no_gain
 
@@ -33,8 +35,7 @@ class _ReaderDevice(QIODevice):
         return -1
 
     def bytesAvailable(self) -> int:
-        remaining_frames = self._reader.frame_count - round(self._reader.position_seconds * self._reader.sample_rate)
-        return remaining_frames * self._reader.bytes_per_frame + super().bytesAvailable()
+        return self._reader.count_remaining_frames() * self._reader.bytes_per_frame + super().bytesAvailable()
 
 
 class AudioPlayback(QObject):
@@ -116,7 +117,8 @@ class AudioPlayback(QObject):
         if self._reader is None:
             return
         self._reader.seek(self._position_seconds)
-        audio_sink = QAudioSink(QMediaDevices.defaultAudioOutput(), self._build_format(), self)
+        output_device = QMediaDevices.defaultAudioOutput()
+        audio_sink = QAudioSink(output_device, self._build_format(output_device), self)
         audio_sink.stateChanged.connect(self._on_sink_state_changed)
         self._audio_sink = audio_sink
         self._is_playing = True
@@ -124,11 +126,20 @@ class AudioPlayback(QObject):
         self._position_timer.start()
         self.playing_changed.emit(True)
 
-    def _build_format(self) -> QAudioFormat:
+    def _build_format(self, output_device: QAudioDevice) -> QAudioFormat:
+        """The file's rate and channels in float when the device takes them, else the device's own (the reader
+        converts to them)."""
+        self._reader.set_output_format(self._reader.sample_rate, self._reader.file_channel_count)  # as the file first
         audio_format = QAudioFormat()
         audio_format.setSampleRate(self._reader.sample_rate)
         audio_format.setChannelCount(self._reader.channel_count)
         audio_format.setSampleFormat(QAudioFormat.SampleFormat.Float)
+        if output_device.isNull() or output_device.isFormatSupported(audio_format):
+            return audio_format
+        preferred_format = output_device.preferredFormat()
+        audio_format.setSampleRate(preferred_format.sampleRate())
+        audio_format.setChannelCount(min(max(preferred_format.channelCount(), 1), 2))
+        self._reader.set_output_format(audio_format.sampleRate(), audio_format.channelCount())
         return audio_format
 
     def _stop_sink(self) -> None:

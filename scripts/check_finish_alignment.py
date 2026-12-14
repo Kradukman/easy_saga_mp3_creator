@@ -22,7 +22,9 @@ from functools import partial
 from pathlib import Path
 
 import numpy
+from PySide6.QtCore import QCoreApplication
 
+from easy_saga.app import APPLICATION_NAME, ORGANIZATION_NAME
 from easy_saga.audio.srt_file import SubtitleSegment, read_srt, write_srt
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.finish.finish_script_items import list_finish_items
@@ -44,10 +46,15 @@ from easy_saga.ml.model_files import (
 from easy_saga.ml.text_embedder import TextEmbedder
 from easy_saga.ml.voice_embedder import VoiceEmbedder
 from easy_saga.ml.speech_transcriber import SpeechTranscriber
+from easy_saga.ui.common.ai_models import get_models_folder
 
-DEFAULT_MODELS_FOLDER = (
-    Path.home() / "Library" / "Application Support" / "EasySaga" / "Easy Saga MP3 Creator" / "models"
-)
+
+
+def _get_app_models_folder() -> Path:
+    """The folder the app downloads its models to on this system (EASY_SAGA_MODELS_FOLDER first, as in the app)."""
+    QCoreApplication.setOrganizationName(ORGANIZATION_NAME)
+    QCoreApplication.setApplicationName(APPLICATION_NAME)
+    return get_models_folder()
 
 
 def main() -> int:
@@ -76,7 +83,7 @@ def _parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cache_folder")
     parser.add_argument("files", nargs="+", help="audio and script, in pairs")
-    parser.add_argument("--models-folder", default=os.environ.get("EASY_SAGA_MODELS_FOLDER", DEFAULT_MODELS_FOLDER))
+    parser.add_argument("--models-folder", default=str(_get_app_models_folder()))
     parser.add_argument("--show", default="", help="statuses whose lines are printed: matched,moved,added,removed")
     parser.add_argument("--sounds", action="store_true", help="place the sounds too, listened for with CLAP")
     parser.add_argument("--voices", action="store_true", help="find who speaks each line from its voice")

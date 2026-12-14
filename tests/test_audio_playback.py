@@ -5,7 +5,7 @@ from functools import partial
 import numpy
 import pytest
 import soundfile
-from PySide6.QtMultimedia import QMediaDevices
+from PySide6.QtMultimedia import QAudioFormat, QMediaDevices
 
 from easy_saga.core.episode.rushes.rush_gain import RushGain, get_gain_factors, with_gain_added
 from easy_saga.ui.common.audio_playback import AudioPlayback
@@ -58,3 +58,29 @@ def test_it_plays_moves_on_and_stops_at_the_end_of_the_file(qtbot, tmp_path):
     qtbot.waitUntil(lambda: not playback.is_playing(), timeout=5000)
     assert playing_states == [True, False]
     assert playback.get_position_seconds() > 0.2
+
+
+class _DeviceOfItsOwnFormat:
+    """A sound device that takes only 44.1 kHz stereo (as some Windows and Linux devices)."""
+
+    def isNull(self):
+        return False
+
+    def isFormatSupported(self, audio_format):
+        return audio_format.sampleRate() == 44100 and audio_format.channelCount() == 2
+
+    def preferredFormat(self):
+        preferred_format = QAudioFormat()
+        preferred_format.setSampleRate(44100)
+        preferred_format.setChannelCount(2)
+        return preferred_format
+
+
+def test_a_device_that_refuses_the_files_format_gets_its_own_and_the_reader_converts(qtbot, tmp_path):
+    playback = AudioPlayback()
+    playback.load(_write_rush(tmp_path, 1))  # 48 kHz mono
+
+    audio_format = playback._build_format(_DeviceOfItsOwnFormat())
+
+    assert (audio_format.sampleRate(), audio_format.channelCount()) == (44100, 2)
+    assert (playback._reader.output_sample_rate, playback._reader.channel_count) == (44100, 2)
