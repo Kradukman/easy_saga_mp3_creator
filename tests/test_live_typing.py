@@ -5,13 +5,16 @@ test_dictation_correction, the listener in test_phrase_listener, the sentence's 
 Here: the wiring, the user's examples, what is shown.
 """
 
+from dataclasses import replace
+
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QTextCursor
 
-from easy_saga.core.episode.script.editing.dictation_cues import DictationCues, build_default_dictation_cues
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.episode.script.editing.dictation_cues import build_default_dictation_cues
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.common.dictation_settings import save_dictation_cues
+from easy_saga.ui.common.dictation_settings import save_dictation_cues, save_dictation_language
 from easy_saga.ui.episode.script import script_dictation as script_dictation_module
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from dictation_fakes import LAST_PIECE, PIECE, WHOLE_PHRASE, FakeMicrophone, install_fake_speech, say
@@ -76,7 +79,11 @@ def test_a_sentence_is_written_while_said_then_heard_again_one_undo(qtbot, tmp_p
 
 def test_the_users_cues_and_a_name_with_says(qtbot, tmp_path, fake_speech):
     default_cues = build_default_dictation_cues()
-    save_dictation_cues(DictationCues({**default_cues.cues_by_type, ScriptElementType.CHARACTER: ("perso",)}))
+    french_cues = default_cues.get_language_cues(FRENCH)
+    users_french = replace(
+        french_cues, cues_by_type={**french_cues.cues_by_type, ScriptElementType.CHARACTER: ("perso",)}
+    )
+    save_dictation_cues(replace(default_cues, cues_by_language={**default_cues.cues_by_language, FRENCH: users_french}))
     script_tab = _open_editor(qtbot, tmp_path)
     script_tab.live_typing.toggle_button.setChecked(True)
     fake_speech.heard_texts += ["Perso Kergan.", "Neli dit on y va !"]
@@ -88,6 +95,20 @@ def test_the_users_cues_and_a_name_with_says(qtbot, tmp_path, fake_speech):
         (ScriptElementType.CHARACTER, "NELI"),
         (ScriptElementType.DIALOG, "On y va !"),
     ]
+
+
+def test_in_english_a_french_cue_is_only_words(qtbot, tmp_path, fake_speech):
+    save_dictation_language(ENGLISH)
+    script_tab = _open_editor(qtbot, tmp_path)
+    script_editor = script_tab.script_editor
+    line_count = len(script_editor.get_elements())
+    script_tab.live_typing.toggle_button.setChecked(True)
+    fake_speech.heard_texts += ["Type personnage Kergan. Type character Neli."]
+    say(_listener(script_tab), WHOLE_PHRASE)
+    qtbot.waitUntil(lambda: _last_lines(script_tab, 1) == [(ScriptElementType.CHARACTER, "NELI")])
+    assert fake_speech.calls[0][1] == ENGLISH
+    assert len(script_editor.get_elements()) == line_count + 1  # only "type character" started a line
+    assert "Type personnage" in script_editor.toPlainText()  # written as words
 
 
 def test_the_users_example_type_the_character_dictate_only_the_dialog(qtbot, tmp_path, fake_speech):

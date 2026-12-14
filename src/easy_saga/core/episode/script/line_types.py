@@ -52,8 +52,8 @@ class LineTypeSpec:
             The other text exports (Final Draft between speeches, Word, plain text) write the same words.
         fdx_paragraph_type: Final Draft's paragraph type ("Action": a paragraph whose type is read from its text).
         fdx_speech_paragraph_type: Final Draft's type inside a speech, when it differs ("Parenthetical"…).
-        dictation_names: What the user says after "type" to dictate a line of this type (Livetyping), in English and
-            French, accents and case ignored; none for the types the user never chooses.
+        english_dictation_names, french_dictation_names: What the user says after "type" to dictate a line of this
+            type (Livetyping), in each language, accents and case ignored; none for the types the user never chooses.
         is_dictated_alone: Its words can be dictated alone, line by line (Cmd+D): the long lines, typed slowly.
     """
 
@@ -79,7 +79,8 @@ class LineTypeSpec:
     fountain_prefix: str = ""
     fdx_paragraph_type: str = "Action"
     fdx_speech_paragraph_type: str = ""
-    dictation_names: tuple[str, ...] = ()
+    english_dictation_names: tuple[str, ...] = ()
+    french_dictation_names: tuple[str, ...] = ()
     is_dictated_alone: bool = False
 
     @property
@@ -105,7 +106,8 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix=".",
         fdx_paragraph_type="Scene Heading",
-        dictation_names=("scene", "sequence"),
+        english_dictation_names=("scene", "sequence"),
+        french_dictation_names=("scène", "séquence"),
     ),
     LineTypeSpec(
         ScriptElementType.CHARACTER,
@@ -117,7 +119,8 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix="@",
         fdx_paragraph_type="Character",
-        dictation_names=("character", "personnage"),
+        english_dictation_names=("character",),
+        french_dictation_names=("personnage",),
     ),
     LineTypeSpec(
         ScriptElementType.DIALOG,
@@ -129,7 +132,8 @@ _LINE_TYPES = (
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="DIAL",
         fdx_paragraph_type="Dialogue",
-        dictation_names=("dialog", "dialogue"),
+        english_dictation_names=("dialog",),
+        french_dictation_names=("dialogue",),
         is_dictated_alone=True,
     ),
     LineTypeSpec(
@@ -141,7 +145,8 @@ _LINE_TYPES = (
         selection_cycle_order=0,
         default_tag="IND",
         fdx_speech_paragraph_type="Parenthetical",
-        dictation_names=("indication", "didascalie", "direction"),
+        english_dictation_names=("indication", "direction"),
+        french_dictation_names=("indication", "didascalie", "direction"),
         is_dictated_alone=True,
     ),
     LineTypeSpec(
@@ -156,7 +161,8 @@ _LINE_TYPES = (
         default_tag="SFX",
         fountain_prefix="SFX: ",
         fdx_speech_paragraph_type="Sound Design",
-        dictation_names=("sound design", "sound effect", "bruitage", "effet sonore"),
+        english_dictation_names=("sound design", "sound effect"),
+        french_dictation_names=("bruitage", "effet sonore"),
     ),
     LineTypeSpec(
         ScriptElementType.MUSIC,
@@ -168,7 +174,8 @@ _LINE_TYPES = (
         default_tag="MUS",
         fountain_prefix="MUSIC: ",
         fdx_speech_paragraph_type="Music",
-        dictation_names=("music", "musique"),
+        english_dictation_names=("music",),
+        french_dictation_names=("musique",),
     ),
     LineTypeSpec(
         ScriptElementType.PLACE,
@@ -181,7 +188,8 @@ _LINE_TYPES = (
         default_tag="AMB",
         fountain_prefix="AMB: ",
         fdx_speech_paragraph_type="Place",
-        dictation_names=("place and ambience", "lieu et ambiance", "place", "ambience", "ambiance", "lieu"),
+        english_dictation_names=("place and ambience", "place", "ambience"),
+        french_dictation_names=("lieu et ambiance", "ambiance", "lieu"),
     ),
     LineTypeSpec(
         ScriptElementType.NOTE,
@@ -192,7 +200,8 @@ _LINE_TYPES = (
         default_tag="NOTE",
         starts_fountain_paragraph=True,
         fdx_paragraph_type="Note",
-        dictation_names=("note",),
+        english_dictation_names=("note",),
+        french_dictation_names=("note",),
     ),
     LineTypeSpec(
         ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE, fdx_paragraph_type="General"

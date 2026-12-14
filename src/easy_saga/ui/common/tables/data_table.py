@@ -9,7 +9,8 @@ the same everywhere:
   on a double-click or Enter on a cell that is not edited in place;
 - re-assign: a click on a cell of a column with `choices` opens its list under the cell; the right-click menu of a
   row holds the same lists as submenus, then the owner's actions (`add_row_actions`);
-- free text: a column with `edit_text` is edited in place by a double-click or F2;
+- free text: a column with `edit_text` is edited in place by a double-click or F2 (over several lines when it
+  `is_multiline`);
 - filters: `set_row_filter(predicate)` and `set_search_text(text)` (any column's text, ignoring case and accents;
   a parent row stays when one of its children matches);
 - Cmd/Ctrl+C copies the current cell;
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import is_found
+from easy_saga.ui.common.tables.multiline_text_delegate import MultilineTextDelegate
 from easy_saga.ui.common.tables.row_drag import RowDragSource, RowDropTarget, RowKeyboardMove
 from easy_saga.ui.common.tables.table_behavior import RowMenuExtender, TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import ColumnChoices, Row, TableColumn
@@ -57,12 +59,15 @@ class DataTable(QWidget):
         row_colors: RowColors | None = None,
         is_multi_select: bool = False,
         is_sortable: bool = True,
+        is_always_wrapped: bool = False,
     ) -> None:
-        """`is_multi_select`: several rows can be selected (Shift, Cmd/Ctrl-click); a re-assign then changes them all
+        """`is_always_wrapped`: long texts always wrapped, the rows as high as their texts (an editor of texts).
+        `is_multi_select`: several rows can be selected (Shift, Cmd/Ctrl-click); a re-assign then changes them all
         (`ColumnChoices.choose_rows`). `is_sortable` False: the rows keep the order the owner gives (a header click
         does not sort): a list the user orders, by dragging rows."""
         super().__init__(parent)
         self._is_sortable = is_sortable
+        self._is_always_wrapped = is_always_wrapped
         self.columns = columns
         self._is_multi_select = is_multi_select
         self._row_key = row_key
@@ -225,7 +230,11 @@ class DataTable(QWidget):
             width_caps={number: column.width_cap for number, column in enumerate(self.columns)},
             has_long_texts=any(column.is_wrappable for column in self.columns),
             copy_host=self,
+            is_always_wrapped=self._is_always_wrapped,
         )
+        for column_number, column in enumerate(self.columns):
+            if column.is_multiline:
+                view.setItemDelegateForColumn(column_number, MultilineTextDelegate(view))
 
     # ----- Drag and drop of rows (`row_drag.py`) ----------------------------------------------
 

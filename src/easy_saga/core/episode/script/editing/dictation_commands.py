@@ -1,9 +1,10 @@
 """Livetyping: a dictated phrase read as script lines, with the user's cues (`dictation_cues.py`).
 
-A line type's cue starts a line of that type; the words after it are its text ("type Character Joe", "Perso Joe").
-A speaker cue said after a character's name starts that character's dialog ("Joe says hello bastards" → Character
-"Joe", Dialog "hello bastards"); the name is a known character of the script, or any word when the user chose so.
-Cues are matched anywhere in the phrase, accents and case ignored, the longest first. A cue's word said otherwise
+Only the cues of the language spoken are used (those of every language while it is not known): "type personnage" stays
+words in English. A line type's cue starts a line of that type; the words after it are its text ("type Character Joe",
+"Perso Joe"). A speaker cue said after a character's name starts that character's dialog ("Joe says hello bastards" →
+Character "Joe", Dialog "hello bastards"); the name is a known character of the script, or any word when the user chose
+so. Cues are matched anywhere in the phrase, accents and case ignored, the longest first. A cue's word said otherwise
 stays ordinary words ("c'est mon type de fille"). Words said before any cue continue the line being written.
 """
 
@@ -46,15 +47,16 @@ class _Command:
 class _CueMatcher:
     """The cues as folded words, ready to be found in a phrase."""
 
-    def __init__(self, dictation_cues: DictationCues, character_names: tuple[str, ...]) -> None:
+    def __init__(self, dictation_cues: DictationCues, language: str | None, character_names: tuple[str, ...]) -> None:
+        language_cues = dictation_cues.get_language_cues(language)
         type_cues = [
             (tuple(split_words(cue)), element_type)
-            for element_type, cues in dictation_cues.cues_by_type.items()
+            for element_type, cues in language_cues.cues_by_type.items()
             for cue in cues
         ]
         self.type_cues = sorted((cue for cue in type_cues if cue[0]), key=lambda cue: len(cue[0]), reverse=True)
         self.speaker_cues = sorted(
-            (words for words in (tuple(split_words(cue)) for cue in dictation_cues.speaker_cues) if words),
+            (words for words in (tuple(split_words(cue)) for cue in language_cues.speaker_cues) if words),
             key=len,
             reverse=True,
         )
@@ -64,14 +66,18 @@ class _CueMatcher:
 
 
 def parse_dictation(
-    phrase: str, dictation_cues: DictationCues | None = None, character_names: tuple[str, ...] = ()
+    phrase: str,
+    dictation_cues: DictationCues | None = None,
+    character_names: tuple[str, ...] = (),
+    language: str | None = None,
 ) -> list[DictatedLine]:
-    """The lines a dictated phrase asks for, in order (default cues when `dictation_cues` is None).
+    """The lines a dictated phrase asks for, in order (default cues when `dictation_cues` is None), with the cues of
+    `language` (None: of every language).
 
     "Hello. type Character Joe. type Dialog Hi guys" → [(None, "Hello."), (Character, "Joe"), (Dialog, "Hi guys")].
     A cue said without words after it still starts its (empty) line.
     """
-    cue_matcher = _CueMatcher(dictation_cues or build_default_dictation_cues(), character_names)
+    cue_matcher = _CueMatcher(dictation_cues or build_default_dictation_cues(), language, character_names)
     phrase_words = split_words_with_spans(phrase)
     dictated_lines: list[DictatedLine] = []
     current_type: ScriptElementType | None = None
@@ -90,16 +96,20 @@ def parse_dictation(
     return dictated_lines
 
 
-def build_dictation_prompt(dictation_cues: DictationCues, character_names: tuple[str, ...]) -> str:
-    """Earlier text given to the speech model: it then writes the user's cues and the characters' names as here.
+def build_dictation_prompt(
+    dictation_cues: DictationCues, character_names: tuple[str, ...], language: str | None = None
+) -> str:
+    """Earlier text given to the speech model: it then writes the user's cues of `language` (None: of every
+    language) and the characters' names as here.
 
     Measured: with the names, "Type personnage Joe" is heard (else "Type personnage de show"), "Kévin" (else "Kevin").
     """
     example_name = character_names[0] if character_names else _EXAMPLE_NAME
+    language_cues = dictation_cues.get_language_cues(language)
     examples = [
-        f"{cues[0][:1].upper()}{cues[0][1:]} {example_name}." for cues in dictation_cues.cues_by_type.values() if cues
+        f"{cues[0][:1].upper()}{cues[0][1:]} {example_name}." for cues in language_cues.cues_by_type.values() if cues
     ]
-    examples += [f"{example_name} {speaker_cue}…" for speaker_cue in dictation_cues.speaker_cues[:1]]
+    examples += [f"{example_name} {speaker_cue}…" for speaker_cue in language_cues.speaker_cues[:1]]
     return " ".join(examples + [build_names_prompt(character_names)]).strip()
 
 

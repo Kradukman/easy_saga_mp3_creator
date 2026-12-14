@@ -37,7 +37,7 @@ from easy_saga.core.episode.script.editing.dictation_correction import (
     keep_safe_changes,
     prepare_vocabulary,
 )
-from easy_saga.core.episode.script.editing.dictation_cues import DictationCues
+from easy_saga.core.episode.script.editing.dictation_cues import DictationCues, LanguageCues
 from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_dictated_alone_type
 from easy_saga.ui.common.ai_models import get_shared_ai_models, is_language_model_downloaded
 from easy_saga.ui.common.background_task import BackgroundTask
@@ -61,6 +61,7 @@ class _DictationStart:
     first_phrase_number: int
     is_livetyping: bool
     dictation_cues: DictationCues
+    language: str | None  # the language spoken (None: not known yet, the model hears it): its cues are used
     vocabulary: DictationVocabulary
     is_ai_checked: bool
     next_position: QTextCursor | None = None  # a line dictated alone: where its next sentence goes
@@ -142,11 +143,11 @@ class ScriptDictation(QObject):
         dictation_start = self._build_start(is_livetyping)
         names = dictation_start.vocabulary.character_names
         prompt = (
-            build_dictation_prompt(dictation_start.dictation_cues, names)
+            build_dictation_prompt(dictation_start.dictation_cues, names, dictation_start.language)
             if is_livetyping
             else build_names_prompt(names)
         )
-        refusal = self._listener.start(self._read_language(), prompt, read_piece_seconds())
+        refusal = self._listener.start(dictation_start.language, prompt, read_piece_seconds())
         if refusal is not None:
             self._line_cursor = None
             self.status_changed.emit(refusal)
@@ -159,6 +160,7 @@ class ScriptDictation(QObject):
 
     def _build_start(self, is_livetyping: bool) -> _DictationStart:
         dictation_cues = read_dictation_cues()
+        language = self._read_language()
         next_position = None
         if not is_livetyping:
             next_position = QTextCursor(self._script_editor.textCursor())
@@ -168,12 +170,13 @@ class ScriptDictation(QObject):
             self._listener.get_next_phrase_number(),
             is_livetyping,
             dictation_cues,
-            self._build_vocabulary(dictation_cues),
+            language,
+            self._build_vocabulary(dictation_cues.get_language_cues(language), language),
             is_ai_check_enabled(),
             next_position,
         )
 
-    def _build_vocabulary(self, dictation_cues: DictationCues) -> DictationVocabulary:
+    def _build_vocabulary(self, language_cues: LanguageCues, language: str | None) -> DictationVocabulary:
         """The script's characters and words, the glossary's words and the cues' words: what a word may become."""
         script_elements = self._script_editor.get_elements()
         character_names = tuple(
@@ -183,14 +186,12 @@ class ScriptDictation(QObject):
         script_words = {
             word for element in script_elements for word in element.text.split() if len(word) >= shortest_letters
         }
-        cue_words = {word for cues in dictation_cues.cues_by_type.values() for cue in cues for word in split_words(cue)}
+        cue_words = {word for cues in language_cues.cues_by_type.values() for cue in cues for word in split_words(cue)}
         glossary_words = set(load_built_in_glossary()) | set(get_user_glossary())
         known_words = tuple(
             sorted(glossary_words | cue_words | {word.strip(".,;:!?…\"'()[]") for word in script_words})
         )
-        return DictationVocabulary(
-            self._read_language() or FRENCH, tuple(name for name in character_names if name), known_words
-        )
+        return DictationVocabulary(language or FRENCH, tuple(name for name in character_names if name), known_words)
 
     def _read_language(self) -> str | None:
         """The language chosen in Settings ▸ Dictate, else the script's dialogs' (None: no dialog yet, the model hears
@@ -271,7 +272,10 @@ class ScriptDictation(QObject):
         if not dictation_start.is_livetyping:
             return [DictatedLine(None, sentence_text.strip())]  # the line's words, whatever they say
         return parse_dictation(
-            sentence_text, dictation_start.dictation_cues, dictation_start.vocabulary.character_names
+            sentence_text,
+            dictation_start.dictation_cues,
+            dictation_start.vocabulary.character_names,
+            dictation_start.language,
         )
 
     def _on_cursor_moved(self) -> None:

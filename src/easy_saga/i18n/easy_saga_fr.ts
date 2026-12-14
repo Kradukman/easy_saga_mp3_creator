@@ -1219,131 +1219,143 @@
 <context>
     <name>DictationSettingsPage</name>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="105"/>
-        <source>Dictate the script in the Script tab&apos;s editor: 🎤 Livetyping ({0}) writes whole lines, started by their cues: “Perso Joe”, or a character&apos;s name and “says”: “Joe says hello”. {1} dictates only the words of the dialog or indication the cursor is in.</source>
-        <translation>Dictez le script dans l’éditeur de l’onglet Script : 🎤 Livetyping ({0}) écrit des lignes entières, commencées par leurs signaux : « Perso Joe », ou le nom d’un personnage et « dit » : « Joe dit salut ». {1} dicte seulement les mots du dialogue ou de l’indication où est le curseur.</translation>
+        <location filename="../ui/application/dictation_settings_page.py" line="116"/>
+        <source>Dictate the script in the Script tab&apos;s editor: 🎤 Livetyping ({0}) writes whole lines, started by their cues: “Perso Joe”, or a character&apos;s name and “says”: “Joe says hello”. {1} dictates only the words of the dialog or indication the cursor is in. Livetyping uses the cues of the language spoken; while it is not known (Automatic, no dialog yet), those of both languages.</source>
+        <translation>Dictez le script dans l’éditeur de l’onglet Script : 🎤 Livetyping ({0}) écrit des lignes entières, commencées par leurs signaux : « Perso Joe », ou le nom d’un personnage et « dit » : « Joe dit salut ». {1} dicte seulement les mots du dialogue ou de l’indication où est le curseur. Livetyping utilise les signaux de la langue parlée ; tant qu’elle n’est pas connue (Automatique, encore aucun dialogue), ceux des deux langues.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="110"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="123"/>
         <source>Language spoken:</source>
         <translation>Langue parlée :</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="111"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="124"/>
         <source>Automatic (the script&apos;s dialogs)</source>
         <translation>Automatique (les dialogues du script)</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="113"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="126"/>
         <source>Write a long sentence every:</source>
         <translation>Écrire une longue phrase toutes les :</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="114"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="127"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="116"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="129"/>
         <source>Said without a pause, a sentence is written in pieces this long, then corrected at the pause.</source>
         <translation>Dite sans pause, une phrase s’écrit par morceaux de cette durée, puis est corrigée à la pause.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="118"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="131"/>
         <source>Names before a dialog&apos;s cue:</source>
         <translation>Noms avant le signal d’un dialogue :</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="119"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="132"/>
         <source>The script&apos;s characters</source>
         <translation>Les personnages du script</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="120"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="133"/>
         <source>Any word</source>
         <translation>N’importe quel mot</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="122"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="135"/>
         <source>Any word: a new character works at once, but “she says” in a dialog also starts a new line.</source>
         <translation>N’importe quel mot : un nouveau personnage marche tout de suite, mais « elle dit » dans un dialogue commence aussi une nouvelle ligne.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="124"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="137"/>
         <source>Check each sentence with the local AI model</source>
         <translation>Vérifier chaque phrase avec le modèle d’IA local</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="125"/>
-        <location filename="../ui/application/dictation_settings_page.py" line="163"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="138"/>
         <source>Cues</source>
         <translation>Signaux</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="126"/>
-        <location filename="../ui/application/dictation_settings_page.py" line="311"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="175"/>
+        <source>Cues in English</source>
+        <translation>Signaux en anglais</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="176"/>
+        <source>Cues in French</source>
+        <translation>Signaux en français</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="269"/>
+        <source>No cue: this line type is not started by voice in this language.</source>
+        <translation>Aucun signal : dans cette langue, ce type de ligne ne se commence pas à la voix.</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="350"/>
+        <source>Record an English cue</source>
+        <translation>Enregistrer un signal anglais</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="350"/>
+        <source>Record a French cue</source>
+        <translation>Enregistrer un signal français</translation>
+    </message>
+    <message>
+        <location filename="../ui/application/dictation_settings_page.py" line="353"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="126"/>
-        <location filename="../ui/application/dictation_settings_page.py" line="311"/>
-        <source>Record a cue</source>
-        <translation>Enregistrer un signal</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="127"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="140"/>
         <source>Restore the defaults</source>
         <translation>Rétablir les signaux d’origine</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="161"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="174"/>
         <source>Line type</source>
         <translation>Type de ligne</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="220"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="250"/>
         <source>Dictation needs the speech model: &lt;a href=&quot;speech&quot;&gt;Tools ▸ Rush analysis…&lt;/a&gt;</source>
         <translation>La dictée a besoin du modèle de parole : &lt;a href=&quot;speech&quot;&gt;Outils ▸ Analyse des rushes…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="223"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="253"/>
         <source>The check needs the AI model: &lt;a href=&quot;ai&quot;&gt;Tools ▸ AI analysis…&lt;/a&gt;</source>
         <translation>La vérification a besoin du modèle d’IA : &lt;a href=&quot;ai&quot;&gt;Outils ▸ Analyse par IA…&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="230"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="260"/>
         <source>Dialog after a character&apos;s name</source>
         <translation>Dialogue après le nom d’un personnage</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="238"/>
-        <source>No cue: this line type is not started by voice.</source>
-        <translation>Aucun signal : ce type de ligne ne se commence pas à la voix.</translation>
-    </message>
-    <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="240"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="271"/>
         <source>Said after a character&apos;s name: “{0} hello” starts that character&apos;s dialog.</source>
         <translation>Dit après le nom d’un personnage : « {0} bonjour » commence le dialogue de ce personnage.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="243"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="272"/>
         <source>“{0} …” starts a line of this type. Commas between several cues.</source>
         <translation>« {0} … » commence une ligne de ce type. Des virgules entre plusieurs signaux.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="279"/>
-        <location filename="../ui/application/dictation_settings_page.py" line="298"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="314"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="332"/>
         <source>Nothing heard.</source>
         <translation>Rien entendu.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="302"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="336"/>
         <source>Heard: “{0}”, added to the cues.</source>
         <translation>Entendu : « {0} », ajouté aux signaux.</translation>
     </message>
     <message>
-        <location filename="../ui/application/dictation_settings_page.py" line="312"/>
+        <location filename="../ui/application/dictation_settings_page.py" line="346"/>
         <source>Say the cue, then pause…</source>
         <translation>Dites le signal, puis faites une pause…</translation>
     </message>
@@ -4850,34 +4862,34 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
 <context>
     <name>ScriptDictation</name>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="96"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="97"/>
         <source>Dictate a line: put the cursor in a dialog or an indication.</source>
         <translation>Dicter une ligne : placez le curseur dans un dialogue ou une indication.</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="292"/>
-        <location filename="../ui/episode/script/script_dictation.py" line="295"/>
-        <location filename="../ui/episode/script/script_dictation.py" line="297"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="296"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="299"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="301"/>
         <source>Writing…</source>
         <translation>Écriture…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="292"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="296"/>
         <source>Dictating the line…</source>
         <translation>Dictée de la ligne…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="295"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="299"/>
         <source>Listening…</source>
         <translation>Écoute…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="303"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="307"/>
         <source>“{0}” → “{1}”</source>
         <translation>« {0} » → « {1} »</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_dictation.py" line="306"/>
+        <location filename="../ui/episode/script/script_dictation.py" line="310"/>
         <source>Corrected: {0}</source>
         <translation>Corrigé : {0}</translation>
     </message>

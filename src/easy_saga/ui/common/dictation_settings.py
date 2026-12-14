@@ -1,6 +1,7 @@
 """The dictation's settings of this computer (Settings ▸ Dictate), read by the Script tab's dictation at each start.
 
-- the cues of each line type and the speaker cues (`core/.../editing/dictation_cues.py`, saved as JSON);
+- the cues of each line type and the speaker cues, in English and in French (`core/.../editing/dictation_cues.py`,
+  saved as JSON);
 - the language spoken: automatic (the script's dialogs), French or English, whatever the app's language;
 - how often a long sentence is written while it is said (seconds; dictation.toml [phrases] until the user sets it);
 - whether each sentence is checked by the local AI model (on by default; it runs only when the model is downloaded).

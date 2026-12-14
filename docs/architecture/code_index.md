@@ -246,13 +246,13 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
 The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
-- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, ui.application.dictation_settings_page, ui.common.dictation_settings, ui.episode.script.script_dictation
+- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, ui.application.dictation_settings_page, ui.common.dictation_settings, ui.episode.script.script_dictation
 - functions: `load_dictionary()`: `language`: FRENCH or ENGLISH. Distance 1: the suggestions stay instant.
 - constants: FRENCH, ENGLISH
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table, ui.episode.script.script_dictation
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table, ui.episode.script.script_dictation
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
@@ -831,7 +831,7 @@ Livetyping: a dictated phrase read as script lines, with the user's cues (`dicta
 - class `_Command`: A cue found in the phrase: from word `first_word` to before `after_word`; the lines it starts.
 - class `_CueMatcher`: The cues as folded words, ready to be found in a phrase.
   - methods: __init__
-- functions: `parse_dictation()`: The lines a dictated phrase asks for, in order (default cues when `dictation_cues` is None).; `build_dictation_prompt()`: Earlier text given to the speech model: it then writes the user's cues and the characters' names as here.; `build_names_prompt()`: The characters' names as earlier text for the speech model, so it spells them as the script does.
+- functions: `parse_dictation()`: The lines a dictated phrase asks for, in order (default cues when `dictation_cues` is None), with the cues of; `build_dictation_prompt()`: Earlier text given to the speech model: it then writes the user's cues of `language` (None: of every; `build_names_prompt()`: The characters' names as earlier text for the speech model, so it spells them as the script does.
 
 ## src/easy_saga/core/episode/script/editing/dictation_correction.py
 Correct a dictated sentence: misheard words into the script's names and words, without ever rewriting it.
@@ -844,12 +844,14 @@ Correct a dictated sentence: misheard words into the script's names and words, w
 
 ## src/easy_saga/core/episode/script/editing/dictation_cues.py
 The spoken cues that start a line in Livetyping, as the user set them in Settings ▸ Dictate.
-- uses: core.episode.script.line_types, core.episode.script.script_element_type
+- uses: core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.line_types, core.episode.script.script_element_type
 - used by: core.episode.script.editing.dictation_commands, ui.application.dictation_settings_page, ui.common.dictation_settings, ui.episode.script.script_dictation
-- class `DictationCues`: The cues of every dictated line type, the speaker cues, and which names may come before a speaker cue.
+- class `LanguageCues`: The cues of one language: those of every dictated line type, and the speaker cues.
   - methods: list_cues
-- functions: `list_dictated_types()`: The line types that can be started by voice: those with spoken names, in the catalog's order.; `build_default_cues()`: "type character", "type personnage"…: the keyword and each spoken name of the type.; `build_default_dictation_cues()`: The cues as shipped: "type <name>" for every type, "says" / "dit" after a known character.; `split_cue_text()`: "perso, type character" → ("perso", "type character"): the cues typed in a cell, without empty ones.; `join_cues()`: The cues as one cell's text.; `dictation_cues_to_json()`: The cues as JSON text (the line types by their saved value).; `dictation_cues_from_json()`: The cues saved by `dictation_cues_to_json`; what is missing or unreadable gets its defaults.
-- constants: DICTATION_KEYWORD, DEFAULT_SPEAKER_CUES
+- class `DictationCues`: The cues of each language, and which names may come before a speaker cue.
+  - methods: get_language_cues
+- functions: `list_dictated_types()`: The line types that can be started by voice: those with spoken names, in the catalog's order.; `build_default_cues()`: "type character" (English), "type personnage" (French): the keyword and each spoken name of the type.; `build_default_language_cues()`: A language's cues as shipped: "type <name>" for every type, "says" / "dit" after a known character.; `build_default_dictation_cues()`: The cues as shipped, in every language.; `split_cue_text()`: "perso, type character" → ("perso", "type character"): the cues typed in a cell, without empty ones.; `join_cues()`: The cues as one cell's text.; `dictation_cues_to_json()`: The cues as JSON text (the line types by their saved value).; `dictation_cues_from_json()`: The cues saved by `dictation_cues_to_json` (or before they had a language); what is missing or unreadable gets
+- constants: DICTATION_KEYWORD, DICTATION_LANGUAGES, DEFAULT_SPEAKER_CUES
 
 ## src/easy_saga/core/episode/script/editing/docx_writer.py
 Write script elements as a Word document (.docx), laid out like a script page.
@@ -1505,10 +1507,12 @@ How the rushes' clips are linked to the script's dialogs, in Tools > Rush analys
 Settings ▸ Dictate: how the user dictates the script (Livetyping, and one line by Cmd+D).
 - uses: core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
 - used by: ui.application.settings_dialog
-- class `_CueRow`: A row of the table: a line type and its cues, or (element_type None) the cue said after a name.
+- class `_CueRow`: A row of the table: a line type and its cues in each language, or (element_type None) the cues said after a
+  - methods: list_cues
 - class `DictationSettingsPage`: The Dictate tab of the Settings window.
   - signals: speech_settings_requested(), ai_settings_requested()
-  - methods: __init__, hideEvent, retranslate (+19 private)
+  - methods: __init__, hideEvent, retranslate (+21 private)
+- connects: record_button.clicked → lambda _checked, language=language: self._on_record_clicked(language)
 - connects: self._cue_recorder.phrase_heard → self._on_cue_heard
 - connects: self._cue_recorder.stopped → self._on_recording_stopped
 - connects: self.ai_check_box.toggled → lambda _is_checked: self._show_model_links()
@@ -1517,7 +1521,6 @@ Settings ▸ Dictate: how the user dictates the script (Livetyping, and one line
 - connects: self.language_combo.activated → lambda _index: save_dictation_language(self.language_combo.currentDat…
 - connects: self.model_links_label.linkActivated → self._on_model_link_activated
 - connects: self.piece_spin_box.valueChanged → save_piece_seconds
-- connects: self.record_button.clicked → self._on_record_clicked
 - connects: self.restore_button.clicked → self._on_restore_clicked
 - connects: self.speaker_names_combo.activated → self._on_speaker_names_chosen
 
@@ -2486,7 +2489,7 @@ The table of the app (`data_table.py`), described by its columns (`table_column.
 
 ## src/easy_saga/ui/common/tables/data_table.py
 The table of the app: every list with columns is a `DataTable` (or a `DataTree`, rows with child rows).
-- uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
+- uses: ui.common.retranslation, ui.common.search_field, ui.common.tables.multiline_text_delegate, ui.common.tables.row_drag, ui.common.tables.table_behavior, ui.common.tables.table_column
 - used by: ui.application.dictation_settings_page, ui.common.dialogs_table, ui.episode.finish.subtitle_table, ui.episode.montage.generated_projects_list, ui.episode.montage.ongoing_montage_tab, ui.episode.montage.place_automation_flow, ui.episode.montage.places_tab, ui.episode.montage.plugin_catalog_panel, ui.episode.montage.plugin_chain_panel, ui.episode.montage.plugin_mapping_table, ui.episode.rushes.characters.character_dialog_lists, ui.episode.rushes.characters.similar_clips_table, ui.episode.rushes.rush_transcript_view, ui.episode.rushes.takes.takes_table
 - class `DataTable`: The table of the app: rows shown by columns, sorted, filtered, searched, with the shared behavior.
   - signals: row_chosen(object), row_activated(object)
@@ -2498,6 +2501,12 @@ The table of the app: every list with columns is a `DataTable` (or a `DataTree`,
 - connects: self.model.itemChanged → self._on_item_changed
 - connects: view.activated → self._on_cell_activated
 - connects: view.selectionModel().currentRowChanged → lambda current, _previous: self._is_filling or self._set_chosen_row(s…
+
+## src/easy_saga/ui/common/tables/multiline_text_delegate.py
+Editing a cell's text over several lines (`TableColumn.is_multiline`): a translation, a long text with line breaks.
+- used by: ui.common.tables.data_table
+- class `MultilineTextDelegate`: A cell edited in a plain text box: the text keeps its line breaks.
+  - methods: createEditor, setEditorData, setModelData, updateEditorGeometry, eventFilter
 
 ## src/easy_saga/ui/common/tables/row_drag.py
 Rows dragged out of a table and dropped into a table at a place: the shared drag and drop of `DataTable`.
@@ -2515,7 +2524,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 - uses: ui.common.tables.table_column, ui.common.tables.text_wrap
 - used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `TableBehavior`: How every table of the app behaves (fitted widths, menus, copy, wrap), given to its view once.
-  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+7 private)
+  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+9 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
 - constants: DEFAULT_WIDTH_CAP
 - connects: choice_action.triggered → lambda _checked, value=choice.value: self._choose(choices, row, value)

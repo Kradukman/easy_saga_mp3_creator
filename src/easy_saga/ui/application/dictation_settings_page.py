@@ -4,13 +4,16 @@
 - how often a long sentence is written while it is said;
 - the names that may come before a dialog's cue ("Joe says hello"): the script's characters, or any word;
 - the local AI model's check of each sentence (on by default; it needs the model of Tools ▸ AI analysis…);
-- the table of the cues: each line type and its cues, typed in the cell (double-click or F2, commas between them) or
-  recorded (Record a cue: the words heard are added), and the cue said after a name ("says", "dit"). Restore the
-  defaults gives a row its cues back ("type character", "type personnage"…).
+- the table of the cues: each line type and its cues in English and in French (Livetyping uses those of the
+  language spoken), typed in the cell (double-click or F2, commas between them) or recorded in one language (Record
+  an English cue, Record a French cue: the words heard are added), and the cue said after a name ("says", "dit").
+  Long cues wrap. Restore the defaults gives a row its cues back in both languages ("type character", "type
+  personnage"…).
 Everything is saved at each change (`ui/common/dictation_settings.py`) and used at the next start of a dictation.
 """
 
 import re
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import Qt, Signal
@@ -31,6 +34,8 @@ from PySide6.QtWidgets import (
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DEFAULT_SPEAKER_CUES,
+    DICTATION_LANGUAGES,
+    LanguageCues,
     build_default_cues,
     join_cues,
     list_dictated_types,
@@ -70,10 +75,15 @@ _CUE_PUNCTUATION = re.compile(r"[.,;:!?…\"«»“”]")
 
 @dataclass(frozen=True)
 class _CueRow:
-    """A row of the table: a line type and its cues, or (element_type None) the cue said after a name."""
+    """A row of the table: a line type and its cues in each language, or (element_type None) the cues said after a
+    name."""
 
     element_type: ScriptElementType | None
-    cues: tuple[str, ...]
+    cues_by_language: Mapping[str, tuple[str, ...]]
+
+    def list_cues(self, language: str) -> tuple[str, ...]:
+        """The row's cues in that language."""
+        return self.cues_by_language.get(language, ())
 
 
 class DictationSettingsPage(QWidget):
@@ -88,6 +98,7 @@ class DictationSettingsPage(QWidget):
         self._cue_recorder.phrase_heard.connect(self._on_cue_heard)
         self._cue_recorder.stopped.connect(self._on_recording_stopped)
         self._recorded_row: _CueRow | None = None
+        self._recorded_language = ENGLISH  # the language of the cue being recorded
         self._build_choices()
         self._build_cue_table()
         self._lay_out()
@@ -104,7 +115,9 @@ class DictationSettingsPage(QWidget):
             self.tr(
                 "Dictate the script in the Script tab's editor: 🎤 Livetyping ({0}) writes whole lines, "
                 "started by their cues: “Perso Joe”, or a character's name and “says”: “Joe says hello”. "
-                "{1} dictates only the words of the dialog or indication the cursor is in."
+                "{1} dictates only the words of the dialog or indication the cursor is in. "
+                "Livetyping uses the cues of the language spoken; while it is not known (Automatic, no dialog yet), "
+                "those of both languages."
             ).format(_show_shortcut(LIVE_TYPING_SHORTCUT), _show_shortcut(LINE_DICTATION_SHORTCUT))
         )
         self.language_label.setText(self.tr("Language spoken:"))
@@ -123,7 +136,7 @@ class DictationSettingsPage(QWidget):
         )
         self.ai_check_box.setText(self.tr("Check each sentence with the local AI model"))
         self.cue_table.setAccessibleName(self.tr("Cues"))
-        self.record_button.setText(self.tr("Stop") if self._recorded_row else self.tr("Record a cue"))
+        self._show_record_texts()
         self.restore_button.setText(self.tr("Restore the defaults"))
         self._show_model_links()
 
@@ -159,24 +172,32 @@ class DictationSettingsPage(QWidget):
         self.cue_table = DataTable(
             [
                 TableColumn(lambda: self.tr("Line type"), self._name_row, icon=self._build_row_icon),
-                TableColumn(
-                    lambda: self.tr("Cues"),
-                    lambda row: join_cues(row.cues),
-                    tooltip=self._describe_cues,
-                    edit_text=self._on_cues_typed,
-                ),
+                self._build_cue_column(ENGLISH, lambda: self.tr("Cues in English")),
+                self._build_cue_column(FRENCH, lambda: self.tr("Cues in French")),
             ],
             _get_row_key,
             is_sortable=False,
+            is_always_wrapped=True,
         )
         self.cue_table.add_row_actions = self._add_row_actions
         self.cue_table.row_chosen.connect(lambda _row: self._show_buttons())
-        self.record_button = QPushButton()
-        self.record_button.clicked.connect(self._on_record_clicked)
+        self.record_buttons = {language: QPushButton() for language in DICTATION_LANGUAGES}
+        for language, record_button in self.record_buttons.items():
+            record_button.clicked.connect(lambda _checked, language=language: self._on_record_clicked(language))
         self.restore_button = QPushButton()
         self.restore_button.clicked.connect(self._on_restore_clicked)
         self.recording_label = build_hint_label()
         self._show_cues()
+
+    def _build_cue_column(self, language: str, title: Callable[[], str]) -> TableColumn:
+        """The column of a language's cues, typed in place."""
+        return TableColumn(
+            title,
+            lambda row: join_cues(row.list_cues(language)),
+            tooltip=lambda row: self._describe_cues(row, language),
+            edit_text=lambda row, cue_text: self._save_row_cues(row, language, split_cue_text(cue_text)),
+            is_wrappable=True,
+        )
 
     def _lay_out(self) -> None:
         choices_layout = QFormLayout()
@@ -187,7 +208,8 @@ class DictationSettingsPage(QWidget):
         choices_layout.addRow(self.ai_check_box)
         link_form_labels(choices_layout)
         button_row = QHBoxLayout()
-        button_row.addWidget(self.record_button)
+        for record_button in self.record_buttons.values():
+            button_row.addWidget(record_button)
         button_row.addWidget(self.restore_button)
         button_row.addStretch()
         page_layout = QVBoxLayout(self)
@@ -201,16 +223,24 @@ class DictationSettingsPage(QWidget):
 
     def _show_cues(self) -> None:
         dictation_cues = read_dictation_cues()
-        rows = [_CueRow(element_type, dictation_cues.list_cues(element_type)) for element_type in list_dictated_types()]
-        rows.append(_CueRow(None, dictation_cues.speaker_cues))
+        rows = [
+            _CueRow(
+                element_type,
+                {
+                    language: _list_row_cues(dictation_cues.get_language_cues(language), element_type)
+                    for language in DICTATION_LANGUAGES
+                },
+            )
+            for element_type in (*list_dictated_types(), None)
+        ]
         self.cue_table.set_rows(rows)
         self._show_buttons()
 
     def _show_buttons(self) -> None:
         is_row_chosen = self.cue_table.chosen_row is not None
-        self.record_button.setEnabled(
-            (is_row_chosen or self._recorded_row is not None) and is_speech_model_downloaded()
-        )
+        for language, record_button in self.record_buttons.items():
+            can_record = is_row_chosen if self._recorded_row is None else self._recorded_language == language
+            record_button.setEnabled(can_record and is_speech_model_downloaded())
         self.restore_button.setEnabled(is_row_chosen)
 
     def _show_model_links(self) -> None:
@@ -233,45 +263,50 @@ class DictationSettingsPage(QWidget):
     def _build_row_icon(self, row: _CueRow) -> QIcon:
         return build_type_icon(row.element_type or BETWEEN_SPEECHES_TYPE, is_dark_palette(self.palette()))
 
-    def _describe_cues(self, row: _CueRow) -> str:
-        if not row.cues:
-            return self.tr("No cue: this line type is not started by voice.")
+    def _describe_cues(self, row: _CueRow, language: str) -> str:
+        cues = row.list_cues(language)
+        if not cues:
+            return self.tr("No cue: this line type is not started by voice in this language.")
         if row.element_type is None:
-            return self.tr("Said after a character's name: “{0} hello” starts that character's dialog.").format(
-                row.cues[0]
-            )
-        return self.tr("“{0} …” starts a line of this type. Commas between several cues.").format(row.cues[0])
+            return self.tr("Said after a character's name: “{0} hello” starts that character's dialog.").format(cues[0])
+        return self.tr("“{0} …” starts a line of this type. Commas between several cues.").format(cues[0])
 
     def _add_row_actions(self, menu: QMenu, row: _CueRow) -> None:
         self.cue_table.choose_row_by_key(_get_row_key(row))
-        record_action = menu.addAction(self.record_button.text(), self._on_record_clicked)
-        record_action.setEnabled(self.record_button.isEnabled())
+        for language, record_button in self.record_buttons.items():
+            record_action = menu.addAction(
+                record_button.text(), lambda language=language: self._on_record_clicked(language)
+            )
+            record_action.setEnabled(record_button.isEnabled())
         menu.addAction(self.restore_button.text(), self._on_restore_clicked)
-
-    def _on_cues_typed(self, row: _CueRow, cue_text: str) -> None:
-        self._save_row_cues(row, split_cue_text(cue_text))
 
     def _on_restore_clicked(self) -> None:
         row = self.cue_table.chosen_row
         if row is not None:
-            default_cues = build_default_cues(row.element_type) if row.element_type else DEFAULT_SPEAKER_CUES
-            self._save_row_cues(row, default_cues)
+            for language in DICTATION_LANGUAGES:
+                self._save_row_cues(row, language, _build_default_row_cues(row.element_type, language))
 
-    def _save_row_cues(self, row: _CueRow, cues: tuple[str, ...]) -> None:
+    def _save_row_cues(self, row: _CueRow, language: str, cues: tuple[str, ...]) -> None:
+        """Save a row's cues in one language (the other language's stay)."""
         dictation_cues = read_dictation_cues()
+        language_cues = dictation_cues.get_language_cues(language)
         if row.element_type is None:
-            dictation_cues = replace(dictation_cues, speaker_cues=cues)
+            language_cues = replace(language_cues, speaker_cues=cues)
         else:
-            dictation_cues = replace(
-                dictation_cues, cues_by_type={**dictation_cues.cues_by_type, row.element_type: cues}
-            )
-        save_dictation_cues(dictation_cues)
-        self.cue_table.replace_row(_CueRow(row.element_type, cues))
+            language_cues = replace(language_cues, cues_by_type={**language_cues.cues_by_type, row.element_type: cues})
+        save_dictation_cues(
+            replace(dictation_cues, cues_by_language={**dictation_cues.cues_by_language, language: language_cues})
+        )
+        shown_row = self._find_row(row.element_type)
+        self.cue_table.replace_row(_CueRow(row.element_type, {**shown_row.cues_by_language, language: cues}))
+
+    def _find_row(self, element_type: ScriptElementType | None) -> _CueRow:
+        return next(row for row in self.cue_table.rows if row.element_type == element_type)
 
     def _on_speaker_names_chosen(self, index: int) -> None:
         save_dictation_cues(replace(read_dictation_cues(), is_any_name_speaker=index == 1))
 
-    def _on_record_clicked(self) -> None:
+    def _on_record_clicked(self, language: str) -> None:
         if self._recorded_row is not None:
             self._cue_recorder.stop()  # what was said is still heard
             if not self._cue_recorder.is_busy():
@@ -281,24 +316,23 @@ class DictationSettingsPage(QWidget):
         row = self.cue_table.chosen_row
         if row is None:
             return
-        language = read_dictation_language()
-        refusal = self._cue_recorder.start(None if language == AUTOMATIC_LANGUAGE else language, "", None)
+        refusal = self._cue_recorder.start(language, "", None)  # heard in the cue's language
         if refusal is not None:
             self.recording_label.setText(refusal)
             return
-        self._recorded_row = row
+        self._recorded_row, self._recorded_language = row, language
         self._show_recording(True)
 
     def _on_cue_heard(self, _phrase_number: int, heard_text: str) -> None:
-        recorded_row = self._recorded_row
+        recorded_row, recorded_language = self._recorded_row, self._recorded_language
         self._cue_recorder.stop()
         self._show_recording(False)
         heard_cue = _CUE_PUNCTUATION.sub("", heard_text).strip().lower()
         if recorded_row is None or not heard_cue:
             self.recording_label.setText(self.tr("Nothing heard."))
             return
-        current_cues = next(row.cues for row in self.cue_table.rows if row.element_type == recorded_row.element_type)
-        self._save_row_cues(recorded_row, tuple(dict.fromkeys((*current_cues, heard_cue))))
+        current_cues = self._find_row(recorded_row.element_type).list_cues(recorded_language)
+        self._save_row_cues(recorded_row, recorded_language, tuple(dict.fromkeys((*current_cues, heard_cue))))
         self.recording_label.setText(self.tr("Heard: “{0}”, added to the cues.").format(heard_cue))
 
     def _on_recording_stopped(self, reason: str) -> None:
@@ -308,15 +342,29 @@ class DictationSettingsPage(QWidget):
     def _show_recording(self, is_recording: bool) -> None:
         if not is_recording:
             self._recorded_row = None
-        self.record_button.setText(self.tr("Stop") if is_recording else self.tr("Record a cue"))
+        self._show_record_texts()
         self.recording_label.setText(self.tr("Say the cue, then pause…") if is_recording else "")
         self._show_buttons()
+
+    def _show_record_texts(self) -> None:
+        record_texts = {ENGLISH: self.tr("Record an English cue"), FRENCH: self.tr("Record a French cue")}
+        for language, record_button in self.record_buttons.items():
+            is_recording_language = self._recorded_row is not None and self._recorded_language == language
+            record_button.setText(self.tr("Stop") if is_recording_language else record_texts[language])
 
     def _on_model_link_activated(self, link: str) -> None:
         if link == "ai":
             self.ai_settings_requested.emit()
         else:
             self.speech_settings_requested.emit()
+
+
+def _list_row_cues(language_cues: LanguageCues, element_type: ScriptElementType | None) -> tuple[str, ...]:
+    return language_cues.speaker_cues if element_type is None else language_cues.list_cues(element_type)
+
+
+def _build_default_row_cues(element_type: ScriptElementType | None, language: str) -> tuple[str, ...]:
+    return build_default_cues(element_type, language) if element_type else DEFAULT_SPEAKER_CUES[language]
 
 
 def _get_row_key(row: _CueRow) -> str:

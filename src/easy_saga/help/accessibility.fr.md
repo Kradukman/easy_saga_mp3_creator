@@ -61,8 +61,9 @@ daltonisme.
   arrêter ; quitter la ligne arrête aussi.
 - L'état (Écoute…, Dictée de la ligne…, Écriture…, les mots corrigés) est écrit à côté du bouton 🎤 Livetyping. La
   dictée utilise le modèle de parole d'Outils ▸ Analyse des rushes….
-- Réglages ▸ Dictée règle les mots qui commencent chaque type de ligne (tapés, ou dits avec Enregistrer un signal),
-  la langue parlée et la fréquence d'écriture d'une longue phrase.
+- Réglages ▸ Dictée règle les mots qui commencent chaque type de ligne, en anglais et en français (tapés, ou dits
+  avec Enregistrer un signal anglais ou Enregistrer un signal français), la langue parlée et la fréquence d'écriture
+  d'une longue phrase.
 
 **Sous-titres**
 - Finition ▸ Analyse SRT écrit les sous-titres de l'épisode pour les personnes sourdes et malentendantes, avec le

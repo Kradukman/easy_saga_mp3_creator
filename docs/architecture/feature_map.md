@@ -123,7 +123,9 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
   `is_sortable`), `row_drag.py` (`enable_row_drag` / `enable_row_drop`: rows dragged out, dropped at a position),
   `table_behavior.py` (`TableBehavior` / `attach_table_behavior`: Interactive columns fitted until dragged, a click on a
   choice cell opens its list, the row's right-click menu holds the same lists, Cmd/Ctrl+C; a table with
-  `TableColumn.is_wrappable` columns offers "Wrap long texts", one choice for every table: `text_wrap.py`). Every table uses one of
+  `TableColumn.is_wrappable` columns offers "Wrap long texts", one choice for every table: `text_wrap.py`;
+  `DataTable(is_always_wrapped=True)` always wraps, without that choice; a `TableColumn.is_multiline` cell is typed
+  over several lines: `multiline_text_delegate.py`). Every table uses one of
   them (`tests/test_code_quality.py::test_every_table_is_built_on_the_shared_table`). Change how all tables behave →
   `table_behavior.py`; a new re-assign list → a column's `choices`. Several rows re-assigned at once (the selected
   rows when the clicked one is among them): `TableBehavior.list_rows_to_change` + `ColumnChoices.choose_rows`
@@ -143,8 +145,8 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 
 ## Application level — `ui/application/`
 Settings window (`settings_dialog.py`: General, Shortcuts, Highlight, …, Dictate (`dictation_settings_page.py`: the
-dictation's language, pieces' length, names before "says", AI check, and the cues' `DataTable`, typed or recorded
-by a `PhraseListener`; saved by `ui/common/dictation_settings.py`, read by `ScriptDictation` at each start); Highlight
+dictation's language, pieces' length, names before "says", AI check, and the cues' `DataTable` (always wrapped; one
+column per language: English, French), typed or recorded in a language by a `PhraseListener`; saved by `ui/common/dictation_settings.py`, read by `ScriptDictation` at each start); Highlight
 (`highlight_colors_page.py`: selection
 slot colors, saved by `ui/common/highlight_colors.py`; `MainWindow._change_highlight_slot_colors` →
 `EpisodePages.set_highlight_slot_colors`); Edit and Mix ▸ Clip margin and Fades: saved by `ui/common/montage_settings.py`,
@@ -710,7 +712,8 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
   `cancel` drops). Each phrase number → a `editor/editor_dictation.DictatedSentence` (rewritten in place, one undo
   step, left alone once the user edits it). At the pause: `core/.../editing/dictation_correction.fix_doubtful_words`
   (names, glossary, script words; both dictionaries) → `dictation_commands.parse_dictation` (Livetyping: the user's
-  cues, `dictation_cues.py`, and "<name> says") → written; then, if on and downloaded, the chosen LLM
+  cues of the language spoken, `dictation_cues.py` `DictationCues.get_language_cues`, resolved once per start in
+  `ScriptDictation._build_start`, and "<name> says") → written; then, if on and downloaded, the chosen LLM
   (`label_reranker.model.answer`) in the background → `keep_safe_changes`. Numbers: `config/dictation.toml`
   (`DictationConfiguration`). Settings: `ui/common/dictation_settings.py` (QSettings `dictation/*`).
 - **Formatting (WYSIWYG)** — data: `core/episode/script/text_format.py` (`TextFormat`, `FormatRun` in `ScriptLine` /

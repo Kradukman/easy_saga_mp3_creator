@@ -10,7 +10,8 @@ all tables act alike:
   a right-click outside the selection selects that row first;
 - Cmd/Ctrl+C copies the current cell;
 - a table with long-text columns (`is_wrappable`) has "Wrap long texts" (`text_wrap.py`) at the end of its rows' menu
-  and in its header's menu: its rows grow to show their whole texts.
+  and in its header's menu: its rows grow to show their whole texts;
+- a table whose texts are always wrapped (`is_always_wrapped`: an editor of long texts) wraps whatever that choice.
 """
 
 from collections.abc import Callable
@@ -44,11 +45,13 @@ class TableBehavior(QObject):
         copy_host: QWidget | None = None,
         has_row_menu: bool = True,
         has_long_texts: bool = False,
+        is_always_wrapped: bool = False,
     ) -> None:
         """`get_row_at`: the row of a view index; `choice_columns`: the re-assign list of each column that has one;
         `copy_host`: the widget whose Cmd/Ctrl+C copies the current cell (default: the view); `has_row_menu`: False
         when the table shows its own right-click menu (holding the same re-assign lists, e.g. for several rows);
-        `has_long_texts`: some columns hold long texts, which may be wrapped."""
+        `has_long_texts`: some columns hold long texts, which may be wrapped; `is_always_wrapped`: they always are
+        (no "Wrap long texts" choice)."""
         super().__init__(view)
         self.view = view
         self._get_row_at = get_row_at
@@ -74,13 +77,21 @@ class TableBehavior(QObject):
         copy_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Copy), copy_host or view)
         copy_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         copy_shortcut.activated.connect(self.copy_current_cell)
-        self.has_long_texts = has_long_texts
-        if has_long_texts:
+        self._set_up_wrapping(has_long_texts, is_always_wrapped)
+        self.follow_model()
+
+    def _set_up_wrapping(self, has_long_texts: bool, is_always_wrapped: bool) -> None:
+        """Always wrapped, or wrapped as the user chose for every table (in the menus)."""
+        self.has_long_texts = has_long_texts and not is_always_wrapped  # the user's choice: offered in the menus
+        self.is_always_wrapped = is_always_wrapped
+        if is_always_wrapped:
+            self.view.setWordWrap(True)
+        elif has_long_texts:
+            header = self.get_header()
             header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             header.customContextMenuRequested.connect(self._show_header_menu)
             get_text_wrap_notifier().wrap_changed.connect(self._apply_text_wrap)
             self._apply_text_wrap(is_text_wrapped())
-        self.follow_model()
 
     def follow_model(self) -> None:
         """Fit the columns again when the view's model changes its rows (call after a new model is set)."""
@@ -236,15 +247,18 @@ class TableBehavior(QObject):
 
     def _fit_wrapped_rows(self) -> None:
         """After the rows or the widths changed: wrapped rows fitted to their texts again."""
-        if self.has_long_texts and self.view.wordWrap() and isinstance(self.view, QTableView):
+        if self._can_wrap() and self.view.wordWrap() and isinstance(self.view, QTableView):
             self.view.resizeRowsToContents()
 
     def _on_section_resized(self, column_number: int, _old_size: int, _new_size: int) -> None:
         """A width the user dragged is kept (the last column only stretches: not a choice of the user)."""
         if not self._is_fitting and column_number < self.get_header().count() - 1:
             self._user_sized_columns.add(column_number)
-        if not self._is_fitting and self.has_long_texts and self.view.wordWrap():
+        if not self._is_fitting and self._can_wrap() and self.view.wordWrap():
             self._fit_timer.start()  # a narrower column, higher rows: fitted once the drag pauses
+
+    def _can_wrap(self) -> bool:
+        return self.has_long_texts or self.is_always_wrapped
 
 
 def configure_table_view(view: QAbstractItemView) -> None:

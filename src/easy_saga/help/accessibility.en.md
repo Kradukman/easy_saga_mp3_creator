@@ -57,8 +57,8 @@ color blindness.
   macOS), or choose Dictate this line in its right-click menu. Press it again to stop; leaving the line stops too.
 - The state (Listening…, Dictating the line…, Writing…, the words corrected) is written beside the 🎤 Livetyping
   button. Dictation uses the speech model of Tools ▸ Rush analysis….
-- Settings ▸ Dictate sets the words that start each line type (typed, or said with Record a cue), the language you
-  speak and how often a long sentence is written.
+- Settings ▸ Dictate sets the words that start each line type, in English and in French (typed, or said with Record
+  an English cue or Record a French cue), the language you speak and how often a long sentence is written.
 
 **Subtitles**
 - Finish ▸ SRT Analysis writes subtitles of the episode for deaf and hard-of-hearing listeners, with each speaker's

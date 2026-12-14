@@ -5,7 +5,12 @@ from easy_saga.core.episode.script.editing.dictation_commands import (
     build_dictation_prompt,
     parse_dictation,
 )
-from easy_saga.core.episode.script.editing.dictation_cues import DictationCues, build_default_dictation_cues
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.episode.script.editing.dictation_cues import (
+    DictationCues,
+    LanguageCues,
+    build_default_dictation_cues,
+)
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -55,7 +60,9 @@ def test_a_phrase_without_words_gives_nothing() -> None:
 
 
 def test_a_cue_of_the_user_starts_its_line() -> None:
-    perso_cues = DictationCues({ScriptElementType.CHARACTER: ("perso",), ScriptElementType.DIALOG: ("dialogue",)})
+    perso_cues = DictationCues(
+        {FRENCH: LanguageCues({ScriptElementType.CHARACTER: ("perso",), ScriptElementType.DIALOG: ("dialogue",)})}
+    )
     assert parse_dictation("Perso Joe. Dialogue salut.", perso_cues) == [
         DictatedLine(ScriptElementType.CHARACTER, "Joe"),
         DictatedLine(ScriptElementType.DIALOG, "Salut."),
@@ -84,12 +91,27 @@ def test_a_name_of_several_words_before_a_speaker_cue() -> None:
 
 def test_a_speaker_cue_after_an_unknown_word_depends_on_the_users_choice() -> None:
     known_only = build_default_dictation_cues()
-    any_name = DictationCues(known_only.cues_by_type, known_only.speaker_cues, is_any_name_speaker=True)
+    any_name = DictationCues(known_only.cues_by_language, is_any_name_speaker=True)
     assert parse_dictation("Elle dit non.", known_only, ("Joe",)) == [DictatedLine(None, "Elle dit non.")]
     assert parse_dictation("Elle dit non.", any_name, ("Joe",)) == [
         DictatedLine(ScriptElementType.CHARACTER, "Elle"),
         DictatedLine(ScriptElementType.DIALOG, "Non."),
     ]
+
+
+def test_only_the_cues_of_the_language_spoken_are_used() -> None:
+    assert parse_dictation("type personnage Joe", language=ENGLISH) == [DictatedLine(None, "type personnage Joe")]
+    assert parse_dictation("type character Joe", language=ENGLISH) == [DictatedLine(ScriptElementType.CHARACTER, "Joe")]
+    assert parse_dictation("type personnage Joe", language=FRENCH) == [DictatedLine(ScriptElementType.CHARACTER, "Joe")]
+    assert parse_dictation("Joe dit salut", character_names=("Joe",), language=ENGLISH) == [
+        DictatedLine(None, "Joe dit salut")
+    ]
+
+
+def test_the_prompt_holds_only_the_cues_of_the_language_spoken() -> None:
+    english_prompt = build_dictation_prompt(build_default_dictation_cues(), ("Joe",), ENGLISH)
+    assert "Type character Joe." in english_prompt and "Joe says…" in english_prompt
+    assert "personnage" not in english_prompt and " dit" not in english_prompt
 
 
 def test_the_prompt_holds_the_cues_and_the_names() -> None:

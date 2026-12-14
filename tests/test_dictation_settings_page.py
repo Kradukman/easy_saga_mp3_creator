@@ -3,6 +3,7 @@
 
 import pytest
 
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.application import dictation_settings_page as page_module
 from easy_saga.ui.application.dictation_settings_page import DictationSettingsPage
@@ -33,8 +34,12 @@ def _choose_row(page: DictationSettingsPage, element_type: ScriptElementType | N
     page.cue_table.choose_row_by_key(element_type.value if element_type else "speaker")
 
 
-def _cue_cell(page: DictationSettingsPage, element_type: ScriptElementType | None) -> str:
-    return next(", ".join(row.cues) for row in page.cue_table.rows if row.element_type == element_type)
+def _cue_cell(page: DictationSettingsPage, element_type: ScriptElementType | None, language: str) -> str:
+    return next(", ".join(row.list_cues(language)) for row in page.cue_table.rows if row.element_type == element_type)
+
+
+def _saved_cues(language: str, element_type: ScriptElementType) -> tuple[str, ...]:
+    return read_dictation_cues().get_language_cues(language).list_cues(element_type)
 
 
 def test_each_dictated_line_type_and_the_dialog_after_a_name_are_listed(qtbot, fake_speech):
@@ -45,42 +50,56 @@ def test_each_dictated_line_type_and_the_dialog_after_a_name_are_listed(qtbot, f
         ScriptElementType.DIALOG,
     ]
     assert page.cue_table.rows[-1].element_type is None
-    assert _cue_cell(page, ScriptElementType.CHARACTER) == "type character, type personnage"
-    assert _cue_cell(page, None) == "says, dit"
+    assert _cue_cell(page, ScriptElementType.CHARACTER, ENGLISH) == "type character"
+    assert _cue_cell(page, ScriptElementType.CHARACTER, FRENCH) == "type personnage"
+    assert (_cue_cell(page, None, ENGLISH), _cue_cell(page, None, FRENCH)) == ("says", "dit")
+    assert page.cue_table.view.wordWrap()  # long cues wrap, whatever the tables' choice
 
 
-def test_a_cue_typed_replaces_the_rows_cues_and_is_saved(qtbot, fake_speech):
+def test_a_cue_typed_replaces_the_rows_cues_in_its_language_only(qtbot, fake_speech):
     page = _build_page(qtbot)
     character_row = page.cue_table.rows[1]
-    page._on_cues_typed(character_row, "perso, type character")
-    assert read_dictation_cues().list_cues(ScriptElementType.CHARACTER) == ("perso", "type character")
-    assert _cue_cell(page, ScriptElementType.CHARACTER) == "perso, type character"
+    french_column = page.cue_table.columns[2]
+    french_column.edit_text(character_row, "perso, type personnage")
+    assert _saved_cues(FRENCH, ScriptElementType.CHARACTER) == ("perso", "type personnage")
+    assert _saved_cues(ENGLISH, ScriptElementType.CHARACTER) == ("type character",)
+    assert _cue_cell(page, ScriptElementType.CHARACTER, FRENCH) == "perso, type personnage"
+    page.cue_table.columns[1].edit_text(page.cue_table.rows[1], "")
+    assert _saved_cues(ENGLISH, ScriptElementType.CHARACTER) == ()
+    assert _cue_cell(page, ScriptElementType.CHARACTER, FRENCH) == "perso, type personnage"  # still there
     _choose_row(page, ScriptElementType.CHARACTER)
     page.restore_button.click()
-    assert read_dictation_cues().list_cues(ScriptElementType.CHARACTER) == ("type character", "type personnage")
+    assert _saved_cues(ENGLISH, ScriptElementType.CHARACTER) == ("type character",)
+    assert _saved_cues(FRENCH, ScriptElementType.CHARACTER) == ("type personnage",)
 
 
-def test_a_recorded_cue_adds_the_words_heard(qtbot, fake_speech):
+def test_a_recorded_cue_is_heard_and_added_in_its_language(qtbot, fake_speech):
     page = _build_page(qtbot)
+    french_button, english_button = page.record_buttons[FRENCH], page.record_buttons[ENGLISH]
     _choose_row(page, ScriptElementType.CHARACTER)
-    page.record_button.click()
-    assert page.record_button.text() == "Stop"
+    french_button.click()
+    assert french_button.text() == "Stop"
+    assert not english_button.isEnabled()  # one recording at a time
     fake_speech.heard_texts.append("Perso.")
     say(page._cue_recorder, WHOLE_PHRASE)
-    qtbot.waitUntil(lambda: "perso" in read_dictation_cues().list_cues(ScriptElementType.CHARACTER))
-    assert read_dictation_cues().list_cues(ScriptElementType.CHARACTER)[-1] == "perso"
+    qtbot.waitUntil(lambda: "perso" in _saved_cues(FRENCH, ScriptElementType.CHARACTER))
+    assert fake_speech.calls[-1][1] == FRENCH  # heard as French, whatever the language spoken in Livetyping
+    assert _saved_cues(FRENCH, ScriptElementType.CHARACTER)[-1] == "perso"
+    assert "perso" not in _saved_cues(ENGLISH, ScriptElementType.CHARACTER)
     assert "“perso”" in page.recording_label.text()
-    assert page.record_button.text() == "Record a cue"
+    assert french_button.text() == "Record a French cue"
+    assert english_button.isEnabled()
     assert not page._cue_recorder.is_on()
 
 
 def test_stopping_a_recording_with_nothing_said(qtbot, fake_speech):
     page = _build_page(qtbot)
+    english_button = page.record_buttons[ENGLISH]
     _choose_row(page, ScriptElementType.NOTE)
-    page.record_button.click()
-    page.record_button.click()
+    english_button.click()
+    english_button.click()
     assert page.recording_label.text() == "Nothing heard."
-    assert page.record_button.text() == "Record a cue"
+    assert english_button.text() == "Record an English cue"
 
 
 def test_the_choices_are_saved(qtbot, fake_speech):
@@ -102,7 +121,7 @@ def test_without_the_models_links_ask_for_them(qtbot, fake_speech, monkeypatch):
     monkeypatch.setattr(page_module, "is_language_model_downloaded", lambda: False)
     page = _build_page(qtbot)
     _choose_row(page, ScriptElementType.CHARACTER)
-    assert not page.record_button.isEnabled()
+    assert not any(record_button.isEnabled() for record_button in page.record_buttons.values())
     assert "Tools ▸ Rush analysis" in page.model_links_label.text()
     assert "Tools ▸ AI analysis" in page.model_links_label.text()
     with qtbot.waitSignal(page.ai_settings_requested):

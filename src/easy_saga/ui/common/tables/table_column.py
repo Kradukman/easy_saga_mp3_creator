@@ -71,6 +71,7 @@ class TableColumn:
         edit_text: Called with the row and the typed text when the cell is edited in place; None: not editable.
         width_cap: The widest the column starts (pixels); the user can drag it wider.
         is_wrappable: A long text (a dialog, a line): the table offers "Wrap long texts" (`text_wrap.py`).
+        is_multiline: Its `edit_text` is typed over several lines (Enter adds a line break).
     """
 
     title: Callable[[], str]
@@ -85,6 +86,7 @@ class TableColumn:
     width_cap: int = 360
     is_hidden: Callable[[], bool] = field(default=lambda: False)
     is_wrappable: bool = False
+    is_multiline: bool = False
 
     def read_sort_value(self, row: Row) -> object:
         """What the row sorts by in the column: its sort value, else its text (any case)."""

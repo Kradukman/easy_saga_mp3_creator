@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QHeaderView
+from PySide6.QtWidgets import QHeaderView, QPlainTextEdit
 
 from easy_saga.ui.common.tables.data_table import DataTable, DataTree
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices, TableColumn
@@ -221,3 +221,48 @@ def test_a_table_without_long_texts_offers_no_wrapping(qtbot):
     table = _build(qtbot, chosen=[])
 
     assert _find_wrap_action(table.build_row_menu(FRUITS[0])) is None
+
+
+def _build_always_wrapped_table(qtbot, typed_notes) -> DataTable:
+    """A table whose long notes are always wrapped and typed over several lines."""
+    columns = [
+        TableColumn(lambda: "Name", lambda fruit: fruit.name),
+        TableColumn(
+            lambda: "Note",
+            lambda fruit: f"The {fruit.name} is {fruit.color} " * 6,
+            edit_text=lambda fruit, text: typed_notes.append((fruit.name, text)),
+            is_multiline=True,
+        ),
+    ]
+    table = DataTable(columns, lambda fruit: fruit.name, is_always_wrapped=True)
+    qtbot.addWidget(table)
+    table.resize(400, 300)
+    table.show()
+    table.set_rows(FRUITS)
+    table.fit_columns()
+    return table
+
+
+def test_an_always_wrapped_table_wraps_without_the_choice(qtbot):
+    table = _build_always_wrapped_table(qtbot, [])
+    one_line_table = _build_note_table(qtbot)
+
+    assert table.view.wordWrap()
+    assert table.view.rowHeight(0) > one_line_table.view.rowHeight(0)
+    assert _find_wrap_action(table.build_row_menu(FRUITS[0])) is None
+
+
+def test_a_multiline_cell_is_typed_with_its_line_breaks(qtbot):
+    typed_notes = []
+    table = _build_always_wrapped_table(qtbot, typed_notes)
+    note_index = table.proxy_model.index(0, 1)
+    table.view.setCurrentIndex(note_index)
+    table.view.edit(note_index)
+    editor = table.view.indexWidget(note_index) or table.view.focusWidget()
+
+    assert isinstance(editor, QPlainTextEdit)
+    assert editor.accessibleName() == "Note"
+    editor.setPlainText("First line\nSecond line")
+    QTest.keyClick(editor, Qt.Key.Key_Return, Qt.KeyboardModifier.ControlModifier)
+
+    assert typed_notes == [("pear", "First line\nSecond line")]
