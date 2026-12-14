@@ -49,8 +49,6 @@ from easy_saga.ui.common.ai_models import is_language_model_downloaded, is_speec
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.common.dictation_settings import (
     AUTOMATIC_LANGUAGE,
-    LINE_DICTATION_SHORTCUT,
-    LIVE_TYPING_SHORTCUT,
     is_ai_check_enabled,
     read_dictation_cues,
     read_dictation_language,
@@ -60,6 +58,7 @@ from easy_saga.ui.common.dictation_settings import (
     save_piece_seconds,
     set_ai_check_enabled,
 )
+from easy_saga.ui.common.fixed_shortcuts import LINE_DICTATION_SHORTCUT, LIVE_TYPING_SHORTCUT
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
 from easy_saga.ui.common.phrase_listener import PhraseListener

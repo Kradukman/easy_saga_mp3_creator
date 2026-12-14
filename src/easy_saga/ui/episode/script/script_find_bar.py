@@ -11,7 +11,6 @@ Replace: the ⇄ button (or Cmd+Option+F, Ctrl+H on Windows and Linux) shows a s
 format of the letters it replaces. Only in the editor: the original text cannot change.
 """
 
-import sys
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QObject, QSignalBlocker, Qt, QTimer
@@ -34,6 +33,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.episode.script.line_types import list_editable_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.fixed_shortcuts import REPLACE_SHORTCUT
 from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
@@ -47,7 +47,7 @@ _SEARCH_FIELD_WIDTH = 220
 _PANEL_MARGIN = 8  # between the floating panel and the edges of the text area
 _PARAGRAPH_SEPARATOR = "\u2029"  # Qt's line break in selected text: a selection over several lines
 # Mac apps replace with Cmd+Option+F; Windows and Linux apps with Ctrl+H.
-_REPLACE_SHORTCUT = QKeySequence("Ctrl+Alt+F") if sys.platform == "darwin" else QKeySequence("Ctrl+H")
+_REPLACE_SHORTCUT = QKeySequence(REPLACE_SHORTCUT)
 
 ScriptTextWidget = QTextEdit | QPlainTextEdit  # the editor or the original text: both have set_find_selections
 

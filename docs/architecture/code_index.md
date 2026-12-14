@@ -1528,7 +1528,7 @@ How the rushes' clips are linked to the script's dialogs, in Tools > Rush analys
 
 ## src/easy_saga/ui/application/dictation_settings_page.py
 Settings ▸ Dictate: how the user dictates the script (Livetyping, and one line by Cmd+D).
-- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
+- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.fixed_shortcuts, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
 - used by: ui.application.settings_dialog
 - class `_CueRow`: A row of the table: a line type and its cues in each language, or (element_type None) the cues said after a
   - methods: list_cues
@@ -1623,7 +1623,7 @@ Keyboard shortcuts of the app's actions, editable by the user (Settings ▸ Shor
 
 ## src/easy_saga/ui/application/shortcuts_page.py
 Shortcuts page of the settings: change, reset (each row's reset icon, or Reset all) or search the shortcut of every
-- uses: ui.application.shortcuts, ui.common.accessible_names, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.theme
+- uses: ui.application.shortcuts, ui.common.accessible_names, ui.common.fixed_shortcuts, ui.common.retranslation, ui.common.search_field, ui.common.tables.table_behavior, ui.common.theme
 - used by: ui.application.settings_dialog
 - class `ShortcutsPage`: One row per action: name, shortcut (editable), reset icon, default.
   - methods: __init__, refresh_rows, retranslate (+6 private)
@@ -2074,9 +2074,9 @@ A read-only table of script dialogs, one per row (character, scene, text): the d
 ## src/easy_saga/ui/common/dictation_settings.py
 The dictation's settings of this computer (Settings ▸ Dictate), read by the Script tab's dictation at each start.
 - uses: core.common.configuration.active, core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues
-- used by: ui.application.dictation_settings_page, ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.script_dictation
+- used by: ui.application.dictation_settings_page, ui.episode.script.script_dictation
 - functions: `read_dictation_cues()`: The user's cues (the defaults until they change some).; `save_dictation_cues()`: Save the cues.; `read_dictation_language()`: AUTOMATIC_LANGUAGE, FRENCH or ENGLISH.; `save_dictation_language()`: Save the language spoken.; `read_piece_seconds()`: How often a sentence said without a pause is written (seconds; the configuration's until the user sets it).; `save_piece_seconds()`: Save how often a long sentence is written.; `is_ai_check_enabled()`: Whether each dictated sentence is checked by the local AI model.; `set_ai_check_enabled()`: Save whether the sentences are checked by the local AI model.
-- constants: LIVE_TYPING_SHORTCUT, LINE_DICTATION_SHORTCUT, DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, DICTATION_LANGUAGES
+- constants: DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, DICTATION_LANGUAGES
 
 ## src/easy_saga/ui/common/docking/__init__.py
 Dockable areas: the parent class of every area of the app, where areas can be put, and dragging them there.
@@ -2211,6 +2211,12 @@ Finish's choices kept on this computer: the quick lines of the SRT grouped or no
 - used by: ui.common.subtitle_grouping_choices, ui.episode.finish.srt_page
 - functions: `read_is_grouping_quick_lines()`: Whether the SRT groups the quick lines (on until the user turns it off).; `save_is_grouping_quick_lines()`: Save whether quick lines are grouped in one subtitle.; `read_group_largest_lines()`: At most this many lines in a group (the configuration's until the user sets it).; `save_group_largest_lines()`: Save the most lines a grouped subtitle holds.; `read_group_largest_seconds()`: The lines of a group start within this many seconds of the first (the configuration's until the user sets it).; `save_group_largest_seconds()`: Save the longest a grouped subtitle lasts.; `read_timing_rules()`: The configuration's timing rules with the user's grouping thresholds.
 - constants: GROUP_QUICK_LINES_SETTING, GROUP_LARGEST_LINES_SETTING, GROUP_LARGEST_SECONDS_SETTING
+
+## src/easy_saga/ui/common/fixed_shortcuts.py
+The shortcuts of the app that are not in Settings ▸ Shortcuts, written once: each open episode's Script tab and
+- used by: ui.application.dictation_settings_page, ui.application.shortcuts_page, ui.episode.finish.srt_page, ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.script_find_bar
+- functions: `find_fixed_shortcut_name()`: The translated name of the fixed shortcut using these keys, or None.
+- constants: LIVE_TYPING_SHORTCUT, LINE_DICTATION_SHORTCUT, REPLACE_SHORTCUT, NEXT_TO_CHECK_SHORTCUT
 
 ## src/easy_saga/ui/common/flow_layout.py
 A layout that wraps: items left to right, on a new line when the next one does not fit.
@@ -2923,7 +2929,7 @@ The Finish feature of an episode: the finished episode's audio file (dropped onc
 
 ## src/easy_saga/ui/episode/finish/srt_page.py
 Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
-- uses: audio.srt_file, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.finish_settings, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.subtitle_grouping_choices, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
+- uses: audio.srt_file, core.common.file_writing, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.heard_voices, core.episode.finish.subtitle_timing, core.episode.rushes.rush_transcript, core.episode.script.classified_script, ui.common.ai_models, ui.common.audio_block, ui.common.docking.dockable_area, ui.common.finish_settings, ui.common.fixed_shortcuts, ui.common.flow_layout, ui.common.hint_label, ui.common.retranslation, ui.common.sound_models, ui.common.subtitle_grouping_choices, ui.common.theme, ui.common.theme.spacing, ui.episode.finish.final_analysis_runner, ui.episode.finish.final_audio_player, ui.episode.finish.subtitle_editor, ui.episode.finish.subtitle_kind_choices, ui.episode.finish.subtitle_table
 - used by: ui.episode.finish.finish_section
 - class `SrtPage`: Finish ▸ SRT Analysis: the finished episode's subtitles, found from its audio and the script, checked, saved.
   - signals: transcript_changed(object), voices_changed(object), subtitles_changed(object), srt_path_changed(str), analysis_settings_requested()
@@ -3887,7 +3893,7 @@ Save the formatting of an episode as a layout: the questions asked, and what cha
 
 ## src/easy_saga/ui/episode/script/line_dictation.py
 Dictating one line of the script (a dialog or an indication): the user types the character, then dictates its words.
-- uses: ui.common.dictation_settings, ui.common.retranslation, ui.episode.script.editor.script_editor, ui.episode.script.script_dictation
+- uses: ui.common.fixed_shortcuts, ui.common.retranslation, ui.episode.script.editor.script_editor, ui.episode.script.script_dictation
 - used by: ui.episode.script.script_tab_widgets
 - class `LineDictation`: The shortcut, the menu entry and the gutter's mark of the dictation of one line.
   - methods: __init__, retranslate (+1 private)
@@ -3899,7 +3905,7 @@ Dictating one line of the script (a dialog or an indication): the user types the
 
 ## src/easy_saga/ui/episode/script/live_typing.py
 Livetyping: the 🎤 Livetyping button of the Script tab's tools row, and the dictation's status beside it.
-- uses: ui.common.dictation_settings, ui.common.hint_label, ui.common.retranslation, ui.episode.script.script_dictation
+- uses: ui.common.fixed_shortcuts, ui.common.hint_label, ui.common.retranslation, ui.episode.script.script_dictation
 - used by: ui.episode.script.script_tab_widgets
 - class `LiveTyping`: The Livetyping button and the dictation's status.
   - signals: speech_settings_requested()
@@ -4023,7 +4029,7 @@ File ▸ Export…: what to export (the whole script, some scenes, a character's
 
 ## src/easy_saga/ui/episode/script/script_find_bar.py
 Find panel of the Script tab, like the one of a code editor: matches highlighted, "3 of 12", next / previous.
-- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.line_type_presentation, ui.common.retranslation, ui.common.search_field, ui.common.theme, ui.common.theme.active_theme, ui.common.theme.style_state, ui.episode.script.editor.editor_document
+- uses: core.episode.script.line_types, core.episode.script.script_element_type, ui.common.color_theme, ui.common.fixed_shortcuts, ui.common.line_type_presentation, ui.common.retranslation, ui.common.search_field, ui.common.theme, ui.common.theme.active_theme, ui.common.theme.style_state, ui.episode.script.editor.editor_document
 - used by: ui.episode.script.script_tab_widgets
 - class `ScriptFindBar`: Search field, line-type filter, match count, previous / next and close buttons, floating over the text.
   - methods: __init__, set_target, place_over, focus_search, close_panel, go_to_next_match, go_to_previous_match, get_match_count, show_replace, replace_current_match, replace_all_matches, eventFilter, showEvent, retranslate (+15 private)

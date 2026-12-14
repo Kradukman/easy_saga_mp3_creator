@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.accessible_names import name_icon_button
+from easy_saga.ui.common.fixed_shortcuts import find_fixed_shortcut_name
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, filter_table_rows
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
@@ -104,6 +105,17 @@ class ShortcutsPage(QWidget):
         """Take the new shortcut; if another action uses it, ask before moving it here."""
         sequence = sequence_edit.keySequence()
         if sequence == self._shortcut_registry.get_sequence(action_id):
+            return
+        fixed_name = find_fixed_shortcut_name(sequence)
+        if fixed_name is not None:
+            QMessageBox.information(
+                self,
+                self.tr("Shortcut already used"),
+                self.tr("{0} is the shortcut of “{1}”, which cannot be changed. Choose other keys.").format(
+                    sequence.toString(QKeySequence.SequenceFormat.NativeText), fixed_name
+                ),
+            )
+            sequence_edit.setKeySequence(self._shortcut_registry.get_sequence(action_id))
             return
         conflicting_ids = self._shortcut_registry.find_conflicts(sequence, ignored_action_id=action_id)
         if conflicting_ids and not self._confirm_takeover(sequence, conflicting_ids):

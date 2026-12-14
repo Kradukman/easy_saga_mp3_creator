@@ -8,7 +8,7 @@ line" / "⏹ Stop dictating", and the 🎤 / ⏹ beside the line's tag (`element
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtGui import QAction, QKeySequence
 
-from easy_saga.ui.common.dictation_settings import LINE_DICTATION_SHORTCUT
+from easy_saga.ui.common.fixed_shortcuts import LINE_DICTATION_SHORTCUT
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.script_dictation import ScriptDictation

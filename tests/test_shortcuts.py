@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.shortcuts_page import ShortcutsPage
+from easy_saga.ui.common.fixed_shortcuts import LINE_DICTATION_SHORTCUT
 
 
 def _build_registry(qapp) -> tuple[ShortcutRegistry, QAction, QAction]:
@@ -98,3 +99,19 @@ def test_the_shortcuts_of_the_removed_application_menu_follow_its_actions(qapp):
     ShortcutRegistry().register("view.sound_library", sound_library_action, QKeySequence())
 
     assert sound_library_action.shortcut() == QKeySequence("Ctrl+Shift+L")
+
+
+def test_a_key_of_a_fixed_shortcut_is_refused_with_its_name(qtbot, qapp, monkeypatch):
+    registry, save_action, _export_action = _build_registry(qapp)
+    shortcuts_page = ShortcutsPage(registry)
+    qtbot.addWidget(shortcuts_page)
+    told = []
+    monkeypatch.setattr(QMessageBox, "information", lambda _parent, _title, text: told.append(text))
+    save_row_edit = shortcuts_page.shortcuts_table.cellWidget(0, 1)
+
+    save_row_edit.setKeySequence(QKeySequence(LINE_DICTATION_SHORTCUT))
+    save_row_edit.editingFinished.emit()
+
+    assert save_action.shortcut() == QKeySequence("Ctrl+S")
+    assert save_row_edit.keySequence() == QKeySequence("Ctrl+S")
+    assert len(told) == 1 and "Dictate the line" in told[0]

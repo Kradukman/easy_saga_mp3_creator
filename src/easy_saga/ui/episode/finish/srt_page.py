@@ -26,6 +26,7 @@ from easy_saga.ui.common.ai_models import get_text_embedder_maker, is_voice_mode
 from easy_saga.ui.common.audio_block import install_arrows_to_jump
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.finish_settings import read_is_grouping_quick_lines, read_timing_rules
+from easy_saga.ui.common.fixed_shortcuts import NEXT_TO_CHECK_SHORTCUT
 from easy_saga.ui.common.flow_layout import FlowLayout
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
@@ -235,7 +236,7 @@ class SrtPage(DockableArea):
         self.next_button, self.check_all_button = QPushButton(), QPushButton()
         self.save_button, self.export_button = QPushButton(), QPushButton()
         self.save_status_label = build_hint_label()
-        next_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F8), self)
+        next_shortcut = QShortcut(QKeySequence(NEXT_TO_CHECK_SHORTCUT), self)
         next_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         next_shortcut.activated.connect(self.go_to_next_to_check)
         install_arrows_to_jump(self)  # the finished episode's player (Space checks the table's rows here)
