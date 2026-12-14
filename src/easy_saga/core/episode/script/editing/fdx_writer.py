@@ -9,6 +9,7 @@ are <Text Style="Bold+Italic">.
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import get_line_type
 
@@ -33,7 +34,7 @@ def save_fdx_file(path: Path, script_elements: list[ScriptElement]) -> None:
     Raises:
         OSError: The file cannot be written.
     """
-    path.write_text(write_fdx_text(script_elements), encoding="utf-8")
+    write_text_atomically(path, write_fdx_text(script_elements))
 
 
 def _write_paragraph(content_element: ElementTree.Element, script_element: ScriptElement) -> None:

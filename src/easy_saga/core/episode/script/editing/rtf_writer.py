@@ -8,6 +8,7 @@ an empty paragraph separates speeches. The RTF reader keeps only the text, which
 
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.script.editing.fountain_writer import starts_new_paragraph
 from easy_saga.core.episode.script.editing.plain_text_writer import write_plain_line
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
@@ -33,7 +34,7 @@ def save_rtf_file(path: Path, script_elements: list[ScriptElement]) -> None:
     Raises:
         OSError: The file cannot be written.
     """
-    path.write_text(write_rtf_text(script_elements), encoding="ascii")
+    write_text_atomically(path, write_rtf_text(script_elements), encoding="ascii")
 
 
 def _write_paragraph(paragraph_text: str, page_look: PageLook) -> str:

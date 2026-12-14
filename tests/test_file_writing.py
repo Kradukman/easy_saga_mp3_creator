@@ -24,6 +24,17 @@ def test_a_text_file_is_written_in_a_new_folder_with_no_temporary_file_left(tmp_
     assert list(file_path.parent.iterdir()) == [file_path]
 
 
+def test_bytes_that_are_not_utf8_are_written_back_as_they_were(tmp_path):
+    file_path = tmp_path / "reaper.ini"
+    original_bytes = b"[other]\r\nname=caf\xe9\r\n"
+    file_path.write_bytes(original_bytes)
+    read_text = file_path.read_bytes().decode("utf-8", errors="surrogateescape")
+
+    write_text_atomically(file_path, read_text, errors="surrogateescape")
+
+    assert file_path.read_bytes() == original_bytes
+
+
 def test_a_failed_write_keeps_the_old_file_whole(tmp_path):
     file_path = tmp_path / "project.json"
     file_path.write_text("old", encoding="utf-8")

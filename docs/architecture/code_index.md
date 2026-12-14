@@ -125,6 +125,7 @@ Scan a folder of the sound library and its subfolders for audio files (no Qt; ru
 
 ## src/easy_saga/core/application/sound_library/reaper_database.py
 Make the sound library's file list a database of Reaper's Media Explorer.
+- uses: core.common.file_writing
 - used by: ui.application.sound_library.reaper_export
 - functions: `get_database_path()`: Where Reaper keeps the sound library's Media Explorer database, in its resource folder.; `is_database_registered()`: True when Reaper's `reaper.ini` already lists the sound library's database.; `register_database()`: Add the database to reaper.ini (once); False when it was already there.; `add_database_to_ini()`: reaper.ini's text with the database listed in the Media Explorer, or None if it is already listed.
 - constants: DATABASE_FILE_NAME, DATABASE_TITLE
@@ -241,8 +242,8 @@ The values of the configuration files: a class per file, a class per table of th
 
 ## src/easy_saga/core/common/file_writing.py
 Files written whole or not at all, and JSON files read with a fallback, one way.
-- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project_tidying, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, i18n.translation_catalog, ml.model_result_cache, ui.episode.finish.srt_page, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
-- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`).; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
+- used by: audio.waveform_peaks_cache, core.application.sound_library.library_index, core.application.sound_library.reaper_database, core.application.sound_library.reaper_file_list, core.common.configuration.history, core.episode.montage.place_automation, core.episode.montage.reaper_backups, core.episode.montage.reaper_project, core.episode.montage.reaper_project_tidying, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, core.project.project_storage, core.project.transcript_storage, core.reaper.reaper_project_files, i18n.translation_catalog, ml.model_result_cache, ui.episode.finish.srt_page, ui.episode.montage.montage_tab, ui.episode.montage.reaper_tidying_flow
+- functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
@@ -516,7 +517,7 @@ The plugins of a Reaper project's tracks, read back with their settings, and wha
 
 ## src/easy_saga/core/episode/montage/reaper_project.py
 A montage plan written as a Reaper project (`.rpp`).
-- uses: core.episode.montage.montage_model, core.reaper.reaper_envelopes, core.reaper.reaper_folders, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_text
+- uses: core.common.file_writing, core.episode.montage.montage_model, core.reaper.reaper_envelopes, core.reaper.reaper_folders, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_text
 - used by: core.episode.montage.place_adding, ui.episode.montage.montage_tab, ui.episode.montage.reaper_project_picker
 - class `_FlatTrack`: A track in Reaper's flat list: its name, its clips, the folder depth change after it, whether it is muted
 - functions: `write_reaper_project()`: The text of the `.rpp` file of the montage (`find_preset`: the data of the plugins' chosen presets).; `write_montage_tracks()`: The lines of each track of these folders, in Reaper's order (a track's lines as a project read from disk holds; `save_reaper_project()`: Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written.
@@ -868,13 +869,13 @@ Which element type comes next in the script editor, when the user presses Return
 
 ## src/easy_saga/core/episode/script/editing/fdx_writer.py
 Write script elements as Final Draft (.fdx), the XML format of the screenwriting app.
-- uses: core.episode.script.editing.script_elements, core.episode.script.line_types
+- uses: core.common.file_writing, core.episode.script.editing.script_elements, core.episode.script.line_types
 - used by: ui.episode.script.script_export_actions
 - functions: `write_fdx_text()`: The .fdx XML of these elements.; `save_fdx_file()`: Write the elements to a UTF-8 .fdx file.
 
 ## src/easy_saga/core/episode/script/editing/fountain_writer.py
 Write script elements as Fountain (https://fountain.io), the open plain-text screenplay format.
-- uses: core.episode.script.analysis.direction_classification, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_line
+- uses: core.common.file_writing, core.episode.script.analysis.direction_classification, core.episode.script.editing.script_elements, core.episode.script.line_types, core.episode.script.script_line
 - used by: core.episode.script.editing.docx_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.rtf_writer, ui.episode.script.script_export_actions
 - functions: `write_fountain_text()`: The Fountain text of these elements, ending with a line break.; `save_fountain_file()`: Write the elements to a UTF-8 .fountain file.; `starts_new_paragraph()`: Directions between speeches, headings, characters and notes are separate Fountain paragraphs.
 
@@ -904,13 +905,13 @@ Page layouts of the script editor (US podcast, BBC radio, the user's own…), de
 
 ## src/easy_saga/core/episode/script/editing/plain_text_writer.py
 Write script elements as plain text (.txt) or Markdown (.md), laid out like a script page.
-- uses: core.episode.script.editing.fountain_writer, core.episode.script.editing.script_elements, core.episode.script.line_types
+- uses: core.common.file_writing, core.episode.script.editing.fountain_writer, core.episode.script.editing.script_elements, core.episode.script.line_types
 - used by: core.episode.script.editing.docx_writer, core.episode.script.editing.odt_writer, core.episode.script.editing.rtf_writer, ui.episode.script.script_export_actions
 - functions: `write_plain_text()`: The text of these elements, ending with a line break (Markdown: the scene headings as "##" headings).; `save_plain_text_file()`: Write the elements to a UTF-8 text file.; `save_markdown_file()`: Write the elements to a UTF-8 Markdown file (scene headings as "##" headings).; `write_plain_line()`: One element as a line of a script page (also the text of a Word paragraph).
 
 ## src/easy_saga/core/episode/script/editing/rtf_writer.py
 Write script elements as Rich Text Format (.rtf), laid out like a script page.
-- uses: core.episode.script.editing.fountain_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_page_look
+- uses: core.common.file_writing, core.episode.script.editing.fountain_writer, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_page_look
 - used by: ui.episode.script.script_export_actions
 - functions: `write_rtf_text()`: The RTF document of these elements.; `save_rtf_file()`: Write the elements to a .rtf file (plain ASCII: other characters are RTF escapes).
 

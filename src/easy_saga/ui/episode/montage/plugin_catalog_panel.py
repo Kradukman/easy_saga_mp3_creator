@@ -12,7 +12,7 @@ folder…" (remembered).
 
 import json
 
-from PySide6.QtCore import QSettings, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -34,7 +34,7 @@ from easy_saga.core.reaper.reaper_plugins import (
     read_plugin_catalog,
 )
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING, read_reaper_resource_folder
+from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder, save_reaper_resource_folder
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.tables.data_table import DataTable
@@ -165,7 +165,7 @@ class PluginCatalogPanel(QWidget):
             self, self.tr("Choose Reaper's folder"), str(read_reaper_resource_folder())
         )
         if chosen_folder:
-            QSettings().setValue(REAPER_RESOURCE_FOLDER_SETTING, chosen_folder)
+            save_reaper_resource_folder(chosen_folder)
             self.load_catalog()
 
     def _lay_out(self) -> None:

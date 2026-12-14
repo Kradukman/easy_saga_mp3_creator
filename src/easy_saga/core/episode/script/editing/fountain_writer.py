@@ -16,6 +16,7 @@ a real "*" or "_" is escaped ("\\*"). Fonts and sizes have no Fountain syntax: t
 from dataclasses import replace
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
 from easy_saga.core.episode.script.line_types import get_line_type
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
@@ -42,7 +43,7 @@ def save_fountain_file(path: Path, script_elements: list[ScriptElement]) -> None
     Raises:
         OSError: The file cannot be written.
     """
-    path.write_text(write_fountain_text(script_elements), encoding="utf-8")
+    write_text_atomically(path, write_fountain_text(script_elements))
 
 
 def starts_new_paragraph(script_element: ScriptElement) -> bool:

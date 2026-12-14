@@ -13,6 +13,7 @@ The classifier reads these files back (names in capitals alone on their line, bl
 
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.script.editing.fountain_writer import starts_new_paragraph
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import get_line_type
@@ -36,7 +37,7 @@ def save_plain_text_file(path: Path, script_elements: list[ScriptElement]) -> No
     Raises:
         OSError: The file cannot be written.
     """
-    path.write_text(write_plain_text(script_elements), encoding="utf-8")
+    write_text_atomically(path, write_plain_text(script_elements))
 
 
 def save_markdown_file(path: Path, script_elements: list[ScriptElement]) -> None:
@@ -45,7 +46,7 @@ def save_markdown_file(path: Path, script_elements: list[ScriptElement]) -> None
     Raises:
         OSError: The file cannot be written.
     """
-    path.write_text(write_plain_text(script_elements, is_markdown=True), encoding="utf-8")
+    write_text_atomically(path, write_plain_text(script_elements, is_markdown=True))
 
 
 def write_plain_line(script_element: ScriptElement) -> str:

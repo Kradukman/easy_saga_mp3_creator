@@ -3,10 +3,13 @@
 Reaper keeps its databases in "<resource folder>/MediaDB/*.ReaperFileList" and lists them in reaper.ini, section
 [reaper_sexplorer]: `NbShortcuts=N`, then `Shortcut<i>=<file name>` and `ShortcutT<i>=DB: <title>` for each entry.
 Reaper rewrites reaper.ini when it quits: the file is only changed while Reaper is closed (else the change would be
-lost). Every other line is kept as it was, with its line endings.
+lost). Every other line is kept as it was, with its line endings; the file is written whole or not at all, so a
+crash while writing never leaves Reaper a half settings file.
 """
 
 from pathlib import Path
+
+from easy_saga.core.common.file_writing import write_text_atomically
 
 DATABASE_FILE_NAME = "EasySaga.ReaperFileList"
 DATABASE_TITLE = "DB: Easy Saga sound library"
@@ -32,7 +35,7 @@ def register_database(resource_folder: Path) -> bool:
     registered_text = add_database_to_ini(ini_text)
     if registered_text is None:
         return False
-    ini_path.write_bytes(registered_text.encode("utf-8", errors="surrogateescape"))
+    write_text_atomically(ini_path, registered_text, errors="surrogateescape")
     return True
 
 

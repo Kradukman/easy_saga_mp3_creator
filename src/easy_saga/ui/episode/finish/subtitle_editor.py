@@ -86,9 +86,11 @@ class SubtitleEditor(QObject):
         lines = tuple(DialogLine(item.line_index, item.speaker, "", item.shown_text) for item in self._script_items)
         row = self.subtitles.rows[row_index]
         picker = DialogPickerDialog(lines, row.heard_text or row.text, self.table)
-        if picker.exec() != QDialog.DialogCode.Accepted or picker.get_chosen_dialog() is None:
+        chosen_dialog = picker.get_chosen_dialog() if picker.exec() == QDialog.DialogCode.Accepted else None
+        picker.deleteLater()  # parented to the table: else one more hidden dialog stays for each pick
+        if chosen_dialog is None:
             return
-        chosen_line_index = picker.get_chosen_dialog().line_index
+        chosen_line_index = chosen_dialog.line_index
         chosen_item = next(item for item in self._script_items if item.line_index == chosen_line_index)
         self._change(with_row_linked(self.subtitles, row_index, chosen_item))
 

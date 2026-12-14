@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.reaper.reaper_envelopes import write_send_volume_envelope
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.reaper.reaper_text import quote_for_reaper
@@ -76,7 +77,7 @@ def write_montage_tracks(
 
 def save_reaper_project(montage_plan: MontagePlan, project_path: Path, find_preset: FindPreset | None = None) -> None:
     """Write the montage to `project_path` (replaced if it exists). Raises OSError when it cannot be written."""
-    project_path.write_text(write_reaper_project(montage_plan, find_preset), encoding="utf-8")
+    write_text_atomically(project_path, write_reaper_project(montage_plan, find_preset))
 
 
 def _flatten_folders(folders: Sequence[MontageFolder]) -> list[_FlatTrack]:

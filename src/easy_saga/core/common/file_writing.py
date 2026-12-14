@@ -2,7 +2,8 @@
 
 A file is written next to itself first (".tmp"), then renamed over the old one: a crash or a full disk while writing
 leaves the old file whole, never half of the new one. Used for the project and episode files, the transcripts, the
-sound library list, the Reaper file list, the AI cache and the waveform cache.
+sound library list, the Reaper file list, the AI cache, the waveform cache, the Reaper projects, the script exports
+and Reaper's own reaper.ini.
 
 Also how a dated copy is named (`format_file_date`: the configuration's history, the Reaper project backups), how the
 dated copies of a file are found again (`list_dated_copies`: those backups, Reaper's own timestamped copies) and a name
@@ -39,9 +40,10 @@ def write_file_atomically(file_path: Path, write_content: Callable[[IO[bytes]], 
         raise
 
 
-def write_text_atomically(file_path: Path, text: str, encoding: str = "utf-8") -> None:
-    """Write `text` whole or not at all (see `write_file_atomically`)."""
-    write_file_atomically(file_path, lambda temporary_file: temporary_file.write(text.encode(encoding)))
+def write_text_atomically(file_path: Path, text: str, encoding: str = "utf-8", errors: str = "strict") -> None:
+    """Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"
+    writes back the bytes a file read with it could not decode (another program's file, kept as it was)."""
+    write_file_atomically(file_path, lambda temporary_file: temporary_file.write(text.encode(encoding, errors)))
 
 
 def write_json_atomically(file_path: Path, json_content: object, indent: int | None = None) -> None:
