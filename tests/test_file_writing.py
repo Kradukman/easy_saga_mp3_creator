@@ -72,8 +72,8 @@ def test_a_free_path_is_the_wished_one_or_the_first_number_not_taken(tmp_path):
     wished_path = tmp_path / "Episode 1.rpp"
     assert find_free_path(wished_path) == wished_path
 
-    wished_path.write_text("")
-    (tmp_path / "Episode 1 2.rpp").write_text("")
+    wished_path.write_text("", encoding="utf-8")
+    (tmp_path / "Episode 1 2.rpp").write_text("", encoding="utf-8")
 
     assert find_free_path(wished_path) == tmp_path / "Episode 1 3.rpp"
     assert find_free_path(wished_path, "_v{0}") == tmp_path / "Episode 1_v2.rpp"

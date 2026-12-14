@@ -290,19 +290,21 @@ def test_each_project_has_its_configuration_and_the_personal_one_comes_back(qtbo
     controller = window.project_controller
     personal_folder = get_personal_configuration_folder()
     personal_folder.mkdir(parents=True)
-    (personal_folder / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.6\n")
+    (personal_folder / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.6\n", encoding="utf-8")
     first, second = tmp_path / "First.esaga", tmp_path / "Second.esaga"
     controller.new_project("First")
     controller.save(first)
     (first / "config").mkdir()
-    (first / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.9\n")
+    (first / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.9\n", encoding="utf-8")
 
     controller.open_project(first)
     assert get_configuration().rushes.matching.good_take_similarity == 0.9
     controller.save(second)  # under another name: its configuration and its versions too
-    assert (second / "config" / "rushes.toml").read_text() == (first / "config" / "rushes.toml").read_text()
+    assert (second / "config" / "rushes.toml").read_text(encoding="utf-8") == (
+        first / "config" / "rushes.toml"
+    ).read_text(encoding="utf-8")
     assert len(list_versions(second / "config", "rushes")) == 1
-    (second / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.2\n")
+    (second / "config" / "rushes.toml").write_text("[matching]\ngood_take_similarity = 0.2\n", encoding="utf-8")
     controller.open_project(second)
     assert get_configuration().rushes.matching.good_take_similarity == 0.2
     assert len(list_versions(second / "config", "rushes")) == 2  # edited by hand

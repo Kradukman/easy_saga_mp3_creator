@@ -50,7 +50,7 @@ def test_the_list_and_the_analyses_are_saved_and_read_back(tmp_path):
 
 def test_a_missing_or_broken_file_is_an_empty_library(tmp_path):
     assert load_library_index(tmp_path / "missing.json") == []
-    (tmp_path / "broken.json").write_text("{not json")
+    (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
     assert load_library_index(tmp_path / "broken.json") == []
 
 
@@ -92,10 +92,10 @@ def test_the_names_words_are_saved_and_old_analyses_read_without_them(tmp_path):
     loaded_analysis = load_library_index(index_path)[0].audio_files[0].analysis
     assert (loaded_analysis.name_words, loaded_analysis.name_label_scores) == (("footsteps", "snow"), {"Run": 0.66})
 
-    index_text = index_path.read_text().replace(
+    index_text = index_path.read_text(encoding="utf-8").replace(
         ', "name_words": ["footsteps", "snow"], "name_labels": {"Run": 0.66}', ""
     )
-    index_path.write_text(index_text)
+    index_path.write_text(index_text, encoding="utf-8")
     old_analysis = load_library_index(index_path)[0].audio_files[0].analysis
     assert (old_analysis.name_words, old_analysis.name_label_scores) == ((), {})
 

@@ -100,7 +100,7 @@ def test_drag_of_audio_files_is_accepted_others_are_refused(qtbot, tmp_path):
     wav_path = _write_rush(tmp_path / "take.wav")
     flac_path = _write_rush(tmp_path / "take.flac")
     text_path = tmp_path / "notes.txt"
-    text_path.write_text("hello")
+    text_path.write_text("hello", encoding="utf-8")
 
     audio_data = _build_file_data(wav_path, flac_path)
     audio_drag = _build_drag_enter(audio_data)
@@ -175,7 +175,7 @@ def test_unreadable_file_is_reported_and_its_block_goes_away(qtbot, tmp_path, mo
     good_path = _write_rush(tmp_path / "good.wav")
     _drop_rushes(qtbot, rushes_tab, good_path)
     damaged_path = tmp_path / "damaged.mp3"
-    damaged_path.write_text("not audio")
+    damaged_path.write_text("not audio", encoding="utf-8")
     warnings = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: warnings.append(args))
 

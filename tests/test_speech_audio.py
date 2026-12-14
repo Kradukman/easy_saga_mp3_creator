@@ -29,7 +29,7 @@ def test_every_rush_format_becomes_16_khz_mono_float(tmp_path, audio_format):
 
 def test_a_file_that_is_not_audio_raises(tmp_path):
     fake_path = tmp_path / "fake.wav"
-    fake_path.write_text("not audio")
+    fake_path.write_text("not audio", encoding="utf-8")
     with pytest.raises(av.FFmpegError):
         read_speech_audio(fake_path)
 

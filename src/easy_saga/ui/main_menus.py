@@ -71,7 +71,7 @@ class MainMenus(QObject):
         self.close_episode_action = self._add_action(menu, "file.close_episode", QKeySequence.StandardKey.Close)
         menu.addSeparator()
         # On macOS, Qt shows it in the app's own menu (Easy Saga ▸ Settings…) instead.
-        self.settings_action = self._add_action(menu, "file.settings", QKeySequence.StandardKey.Preferences)
+        self.settings_action = self._add_action(menu, "file.settings", _get_settings_shortcut())
         self.settings_action.setMenuRole(QAction.MenuRole.PreferencesRole)
         self.quit_action = self._add_action(menu, "file.quit", QKeySequence.StandardKey.Quit)
 
@@ -217,3 +217,10 @@ class MainMenus(QObject):
             self.color_theme_actions["light"]: self.tr("Light"),
             self.color_theme_actions["dark"]: self.tr("Dark"),
         }
+
+
+def _get_settings_shortcut() -> QKeySequence | QKeySequence.StandardKey:
+    """The system's Settings key, else Ctrl+, (Windows has none; Ctrl+, is what most apps use there)."""
+    if QKeySequence.keyBindings(QKeySequence.StandardKey.Preferences):
+        return QKeySequence.StandardKey.Preferences
+    return QKeySequence("Ctrl+,")

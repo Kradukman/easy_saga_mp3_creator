@@ -284,7 +284,7 @@ def test_the_tracks_are_listed_with_their_kind_and_how_it_was_found():
 
 def test_the_backup_is_dated_in_the_episodes_folder_and_a_new_project_never_replaces_one(tmp_path):
     backup_path = build_backup_path(Path("/saga"), "e1", Path("/edit/Episode 1.rpp"), datetime(2026, 12, 3, 9, 5, 7))
-    (tmp_path / "Episode 1 tidied.rpp").write_text("")
+    (tmp_path / "Episode 1 tidied.rpp").write_text("", encoding="utf-8")
 
     assert backup_path == Path("/saga/reaper_backups/e1/Episode 1 20261203-090507-000000.rpp")
     assert choose_tidied_project_path(tmp_path / "Episode 1.rpp") == tmp_path / "Episode 1 tidied 2.rpp"

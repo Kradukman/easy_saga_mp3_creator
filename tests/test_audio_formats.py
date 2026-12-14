@@ -20,7 +20,7 @@ def test_upper_case_extension_is_supported(tmp_path):
 
 def test_other_format_and_folder_are_refused(tmp_path):
     text_path = tmp_path / "notes.txt"
-    text_path.write_text("hello")
+    text_path.write_text("hello", encoding="utf-8")
     folder_path = tmp_path / "folder.wav"
     folder_path.mkdir()
     assert not is_supported_audio_file(text_path)

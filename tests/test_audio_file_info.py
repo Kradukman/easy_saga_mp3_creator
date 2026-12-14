@@ -23,6 +23,6 @@ def test_reads_rate_length_and_channels_of_every_format(tmp_path, audio_format):
 
 def test_a_file_that_is_not_audio_raises(tmp_path):
     fake_path = tmp_path / "fake.wav"
-    fake_path.write_text("not audio")
+    fake_path.write_text("not audio", encoding="utf-8")
     with pytest.raises(soundfile.LibsndfileError):
         read_audio_file_info(fake_path)

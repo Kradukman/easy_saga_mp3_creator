@@ -165,16 +165,16 @@ def test_every_content_is_kept_once_in_a_row(tmp_path):
     for text in ("version = 1\n", "version = 1\n", "# by hand\n", "version = 1\n"):
         _write(tmp_path, text)
         keep_loaded_versions(tmp_path)
-    contents = [version.file_path.read_text() for version in list_versions(tmp_path, "rushes")]
+    contents = [version.file_path.read_text(encoding="utf-8") for version in list_versions(tmp_path, "rushes")]
     assert contents == ["version = 1\n", "# by hand\n", "version = 1\n"]  # the newest first
     keep_version(tmp_path, "rushes", VersionReason.IMPORTED)  # nothing new
     assert len(list_versions(tmp_path, "rushes")) == 3
-    (tmp_path / "history" / "rushes" / "notes.toml").write_text("mine")
+    (tmp_path / "history" / "rushes" / "notes.toml").write_text("mine", encoding="utf-8")
     assert len(list_versions(tmp_path, "rushes")) == 3
 
 
 def test_a_version_that_cannot_be_written_does_not_stop_the_app(tmp_path):
     _write(tmp_path, "version = 1\n")
-    (tmp_path / "history").write_text("a file where the folder would be")
+    (tmp_path / "history").write_text("a file where the folder would be", encoding="utf-8")
     keep_loaded_versions(tmp_path)
     assert list_versions(tmp_path, "rushes") == []

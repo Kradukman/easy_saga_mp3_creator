@@ -23,7 +23,7 @@ def test_the_entry_is_named_after_the_computers_file_manager(monkeypatch, platfo
 )
 def test_finder_and_file_explorer_show_the_file_selected(monkeypatch, tmp_path, platform, command):
     file_path = tmp_path / "Episode 1.rpp"
-    file_path.write_text("")
+    file_path.write_text("", encoding="utf-8")
     started = []
     monkeypatch.setattr(file_reveal.sys, "platform", platform)
     monkeypatch.setattr(
@@ -37,7 +37,7 @@ def test_finder_and_file_explorer_show_the_file_selected(monkeypatch, tmp_path, 
 
 def test_on_linux_and_for_a_folder_the_folder_is_opened(monkeypatch, tmp_path):
     file_path = tmp_path / "Episode 1.rpp"
-    file_path.write_text("")
+    file_path.write_text("", encoding="utf-8")
     opened = []
     monkeypatch.setattr(file_reveal.sys, "platform", "linux")
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()) or True)

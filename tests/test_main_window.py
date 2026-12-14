@@ -252,6 +252,7 @@ def test_sound_library_is_in_the_view_menu_settings_in_file_and_there_is_no_appl
     assert menus.view_menu.actions()[0] is menus.sound_library_action
     assert menus.sound_library_action.text() == "Sound library…"
     assert menus.settings_action in menus.file_menu.actions()
+    assert not menus.settings_action.shortcut().isEmpty()  # Ctrl+, where the system has no Settings key
 
     menus.sound_library_action.trigger()
     assert window.sound_library_window.isVisible()

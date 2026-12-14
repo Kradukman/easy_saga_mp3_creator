@@ -133,29 +133,29 @@ def test_without_the_models_nothing_can_be_analysed(qtbot, tmp_path):
 def test_the_tags_are_written_to_reaper(qtbot, tmp_path, analysed_paths, monkeypatch):
     reaper_folder = tmp_path / "REAPER"
     reaper_folder.mkdir()
-    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
+    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n", encoding="utf-8")
     monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: reaper_folder)
     monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: False)
     _write_files(tmp_path, "Sons/horse.wav")
     add_library_folder(tmp_path / "Sons")
     window = _build_window(qtbot)
     _analyze_all(qtbot, window)
-    database_text = (reaper_folder / "MediaDB" / DATABASE_FILE_NAME).read_text()
+    database_text = (reaper_folder / "MediaDB" / DATABASE_FILE_NAME).read_text(encoding="utf-8")
     assert '"u:Horse; Animal"' in database_text
-    assert f"Shortcut0={DATABASE_FILE_NAME}" in (reaper_folder / "reaper.ini").read_text()
+    assert f"Shortcut0={DATABASE_FILE_NAME}" in (reaper_folder / "reaper.ini").read_text(encoding="utf-8")
     assert "Easy Saga sound library" in window.analysis_dialog.reaper_state_label.text()
 
 
 def test_reaper_open_waits_for_it_to_be_closed(qtbot, tmp_path, analysed_paths, monkeypatch):
     reaper_folder = tmp_path / "REAPER"
     reaper_folder.mkdir()
-    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n")
+    (reaper_folder / "reaper.ini").write_text("[reaper_sexplorer]\nNbShortcuts=0\n", encoding="utf-8")
     monkeypatch.setattr(reaper_export, "read_reaper_resource_folder", lambda: reaper_folder)
     monkeypatch.setattr(reaper_export, "is_reaper_running", lambda: True)
     window = _build_window(qtbot)
     window.analysis_dialog.write_reaper_button.click()
     assert "close Reaper" in window.analysis_dialog.reaper_state_label.text()
-    assert DATABASE_FILE_NAME not in (reaper_folder / "reaper.ini").read_text()
+    assert DATABASE_FILE_NAME not in (reaper_folder / "reaper.ini").read_text(encoding="utf-8")
 
 
 def test_reaper_ini_is_left_alone_when_it_cannot_be_told_whether_reaper_runs(qtbot, tmp_path, monkeypatch):
