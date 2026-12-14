@@ -147,13 +147,13 @@ French words of sound design (file names, the script's sound-design lines), in E
 
 ## src/easy_saga/core/application/sound_library/sound_tag_fusion.py
 Choose the tags of a sound from what both models heard (no model here: their scores only).
-- uses: core.common.text_folding
+- uses: core.common.configuration.active, core.common.text_folding
 - used by: core.application.sound_library.reaper_file_list, core.application.sound_library.sound_tagging, core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.tag_settings_box, ui.common.sound_analysis_settings
 - class `FusionMode`: How the tags of the two models are put together: all of them, weighted, or the second checking the first.
 - class `FusionSettings`: The user's choices for the fusion of the two models' tags.
 - class `NameEvidence`: What the file name says: its English words, and how close each label is to them (CLAP, text to text).
-- functions: `choose_tags()`: The sound's tags, best first: the name's words, then the audio tags (those agreeing with the name first).; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0.
-- constants: CLAP_SPREAD, CLAP_THRESHOLD, UNION_TAGGER_THRESHOLD, WEIGHTED_THRESHOLD, CASCADE_CANDIDATE_THRESHOLD, CASCADE_CANDIDATE_COUNT, CASCADE_CLAP_AGREEMENT, CASCADE_TAGGER_SURE, TAG_SEPARATOR, NAME_AGREEMENT, NAME_RESCUE_AGREEMENT, NAME_RESCUE_TAGGER, NAME_RESCUE_CLAP, UNSUPPORTED_TAGGER_SURE, UNSUPPORTED_CLAP_SURE, IGNORED_LABELS, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
+- functions: `choose_tags()`: The sound's tags, best first: the name's words, then the audio tags (those agreeing with the name first).; `get_clap_relative_scores()`: CLAP's similarities on 0–1: the best word 1, a word `clap_spread` below it (or lower) 0.
+- constants: TAG_SEPARATOR, IGNORED_LABELS, DEFAULT_TAGGER_WEIGHT, DEFAULT_MAX_TAGS
 
 ## src/easy_saga/core/application/sound_library/sound_tagging.py
 A sound's final tags: what both models heard checked against its name (`sound_tag_fusion.py`), then the user's
@@ -165,14 +165,13 @@ A sound's final tags: what both models heard checked against its name (`sound_ta
 
 ## src/easy_saga/core/application/sound_library/tag_corrections.py
 The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
-- uses: core.common.vectors
+- uses: core.common.configuration.active, core.common.vectors
 - used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content
 - class `TagCorrection`: What the user changed in a sound's tags: the tags added and those removed.
   - methods: is_empty
 - class `CorrectionExamples`: The corrected sounds of the library with their CLAP vectors, to find the ones close to a sound at once.
   - methods: __init__, find_close
 - functions: `apply_corrections()`: The tags with the close sounds' corrections (`close_examples`: closest first), then the sound's own.
-- constants: SIMILAR_FOR_REMOVAL, SIMILAR_FOR_ADDITION, LARGEST_EXAMPLE_COUNT
 
 ## src/easy_saga/core/application/sound_library/unknown_words.py
 The words of the user's file names and sound-design lines that the glossary does not know yet.
@@ -190,7 +189,7 @@ The app's configuration files: their values (`sections`), their reading (`loadin
 ## src/easy_saga/core/common/configuration/active.py
 The configuration used now, by every thread of the app. Read a value when it is used, never when a module is
 - uses: core.common.configuration.loading, core.common.configuration.sections
-- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_commands, ml.phrase_detection, ui.common.configuration_files, ui.common.dictation_settings, ui.common.finish_settings, ui.common.waveform_keyboard, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking, ui.episode.script.script_dictation
+- used by: audio.saturation_detection, audio.waveform_peaks_cache, core.application.sound_library.sound_tag_fusion, core.application.sound_library.tag_corrections, core.episode.finish.final_analysis, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_commands, ml.phrase_detection, ui.common.configuration_files, ui.common.dictation_settings, ui.common.finish_settings, ui.common.waveform_keyboard, ui.episode.finish.final_analysis_runner, ui.episode.rushes.dialog_linking, ui.episode.script.script_dictation
 - functions: `get_configuration()`: The shipped values until `set_configuration`.; `set_configuration()`: None: the shipped values again.; `forget_on_change()`: Over `lru_cache`: the results remembered do not outlive the configuration they come from.
 
 ## src/easy_saga/core/common/configuration/history.py
@@ -237,6 +236,9 @@ The values of the configuration files: a class per file, a class per table of th
 - class `PhraseRules`: dictation.toml [phrases]: when a dictated phrase ends, and where a long one is cut into pieces.
 - class `DictationCorrectionRules`: dictation.toml [correction]: when a dictated word is corrected into a known word.
 - class `DictationConfiguration`: The values of dictation.toml, one field per table.
+- class `SoundFusionRules`: sound_library.toml [fusion]: how the two models' scores become a sound's tags (`sound_tag_fusion.py`).
+- class `TagCorrectionRules`: sound_library.toml [corrections]: when a tag correction is repeated on close sounds (`tag_corrections.py`).
+- class `SoundLibraryConfiguration`: The values of sound_library.toml, one field per table.
 - class `Configuration`: One field per file.
 - constants: COMPUTER_FILES
 

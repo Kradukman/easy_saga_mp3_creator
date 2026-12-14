@@ -1,0 +1,47 @@
+# The sound library: how the tags of a sound are chosen from what the two models heard, and when the user's tag
+# corrections are repeated on close sounds. CED gives a probability per label; CLAP a likeness per word, made relative
+# (its best word 1). The tags are chosen again from the saved scores each time: a change here needs no new analysis.
+#
+# These are the values shipped with the app. To change some, write them (only them) in a file of the same name, in the
+# app's data folder: config/sound_library.toml (the library is this computer's, not a saga's).
+# Tuned on two folders: game sound effects (impacts, animals, crowds, voices) and French-named recordings (footsteps in
+# snow, doors, room tones). Shares and likenesses go from 0 to 1.
+version = 1
+
+[fusion]
+# CLAP likeness below its best word at which a word scores 0 (relative scores).
+clap_spread = 0.15
+# Relative CLAP score from which CLAP alone tags a sound (union mode, and the user's own words).
+clap_threshold = 0.6
+# CED probability from which CED alone tags a sound (union mode).
+union_tagger_threshold = 0.15
+# Weighted score from which a label is a tag (weighted mode).
+weighted_threshold = 0.3
+# Cascade mode (the default): CED proposes its labels from this probability, its best this many, kept when CLAP
+# agrees (relative from this score) or when CED is this sure (CLAP often hears "Rapping" in plain speech).
+cascade_candidate_threshold = 0.02
+cascade_candidate_count = 10
+cascade_clap_agreement = 0.3
+cascade_tagger_sure = 0.5
+# CLAP's text likeness of a label to the file name's words from which they agree: "footsteps" / "Walk, footsteps"
+# 0.76, "door" / "Door" 0.90, "door creak" / "Door" 0.75; unrelated pairs stay under it ("coffee machine" / "Blender"
+# 0.57).
+name_agreement = 0.7
+# Single words of a name are vaguer than labels ("close" / "Ping" 0.80, "snow" / "Rustling leaves" 0.79): adding a
+# label needs a closer name and real support from the sound (CED from this probability, or CLAP from this score).
+name_rescue_agreement = 0.75
+name_rescue_tagger = 0.1
+name_rescue_clap = 0.5
+# An audio tag the name does not support stays when CED gives it this probability, or proposes it and CLAP gives it
+# this relative score.
+unsupported_tagger_sure = 0.25
+unsupported_clap_sure = 0.6
+
+[corrections]
+# A sound this alike (CLAP's sound vectors) to a corrected one loses the tags removed there; it gets the tags added
+# there only from the second, closer likeness: different room tones are 0.85–0.89 from each other, two door creaks
+# 0.84, unrelated sounds about 0.25.
+similar_for_removal = 0.85
+similar_for_addition = 0.88
+# At most this many close corrected sounds are used.
+largest_example_count = 5

@@ -2,38 +2,38 @@
 
 - CED ("tagger") gives a probability per AudioSet label (0–1; several can be high).
 - CLAP gives a cosine similarity per word of the vocabulary. Its values depend on the sound (the best word may be at
-  0.5 for one sound, 0.7 for another), so they are made relative: the best word scores 1, a word `CLAP_SPREAD` below
+  0.5 for one sound, 0.7 for another), so they are made relative: the best word scores 1, a word `clap_spread` below
   it scores 0 (`get_clap_relative_scores`).
 
 Three ways to combine them (a setting):
-- union: a label CED finds (≥ `UNION_TAGGER_THRESHOLD`) or one CLAP finds (relative ≥ `CLAP_THRESHOLD`);
-- weighted: `weight × CED + (1 − weight) × CLAP relative` ≥ `WEIGHTED_THRESHOLD` (a label one model did not keep
+- union: a label CED finds (≥ `union_tagger_threshold`) or one CLAP finds (relative ≥ `clap_threshold`);
+- weighted: `weight × CED + (1 − weight) × CLAP relative` ≥ `weighted_threshold` (a label one model did not keep
   counts 0 for it);
-- cascade (default): CED proposes its labels (≥ `CASCADE_CANDIDATE_THRESHOLD`, its best `CASCADE_CANDIDATE_COUNT`),
-  kept when CLAP agrees (relative ≥ `CASCADE_CLAP_AGREEMENT`) or when CED is sure (≥ `CASCADE_TAGGER_SURE`: CLAP
+- cascade (default): CED proposes its labels (≥ `cascade_candidate_threshold`, its best `cascade_candidate_count`),
+  kept when CLAP agrees (relative ≥ `cascade_clap_agreement`) or when CED is sure (≥ `cascade_tagger_sure`: CLAP
   often hears "Rapping" in plain speech); the user's own words (unknown to CED) are added when
-  CLAP finds them (relative ≥ `CLAP_THRESHOLD`).
+  CLAP finds them (relative ≥ `clap_threshold`).
 The tags are sorted best first (mean of both scores) and at most `max_tags` are kept.
 
 The file name, when it means something (`file_name_words.py`: pas_neige → footsteps, snow), is a third opinion:
 - its words are tags, first (the user named the sound), unless a chosen label already says them ("footsteps" is in
   "Walk, footsteps");
-- the audio tags that agree with the name (CLAP text similarity ≥ `NAME_AGREEMENT`) come before the others; the
-  others stay only when the models are fairly sure (CED ≥ `UNSUPPORTED_TAGGER_SURE`, or CED ≥ `CASCADE_CANDIDATE_
-  THRESHOLD` with CLAP relative ≥ `UNSUPPORTED_CLAP_SURE`): a quiet room tone named "couloir" loses "Ship". Only when
-  the name relates to one of the labels the models heard: a name that says nothing about the sound ("ICON1",
-  "house_mid2") leaves the audio tags as they are;
-- a label close to the name (≥ `NAME_RESCUE_AGREEMENT`) is added when the sound supports it (CED ≥
-  `NAME_RESCUE_TAGGER` or CLAP relative ≥ `NAME_RESCUE_CLAP`), even if the mode left it out (a room tone named
+- the audio tags that agree with the name (CLAP text similarity ≥ `name_agreement`) come before the others; the
+  others stay only when the models are fairly sure (CED ≥ `unsupported_tagger_sure`, or CED ≥
+  `cascade_candidate_threshold` with CLAP relative ≥ `unsupported_clap_sure`): a quiet room tone named "couloir"
+  loses "Ship". Only when the name relates to one of the labels the models heard: a name that says nothing about the
+  sound ("ICON1", "house_mid2") leaves the audio tags as they are;
+- a label close to the name (≥ `name_rescue_agreement`) is added when the sound supports it (CED ≥
+  `name_rescue_tagger` or CLAP relative ≥ `name_rescue_clap`), even if the mode left it out (a room tone named
   "appartement_amb" gets "Inside, small room"; "verre_casser" gets "Smash, crash"). `max_tags` counts audio tags only.
 `IGNORED_LABELS` are AudioSet labels that say nothing about a sound effect ("Sound effect").
-The numbers were tuned on two folders: game sound effects (impacts, animals, crowds, voices) and French-named
-recordings (footsteps in snow, doors, room tones): see the comments next to them.
+The numbers are in `config/sound_library.toml` [fusion] (with how they were tuned), read when tags are chosen.
 """
 
 from dataclasses import dataclass, field
 from enum import Enum
 
+from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.text_folding import split_words
 
 
@@ -45,26 +45,8 @@ class FusionMode(Enum):
     CASCADE = "cascade"
 
 
-CLAP_SPREAD = 0.15  # cosine similarity below CLAP's best word at which a word scores 0
-CLAP_THRESHOLD = 0.6  # relative CLAP score from which CLAP alone tags a sound
-UNION_TAGGER_THRESHOLD = 0.15  # CED probability from which CED alone tags a sound (union)
-WEIGHTED_THRESHOLD = 0.3  # weighted score from which a label is a tag
-CASCADE_CANDIDATE_THRESHOLD = 0.02  # CED probability from which a label is proposed to CLAP
-CASCADE_CANDIDATE_COUNT = 10
-CASCADE_CLAP_AGREEMENT = 0.3  # relative CLAP score from which CLAP confirms a proposed label
-CASCADE_TAGGER_SURE = 0.5  # CED probability from which a proposed label is kept without CLAP
 # Between two tags when they are shown or written: AudioSet labels hold commas themselves ("Whoosh, swoosh, swish").
 TAG_SEPARATOR = "; "
-# CLAP's text similarity of a label to the name's words from which they agree: "footsteps" / "Walk, footsteps" 0.76,
-# "door" / "Door" 0.90, "door creak" / "Door" 0.75; unrelated pairs stay under it ("coffee machine" / "Blender" 0.57).
-# Single words of a name are vaguer than labels ("close" / "Ping" 0.80, "snow" / "Rustling leaves" 0.79): adding a
-# label needs a closer name and real support from the sound.
-NAME_AGREEMENT = 0.7
-NAME_RESCUE_AGREEMENT = 0.75
-NAME_RESCUE_TAGGER = 0.1
-NAME_RESCUE_CLAP = 0.5
-UNSUPPORTED_TAGGER_SURE = 0.25  # an audio tag the name does not support: CED from 25 %…
-UNSUPPORTED_CLAP_SURE = 0.6  # …or CED proposes it and CLAP is close to its best word
 IGNORED_LABELS = frozenset({"Sound effect"})
 DEFAULT_TAGGER_WEIGHT = 0.5
 DEFAULT_MAX_TAGS = 8
@@ -125,21 +107,22 @@ def _check_against_name(
     """Add the labels the name and the sound both support, then, if one of the tags relates to the name, drop the
     tags it does not support unless the models are sure (the user's own words CLAP heard stay); `tag_scores` is
     changed. The labels agreeing with the name."""
+    rules = get_configuration().sound_library.fusion
     name_scores = name_evidence.label_scores
     for label, name_score in name_scores.items():
         is_supported = (
-            tagger_scores.get(label, 0.0) >= NAME_RESCUE_TAGGER
-            or clap_relative_scores.get(label, 0.0) >= NAME_RESCUE_CLAP
+            tagger_scores.get(label, 0.0) >= rules.name_rescue_tagger
+            or clap_relative_scores.get(label, 0.0) >= rules.name_rescue_clap
         )
-        if name_score >= NAME_RESCUE_AGREEMENT and is_supported and label not in IGNORED_LABELS:
+        if name_score >= rules.name_rescue_agreement and is_supported and label not in IGNORED_LABELS:
             tag_scores.setdefault(label, _mean_score(label, tagger_scores, clap_relative_scores))
-    agreeing_labels = {tag for tag in tag_scores if name_scores.get(tag, 0.0) >= NAME_AGREEMENT}
+    agreeing_labels = {tag for tag in tag_scores if name_scores.get(tag, 0.0) >= rules.name_agreement}
     if not agreeing_labels:
         return agreeing_labels  # the name says nothing about what the models heard: the audio tags stay
     for tag in [tag for tag in tag_scores if tag not in agreeing_labels and tag not in own_words]:
         tagger_score, clap_score = tagger_scores.get(tag, 0.0), clap_relative_scores.get(tag, 0.0)
-        is_sure = tagger_score >= UNSUPPORTED_TAGGER_SURE or (
-            tagger_score >= CASCADE_CANDIDATE_THRESHOLD and clap_score >= UNSUPPORTED_CLAP_SURE
+        is_sure = tagger_score >= rules.unsupported_tagger_sure or (
+            tagger_score >= rules.cascade_candidate_threshold and clap_score >= rules.unsupported_clap_sure
         )
         if not is_sure:
             del tag_scores[tag]
@@ -157,12 +140,13 @@ def _get_singular_parts(text: str) -> set[str]:
 
 
 def get_clap_relative_scores(clap_scores: dict[str, float]) -> dict[str, float]:
-    """CLAP's similarities on 0–1: the best word 1, a word `CLAP_SPREAD` below it (or lower) 0."""
+    """CLAP's similarities on 0–1: the best word 1, a word `clap_spread` below it (or lower) 0."""
+    rules = get_configuration().sound_library.fusion
     if not clap_scores:
         return {}
     best_similarity = max(clap_scores.values())
     return {
-        word: min(1.0, max(0.0, 1.0 - (best_similarity - similarity) / CLAP_SPREAD))
+        word: min(1.0, max(0.0, 1.0 - (best_similarity - similarity) / rules.clap_spread))
         for word, similarity in clap_scores.items()
     }
 
@@ -172,36 +156,42 @@ def _mean_score(label: str, tagger_scores: dict[str, float], clap_relative_score
 
 
 def _choose_by_union(tagger_scores: dict[str, float], clap_relative_scores: dict[str, float]) -> dict[str, float]:
-    found_labels = {label for label, probability in tagger_scores.items() if probability >= UNION_TAGGER_THRESHOLD}
-    found_labels |= {word for word, score in clap_relative_scores.items() if score >= CLAP_THRESHOLD}
+    rules = get_configuration().sound_library.fusion
+    found_labels = {
+        label for label, probability in tagger_scores.items() if probability >= rules.union_tagger_threshold
+    }
+    found_labels |= {word for word, score in clap_relative_scores.items() if score >= rules.clap_threshold}
     return {label: _mean_score(label, tagger_scores, clap_relative_scores) for label in found_labels}
 
 
 def _choose_by_weight(
     tagger_scores: dict[str, float], clap_relative_scores: dict[str, float], tagger_weight: float
 ) -> dict[str, float]:
+    rules = get_configuration().sound_library.fusion
     weighted_scores = {
         label: tagger_weight * tagger_scores.get(label, 0.0)
         + (1 - tagger_weight) * clap_relative_scores.get(label, 0.0)
         for label in tagger_scores.keys() | clap_relative_scores.keys()
     }
-    return {label: score for label, score in weighted_scores.items() if score >= WEIGHTED_THRESHOLD}
+    return {label: score for label, score in weighted_scores.items() if score >= rules.weighted_threshold}
 
 
 def _choose_by_cascade(
     tagger_scores: dict[str, float], clap_relative_scores: dict[str, float], own_words: tuple[str, ...]
 ) -> dict[str, float]:
+    rules = get_configuration().sound_library.fusion
     proposed_labels = sorted(
-        (label for label, probability in tagger_scores.items() if probability >= CASCADE_CANDIDATE_THRESHOLD),
+        (label for label, probability in tagger_scores.items() if probability >= rules.cascade_candidate_threshold),
         key=tagger_scores.__getitem__,
         reverse=True,
-    )[:CASCADE_CANDIDATE_COUNT]
+    )[: rules.cascade_candidate_count]
     confirmed_labels = {
         label
         for label in proposed_labels
-        if clap_relative_scores.get(label, 0.0) >= CASCADE_CLAP_AGREEMENT or tagger_scores[label] >= CASCADE_TAGGER_SURE
+        if clap_relative_scores.get(label, 0.0) >= rules.cascade_clap_agreement
+        or tagger_scores[label] >= rules.cascade_tagger_sure
     }
-    found_own_words = {word for word in own_words if clap_relative_scores.get(word, 0.0) >= CLAP_THRESHOLD}
+    found_own_words = {word for word in own_words if clap_relative_scores.get(word, 0.0) >= rules.clap_threshold}
     return {
         label: _mean_score(label, tagger_scores, clap_relative_scores) for label in confirmed_labels | found_own_words
     }

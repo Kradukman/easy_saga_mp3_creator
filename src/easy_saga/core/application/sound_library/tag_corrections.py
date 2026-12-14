@@ -2,12 +2,12 @@
 
 A correction is the tags the user added and removed on a sound (right-click ▸ Edit tags…). It always applies to its
 own sound. It also applies to the sounds that sound alike (CLAP vectors, cosine similarity): a removed tag from
-`SIMILAR_FOR_REMOVAL`, an added tag only from `SIMILAR_FOR_ADDITION`, closer, because different room tones are close
+`similar_for_removal`, an added tag only from `similar_for_addition`, closer, because different room tones are close
 to each other (0.80–0.86 on the user's recordings) and "corridor" must not tag every room. Footsteps in snow are
-0.85–0.89 from each other, two door creaks 0.84, unrelated sounds about 0.25. At most `LARGEST_EXAMPLE_COUNT` close
+0.85–0.89 from each other, two door creaks 0.84, unrelated sounds about 0.25. At most `largest_example_count` close
 corrected sounds count, the closest applied last (it wins over farther ones); the sound's own correction applies
 after them all, so it always wins.
-Tags are compared ignoring case.
+Tags are compared ignoring case. The values are in `config/sound_library.toml` [corrections].
 """
 
 from dataclasses import dataclass
@@ -15,11 +15,8 @@ from pathlib import Path
 
 import numpy
 
+from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.vectors import normalize, normalize_rows
-
-SIMILAR_FOR_REMOVAL = 0.85
-SIMILAR_FOR_ADDITION = 0.88
-LARGEST_EXAMPLE_COUNT = 5
 
 
 @dataclass(frozen=True)
@@ -47,6 +44,7 @@ class CorrectionExamples:
 
     def find_close(self, sound_path: Path, sound_vector: tuple[float, ...]) -> list[tuple[float, TagCorrection]]:
         """(similarity, correction) of the other corrected sounds close enough to remove a tag, closest first."""
+        rules = get_configuration().sound_library.corrections
         if not len(self._vectors) or not sound_vector:
             return []
         vector = numpy.asarray(sound_vector, dtype=numpy.float32)
@@ -54,18 +52,19 @@ class CorrectionExamples:
         close_examples = [
             (float(similarity), self._corrections[index])
             for index, similarity in enumerate(similarities)
-            if similarity >= SIMILAR_FOR_REMOVAL and self._paths[index] != sound_path
+            if similarity >= rules.similar_for_removal and self._paths[index] != sound_path
         ]
-        return sorted(close_examples, key=lambda example: example[0], reverse=True)[:LARGEST_EXAMPLE_COUNT]
+        return sorted(close_examples, key=lambda example: example[0], reverse=True)[: rules.largest_example_count]
 
 
 def apply_corrections(
     tags: list[str], own_correction: TagCorrection | None, close_examples: list[tuple[float, TagCorrection]]
 ) -> list[str]:
     """The tags with the close sounds' corrections (`close_examples`: closest first), then the sound's own."""
+    rules = get_configuration().sound_library.corrections
     corrected_tags = list(tags)
     for similarity, correction in reversed(close_examples):
-        corrected_tags = _apply(corrected_tags, correction, may_add=similarity >= SIMILAR_FOR_ADDITION)
+        corrected_tags = _apply(corrected_tags, correction, may_add=similarity >= rules.similar_for_addition)
     if own_correction is not None:
         corrected_tags = _apply(corrected_tags, own_correction, may_add=True)
     return corrected_tags

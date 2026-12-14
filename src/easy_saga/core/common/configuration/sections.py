@@ -226,13 +226,51 @@ class DictationConfiguration:
 
 
 @dataclass(frozen=True)
+class SoundFusionRules:
+    """sound_library.toml [fusion]: how the two models' scores become a sound's tags (`sound_tag_fusion.py`)."""
+
+    clap_spread: float = _share()
+    clap_threshold: float = _share()
+    union_tagger_threshold: float = _share()
+    weighted_threshold: float = _share()
+    cascade_candidate_threshold: float = _share()
+    cascade_candidate_count: int = _number(1, 100)
+    cascade_clap_agreement: float = _share()
+    cascade_tagger_sure: float = _share()
+    name_agreement: float = _share()
+    name_rescue_agreement: float = _share()
+    name_rescue_tagger: float = _share()
+    name_rescue_clap: float = _share()
+    unsupported_tagger_sure: float = _share()
+    unsupported_clap_sure: float = _share()
+
+
+@dataclass(frozen=True)
+class TagCorrectionRules:
+    """sound_library.toml [corrections]: when a tag correction is repeated on close sounds (`tag_corrections.py`)."""
+
+    similar_for_removal: float = _share()
+    similar_for_addition: float = _share()
+    largest_example_count: int = _number(1, 50)
+
+
+@dataclass(frozen=True)
+class SoundLibraryConfiguration:
+    """The values of sound_library.toml, one field per table."""
+
+    fusion: SoundFusionRules
+    corrections: TagCorrectionRules
+
+
+@dataclass(frozen=True)
 class Configuration:
     """One field per file."""
 
     rushes: RushesConfiguration
     finish: FinishConfiguration
     dictation: DictationConfiguration
+    sound_library: SoundLibraryConfiguration
 
 
 # The files about the computer, not about a saga: a project has none.
-COMPUTER_FILES = frozenset({"interface", "models", "dictation"})
+COMPUTER_FILES = frozenset({"dictation", "sound_library"})

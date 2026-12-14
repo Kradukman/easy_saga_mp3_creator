@@ -82,6 +82,28 @@ def test_the_shipped_values_are_those_the_code_had():
     }
 
 
+def test_the_sound_librarys_shipped_values_are_those_the_code_had():
+    assert asdict(get_configuration().sound_library) == {
+        "fusion": {
+            "clap_spread": 0.15,
+            "clap_threshold": 0.6,
+            "union_tagger_threshold": 0.15,
+            "weighted_threshold": 0.3,
+            "cascade_candidate_threshold": 0.02,
+            "cascade_candidate_count": 10,
+            "cascade_clap_agreement": 0.3,
+            "cascade_tagger_sure": 0.5,
+            "name_agreement": 0.7,
+            "name_rescue_agreement": 0.75,
+            "name_rescue_tagger": 0.1,
+            "name_rescue_clap": 0.5,
+            "unsupported_tagger_sure": 0.25,
+            "unsupported_clap_sure": 0.6,
+        },
+        "corrections": {"similar_for_removal": 0.85, "similar_for_addition": 0.88, "largest_example_count": 5},
+    }
+
+
 def test_the_project_changes_the_personal_values_which_change_the_shipped_ones(tmp_path):
     personal, project = tmp_path / "personal", tmp_path / "project"
     _write(personal, "[matching]\ngood_take_similarity = 0.6\ngood_take_coverage = 0.5\n")

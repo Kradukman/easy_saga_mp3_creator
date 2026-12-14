@@ -58,30 +58,8 @@
  },
  "core/application/sound_library/sound_tag_fusion.py": {
   "named": [
-   "CASCADE_CANDIDATE_COUNT",
-   "CASCADE_CANDIDATE_THRESHOLD",
-   "CASCADE_CLAP_AGREEMENT",
-   "CASCADE_TAGGER_SURE",
-   "CLAP_SPREAD",
-   "CLAP_THRESHOLD",
    "DEFAULT_MAX_TAGS",
-   "DEFAULT_TAGGER_WEIGHT",
-   "NAME_AGREEMENT",
-   "NAME_RESCUE_AGREEMENT",
-   "NAME_RESCUE_CLAP",
-   "NAME_RESCUE_TAGGER",
-   "UNION_TAGGER_THRESHOLD",
-   "UNSUPPORTED_CLAP_SURE",
-   "UNSUPPORTED_TAGGER_SURE",
-   "WEIGHTED_THRESHOLD"
-  ],
-  "inline": 0
- },
- "core/application/sound_library/tag_corrections.py": {
-  "named": [
-   "LARGEST_EXAMPLE_COUNT",
-   "SIMILAR_FOR_ADDITION",
-   "SIMILAR_FOR_REMOVAL"
+   "DEFAULT_TAGGER_WEIGHT"
   ],
   "inline": 0
  },
