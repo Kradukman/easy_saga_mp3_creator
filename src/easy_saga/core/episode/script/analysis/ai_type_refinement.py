@@ -16,8 +16,8 @@ needs no AI package and is tested with fake models.
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from typing import Protocol
 
+from easy_saga.core.common.model_protocols import LabelRankingModel, TextEmbeddingModel
 from easy_saga.core.common.vectors import dot
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
@@ -57,20 +57,6 @@ _RERANKING_LABEL_DESCRIPTIONS = {
     ScriptElementType.INDICATION: "an acting or stage indication for the actors "
     "(movement, emotion, tone of voice, who does what)",
 }
-
-
-class TextEmbedder(Protocol):
-    """A model giving the vector of a text (the AI refinement's embeddings)."""
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        """One normalized vector per text."""
-
-
-class LabelReranker(Protocol):
-    """A model giving how well each label answers a question (the AI refinement's re-ranking)."""
-
-    def rank_labels(self, question: str, labels: list[str]) -> list[float]:
-        """Probability of each label as the answer to the question."""
 
 
 @dataclass(frozen=True)
@@ -214,8 +200,8 @@ def find_directions_to_refine(analyzed_script: AnalyzedScript) -> list[Direction
 
 def refine_direction_types(
     analyzed_script: AnalyzedScript,
-    text_embedder: TextEmbedder,
-    label_reranker: LabelReranker | None,
+    text_embedder: TextEmbeddingModel,
+    label_reranker: LabelRankingModel | None,
     user_examples: Sequence[TypeExample] = (),
     on_progress: Callable[[int, int], None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
@@ -335,7 +321,7 @@ def _score_types(
 
 
 def _choose_direction_type(
-    direction: DirectionToRefine, type_scores: list[TypeScore], label_reranker: LabelReranker | None
+    direction: DirectionToRefine, type_scores: list[TypeScore], label_reranker: LabelRankingModel | None
 ) -> ClassifiedSegment:
     """Keep, confirm or change the rules' type (see the module docstring)."""
     rule_segment = direction.segment
@@ -358,7 +344,10 @@ def _choose_direction_type(
 
 
 def _rerank_close_call(
-    direction: DirectionToRefine, rule_type_score: TypeScore, other_type_score: TypeScore, label_reranker: LabelReranker
+    direction: DirectionToRefine,
+    rule_type_score: TypeScore,
+    other_type_score: TypeScore,
+    label_reranker: LabelRankingModel,
 ) -> ClassifiedSegment:
     """The LLM chooses between the rules' type and the other type; unsure means "to check"."""
     other_type_probability = _ask_probability_of_second_type(
@@ -380,7 +369,7 @@ def _ask_probability_of_second_type(
     direction: DirectionToRefine,
     first_type_score: TypeScore,
     second_type_score: TypeScore,
-    label_reranker: LabelReranker,
+    label_reranker: LabelRankingModel,
 ) -> float:
     """Probability that the second type is right, asked in both orders.
 

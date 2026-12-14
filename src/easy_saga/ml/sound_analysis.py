@@ -10,23 +10,16 @@ is to it, text to text (the best over the name's texts): the tags can then be ch
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
 
 import numpy
 
 from easy_saga.audio.speech_audio import read_mono_audio
+from easy_saga.core.common.model_protocols import TextEmbeddingModel
 from easy_saga.ml.clap_audio_features import CLAP_SAMPLE_RATE
 from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.sound_tagger import TAGGER_SAMPLE_RATE, SoundTagger
 
 KEPT_SCORE_COUNT = 30  # best labels kept per model: enough for any tag choice, small to save
-
-
-class WordEmbedder(Protocol):
-    """A model giving the vector of a word or a sentence (to compare tags with words)."""
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        """One vector per text."""
 
 
 @dataclass(frozen=True)
@@ -52,7 +45,7 @@ def analyze_sound(
     sound_path: Path,
     tagger: SoundTagger,
     clap_model: ClapModel,
-    word_embedder: WordEmbedder,
+    word_embedder: TextEmbeddingModel,
     vocabulary: list[str],
     name_texts: list[str],
 ) -> SoundModelScores:
@@ -72,7 +65,7 @@ def analyze_sound(
 
 
 def _score_labels_against_name(
-    labels: list[str], name_texts: list[str], word_embedder: WordEmbedder
+    labels: list[str], name_texts: list[str], word_embedder: TextEmbeddingModel
 ) -> dict[str, float]:
     """Each label's best CLAP text similarity to the name's texts."""
     if not name_texts:

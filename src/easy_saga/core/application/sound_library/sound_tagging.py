@@ -4,6 +4,7 @@ and the tag editing all ask here, so they always agree.
 """
 
 from collections.abc import Iterable
+from pathlib import Path
 
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings, NameEvidence, choose_tags
@@ -57,3 +58,16 @@ def make_correction(tags_before: list[str], wanted_tags: list[str]) -> TagCorrec
         removed=tuple(tag for tag in tags_before if tag.casefold() not in wanted_keys),
     )
     return None if correction.is_empty() else correction
+
+
+def build_corrections(
+    sounds: list[LibrarySound], tagging: SoundTagging, removed_tags: list[str], added_tags: list[str]
+) -> dict[Path, TagCorrection | None]:
+    """Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
+    the name and the close sounds give it."""
+    removed_keys = {tag.casefold() for tag in removed_tags}
+    corrections = {}
+    for sound in sounds:
+        wanted_tags = [tag for tag in tagging.get_tags(sound) if tag.casefold() not in removed_keys] + added_tags
+        corrections[sound.path] = make_correction(tagging.get_tags_before_own_correction(sound), wanted_tags)
+    return corrections

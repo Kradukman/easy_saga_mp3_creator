@@ -27,12 +27,13 @@ from enum import Enum
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import AlignmentRules
+from easy_saga.core.common.model_protocols import TextsEmbedder
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, PartChooser, find_exchange_parts
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, SubtitleKind
 from easy_saga.core.episode.finish.gap_filling import GapAnchor, GapMeaning, GapScript, LineVoice, fill_gaps
-from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
 from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
-from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder
 
 # Given the lines linked before the exchanges and the dialogs (items), how a line's part is chosen.
 PartChooserMaker = Callable[[tuple["AlignedLine", ...], list[FinishScriptItem]], PartChooser]
@@ -112,7 +113,7 @@ def align_transcript(
     lines linked before the exchanges and the dialogs, how a line's part is chosen (with the voices); None: the most
     alike part long enough. `make_line_voice`: the same way, each heard line's character from its voice, for the gaps
     (`gap_filling.py`); None: no voice known. `embed_texts`: the text model, for the variations (None: none)."""
-    dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and normalize_words(item.spoken_text)]
+    dialogs = [item for item in items if item.kind is SubtitleKind.DIALOG and split_words(item.spoken_text)]
     context = _AlignmentContext(dialogs, segments, rules)
     links_in_order = _find_links_in_order(context)
     moved_links = _find_moved_links(context, links_in_order)
@@ -136,9 +137,9 @@ class _AlignmentContext:
         self.dialogs = dialogs
         self.segments = segments
         self.rules = rules
-        self.dialog_words = [normalize_words(dialog.spoken_text) for dialog in dialogs]
+        self.dialog_words = [split_words(dialog.spoken_text) for dialog in dialogs]
         self.dialog_word_sets = [set(words) for words in self.dialog_words]
-        self.segment_words = [normalize_words(segment.text) for segment in segments]
+        self.segment_words = [split_words(segment.text) for segment in segments]
         self.word_candidates = _find_word_candidates(self.dialog_word_sets, self.segment_words, rules)
         self.candidates = _add_neighbour_candidates(self.word_candidates, len(dialogs), rules.neighbour_reach)
 

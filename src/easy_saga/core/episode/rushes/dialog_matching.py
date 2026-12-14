@@ -218,12 +218,12 @@ def score_clip(
     clip_text: str, dialog_lines: tuple[DialogLine, ...], settings: MatchingSettings | None = None
 ) -> ScoredDialog | None:
     """The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared)."""
-    clip_words = normalize_words(clip_text)
+    clip_words = split_words(clip_text)
     if not clip_words or not dialog_lines:
         return None
     settings = settings or MatchingSettings()
     matches = [
-        _measure_words(clip_words, normalize_words(dialog_line.text), position, settings)
+        _measure_words(clip_words, split_words(dialog_line.text), position, settings)
         for position, dialog_line in enumerate(dialog_lines)
     ]
     best_match = max(matches, key=lambda clip_match: clip_match.best_similarity)
@@ -235,16 +235,10 @@ def score_clip(
 def measure_similarity(clip_text: str, dialog_text: str, settings: MatchingSettings | None = None) -> float:
     """How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).
     Remembered for the session: the Takes and Rushes tabs ask the same pairs at each refresh."""
-    clip_words = normalize_words(clip_text)
+    clip_words = split_words(clip_text)
     if not clip_words:
         return 0.0
-    return _measure_words(clip_words, normalize_words(dialog_text), 0, settings or MatchingSettings()).best_similarity
-
-
-def normalize_words(text: str) -> list[str]:
-    """Lower-case words without accents, ligatures or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"], "cœur"
-    → ["coeur"])."""
-    return split_words(text)
+    return _measure_words(clip_words, split_words(dialog_text), 0, settings or MatchingSettings()).best_similarity
 
 
 def _join_sounds(words: list[str]) -> str:
@@ -259,7 +253,7 @@ class _DialogMatcher:
     def __init__(self, dialog_lines: tuple[DialogLine, ...], settings: MatchingSettings) -> None:
         self.dialog_lines = dialog_lines
         self.settings = settings
-        self._dialog_words = [normalize_words(dialog_line.text) for dialog_line in dialog_lines]
+        self._dialog_words = [split_words(dialog_line.text) for dialog_line in dialog_lines]
         self._positions_by_word: dict[str, list[int]] = {}
         for position, words in enumerate(self._dialog_words):
             for word in set(words):
@@ -276,7 +270,7 @@ class _DialogMatcher:
         self, clip_text: str, voice: int | None, is_exclusion_applied: bool = True
     ) -> _ClipMatch | None:
         """The best dialog for the clip, among the dialogs of the characters its voice may be playing."""
-        clip_words = normalize_words(clip_text)
+        clip_words = split_words(clip_text)
         if not clip_words:
             return None
         excluded = self.excluded_speakers.get(voice, frozenset()) if is_exclusion_applied else frozenset()
@@ -294,7 +288,7 @@ class _DialogMatcher:
 
     def are_parts_in_order(self, parts: tuple[SubtitleSegment, ...], position: int) -> bool:
         """Each part matches the dialog after the previous part (a retake would start it again)."""
-        dialog_parts = [find_dialog_part(normalize_words(part.text), self._dialog_words[position]) for part in parts]
+        dialog_parts = [find_dialog_part(split_words(part.text), self._dialog_words[position]) for part in parts]
         if any(dialog_part is None for dialog_part in dialog_parts):
             return False
         return are_parts_in_order(dialog_parts, _get_rules().join_largest_overlap_words)

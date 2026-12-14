@@ -12,7 +12,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from easy_saga.core.reaper.reaper_folders import write_isbus
-from easy_saga.core.reaper.reaper_text import quote_for_reaper, split_reaper_line
+from easy_saga.core.reaper.reaper_text import (
+    count_depth_change,
+    find_chunk_end,
+    indent_of,
+    list_own_line_indexes,
+    list_sub_chunks,
+    quote_for_reaper,
+    split_reaper_line,
+)
 
 _EFFECT_CHAINS = ("<FXCHAIN", "<FXCHAIN_REC")  # the track's effects and its input effects
 
@@ -69,7 +77,7 @@ class ReaperTrack:
         own_settings = self._list_own_lines()
         if any(_is_setting(line, "AUXRECV") or _is_setting(line, "HWOUT") for line in own_settings):
             return True
-        return any(_has_effects(chunk) or _has_envelope_points(chunk) for chunk in self._list_sub_chunks())
+        return any(_has_effects(chunk) or _has_envelope_points(chunk) for chunk in list_sub_chunks(self.lines))
 
     def with_name(self, name: str) -> "ReaperTrack":
         """The track renamed."""
@@ -97,7 +105,7 @@ class ReaperTrack:
             words = line.strip().split(" ")
             new_index = new_index_by_old.get(int(words[1]))
             if new_index is not None:
-                kept_lines.append(_indent_of(line) + " ".join(["AUXRECV", str(new_index), *words[2:]]))
+                kept_lines.append(indent_of(line) + " ".join(["AUXRECV", str(new_index), *words[2:]]))
         return replace(self, lines=tuple(kept_lines))
 
     def _find_words(self, setting: str) -> list[str]:
@@ -111,9 +119,9 @@ class ReaperTrack:
         lines = list(self.lines)
         for line_index in self._list_own_line_indexes():
             if _is_setting(lines[line_index], setting):
-                lines[line_index] = _indent_of(lines[line_index]) + new_setting
+                lines[line_index] = indent_of(lines[line_index]) + new_setting
                 return replace(self, lines=tuple(lines))
-        lines.insert(1, _indent_of(lines[0]) + "  " + new_setting)
+        lines.insert(1, indent_of(lines[0]) + "  " + new_setting)
         return replace(self, lines=tuple(lines))
 
     def _list_own_lines(self) -> list[str]:
@@ -121,31 +129,11 @@ class ReaperTrack:
 
     def _list_own_line_indexes(self) -> list[int]:
         """The track's own settings: the lines directly inside `<TRACK`, not those of its sub-chunks."""
-        own_line_indexes = []
-        depth = 0
-        for line_index in range(1, len(self.lines) - 1):
-            stripped = self.lines[line_index].strip()
-            if depth == 0 and not stripped.startswith("<") and stripped != ">":
-                own_line_indexes.append(line_index)
-            depth += _count_depth_change(stripped)
-        return own_line_indexes
+        return list_own_line_indexes(self.lines)
 
     def list_fx_chain_lines(self) -> list[str]:
         """The stripped lines of the track's effects chunk (`<FXCHAIN` to its `>`), or [] without effects."""
-        return next((chunk for chunk in self._list_sub_chunks() if chunk[0].split()[0] == "<FXCHAIN"), [])
-
-    def _list_sub_chunks(self) -> list[list[str]]:
-        """The stripped lines of each chunk directly inside the track (effects, envelopes…)."""
-        chunks: list[list[str]] = []
-        depth = 0
-        for line in self.lines[1:-1]:
-            stripped = line.strip()
-            if depth > 0 or stripped.startswith("<"):
-                if depth == 0:
-                    chunks.append([])
-                chunks[-1].append(stripped)
-            depth += _count_depth_change(stripped)
-        return chunks
+        return next((chunk for chunk in list_sub_chunks(self.lines) if chunk[0].split()[0] == "<FXCHAIN"), [])
 
 
 @dataclass(frozen=True)
@@ -178,12 +166,12 @@ def read_reaper_project(project_text: str) -> ReaperProject:
     while line_index < len(lines):
         stripped = lines[line_index].strip()
         if depth == 1 and stripped.startswith("<TRACK"):
-            chunk_end = _find_chunk_end(lines, line_index)
+            chunk_end = find_chunk_end(lines, line_index, must_close=True) + 1
             tracks.append(_read_track(lines[line_index:chunk_end]))
             line_index = chunk_end
             continue
         (tail_lines if tracks else head_lines).append(lines[line_index])
-        depth += _count_depth_change(stripped)
+        depth += count_depth_change(stripped)
         line_index += 1
     if depth != 0:
         raise ValueError("not a Reaper project")
@@ -253,51 +241,29 @@ def _read_track(chunk_lines: list[str]) -> ReaperTrack:
     while line_index < len(chunk_lines):
         stripped = chunk_lines[line_index].strip()
         if depth == 1 and stripped.startswith("<ITEM"):
-            chunk_end = _find_chunk_end(chunk_lines, line_index)
+            chunk_end = find_chunk_end(chunk_lines, line_index, must_close=True) + 1
             items.append(_read_item(tuple(chunk_lines[line_index:chunk_end])))
             line_index = chunk_end
             continue
         own_lines.append(chunk_lines[line_index])
-        depth += _count_depth_change(stripped)
+        depth += count_depth_change(stripped)
         line_index += 1
     return ReaperTrack(tuple(own_lines), tuple(items))
 
 
 def _read_item(item_lines: tuple[str, ...]) -> ReaperItem:
     settings = {}
-    depth = 0
-    for line in item_lines[1:-1]:
-        stripped = line.strip()
-        if depth == 0 and (_is_setting(line, "POSITION") or _is_setting(line, "LENGTH")):
-            setting, value = stripped.split(" ", 1)
+    for line_index in list_own_line_indexes(item_lines):
+        line = item_lines[line_index]
+        if _is_setting(line, "POSITION") or _is_setting(line, "LENGTH"):
+            setting, value = line.strip().split(" ", 1)
             settings[setting] = float(value.split(" ")[0])
-        depth += _count_depth_change(stripped)
     return ReaperItem(settings.get("POSITION", 0.0), settings.get("LENGTH", 0.0), item_lines)
-
-
-def _find_chunk_end(lines: list[str], start_index: int) -> int:
-    """The index after the `>` closing the chunk opened at `start_index`."""
-    depth = 0
-    for line_index in range(start_index, len(lines)):
-        depth += _count_depth_change(lines[line_index].strip())
-        if depth == 0:
-            return line_index + 1
-    raise ValueError("not a Reaper project")
-
-
-def _count_depth_change(stripped_line: str) -> int:
-    if stripped_line.startswith("<"):
-        return 1
-    return -1 if stripped_line == ">" else 0
 
 
 def _is_setting(line: str, setting: str) -> bool:
     stripped = line.strip()
     return stripped == setting or stripped.startswith(setting + " ")
-
-
-def _indent_of(line: str) -> str:
-    return line[: len(line) - len(line.lstrip())]
 
 
 def _has_effects(chunk: list[str]) -> bool:

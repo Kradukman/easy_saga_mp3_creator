@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.episode.rushes.dialog_matching import normalize_words
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.rushes.dialog_parts import count_covered_words
 from easy_saga.core.episode.rushes.dialog_takes import list_takes_by_dialog
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
@@ -78,6 +78,6 @@ def _list_recorded_dialogs(transcripts: tuple[RushTranscript, ...], dialog_lines
 
 
 def _is_covered(good_part_spans: list[tuple[int, int]], dialog_line: DialogLine) -> bool:
-    word_count = len(normalize_words(dialog_line.text))
+    word_count = len(split_words(dialog_line.text))
     coverage = get_configuration().rushes.matching.good_take_coverage
     return bool(word_count) and count_covered_words(good_part_spans) >= coverage * word_count

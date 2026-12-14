@@ -13,7 +13,7 @@ import numpy
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.sections import AlignmentRules, FinishVoiceRules
-from easy_saga.core.common.vectors import normalize
+from easy_saga.core.common.vectors import centroid
 from easy_saga.core.episode.finish.dialog_exchanges import ExchangePart, PartChooser, choose_most_alike
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem
 from easy_saga.core.episode.finish.heard_voices import HeardVoices
@@ -43,7 +43,7 @@ def build_character_voices(
             if segment.end_seconds - segment.start_seconds >= rules.centroid_shortest_seconds:
                 signatures_by_speaker.setdefault(speaker, []).append(voices.signatures[segment_index])
     return {
-        speaker: normalize(numpy.mean(signatures, axis=0))
+        speaker: centroid(signatures)
         for speaker, signatures in signatures_by_speaker.items()
         if len(signatures) >= rules.centroid_least_lines
     }

@@ -8,6 +8,7 @@ from too (`tag_corrections.py`).
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
 
+from easy_saga.core.application.sound_library.sound_tagging import make_correction
 from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import set_primary_buttons, set_text_role
@@ -45,10 +46,10 @@ class TagEditDialog(QDialog):
 
     def get_removed_tags(self) -> list[str]:
         """The tags deleted or changed (ignoring case)."""
-        kept_keys = {tag.casefold() for tag in self.tags_editor.get_tags()}
-        return [tag for tag in self._tags_before if tag.casefold() not in kept_keys]
+        correction = make_correction(self._tags_before, self.tags_editor.get_tags())
+        return list(correction.removed) if correction is not None else []
 
     def get_added_tags(self) -> list[str]:
         """The tags added or typed in place of another (ignoring case)."""
-        before_keys = {tag.casefold() for tag in self._tags_before}
-        return [tag for tag in self.tags_editor.get_tags() if tag.casefold() not in before_keys]
+        correction = make_correction(self._tags_before, self.tags_editor.get_tags())
+        return list(correction.added) if correction is not None else []

@@ -104,7 +104,7 @@ What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" 
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
 - class `_Glossary`: The built-in glossary with the user's words, and how many words its longest key has.
-- functions: `get_name_words()`: The English words of the file name and of its folders below `library_folder`.; `get_text_words()`: The English words of a French text, e.g. a sound-design line of the script ("bruit : pas, échelle" → footsteps,; `find_word_kinds()`: The kind of each built-in glossary word of a French text, in order ("la porte claque" → sound, sound). Words the; `is_known_word()`: Whether a piece of a name or a direction gives an English word: in the glossary (through its forms and typos),; `cut_pieces()`: A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase).
+- functions: `get_name_words()`: The English words of the file name and of its folders below `library_folder`.; `get_text_words()`: The English words of a French text, e.g. a sound-design line of the script ("bruit : pas, échelle" → footsteps,; `find_word_kinds()`: The kind of each built-in glossary word of a French text, in order ("la porte claque" → sound, sound). Words the; `is_known_word()`: Whether a piece of a name or a direction gives an English word: in the glossary (through its forms and typos),; `cut_pieces()`: A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase: the
 
 ## src/easy_saga/core/application/sound_library/library_index.py
 The saved list of the sound library: its folders, their subfolders and sounds, and each sound's analysis.
@@ -158,15 +158,15 @@ Choose the tags of a sound from what both models heard (no model here: their sco
 ## src/easy_saga/core/application/sound_library/sound_tagging.py
 A sound's final tags: what both models heard checked against its name (`sound_tag_fusion.py`), then the user's
 - uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.tag_corrections
-- used by: core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_library_window
+- used by: core.episode.sound_design.library_sound_ranking, ui.application.sound_library.library_content, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_library_window, ui.application.sound_library.tag_edit_dialog
 - class `SoundTagging`: The tag settings and the corrected sounds of the library, as they are now.
   - methods: __init__, get_tags, get_tags_before_own_correction
-- functions: `build_library_tagging()`: What gives each sound of these folders its tags now: the settings, and the corrected sounds others learn from.; `make_correction()`: The correction turning `tags_before` into `wanted_tags` (None when they are the same, ignoring case).
+- functions: `build_library_tagging()`: What gives each sound of these folders its tags now: the settings, and the corrected sounds others learn from.; `make_correction()`: The correction turning `tags_before` into `wanted_tags` (None when they are the same, ignoring case).; `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
 
 ## src/easy_saga/core/application/sound_library/tag_corrections.py
 The user's corrections of a sound's tags, and how they teach the library: close sounds get them too.
 - uses: core.common.vectors
-- used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content, ui.application.sound_library.sound_library_window
+- used by: core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, ui.application.sound_library.library_content
 - class `TagCorrection`: What the user changed in a sound's tags: the tags added and those removed.
   - methods: is_empty
 - class `CorrectionExamples`: The corrected sounds of the library with their CLAP vectors, to find the ones close to a sound at once.
@@ -246,6 +246,16 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `make_safe_file_stem()`: `text` as a file name valid on every system: the characters Windows refuses become "-", the dots and spaces; `with_extension()`: `path` ending with `extension` (".rpp"): kept when it already does (any case), else the extension is added; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
+## src/easy_saga/core/common/model_protocols.py
+What the app asks of its AI models, one way for every feature: the core and `ml/` are written against these, the
+- used by: core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.sound_listening, core.episode.finish.transcript_alignment, core.episode.rushes.improvisation_detection, core.episode.script.analysis.ai_type_refinement, core.episode.sound_design.library_sound_ranking, ml.model_result_cache, ml.sound_analysis, ui.episode.rushes.dialog_linking
+- class `TextEmbeddingModel`: A model giving the vector of each text.
+  - methods: embed
+- class `LabelRankingModel`: A model giving how well each label answers a question.
+  - methods: rank_labels
+- class `AudioEmbeddingModel`: A model turning a sound into a vector comparable with texts.
+  - methods: embed_audio
+
 ## src/easy_saga/core/common/path_keys.py
 One file path written two ways found equal: the key to compare paths that come from different programs.
 - used by: core.episode.script.playhead_lines
@@ -264,13 +274,13 @@ The French and English dictionaries of `pyspellchecker`, loaded once for the who
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
-- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table, ui.episode.script.script_dictation
+- used by: core.application.sound_library.file_name_words, core.application.sound_library.sound_glossary, core.application.sound_library.sound_tag_fusion, core.episode.finish.finish_script_items, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.montage.place_adding, core.episode.montage.reaper_project_tidying, core.episode.montage.script_places, core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.rushes.improvisation_detection, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.name_matching, core.episode.script.playhead_lines, core.project.recording_setups, core.reaper.reaper_plugins, ui.common.dialog_picker_dialog, ui.common.search_field, ui.common.take_kind_presentation, ui.episode.rushes.rush_transcript_panel, ui.episode.rushes.takes.takes_table, ui.episode.script.script_dictation
 - functions: `fold_accents()`: The text without accents and ligatures, case kept: "Élève" → "Eleve", "cœur" → "coeur".; `fold_text()`: The text without accents, ligatures or case: "Œil" → "oeil".; `split_words()`: The folded text's words by `word_pattern` (default: letters and digits):; `split_words_with_spans()`: The words of `split_words`, each with the span (start, end) of its piece of `text` between spaces: a slice of; `slice_words()`: The original text from the word `first_word` to the word `last_word` (`split_words` indexes), as written:
 
 ## src/easy_saga/core/common/vectors.py
 Vectors made unit length and compared, one way (text, voice and sound embeddings).
 - used by: core.application.sound_library.tag_corrections, core.episode.finish.character_voices, core.episode.rushes.improvisation_detection, core.episode.rushes.voice_grouping, core.episode.script.analysis.ai_type_refinement, ml.clap_model, ml.text_embedder, ml.voice_embedder
-- functions: `normalize()`: The vector at unit length.; `normalize_rows()`: Each row at unit length.; `dot()`: Dot product of two plain vectors (the cosine similarity when both are unit vectors).
+- functions: `normalize()`: The vector at unit length.; `normalize_rows()`: Each row at unit length.; `centroid()`: The mean of the rows at unit length: what a group of embeddings (a voice's signatures) points to.; `dot()`: Dot product of two plain vectors (the cosine similarity when both are unit vectors).
 
 ## src/easy_saga/core/episode/__init__.py
 Episode level of the logic: what belongs to one episode (its script; later its rushes and montage).
@@ -306,7 +316,7 @@ The tags of the finished episode's audio file (MP3): what players show of it.
 
 ## src/easy_saga/core/episode/finish/final_analysis.py
 The finished episode's subtitles computed from its transcript and the script, in one call (run in the background).
-- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.model_protocols, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_subtitles, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.finish.heard_voices, core.episode.finish.non_spoken_placement, core.episode.finish.transcript_alignment, core.episode.rushes.rush_transcript, core.episode.script.classified_script
 - used by: ui.episode.finish.final_analysis_runner, ui.episode.finish.srt_page
 - functions: `compute_final_signature()`: What the subtitles are computed from: the heard lines, the script's items, the rules, the sound models, the; `align_transcript_with()`: The alignment as the app's Python process runs it (`ui/common/background_process.py`): pure Python and long; `analyze_final_episode()`: The subtitles of the finished episode, with the user's edits and checks of `previous_subtitles` kept.
 
@@ -331,7 +341,7 @@ What the subtitles of the finished episode can show, read from the script in rea
 
 ## src/easy_saga/core/episode/finish/gap_filling.py
 The gaps between two dialogs heard in the script's order: the lines left there are the dialogs missing there.
-- uses: core.common.configuration.sections, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection
+- uses: core.common.configuration.sections, core.common.model_protocols, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection
 - used by: core.episode.finish.final_analysis, core.episode.finish.transcript_alignment
 - class `GapMeaning`: How a bundle is found to say a missing dialog in other words: the alignment's bundles, the text model, and
 - class `GapAnchor`: Heard lines [first_segment, last_segment] linked in order to the dialog at `dialog_index`.
@@ -372,12 +382,8 @@ When the script's sounds are heard in the finished episode: character sounds, so
 
 ## src/easy_saga/core/episode/finish/sound_listening.py
 Listen to the finished episode for a sound of the script, with CLAP (the sound library's sound-and-words model).
-- uses: audio.speech_audio, core.application.sound_library.file_name_words, core.common.configuration.sections, ml.clap_audio_features
-- used by: core.episode.finish.final_analysis, ui.episode.finish.final_analysis_runner
-- class `AudioEmbedder`: A model turning a sound into a vector comparable with texts (CLAP's audio side).
-  - methods: embed_audio
-- class `TextEmbedder`: A model turning texts into vectors comparable with sounds (CLAP's text side).
-  - methods: embed
+- uses: audio.speech_audio, core.application.sound_library.file_name_words, core.common.configuration.sections, core.common.model_protocols, ml.clap_audio_features
+- used by: ui.episode.finish.final_analysis_runner
 - class `ClapSoundScorer`: A `SoundScorer` (`non_spoken_placement`) for one audio file; remembers the windows it has heard.
   - methods: __init__, score_windows (+3 private)
 
@@ -395,7 +401,7 @@ The subtitles as an SRT shows them: cut to be read, on at most two short lines, 
 
 ## src/easy_saga/core/episode/finish/transcript_alignment.py
 Link the lines heard in the finished episode (its speech to text) to the script's dialogs.
-- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.rushes.improvisation_detection
+- uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.model_protocols, core.common.text_folding, core.episode.finish.dialog_exchanges, core.episode.finish.finish_script_items, core.episode.finish.gap_filling, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts
 - used by: core.episode.finish.character_voices, core.episode.finish.final_analysis, core.episode.finish.final_subtitles, core.episode.finish.non_spoken_placement
 - class `AlignmentStatus`: How a heard line and a dialog were found to go together.
 - class `AlignedLine`: A heard line and its dialog, or one of them alone.
@@ -569,7 +575,7 @@ An episode's rushes: what the project keeps about each audio file (its transcrip
 
 ## src/easy_saga/core/episode/rushes/character_completeness.py
 Has every dialog of a character been recorded? Its dialogs in the script with at least one take of the whole
-- uses: core.common.configuration.active, core.episode.rushes.dialog_matching, core.episode.rushes.dialog_parts, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- uses: core.common.configuration.active, core.common.text_folding, core.episode.rushes.dialog_parts, core.episode.rushes.dialog_takes, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
 - used by: ui.episode.rushes.missing_dialogs_dialog, ui.episode.rushes.rush_characters_label, ui.episode.rushes.rushes_tab
 - class `CharacterCompleteness`: How much of a character is recorded.
   - methods: total, percent
@@ -594,14 +600,14 @@ Which characters a voice of a rush really plays: the share of each character's d
 ## src/easy_saga/core/episode/rushes/dialog_matching.py
 Link the clips of the rushes to the script's dialogs, and tell good takes from bad ones.
 - uses: audio.srt_file, core.common.configuration.active, core.common.configuration.sections, core.common.text_folding, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_parts, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.finish.gap_filling, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.character_takes, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel
+- used by: core.episode.finish.gap_filling, core.episode.finish.transcript_alignment, core.episode.rushes.character_takes, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.new_clip_linking, ui.common.ai_models, ui.common.dialog_picker_dialog, ui.episode.rushes.characters.takes_source, ui.episode.rushes.dialog_linking, ui.episode.rushes.rush_transcript_panel
 - class `MatchingSettings`: What the user may adjust in the linking (Tools > Rush analysis…).
 - class `_ClipMatch`
   - methods: is_whole_take, is_good_part, ranking_similarity, is_good_in_words, is_said_alike, best_similarity
 - class `ScoredDialog`: A dialog compared with a clip: how alike they are, and the kind of take the clip would be (None: not one).
 - class `_DialogMatcher`: The script's dialogs, ready to be compared with clips; remembers where the recording is.
   - methods: __init__, find_best_match, is_excluded, are_parts_in_order, follow_link, is_voice_character, is_expected_place (+3 private)
-- functions: `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first; `score_clip()`: The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared).; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).; `normalize_words()`: Lower-case words without accents, ligatures or punctuation ("Aïe, l'épée !" → ["aie", "l", "epee"], "cœur"
+- functions: `link_clips_to_dialogs()`: The transcripts with every clip's automatic link and kind made again (the user's ones kept).; `find_similar_clips()`: Clips whose text is close to `dialog_line` but not linked to it: (rush path, row, similarity), best first; `score_clip()`: The dialog of `dialog_lines` most like the clip (a few dialogs around its place: each one is compared).; `measure_similarity()`: How alike a clip and a dialog are, from 0 to 1 (words, or letters when said alike: see the module).
 
 ## src/easy_saga/core/episode/rushes/dialog_parts.py
 Where a clip (or a line heard) sits inside a dialog: the part of the dialog it says.
@@ -609,7 +615,7 @@ Where a clip (or a line heard) sits inside a dialog: the part of the dialog it s
 - used by: core.episode.finish.dialog_exchanges, core.episode.finish.transcript_alignment, core.episode.rushes.character_completeness, core.episode.rushes.dialog_matching
 - class `DialogPart`: The span of a dialog's words a clip says.
   - methods: word_count
-- functions: `find_dialog_part()`: The part of the dialog the clip says (None when they share no word).; `find_sentence_ends()`: The dialog's words that end a sentence or a clause (`normalize_words` indexes): followed by . ? ! … , ; or :,; `is_on_sentences()`: The part starts a sentence or a clause and ends one: a part said on purpose, not a take stopped in one.; `are_parts_in_order()`: Each part starts after the previous one ends, give or take `largest_overlap_words` (a retake would start the; `count_covered_words()`: How many of a dialog's words the spans (first, last: both included) cover together, each word once.
+- functions: `find_dialog_part()`: The part of the dialog the clip says (None when they share no word).; `find_sentence_ends()`: The dialog's words that end a sentence or a clause (`split_words` indexes): followed by . ? ! … , ; or :,; `is_on_sentences()`: The part starts a sentence or a clause and ends one: a part said on purpose, not a take stopped in one.; `are_parts_in_order()`: Each part starts after the previous one ends, give or take `largest_overlap_words` (a retake would start the; `count_covered_words()`: How many of a dialog's words the spans (first, last: both included) cover together, each word once.
 
 ## src/easy_saga/core/episode/rushes/dialog_takes.py
 The takes of the rushes' clips, by dialog and by character: the clips linked to a dialog still in the script,
@@ -619,8 +625,8 @@ The takes of the rushes' clips, by dialog and by character: the clips linked to 
 
 ## src/easy_saga/core/episode/rushes/improvisation_detection.py
 Tell the improvisations of a rush from the talk around the takes, after the linking (`dialog_matching`).
-- uses: core.common.configuration.active, core.common.configuration.sections, core.common.vectors, core.episode.rushes.dialog_matching, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
-- used by: core.episode.finish.gap_filling, core.episode.finish.transcript_alignment, ui.episode.rushes.dialog_linking
+- uses: core.common.configuration.active, core.common.configuration.sections, core.common.model_protocols, core.common.text_folding, core.common.vectors, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs
+- used by: core.episode.finish.gap_filling, ui.episode.rushes.dialog_linking
 - class `_ImprovisationDetector`: The script's dialogs, ready to find where each clip of a rush stands.
   - methods: __init__, mark_transcript (+8 private)
 - functions: `detect_improvisations()`: The linked transcripts with their automatic Improvisation and Not a take kinds (the user's marks kept).; `is_variation_of_dialog()`: The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end.; `measure_meaning_margin()`: How much closer in meaning `text` is to the dialog at `dialog_position` than to the dialogs around it (the; `has_talk_words()`: Words of the work between takes: the script, a retake, an excuse, the director's words.
@@ -703,12 +709,8 @@ Analysis of a loaded script: writing convention, line types, directions, user an
 
 ## src/easy_saga/core/episode/script/analysis/ai_type_refinement.py
 Second opinion of local AI models on the directions the keyword rules could not decide.
-- uses: core.common.vectors, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
+- uses: core.common.model_protocols, core.common.vectors, core.episode.script.analysis.type_corrections, core.episode.script.classified_script, core.episode.script.line_types, core.episode.script.script_element_type
 - used by: ui.common.ai_models, ui.episode.script.ai_refinement_controller, ui.episode.script.script_highlighter
-- class `TextEmbedder`: A model giving the vector of a text (the AI refinement's embeddings).
-  - methods: embed
-- class `LabelReranker`: A model giving how well each label answers a question (the AI refinement's re-ranking).
-  - methods: rank_labels
 - class `TypeExample`: A direction text and its type, used as a reference for the similarity step.
 - class `TypeScore`: How close a direction is to the examples of one type.
 - class `DirectionToRefine`: A direction segment the rules were not sure about, with its surrounding lines.
@@ -727,8 +729,8 @@ Find the character cue (who speaks) in a script line, for each writing conventio
 ## src/easy_saga/core/episode/script/analysis/cue_filtering.py
 Which of the lines parsed as character cues really are cues, from the whole script.
 - uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.name_matching, core.episode.script.script_line
-- used by: core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
-- functions: `find_main_names()`: The name keys of the characters with at least `MIN_CUES_PER_REAL_CHARACTER` cues.; `keep_real_cues()`: The cues left once the lines formatted unlike the cues and the speeches taken for cues are removed.
+- used by: core.episode.script.analysis.paragraph_joining, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_classifier
+- functions: `find_main_names()`: The name keys of the characters with at least `MIN_CUES_PER_REAL_CHARACTER` cues.; `keep_repeated_names()`: The names counted at least `MIN_CUES_PER_REAL_CHARACTER` times: those of real characters.; `keep_real_cues()`: The cues left once the lines formatted unlike the cues and the speeches taken for cues are removed.
 - constants: MIN_CUES_PER_REAL_CHARACTER
 
 ## src/easy_saga/core/episode/script/analysis/direction_classification.py
@@ -739,7 +741,7 @@ Decide whether a direction is sound design, music or an acting/stage indication.
 
 ## src/easy_saga/core/episode/script/analysis/paragraph_joining.py
 Join back the lines a file wrapped out of one paragraph (PDF, hard-wrapped text).
-- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
+- uses: core.episode.script.analysis.character_cue_parsing, core.episode.script.analysis.cue_filtering, core.episode.script.analysis.script_format_profile, core.episode.script.analysis.script_line_markers, core.episode.script.name_matching, core.episode.script.script_line
 - used by: core.episode.script.analysis.script_analyzer
 - functions: `has_wrapped_lines()`: True if a reader marked at least one line as wrapped out of the previous one.; `join_wrapped_lines()`: Return the lines with every wrapped line joined to the one before, unless it starts a new element.
 
@@ -1121,7 +1123,7 @@ The sound design of an episode: its sound cues by scene and ambiance (the librar
 
 ## src/easy_saga/core/episode/sound_design/library_sound_ranking.py
 Which sounds of the library fit a sound cue: CLAP compares the cue's words with each analysed sound.
-- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging
+- uses: core.application.sound_library.library_scan, core.application.sound_library.sound_tag_fusion, core.application.sound_library.sound_tagging, core.common.model_protocols
 - used by: ui.episode.sound_design.library_recommender, ui.episode.sound_design.proposals_source
 - class `CandidateSound`: An analysed sound of the library, as the ranking reads it.
 - class `LibrarySearch`: What a search of the library found (path, score), and how many sounds it could compare (0: none analysed).
@@ -1313,7 +1315,7 @@ A Reaper project (`.rpp`) read to be changed and written back: its tracks, their
 - class `ReaperItem`: A clip: where it starts, how long it lasts (seconds) and its chunk's lines, moved whole.
   - methods: end
 - class `ReaperTrack`: A track: its own lines (`<TRACK` to `>`, its items left out) and its items.
-  - methods: name, depth_change, is_muted, receive_sources, has_own_extras, with_name, with_depth_change, with_unmuted, with_receive_sources, list_fx_chain_lines (+5 private)
+  - methods: name, depth_change, is_muted, receive_sources, has_own_extras, with_name, with_depth_change, with_unmuted, with_receive_sources, list_fx_chain_lines (+4 private)
 - class `ReaperProject`: The lines before the first track, the tracks in order, the lines after the last one (the project's `>`).
 - class `TrackNode`: A track in the folder tree: its index in the project and the tracks of its folder (none for a plain track).
 - functions: `read_reaper_project()`: The project of an `.rpp` file's text. Raises ValueError when it is not a Reaper project.; `write_reaper_project_text()`: The `.rpp` text of the project: each track's own lines, its items before its closing `>`.; `build_track_tree()`: The tracks as Reaper shows them: each folder with its tracks. A depth closing more folders than are open; `rebuild_tracks()`: The tracks in a new order (`(index in the project or None for a new track, track, folder depth change)`, as; `build_empty_track()`: A new track with only its name: Reaper gives it its defaults (and an id) when it opens the project.
@@ -1321,7 +1323,7 @@ A Reaper project (`.rpp`) read to be changed and written back: its tracks, their
 ## src/easy_saga/core/reaper/reaper_text.py
 Text written for Reaper's files (a project .rpp, a media explorer file list), quoted one way, and read back; and
 - used by: core.application.sound_library.reaper_file_list, core.episode.montage.place_automation, core.episode.montage.reaper_fx_reading, core.episode.montage.reaper_project, core.reaper.reaper_envelopes, core.reaper.reaper_fx_chain, core.reaper.reaper_plugins, core.reaper.reaper_presets, core.reaper.reaper_project_clips, core.reaper.reaper_project_reading
-- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `quote_when_needed()`: A word as Reaper writes it when it may: bare when it has no space nor quote (`PRESETNAME my_preset`,; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `indent_of()`: The spaces before a line's setting.
+- functions: `quote_for_reaper()`: A string as Reaper reads it: in double quotes, or single quotes or backticks when it holds double quotes.; `quote_when_needed()`: A word as Reaper writes it when it may: bare when it has no space nor quote (`PRESETNAME my_preset`,; `split_reaper_line()`: The words of a line of a Reaper file, unquoted: `NAME "Joe 1"` gives ["NAME", "Joe 1"]. A word in double; `find_chunk_end()`: The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when; `count_depth_change()`: +1 for a line opening a chunk (`<TRACK`…), -1 for the `>` closing one, 0 for a setting.; `list_own_line_indexes()`: The indexes of a chunk's own settings: the lines directly inside it (its first line opens it, its last closes; `list_sub_chunks()`: The stripped lines of each chunk directly inside a chunk (a track's effects, envelopes…).; `indent_of()`: The spaces before a line's setting.
 
 ## src/easy_saga/help/__init__.py
 Texts shipped with the app for the user to read in it, one Markdown file per language (`<name>.<language>.md`):
@@ -1358,21 +1360,21 @@ What CLAP's audio model reads: a 10 s log-mel spectrogram of 48 kHz mono samples
 
 ## src/easy_saga/ml/clap_model.py
 Sounds and words in one space: LAION CLAP (ONNX, int8) gives a vector per sound and per word, and the closer two
-- uses: core.common.vectors, ml.clap_audio_features, ml.onnx_session
+- uses: core.common.vectors, ml.clap_audio_features, ml.model_files, ml.onnx_session
 - used by: ml.sound_analysis, ui.common.sound_analysis_settings, ui.common.sound_models
 - class `ClapModel`: The CLAP model of `model_folder`; thread-safe for loading, one sound at a time.
   - methods: __init__, embed_audio, embed (+1 private)
 
 ## src/easy_saga/ml/label_reranker.py
 Ask a small local LLM which of a few labels fits a text best.
-- uses: ml.onnx_session
+- uses: ml.model_files, ml.onnx_session
 - used by: ui.common.ai_models
 - class `LabelReranker`: Ranks labels with a Qwen-style ONNX model stored in `model_folder` (model.onnx + tokenizer.json).
   - methods: __init__, answer_briefly, answer, rank_labels (+7 private)
 
 ## src/easy_saga/ml/model_files.py
 The AI model files: where they come from, where they are stored, and their download.
-- used by: ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.common.ai_models, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models
+- used by: ml.clap_model, ml.label_reranker, ml.sound_tagger, ml.text_embedder, ui.application.ai_analysis_dialog, ui.application.rush_analysis_dialog, ui.application.sound_library.sound_models_box, ui.common.ai_models, ui.common.model_download, ui.common.model_download_box, ui.common.sound_models
 - class `ModelFile`: One file of a model.
 - class `ModelSpec`: A model: the name of its folder and its files.
   - methods: size_bytes
@@ -1381,16 +1383,14 @@ The AI model files: where they come from, where they are stored, and their downl
 - class `LanguageModelChoice`: A local LLM the user can choose (Tools ▸ AI analysis…): it types the directions, translates the sound library's
 - class `VoiceModelChoice`: A voice signature model the user can choose to tell the voices of a rush apart.
 - functions: `get_model_folder()`: Folder holding the files of this model.; `is_model_downloaded()`: True when every file of the model is present with its expected size.; `are_models_downloaded()`: True when the script analysis' AI models (the text model and `label_model`, the chosen LLM) are ready.; `download_all_models()`: Download every AI model of the app; progress is reported for all of them together.; `download_model()`: Download the missing files of a model, checking each one.; `download_file()`: Download one file to "<name>.part", verify its checksum, then rename it to its final name.
-- constants: EMBEDDING_MODEL, LABEL_MODEL, LARGER_LABEL_MODEL, ALL_MODELS, LIGHT_LANGUAGE_MODEL, BETTER_LANGUAGE_MODEL, LANGUAGE_MODEL_CHOICES, SPEECH_MODEL, ENGLISH_SPEECH_MODEL, SMALL_SPEECH_MODEL, LIGHT_SPEECH, MULTILINGUAL_SPEECH, ENGLISH_SPEECH, SPEECH_MODEL_CHOICES, CAMPPLUS_VOICE_MODEL, ERES2NET_VOICE_MODEL, CAMPPLUS_VOICES, ERES2NET_VOICES, VOICE_MODEL_CHOICES, CED_SOUND_MODEL, CLAP_SOUND_MODEL, SOUND_MODELS
+- constants: ONNX_MODEL_FILE_NAME, TOKENIZER_FILE_NAME, CED_MODEL_FILE_NAME, CED_LABELS_FILE_NAME, CLAP_AUDIO_MODEL_FILE_NAME, CLAP_TEXT_MODEL_FILE_NAME, EMBEDDING_MODEL, LABEL_MODEL, LARGER_LABEL_MODEL, ALL_MODELS, LIGHT_LANGUAGE_MODEL, BETTER_LANGUAGE_MODEL, LANGUAGE_MODEL_CHOICES, SPEECH_MODEL, ENGLISH_SPEECH_MODEL, SMALL_SPEECH_MODEL, LIGHT_SPEECH, MULTILINGUAL_SPEECH, ENGLISH_SPEECH, SPEECH_MODEL_CHOICES, CAMPPLUS_VOICE_MODEL, ERES2NET_VOICE_MODEL, CAMPPLUS_VOICES, ERES2NET_VOICES, VOICE_MODEL_CHOICES, CED_SOUND_MODEL, CLAP_SOUND_MODEL, SOUND_MODELS
 
 ## src/easy_saga/ml/model_result_cache.py
 Remember what the models answered, so reopening a script never runs them again.
-- uses: core.common.file_writing
+- uses: core.common.file_writing, core.common.model_protocols
 - used by: ui.common.ai_models, ui.common.sound_models
 - class `TextEmbedderModel`: A text embedding model with its name (the cache's key).
-  - methods: embed
 - class `LabelRerankerModel`: A label re-ranking model with its name (the cache's key).
-  - methods: rank_labels
 - class `ModelResultCache`: Answers of the models, loaded from and saved to `cache_path`. Thread-safe.
   - methods: __init__, get, put, save
 - class `CachingTextEmbedder`: A text embedder that only computes the texts it has never seen.
@@ -1415,17 +1415,15 @@ Cut a live microphone stream into spoken phrases at the speaker's pauses, and a 
 
 ## src/easy_saga/ml/sound_analysis.py
 Analyse one sound of the library with both models: CED's AudioSet labels and CLAP's closeness to every word of
-- uses: audio.speech_audio, ml.clap_audio_features, ml.clap_model, ml.sound_tagger
+- uses: audio.speech_audio, core.common.model_protocols, ml.clap_audio_features, ml.clap_model, ml.sound_tagger
 - used by: ui.common.sound_models
-- class `WordEmbedder`: A model giving the vector of a word or a sentence (to compare tags with words).
-  - methods: embed
 - class `SoundModelScores`: What both models heard in a sound.
 - functions: `analyze_sound()`: Both models' best scores for the sound (raises av.FFmpegError if the file cannot be read).
 - constants: KEPT_SCORE_COUNT
 
 ## src/easy_saga/ml/sound_tagger.py
 What a sound is, in AudioSet's 527 labels ("Thump, thud", "Stream", "Crowd"…): CED run by sherpa-onnx on the CPU.
-- uses: audio.speech_audio
+- uses: audio.speech_audio, ml.model_files
 - used by: ml.sound_analysis, ui.common.sound_analysis_settings, ui.common.sound_models
 - class `SoundTagger`: The CED model of `model_folder`, loaded once (thread-safe for loading; one sound at a time).
   - methods: __init__, get_labels, score (+2 private)
@@ -1441,7 +1439,7 @@ Speech to text of an audio file, with time codes: a Whisper model run by faster-
 
 ## src/easy_saga/ml/text_embedder.py
 Turn short texts into vectors whose cosine similarity measures how close their meanings are.
-- uses: core.common.vectors, ml.onnx_session
+- uses: core.common.vectors, ml.model_files, ml.onnx_session
 - used by: ui.common.ai_models
 - class `TextEmbedder`: Embeds texts with an e5 model stored in `model_folder` (model.onnx + tokenizer.json).
   - methods: __init__, embed (+2 private)
@@ -1726,11 +1724,10 @@ Analyse sounds of the library one after the other in the background (Analyze, An
 
 ## src/easy_saga/ui/application/sound_library/sound_library_window.py
 View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
-- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.application.sound_library.tag_corrections, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.dockable_area, ui.common.file_drop, ui.common.remembered_splitter, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
+- uses: core.application.sound_library.file_name_words, core.application.sound_library.library_index, core.application.sound_library.library_scan, core.application.sound_library.sound_tagging, core.episode.rushes.rush_gain, ui.application.sound_library.library_content, ui.application.sound_library.library_folder_drop, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_folders_setting, ui.application.sound_library.library_sound_list, ui.application.sound_library.reaper_export, ui.application.sound_library.sound_analysis_dialog, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_tags_editor, ui.application.sound_library.tag_edit_dialog, ui.common.audio_block, ui.common.audio_player_block, ui.common.docking.dockable_area, ui.common.file_drop, ui.common.remembered_splitter, ui.common.retranslation, ui.common.sound_analysis_settings, ui.common.sound_models, ui.common.theme.spacing, ui.common.theme.style_state, ui.common.window_display
 - used by: ui.docking_controller, ui.main_window
 - class `SoundLibraryWindow`: View ▸ Sound library…: the folders of sounds shared by every project, scanned, analysed and tagged.
   - methods: __init__, show_window, show_analysis_settings, rescan_library, add_folders, analyze_all, analyze_folder, analyze_sounds, edit_tags, is_scanning, retranslate (+20 private)
-- functions: `build_corrections()`: Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
 - constants: AUTO_PLAY_SETTING
 - connects: self.add_folder_button.clicked → self._on_add_folder_clicked
 - connects: self.analysis_dialog.models_box.models_downloaded → self._show_analysis_availability
@@ -1783,7 +1780,7 @@ The tags of the selected sounds, editable in place: double-click (or F2) a tag t
 
 ## src/easy_saga/ui/application/sound_library/tag_edit_dialog.py
 Right-click sounds ▸ Edit tags…: the sounds' tags in the tags editor (`sound_tags_editor.py`): double-click a tag
-- uses: ui.application.sound_library.sound_tags_editor, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: core.application.sound_library.sound_tagging, ui.application.sound_library.sound_tags_editor, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.application.sound_library.sound_library_window
 - class `TagEditDialog`: Right-click sounds ▸ Edit tags…: their tags in the editor; nothing changes before OK.
   - methods: __init__, get_removed_tags, get_added_tags
@@ -2056,7 +2053,7 @@ A menu built for one click, shown one way: opened only when it has actions, free
 
 ## src/easy_saga/ui/common/dialog_picker_dialog.py
 Choose the script dialog a clip is a take of: a search over the episode's dialogs (character, scene, text).
-- uses: core.episode.rushes.dialog_matching, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.dialogs_table, ui.common.retranslation, ui.common.search_field, ui.common.theme.spacing, ui.common.theme.style_state
+- uses: core.common.text_folding, core.episode.rushes.dialog_matching, core.episode.rushes.script_dialogs, ui.common.ai_models, ui.common.dialogs_table, ui.common.retranslation, ui.common.search_field, ui.common.theme.spacing, ui.common.theme.style_state
 - used by: ui.episode.finish.subtitle_editor, ui.episode.rushes.clip_editing, ui.episode.rushes.rush_transcript_panel
 - class `DialogPickerDialog`: The dialogs of the script; the search keeps those whose character, scene or text has the typed words.
   - methods: __init__, get_chosen_dialog, retranslate (+3 private)
@@ -3324,7 +3321,7 @@ The edits made on a take's block (`clip_block.py`) in Rushes ▸ Characters and 
 
 ## src/easy_saga/ui/episode/rushes/dialog_linking.py
 Keep the rushes' clips linked to the script's dialogs: the automatic linking, run in the background.
-- uses: core.common.configuration.active, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_process, ui.common.background_task
+- uses: core.common.configuration.active, core.common.model_protocols, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.linking_signature, core.episode.rushes.rush_transcript, core.episode.rushes.script_dialogs, core.episode.script.classified_script, core.project.project_characters, core.project.project_model, ui.common.ai_models, ui.common.background_process, ui.common.background_task
 - used by: ui.episode.rushes.rushes_tab
 - class `DialogLinking`: Links the clips of one episode's rushes to its script's dialogs.
   - signals: linking_finished(), signature_changed()

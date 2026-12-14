@@ -867,12 +867,14 @@ file dropped anywhere on the feature, `FileDrop`) shared by both pages; `changed
 - `text_folding.py` (accents, œ/æ/ß, words), `file_writing.py` (written whole: project, transcripts, library list,
   Reaper list, AI cache, waveform cache; `read_json_or_none`; `format_file_date` for dated copies: configuration
   history, Reaper backups; `find_free_path`; `make_safe_file_stem` / `with_extension`: file names from the user's text,
-  valid on every system), `vectors.py` (`normalize`, `normalize_rows`, `dot`), `spelling_dictionaries.py` (loaded once),
+  valid on every system), `vectors.py` (`normalize`, `normalize_rows`, `dot`, `centroid`), `model_protocols.py`
+  (`TextEmbeddingModel`, `LabelRankingModel`, `AudioEmbeddingModel`, `TextsEmbedder`: what the core asks of a model), `spelling_dictionaries.py` (loaded once),
   `sentence_ends.py` (`is_sentence_end`: transcripts and subtitles), `path_keys.py` (`make_path_key`: a path compared
   whatever its writing, e.g. Reaper's clips against the rushes).
 
 ## Reaper — `core/reaper/` (no Qt, no feature) and `ui/common/reaper/`
-- `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list; `split_reaper_line` reads a line back),
+- `reaper_text.py` (`quote_for_reaper`: .rpp and media explorer list; `split_reaper_line` reads a line back;
+  `find_chunk_end`, `count_depth_change`, `list_own_line_indexes`, `list_sub_chunks`: a chunk's settings and sub-chunks),
   `reaper_project_reading.py` (an .rpp read to be changed and written back: tracks, items, `list_fx_chain_lines`),
   `reaper_folders.py` (`flatten_tree`, `write_isbus`: folder depths), `reaper_fx_chain.py` (`<FXCHAIN>` written),
   `reaper_plugins.py` (`ReaperPlugin`, `read_plugin_catalog` from Reaper's resource folder: VST/VST3, AU, JS, tags;

@@ -6,13 +6,13 @@ from pathlib import Path
 
 from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _dialog_lines, _transcript
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
     MatchingSettings,
     find_similar_clips,
     link_clips_to_dialogs,
     measure_similarity,
-    normalize_words,
 )
 from easy_saga.core.episode.rushes.dialog_takes import (
     count_takes_by_character,
@@ -110,7 +110,7 @@ def test_a_clip_the_user_unlinked_stays_unlinked():
 
 
 def test_accents_and_punctuation_are_ignored():
-    assert normalize_words("Aïe, l'épée ! Déjà ?") == ["aie", "l", "epee", "deja"]
+    assert split_words("Aïe, l'épée ! Déjà ?") == ["aie", "l", "epee", "deja"]
 
 
 def test_similar_clips_not_linked_to_a_dialog_are_found():
@@ -506,9 +506,9 @@ def test_the_casting_keeps_a_character_of_the_same_actor_and_excludes_another_ac
 
 
 def test_a_word_with_a_ligature_is_one_word_and_matches_its_spelled_out_form():
-    from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+    from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
 
-    assert normalize_words("Mon cœur, ma sœur !") == ["mon", "coeur", "ma", "soeur"]
+    assert split_words("Mon cœur, ma sœur !") == ["mon", "coeur", "ma", "soeur"]
     assert measure_similarity("mon coeur", "Mon cœur") == 1.0
 
 

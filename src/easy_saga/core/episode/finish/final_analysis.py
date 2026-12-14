@@ -13,6 +13,7 @@ from functools import partial
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.active import get_configuration, set_configuration
 from easy_saga.core.common.configuration.sections import Configuration, FinishConfiguration
+from easy_saga.core.common.model_protocols import TextEmbeddingModel
 from easy_saga.core.episode.finish.character_voices import (
     build_character_voices,
     build_voice_part_chooser,
@@ -25,7 +26,6 @@ from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, 
 from easy_saga.core.episode.finish.gap_filling import LineVoice
 from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.non_spoken_placement import SoundScorer, place_sounds
-from easy_saga.core.episode.finish.sound_listening import TextEmbedder
 from easy_saga.core.episode.finish.transcript_alignment import AlignedLine, align_transcript
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -34,7 +34,7 @@ from easy_saga.core.episode.script.classified_script import AnalyzedScript
 # (`align_transcript_with`).
 LinesAligner = Callable[..., tuple[AlignedLine, ...]]
 # Builds the text model where the alignment runs (the app's Python process: `core/` never imports the models).
-TextEmbedderMaker = Callable[[], TextEmbedder]
+TextEmbedderMaker = Callable[[], TextEmbeddingModel]
 
 
 def compute_final_signature(

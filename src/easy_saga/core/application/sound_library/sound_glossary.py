@@ -28,7 +28,7 @@ from enum import Enum
 from functools import lru_cache
 from pathlib import Path
 
-from easy_saga.core.common.text_folding import fold_accents
+from easy_saga.core.common.text_folding import fold_text
 
 
 class WordKind(Enum):
@@ -128,5 +128,5 @@ def parse_user_glossary(glossary_text: str) -> dict[str, str]:
     for line in glossary_text.splitlines():
         word, separator, english_words = line.partition("=")
         if separator and word.strip() and english_words.strip():
-            user_glossary[fold_accents(word.strip().lower())] = english_words.strip()
+            user_glossary[fold_text(word.strip())] = english_words.strip()
     return user_glossary

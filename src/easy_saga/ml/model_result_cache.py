@@ -12,28 +12,23 @@ from pathlib import Path
 from typing import Protocol
 
 from easy_saga.core.common.file_writing import read_json_or_none, write_json_atomically
+from easy_saga.core.common.model_protocols import LabelRankingModel, TextEmbeddingModel
 
 _logger = logging.getLogger(__name__)
 # Embedding values are rounded: much smaller file, no visible change in similarity.
 _EMBEDDING_DECIMALS = 5
 
 
-class TextEmbedderModel(Protocol):
+class TextEmbedderModel(TextEmbeddingModel, Protocol):
     """A text embedding model with its name (the cache's key)."""
 
     model_name: str
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        """One vector per text."""
 
-
-class LabelRerankerModel(Protocol):
+class LabelRerankerModel(LabelRankingModel, Protocol):
     """A label re-ranking model with its name (the cache's key)."""
 
     model_name: str
-
-    def rank_labels(self, question: str, labels: list[str]) -> list[float]:
-        """The probability of each label as the answer to the question."""
 
 
 class ModelResultCache:

@@ -14,10 +14,9 @@ import numpy
 import sherpa_onnx
 
 from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE
+from easy_saga.ml.model_files import CED_LABELS_FILE_NAME, CED_MODEL_FILE_NAME, CED_SOUND_MODEL
 
 TAGGER_SAMPLE_RATE = SPEECH_SAMPLE_RATE  # 16 kHz
-_MODEL_FILE_NAME = "model.int8.onnx"
-_LABELS_FILE_NAME = "class_labels_indices.csv"
 _SHORTEST_SOUND_SAMPLES = TAGGER_SAMPLE_RATE // 2  # shorter sounds are padded with silence
 CHUNK_SAMPLES = 10 * TAGGER_SAMPLE_RATE  # what the model was trained on
 _LARGEST_CHUNK_COUNT = 30  # a 5 min sound is heard whole; a longer one, at 30 chunks spread over it
@@ -26,7 +25,7 @@ _LARGEST_CHUNK_COUNT = 30  # a 5 min sound is heard whole; a longer one, at 30 c
 class SoundTagger:
     """The CED model of `model_folder`, loaded once (thread-safe for loading; one sound at a time)."""
 
-    model_name = "ced-small-audioset-int8"
+    model_name = CED_SOUND_MODEL.name  # the cache's key
 
     def __init__(self, model_folder: Path, cpu_thread_count: int = 1) -> None:
         self._model_folder = model_folder
@@ -38,7 +37,7 @@ class SoundTagger:
     def get_labels(self) -> list[str]:
         """The 527 AudioSet labels, in the model's order."""
         if self._labels is None:
-            with (self._model_folder / _LABELS_FILE_NAME).open(encoding="utf-8", newline="") as labels_file:
+            with (self._model_folder / CED_LABELS_FILE_NAME).open(encoding="utf-8", newline="") as labels_file:
                 self._labels = [label_row["display_name"] for label_row in csv.DictReader(labels_file)]
         return self._labels
 
@@ -63,11 +62,11 @@ class SoundTagger:
         with self._loading_lock:
             if self._tagger is None:
                 model_config = sherpa_onnx.AudioTaggingModelConfig(
-                    ced=str(self._model_folder / _MODEL_FILE_NAME), num_threads=self._cpu_thread_count
+                    ced=str(self._model_folder / CED_MODEL_FILE_NAME), num_threads=self._cpu_thread_count
                 )
                 self._tagger = sherpa_onnx.AudioTagging(
                     sherpa_onnx.AudioTaggingConfig(
-                        model=model_config, labels=str(self._model_folder / _LABELS_FILE_NAME)
+                        model=model_config, labels=str(self._model_folder / CED_LABELS_FILE_NAME)
                     )
                 )
             return self._tagger

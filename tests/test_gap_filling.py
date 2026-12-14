@@ -4,8 +4,8 @@ import math
 from dataclasses import replace
 
 from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.finish.gap_filling import GapAnchor, GapMeaning, GapScript, fill_gaps
-from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 
 _DIALOGS = [
     ("Annonceur", "Et c'est Joris qui remporte ce duel !"),
@@ -17,7 +17,7 @@ _DIALOGS = [
 def _script(heard_lines: list[str], dialogs=_DIALOGS) -> GapScript:
     return GapScript(
         heard_lines,
-        [normalize_words(text) for text in heard_lines],
+        [split_words(text) for text in heard_lines],
         [text for _speaker, text in dialogs],
         [speaker for speaker, _text in dialogs],
     )

@@ -28,8 +28,9 @@ from dataclasses import dataclass, replace
 from functools import cache
 
 from easy_saga.core.common.configuration.sections import AlignmentRules
+from easy_saga.core.common.model_protocols import TextsEmbedder
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
-from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, measure_meaning_margin
+from easy_saga.core.episode.rushes.improvisation_detection import measure_meaning_margin
 
 # The character a heard line's voice is (None: not known, or not sure).
 LineVoice = Callable[[int], str | None]

@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from easy_saga.core.reaper.reaper_project_reading import ReaperItem, ReaperProject, TrackNode, build_track_tree
-from easy_saga.core.reaper.reaper_text import split_reaper_line
+from easy_saga.core.reaper.reaper_text import list_own_line_indexes, split_reaper_line
 
 
 @dataclass(frozen=True)
@@ -70,15 +70,9 @@ def _read_clip(item: ReaperItem) -> ProjectClip | None:
 def _read_own_settings(item_lines: tuple[str, ...]) -> dict[str, list[str]]:
     """The clip's own settings (not those of its sub-chunks: its source, its envelopes), by name."""
     settings: dict[str, list[str]] = {}
-    depth = 0
-    for line in item_lines[1:-1]:
-        stripped = line.strip()
-        is_own_setting = depth == 0 and stripped and not stripped.startswith("<") and stripped != ">"
-        if is_own_setting:
+    for line_index in list_own_line_indexes(item_lines):
+        stripped = item_lines[line_index].strip()
+        if stripped:
             words = split_reaper_line(stripped)
             settings.setdefault(words[0], words[1:])
-        if stripped.startswith("<"):
-            depth += 1
-        elif stripped == ">":
-            depth -= 1
     return settings

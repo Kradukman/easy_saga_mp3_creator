@@ -14,18 +14,21 @@ from tokenizers import Tokenizer
 
 from easy_saga.core.common.vectors import normalize
 from easy_saga.ml.clap_audio_features import build_clap_inputs
+from easy_saga.ml.model_files import (
+    CLAP_AUDIO_MODEL_FILE_NAME,
+    CLAP_SOUND_MODEL,
+    CLAP_TEXT_MODEL_FILE_NAME,
+    TOKENIZER_FILE_NAME,
+)
 from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 _TEXT_PROMPT = "This is a sound of {0}"
-_AUDIO_MODEL_FILE_NAME = "audio_model.onnx"
-_TEXT_MODEL_FILE_NAME = "text_model.onnx"
-_TOKENIZER_FILE_NAME = "tokenizer.json"
 
 
 class ClapModel:
     """The CLAP model of `model_folder`; thread-safe for loading, one sound at a time."""
 
-    model_name = "clap-htsat-unfused-int8"
+    model_name = CLAP_SOUND_MODEL.name  # the cache's key
 
     def __init__(self, model_folder: Path, cpu_thread_count: int = 1) -> None:
         self._model_folder = model_folder
@@ -42,7 +45,7 @@ class ClapModel:
         return normalize(window_vectors.mean(axis=0))
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        """The normalised vector of each word or phrase (the `TextEmbedderModel` protocol, so it can be cached)."""
+        """The normalised vector of each word or phrase (the `TextEmbeddingModel` protocol, so it can be cached)."""
         self._load_once()
         text_vectors = []
         for text in texts:
@@ -54,6 +57,10 @@ class ClapModel:
         with self._loading_lock:
             if self._audio_session is not None:
                 return
-            self._tokenizer = load_tokenizer(self._model_folder / _TOKENIZER_FILE_NAME)
-            self._text_session = build_cpu_session(self._model_folder / _TEXT_MODEL_FILE_NAME, self._cpu_thread_count)
-            self._audio_session = build_cpu_session(self._model_folder / _AUDIO_MODEL_FILE_NAME, self._cpu_thread_count)
+            self._tokenizer = load_tokenizer(self._model_folder / TOKENIZER_FILE_NAME)
+            self._text_session = build_cpu_session(
+                self._model_folder / CLAP_TEXT_MODEL_FILE_NAME, self._cpu_thread_count
+            )
+            self._audio_session = build_cpu_session(
+                self._model_folder / CLAP_AUDIO_MODEL_FILE_NAME, self._cpu_thread_count
+            )

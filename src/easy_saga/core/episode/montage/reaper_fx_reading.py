@@ -36,6 +36,7 @@ _CONTAINER_TAG = "CONTAINER"
 _CONTAINER_NAME_WORD = 2  # `<CONTAINER Container Taverne`: Reaper's kind, then the name the user gave
 _FX_CHAIN_OPENING = "<FXCHAIN"  # a track's effects (not its input effects, `<FXCHAIN_REC`)
 _NOT_PLUGIN_TAGS = ("IN_PINS", "OUT_PINS")  # a container's pins; an envelope's tag ends with "ENV"
+_PLUGIN_KIND = "plugin"
 
 
 @dataclass(frozen=True)
@@ -81,16 +82,16 @@ def read_fx_chain(
         if line.startswith("<"):
             end_index = find_chunk_end(chain_lines, line_index)
             chunk_lines = chain_lines[line_index : end_index + 1]
-            tag = line.split(maxsplit=1)[0].removeprefix("<")
+            chunk_kind = _get_chunk_kind(line)
             is_last_read = False
-            if tag == _CONTAINER_TAG:
+            if chunk_kind == _CONTAINER_TAG:
                 container = _read_container(chunk_lines)
                 if containers is None:
                     plugins.extend(container.plugins)
                     skipped_count += container.skipped_count
                 else:
                     containers.append(container)
-            elif not tag.endswith("ENV") and tag not in _NOT_PLUGIN_TAGS:
+            elif chunk_kind == _PLUGIN_KIND:
                 plugin = _read_plugin(chain_lines[line_index:end_index])
                 is_last_read = plugin is not None
                 if plugin is None:
@@ -228,11 +229,12 @@ def list_effect_openings(track: ReaperTrack) -> list[EffectOpening]:
             line_index += 1
             continue
         chunk_end = find_chunk_end(lines, line_index)
-        tag = stripped.split(maxsplit=1)[0].removeprefix("<")
-        if tag == _CONTAINER_TAG:
+        chunk_kind = _get_chunk_kind(stripped)
+        if chunk_kind == _CONTAINER_TAG:
             openings.append(EffectOpening(line_index, read_container_name(stripped), True))
-        elif not tag.endswith("ENV") and tag not in _NOT_PLUGIN_TAGS:
+        elif chunk_kind == _PLUGIN_KIND:
             plugin = _read_plugin([line.strip() for line in lines[line_index:chunk_end]])
+            tag = stripped.split(maxsplit=1)[0].removeprefix("<")
             openings.append(EffectOpening(line_index, plugin.name if plugin is not None else tag, False))
         line_index = chunk_end + 1
     return openings
@@ -247,6 +249,17 @@ def read_container_name(opening_line: str) -> str:
     given_name = words[_CONTAINER_NAME_WORD] if len(words) > _CONTAINER_NAME_WORD else ""
     kind_name = words[1] if len(words) > 1 else ""
     return given_name or kind_name
+
+
+def _get_chunk_kind(opening_line: str) -> str:
+    """What a chunk of a chain opening on this (stripped) line is: a container (`_CONTAINER_TAG`), a plugin
+    (`_PLUGIN_KIND`), or "" for the rest (an envelope, a container's pins), which is not an effect."""
+    tag = opening_line.split(maxsplit=1)[0].removeprefix("<")
+    if tag == _CONTAINER_TAG:
+        return _CONTAINER_TAG
+    if tag.endswith("ENV") or tag in _NOT_PLUGIN_TAGS:
+        return ""
+    return _PLUGIN_KIND
 
 
 def _read_container(chunk_lines: Sequence[str]) -> FxContainer:

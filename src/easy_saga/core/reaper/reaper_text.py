@@ -49,19 +49,55 @@ def split_reaper_line(line: str) -> list[str]:
     return words
 
 
-def find_chunk_end(lines: Sequence[str], start_index: int) -> int:
+def find_chunk_end(lines: Sequence[str], start_index: int, must_close: bool = False) -> int:
     """The index of the `>` closing the chunk opened at `start_index` (lines indented or stripped); the last line when
-    the chunk is not closed."""
+    the chunk is not closed.
+
+    Raises:
+        ValueError: the chunk is not closed and `must_close` (a whole project read: it is not a Reaper project).
+    """
     depth = 0
     for line_index in range(start_index, len(lines)):
-        stripped = lines[line_index].strip()
-        if stripped.startswith("<"):
-            depth += 1
-        elif stripped == ">":
-            depth -= 1
-            if depth == 0:
-                return line_index
+        depth += count_depth_change(lines[line_index].strip())
+        if depth == 0:
+            return line_index
+    if must_close:
+        raise ValueError("not a Reaper project")
     return len(lines) - 1
+
+
+def count_depth_change(stripped_line: str) -> int:
+    """+1 for a line opening a chunk (`<TRACK`…), -1 for the `>` closing one, 0 for a setting."""
+    if stripped_line.startswith("<"):
+        return 1
+    return -1 if stripped_line == ">" else 0
+
+
+def list_own_line_indexes(chunk_lines: Sequence[str]) -> list[int]:
+    """The indexes of a chunk's own settings: the lines directly inside it (its first line opens it, its last closes
+    it), not those of its sub-chunks."""
+    own_line_indexes = []
+    depth = 0
+    for line_index in range(1, len(chunk_lines) - 1):
+        stripped = chunk_lines[line_index].strip()
+        if depth == 0 and not stripped.startswith("<") and stripped != ">":
+            own_line_indexes.append(line_index)
+        depth += count_depth_change(stripped)
+    return own_line_indexes
+
+
+def list_sub_chunks(chunk_lines: Sequence[str]) -> list[list[str]]:
+    """The stripped lines of each chunk directly inside a chunk (a track's effects, envelopes…)."""
+    sub_chunks: list[list[str]] = []
+    depth = 0
+    for line in chunk_lines[1:-1]:
+        stripped = line.strip()
+        if depth > 0 or stripped.startswith("<"):
+            if depth == 0:
+                sub_chunks.append([])
+            sub_chunks[-1].append(stripped)
+        depth += count_depth_change(stripped)
+    return sub_chunks
 
 
 def indent_of(line: str) -> str:

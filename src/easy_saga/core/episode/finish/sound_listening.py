@@ -9,29 +9,14 @@ even when several sounds look for themselves in the same silence.
 import math
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
 
 import numpy
 
 from easy_saga.audio.speech_audio import read_mono_audio_range
 from easy_saga.core.application.sound_library.file_name_words import get_text_words
 from easy_saga.core.common.configuration.sections import PlacementRules
+from easy_saga.core.common.model_protocols import AudioEmbeddingModel, TextEmbeddingModel
 from easy_saga.ml.clap_audio_features import CLAP_SAMPLE_RATE
-
-
-class AudioEmbedder(Protocol):
-    """A model turning a sound into a vector comparable with texts (CLAP's audio side)."""
-
-    def embed_audio(self, samples_48k: numpy.ndarray) -> numpy.ndarray:
-        """The vector of 48 kHz mono samples."""
-
-
-class TextEmbedder(Protocol):
-    """A model turning texts into vectors comparable with sounds (CLAP's text side)."""
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        """One vector per text."""
-
 
 AudioReader = Callable[[Path, float, float, int], numpy.ndarray]
 
@@ -42,8 +27,8 @@ class ClapSoundScorer:
     def __init__(
         self,
         audio_path: Path,
-        audio_embedder: AudioEmbedder,
-        text_embedder: TextEmbedder,
+        audio_embedder: AudioEmbeddingModel,
+        text_embedder: TextEmbeddingModel,
         user_glossary: dict[str, str],
         rules: PlacementRules,
         read_audio: AudioReader = read_mono_audio_range,

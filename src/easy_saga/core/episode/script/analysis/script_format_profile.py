@@ -16,9 +16,9 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     parse_character_cue,
 )
 from easy_saga.core.episode.script.analysis.cue_filtering import (
-    MIN_CUES_PER_REAL_CHARACTER,
     find_main_names,
     keep_real_cues,
+    keep_repeated_names,
 )
 from easy_saga.core.episode.script.analysis.script_line_markers import (
     find_multiline_direction_lines,
@@ -62,7 +62,7 @@ def detect_script_format_profile(lines: tuple[ScriptLine, ...]) -> ScriptFormatP
     for cue_style, inline_separator in _CANDIDATE_CUE_CONVENTIONS:
         cues_by_line_index = _find_all_cues(lines, cue_style, inline_separator)
         name_counts = Counter(name_key(cue.name) for cue in cues_by_line_index.values())
-        repeated_names = {name for name, count in name_counts.items() if count >= MIN_CUES_PER_REAL_CHARACTER}
+        repeated_names = keep_repeated_names(name_counts)
         score = sum(name_counts[name] for name in repeated_names)
         if score > best_score:
             best_score = score

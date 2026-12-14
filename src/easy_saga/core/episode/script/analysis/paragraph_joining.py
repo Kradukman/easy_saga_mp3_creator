@@ -16,6 +16,7 @@ from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCueStyle,
     parse_character_cue,
 )
+from easy_saga.core.episode.script.analysis.cue_filtering import keep_repeated_names
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.analysis.script_line_markers import (
     DIRECTION_ENCLOSURES,
@@ -26,8 +27,6 @@ from easy_saga.core.episode.script.analysis.script_line_markers import (
 from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_line import ScriptLine
 
-# Same threshold as the format profile: a real character speaks at least this many times.
-_MIN_CUES_OF_A_SPEAKING_CHARACTER = 3
 # Styles where a cue is found in the text itself (the others give no cue to check).
 _TEXT_CUE_STYLES = (
     CharacterCueStyle.NAME_LINE_WITH_COLON,
@@ -77,8 +76,7 @@ def _find_cue_names_of_unwrapped_lines(lines: tuple[ScriptLine, ...], profile: S
         cue_counts[name_key(cue.name)] += 1
         if not script_line.continues_previous_line:
             sure_cue_names.add(name_key(cue.name))
-    often_cued_names = {name for name, count in cue_counts.items() if count >= _MIN_CUES_OF_A_SPEAKING_CHARACTER}
-    return sure_cue_names | often_cued_names
+    return sure_cue_names | keep_repeated_names(cue_counts)
 
 
 def _starts_new_element(

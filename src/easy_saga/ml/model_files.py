@@ -17,6 +17,16 @@ _DOWNLOAD_TIMEOUT_SECONDS = 30
 _PARTIAL_DOWNLOAD_SUFFIX = ".part"
 
 
+# The names of the models' files the wrappers open (`text_embedder.py`, `label_reranker.py`, `sound_tagger.py`,
+# `clap_model.py`): written once, here, where the files are listed for download.
+ONNX_MODEL_FILE_NAME = "model.onnx"
+TOKENIZER_FILE_NAME = "tokenizer.json"
+CED_MODEL_FILE_NAME = "model.int8.onnx"
+CED_LABELS_FILE_NAME = "class_labels_indices.csv"
+CLAP_AUDIO_MODEL_FILE_NAME = "audio_model.onnx"
+CLAP_TEXT_MODEL_FILE_NAME = "text_model.onnx"
+
+
 @dataclass(frozen=True)
 class ModelFile:
     """One file of a model.
@@ -79,13 +89,13 @@ EMBEDDING_MODEL = ModelSpec(
     "multilingual-e5-small-int8",
     (
         ModelFile(
-            "model.onnx",
+            ONNX_MODEL_FILE_NAME,
             f"{_E5_URL}/onnx/model_int8.onnx",
             "4d24e2bc01a447951524466ef533e52944bf48509e6552810bcee1a2711cb02c",
             118054593,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_E5_URL}/tokenizer.json",
             "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
             17082730,
@@ -97,13 +107,13 @@ LABEL_MODEL = ModelSpec(
     "qwen2.5-0.5b-instruct-int8",
     (
         ModelFile(
-            "model.onnx",
+            ONNX_MODEL_FILE_NAME,
             f"{_QWEN_URL}/onnx/model_int8.onnx",
             "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
             512096557,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_QWEN_URL}/tokenizer.json",
             "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
             7031673,
@@ -115,13 +125,13 @@ LARGER_LABEL_MODEL = ModelSpec(
     "qwen2.5-1.5b-instruct-int8",
     (
         ModelFile(
-            "model.onnx",
+            ONNX_MODEL_FILE_NAME,
             f"{_LARGER_QWEN_URL}/onnx/model_int8.onnx",
             "ee8364373c6fb35644c67fd8127cbee6c3d98ac889f8bb32ea4ac04a29650787",
             1578954293,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_LARGER_QWEN_URL}/tokenizer.json",
             "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
             7031673,
@@ -176,7 +186,7 @@ SPEECH_MODEL = ModelSpec(
             340,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_WHISPER_URL}/tokenizer.json",
             "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
             2710337,
@@ -339,7 +349,7 @@ ENGLISH_SPEECH_MODEL = ModelSpec(
             340,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_DISTIL_WHISPER_URL}/tokenizer.json",
             "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb",
             2480645,
@@ -373,7 +383,7 @@ SMALL_SPEECH_MODEL = ModelSpec(
             2370,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_WHISPER_SMALL_URL}/tokenizer.json",
             "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
             2203239,
@@ -412,7 +422,7 @@ CAMPPLUS_VOICE_MODEL = ModelSpec(
     "3dspeaker-campplus-voxceleb",
     (
         ModelFile(
-            "model.onnx",
+            ONNX_MODEL_FILE_NAME,
             f"{_VOICE_MODELS_URL}/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
             "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5",
             29596979,
@@ -423,7 +433,7 @@ ERES2NET_VOICE_MODEL = ModelSpec(
     "3dspeaker-eres2net-voxceleb",
     (
         ModelFile(
-            "model.onnx",
+            ONNX_MODEL_FILE_NAME,
             f"{_VOICE_MODELS_URL}/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx",
             "c4947caf150b8502fdd75bbe4089b971ab1ec42e90ee3ba547faca2cde44d9ee",
             26485264,
@@ -444,13 +454,13 @@ CED_SOUND_MODEL = ModelSpec(
     "ced-small-audioset-int8",
     (
         ModelFile(
-            "model.int8.onnx",
+            CED_MODEL_FILE_NAME,
             f"{_CED_URL}/model.int8.onnx",
             "ccb9f661014c047e5878a140eda1d816b5579a9ac32a196f062240872e32f489",
             22626947,
         ),
         ModelFile(
-            "class_labels_indices.csv",
+            CED_LABELS_FILE_NAME,
             f"{_CED_URL}/class_labels_indices.csv",
             "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429",
             14675,
@@ -464,19 +474,19 @@ CLAP_SOUND_MODEL = ModelSpec(
     "clap-htsat-unfused-int8",
     (
         ModelFile(
-            "audio_model.onnx",
+            CLAP_AUDIO_MODEL_FILE_NAME,
             f"{_CLAP_URL}/onnx/audio_model_quantized.onnx",
             "3fcff2c8824e7bcb83a983f2a49edab3b60cbcf4872ac70efee517355173bd1f",
             34301667,
         ),
         ModelFile(
-            "text_model.onnx",
+            CLAP_TEXT_MODEL_FILE_NAME,
             f"{_CLAP_URL}/onnx/text_model_quantized.onnx",
             "1a3df8b197e249816e08415fd040434c44762b2eea7eb7bf8a48a0f0bf3c14e5",
             126603263,
         ),
         ModelFile(
-            "tokenizer.json",
+            TOKENIZER_FILE_NAME,
             f"{_CLAP_URL}/tokenizer.json",
             "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5",
             2108774,

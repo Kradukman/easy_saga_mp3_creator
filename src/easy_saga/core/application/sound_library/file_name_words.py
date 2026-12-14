@@ -60,7 +60,7 @@ def get_name_words(sound_path: Path, library_folder: Path, user_glossary: dict[s
     folder_names = (
         sound_path.parent.relative_to(library_folder).parts if sound_path.is_relative_to(library_folder) else ()
     )
-    name_pieces = [_cut_pieces(name) for name in (sound_path.stem, *reversed(folder_names))]
+    name_pieces = [cut_pieces(name) for name in (sound_path.stem, *reversed(folder_names))]
     is_french = any(_has_french_sign(pieces, glossary) for pieces in name_pieces)
     file_words = _translate_pieces(name_pieces[0], glossary, is_french)
     folder_words = [word for pieces in name_pieces[1:] for word in _translate_pieces(pieces, glossary, is_french)]
@@ -71,7 +71,7 @@ def get_text_words(french_text: str, user_glossary: dict[str, str]) -> tuple[str
     """The English words of a French text, e.g. a sound-design line of the script ("bruit : pas, échelle" → footsteps,
     ladder): read as French, so a word that is also English takes its French meaning ("porte" → door)."""
     glossary = _merge_glossaries(tuple(sorted(user_glossary.items())))
-    return tuple(dict.fromkeys(_translate_pieces(_cut_pieces(french_text), glossary, is_french=True)))
+    return tuple(dict.fromkeys(_translate_pieces(cut_pieces(french_text), glossary, is_french=True)))
 
 
 def find_word_kinds(french_text: str) -> list[WordKind]:
@@ -79,7 +79,7 @@ def find_word_kinds(french_text: str) -> list[WordKind]:
     glossary does not know count for nothing: no English reading here ("que", "dis" are no words in a script)."""
     glossary = _merge_glossaries(())
     word_kinds = load_glossary_kinds()
-    pieces = _cut_pieces(french_text)
+    pieces = cut_pieces(french_text)
     kinds = []
     piece_index = 0
     while piece_index < len(pieces):
@@ -99,11 +99,8 @@ def is_known_word(piece: str, user_glossary: dict[str, str]) -> bool:
 
 
 def cut_pieces(name: str) -> list[str]:
-    """A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase)."""
-    return _cut_pieces(name)
-
-
-def _cut_pieces(name: str) -> list[str]:
+    """A name or a text cut into lower-case pieces without accents (at anything not a letter, at camelCase: the
+    case is folded after the cut, which needs it)."""
     return [piece.lower() for piece in _PIECE_SEPARATOR.split(fold_accents(name)) if piece]
 
 

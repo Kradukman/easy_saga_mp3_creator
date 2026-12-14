@@ -175,12 +175,6 @@
   ],
   "inline": 0
  },
- "core/episode/script/analysis/paragraph_joining.py": {
-  "named": [
-   "_MIN_CUES_OF_A_SPEAKING_CHARACTER"
-  ],
-  "inline": 0
- },
  "core/episode/script/analysis/script_analyzer.py": {
   "named": [
    "RULES_VERSION"

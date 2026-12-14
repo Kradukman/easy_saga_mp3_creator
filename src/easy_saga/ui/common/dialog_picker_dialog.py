@@ -5,7 +5,8 @@ It opens on the dialog closest to the clip's words, so the usual choice is just 
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
+from easy_saga.core.common.text_folding import split_words
+from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.ai_models import get_matching_settings
 from easy_saga.ui.common.dialogs_table import build_dialogs_table
@@ -49,10 +50,10 @@ class DialogPickerDialog(QDialog):
 
     def _filter_rows(self, search_text: str) -> None:
         """Keep the dialogs having every searched word; choose the first one kept."""
-        searched_words = set(normalize_words(search_text))
+        searched_words = set(split_words(search_text))
 
         def has_searched_words(dialog_line: DialogLine) -> bool:
-            dialog_words = normalize_words(f"{dialog_line.speaker} {dialog_line.scene_title} {dialog_line.text}")
+            dialog_words = split_words(f"{dialog_line.speaker} {dialog_line.scene_title} {dialog_line.text}")
             return searched_words <= set(dialog_words)
 
         self.dialogs_table.set_row_filter(has_searched_words)

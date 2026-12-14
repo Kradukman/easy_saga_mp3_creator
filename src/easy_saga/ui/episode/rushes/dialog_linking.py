@@ -19,8 +19,9 @@ from collections.abc import Callable
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.model_protocols import TextsEmbedder
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings
-from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
+from easy_saga.core.episode.rushes.improvisation_detection import detect_improvisations
 from easy_saga.core.episode.rushes.linking_process import link_clips_with
 from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript

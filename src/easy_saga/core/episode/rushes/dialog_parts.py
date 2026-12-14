@@ -2,7 +2,7 @@
 
 Scripts write a speech whole, Joe's then Frank's, but recordings and finished episodes cut them in parts and
 interleave them: Joe "Hello Frank" / Frank "Hi" / Joe "I'm so happy to be here"… A part is the span of the dialog's
-words (from the first to the last word matched, `normalize_words` indexes) a clip says; it is said well when the clip
+words (from the first to the last word matched, `split_words` indexes) a clip says; it is said well when the clip
 is mostly the dialog's words (precision), alike to its span (similarity) and says most of it (coverage).
 
 A part said on purpose is made of whole sentences or clauses of the dialog ("Hello Frank." / "I'm so happy to be
@@ -61,7 +61,7 @@ def find_dialog_part(clip_words: Sequence[str], dialog_words: Sequence[str]) -> 
 
 
 def find_sentence_ends(dialog_text: str) -> frozenset[int]:
-    """The dialog's words that end a sentence or a clause (`normalize_words` indexes): followed by . ? ! … , ; or :,
+    """The dialog's words that end a sentence or a clause (`split_words` indexes): followed by . ? ! … , ; or :,
     and the last one."""
     words = split_words_with_spans(dialog_text)
     sentence_ends = {len(words) - 1} if words else set()

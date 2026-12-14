@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from easy_saga.core.common.text_folding import fold_accents
+from easy_saga.core.common.text_folding import fold_text
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import is_dialog_type, is_indication_type
 from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
@@ -107,8 +107,8 @@ class EpisodeRecordingSetups:
 
 def normalize_marker(marker_text: str) -> str:
     """The identity of a marker: "(V.O.)" -> "vo", "Au Téléphone," -> "au telephone"."""
-    text_without_dots = fold_accents(marker_text).replace(".", "")  # "V.O." is one word: "vo"
-    return " ".join(_NOT_WORD_PATTERN.sub(" ", text_without_dots).casefold().split())
+    text_without_dots = fold_text(marker_text).replace(".", "")  # "V.O." is one word: "vo"
+    return " ".join(_NOT_WORD_PATTERN.sub(" ", text_without_dots).split())
 
 
 def list_character_lines(

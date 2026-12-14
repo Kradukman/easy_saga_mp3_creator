@@ -1,8 +1,8 @@
 """Exchanges: the lines left that are parts of the dialogs near them, each character saying their lines in order."""
 
 from easy_saga.core.common.configuration.active import get_configuration
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.finish.dialog_exchanges import ExchangeAnchor, find_exchange_parts
-from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 
 _DIALOGS = [
     ("Vieille dame", "AU SECOURS !"),
@@ -20,8 +20,8 @@ _ANCHORS = [ExchangeAnchor(1, 1, 0, 0, (0, 1)), ExchangeAnchor(2, 2, 1, 1, (0, 1
 
 def _find_parts(dialog_speakers=()) -> list[tuple[int, int]]:
     parts = find_exchange_parts(
-        [normalize_words(text) for text in _HEARD],
-        [normalize_words(text) for _speaker, text in _DIALOGS],
+        [split_words(text) for text in _HEARD],
+        [split_words(text) for _speaker, text in _DIALOGS],
         _ANCHORS,
         get_configuration().finish.alignment,
         dialog_speakers=dialog_speakers,

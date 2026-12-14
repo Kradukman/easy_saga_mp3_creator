@@ -21,6 +21,11 @@ def normalize_rows(rows: numpy.ndarray) -> numpy.ndarray:
     return rows / numpy.maximum(numpy.linalg.norm(rows, axis=1, keepdims=True), _SMALLEST_LENGTH)
 
 
+def centroid(rows: numpy.ndarray | Sequence[numpy.ndarray]) -> numpy.ndarray:
+    """The mean of the rows at unit length: what a group of embeddings (a voice's signatures) points to."""
+    return normalize(numpy.mean(rows, axis=0))
+
+
 def dot(first_vector: Sequence[float], second_vector: Sequence[float]) -> float:
     """Dot product of two plain vectors (the cosine similarity when both are unit vectors)."""
     return sum(

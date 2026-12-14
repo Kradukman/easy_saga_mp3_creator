@@ -22,7 +22,11 @@ _SMALLEST_SHARE_OF_ONE_FORMATTING = 0.9
 
 def find_main_names(cues_by_line_index: dict[int, CharacterCue]) -> set[str]:
     """The name keys of the characters with at least `MIN_CUES_PER_REAL_CHARACTER` cues."""
-    name_counts = Counter(name_key(cue.name) for cue in cues_by_line_index.values())
+    return keep_repeated_names(Counter(name_key(cue.name) for cue in cues_by_line_index.values()))
+
+
+def keep_repeated_names(name_counts: Counter) -> set[str]:
+    """The names counted at least `MIN_CUES_PER_REAL_CHARACTER` times: those of real characters."""
     return {name for name, count in name_counts.items() if count >= MIN_CUES_PER_REAL_CHARACTER}
 
 

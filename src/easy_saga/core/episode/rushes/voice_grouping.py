@@ -17,7 +17,7 @@ import numpy
 
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import VoiceRules
-from easy_saga.core.common.vectors import normalize
+from easy_saga.core.common.vectors import centroid
 
 
 def group_voices(signatures: numpy.ndarray, durations: Sequence[float]) -> tuple[int, ...]:
@@ -60,8 +60,7 @@ def _cluster(signatures: numpy.ndarray, rows: list[int]) -> list[list[int]]:
 
 
 def _get_centre(signatures: numpy.ndarray, rows: Sequence[int]) -> numpy.ndarray:
-    centre = signatures[list(rows)].mean(axis=0)
-    return normalize(centre)
+    return centroid(signatures[list(rows)])
 
 
 def _assign_to_nearest(signatures: numpy.ndarray, centres: list[numpy.ndarray]) -> numpy.ndarray:

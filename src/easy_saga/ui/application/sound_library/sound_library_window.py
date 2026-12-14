@@ -36,8 +36,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.file_name_words import cut_pieces
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
-from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, make_correction
-from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
+from easy_saga.core.application.sound_library.sound_tagging import build_corrections
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.ui.application.sound_library.library_content import LibraryContent
 from easy_saga.ui.application.sound_library.library_folder_drop import get_dropped_library_folders
@@ -395,16 +394,3 @@ class SoundLibraryWindow(QDialog):
         elif self._failed_count:
             summary_text = self.tr("{0} · {1} sounds could not be read").format(summary_text, self._failed_count)
         self.summary_label.setText(summary_text)
-
-
-def build_corrections(
-    sounds: list[LibrarySound], tagging: SoundTagging, removed_tags: list[str], added_tags: list[str]
-) -> dict[Path, TagCorrection | None]:
-    """Each sound's new correction: its tags without the removed ones, with the added ones, against what the models,
-    the name and the close sounds give it."""
-    removed_keys = {tag.casefold() for tag in removed_tags}
-    corrections = {}
-    for sound in sounds:
-        wanted_tags = [tag for tag in tagging.get_tags(sound) if tag.casefold() not in removed_keys] + added_tags
-        corrections[sound.path] = make_correction(tagging.get_tags_before_own_correction(sound), wanted_tags)
-    return corrections

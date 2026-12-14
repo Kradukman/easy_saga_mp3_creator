@@ -22,13 +22,14 @@ The user's links and kinds are never changed; the automatic kinds are made again
 
 import difflib
 import statistics
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import replace
 
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import ImprovisationRules
+from easy_saga.core.common.model_protocols import TextsEmbedder
+from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.common.vectors import dot
-from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
     ClipLink,
@@ -72,8 +73,6 @@ _TALK_PHRASES = (
     "ready",
 )
 
-TextsEmbedder = Callable[[list[str]], list[list[float]]]  # normalized vectors: cosine = dot product
-
 
 def detect_improvisations(
     transcripts: tuple[RushTranscript, ...],
@@ -93,7 +92,7 @@ def detect_improvisations(
 
 def is_variation_of_dialog(clip_text: str, dialog_text: str) -> bool:
     """The clip says the dialog in other words: words of its own between the dialog's, or only the dialog's end."""
-    clip_words, dialog_words = normalize_words(clip_text), normalize_words(dialog_text)
+    clip_words, dialog_words = split_words(clip_text), split_words(dialog_text)
     sequence_matcher = difflib.SequenceMatcher(None, clip_words, dialog_words, autojunk=False)
     matching_blocks = [block for block in sequence_matcher.get_matching_blocks() if block.size]
     if not matching_blocks:
@@ -127,7 +126,7 @@ def measure_meaning_margin(
 
 def has_talk_words(clip_text: str) -> bool:
     """Words of the work between takes: the script, a retake, an excuse, the director's words."""
-    padded_words = f" {' '.join(normalize_words(clip_text))} "
+    padded_words = f" {' '.join(split_words(clip_text))} "
     return any(f" {phrase} " in padded_words for phrase in _TALK_PHRASES)
 
 
@@ -264,12 +263,12 @@ def _is_same_voice(clip_voice: int | None, take_voice: int | None) -> bool:
 
 def _count_shared_long_words(clip_text: str, dialog_text: str) -> int:
     """Words in common that carry meaning (3 letters or more: not "tu", "de", "a")."""
-    shared_words = set(normalize_words(clip_text)) & set(normalize_words(dialog_text))
+    shared_words = set(split_words(clip_text)) & set(split_words(dialog_text))
     return sum(1 for word in shared_words if len(word) >= _get_rules().long_word_letters)
 
 
 def _shares_words(clip_text: str, dialog_text: str) -> bool:
-    return bool(set(normalize_words(clip_text)) & set(normalize_words(dialog_text)))
+    return bool(set(split_words(clip_text)) & set(split_words(dialog_text)))
 
 
 def _get_rules() -> ImprovisationRules:

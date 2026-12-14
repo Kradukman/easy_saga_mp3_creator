@@ -12,6 +12,7 @@ import onnxruntime
 from tokenizers import Tokenizer
 
 from easy_saga.core.common.vectors import normalize_rows
+from easy_saga.ml.model_files import EMBEDDING_MODEL, ONNX_MODEL_FILE_NAME, TOKENIZER_FILE_NAME
 from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 # e5 models expect this prefix on texts compared with each other (symmetric tasks).
@@ -27,7 +28,7 @@ class TextEmbedder:
     Thread-safe: the model may be loaded and used from a background thread.
     """
 
-    model_name = "multilingual-e5-small-int8"
+    model_name = EMBEDDING_MODEL.name  # the cache's key
 
     def __init__(self, model_folder: Path) -> None:
         self._model_folder = model_folder
@@ -48,11 +49,11 @@ class TextEmbedder:
         with self._loading_lock:
             if self._session is not None:
                 return
-            tokenizer = load_tokenizer(self._model_folder / "tokenizer.json")
+            tokenizer = load_tokenizer(self._model_folder / TOKENIZER_FILE_NAME)
             tokenizer.enable_truncation(_MAX_TOKENS_PER_TEXT)
             tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>") or 0, pad_token="<pad>")
             self._tokenizer = tokenizer
-            self._session = build_cpu_session(self._model_folder / "model.onnx")
+            self._session = build_cpu_session(self._model_folder / ONNX_MODEL_FILE_NAME)
 
     def _embed_batch(self, batch_texts: list[str]) -> numpy.ndarray:
         """Mean of the token vectors (ignoring padding), then L2 normalization, as e5 is trained."""

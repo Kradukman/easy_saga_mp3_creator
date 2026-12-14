@@ -9,7 +9,6 @@ A sound under `SIMILAR_ENOUGH` is never proposed ("ladder", with no ladder in th
 sound of each word in turn, so each word has its sound.
 """
 
-from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy
@@ -17,8 +16,7 @@ import numpy
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
 from easy_saga.core.application.sound_library.sound_tagging import build_library_tagging
-
-TextsEmbedder = Callable[[list[str]], list[list[float]]]  # CLAP's text vectors (normalised), cached
+from easy_saga.core.common.model_protocols import TextsEmbedder
 
 SIMILAR_ENOUGH = 0.6
 SUGGESTED_COUNT = 3  # sounds proposed at a time (at least one per word of the cue)
