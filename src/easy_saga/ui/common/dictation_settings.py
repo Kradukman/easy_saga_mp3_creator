@@ -7,12 +7,10 @@
 - whether each sentence is checked by the local AI model (on by default; it runs only when the model is downloaded).
 """
 
-from dataclasses import fields
-
 from PySide6.QtCore import QSettings
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.common.configuration.sections import PhraseRules
+from easy_saga.core.common.configuration.sections import PhraseRules, clamp_to_field_limits
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DictationCues,
@@ -54,14 +52,8 @@ def save_dictation_language(language: str) -> None:
 def read_piece_seconds() -> float:
     """How often a sentence said without a pause is written (seconds; the configuration's until the user sets it)."""
     default = get_configuration().dictation.phrases.piece_seconds
-    smallest, largest = get_piece_seconds_limits()
-    return min(max(QSettings().value(PIECE_SECONDS_SETTING, default, type=float), smallest), largest)
-
-
-def get_piece_seconds_limits() -> tuple[float, float]:
-    """The shortest and longest piece the user may choose (the configuration's limits)."""
-    piece_field = next(rule_field for rule_field in fields(PhraseRules) if rule_field.name == "piece_seconds")
-    return piece_field.metadata["smallest"], piece_field.metadata["largest"]
+    saved_seconds = QSettings().value(PIECE_SECONDS_SETTING, default, type=float)
+    return clamp_to_field_limits(PhraseRules, "piece_seconds", saved_seconds)
 
 
 def save_piece_seconds(piece_seconds: float) -> None:

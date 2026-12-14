@@ -7,9 +7,9 @@ Shown in Finish ▸ SRT Analysis and in Settings ▸ Finish (one value, shown in
 from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QDoubleSpinBox, QFormLayout, QLabel, QSpinBox, QWidget
 
+from easy_saga.core.common.configuration.sections import TimingRules, get_field_limits
 from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.finish_settings import (
-    get_limits,
     read_group_largest_lines,
     read_group_largest_seconds,
     read_is_grouping_quick_lines,
@@ -32,10 +32,10 @@ class SubtitleGroupingChoices(QWidget):
         self.group_check_box = QCheckBox()
         self.group_check_box.toggled.connect(self._on_group_toggled)
         self.lines_spin_box = QSpinBox()
-        self.lines_spin_box.setRange(*(int(limit) for limit in get_limits("group_largest_lines")))
+        self.lines_spin_box.setRange(*(int(limit) for limit in get_field_limits(TimingRules, "group_largest_lines")))
         self.lines_spin_box.valueChanged.connect(self._on_lines_changed)
         self.seconds_spin_box = QDoubleSpinBox()
-        self.seconds_spin_box.setRange(*get_limits("group_largest_seconds"))
+        self.seconds_spin_box.setRange(*get_field_limits(TimingRules, "group_largest_seconds"))
         self.seconds_spin_box.setSingleStep(_SECONDS_STEP)
         self.seconds_spin_box.setDecimals(1)
         self.seconds_spin_box.valueChanged.connect(self._on_seconds_changed)

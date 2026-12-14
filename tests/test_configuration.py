@@ -15,6 +15,7 @@ from easy_saga.core.common.configuration.loading import (
     list_file_names,
     load_configuration,
 )
+from easy_saga.core.common.configuration.sections import PhraseRules, clamp_to_field_limits, get_field_limits
 
 
 def _write(folder: Path, text: str, file_name: str = "rushes") -> Path:
@@ -200,3 +201,10 @@ def test_a_version_that_cannot_be_written_does_not_stop_the_app(tmp_path):
     (tmp_path / "history").write_text("a file where the folder would be", encoding="utf-8")
     keep_loaded_versions(tmp_path)
     assert list_versions(tmp_path, "rushes") == []
+
+
+def test_a_fields_limits_are_read_and_a_value_kept_within_them():
+    assert get_field_limits(PhraseRules, "piece_seconds") == (1.0, 10.0)
+    assert clamp_to_field_limits(PhraseRules, "piece_seconds", 30.0) == 10.0
+    assert clamp_to_field_limits(PhraseRules, "piece_seconds", 0.2) == 1.0
+    assert clamp_to_field_limits(PhraseRules, "piece_seconds", 3.0) == 3.0

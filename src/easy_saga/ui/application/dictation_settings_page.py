@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.core.common.configuration.sections import PhraseRules, get_field_limits
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DEFAULT_SPEAKER_CUES,
@@ -50,7 +51,6 @@ from easy_saga.ui.common.dictation_settings import (
     AUTOMATIC_LANGUAGE,
     LINE_DICTATION_SHORTCUT,
     LIVE_TYPING_SHORTCUT,
-    get_piece_seconds_limits,
     is_ai_check_enabled,
     read_dictation_cues,
     read_dictation_language,
@@ -150,7 +150,7 @@ class DictationSettingsPage(QWidget):
         self.language_combo.activated.connect(lambda _index: save_dictation_language(self.language_combo.currentData()))
         self.piece_label = QLabel()
         self.piece_spin_box = QDoubleSpinBox()
-        self.piece_spin_box.setRange(*get_piece_seconds_limits())
+        self.piece_spin_box.setRange(*get_field_limits(PhraseRules, "piece_seconds"))
         self.piece_spin_box.setSingleStep(_PIECE_SECONDS_STEP)
         self.piece_spin_box.setDecimals(1)
         self.piece_spin_box.setValue(read_piece_seconds())

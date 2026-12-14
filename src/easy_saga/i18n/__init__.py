@@ -10,6 +10,7 @@ I18N_DIR = Path(__file__).parent
 TRANSLATION_SOURCE_PATH = I18N_DIR / "easy_saga_fr.ts"  # every text of the app (Language ▸ Edit translations…)
 LANGUAGES = {"en": "English", "fr": "Français"}
 DEFAULT_LANGUAGE = "en"
+LANGUAGE_SETTING = "language"  # QSettings: the language chosen (Language menu)
 
 
 class LanguageManager:

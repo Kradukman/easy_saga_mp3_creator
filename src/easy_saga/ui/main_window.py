@@ -19,7 +19,7 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter
 
-from easy_saga.i18n import LanguageManager
+from easy_saga.i18n import LANGUAGE_SETTING, LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.accessibility_dialog import AccessibilityDialog
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
@@ -442,7 +442,7 @@ class MainWindow(QMainWindow):
 
     def _change_language(self, code: str) -> None:
         if self._languages.set_language(code):
-            QSettings().setValue("language", code)
+            QSettings().setValue(LANGUAGE_SETTING, code)
             self.menus.check_language(code)
 
     def _show_ai_analysis_dialog(self) -> None:

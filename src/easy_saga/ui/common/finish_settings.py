@@ -5,12 +5,12 @@ The two thresholds are the configuration file's (finish.toml [timing]) until the
 wins, kept within the file's limits.
 """
 
-from dataclasses import fields, replace
+from dataclasses import replace
 
 from PySide6.QtCore import QSettings
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.common.configuration.sections import TimingRules
+from easy_saga.core.common.configuration.sections import TimingRules, clamp_to_field_limits
 
 GROUP_QUICK_LINES_SETTING = "finish/group_quick_lines"
 GROUP_LARGEST_LINES_SETTING = "finish/group_largest_lines"
@@ -30,7 +30,11 @@ def save_is_grouping_quick_lines(is_grouping: bool) -> None:
 def read_group_largest_lines() -> int:
     """At most this many lines in a group (the configuration's until the user sets it)."""
     default = get_configuration().finish.timing.group_largest_lines
-    return int(_clamp("group_largest_lines", QSettings().value(GROUP_LARGEST_LINES_SETTING, default, int)))
+    return int(
+        clamp_to_field_limits(
+            TimingRules, "group_largest_lines", QSettings().value(GROUP_LARGEST_LINES_SETTING, default, int)
+        )
+    )
 
 
 def save_group_largest_lines(line_count: int) -> None:
@@ -41,7 +45,9 @@ def save_group_largest_lines(line_count: int) -> None:
 def read_group_largest_seconds() -> float:
     """The lines of a group start within this many seconds of the first (the configuration's until the user sets it)."""
     default = get_configuration().finish.timing.group_largest_seconds
-    return _clamp("group_largest_seconds", QSettings().value(GROUP_LARGEST_SECONDS_SETTING, default, float))
+    return clamp_to_field_limits(
+        TimingRules, "group_largest_seconds", QSettings().value(GROUP_LARGEST_SECONDS_SETTING, default, float)
+    )
 
 
 def save_group_largest_seconds(seconds: float) -> None:
@@ -56,14 +62,3 @@ def read_timing_rules() -> TimingRules:
         group_largest_lines=read_group_largest_lines(),
         group_largest_seconds=read_group_largest_seconds(),
     )
-
-
-def get_limits(field_name: str) -> tuple[float, float]:
-    """The smallest and largest value a timing rule may take (the configuration's limits)."""
-    rule_field = next(rule_field for rule_field in fields(TimingRules) if rule_field.name == field_name)
-    return rule_field.metadata["smallest"], rule_field.metadata["largest"]
-
-
-def _clamp(field_name: str, value: float) -> float:
-    smallest, largest = get_limits(field_name)
-    return min(max(value, smallest), largest)

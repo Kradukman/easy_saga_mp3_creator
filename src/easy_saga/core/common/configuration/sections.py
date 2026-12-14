@@ -5,7 +5,7 @@ place in the file (`rushes.matching.good_take_similarity`: file rushes.toml, tab
 here and a line in the shipped file.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 
@@ -19,6 +19,18 @@ def _share() -> Any:
 
 def _number(smallest: float, largest: float) -> Any:
     return field(metadata=_limits(smallest, largest))
+
+
+def get_field_limits(rules_class: type, field_name: str) -> tuple[float, float]:
+    """The smallest and largest value a field of a table class may take (`TimingRules`, "group_largest_lines")."""
+    rule_field = next(rule_field for rule_field in fields(rules_class) if rule_field.name == field_name)
+    return rule_field.metadata["smallest"], rule_field.metadata["largest"]
+
+
+def clamp_to_field_limits(rules_class: type, field_name: str, value: float) -> float:
+    """The value kept within the field's limits (a setting the user saved, read back)."""
+    smallest, largest = get_field_limits(rules_class, field_name)
+    return min(max(value, smallest), largest)
 
 
 @dataclass(frozen=True)

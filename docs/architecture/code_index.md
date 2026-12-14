@@ -219,7 +219,7 @@ A short text for the rules a saved result was computed with: empty for those of 
 
 ## src/easy_saga/core/common/configuration/sections.py
 The values of the configuration files: a class per file, a class per table of the file.
-- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_correction, ui.common.dictation_settings, ui.common.finish_settings
+- used by: audio.saturation_detection, core.common.configuration.active, core.common.configuration.loading, core.episode.finish.character_voices, core.episode.finish.dialog_exchanges, core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.non_spoken_placement, core.episode.finish.sound_listening, core.episode.finish.subtitle_timing, core.episode.finish.transcript_alignment, core.episode.rushes.dialog_coverage, core.episode.rushes.dialog_matching, core.episode.rushes.improvisation_detection, core.episode.rushes.linking_process, core.episode.rushes.new_clip_linking, core.episode.rushes.rush_gain, core.episode.rushes.voice_grouping, core.episode.rushes.voice_merging, core.episode.script.editing.dictation_correction, ui.application.dictation_settings_page, ui.common.dictation_settings, ui.common.finish_settings, ui.common.subtitle_grouping_choices
 - class `MatchingRules`: rushes.toml [matching]: when a clip is a good, bad or partial take of a dialog, and how clips are joined.
 - class `CoverageRules`: rushes.toml [coverage]: when a dialog counts as said only in passing (a stray dialog).
 - class `PossibleTakeRules`: rushes.toml [possible_takes]: when a clip is split into several takes, and how far the search looks.
@@ -240,6 +240,7 @@ The values of the configuration files: a class per file, a class per table of th
 - class `TagCorrectionRules`: sound_library.toml [corrections]: when a tag correction is repeated on close sounds (`tag_corrections.py`).
 - class `SoundLibraryConfiguration`: The values of sound_library.toml, one field per table.
 - class `Configuration`: One field per file.
+- functions: `get_field_limits()`: The smallest and largest value a field of a table class may take (`TimingRules`, "group_largest_lines").; `clamp_to_field_limits()`: The value kept within the field's limits (a setting the user saved, read back).
 - constants: COMPUTER_FILES
 
 ## src/easy_saga/core/common/file_writing.py
@@ -1339,7 +1340,7 @@ UI translations (Qt Linguist .ts sources compiled to .qm).
 - used by: app, ui.application.settings_dialog, ui.application.translation_editor_dialog, ui.main_menus, ui.main_window
 - class `LanguageManager`: Installs the translators for the chosen language on the running app.
   - methods: __init__, set_language, apply_overrides (+2 private)
-- constants: I18N_DIR, TRANSLATION_SOURCE_PATH, LANGUAGES, DEFAULT_LANGUAGE
+- constants: I18N_DIR, TRANSLATION_SOURCE_PATH, LANGUAGES, DEFAULT_LANGUAGE, LANGUAGE_SETTING
 
 ## src/easy_saga/i18n/translation_catalog.py
 The app's texts and their translations, as Language ▸ Edit translations… shows them, and the user's changes.
@@ -1527,7 +1528,7 @@ How the rushes' clips are linked to the script's dialogs, in Tools > Rush analys
 
 ## src/easy_saga/ui/application/dictation_settings_page.py
 Settings ▸ Dictate: how the user dictates the script (Livetyping, and one line by Cmd+D).
-- uses: core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
+- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
 - used by: ui.application.settings_dialog
 - class `_CueRow`: A row of the table: a line type and its cues in each language, or (element_type None) the cues said after a
   - methods: list_cues
@@ -2074,7 +2075,7 @@ A read-only table of script dialogs, one per row (character, scene, text): the d
 The dictation's settings of this computer (Settings ▸ Dictate), read by the Script tab's dictation at each start.
 - uses: core.common.configuration.active, core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues
 - used by: ui.application.dictation_settings_page, ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.script_dictation
-- functions: `read_dictation_cues()`: The user's cues (the defaults until they change some).; `save_dictation_cues()`: Save the cues.; `read_dictation_language()`: AUTOMATIC_LANGUAGE, FRENCH or ENGLISH.; `save_dictation_language()`: Save the language spoken.; `read_piece_seconds()`: How often a sentence said without a pause is written (seconds; the configuration's until the user sets it).; `get_piece_seconds_limits()`: The shortest and longest piece the user may choose (the configuration's limits).; `save_piece_seconds()`: Save how often a long sentence is written.; `is_ai_check_enabled()`: Whether each dictated sentence is checked by the local AI model.; `set_ai_check_enabled()`: Save whether the sentences are checked by the local AI model.
+- functions: `read_dictation_cues()`: The user's cues (the defaults until they change some).; `save_dictation_cues()`: Save the cues.; `read_dictation_language()`: AUTOMATIC_LANGUAGE, FRENCH or ENGLISH.; `save_dictation_language()`: Save the language spoken.; `read_piece_seconds()`: How often a sentence said without a pause is written (seconds; the configuration's until the user sets it).; `save_piece_seconds()`: Save how often a long sentence is written.; `is_ai_check_enabled()`: Whether each dictated sentence is checked by the local AI model.; `set_ai_check_enabled()`: Save whether the sentences are checked by the local AI model.
 - constants: LIVE_TYPING_SHORTCUT, LINE_DICTATION_SHORTCUT, DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, DICTATION_LANGUAGES
 
 ## src/easy_saga/ui/common/docking/__init__.py
@@ -2208,7 +2209,7 @@ Show a file in the computer's file manager, selected: Finder on macOS, File Expl
 Finish's choices kept on this computer: the quick lines of the SRT grouped or not, and how (Finish ▸ SRT Analysis
 - uses: core.common.configuration.active, core.common.configuration.sections
 - used by: ui.common.subtitle_grouping_choices, ui.episode.finish.srt_page
-- functions: `read_is_grouping_quick_lines()`: Whether the SRT groups the quick lines (on until the user turns it off).; `save_is_grouping_quick_lines()`: Save whether quick lines are grouped in one subtitle.; `read_group_largest_lines()`: At most this many lines in a group (the configuration's until the user sets it).; `save_group_largest_lines()`: Save the most lines a grouped subtitle holds.; `read_group_largest_seconds()`: The lines of a group start within this many seconds of the first (the configuration's until the user sets it).; `save_group_largest_seconds()`: Save the longest a grouped subtitle lasts.; `read_timing_rules()`: The configuration's timing rules with the user's grouping thresholds.; `get_limits()`: The smallest and largest value a timing rule may take (the configuration's limits).
+- functions: `read_is_grouping_quick_lines()`: Whether the SRT groups the quick lines (on until the user turns it off).; `save_is_grouping_quick_lines()`: Save whether quick lines are grouped in one subtitle.; `read_group_largest_lines()`: At most this many lines in a group (the configuration's until the user sets it).; `save_group_largest_lines()`: Save the most lines a grouped subtitle holds.; `read_group_largest_seconds()`: The lines of a group start within this many seconds of the first (the configuration's until the user sets it).; `save_group_largest_seconds()`: Save the longest a grouped subtitle lasts.; `read_timing_rules()`: The configuration's timing rules with the user's grouping thresholds.
 - constants: GROUP_QUICK_LINES_SETTING, GROUP_LARGEST_LINES_SETTING, GROUP_LARGEST_SECONDS_SETTING
 
 ## src/easy_saga/ui/common/flow_layout.py
@@ -2537,7 +2538,7 @@ Run a series of GUI updates one per event-loop pass, so the window stays respons
 
 ## src/easy_saga/ui/common/subtitle_grouping_choices.py
 Whether the SRT groups its quick lines, and how: a check box and its two thresholds.
-- uses: ui.common.accessible_names, ui.common.finish_settings, ui.common.retranslation
+- uses: core.common.configuration.sections, ui.common.accessible_names, ui.common.finish_settings, ui.common.retranslation
 - used by: ui.application.settings_dialog, ui.episode.finish.srt_page
 - class `SubtitleGroupingChoices`: Group quick lines, at most N lines, within N seconds.
   - signals: choices_changed()
