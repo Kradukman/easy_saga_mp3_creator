@@ -25,20 +25,20 @@ from PySide6.QtWidgets import QComboBox, QLabel, QMenu, QSplitter, QVBoxLayout, 
 
 from easy_saga.core.episode.rushes.character_takes import CharacterTake, list_rush_clips
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
-from easy_saga.ui.common.ai_models import get_matching_settings
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.ui.common.ai_models import get_matching_settings
+from easy_saga.ui.common.audio_block import install_space_to_play
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.episode_selection import EpisodeSelection, SelectionFocus
 from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_XS, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
-from easy_saga.ui.common.audio_block import install_space_to_play
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
-from easy_saga.ui.common.take_kind_presentation import ALL_KINDS_IN_MENU_ORDER
 from easy_saga.ui.episode.rushes.takes.kind_filter_button import KindFilterButton
 from easy_saga.ui.episode.rushes.takes.takes_table import NOT_LINKED, TakesTable, get_kind_text
 

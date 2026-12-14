@@ -15,26 +15,26 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextDocument
 
-from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.core.episode.script.dialog_spelling import SPELLING, SpellingIssue
-from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.name_matching import build_whole_word_pattern, name_key
-from easy_saga.core.episode.script.script_line import TextRun
-from easy_saga.core.episode.script.text_format import TextFormat
-from easy_saga.ui.episode.script.editor.editor_block_properties import (
-    list_format_runs,
-    list_inline_ranges,
-    list_source_runs,
-    read_line_state,
-)
-from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.common.line_type_presentation import get_type_color
 from easy_saga.core.episode.script.editing.page_layouts import (
     US_PODCAST_LAYOUT,
     ElementPageFormat,
     ScriptPageLayout,
     get_element_page_format,
+)
+from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern, name_key
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import TextRun
+from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.line_type_presentation import get_type_color
+from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.episode.script.editor.editor_block_properties import (
+    list_format_runs,
+    list_inline_ranges,
+    list_source_runs,
+    read_line_state,
 )
 
 

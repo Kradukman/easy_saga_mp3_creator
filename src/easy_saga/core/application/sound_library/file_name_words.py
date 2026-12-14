@@ -22,8 +22,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
-from easy_saga.core.common.text_folding import fold_accents
 from easy_saga.core.application.sound_library.sound_glossary import (
     GENERIC_WORDS,
     WordKind,
@@ -31,6 +29,8 @@ from easy_saga.core.application.sound_library.sound_glossary import (
     load_built_in_glossary,
     load_glossary_kinds,
 )
+from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
+from easy_saga.core.common.text_folding import fold_accents
 
 _SHORTEST_ENGLISH_WORD = 3
 _SHORTEST_MISSPELLED_WORD = 6  # shorter words are too often one letter away from another real word

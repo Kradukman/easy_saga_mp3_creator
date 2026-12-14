@@ -9,10 +9,10 @@ from dataclasses import fields
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.script_line import ScriptLine, TextRun
 from easy_saga.core.episode.script.text_format import format_runs_from_json, format_runs_to_json
 

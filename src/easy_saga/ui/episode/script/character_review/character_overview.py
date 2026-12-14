@@ -12,38 +12,37 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.project.project_characters import find_project_character
-from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
-
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name
 from easy_saga.core.episode.script.character_suggestions import (
-    find_group_lines,
     ProjectNameKnowledge,
+    find_group_lines,
     find_shared_line_candidates,
     find_similar_name_pairs,
 )
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import list_line_types
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats, list_occurrences
+from easy_saga.core.project.project_characters import find_project_character
+from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
+from easy_saga.ui.common.character_menu import add_character_actions
+from easy_saga.ui.common.character_setup_list import CharacterSetupList
+from easy_saga.ui.common.character_setup_tree_model import LINES_COLUMN, build_setup_rows_by_name
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.layout_helpers import stack_vertically
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
-from easy_saga.ui.common.character_setup_list import CharacterSetupList
-from easy_saga.ui.common.character_setup_tree_model import LINES_COLUMN, build_setup_rows_by_name
+from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.episode.script.character_review.character_stats_model import CharacterStatsTreeModel
-from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.ui.episode.script.character_review.chosen_lines import ChosenLines
 from easy_saga.ui.episode.script.character_review.group_lines_panel import GroupLinesPanel
-from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 from easy_saga.ui.episode.script.character_review.shared_lines_panel import SharedLinesPanel
-from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
+from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
 
 # What is listed for the selected character: what they say and how.
 # A character's lines: what they say and the indications given to them.

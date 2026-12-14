@@ -6,7 +6,6 @@ named after their color so a theme change never shows a cached image of the old 
 
 from pathlib import Path
 
-
 from easy_saga.ui.common.app_folders import get_app_cache_folder
 
 _CHEVRON_PATHS = {

@@ -7,8 +7,8 @@ JSON under `ELEMENTS_MIME_TYPE` (types, typed words of dialogs, source formattin
 import json
 from dataclasses import asdict, replace
 
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import TextRun, clip_text_runs
 from easy_saga.core.episode.script.text_format import clip_format_runs, format_runs_from_json, format_runs_to_json
 

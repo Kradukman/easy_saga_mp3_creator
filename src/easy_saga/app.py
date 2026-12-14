@@ -8,8 +8,8 @@ from PySide6.QtWidgets import QApplication
 
 from easy_saga.i18n import DEFAULT_LANGUAGE, LanguageManager
 from easy_saga.ui.common.app_folders import get_app_data_folder
-from easy_saga.ui.common.theme.active_theme import apply_saved_theme
 from easy_saga.ui.common.main_thread_garbage_collector import MainThreadGarbageCollector
+from easy_saga.ui.common.theme.active_theme import apply_saved_theme
 from easy_saga.ui.main_window import MainWindow
 
 TRANSLATIONS_FILE_NAME = "translations.json"

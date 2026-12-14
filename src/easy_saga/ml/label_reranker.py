@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy
 import onnxruntime
 from tokenizers import Tokenizer
+
 from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 # Qwen2.5 chat format; the answer starts right after the assistant header.
@@ -88,7 +89,9 @@ class LabelReranker:
             **past_key_values,
         }
         output_names = [model_output.name for model_output in self._session.get_outputs()]
-        model_outputs = dict(zip(output_names, self._session.run(output_names, self._keep_expected(model_inputs))))
+        model_outputs = dict(
+            zip(output_names, self._session.run(output_names, self._keep_expected(model_inputs)), strict=True)
+        )
         # The exported model gives the cache back as "present.<layer>.<key|value>", taken as "past_key_values.…".
         next_past_key_values = {
             output_name.replace("present", "past_key_values", 1): output_value

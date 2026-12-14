@@ -20,8 +20,8 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QMenu, QSplitter, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, FoundChain
-from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
 from easy_saga.core.reaper.reaper_presets import ReaperPreset, list_presets
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder

@@ -177,7 +177,7 @@ class TagsPage(DockableArea):
             cover_row,
         )
         self.field_labels = [QLabel() for _row in rows]
-        for field_label, row_content in zip(self.field_labels, rows):
+        for field_label, row_content in zip(self.field_labels, rows, strict=True):
             self.form_layout.addRow(field_label, row_content)
         link_form_labels(self.form_layout)
         button_row = QHBoxLayout()
@@ -217,6 +217,7 @@ class TagsPage(DockableArea):
         for line_field, text in zip(
             self._list_line_fields(),
             (tags.title, tags.artist, tags.album, tags.year, tags.genre, f"{_ACTORS_SEPARATOR} ".join(tags.actors)),
+            strict=True,
         ):
             line_field.setText(text)
         self.track_number_field.setValue(tags.track_number or 0)
@@ -287,7 +288,7 @@ class TagsPage(DockableArea):
             self.tr("Comment"),
             self.tr("Cover"),
         )
-        for field_label, label_text in zip(self.field_labels, label_texts):
+        for field_label, label_text in zip(self.field_labels, label_texts, strict=True):
             field_label.setText(label_text)
         self.of_label.setText(self.tr("of"))
         self.track_number_field.setAccessibleName(self.tr("Episode number"))

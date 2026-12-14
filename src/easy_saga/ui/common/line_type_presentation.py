@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QColor, QIcon
 
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.color_icons import build_color_icon
 from easy_saga.ui.common.theme.active_theme import get_theme_tokens
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 _COLOR_ICON_SIZE = 12
 

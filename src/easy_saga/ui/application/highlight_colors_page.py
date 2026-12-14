@@ -17,12 +17,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.accessible_names import name_icon_button
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.color_choice import ask_color
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import DEFAULT_SLOT_COLORS
+from easy_saga.ui.common.accessible_names import name_icon_button
+from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing
 
 
 class HighlightColorsPage(QWidget):

@@ -11,13 +11,13 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QTextCursor
 
+from dictation_fakes import LAST_PIECE, PIECE, WHOLE_PHRASE, FakeMicrophone, install_fake_speech, say
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import build_default_dictation_cues
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.common.dictation_settings import save_dictation_cues, save_dictation_language
 from easy_saga.ui.episode.script import script_dictation as script_dictation_module
 from easy_saga.ui.episode.script.script_tab import ScriptTab
-from dictation_fakes import LAST_PIECE, PIECE, WHOLE_PHRASE, FakeMicrophone, install_fake_speech, say
 from script_tab_fixtures import _open_edit_script
 
 

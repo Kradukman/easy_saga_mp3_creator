@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from easy_saga.core.reaper.reaper_install import find_reaper_resource_folder
 from easy_saga.core.reaper.reaper_plugins import (
     ALL_PLUGINS,
     CategoryGroup,
@@ -10,7 +11,6 @@ from easy_saga.core.reaper.reaper_plugins import (
     ReaperPlugin,
     read_plugin_catalog,
 )
-from easy_saga.core.reaper.reaper_install import find_reaper_resource_folder
 from reaper_plugins_fixtures import write_resource_folder
 
 

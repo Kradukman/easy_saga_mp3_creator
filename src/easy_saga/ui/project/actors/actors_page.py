@@ -7,9 +7,9 @@ project at once (and saved with it); the page is refreshed from the project.
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QInputDialog,
     QFormLayout,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -23,17 +23,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
+from easy_saga.core.project.project_model import Actor, ActorContact, ProjectCharacter
 from easy_saga.ui.common.accessible_names import link_form_labels
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, filter_list_items
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
-from easy_saga.core.project.project_actors import SUGGESTED_CONTACT_KINDS
-from easy_saga.core.project.project_model import Actor, ActorContact, ProjectCharacter
+from easy_saga.ui.common.theme import spacing, style_state
 
 _ACTOR_ID_ROLE = Qt.ItemDataRole.UserRole + 1
 _KIND_COLUMN, _VALUE_COLUMN = range(2)

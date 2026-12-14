@@ -3,18 +3,18 @@
 from PySide6.QtCore import Qt
 
 from easy_saga.ui.common.navigation_element_drag import build_list_key
+from easy_saga.ui.navigation import navigation_sidebar as navigation_sidebar_module
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    SCENES_ELEMENT_KEY,
     RUSHES_SECTION_KEY,
+    SCENES_ELEMENT_KEY,
     SCRIPT_SECTION_KEY,
     NavigationLayout,
     Placement,
-    build_scene_page_key,
     build_episode_element_page_key,
     build_episode_page_key,
+    build_scene_page_key,
 )
-from easy_saga.ui.navigation import navigation_sidebar as navigation_sidebar_module
 from easy_saga.ui.navigation.navigation_sidebar import NavigationSidebar
 
 EPISODE_TITLES = [("ep_1", "Episode 1"), ("ep_2", "Episode 2")]

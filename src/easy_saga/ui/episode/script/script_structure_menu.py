@@ -11,8 +11,8 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QMenu
 
-from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.line_types import get_line_type
+from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.script_structure import (
     Direction,
     IndicationTarget,

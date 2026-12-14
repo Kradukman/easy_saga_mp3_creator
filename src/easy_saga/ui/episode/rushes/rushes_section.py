@@ -3,11 +3,11 @@ Takes (every take of a character), as the Script feature's view buttons, with th
 
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from easy_saga.ui.common.docking.page_buttons import PageButtons
-from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.ui.common.docking.area_stack import AreaStack
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.docking.page_buttons import PageButtons
 from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow

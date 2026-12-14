@@ -1,15 +1,15 @@
 """An episode's plugin lists: its own first, else the closest earlier episode's when re-used; copied by hand."""
 
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import (
     ChainTarget,
     EpisodeChains,
     PluginChain,
-    find_plugin_chain,
     build_place_target,
+    find_plugin_chain,
     list_reusable_chains,
     with_chain,
 )
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 
 REAEQ = ReaperPlugin(PluginKind.VST, "ReaEQ", "Cockos", "reaeq.vst.dylib", "1919247729")
 DELAY = ReaperPlugin(PluginKind.AU, "AUDelay", "Apple", "Apple: AUDelay")

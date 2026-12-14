@@ -24,12 +24,12 @@ from easy_saga.core.episode.rushes.rush_transcript import ClipMarks, TakeKind
 from easy_saga.ui.common.audio_block import AudioBlock
 from easy_saga.ui.common.line_sounds.match_label import MatchLabel
 from easy_saga.ui.common.take_colors import get_take_colors_notifier
-from easy_saga.ui.common.theme.style_state import set_text_role
 from easy_saga.ui.common.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
     get_take_kind_icon,
     get_take_kind_name,
 )
+from easy_saga.ui.common.theme.style_state import set_text_role
 
 CLIP_WAVEFORM_HEIGHT = 110
 _END_TOLERANCE_SECONDS = 0.05  # a play from just before the end starts the clip again

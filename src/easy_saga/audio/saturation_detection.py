@@ -14,7 +14,6 @@ import numpy
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import SaturationRules
 
-
 FrameRun = tuple[int, int]  # (first frame, frame after the last), counted from the start of the file
 
 
@@ -88,7 +87,7 @@ class SaturationDetector:
         if open_run_start is not None and not saturated_samples[:1].any():
             self._keep_run(open_run_start, self._frames_seen)  # the open run ended with the last block
             open_run_start = None
-        for run_start, run_end in zip(run_starts, run_ends):
+        for run_start, run_end in zip(run_starts, run_ends, strict=True):
             continues_open_run = run_start == 0 and open_run_start is not None
             file_run_start = open_run_start if continues_open_run else self._frames_seen + int(run_start)
             open_run_start = None

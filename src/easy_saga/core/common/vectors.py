@@ -23,4 +23,6 @@ def normalize_rows(rows: numpy.ndarray) -> numpy.ndarray:
 
 def dot(first_vector: Sequence[float], second_vector: Sequence[float]) -> float:
     """Dot product of two plain vectors (the cosine similarity when both are unit vectors)."""
-    return sum(first_value * second_value for first_value, second_value in zip(first_vector, second_vector))
+    return sum(
+        first_value * second_value for first_value, second_value in zip(first_vector, second_vector, strict=True)
+    )

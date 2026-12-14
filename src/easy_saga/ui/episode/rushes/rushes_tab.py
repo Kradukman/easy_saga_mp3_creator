@@ -23,9 +23,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.audio.audio_file_info import AudioFileInfo
 from easy_saga.audio.waveform_peaks import WaveformPeaks
+from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness, measure_completeness
+from easy_saga.core.episode.rushes.rush_gain import RushGain
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.common.ai_models import (
     get_automatic_analysis_text,
     get_automatic_analysis_tooltip,
@@ -37,19 +42,14 @@ from easy_saga.ui.common.ai_models import (
     set_automatic_completeness_enabled,
 )
 from easy_saga.ui.common.audio_block import find_block_to_play, install_space_to_play
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.spread_calls import SpreadCalls
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
-from easy_saga.ui.episode.rushes.rush_block import RushBlock
-from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness, measure_completeness
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
-from easy_saga.core.episode.rushes.rush_gain import RushGain
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ui.episode.rushes.dialog_linking import DialogLinking
 from easy_saga.ui.episode.rushes.missing_dialogs_dialog import MissingDialogsDialog
+from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.ui.episode.rushes.rush_loading import RushLoading
 from easy_saga.ui.episode.rushes.rushes_transcripts import RushesTranscripts
 from easy_saga.ui.episode.rushes.rushes_voices import RushesVoices

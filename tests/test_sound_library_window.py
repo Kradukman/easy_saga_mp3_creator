@@ -4,8 +4,8 @@ import numpy
 import pytest
 import soundfile
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
-from PySide6.QtMultimedia import QMediaDevices
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtMultimedia import QMediaDevices
 from PySide6.QtWidgets import QFileDialog, QWidget
 
 from easy_saga.ui.application.sound_library.library_folders_setting import (

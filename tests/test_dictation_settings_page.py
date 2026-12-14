@@ -3,6 +3,7 @@
 
 import pytest
 
+from dictation_fakes import WHOLE_PHRASE, install_fake_speech, say
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.application import dictation_settings_page as page_module
@@ -13,7 +14,6 @@ from easy_saga.ui.common.dictation_settings import (
     read_dictation_language,
     read_piece_seconds,
 )
-from dictation_fakes import WHOLE_PHRASE, install_fake_speech, say
 
 
 @pytest.fixture

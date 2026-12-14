@@ -1,6 +1,5 @@
 """The sound library's database added to Reaper's Media Explorer (reaper.ini), once, other lines untouched."""
 
-from easy_saga.core.reaper.reaper_install import is_reaper_installed
 from easy_saga.core.application.sound_library.reaper_database import (
     DATABASE_FILE_NAME,
     add_database_to_ini,
@@ -8,6 +7,7 @@ from easy_saga.core.application.sound_library.reaper_database import (
     is_database_registered,
     register_database,
 )
+from easy_saga.core.reaper.reaper_install import is_reaper_installed
 
 REAPER_INI = (
     "[REAPER]\r\nlastproject=/a.rpp\r\n[reaper_sexplorer]\r\ndocked=0\r\nNbShortcuts=8\r\n"

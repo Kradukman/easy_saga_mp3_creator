@@ -17,9 +17,9 @@ from easy_saga.core.common.text_folding import slice_words
 from easy_saga.core.episode.rushes.character_takes import CharacterTake
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.tables.data_table import DataTable, RowMenuExtender
 from easy_saga.ui.common.tables.table_column import ColumnChoices, TableColumn
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.take_kind_presentation import (
     ALL_KINDS_IN_MENU_ORDER,
     get_take_kind_icon,

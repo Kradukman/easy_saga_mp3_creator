@@ -14,17 +14,7 @@ characters (`find_similar_project_characters`). Each episode is summarized once
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
-from easy_saga.core.project.project_model import (
-    CHARACTER_ID_PREFIX,
-    Episode,
-    Project,
-    ProjectCharacter,
-    build_corrected_script,
-    build_new_id,
-)
 from easy_saga.core.episode.montage.script_places import build_place_key, list_places
-from easy_saga.core.episode.script.name_matching import add_missing_names, name_key
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name
 from easy_saga.core.episode.script.character_suggestions import (
     ProjectNameKnowledge,
@@ -37,7 +27,17 @@ from easy_saga.core.episode.script.character_suggestions import (
     list_speaking_turns,
     sort_similar_name_pairs,
 )
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.name_matching import add_missing_names, name_key
 from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats
+from easy_saga.core.project.project_model import (
+    CHARACTER_ID_PREFIX,
+    Episode,
+    Project,
+    ProjectCharacter,
+    build_corrected_script,
+    build_new_id,
+)
 
 
 @dataclass(frozen=True)

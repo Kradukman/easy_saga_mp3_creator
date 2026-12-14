@@ -14,11 +14,11 @@ from PySide6.QtCore import QObject, Signal
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, is_transcript_current
-from easy_saga.ui.episode.rushes.rush_block import RushBlock
 from easy_saga.ui.common.ai_models import is_automatic_analysis_enabled
-from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
-from easy_saga.ui.common.speech_transcription import get_speech_transcription
 from easy_saga.ui.common.model_download import get_model_download
+from easy_saga.ui.common.speech_transcription import get_speech_transcription
+from easy_saga.ui.episode.rushes.rush_block import RushBlock
+from easy_saga.ui.episode.rushes.rush_transcript_panel import MODEL_NEEDED
 
 BlockFinder = Callable[[Path], RushBlock | None]
 BlockLister = Callable[[], list[RushBlock]]

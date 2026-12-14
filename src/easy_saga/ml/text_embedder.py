@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy
 import onnxruntime
 from tokenizers import Tokenizer
+
 from easy_saga.core.common.vectors import normalize_rows
 from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 

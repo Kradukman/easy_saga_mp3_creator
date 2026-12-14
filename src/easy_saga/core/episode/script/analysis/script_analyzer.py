@@ -3,10 +3,10 @@
 from dataclasses import replace
 from pathlib import Path
 
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.analysis.paragraph_joining import has_wrapped_lines, join_wrapped_lines
 from easy_saga.core.episode.script.analysis.script_format_profile import detect_script_format_profile
 from easy_saga.core.episode.script.analysis.script_line_classifier import classify_script_lines
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.loading.script_loader import load_script
 
 # Bumped when the rules type lines differently: an episode saved with older rules is classified again when opened

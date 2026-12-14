@@ -22,6 +22,7 @@ that dialog, with the part already heard, when together they are `gap_voiced_sma
 dame's "AU SECOURS ! QUELQU'UN ! À L'AIDE !" heard as "Au secours!", "Qu'est-ce qu'il y a ?", "Allez !".
 """
 
+import itertools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
@@ -100,7 +101,7 @@ def fill_gaps(
         meaning = replace(meaning, embed_texts=_remember_vectors(meaning.embed_texts))
     found = []
     sorted_anchors = sorted(anchors, key=lambda anchor: anchor.first_segment)
-    for before, after in zip(sorted_anchors, sorted_anchors[1:]):
+    for before, after in itertools.pairwise(sorted_anchors):
         if after.dialog_index > before.dialog_index:  # else not next to each other in the script's order
             gap = (before, after, used_segments, used_dialogs)
             found += _fill_gap(script, gap, rules, line_voice, part_lines or {}, meaning)
@@ -114,7 +115,7 @@ def _remember_vectors(embed_texts: TextsEmbedder) -> TextsEmbedder:
     def embed_remembered(texts: list[str]) -> list[list[float]]:
         new_texts = list(dict.fromkeys(text for text in texts if text not in vectors_by_text))
         if new_texts:
-            vectors_by_text.update(zip(new_texts, embed_texts(new_texts)))
+            vectors_by_text.update(zip(new_texts, embed_texts(new_texts), strict=True))
         return [vectors_by_text[text] for text in texts]
 
     return embed_remembered

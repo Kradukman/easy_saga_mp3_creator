@@ -20,15 +20,15 @@ from easy_saga.core.application.sound_library.library_index import (
     set_sound_correction,
     set_sound_gain,
 )
-from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
-from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, build_library_tagging
-from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.core.application.sound_library.library_scan import (
     LibraryFolder,
     LibrarySound,
     SoundAnalysis,
     scan_library_folder,
 )
+from easy_saga.core.application.sound_library.sound_tag_fusion import FusionSettings
+from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, build_library_tagging
+from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
 from easy_saga.ui.common.background_task import BackgroundTask
 from easy_saga.ui.common.sound_analysis_settings import get_library_index_path
 

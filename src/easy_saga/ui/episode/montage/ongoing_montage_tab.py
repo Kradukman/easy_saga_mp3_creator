@@ -32,7 +32,6 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.episode.montage.place_automation import choose_places_project_path, has_place_containers
-from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.core.episode.montage.reaper_project_tidying import (
     FoundBy,
     ProjectTrack,
@@ -42,6 +41,7 @@ from easy_saga.core.episode.montage.reaper_project_tidying import (
     list_project_tracks,
 )
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_settings import (

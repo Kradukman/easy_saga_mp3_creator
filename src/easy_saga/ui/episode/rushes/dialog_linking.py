@@ -19,12 +19,12 @@ from collections.abc import Callable
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.episode.rushes.linking_process import link_clips_with
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder, detect_improvisations
+from easy_saga.core.episode.rushes.linking_process import link_clips_with
 from easy_saga.core.episode.rushes.linking_signature import compute_linking_signature
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine, list_dialog_lines
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
 from easy_saga.core.project.project_model import ProjectCharacter
@@ -153,7 +153,7 @@ class DialogLinking(QObject):
         if self._get_transcripts() != linked_from:  # edited meanwhile: the result would undo the edit
             self.schedule()
             return
-        for original_transcript, linked_transcript in zip(linked_from, linked_transcripts):
+        for original_transcript, linked_transcript in zip(linked_from, linked_transcripts, strict=True):
             if linked_transcript != original_transcript:
                 self._set_transcript(linked_transcript)
         new_signature = self._sign(self._get_transcripts(), get_shared_text_embedder(), get_matching_settings())

@@ -22,6 +22,7 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QMessageBox, QVBoxLayout, QWidget
 
+from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.montage.montage_model import (
     MontageNames,
     OneTrackRouting,
@@ -42,7 +43,6 @@ from easy_saga.core.episode.montage.place_automation import AutomationMove, Plac
 from easy_saga.core.episode.montage.reaper_project_tidying import AskedTrack, find_characters_folder
 from easy_saga.core.episode.montage.script_places import PlaceLines, ScriptPlace
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject
-from easy_saga.audio.time_code import format_time_code
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_places_choices import ask_places_choices
 from easy_saga.ui.common.montage_settings import (

@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
-from easy_saga.ui.common.take_colors import save_take_color
 from easy_saga.ui.common.episode_selection import SelectionFocus
+from easy_saga.ui.common.take_colors import save_take_color
 from easy_saga.ui.episode.rushes.rushes_section import TAKES_TAB_INDEX
 from easy_saga.ui.episode.rushes.takes.rush_takes_tab import FILTER_KINDS
 from easy_saga.ui.episode.rushes.takes.takes_table import DIALOG_COLUMN, KIND_COLUMN, NOT_LINKED

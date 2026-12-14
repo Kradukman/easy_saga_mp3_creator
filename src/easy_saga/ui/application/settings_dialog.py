@@ -25,6 +25,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.i18n import LANGUAGES
+from easy_saga.ui.application.dictation_settings_page import DictationSettingsPage
+from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
+from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
+from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.application.shortcuts_page import ShortcutsPage
+from easy_saga.ui.application.take_color_settings import TakeColorSettings
 from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.audio_block import (
     JUMP_IN_PERCENT,
@@ -35,20 +42,11 @@ from easy_saga.ui.common.audio_block import (
     save_jump_unit,
     save_jump_value,
 )
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.i18n import LANGUAGES
-from easy_saga.ui.application.dictation_settings_page import DictationSettingsPage
-from easy_saga.ui.application.reaper_settings_page import ReaperSettingsPage
-from easy_saga.ui.application.highlight_colors_page import HighlightColorsPage
-from easy_saga.ui.application.shortcuts import ShortcutRegistry
-from easy_saga.ui.application.shortcuts_page import ShortcutsPage
-from easy_saga.ui.application.take_color_settings import TakeColorSettings
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_places_choices import MontagePlacesChoices
-from easy_saga.ui.common.subtitle_grouping_choices import SubtitleGroupingChoices
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
@@ -61,6 +59,8 @@ from easy_saga.ui.common.montage_settings import (
     save_is_plugins_reused,
     save_is_sound_design_added,
 )
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.subtitle_grouping_choices import SubtitleGroupingChoices
 from easy_saga.ui.common.theme.spacing import SPACING_S, apply_dialog_margins, apply_form_spacing, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_text_role
 

@@ -17,25 +17,25 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
-from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     CharacterCue,
     CharacterCueStyle,
     parse_character_cue,
 )
-from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.analysis.cue_filtering import keep_real_cues
 from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
-from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
     DIRECTION_ENCLOSURES,
     find_multiline_direction_lines,
-    is_scene_heading,
     is_enclosed_direction,
+    is_scene_heading,
     is_writer_note,
 )
+from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import ScriptLine
 
 # "(whispering)", "[door creaks]", "{laughs}" or "<thud>" inside a dialog line: one alternative per bracket pair.
 _INLINE_DIRECTION_PATTERN = re.compile(

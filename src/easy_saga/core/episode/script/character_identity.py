@@ -12,9 +12,9 @@ know (`ProjectNameKnowledge`): their names and line counts, their merges, and th
 
 from dataclasses import dataclass, replace
 
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_anchor import is_line_unchanged, match_unchanged_lines
 from easy_saga.core.episode.script.name_matching import name_key
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.script_line import ScriptLine
 
 # Names meaning "several characters at once", compared without case and accents.

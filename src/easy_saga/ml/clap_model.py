@@ -12,8 +12,8 @@ import numpy
 import onnxruntime
 from tokenizers import Tokenizer
 
-from easy_saga.ml.clap_audio_features import build_clap_inputs
 from easy_saga.core.common.vectors import normalize
+from easy_saga.ml.clap_audio_features import build_clap_inputs
 from easy_saga.ml.onnx_session import build_cpu_session, load_tokenizer
 
 _TEXT_PROMPT = "This is a sound of {0}"

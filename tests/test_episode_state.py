@@ -3,8 +3,8 @@ from pathlib import Path
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
-from easy_saga.core.project.episode_state import EpisodeScriptState
 from easy_saga.core.episode.script.text_format import EpisodeFormatting
+from easy_saga.core.project.episode_state import EpisodeScriptState
 from easy_saga.core.project.project_model import Episode
 
 

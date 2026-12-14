@@ -16,13 +16,12 @@ from PySide6.QtWidgets import QVBoxLayout, QWidget
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.text_folding import slice_words
 from easy_saga.core.episode.rushes.dialog_coverage import (
-    is_played_by_another_actor,
     DialogCoverage,
+    is_played_by_another_actor,
     measure_dialog_coverage,
 )
 from easy_saga.core.episode.rushes.dialog_matching import MatchingSettings, measure_similarity
 from easy_saga.core.episode.rushes.dialog_takes import count_takes_by_character
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     ClipLink,
     ClipMarks,
@@ -46,14 +45,15 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     with_voices_said_different,
     without_segment,
 )
-from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.ai_models import get_matching_settings
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.take_kind_presentation import format_dialog_label
+from easy_saga.ui.common.theme.spacing import SPACING_S
+from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.episode.rushes.rush_split_takes import RushSplitTakes
 from easy_saga.ui.episode.rushes.rush_transcript_view import RushTranscriptView
-from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 
 MODEL_NEEDED, WAITING, TRANSCRIBING, STOPPED, DONE = "model_needed", "waiting", "transcribing", "stopped", "done"
 NOT_STARTED = "not_started"  # not analysed (or its file changed): Analyse starts it

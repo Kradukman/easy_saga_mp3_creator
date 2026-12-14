@@ -9,7 +9,6 @@ from PySide6.QtGui import QGuiApplication, QPalette
 from PySide6.QtWidgets import QMessageBox
 
 from easy_saga.core.common.configuration.active import set_configuration
-from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING
 from easy_saga.ml.model_files import (
     SOUND_MODELS,
     SPEECH_MODEL,
@@ -18,11 +17,11 @@ from easy_saga.ml.model_files import (
     is_model_downloaded,
 )
 from easy_saga.ui.application.sound_library import reaper_export
-from easy_saga.ui.common import model_download
+from easy_saga.ui.common import model_download, speech_transcription
 from easy_saga.ui.common.ai_models import MODELS_FOLDER_ENVIRONMENT_VARIABLE, get_models_folder
+from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING
 from easy_saga.ui.common.reaper import reaper_osc_listener, reaper_settings
 from easy_saga.ui.common.theme import active_theme
-from easy_saga.ui.common import speech_transcription
 
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.

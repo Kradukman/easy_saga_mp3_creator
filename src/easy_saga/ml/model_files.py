@@ -225,7 +225,12 @@ def download_all_models(
     previous_models_bytes = 0
     for model_spec in ALL_MODELS:
         report_model_progress = _offset_progress(on_progress, previous_models_bytes, total_bytes)
-        download_model(model_spec, models_folder, lambda done, _total: report_model_progress(done), is_cancelled)
+        download_model(
+            model_spec,
+            models_folder,
+            lambda done, _total, report=report_model_progress: report(done),  # this model's offset, bound now
+            is_cancelled,
+        )
         previous_models_bytes += model_spec.size_bytes
 
 

@@ -9,14 +9,13 @@ from PySide6.QtWidgets import QDialog, QWidget
 from easy_saga.core.application.sound_library.library_index import load_library_index
 from easy_saga.core.application.sound_library.library_scan import SoundAnalysis
 from easy_saga.core.application.sound_library.reaper_database import DATABASE_FILE_NAME
+from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
 from easy_saga.ui.application.sound_library import reaper_export, sound_analysis_queue, sound_library_window
-from easy_saga.ui.common.sound_analysis_settings import get_library_index_path
 from easy_saga.ui.application.sound_library.library_folders_setting import add_library_folder
-from easy_saga.ui.common.sound_analysis_settings import get_user_glossary, set_fusion_settings
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
 from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
 from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
-from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
+from easy_saga.ui.common.sound_analysis_settings import get_library_index_path, get_user_glossary, set_fusion_settings
 
 
 @pytest.fixture

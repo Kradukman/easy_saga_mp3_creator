@@ -9,8 +9,8 @@ the correction is dropped instead of landing on the wrong text.
 from dataclasses import dataclass, replace
 
 from easy_saga.core.episode.script.analysis.script_line_markers import DIRECTION_ENCLOSURES
-from easy_saga.core.episode.script.line_anchor import is_line_unchanged
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.line_anchor import is_line_unchanged
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine
 

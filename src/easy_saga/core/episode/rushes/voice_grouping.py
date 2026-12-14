@@ -14,6 +14,7 @@ The thresholds were tuned on a real rush (an actor, and the director reading the
 from collections.abc import Sequence
 
 import numpy
+
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import VoiceRules
 from easy_saga.core.common.vectors import normalize
@@ -55,7 +56,7 @@ def _cluster(signatures: numpy.ndarray, rows: list[int]) -> list[list[int]]:
         sizes[first] += sizes[second]
         is_alive[second] = False
         groups[first] += groups[second]
-    return [group for group, alive in zip(groups, is_alive) if alive]
+    return [group for group, alive in zip(groups, is_alive, strict=True) if alive]
 
 
 def _get_centre(signatures: numpy.ndarray, rows: Sequence[int]) -> numpy.ndarray:

@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from easy_saga.i18n import LanguageManager, TRANSLATION_SOURCE_PATH
+from easy_saga.i18n import TRANSLATION_SOURCE_PATH, LanguageManager
 from easy_saga.i18n.translation_catalog import read_ts_entries
 from easy_saga.ui.main_window import MainWindow
 

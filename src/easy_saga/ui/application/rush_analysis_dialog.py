@@ -45,13 +45,13 @@ from easy_saga.ui.common.ai_models import (
     set_chosen_speech_model,
     set_chosen_voice_model,
 )
-from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.model_download import ModelDownload, get_model_download
 from easy_saga.ui.common.model_download_box import (
     BYTES_PER_MEGABYTE,
     describe_download_progress,
     describe_model_state,
 )
-from easy_saga.ui.common.model_download import ModelDownload, get_model_download
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing, style_state
 
 _SECONDS_PER_MINUTE = 60

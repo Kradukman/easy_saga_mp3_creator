@@ -34,24 +34,17 @@ link, hidden, as an automatic Outtake.
 """
 
 import difflib
+import itertools
 import re
-from functools import lru_cache
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.common.configuration.active import forget_on_change, get_configuration
 from easy_saga.core.common.configuration.sections import MatchingRules
 from easy_saga.core.common.text_folding import split_words
-from easy_saga.core.episode.rushes.rush_transcript import (
-    NO_MARKS,
-    ClipLink,
-    ClipMarks,
-    RushTranscript,
-    TakeKind,
-    is_outtake,
-)
 from easy_saga.core.episode.rushes.dialog_coverage import (
     ExcludedSpeakers,
     VoiceCharacters,
@@ -65,6 +58,14 @@ from easy_saga.core.episode.rushes.dialog_parts import (
     find_dialog_part,
     find_sentence_ends,
     is_on_sentences,
+)
+from easy_saga.core.episode.rushes.rush_transcript import (
+    NO_MARKS,
+    ClipLink,
+    ClipMarks,
+    RushTranscript,
+    TakeKind,
+    is_outtake,
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
@@ -193,7 +194,7 @@ def find_similar_clips(
         smallest_similarity = _get_rules().similar_clip_smallest_similarity
     similar_clips = []
     for transcript in transcripts:
-        for row, (segment, clip_marks) in enumerate(zip(transcript.segments, transcript.clip_marks)):
+        for row, (segment, clip_marks) in enumerate(zip(transcript.segments, transcript.clip_marks, strict=True)):
             if clip_marks.link is not None and clip_marks.link.line_index == dialog_line.line_index:
                 continue
             if is_outtake(transcript, row):
@@ -463,7 +464,7 @@ def _is_breath(segments: tuple[SubtitleSegment, ...], rows: list[int]) -> bool:
     """Every part starts at most a breath after the previous one."""
     return all(
         segments[next_row].start_seconds - segments[previous_row].end_seconds <= _get_rules().join_largest_pause_seconds
-        for previous_row, next_row in zip(rows, rows[1:])
+        for previous_row, next_row in itertools.pairwise(rows)
     )
 
 

@@ -13,8 +13,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from easy_saga.core.episode.script.line_anchor import find_anchored_index
 from easy_saga.audio.srt_file import SubtitleSegment
+from easy_saga.core.episode.script.line_anchor import find_anchored_index
 
 
 class TakeKind(enum.Enum):
@@ -130,7 +130,9 @@ def list_voices(transcript: RushTranscript) -> tuple[int, ...]:
 
 def with_clip_voices(transcript: RushTranscript, voices: tuple[int, ...]) -> RushTranscript:
     """The voices just found, one per clip: a new grouping, so no voice is an outtake yet, no pair decided."""
-    voiced_marks = tuple(replace(clip_marks, voice=voice) for clip_marks, voice in zip(transcript.clip_marks, voices))
+    voiced_marks = tuple(
+        replace(clip_marks, voice=voice) for clip_marks, voice in zip(transcript.clip_marks, voices, strict=True)
+    )
     return replace(transcript, clip_marks=voiced_marks, outtake_voices=frozenset(), different_voice_pairs=frozenset())
 
 

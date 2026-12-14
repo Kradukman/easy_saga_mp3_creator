@@ -14,14 +14,14 @@ from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
-from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, apply_type_corrections
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import analyze_script_elements
 from easy_saga.core.episode.script.script_structure import StructureDecisions
 from easy_saga.core.episode.script.text_format import EpisodeFormatting
-from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection, apply_type_corrections
-from easy_saga.core.episode.script.editing.page_layouts import DEFAULT_LAYOUT_KEY, ScriptPageLayout
+from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations
 
 _ID_RANDOM_BYTES = 4
 EPISODE_ID_PREFIX = "ep_"

@@ -20,9 +20,9 @@ from easy_saga.core.episode.finish.character_voices import (
     pick_speaker,
 )
 from easy_saga.core.episode.finish.dialog_exchanges import PartChooser
-from easy_saga.core.episode.finish.gap_filling import LineVoice
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles, build_subtitle_rows, merge_user_edits
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem, list_finish_items
+from easy_saga.core.episode.finish.gap_filling import LineVoice
 from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.non_spoken_placement import SoundScorer, place_sounds
 from easy_saga.core.episode.finish.sound_listening import TextEmbedder

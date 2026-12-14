@@ -14,8 +14,8 @@ from itertools import combinations
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import VoiceRules
 from easy_saga.core.episode.rushes.dialog_takes import count_takes_by_speaker
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 
 class VoiceSimilarityVerdict(enum.Enum):

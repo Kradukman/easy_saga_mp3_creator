@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.character_suggestions import (
     NameSimilarityVerdict,
@@ -16,7 +17,6 @@ from easy_saga.core.episode.script.character_suggestions import (
     find_shared_line_candidates,
     find_similar_name_pairs,
 )
-from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.script_overview import compute_character_stats, list_scenes
 
 EXAMPLE_SCRIPTS_FOLDER = Path(__file__).parent.parent / "example" / "scripts"

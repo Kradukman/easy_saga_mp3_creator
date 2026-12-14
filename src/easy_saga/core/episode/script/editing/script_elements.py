@@ -10,12 +10,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.character_cue_parsing import CharacterCueStyle
-from easy_saga.core.episode.script.name_matching import name_key
-from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
-from easy_saga.core.episode.script.loaded_script import LoadedScript
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
-from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs
+from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.line_types import (
     SPEECH_TYPE,
     get_line_type,
@@ -23,6 +19,10 @@ from easy_saga.core.episode.script.line_types import (
     is_dialog_type,
     is_direction_type,
 )
+from easy_saga.core.episode.script.loaded_script import LoadedScript
+from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_line import ScriptLine, TextRun, clip_text_runs
 from easy_saga.core.episode.script.text_format import FormatRun, clip_format_runs
 
 EDITOR_RULE_NAME = "editor"

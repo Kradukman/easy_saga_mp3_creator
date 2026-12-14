@@ -19,7 +19,6 @@ from dataclasses import dataclass
 from enum import Enum
 
 from easy_saga.core.common.text_folding import split_words, split_words_with_spans
-
 from easy_saga.core.episode.script.analysis.script_line_markers import DIRECTION_ENCLOSURES
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import (

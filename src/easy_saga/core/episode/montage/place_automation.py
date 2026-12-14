@@ -25,11 +25,11 @@ from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.script.playhead_lines import map_dialog_clips
 from easy_saga.core.reaper.reaper_envelopes import (
     CONTAINER_PARAMETER_COUNT,
-    AutomationMode,
     EFFECT_BYPASSED,
     EFFECT_PLAYS,
     SEND_HEARD,
     SEND_SILENT,
+    AutomationMode,
     EnvelopePoint,
     build_switch_points,
     read_envelope_points,

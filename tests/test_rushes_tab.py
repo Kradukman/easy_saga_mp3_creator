@@ -20,7 +20,7 @@ from easy_saga.core.episode.script.editing.script_elements import ScriptElement,
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.ml.speech_transcriber import TranscriptionCancelledError
-from easy_saga.ui.common import model_download
+from easy_saga.ui.common import model_download, speech_transcription
 from easy_saga.ui.common.ai_models import (
     get_chosen_speech_model,
     get_model_speed,
@@ -28,9 +28,8 @@ from easy_saga.ui.common.ai_models import (
     is_automatic_completeness_enabled,
     set_automatic_analysis_enabled,
 )
-from easy_saga.ui.common import speech_transcription
-from easy_saga.ui.episode.rushes import rush_voices, rush_voices_panel, rushes_voices
 from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
+from easy_saga.ui.episode.rushes import rush_voices, rush_voices_panel, rushes_voices
 from easy_saga.ui.episode.rushes.rush_transcript_panel import (
     DONE,
     MODEL_NEEDED,

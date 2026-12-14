@@ -23,7 +23,7 @@ from easy_saga.ui.common.ai_models import (
     get_shared_speech_transcriber,
     record_model_speed,
 )
-from easy_saga.ui.common.background_queue import CancellableTaskQueue, CancelCheck
+from easy_saga.ui.common.background_queue import CancelCheck, CancellableTaskQueue
 from easy_saga.ui.common.background_task import BackgroundTask
 
 _shared_transcription: "SpeechTranscription | None" = None

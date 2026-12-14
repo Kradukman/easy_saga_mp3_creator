@@ -10,30 +10,30 @@ from collections.abc import Callable
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QWidget
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.docking.page_buttons import add_docking_action
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.view_button_row import ViewButtonRow
-from easy_saga.ui.common.theme.active_theme import current_tokens
-from easy_saga.ui.common.theme.style_state import set_text_color
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
 from easy_saga.core.episode.script.line_types import (
     is_cue_type,
     is_dialog_type,
     is_scene_heading_type,
     list_editable_types,
 )
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_overview import ScriptOccurrence, list_occurrences
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.docking.page_buttons import add_docking_action
+from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_plural_name
 from easy_saga.ui.common.navigation_element_drag import (
     LIST_KEY_PREFIX,
     ElementDragStarter,
     ElementDropTarget,
     build_list_key,
 )
-from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_plural_name
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.common.theme.style_state import set_text_color
+from easy_saga.ui.common.view_button_row import ViewButtonRow
 
 # View keys: the full script, one per element type, and the doubtful segments.
 SCRIPT_VIEW = "script"

@@ -19,10 +19,10 @@ from easy_saga.core.episode.montage.montage_model import (
 )
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import write_reaper_project
-from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.episode.montage.reaper_project_tidying import REAPER_BACKUPS_FOLDER_NAME, TrackKind
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.montage_settings import read_is_new_project_created_when_tidying
 from easy_saga.ui.episode.montage import reaper_tidying_flow

@@ -14,9 +14,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.script_overview import ScriptScene, find_scene_at
 from easy_saga.ui.common.search_field import SearchField, filter_list_items
 
 _LINE_INDEX_ROLE = Qt.ItemDataRole.UserRole

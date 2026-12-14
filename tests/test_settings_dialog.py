@@ -1,10 +1,10 @@
 """Settings…: its tabs, and the General tab's rows the window does not apply itself."""
 
-from easy_saga.ui.common.audio_block import JUMP_IN_PERCENT, JUMP_IN_SECONDS, read_jump_unit, read_jump_value
-from easy_saga.ui.common.finish_settings import save_is_grouping_quick_lines
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
 from easy_saga.ui.application.settings_dialog import GENERAL_TAB_INDEX, MONTAGE_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.common.audio_block import JUMP_IN_PERCENT, JUMP_IN_SECONDS, read_jump_unit, read_jump_value
+from easy_saga.ui.common.finish_settings import save_is_grouping_quick_lines
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,

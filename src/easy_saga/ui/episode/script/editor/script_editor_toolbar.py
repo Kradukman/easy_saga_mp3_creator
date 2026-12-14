@@ -9,15 +9,6 @@ from PySide6.QtCore import QSettings, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QLabel, QSpinBox, QWidget
 
-from easy_saga.ui.common.flow_layout import compact_font_combo
-from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.line_types import list_editable_types
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.common.color_theme import is_dark_palette
-from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
 from easy_saga.core.episode.script.editing.page_layouts import (
     BBC_RADIO_LAYOUT,
     DEFAULT_LAYOUT_KEY,
@@ -26,6 +17,13 @@ from easy_saga.core.episode.script.editing.page_layouts import (
     ScriptPageLayout,
     find_page_layout,
 )
+from easy_saga.core.episode.script.line_types import list_editable_types
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group, compact_font_combo
+from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing, style_state
 from easy_saga.ui.episode.script.editor.script_page_layouts import get_default_script_font, get_layout_display_name
 
 FONT_FAMILY_SETTING = "editor/font_family"

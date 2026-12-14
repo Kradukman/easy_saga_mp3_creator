@@ -9,9 +9,6 @@ episode receives them.
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.episode_selection import EpisodeSelection
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import list_cue_highlight_ranges
 from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
@@ -26,14 +23,17 @@ from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.core.project.episode_state import EpisodeScriptState
 from easy_saga.core.project.project_model import Episode, EpisodeSource, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.episode_selection import EpisodeSelection
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.episode.script.ai_refinement_controller import AiRefinementController
 from easy_saga.ui.episode.script.character_actions import CharacterActions
 from easy_saga.ui.episode.script.character_renaming import CharacterRenaming
 from easy_saga.ui.episode.script.script_context_menus import ScriptContextMenus
 from easy_saga.ui.episode.script.script_corrections import ScriptCorrections
-from easy_saga.ui.episode.script.script_info import describe_script_format, describe_script_source
 from easy_saga.ui.episode.script.script_docking import ScriptDocking
 from easy_saga.ui.episode.script.script_export_actions import ScriptExportActions
+from easy_saga.ui.episode.script.script_info import describe_script_format, describe_script_source
 from easy_saga.ui.episode.script.script_layout_controller import ScriptLayoutController
 from easy_saga.ui.episode.script.script_loading import ScriptLoading
 from easy_saga.ui.episode.script.script_navigator_layout import ScriptNavigatorLayout

@@ -25,15 +25,15 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.episode.rushes.dialog_takes import count_takes_by_speaker
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, list_voices
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.voice_merging import find_similar_voice_pairs
-from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, SPACING_S
 from easy_saga.ui.common.theme.style_state import set_text_role
+from easy_saga.ui.episode.rushes.analysis_status_bar import AnalysisStatusBar
 from easy_saga.ui.episode.rushes.similar_voices_panel import SimilarVoicesPanel
 
 MODEL_NEEDED, NOT_FOUND, WAITING, FINDING, STOPPED, DONE = (

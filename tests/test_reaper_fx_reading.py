@@ -1,8 +1,6 @@
 """The plugins of a Reaper project's tracks read back with their settings, and the character each track is for."""
 
 from easy_saga.core.episode.montage.montage_model import PlacesLayout
-from easy_saga.core.reaper.reaper_plugins import PluginKind
-from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, build_place_target
 from easy_saga.core.episode.montage.reaper_fx_reading import (
     EffectOpening,
@@ -11,8 +9,10 @@ from easy_saga.core.episode.montage.reaper_fx_reading import (
     match_track,
 )
 from easy_saga.core.episode.montage.script_places import ScriptPlace
-from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
+from easy_saga.core.reaper.reaper_fx_chain import write_fx_chain
+from easy_saga.core.reaper.reaper_plugins import PluginKind
+from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 from place_fixtures import SCRIPT_PLACES, generate_places_project
 from reaper_fx_fixtures import (
     AU_DELAY,

@@ -6,11 +6,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from easy_saga.core.episode.montage.script_places import PlaceLines
+from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 from easy_saga.core.reaper.reaper_envelopes import EnvelopePoint
 from easy_saga.core.reaper.reaper_fx_chain import ReaperContainer
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
-from easy_saga.core.episode.rushes.rush_transcript import TakeKind
-from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 
 # The tags of the takes placed in the montage: a take's kind, a kind not decided yet counting as good.
 GOOD_TAG, BAD_TAG, IMPROVISATION_TAG = "good", "bad", "improvisation"

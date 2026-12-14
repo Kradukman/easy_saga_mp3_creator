@@ -8,7 +8,6 @@ from PySide6.QtWidgets import QPlainTextEdit, QWidget
 
 from easy_saga.ui.common.file_drop import FileDrop, list_local_dropped_paths
 
-
 _kept_mime_data = []  # an event does not own its mime data: kept alive while the test reads it
 
 

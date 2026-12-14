@@ -17,11 +17,9 @@ decision is dropped instead of landing on the wrong line.
 from dataclasses import dataclass, replace
 from enum import Enum
 
-from easy_saga.core.episode.script.line_anchor import (
-    is_line_unchanged as is_saved_line_unchanged,
-    match_unchanged_lines,
-)
 from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.line_anchor import is_line_unchanged as is_saved_line_unchanged
+from easy_saga.core.episode.script.line_anchor import match_unchanged_lines
 from easy_saga.core.episode.script.line_types import is_cue_type, is_direction_type, is_indication_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import ScriptLine

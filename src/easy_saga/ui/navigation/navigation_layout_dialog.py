@@ -18,8 +18,8 @@ from PySide6.QtWidgets import (
 
 from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.navigation.navigation_layout import (
     EPISODE_LEVEL,
     NAVIGATION_ELEMENTS,

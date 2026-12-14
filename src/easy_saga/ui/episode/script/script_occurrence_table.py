@@ -25,17 +25,17 @@ from PySide6.QtCore import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTableView, QWidget
 
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_overview import ScriptOccurrence
 from easy_saga.core.project.episode_state import LineRange
 from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.line_type_presentation import get_type_color
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchProxyModel
 from easy_saga.ui.common.tables.table_behavior import TableBehavior, configure_table_view
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
-from easy_saga.ui.common.line_type_presentation import get_type_color
 from easy_saga.ui.episode.script.script_line_drag import SCRIPT_LINES_MIME_TYPE, build_script_lines_mime_data
 
 _SCENE_COLUMN, _CHARACTER_COLUMN, _SETUP_COLUMN, _TEXT_COLUMN = range(4)

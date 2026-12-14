@@ -16,9 +16,9 @@ from easy_saga.ui.common.theme.active_theme import (
     ACCENT_COLOR_SETTING,
     THEME_SETTING,
     apply_theme,
-    read_chosen_theme_id,
     available_themes,
     current_theme_id,
+    read_chosen_theme_id,
     reload_themes,
 )
 from easy_saga.ui.common.theme.theme_tokens import BUILT_IN_THEMES_FOLDER, DEFAULT_THEME_ID, user_themes_folder

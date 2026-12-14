@@ -5,8 +5,8 @@ from easy_saga.core.episode.script.editing.script_element_clipboard import (
     read_elements_json,
     write_elements_json,
 )
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_line import TextRun
 
 DIALOG_WITH_WHISPER = ScriptElement(

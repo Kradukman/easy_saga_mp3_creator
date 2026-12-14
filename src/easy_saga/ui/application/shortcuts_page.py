@@ -20,12 +20,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.common.accessible_names import name_icon_button
-from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, filter_table_rows
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
-from easy_saga.ui.application.shortcuts import ShortcutRegistry
+from easy_saga.ui.common.theme import spacing
 
 # The reset icon beside the shortcut it resets; Default, text, last: the table stretches its last column.
 _ACTION_COLUMN, _SHORTCUT_COLUMN, _RESET_COLUMN, _DEFAULT_COLUMN = range(4)

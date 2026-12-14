@@ -12,14 +12,13 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QToolButton, QWidget
 
-from easy_saga.ui.common.accessible_names import name_icon_button
-from easy_saga.ui.common.flow_layout import compact_font_combo
-from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.color_choice import ColorMenu
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.ui.common.accessible_names import name_icon_button
+from easy_saga.ui.common.color_choice import ColorMenu
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group, compact_font_combo
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing
 
 _FONT_SIZES = (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72)
 _DEFAULT_TEXT_COLOR = "#000000"

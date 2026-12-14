@@ -79,9 +79,11 @@ class CachingTextEmbedder:
     def embed(self, texts: list[str]) -> list[list[float]]:
         """One vector per text: the cached ones, the others computed once and cached."""
         cached_vectors = [self._cache.get(self.model_name, text) for text in texts]
-        missing_texts = list(dict.fromkeys(text for text, vector in zip(texts, cached_vectors) if vector is None))
+        missing_texts = list(
+            dict.fromkeys(text for text, vector in zip(texts, cached_vectors, strict=True) if vector is None)
+        )
         if missing_texts:
-            for text, vector in zip(missing_texts, self._embedder.embed(missing_texts)):
+            for text, vector in zip(missing_texts, self._embedder.embed(missing_texts), strict=True):
                 self._cache.put(self.model_name, text, [round(value, _EMBEDDING_DECIMALS) for value in vector])
         return [self._cache.get(self.model_name, text) for text in texts]
 
@@ -107,7 +109,7 @@ class CachingLabelReranker:
 
 
 def _build_cache_key(model_name: str, input_text: str) -> str:
-    return hashlib.sha1(f"{model_name}\n{input_text}".encode("utf-8")).hexdigest()
+    return hashlib.sha1(f"{model_name}\n{input_text}".encode()).hexdigest()
 
 
 def _read_cache_file(cache_path: Path) -> dict[str, list[float]]:

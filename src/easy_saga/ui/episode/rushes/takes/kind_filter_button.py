@@ -14,8 +14,8 @@ from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QWidget, QWidgetAct
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.take_colors import get_take_colors_notifier
-from easy_saga.ui.common.theme.spacing import SPACING_S
 from easy_saga.ui.common.take_kind_presentation import get_take_kind_icon
+from easy_saga.ui.common.theme.spacing import SPACING_S
 
 _LISTED_NAMES = 2  # up to this many kinds are named on the button; more: "5 of 7"
 

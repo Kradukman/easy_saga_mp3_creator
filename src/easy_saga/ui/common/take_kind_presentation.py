@@ -13,11 +13,11 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QIcon
 
 from easy_saga.core.common.text_folding import slice_words
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.color_icons import DOT, build_color_icon
-from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice
+from easy_saga.ui.common.take_colors import TakeColorFeature, read_take_color
 
 TAKE_KINDS_IN_MENU_ORDER = (TakeKind.GOOD, TakeKind.BAD, TakeKind.NOT_A_TAKE, TakeKind.IMPROVISATION)
 SET_ASIDE_KINDS_IN_MENU_ORDER = (TakeKind.OUTTAKE, TakeKind.BLOOPER)  # after the takes, apart: never takes

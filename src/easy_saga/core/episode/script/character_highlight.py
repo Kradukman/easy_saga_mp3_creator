@@ -8,9 +8,9 @@ A character may have its own color (saved in the project); the others take the n
 import re
 from dataclasses import dataclass, replace
 
-from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.cycling import find_next_wrapping
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 
 # Light colors, readable behind black text, distinct from each other. Selection 1 is yellow.
 DEFAULT_SLOT_COLORS = (

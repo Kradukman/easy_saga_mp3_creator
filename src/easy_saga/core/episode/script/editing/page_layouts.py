@@ -9,10 +9,10 @@ The "original formatting" layout shows each line as the source file had it
 
 from dataclasses import dataclass, field, fields, replace
 
-from easy_saga.core.episode.script.name_matching import name_key
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.line_types import get_line_type, is_direction_type, list_editable_types
+from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import TextFormat, text_format_from_json, text_format_to_json
 
 ORIGINAL_FORMATTING_KEY = "original"

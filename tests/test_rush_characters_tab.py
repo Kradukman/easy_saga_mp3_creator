@@ -7,6 +7,7 @@ from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain, with_
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
     LINKED_TO_COLUMN,
     RUSH_COLUMN,
@@ -14,7 +15,6 @@ from easy_saga.ui.episode.rushes.characters.similar_clips_table import (
     START_COLUMN,
     TEXT_COLUMN,
 )
-from easy_saga.ui.common.dialog_picker_dialog import DialogPickerDialog
 from rushes_section_fixtures import _build_section
 from waveform_gestures import _drag_up_on_waveform
 

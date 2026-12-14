@@ -62,7 +62,7 @@ def search_library(
         str(sound.path): list(dict.fromkeys([*tagging.get_tags(sound), *sound.analysis.name_words])) for sound in sounds
     }
     all_words = list(dict.fromkeys(word for words in words_by_path.values() for word in words))
-    vectors_by_word = dict(zip(all_words, embed_texts(all_words))) if all_words else {}
+    vectors_by_word = dict(zip(all_words, embed_texts(all_words), strict=True)) if all_words else {}
     candidates = [
         CandidateSound(
             str(sound.path),

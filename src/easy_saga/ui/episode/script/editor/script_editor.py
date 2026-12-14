@@ -29,21 +29,19 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QMenu, QTextEdit
 
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.text_view_selections import SelectionLayers
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.dialog_spelling import SpellingIssue
 from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
-from easy_saga.ui.episode.script.editor.editor_dictation import DictatedSentence
 from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT, ScriptPageLayout
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import FIRST_LINE_TYPE, is_cue_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.editor import editor_clipboard, editor_user_formatting
-from easy_saga.ui.episode.script.editor.line_name_completer import LineNameCompleter
 from easy_saga.ui.episode.script.editor.editor_block_properties import (
     EditorLineState,
     build_user_format,
@@ -51,6 +49,7 @@ from easy_saga.ui.episode.script.editor.editor_block_properties import (
     read_inline_type,
     read_line_state,
 )
+from easy_saga.ui.episode.script.editor.editor_dictation import DictatedSentence
 from easy_saga.ui.episode.script.editor.editor_document import (
     build_block_format,
     build_element_from_block,
@@ -65,6 +64,7 @@ from easy_saga.ui.episode.script.editor.editor_document import (
 )
 from easy_saga.ui.episode.script.editor.editor_line_types import EditorLineTypes
 from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH, ElementTypeGutter
+from easy_saga.ui.episode.script.editor.line_name_completer import LineNameCompleter
 from easy_saga.ui.episode.script.editor.script_editor_highlighter import ScriptEditorHighlighter
 from easy_saga.ui.episode.script.editor.script_page_layouts import get_default_script_font
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections

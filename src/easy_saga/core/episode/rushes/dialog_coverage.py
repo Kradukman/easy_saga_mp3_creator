@@ -20,8 +20,8 @@ from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import CoverageRules
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
-    RushTranscript,
     SET_ASIDE_KINDS,
+    RushTranscript,
     resolve_clip_link,
 )
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine

@@ -18,11 +18,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
-from easy_saga.core.episode.script.line_types import is_direction_type
 from easy_saga.core.common.vectors import dot
+from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
+from easy_saga.core.episode.script.classified_script import AnalyzedScript, ClassifiedLine, ClassifiedSegment
+from easy_saga.core.episode.script.line_types import is_direction_type
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 AI_SIMILARITY_RULE_NAME = "ai_similarity"
 AI_RERANKING_RULE_NAME = "ai_reranking"
@@ -323,7 +323,7 @@ def _score_types(
 ) -> list[TypeScore]:
     """Score of each direction type, best first; score = mean similarity of its closest examples."""
     examples_by_type: dict[ScriptElementType, list[tuple[float, str]]] = {}
-    for example, example_vector in zip(all_examples, example_vectors):
+    for example, example_vector in zip(all_examples, example_vectors, strict=True):
         similarity = dot(direction_vector, example_vector)
         examples_by_type.setdefault(example.element_type, []).append((similarity, example.text))
     type_scores = []

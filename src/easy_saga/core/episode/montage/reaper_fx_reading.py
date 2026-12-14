@@ -20,13 +20,13 @@ Each row gets a proposed `ChainTarget`:
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split_developer
-from easy_saga.core.reaper.reaper_text import find_chunk_end, split_reaper_line
 from easy_saga.core.episode.montage.plugin_chains import CHARACTER_FOLDER_SETUP_ID, ChainTarget, build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace, match_place
-from easy_saga.core.reaper.reaper_project_reading import ReaperProject, ReaperTrack, TrackNode, build_track_tree
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.project.project_model import ProjectCharacter
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin, split_developer
+from easy_saga.core.reaper.reaper_project_reading import ReaperProject, ReaperTrack, TrackNode, build_track_tree
+from easy_saga.core.reaper.reaper_text import find_chunk_end, split_reaper_line
 
 # The words of `<VST "VST: name" file 0 "" uid ""` (and of `<AU "AU: name" "Vendor: Name" …`).
 _KEY_WORD = 2

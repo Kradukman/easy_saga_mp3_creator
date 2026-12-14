@@ -234,7 +234,7 @@ class DockingController(QObject):
         if not self._is_started:
             return
         self._show_layout(self.layout.restricted_to(set(self.areas)), self.areas)
-        for window_key, dock_window in self._windows.items():
+        for dock_window in self._windows.values():
             dock_window.setVisible(dock_window.shown_tree is not None)
         for window_key in [key for key in self._windows if key not in self.layout.trees]:
             self._windows.pop(window_key).deleteLater()

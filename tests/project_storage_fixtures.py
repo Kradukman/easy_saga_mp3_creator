@@ -6,7 +6,6 @@ from pathlib import Path
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
-from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.script.analysis.type_corrections import TypeCorrection
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
@@ -14,6 +13,7 @@ from easy_saga.core.episode.script.editing.page_layouts import US_PODCAST_LAYOUT
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.script_structure import SpeechRelation, StructureDecisions
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
+from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
 from easy_saga.core.project.project_model import (
     Actor,
     ActorContact,

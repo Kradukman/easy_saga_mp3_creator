@@ -13,12 +13,12 @@ from PySide6.QtCore import QModelIndex, Qt, Signal
 from PySide6.QtGui import QFont, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import QTreeView, QVBoxLayout
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.sound_design.sound_cues import AmbianceSounds, SceneSounds, SoundCue
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.layout_helpers import stack_vertically
-from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 
 TEXT_COLUMN, COUNT_COLUMN = range(2)
 _SOUND_ROLE = Qt.ItemDataRole.UserRole + 1  # the SoundCue of a sound row

@@ -78,7 +78,7 @@ def list_rush_clips(
     found = []
     for rush_number, transcript in enumerate(transcripts):
         voice_characters = find_voice_characters(transcript, dialog_lines, {})
-        for row, (segment, clip_marks) in enumerate(zip(transcript.segments, transcript.clip_marks)):
+        for row, (segment, clip_marks) in enumerate(zip(transcript.segments, transcript.clip_marks, strict=True)):
             line_index = resolve_clip_link(clip_marks.link, dialog_texts) if clip_marks.link is not None else None
             dialog_line = dialogs_by_index[line_index] if line_index is not None else None
             take = CharacterTake(

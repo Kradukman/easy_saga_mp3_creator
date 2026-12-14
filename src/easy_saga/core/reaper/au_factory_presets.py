@@ -44,7 +44,7 @@ def list_au_factory_presets(plugin: ReaperPlugin) -> list[ReaperPreset]:
     return list(_list_presets_by_name(plugin.key))
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _list_presets_by_name(au_name: str) -> tuple[ReaperPreset, ...]:
     named_plists = _read_in_app(au_name) if au_name.startswith(_APPLE_MAKER_PREFIX) else _read_in_child(au_name)
     # Framed as Reaper does when the user chooses a factory preset (presets_check_2.rpp saved by Reaper, 2026-12-05):
@@ -52,7 +52,7 @@ def _list_presets_by_name(au_name: str) -> tuple[ReaperPreset, ...]:
     return tuple(ReaperPreset(name, frame_au_state(plist, name), is_factory=True) for name, plist in named_plists)
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def find_au_codes(au_name: str) -> str:
     """The AU's type, subtype and maker, as Reaper writes them after its name ("1635083896 1836213622 1634758764");
     "" on another system or for an AU not found. Read from the Mac's list of plugins: the plugin is not opened."""

@@ -133,7 +133,10 @@ def with_accent(tokens: ThemeTokens, accent_name: str) -> ThemeTokens:
 def mix_colors(first: QColor, second: QColor, first_share: float) -> QColor:
     """`first_share` of `first` blended into `second` (0: second, 1: first)."""
     return QColor.fromRgbF(
-        *(first_share * a + (1 - first_share) * b for a, b in zip(first.getRgbF()[:3], second.getRgbF()[:3]))
+        *(
+            first_share * a + (1 - first_share) * b
+            for a, b in zip(first.getRgbF()[:3], second.getRgbF()[:3], strict=True)
+        )
     )
 
 

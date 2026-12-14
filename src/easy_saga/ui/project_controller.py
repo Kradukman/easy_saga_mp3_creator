@@ -12,6 +12,14 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, QTimer, Signal
 
+from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
+from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
+from easy_saga.core.project.project_actors import (
+    with_actor_added,
+    with_actor_changed,
+    with_actor_removed,
+    with_character_actor,
+)
 from easy_saga.core.project.project_characters import (
     CharacterAppearance,
     EpisodeCharacterSummary,
@@ -27,12 +35,6 @@ from easy_saga.core.project.project_characters import (
     with_character_highlight_color,
     with_character_renamed,
     with_similar_characters_dismissed,
-)
-from easy_saga.core.project.project_actors import (
-    with_actor_added,
-    with_actor_changed,
-    with_actor_removed,
-    with_character_actor,
 )
 from easy_saga.core.project.project_model import Actor, Project, ProjectCharacter
 from easy_saga.core.project.project_storage import LoadedProject, ProjectFileError, load_project, save_project
@@ -50,8 +52,6 @@ from easy_saga.core.project.recording_setups import (
     with_setup_removed,
     with_setup_renamed,
 )
-from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
-from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.common.configuration_files import copy_project_configuration, use_configuration_of
 from easy_saga.ui.episode.episode_pages import EpisodePages
 from easy_saga.ui.episode.episode_tag_context import ProjectIdentity

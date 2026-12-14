@@ -15,11 +15,11 @@ from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySea
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.common.audio_block import find_block_to_play
 from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
-from easy_saga.ui.common.docking.area_move_menu import build_area_move_menu
 from easy_saga.ui.common.docking.area_drag import AreaDrag, find_drop_side
+from easy_saga.ui.common.docking.area_move_menu import build_area_move_menu
+from easy_saga.ui.common.docking.area_titles import AREA_KEYS
 from easy_saga.ui.common.docking.dock_layout import DropSide
 from easy_saga.ui.common.docking.dockable_area import is_logically_inside
-from easy_saga.ui.common.docking.area_titles import AREA_KEYS
 from easy_saga.ui.episode.episode_page import RUSHES_TAB_INDEX, SCRIPT_SECTION, SCRIPT_TAB_INDEX, SOUND_DESIGN_TAB_INDEX
 from easy_saga.ui.episode.rushes.rushes_section import CHARACTERS_TAB_INDEX, TAKES_TAB_INDEX
 from easy_saga.ui.main_window import MainWindow

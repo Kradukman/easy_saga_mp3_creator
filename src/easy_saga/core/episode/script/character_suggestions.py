@@ -6,17 +6,17 @@
 The decisions the user takes from them are `character_identity.py` (`CharacterDecisions`).
 """
 
+import itertools
 import re
 from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from enum import Enum
 
-from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name, sorted_name_pair
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import get_line_type, is_dialog_type
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_overview import CharacterStats, find_scene_at, list_scenes
-from easy_saga.core.episode.script.character_identity import CharacterDecisions, is_group_name, sorted_name_pair
-
 
 # "Joe + Lala", "Joe & Lala", "Joe / Lala", "Joe, Lala", "Joe et Lala", "Joe and Lala".
 _SHARED_NAME_SEPARATOR_PATTERN = re.compile(r"\s*(?:\+|&|/|,)\s*|\s+(?:et|and)\s+", re.IGNORECASE)
@@ -287,7 +287,7 @@ def _measure_spelling_similarity(first_name: str, second_name: str) -> float:
 def _count_direct_replies(speaking_turns: list[SpeakingTurn], first_name: str, second_name: str) -> int:
     """How many times one name speaks directly after the other (a direction in between does not count)."""
     direct_reply_count = 0
-    for previous_turn, turn in zip(speaking_turns, speaking_turns[1:]):
+    for previous_turn, turn in itertools.pairwise(speaking_turns):
         if turn.follows_direction:
             continue
         is_first_then_second = first_name in previous_turn.speaker_names and second_name in turn.speaker_names

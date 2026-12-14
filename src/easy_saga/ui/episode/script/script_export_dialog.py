@@ -25,10 +25,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme import spacing, style_state
 
 WHOLE_SCRIPT, SCENES, CHARACTER = "whole_script", "scenes", "character"
 # The export formats: their key is the file extension (without the dot).

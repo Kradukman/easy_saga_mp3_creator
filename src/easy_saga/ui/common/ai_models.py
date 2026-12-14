@@ -17,8 +17,8 @@ from easy_saga.core.episode.script.analysis.ai_type_refinement import TypeExampl
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.ml.label_reranker import LabelReranker
 from easy_saga.ml.model_files import (
-    EMBEDDING_MODEL,
     CAMPPLUS_VOICES,
+    EMBEDDING_MODEL,
     LANGUAGE_MODEL_CHOICES,
     LIGHT_LANGUAGE_MODEL,
     MULTILINGUAL_SPEECH,

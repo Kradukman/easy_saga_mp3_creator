@@ -19,35 +19,35 @@ from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QSplitter
 
-from easy_saga.ui.common.keyboard_context_menu import install_keyboard_context_menu
-from easy_saga.ui.common.docking.area_stack import AreaStack
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.i18n import LanguageManager
 from easy_saga.ui.appearance_controller import AppearanceController
 from easy_saga.ui.application.accessibility_dialog import AccessibilityDialog
-from easy_saga.ui.application.translation_editor_dialog import TranslationEditorDialog
 from easy_saga.ui.application.ai_analysis_dialog import AiAnalysisDialog
 from easy_saga.ui.application.rush_analysis_dialog import RushAnalysisDialog
 from easy_saga.ui.application.settings_dialog import HIGHLIGHT_TAB_INDEX, REAPER_TAB_INDEX, SettingsDialog
 from easy_saga.ui.application.shortcuts import ShortcutRegistry
 from easy_saga.ui.application.sound_library.sound_library_window import SoundLibraryWindow
+from easy_saga.ui.application.translation_editor_dialog import TranslationEditorDialog
 from easy_saga.ui.character_rename_flow import CharacterRenameFlow
 from easy_saga.ui.common.color_theme import COLOR_THEME_SETTING, DEFAULT_COLOR_THEME
+from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.highlight_colors import save_slot_colors
+from easy_saga.ui.common.keyboard_context_menu import install_keyboard_context_menu
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.speech_transcription import get_speech_transcription
 from easy_saga.ui.common.window_display import show_in_front
 from easy_saga.ui.docking_controller import DockingController
 from easy_saga.ui.docking_menu import DockingMenu
 from easy_saga.ui.episode.episode_page import (
-    MONTAGE_TAB_INDEX,
     FINISH_TAB_INDEX,
+    MONTAGE_TAB_INDEX,
     RUSHES_TAB_INDEX,
     SCRIPT_SECTION,
     SCRIPT_TAB_INDEX,
     SOUND_DESIGN_TAB_INDEX,
 )
 from easy_saga.ui.episode.episode_pages import EpisodePages
-from easy_saga.ui.common.speech_transcription import get_speech_transcription
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.main_menus import MainMenus
 from easy_saga.ui.navigation.navigation_layout import (

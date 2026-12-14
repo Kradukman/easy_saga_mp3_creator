@@ -23,11 +23,11 @@ from PySide6.QtWidgets import (
 
 from easy_saga.core.application.sound_library.unknown_words import find_unknown_words
 from easy_saga.ml.word_translation import propose_english_words
-from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.ai_models import get_shared_ai_models, is_language_model_downloaded
 from easy_saga.ui.common.background_task import BackgroundTask
+from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.sound_analysis_settings import get_user_glossary
 from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.theme.style_state import set_text_role
 

@@ -22,11 +22,11 @@ from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.episode_selection import ScriptSoundLine
 from easy_saga.ui.common.line_sounds.line_section import LineSection
 from easy_saga.ui.common.line_sounds.line_sounds_source import LineSoundsSource, SectionPart
+from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 from easy_saga.ui.episode.rushes.characters.similar_clips_table import SimilarClipRow, SimilarClipsTable
 from easy_saga.ui.episode.rushes.clip_block import ClipBlock
 from easy_saga.ui.episode.rushes.clip_editing import ClipEditing
 from easy_saga.ui.episode.rushes.rushes_tab import RushesTab
-from easy_saga.ui.common.take_kind_presentation import format_dialog_label
 
 
 class TakesSource(LineSoundsSource):

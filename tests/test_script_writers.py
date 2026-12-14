@@ -9,12 +9,12 @@ from easy_saga.core.episode.script.analysis.script_analyzer import analyze_scrip
 from easy_saga.core.episode.script.editing.docx_writer import save_docx_file
 from easy_saga.core.episode.script.editing.fdx_writer import save_fdx_file, write_fdx_text
 from easy_saga.core.episode.script.editing.odt_writer import save_odt_file
-from easy_saga.core.episode.script.editing.rtf_writer import save_rtf_file
 from easy_saga.core.episode.script.editing.plain_text_writer import (
     save_markdown_file,
     save_plain_text_file,
     write_plain_text,
 )
+from easy_saga.core.episode.script.editing.rtf_writer import save_rtf_file
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, build_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.script_line import TextRun

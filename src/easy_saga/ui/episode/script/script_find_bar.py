@@ -12,7 +12,6 @@ format of the letters it replaces. Only in the editor: the original text cannot 
 """
 
 import sys
-
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
@@ -32,16 +31,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from easy_saga.core.episode.script.line_types import list_editable_types
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.ui.common.color_theme import is_dark_palette
+from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.theme.active_theme import current_tokens
 from easy_saga.ui.common.theme.style_state import set_style_role
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.line_types import list_editable_types
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.ui.common.search_field import SearchField
-from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.episode.script.editor.editor_document import replace_document_ranges
-from easy_saga.ui.common.line_type_presentation import build_type_icon, get_type_name
 
 _REFRESH_DELAY_MILLISECONDS = 150  # after the text changed: typing stays fluid in long scripts
 _SEARCH_FIELD_WIDTH = 220

@@ -33,17 +33,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.core.application.sound_library.file_name_words import cut_pieces
 from easy_saga.core.application.sound_library.library_index import needs_analysis
 from easy_saga.core.application.sound_library.library_scan import LibraryFolder, LibrarySound, SoundAnalysis
-from easy_saga.core.application.sound_library.file_name_words import cut_pieces
 from easy_saga.core.application.sound_library.sound_tagging import SoundTagging, make_correction
-from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.application.sound_library.tag_corrections import TagCorrection
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.ui.application.sound_library.library_content import LibraryContent
 from easy_saga.ui.application.sound_library.library_folder_drop import get_dropped_library_folders
-from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.application.sound_library.library_folder_tree import LibraryFolderTree
 from easy_saga.ui.application.sound_library.library_folders_setting import (
     add_library_folder,
@@ -54,17 +51,20 @@ from easy_saga.ui.application.sound_library.library_sound_list import LibrarySou
 from easy_saga.ui.application.sound_library.reaper_export import export_to_reaper
 from easy_saga.ui.application.sound_library.sound_analysis_dialog import SoundAnalysisDialog
 from easy_saga.ui.application.sound_library.sound_analysis_queue import SoundAnalysisQueue
+from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
+from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
+from easy_saga.ui.common.audio_block import install_space_to_play
+from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.file_drop import FileDrop
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.sound_analysis_settings import (
     get_analysis_model_names,
     get_fusion_settings,
     get_user_glossary,
 )
-from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
-from easy_saga.ui.application.sound_library.tag_edit_dialog import TagEditDialog
 from easy_saga.ui.common.sound_models import are_sound_models_downloaded
-from easy_saga.ui.common.audio_block import install_space_to_play
-from easy_saga.ui.common.audio_player_block import AudioPlayerBlock
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import build_separator, set_style_role, set_text_role
 from easy_saga.ui.common.window_display import show_in_front

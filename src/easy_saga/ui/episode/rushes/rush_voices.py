@@ -22,7 +22,7 @@ from easy_saga.ui.common.ai_models import (
     get_shared_voice_embedder,
     record_model_speed,
 )
-from easy_saga.ui.common.background_queue import CancellableTaskQueue, CancelCheck
+from easy_saga.ui.common.background_queue import CancelCheck, CancellableTaskQueue
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
 
 _shared_voices: "RushVoices | None" = None

@@ -8,9 +8,9 @@ from dialog_matching_fixtures import EXCLUSION_DIALOGS, LUCS_TAKES, _dialog_line
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.rushes.dialog_coverage import measure_dialog_coverage
 from easy_saga.core.episode.rushes.dialog_matching import (
+    MatchingSettings,
     find_similar_clips,
     link_clips_to_dialogs,
-    MatchingSettings,
     measure_similarity,
     normalize_words,
 )

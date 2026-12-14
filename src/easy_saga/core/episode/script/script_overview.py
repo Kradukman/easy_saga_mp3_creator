@@ -88,7 +88,8 @@ def list_scenes(analyzed_script: AnalyzedScript) -> list[ScriptScene]:
     script_lines = analyzed_script.loaded_script.lines
     return [
         ScriptScene(script_lines[line_index].text.strip(), line_index, end_line_index)
-        for line_index, end_line_index in zip(heading_line_indexes, end_line_indexes)
+        # No heading: no scene, though the script's end is in `end_line_indexes`.
+        for line_index, end_line_index in zip(heading_line_indexes, end_line_indexes, strict=False)
     ]
 
 

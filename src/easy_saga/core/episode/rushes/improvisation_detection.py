@@ -27,8 +27,8 @@ from dataclasses import replace
 
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import ImprovisationRules
+from easy_saga.core.common.vectors import dot
 from easy_saga.core.episode.rushes.dialog_matching import normalize_words
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import (
     NOT_TAKE_KINDS,
     ClipLink,
@@ -38,7 +38,7 @@ from easy_saga.core.episode.rushes.rush_transcript import (
     is_outtake,
     resolve_clip_link,
 )
-from easy_saga.core.common.vectors import dot
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 # The meaning margin was measured on the example: "Comment c'est possible ?" +0.14; "C'est bon pour toi ?" (talk) +0.07.
 # Words of the work said between takes (normalized: no accents, lower case, words split at apostrophes).

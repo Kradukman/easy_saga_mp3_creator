@@ -8,11 +8,11 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, normalize_words
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.ai_models import get_matching_settings
+from easy_saga.ui.common.dialogs_table import build_dialogs_table
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.common.theme.style_state import set_primary_buttons
-from easy_saga.ui.common.dialogs_table import build_dialogs_table
 
 
 class DialogPickerDialog(QDialog):

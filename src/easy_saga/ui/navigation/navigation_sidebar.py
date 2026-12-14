@@ -33,27 +33,27 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QAbstractItemView, QMenu, QTreeView
 
+from easy_saga.core.episode.script.loading.script_loader import is_supported_script_file
 from easy_saga.ui.common.context_menu import show_menu
 from easy_saga.ui.common.docking.area_titles import get_area_title
 from easy_saga.ui.common.file_drop import list_local_dropped_paths
-from easy_saga.ui.common.theme.style_state import set_style_state
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.core.episode.script.loading.script_loader import is_supported_script_file
 from easy_saga.ui.common.navigation_element_drag import read_dragged_element, start_element_drag
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.theme.style_state import set_style_state
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,
-    SCENES_ELEMENT_KEY,
     CHARACTERS_PAGE_KEY,
-    NAVIGATION_ELEMENTS,
     EPISODE_LEVEL,
+    NAVIGATION_ELEMENTS,
     PROJECT_LEVEL,
+    SCENES_ELEMENT_KEY,
     SCRIPT_LEVEL,
     SCRIPT_SECTION_KEY,
     NavigationLayout,
     Placement,
-    build_scene_page_key,
     build_episode_element_page_key,
     build_episode_page_key,
+    build_scene_page_key,
     get_element_title,
     get_episode_id,
     get_navigation_element,

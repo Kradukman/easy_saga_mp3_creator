@@ -11,11 +11,11 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QMessageBox, QStackedWidget
 
 from easy_saga.core.episode.montage.plugin_chains import EpisodeChains
+from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
+from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.script_overview import list_sound_design_texts
 from easy_saga.core.project.project_model import Episode, build_empty_episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
-from easy_saga.core.episode.script.character_suggestions import ProjectNameKnowledge
-from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.ui.episode.episode_page import SECTIONS, EpisodePage, TabMenuExtender
 from easy_saga.ui.episode.episode_tag_context import ProjectIdentity, ProjectIdentityReader, build_tag_context
 from easy_saga.ui.episode.script.script_tab import ScriptTab

@@ -17,9 +17,9 @@ from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.i18n import LanguageManager
 from easy_saga.ml.model_result_cache import CachingLabelReranker, CachingTextEmbedder, ModelResultCache
 from easy_saga.ui.common.ai_models import SharedAiModels
+from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_name
 from easy_saga.ui.episode.script import ai_refinement_controller as ai_refinement_module
 from easy_saga.ui.episode.script.editor.element_type_gutter import GUTTER_WIDTH
-from easy_saga.ui.common.line_type_presentation import get_type_color, get_type_name
 from easy_saga.ui.episode.script.script_tab import ScriptTab
 from easy_saga.ui.episode.script.script_view_selector import SCRIPT_VIEW
 from script_tab_fixtures import (

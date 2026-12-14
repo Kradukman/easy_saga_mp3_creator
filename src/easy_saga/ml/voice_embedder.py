@@ -12,8 +12,8 @@ import numpy
 import sherpa_onnx
 
 from easy_saga.audio.speech_audio import SPEECH_SAMPLE_RATE, read_speech_audio
-from easy_saga.ml.speech_transcriber import CancelCheck, TranscriptionCancelledError
 from easy_saga.core.common.vectors import normalize_rows
+from easy_saga.ml.speech_transcriber import CancelCheck, TranscriptionCancelledError
 
 ProgressCallback = Callable[[int], None]  # percent done
 ClipTimes = tuple[float, float]  # (start, end) in seconds

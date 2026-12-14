@@ -9,7 +9,6 @@ while real characters, who speak again and again, make their style win.
 from collections import Counter
 from dataclasses import dataclass
 
-from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.analysis.character_cue_parsing import (
     INLINE_SEPARATORS,
     CharacterCue,
@@ -21,12 +20,13 @@ from easy_saga.core.episode.script.analysis.cue_filtering import (
     find_main_names,
     keep_real_cues,
 )
-from easy_saga.core.episode.script.script_line import ScriptLine
 from easy_saga.core.episode.script.analysis.script_line_markers import (
     find_multiline_direction_lines,
     is_scene_heading,
     looks_like_direction,
 )
+from easy_saga.core.episode.script.name_matching import name_key
+from easy_saga.core.episode.script.script_line import ScriptLine
 
 # A minor character's speech above the first main cue (the opening "Voix Off"): at most this many lines.
 _LARGEST_MINOR_SPEECH_LINES = 4

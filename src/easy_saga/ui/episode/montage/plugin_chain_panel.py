@@ -16,8 +16,8 @@ from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QLabel, QMenu, QVBoxLayout, QWidget
 
-from easy_saga.core.reaper.reaper_presets import ReaperPreset
 from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import ReaperPreset
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.tables.data_table import DataTable

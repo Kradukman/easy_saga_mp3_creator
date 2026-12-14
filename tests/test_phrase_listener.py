@@ -7,9 +7,9 @@ joined, stop finishing what was said, cancel dropping it, a silent microphone, n
 import numpy
 import pytest
 
+from dictation_fakes import LAST_PIECE, PIECE, WHOLE_PHRASE, FakeMicrophone, install_fake_speech, say
 from easy_saga.ui.common import phrase_listener as phrase_listener_module
 from easy_saga.ui.common.phrase_listener import PhraseListener
-from dictation_fakes import LAST_PIECE, PIECE, WHOLE_PHRASE, FakeMicrophone, install_fake_speech, say
 
 
 @pytest.fixture

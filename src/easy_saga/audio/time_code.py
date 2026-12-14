@@ -22,7 +22,7 @@ def parse_time_code(text: str) -> float | None:
     if larger_parts and float(seconds_part) >= 60:
         return None  # "1:75" is not a time code
     seconds = float(seconds_part)
-    for unit_seconds, part in zip((60, 3600), reversed(larger_parts)):
+    for unit_seconds, part in zip((60, 3600), reversed(larger_parts), strict=False):
         seconds += int(part) * unit_seconds
     return seconds
 

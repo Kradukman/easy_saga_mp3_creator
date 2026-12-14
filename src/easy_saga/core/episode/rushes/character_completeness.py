@@ -14,8 +14,8 @@ from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.episode.rushes.dialog_matching import normalize_words
 from easy_saga.core.episode.rushes.dialog_parts import count_covered_words
 from easy_saga.core.episode.rushes.dialog_takes import list_takes_by_dialog
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 
 
 @dataclass(frozen=True)

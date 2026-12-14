@@ -13,11 +13,11 @@ Up / Down move between suggestions, Return answers "Setup"; the mouse works as u
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import SetupSuggestion
 from easy_saga.ui.common.keyboard_row import KeyboardAnswerRow, focus_row
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
+from easy_saga.ui.common.retranslation import follow_changes
 
 
 class RecordingSetupPanel(QWidget):

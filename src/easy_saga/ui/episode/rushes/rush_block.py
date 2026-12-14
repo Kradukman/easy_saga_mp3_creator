@@ -264,7 +264,7 @@ def _list_clips_of_voice(transcript: RushTranscript, voice: int) -> list[tuple[f
     """The (start, end) of the voice's clips, the longest first (the clearest to recognise a voice)."""
     clips = [
         (segment.start_seconds, segment.end_seconds)
-        for segment, clip_marks in zip(transcript.segments, transcript.clip_marks)
+        for segment, clip_marks in zip(transcript.segments, transcript.clip_marks, strict=True)
         if clip_marks.voice == voice
     ]
     return sorted(clips, key=lambda clip: clip[0] - clip[1])

@@ -2,7 +2,7 @@
 
 import pytest
 
-from easy_saga.core.common.text_folding import slice_words, split_words_with_spans, fold_accents, fold_text, split_words
+from easy_saga.core.common.text_folding import fold_accents, fold_text, slice_words, split_words, split_words_with_spans
 
 
 def test_fold_accents_keeps_the_case():

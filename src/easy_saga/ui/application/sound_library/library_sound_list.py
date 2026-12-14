@@ -18,8 +18,8 @@ from easy_saga.core.application.sound_library.sound_tagging import SoundTagging
 from easy_saga.ui.application.sound_library.analyze_action import add_analyze_action
 from easy_saga.ui.application.sound_library.library_sound_drag import build_library_sounds_mime_data
 from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.ui.common.theme.active_theme import current_tokens
 
 _NAME_COLUMN, _TAGS_COLUMN, _FORMAT_COLUMN, _SIZE_COLUMN, _SUBFOLDER_COLUMN = range(5)

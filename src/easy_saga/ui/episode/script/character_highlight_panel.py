@@ -20,14 +20,14 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.color_choice import ColorMenu
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.character_menu import add_character_actions
 from easy_saga.core.episode.script.character_highlight import assign_highlight_colors
+from easy_saga.ui.common.character_menu import add_character_actions
+from easy_saga.ui.common.color_choice import ColorMenu
 from easy_saga.ui.common.color_icons import build_empty_icon
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon, load_slot_colors
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField, filter_list_items
 
 _SWATCH_SIZE = 12

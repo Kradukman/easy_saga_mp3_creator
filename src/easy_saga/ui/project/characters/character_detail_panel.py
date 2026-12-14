@@ -7,14 +7,13 @@ in the tree shows only its lines. Double-click a line to open its episode on it.
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
 from PySide6.QtWidgets import QAbstractItemView, QLabel, QTableView, QVBoxLayout, QWidget
 
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
 from easy_saga.ui.common.collapsible_section import CollapsibleSection
 from easy_saga.ui.common.recording_setup_panel import RecordingSetupPanel
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
+from easy_saga.ui.common.theme import spacing, style_state
 
 _EPISODE_COLUMN, _SETUP_COLUMN, _MARKERS_COLUMN, _LINE_COLUMN = range(4)
 _EPISODE_COLUMN_WIDTH = 120

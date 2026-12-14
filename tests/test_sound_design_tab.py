@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QWidget
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.sound_design.library_sound_ranking import LibrarySearch
 from easy_saga.core.episode.sound_design.sound_recommendations import CueRecommendations, RecommendedSound
-from easy_saga.ui.episode.sound_design import proposals_source as proposals_source_module
 from easy_saga.ui.application.sound_library.library_sound_drag import build_library_sounds_mime_data
+from easy_saga.ui.episode.sound_design import proposals_source as proposals_source_module
 from easy_saga.ui.episode.sound_design.library_recommender import LibraryRecommender
 from easy_saga.ui.episode.sound_design.sound_cue_tree import COUNT_COLUMN
 from easy_saga.ui.episode.sound_design.sound_design_tab import SoundDesignTab

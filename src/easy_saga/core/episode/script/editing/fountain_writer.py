@@ -18,8 +18,8 @@ from pathlib import Path
 
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.script.analysis.direction_classification import classify_direction_text
-from easy_saga.core.episode.script.line_types import get_line_type
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
+from easy_saga.core.episode.script.line_types import get_line_type
 from easy_saga.core.episode.script.script_line import TextRun
 
 # Emphasis markers, outermost first (closed in reverse order), and the escape of a real marker character.

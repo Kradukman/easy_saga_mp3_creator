@@ -28,6 +28,7 @@ from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
 
+from easy_saga.core.common.text_folding import fold_text
 from easy_saga.core.episode.montage.montage_model import (
     MontageFolder,
     MontageNames,
@@ -56,7 +57,6 @@ from easy_saga.core.episode.montage.reaper_fx_reading import list_effect_opening
 from easy_saga.core.episode.montage.reaper_project import write_montage_tracks
 from easy_saga.core.episode.montage.reaper_project_tidying import find_characters_folder
 from easy_saga.core.episode.montage.script_places import ScriptPlace, match_place
-from easy_saga.core.common.text_folding import fold_text
 from easy_saga.core.reaper.reaper_envelopes import (
     CONTAINER_PARAMETER_COUNT,
     EFFECT_BYPASSED,

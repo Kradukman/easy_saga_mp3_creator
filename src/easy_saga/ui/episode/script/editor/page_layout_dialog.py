@@ -23,18 +23,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.accessible_names import link_form_labels
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
-from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.editing.page_layouts import (
-    LAYOUT_SAMPLE_ELEMENTS,
     LAID_OUT_TYPES,
+    LAYOUT_SAMPLE_ELEMENTS,
     ElementPageFormat,
     ScriptPageLayout,
 )
+from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.line_type_presentation import get_type_name
+from easy_saga.ui.common.theme import spacing, style_state
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
@@ -112,7 +111,7 @@ class PageLayoutDialog(QDialog):
             self.tr("Underline"),
             self.tr("Tag"),
         ]
-        for column_label, column_title in zip(self._column_labels, column_titles):
+        for column_label, column_title in zip(self._column_labels, column_titles, strict=True):
             column_label.setText(column_title)
         for row_key, row_label in self._row_labels.items():
             is_speech_direction_row = row_key == _SPEECH_DIRECTION_ROW_KEY

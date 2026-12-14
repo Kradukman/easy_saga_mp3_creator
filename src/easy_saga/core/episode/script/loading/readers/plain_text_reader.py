@@ -8,6 +8,7 @@ first word would have fitted at the end of the line above is marked `continues_p
 analysis joins the paragraph back (`paragraph_joining`).
 """
 
+import itertools
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -58,7 +59,7 @@ def _mark_hard_wrapped_lines(script_lines: list[ScriptLine]) -> list[ScriptLine]
     if wrap_width is None:
         return script_lines
     marked_lines = script_lines[:1]
-    for previous_line, script_line in zip(script_lines, script_lines[1:]):
+    for previous_line, script_line in itertools.pairwise(script_lines):
         if _is_cut_from(previous_line, script_line, wrap_width):
             script_line = replace(script_line, continues_previous_line=True)
         marked_lines.append(script_line)

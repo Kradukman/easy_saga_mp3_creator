@@ -9,12 +9,12 @@ library shows the new tags without a new analysis; new words need the sounds to 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
-    QPlainTextEdit,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPlainTextEdit,
     QRadioButton,
     QSlider,
     QSpinBox,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from easy_saga.core.application.sound_library.sound_tag_fusion import FusionMode
 from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.sound_analysis_settings import (
     get_fusion_settings,
     get_glossary_text,
@@ -32,7 +33,6 @@ from easy_saga.ui.common.sound_analysis_settings import (
     set_glossary_text,
     set_own_words,
 )
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.common.theme.style_state import set_text_role
 

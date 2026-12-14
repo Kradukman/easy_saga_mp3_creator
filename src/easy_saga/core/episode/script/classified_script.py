@@ -2,10 +2,10 @@
 
 from dataclasses import dataclass, field
 
+from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 from easy_saga.core.episode.script.line_types import is_cue_type, is_dialog_type, is_scene_heading_type
 from easy_saga.core.episode.script.loaded_script import LoadedScript
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.analysis.script_format_profile import ScriptFormatProfile
 
 
 @dataclass(frozen=True)

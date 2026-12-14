@@ -17,9 +17,25 @@ import shutil
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
-from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.common.file_writing import write_json_atomically
+from easy_saga.core.episode.montage.plugin_chains import PluginChain
+from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
+from easy_saga.core.episode.script.analysis.script_analyzer import RULES_VERSION, classify_again
+from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
+from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
+from easy_saga.core.episode.script.editing.page_layouts import (
+    DEFAULT_LAYOUT_KEY,
+    page_layout_from_json,
+    page_layout_to_json,
+)
+from easy_saga.core.episode.script.loaded_script import LoadedScript
+from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
+from easy_saga.core.episode.script.text_format import episode_formatting_from_json, episode_formatting_to_json
+from easy_saga.core.episode.sound_design.sound_recommendations import (
+    sound_recommendations_from_json,
+    sound_recommendations_to_json,
+)
 from easy_saga.core.project.analyzed_script_json import (
     AnalyzedScriptJsonError,
     analysis_from_json,
@@ -37,29 +53,13 @@ from easy_saga.core.project.project_model import (
     ProjectCharacter,
     RecordingSetup,
 )
-from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
-from easy_saga.core.episode.sound_design.sound_recommendations import (
-    sound_recommendations_from_json,
-    sound_recommendations_to_json,
-)
 from easy_saga.core.project.transcript_storage import (
     delete_removed_transcript_files,
     read_rush_transcripts,
     rush_transcripts_to_json,
     write_transcript_files,
 )
-from easy_saga.core.episode.script.character_identity import character_decisions_from_json, character_decisions_to_json
-from easy_saga.core.episode.script.script_structure import structure_decisions_from_json, structure_decisions_to_json
-from easy_saga.core.episode.script.text_format import episode_formatting_from_json, episode_formatting_to_json
-from easy_saga.core.episode.script.analysis.script_analyzer import RULES_VERSION, classify_again
-from easy_saga.core.episode.script.analysis.type_corrections import type_corrections_from_json, type_corrections_to_json
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.loaded_script import LoadedScript
-from easy_saga.core.episode.script.editing.page_layouts import (
-    DEFAULT_LAYOUT_KEY,
-    page_layout_from_json,
-    page_layout_to_json,
-)
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 
 FORMAT_VERSION = 1
 PROJECT_FOLDER_SUFFIX = ".esaga"

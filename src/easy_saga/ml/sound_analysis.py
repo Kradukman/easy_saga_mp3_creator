@@ -61,7 +61,7 @@ def analyze_sound(
     tagger_scores = _keep_best(tagger.score(tagger_samples))
     sound_vector = clap_model.embed_audio(read_mono_audio(sound_path, CLAP_SAMPLE_RATE))
     word_vectors = numpy.array(word_embedder.embed(vocabulary), dtype=numpy.float32)
-    clap_scores = _keep_best(dict(zip(vocabulary, (word_vectors @ sound_vector).tolist())))
+    clap_scores = _keep_best(dict(zip(vocabulary, (word_vectors @ sound_vector).tolist(), strict=True)))
     return SoundModelScores(
         tagger_scores=tagger_scores,
         clap_scores=clap_scores,
@@ -81,7 +81,7 @@ def _score_labels_against_name(
     label_vectors = numpy.array(word_embedder.embed(labels), dtype=numpy.float32)
     name_vectors = numpy.array(word_embedder.embed(name_texts), dtype=numpy.float32)
     best_similarities = (label_vectors @ name_vectors.T).max(axis=1)
-    return dict(zip(labels, best_similarities.tolist()))
+    return dict(zip(labels, best_similarities.tolist(), strict=True))
 
 
 def _keep_best(label_scores: dict[str, float]) -> dict[str, float]:

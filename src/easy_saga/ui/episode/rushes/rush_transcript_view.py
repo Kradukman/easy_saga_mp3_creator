@@ -23,15 +23,15 @@ from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
-from easy_saga.ui.common.theme.active_theme import current_tokens
+from easy_saga.ui.common.take_colors import get_take_colors_notifier
 from easy_saga.ui.common.take_kind_presentation import (
     get_take_kind_icon,
     get_take_kind_name,
     list_kind_choices,
 )
+from easy_saga.ui.common.theme.active_theme import current_tokens
 
 START_COLUMN, END_COLUMN, TEXT_COLUMN, VOICE_COLUMN, KIND_COLUMN, DIALOG_COLUMN = range(6)
 _VISIBLE_ROWS = 6

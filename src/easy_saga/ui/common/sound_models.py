@@ -7,7 +7,6 @@ user's words are turned into vectors once on this computer, not at each analysis
 from dataclasses import dataclass
 from pathlib import Path
 
-
 from easy_saga.core.application.sound_library.file_name_words import NameWords
 from easy_saga.core.application.sound_library.library_scan import LibrarySound, SoundAnalysis
 from easy_saga.ml.clap_model import ClapModel

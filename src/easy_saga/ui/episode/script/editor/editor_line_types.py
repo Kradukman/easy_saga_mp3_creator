@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QTextBlock, QTextBlockFormat, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QTextEdit
 
+from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
 from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_next_inline_type,
     get_next_selection_type,
@@ -22,7 +23,6 @@ from easy_saga.core.episode.script.editing.element_type_navigation import (
     get_origin_type,
     get_type_after_return,
 )
-from easy_saga.core.episode.script.editing.dictation_commands import DictatedLine
 from easy_saga.core.episode.script.line_types import SPEECH_TYPE, get_line_type, is_dialog_type, is_direction_type
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.ui.episode.script.editor.editor_block_properties import (

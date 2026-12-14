@@ -34,7 +34,6 @@ from easy_saga.core.episode.rushes.dialog_matching import measure_similarity, no
 from easy_saga.core.episode.rushes.dialog_parts import find_dialog_part
 from easy_saga.core.episode.rushes.improvisation_detection import TextsEmbedder
 
-
 # Given the lines linked before the exchanges and the dialogs (items), how a line's part is chosen.
 PartChooserMaker = Callable[[tuple["AlignedLine", ...], list[FinishScriptItem]], PartChooser]
 # Given the same, the character of each heard line's voice (for the gaps).
@@ -535,7 +534,9 @@ def _build_linked_lines(context: _AlignmentContext, link: _Link, status: Alignme
     start_seconds, end_seconds = linked_segments[0].start_seconds, linked_segments[-1].end_seconds
     lengths = [len(dialog.spoken_text) for dialog in dialogs]
     lines = []
-    for dialog, dialog_start, dialog_end in zip(dialogs, *_share_time(start_seconds, end_seconds, lengths)):
+    for dialog, dialog_start, dialog_end in zip(
+        dialogs, *_share_time(start_seconds, end_seconds, lengths), strict=True
+    ):
         part = link.part if len(dialogs) == 1 else None
         lines.append(
             AlignedLine(

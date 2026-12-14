@@ -12,24 +12,24 @@ from pathlib import Path
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
 
-from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats
-from easy_saga.ui.common.docking.area_stack import AreaStack
-from easy_saga.ui.common.docking.page_buttons import add_docking_action
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.episode_selection import EpisodeSelection
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.montage.montage_sound_cues import list_montage_sound_cues
 from easy_saga.core.episode.montage.script_places import list_place_lines, list_places
 from easy_saga.core.episode.rushes.script_dialogs import list_dialog_lines
+from easy_saga.core.episode.script.script_overview import CharacterStats, compute_character_stats
 from easy_saga.core.project.project_characters import map_actor_ids_by_speaker
 from easy_saga.core.project.project_model import Episode
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.area_stack import AreaStack
+from easy_saga.ui.common.docking.page_buttons import add_docking_action
+from easy_saga.ui.common.episode_selection import EpisodeSelection
 from easy_saga.ui.common.navigation_element_drag import (
     SECTION_KEY_PREFIX,
     ElementDragStarter,
     ElementDropTarget,
     build_section_key,
 )
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.episode.episode_preparation import EpisodePreparation
 from easy_saga.ui.episode.finish.finish_section import FinishSection
 from easy_saga.ui.episode.montage.montage_section import MontageSection

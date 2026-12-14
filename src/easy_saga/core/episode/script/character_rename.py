@@ -7,10 +7,10 @@ style of the script (a name written in capitals stays in capitals).
 
 from dataclasses import replace
 
-from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 from easy_saga.core.episode.script.character_identity import CharacterDecisions
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.line_types import is_cue_type
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
 
 
 def rename_in_text(text: str, old_name: str, new_name: str) -> str:

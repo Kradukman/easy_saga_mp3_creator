@@ -16,9 +16,9 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication, QObject, Signal
 from PySide6.QtWidgets import QWidget
 
-from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout
 from easy_saga.core.episode.script.line_types import is_cue_type
+from easy_saga.core.episode.script.name_matching import name_key
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, TextFormat
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups

@@ -65,7 +65,7 @@ def find_multiline_direction_lines(lines: tuple[ScriptLine, ...]) -> set[int]:
     line that closes it. A blank line, or no closing within a few lines, means it was a typo: no direction.
     """
     direction_line_indexes: set[int] = set()
-    for line_index, script_line in enumerate(lines):
+    for line_index in range(len(lines)):
         if line_index in direction_line_indexes:
             continue
         closing_line_index = _find_closing_line_index(lines, line_index)

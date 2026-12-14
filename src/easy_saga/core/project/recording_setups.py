@@ -13,8 +13,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from easy_saga.core.common.text_folding import fold_accents
-from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
+from easy_saga.core.episode.script.classified_script import AnalyzedScript
 from easy_saga.core.episode.script.line_types import is_dialog_type, is_indication_type
+from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
+from easy_saga.core.project.project_characters import EpisodeCharacterSummary, find_project_character
 from easy_saga.core.project.project_model import (
     SETUP_ID_PREFIX,
     Project,
@@ -22,8 +24,6 @@ from easy_saga.core.project.project_model import (
     RecordingSetup,
     build_new_id,
 )
-from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.core.episode.script.script_structure import Speech, build_script_structure
 
 # A marker seen this many times for a character is suggested even if it is not a usual setup word.
 _MIN_REPEATED_MARKER_LINES = 2
@@ -182,7 +182,7 @@ def suggest_recording_setups(
     decided_markers.update(character.staging_markers)
     suggestions_by_marker: dict[str, SetupSuggestion] = {}
     for character_line in character_lines:
-        for marker, marker_text in zip(character_line.markers, character_line.marker_texts):
+        for marker, marker_text in zip(character_line.markers, character_line.marker_texts, strict=True):
             if marker in decided_markers:
                 continue
             suggestion = suggestions_by_marker.get(marker)

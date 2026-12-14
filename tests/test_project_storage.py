@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import PluginChain
 from easy_saga.core.project.project_storage import (
     EPISODES_FOLDER_NAME,
@@ -16,6 +15,7 @@ from easy_saga.core.project.project_storage import (
     load_project,
     save_project,
 )
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from project_storage_fixtures import SCRIPT_TEXT, _build_project
 
 

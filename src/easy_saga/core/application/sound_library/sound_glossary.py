@@ -117,7 +117,7 @@ GENERIC_WORDS = frozenset(
         "the", "and", "with", "les", "des", "une", "aux", "pour", "avec", "sur", "sous", "dans", "par", "great",
         "good", "bad", "exact", "need", "job", "nojob", "nofun", "fun", "starv", "relig", "library", "folder",
         "file", "fichier", "dossier", "export", "render", "bounce", "wav", "aif", "aiff", "mp3", "flac", "ogg",
-        "wavs", "soundfx", "sounds", "samples", "sample",
+        "wavs", "soundfx", "samples", "sample",
     }
 )  # fmt: skip
 

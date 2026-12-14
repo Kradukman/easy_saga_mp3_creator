@@ -8,9 +8,9 @@ another one asks to merge them. The actor of a character is chosen in place too.
 
 from PySide6.QtCore import QMimeData, QModelIndex, Qt, Signal
 
-from easy_saga.ui.common.two_level_tree_model import ModelIndex, TwoLevelTreeModel
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter, RecordingSetup
+from easy_saga.ui.common.two_level_tree_model import ModelIndex, TwoLevelTreeModel
 
 NAME_COLUMN, DESCRIPTION_COLUMN, EPISODES_COLUMN, LINES_COLUMN, ACTOR_COLUMN = range(5)
 EDITABLE_COLUMNS = (NAME_COLUMN, DESCRIPTION_COLUMN)

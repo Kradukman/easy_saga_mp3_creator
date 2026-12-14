@@ -15,8 +15,8 @@ from easy_saga.audio.waveform_peaks import ProgressCallback, WaveformPeaks
 from easy_saga.audio.waveform_peaks_cache import get_waveform_peaks
 from easy_saga.ui.common.audio_block import get_waveform_cache_folder
 from easy_saga.ui.common.audio_file_drop import ask_audio_files, get_dropped_audio_paths
-from easy_saga.ui.common.file_drop import FileDrop
 from easy_saga.ui.common.background_task import BackgroundTask, ProgressSignals
+from easy_saga.ui.common.file_drop import FileDrop
 
 LAST_RUSH_FOLDER_SETTING = "rushes/last_folder"
 

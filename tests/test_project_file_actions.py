@@ -14,10 +14,9 @@ from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.history import list_versions
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.core.project.project_storage import ProjectFileError
-from easy_saga.ui.common import model_download
-from easy_saga.ui.common.configuration_files import get_personal_configuration_folder
+from easy_saga.ui.common import model_download, speech_transcription
 from easy_saga.ui.common.ai_models import set_automatic_analysis_enabled
-from easy_saga.ui.common import speech_transcription
+from easy_saga.ui.common.configuration_files import get_personal_configuration_folder
 from easy_saga.ui.episode.rushes.rush_transcript_panel import DONE
 from easy_saga.ui.navigation.navigation_layout import (
     ACTORS_PAGE_KEY,

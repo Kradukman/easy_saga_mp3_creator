@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy
+
 from easy_saga.core.common.vectors import normalize, normalize_rows
 
 SIMILAR_FOR_REMOVAL = 0.85

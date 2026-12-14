@@ -33,40 +33,40 @@ from PySide6.QtWidgets import (
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
 from easy_saga.core.common.file_writing import find_free_path, make_safe_file_stem, with_extension
-from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
-from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
-from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset
-from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlace, MontagePlan
-from easy_saga.core.episode.montage.script_places import PlaceLines
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
 from easy_saga.core.episode.montage.reaper_project import REAPER_PROJECT_EXTENSION, save_reaper_project
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.core.episode.montage.script_places import PlaceLines
 from easy_saga.core.episode.rushes.rush_gain import RushGain
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.reaper.au_factory_presets import list_au_factory_presets
+from easy_saga.core.reaper.reaper_plugins import ReaperPlugin
+from easy_saga.core.reaper.reaper_presets import ReaperPreset, find_preset
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_places_choices import MontagePlacesChoices, ask_places_choices, build_places_options
 from easy_saga.ui.common.montage_settings import (
     read_clip_fade_seconds,
     read_clip_margin_seconds,
-    read_is_sound_design_added,
     read_is_plugins_on_folders,
+    read_is_sound_design_added,
     read_montage_colors,
     save_is_plugins_on_folders,
     save_is_sound_design_added,
 )
+from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
+from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
 from easy_saga.ui.episode.montage.montage_takes_choices import MontageTakesChoices
 from easy_saga.ui.episode.montage.open_in_reaper_button import OpenInReaperButton
-from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
-from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 
 LAST_MONTAGE_FOLDER_SETTING = "montage/last_folder"
 _VERSION_FORMAT = "_v{0}"  # a montage generated again: "Episode 1_v2.rpp", "Episode 1_v3.rpp"…

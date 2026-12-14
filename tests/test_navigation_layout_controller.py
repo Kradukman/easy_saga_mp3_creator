@@ -4,8 +4,8 @@ the Customize dialog."""
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtWidgets import QApplication
 
 from easy_saga.ui.common.navigation_element_drag import build_element_mime_data, build_list_key, build_section_key
 from easy_saga.ui.navigation.navigation_layout import (

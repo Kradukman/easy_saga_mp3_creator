@@ -1,10 +1,10 @@
 """The Finish part of an episode file: the finished episode's audio, transcript, subtitles and tags."""
 
 import json
-
-import numpy
 from dataclasses import replace
 from pathlib import Path
+
+import numpy
 
 from easy_saga.audio.srt_file import SubtitleSegment
 from easy_saga.core.episode.finish.episode_tags import EpisodeTags

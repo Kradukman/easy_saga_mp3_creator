@@ -65,7 +65,20 @@ target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W"]
+# E, F, W: errors and style; UP: the syntax of the oldest Python supported; B: likely bugs; I: imports in order.
+select = ["E", "F", "W", "UP", "B", "I"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Defaults made by a call that are never changed: frozen dataclasses and Qt's empty model index.
+extend-immutable-calls = [
+    "PySide6.QtCore.QModelIndex",
+    "easy_saga.core.episode.montage.montage_model.MontageNames",
+    "easy_saga.core.episode.montage.montage_model.MontageOptions",
+    "easy_saga.core.episode.rushes.rush_gain.RushGain",
+    "easy_saga.core.episode.script.character_identity.CharacterDecisions",
+    "easy_saga.core.episode.script.character_suggestions.ProjectNameKnowledge",
+    "easy_saga.core.episode.script.script_structure.StructureDecisions",
+]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/test_fdx_reader.py" = ["E501"]  # a script file written as is (one long XML line)

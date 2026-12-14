@@ -4,9 +4,9 @@ import pytest
 from PySide6.QtGui import QColor
 
 from easy_saga.core.episode.rushes.rush_transcript import TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 from easy_saga.ui.common.take_colors import TakeColorFeature, save_are_take_colors_shared, save_take_color
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.take_kind_presentation import format_dialog_label, get_take_kind_icon
 
 

@@ -3,9 +3,9 @@
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QToolButton, QVBoxLayout, QWidget
 
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.core.episode.script.character_suggestions import SharedLineCandidate
 from easy_saga.ui.common.layout_helpers import remove_all_widgets
+from easy_saga.ui.common.retranslation import follow_changes
 
 
 class SharedLinesPanel(QWidget):

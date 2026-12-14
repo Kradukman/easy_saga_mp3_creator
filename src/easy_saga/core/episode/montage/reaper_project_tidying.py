@@ -30,6 +30,8 @@ from pathlib import Path
 
 from easy_saga.core.common.file_writing import find_free_path, format_file_date
 from easy_saga.core.common.text_folding import fold_text
+from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
+from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.reaper.reaper_folders import flatten_tree
 from easy_saga.core.reaper.reaper_project_reading import (
     ReaperItem,
@@ -40,8 +42,6 @@ from easy_saga.core.reaper.reaper_project_reading import (
     build_track_tree,
     rebuild_tracks,
 )
-from easy_saga.core.episode.script.name_matching import build_whole_word_pattern
-from easy_saga.core.project.project_model import ProjectCharacter
 
 REAPER_BACKUPS_FOLDER_NAME = "reaper_backups"
 _TIDIED_SUFFIX = " tidied"
@@ -346,7 +346,7 @@ class _Context:
     def _list_blocks(self, track_indexes: list[int]) -> list[list[tuple[int, ReaperItem]]]:
         """The clips of each track, those overlapping on it (a crossfade) in one block, every block in time order."""
         blocks: list[list[tuple[int, ReaperItem]]] = []
-        for track_order, track_index in enumerate(track_indexes):
+        for track_index in track_indexes:
             track_blocks: list[list[tuple[int, ReaperItem]]] = []
             for item in sorted(self.project.tracks[track_index].items, key=lambda item: item.position):
                 if track_blocks and item.position < _get_block_end(track_blocks[-1]) - _TIME_TOLERANCE_SECONDS:

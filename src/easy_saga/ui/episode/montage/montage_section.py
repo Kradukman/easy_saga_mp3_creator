@@ -13,21 +13,21 @@ from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from easy_saga.core.episode.montage.montage_model import MontagePlace
 from easy_saga.core.episode.montage.montage_projects import (
     forget_montage_project,
     remember_montage_project,
     replace_montage_project,
 )
+from easy_saga.core.episode.montage.plugin_chains import PluginChain, build_place_target
+from easy_saga.core.episode.montage.script_places import ScriptPlace
+from easy_saga.core.episode.script.script_overview import CharacterStats
+from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.common.docking.area_stack import AreaStack
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.docking.page_buttons import PageButtons
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.view_button_row import ViewButtonRow
-from easy_saga.core.episode.montage.montage_model import MontagePlace
-from easy_saga.core.episode.montage.plugin_chains import PluginChain, build_place_target
-from easy_saga.core.episode.montage.script_places import ScriptPlace
-from easy_saga.core.episode.script.script_overview import CharacterStats
-from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
 from easy_saga.ui.episode.montage.episode_plugin_chains import EpisodePluginChains
 from easy_saga.ui.episode.montage.mapping_tab import MappingTab
 from easy_saga.ui.episode.montage.montage_characters_tab import MontageCharactersTab

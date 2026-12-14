@@ -3,16 +3,16 @@
 import pytest
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import MontageColors, MontageNames, MontageOptions, TakesLayout
 from easy_saga.core.episode.montage.montage_plan import DIALOG_GAP_SECONDS, build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
-from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.episode.rushes.rush_gain import GainPassage, RushGain
 from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, RushTranscript, TakeKind
+from easy_saga.core.episode.rushes.script_dialogs import DialogLine
+from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.core.project.recording_setups import CharacterLine, EpisodeRecordingSetups
-from easy_saga.core.episode.rushes.take_kind_colors import DEFAULT_TAKE_KIND_COLORS
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 
 RUSH_PATH = "/rushes/day1.wav"
 DIALOGS = (

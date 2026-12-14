@@ -10,7 +10,6 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
 
 from easy_saga.audio.srt_file import SubtitleSegment
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.montage_model import MontagePlace, PlacesLayout, TakesLayout
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
 from easy_saga.core.episode.montage.reaper_backups import list_project_backups
@@ -19,12 +18,13 @@ from easy_saga.core.episode.rushes.rush_transcript import ClipLink, ClipMarks, R
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.core.project.project_model import ProjectCharacter
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.ui.common.montage_settings import (
     read_is_plugins_on_folders,
-    read_takes_layout,
     read_is_sound_design_added,
     read_montage_colors,
     read_places_layout,
+    read_takes_layout,
     save_clip_fade_seconds,
     save_clip_margin_seconds,
     save_is_sound_design_added,

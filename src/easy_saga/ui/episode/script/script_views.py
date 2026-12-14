@@ -14,11 +14,11 @@ from PySide6.QtCore import QObject, QPoint
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX
 from easy_saga.core.episode.script.character_highlight import find_next_cue_line
 from easy_saga.core.episode.script.editing.script_elements import build_script_elements
 from easy_saga.core.episode.script.proposed_names import list_proposed_place_names
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.navigation_element_drag import LIST_KEY_PREFIX
 from easy_saga.ui.common.text_scrolling import scroll_cursor_to_top_third
 from easy_saga.ui.episode.script.script_cursor_selection import ScriptCursorSelection
 from easy_saga.ui.episode.script.script_view_selector import (

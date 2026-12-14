@@ -14,8 +14,8 @@ from PySide6.QtWidgets import QMenu, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.plugin_chains import build_place_target
 from easy_saga.core.episode.montage.script_places import ScriptPlace
-from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import TableColumn
 from easy_saga.ui.episode.montage.episode_plugin_chains import EpisodePluginChains

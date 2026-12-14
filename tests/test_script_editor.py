@@ -8,8 +8,8 @@ from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT,
 from easy_saga.core.episode.script.editing.script_elements import InlineSegment, ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
-from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor import script_editor as script_editor_module
+from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 
 

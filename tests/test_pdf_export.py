@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from easy_saga.core.episode.script.loading.script_loader import load_script
 from easy_saga.core.episode.script.editing.page_layouts import BBC_RADIO_LAYOUT, US_PODCAST_LAYOUT
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
+from easy_saga.core.episode.script.loading.script_loader import load_script
 from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.text_format import FormatRun, TextFormat
 from easy_saga.ui.episode.script.editor.pdf_export import _build_page_layout, save_pdf_file

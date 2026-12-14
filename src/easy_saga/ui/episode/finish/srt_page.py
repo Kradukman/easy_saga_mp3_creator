@@ -17,13 +17,13 @@ from easy_saga.audio.srt_file import write_srt
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.finish.final_analysis import compute_final_signature
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
-from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.finish_script_items import list_finish_items
+from easy_saga.core.episode.finish.heard_voices import HeardVoices
 from easy_saga.core.episode.finish.subtitle_timing import build_srt_segments
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
 from easy_saga.core.episode.script.classified_script import AnalyzedScript
-from easy_saga.ui.common.audio_block import install_arrows_to_jump
 from easy_saga.ui.common.ai_models import get_text_embedder_maker, is_voice_model_downloaded
+from easy_saga.ui.common.audio_block import install_arrows_to_jump
 from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.finish_settings import read_is_grouping_quick_lines, read_timing_rules
 from easy_saga.ui.common.flow_layout import FlowLayout

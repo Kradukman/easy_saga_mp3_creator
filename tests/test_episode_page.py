@@ -5,7 +5,6 @@ from pathlib import Path
 
 import numpy
 import soundfile
-
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 

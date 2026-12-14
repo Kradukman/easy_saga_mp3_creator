@@ -20,21 +20,22 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
-from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
-from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
-from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
+from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.core.project.project_characters import CharacterAppearance
 from easy_saga.core.project.project_model import Actor, ProjectCharacter
 from easy_saga.core.project.recording_setups import CharacterLine, SetupSuggestion
-from easy_saga.core.episode.script.character_suggestions import SimilarNamePair
 from easy_saga.ui.common.character_menu import add_character_actions
+from easy_saga.ui.common.collapsible_section import CollapsibleSection
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.docking.dockable_area import DockableArea
+from easy_saga.ui.common.hint_label import build_hint_label
+from easy_saga.ui.common.remembered_splitter import remember_splitter_sizes
+from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.search_field import SearchField, SearchProxyModel
+from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
+from easy_saga.ui.common.tables.table_behavior import attach_table_behavior
+from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices
+from easy_saga.ui.common.theme import spacing, style_state
 from easy_saga.ui.project.characters.character_detail_panel import CharacterDetailPanel
 from easy_saga.ui.project.characters.project_characters_model import (
     ACTOR_COLUMN,
@@ -42,8 +43,6 @@ from easy_saga.ui.project.characters.project_characters_model import (
     LINES_COLUMN,
     ProjectCharactersModel,
 )
-from easy_saga.ui.common.collapsible_section import CollapsibleSection
-from easy_saga.ui.common.similar_names_panel import SimilarNamesPanel
 
 _DEFAULT_SPLITTER_SIZES = [650, 450]
 

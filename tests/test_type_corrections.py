@@ -3,7 +3,6 @@
 from pathlib import Path
 
 from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
-from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 from easy_saga.core.episode.script.analysis.type_corrections import (
     TypeCorrection,
     apply_type_corrections,
@@ -12,6 +11,7 @@ from easy_saga.core.episode.script.analysis.type_corrections import (
     type_corrections_from_json,
     type_corrections_to_json,
 )
+from easy_saga.core.episode.script.script_element_type import ScriptElementType as Type
 
 EXPLOSIONS_LINE = "(Explosions en fond, fuites partout)"
 SAMPLE_SCRIPT_TEXT = "\n".join(

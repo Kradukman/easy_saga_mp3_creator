@@ -7,10 +7,10 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness
+from easy_saga.ui.common.dialogs_table import build_dialogs_table
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
-from easy_saga.ui.common.dialogs_table import build_dialogs_table
 
 
 class MissingDialogsDialog(QDialog):

@@ -18,14 +18,12 @@ from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSplitter, QToolButton, QVBoxLayout, QWidget
 
-from easy_saga.ui.common.docking.dockable_area import DockableArea
-from easy_saga.ui.episode.script.script_pages import ScriptPages, ScriptTextArea
-from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
-from easy_saga.ui.common.theme import style_state
-from easy_saga.ui.common.theme import spacing
 from easy_saga.core.episode.script.loading.script_loader import SUPPORTED_SCRIPT_EXTENSIONS
+from easy_saga.ui.common.docking.dockable_area import DockableArea
 from easy_saga.ui.common.episode_selection import EpisodeSelection
+from easy_saga.ui.common.flow_layout import FlowLayout, build_control_group
 from easy_saga.ui.common.search_field import SearchField
+from easy_saga.ui.common.theme import spacing, style_state
 from easy_saga.ui.episode.script.character_review.character_overview import CharacterOverview
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.script_editor_toolbar import ScriptEditorToolbar
@@ -33,12 +31,13 @@ from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToo
 from easy_saga.ui.episode.script.format_scope_choice import FormatScopeChoice
 from easy_saga.ui.episode.script.line_dictation import LineDictation
 from easy_saga.ui.episode.script.live_typing import LiveTyping
-from easy_saga.ui.episode.script.script_dictation import ScriptDictation
 from easy_saga.ui.episode.script.playhead_follow import attach_playhead_follow
+from easy_saga.ui.episode.script.script_dictation import ScriptDictation
 from easy_saga.ui.episode.script.script_find_bar import ScriptFindBar
 from easy_saga.ui.episode.script.script_highlighter import ScriptHighlighter
 from easy_saga.ui.episode.script.script_navigator import ScriptNavigator
 from easy_saga.ui.episode.script.script_occurrence_table import ScriptOccurrenceTable
+from easy_saga.ui.episode.script.script_pages import ScriptPages, ScriptTextArea
 from easy_saga.ui.episode.script.script_text_view import ScriptTextView
 from easy_saga.ui.episode.script.script_view_selector import ScriptViewSelector
 

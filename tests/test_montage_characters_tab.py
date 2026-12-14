@@ -2,15 +2,15 @@
 
 from PySide6.QtCore import QSettings
 
-from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.core.episode.montage.plugin_chains import ChainTarget, EpisodeChains, PluginChain
 from easy_saga.core.episode.script.script_overview import CharacterStats
 from easy_saga.core.project.project_model import ProjectCharacter, RecordingSetup
 from easy_saga.core.project.recording_setups import EpisodeRecordingSetups
+from easy_saga.core.reaper.reaper_plugins import PluginKind, ReaperPlugin
 from easy_saga.ui.common.montage_settings import MONTAGE_REUSE_PLUGINS_SETTING
+from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING
 from easy_saga.ui.episode.montage.episode_plugin_chains import EpisodePluginChains
 from easy_saga.ui.episode.montage.montage_characters_tab import MontageCharactersTab
-from easy_saga.ui.common.reaper.reaper_settings import REAPER_RESOURCE_FOLDER_SETTING
 from main_window_fixtures import _build_window, _import_two_episodes
 from reaper_plugins_fixtures import write_resource_folder
 

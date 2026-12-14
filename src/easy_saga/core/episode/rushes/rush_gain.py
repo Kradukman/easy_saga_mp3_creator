@@ -5,6 +5,7 @@ else. A change adds to the gain of a span (cut at its edges), a reset brings a s
 are used to draw the waveform and to play the rush.
 """
 
+import itertools
 from dataclasses import dataclass
 
 import numpy
@@ -100,7 +101,7 @@ def _split_into_pieces(rush_gain: RushGain, start_seconds: float, end_seconds: f
             | {time for time in (start_seconds, end_seconds) if passage.start_seconds < time < passage.end_seconds}
         )
         pieces += [
-            GainPassage(cut_start, cut_end, passage.gain_db) for cut_start, cut_end in zip(cut_times, cut_times[1:])
+            GainPassage(cut_start, cut_end, passage.gain_db) for cut_start, cut_end in itertools.pairwise(cut_times)
         ]
     covered_start = start_seconds
     for passage in sorted(rush_gain.passages, key=lambda passage: passage.start_seconds):

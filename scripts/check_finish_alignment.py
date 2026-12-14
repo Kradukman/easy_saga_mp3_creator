@@ -27,15 +27,15 @@ from PySide6.QtCore import QCoreApplication
 from easy_saga.app import APPLICATION_NAME, ORGANIZATION_NAME
 from easy_saga.audio.srt_file import SubtitleSegment, read_srt, write_srt
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.episode.finish.finish_script_items import list_finish_items
-from easy_saga.core.episode.finish.transcript_alignment import AlignmentStatus, align_transcript
-from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
 from easy_saga.core.episode.finish.final_analysis import align_transcript_with, analyze_final_episode
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
-from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
-from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
-from easy_saga.ml.clap_model import ClapModel
+from easy_saga.core.episode.finish.finish_script_items import list_finish_items
 from easy_saga.core.episode.finish.heard_voices import HeardVoices, build_heard_voices
+from easy_saga.core.episode.finish.sound_listening import ClapSoundScorer
+from easy_saga.core.episode.finish.transcript_alignment import AlignmentStatus, align_transcript
+from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
+from easy_saga.core.episode.script.analysis.script_analyzer import analyze_script
+from easy_saga.ml.clap_model import ClapModel
 from easy_saga.ml.model_files import (
     CAMPPLUS_VOICES,
     CLAP_SOUND_MODEL,
@@ -43,11 +43,10 @@ from easy_saga.ml.model_files import (
     MULTILINGUAL_SPEECH,
     get_model_folder,
 )
+from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ml.text_embedder import TextEmbedder
 from easy_saga.ml.voice_embedder import VoiceEmbedder
-from easy_saga.ml.speech_transcriber import SpeechTranscriber
 from easy_saga.ui.common.ai_models import get_models_folder
-
 
 
 def _get_app_models_folder() -> Path:
@@ -62,7 +61,7 @@ def main() -> int:
     cache_folder = Path(arguments.cache_folder)
     cache_folder.mkdir(parents=True, exist_ok=True)
     shown_statuses = {AlignmentStatus(name) for name in arguments.show.split(",") if name}
-    pairs = list(zip(arguments.files[0::2], arguments.files[1::2]))
+    pairs = list(zip(arguments.files[0::2], arguments.files[1::2], strict=True))
     make_text_embedder = None
     if arguments.meaning:
         make_text_embedder = partial(TextEmbedder, get_model_folder(EMBEDDING_MODEL, Path(arguments.models_folder)))

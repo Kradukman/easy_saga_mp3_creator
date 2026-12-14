@@ -9,10 +9,10 @@ from easy_saga.core.episode.rushes.script_dialogs import (
     find_dialogs_of_speeches,
     list_dialog_lines,
 )
-from easy_saga.core.episode.script.script_structure import Speech
 from easy_saga.core.episode.script.character_identity import CharacterDecisions, apply_character_decisions
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement, analyze_script_elements
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
+from easy_saga.core.episode.script.script_structure import Speech
 
 
 def _shared_line_dialogs(decisions):

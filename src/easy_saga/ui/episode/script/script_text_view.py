@@ -15,12 +15,12 @@ from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QAction, QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QMenu, QPlainTextEdit, QTextEdit
 
-from easy_saga.ui.common.context_menu import show_menu
-from easy_saga.ui.common.text_view_selections import SelectionLayers
+from easy_saga.core.episode.script.analysis.type_corrections import USER_CORRECTION_RULE_NAME, snap_range_to_text
 from easy_saga.core.episode.script.character_highlight import HighlightRange
 from easy_saga.core.episode.script.classified_script import ClassifiedLine, ClassifiedSegment
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
-from easy_saga.core.episode.script.analysis.type_corrections import USER_CORRECTION_RULE_NAME, snap_range_to_text
+from easy_saga.ui.common.context_menu import show_menu
+from easy_saga.ui.common.text_view_selections import SelectionLayers
 from easy_saga.ui.episode.script.change_type_menu import build_change_type_menu
 from easy_saga.ui.episode.script.script_highlighter import build_highlight_selections
 
