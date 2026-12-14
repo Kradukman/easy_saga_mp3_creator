@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import QMenu, QTabBar, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.montage_sound_cues import list_montage_sound_cues
@@ -259,12 +259,11 @@ class EpisodePage(QWidget):
             return
         current_section = self.get_current_section()
         self._tab_sections = list(tab_sections)
-        self.section_tab_bar.blockSignals(True)
-        while self.section_tab_bar.count():
-            self.section_tab_bar.removeTab(0)
-        for _section in self._tab_sections:
-            self.section_tab_bar.addTab("")
-        self.section_tab_bar.blockSignals(False)
+        with QSignalBlocker(self.section_tab_bar):
+            while self.section_tab_bar.count():
+                self.section_tab_bar.removeTab(0)
+            for _section in self._tab_sections:
+                self.section_tab_bar.addTab("")
         self.retranslate()
         self.show_section(current_section)
 
@@ -287,9 +286,8 @@ class EpisodePage(QWidget):
         section = self.get_current_section()  # unchanged when the section is open elsewhere: brought to the front
         is_tab = section in self._tab_sections
         if is_tab:
-            self.section_tab_bar.blockSignals(True)
-            self.section_tab_bar.setCurrentIndex(self._tab_sections.index(section))
-            self.section_tab_bar.blockSignals(False)
+            with QSignalBlocker(self.section_tab_bar):
+                self.section_tab_bar.setCurrentIndex(self._tab_sections.index(section))
         # A tab bar of one tab is useless; when the shown section is a tree node, no tab would be right.
         self.section_tab_bar.setVisible(is_tab and len(self._tab_sections) > 1)
 

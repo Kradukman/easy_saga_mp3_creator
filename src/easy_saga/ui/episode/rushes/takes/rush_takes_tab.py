@@ -19,7 +19,7 @@ once; choosing a rush, a character or kinds only filters the table.
 from collections import Counter
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QComboBox, QLabel, QMenu, QSplitter, QVBoxLayout, QWidget
 
@@ -226,14 +226,13 @@ class RushTakesTab(DockableArea):
         self._show_count()
 
     def _fill_dialogs_combo(self) -> None:
-        self.dialogs_combo.blockSignals(True)
-        self.dialogs_combo.clear()
-        self.dialogs_combo.addItem(self.tr("All dialogs"), False)
-        if self._selection.dialogs:
-            chosen_text = self.tr("Chosen dialogs ({0})").format(len(self._selection.dialogs))
-            self.dialogs_combo.addItem(chosen_text, True)
-        self.dialogs_combo.setCurrentIndex(1 if self._are_dialogs_shown_alone else 0)
-        self.dialogs_combo.blockSignals(False)
+        with QSignalBlocker(self.dialogs_combo):
+            self.dialogs_combo.clear()
+            self.dialogs_combo.addItem(self.tr("All dialogs"), False)
+            if self._selection.dialogs:
+                chosen_text = self.tr("Chosen dialogs ({0})").format(len(self._selection.dialogs))
+                self.dialogs_combo.addItem(chosen_text, True)
+            self.dialogs_combo.setCurrentIndex(1 if self._are_dialogs_shown_alone else 0)
 
     def _on_character_chosen(self) -> None:
         self.takes_table.set_shown_speaker(self.get_chosen_speaker())
@@ -331,13 +330,12 @@ def _fill_combo(combo: QComboBox, all_text: str, items: list[tuple[str, str, int
     """ "All …" (data None), then each (name, data, count) as "name (count)"; the chosen data stays chosen when still
     there, else "All …". No signal: the caller applies the choice."""
     chosen_data = combo.currentData()
-    combo.blockSignals(True)
-    combo.clear()
-    combo.addItem(all_text, None)
-    for name, data, count in items:
-        combo.addItem(f"{name} ({count})", data)
-    combo.setCurrentIndex(max(0, combo.findData(chosen_data)) if chosen_data is not None else 0)
-    combo.blockSignals(False)
+    with QSignalBlocker(combo):
+        combo.clear()
+        combo.addItem(all_text, None)
+        for name, data, count in items:
+            combo.addItem(f"{name} ({count})", data)
+        combo.setCurrentIndex(max(0, combo.findData(chosen_data)) if chosen_data is not None else 0)
 
 
 def _is_takes_character(take: CharacterTake, speaker: str | None) -> bool:

@@ -6,7 +6,7 @@ what was not written yet is dropped. Switched off by the user, what was said is 
 line (Cmd+D), whose state the status text also says.
 """
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QHideEvent, QKeySequence
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
@@ -68,6 +68,5 @@ class LiveTyping(QWidget):
             self._show_state()  # refused: the status says why
 
     def _show_state(self) -> None:
-        self.toggle_button.blockSignals(True)
-        self.toggle_button.setChecked(self._dictation.is_livetyping())
-        self.toggle_button.blockSignals(False)
+        with QSignalBlocker(self.toggle_button):
+            self.toggle_button.setChecked(self._dictation.is_livetyping())

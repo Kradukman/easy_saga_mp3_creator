@@ -97,10 +97,9 @@ class ClipEditing(QObject):
     def move_clip(self, rush_path: Path, row: int, clip_text: str) -> None:
         """Move to another line…: the picker opens on the dialog closest to the clip's words."""
         dialog_lines = self._rushes_tab.dialog_linking.dialog_lines
-        dialog_picker = DialogPickerDialog(dialog_lines, clip_text, self._dialog_parent)
-        if dialog_picker.exec() and (chosen_dialog := dialog_picker.get_chosen_dialog()) is not None:
+        chosen_dialog = DialogPickerDialog.ask(dialog_lines, clip_text, self._dialog_parent)
+        if chosen_dialog is not None:
             self.link_clip(rush_path, row, chosen_dialog)
-        dialog_picker.deleteLater()
 
     def _set_text(self, clip_block: ClipBlock, text: str) -> None:
         self._edit(clip_block.rush_path, lambda transcript: with_segment_text(transcript, clip_block.row, text))

@@ -28,6 +28,7 @@ from easy_saga.core.episode.script.editing.script_export import (
     select_scene_elements,
 )
 from easy_saga.core.episode.script.text_format import TextFormat
+from easy_saga.ui.common.save_path_dialog import ask_save_path
 from easy_saga.ui.episode.script.editor.pdf_export import save_pdf_file
 from easy_saga.ui.episode.script.script_export_dialog import (
     CHARACTER,
@@ -128,15 +129,15 @@ class ScriptExportActions(QObject):
     def export_fountain(self) -> bool:
         """The whole script as a .fountain file (the imported file is never overwritten)."""
         self._exported_script.flush_pending_edits()
-        chosen_path, _selected_filter = QFileDialog.getSaveFileName(
+        script_path = ask_save_path(
             self._parent_widget,
             self.tr("Export script"),
-            str(self._get_default_export_path()),
+            self._get_default_export_path(),
             self.tr("Fountain scripts (*.fountain)"),
+            FOUNTAIN_EXTENSION,
         )
-        if not chosen_path:
+        if script_path is None:
             return False
-        script_path = with_extension(Path(chosen_path), FOUNTAIN_EXTENSION)
         if not self._write_file(script_path, FOUNTAIN_FORMAT, self._exported_script.list_current_elements()):
             return False
         self.export_path = str(script_path)

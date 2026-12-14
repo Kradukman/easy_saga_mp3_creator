@@ -261,12 +261,10 @@ class RushTranscriptPanel(QWidget):
         """Right-click ▸ Link to a dialog…: the picker opens on the dialog closest to the clip's words."""
         if self._transcript is None or not self._dialog_lines_by_index:
             return
-        dialog_picker = DialogPickerDialog(
-            tuple(self._dialog_lines_by_index.values()), self._transcript.segments[row].text, self
-        )
-        if dialog_picker.exec() and (chosen_dialog := dialog_picker.get_chosen_dialog()) is not None:
+        dialog_lines = tuple(self._dialog_lines_by_index.values())
+        chosen_dialog = DialogPickerDialog.ask(dialog_lines, self._transcript.segments[row].text, self)
+        if chosen_dialog is not None:
             self.link_to(row, chosen_dialog)
-        dialog_picker.deleteLater()
 
     def _show_clip_marks(self) -> None:
         if self._transcript is None:

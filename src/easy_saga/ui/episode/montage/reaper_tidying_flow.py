@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QMessageBox, QVBoxLayout, QWidget
 
 from easy_saga.core.common.file_writing import write_text_atomically
 from easy_saga.core.episode.montage.reaper_backups import back_up_reaper_project
@@ -28,8 +28,8 @@ from easy_saga.core.episode.montage.reaper_project_tidying import (
     plan_tidying,
 )
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject, read_reaper_project, write_reaper_project_text
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 
 
@@ -155,10 +155,7 @@ class AskedTracksDialog(QDialog):
             QCheckBox(self.tr("{0} (folder)").format(asked.name) if asked.is_folder else asked.name)
             for asked in asked_tracks
         ]
-        dialog_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        dialog_buttons.accepted.connect(self.accept)
-        dialog_buttons.rejected.connect(self.reject)
-        style_state.set_primary_buttons(dialog_buttons)
+        dialog_buttons = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(explanation_label)

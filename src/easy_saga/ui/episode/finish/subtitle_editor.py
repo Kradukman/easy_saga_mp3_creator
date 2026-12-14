@@ -4,7 +4,6 @@
 from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QDialog
 
 from easy_saga.core.episode.finish.final_subtitles import FinalSubtitles
 from easy_saga.core.episode.finish.finish_script_items import FinishScriptItem
@@ -85,9 +84,7 @@ class SubtitleEditor(QObject):
         """Choose the script line the row shows (a search over the script's dialogs and sounds)."""
         lines = tuple(DialogLine(item.line_index, item.speaker, "", item.shown_text) for item in self._script_items)
         row = self.subtitles.rows[row_index]
-        picker = DialogPickerDialog(lines, row.heard_text or row.text, self.table)
-        chosen_dialog = picker.get_chosen_dialog() if picker.exec() == QDialog.DialogCode.Accepted else None
-        picker.deleteLater()  # parented to the table: else one more hidden dialog stays for each pick
+        chosen_dialog = DialogPickerDialog.ask(lines, row.heard_text or row.text, self.table)
         if chosen_dialog is None:
             return
         chosen_line_index = chosen_dialog.line_index

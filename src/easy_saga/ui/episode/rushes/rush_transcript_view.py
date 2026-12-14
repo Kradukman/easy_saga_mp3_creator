@@ -15,8 +15,8 @@ import bisect
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
-from PySide6.QtCore import QModelIndex, Qt, Signal
-from PySide6.QtGui import QColor, QKeyEvent, QKeySequence, QPalette, QShortcut, QStandardItem
+from PySide6.QtCore import QModelIndex, Signal
+from PySide6.QtGui import QColor, QPalette, QStandardItem
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QMenu
 
 from easy_saga.audio.srt_file import SubtitleSegment
@@ -92,14 +92,9 @@ class RushTranscriptView(DataTable):
         self.add_row_actions = self._add_line_actions
         self.view.clicked.connect(self._on_cell_clicked_to_seek)
         self.view.activated.connect(self._on_cell_activated_in_transcript)
-        self.view.doubleClicked.connect(self._on_cell_activated_in_transcript)
         row_height = self.fontMetrics().lineSpacing() + _ROW_PADDING
         self.view.verticalHeader().setDefaultSectionSize(row_height)
         self.setFixedHeight((_VISIBLE_ROWS + 1) * row_height + 2 * self.view.frameWidth())
-        # F2 edits the text on every platform (Qt's own edit key is Return on macOS).
-        edit_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F2), self)
-        edit_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        edit_shortcut.activated.connect(self._edit_current_text)
         follow_changes(self, on_palette_change=self._paint_split_takes)
         get_take_colors_notifier().colors_changed.connect(self.view.viewport().update)  # the kinds' dots
 
@@ -194,10 +189,7 @@ class RushTranscriptView(DataTable):
 
     def edit_text(self, row: int) -> None:
         """Open the row's text for typing (a new hand-made line, or Edit text)."""
-        text_index = self.get_cell_index(row, TEXT_COLUMN)
-        self.view.setCurrentIndex(text_index)
-        self.view.scrollTo(text_index)
-        self.view.edit(text_index)
+        self.edit_cell(row, TEXT_COLUMN)
 
     def highlight_time(self, seconds: float) -> None:
         """Choose the row being played (the last one starting at or before `seconds`)."""
@@ -289,17 +281,6 @@ class RushTranscriptView(DataTable):
             split_tint, split_tooltip = tinted.get(line.row, (None, ""))
             if (split_tint, split_tooltip) != (line.split_tint, line.split_tooltip):
                 self.replace_row(replace(line, split_tint=split_tint, split_tooltip=split_tooltip))
-
-    def keyPressEvent(self, event: QKeyEvent) -> None:
-        if event.key() == Qt.Key.Key_F2:
-            self._edit_current_text()
-            return
-        super().keyPressEvent(event)
-
-    def _edit_current_text(self) -> None:
-        current_index = self.view.currentIndex()
-        if current_index.isValid():
-            self.edit_text(self.get_row_at(current_index).row)
 
     def _get_time_codes(self, line: TranscriptRow) -> str:
         return f"{format_time_code(line.start_seconds)} – {format_time_code(line.end_seconds)}"

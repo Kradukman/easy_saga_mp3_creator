@@ -4,7 +4,7 @@ Non-modal like the settings: a choice applies at once. The dialog only emits the
 the main window applies and saves it.
 """
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.ui.common.accessible_names import link_form_labels
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
@@ -54,9 +55,8 @@ class NavigationLayoutDialog(QDialog):
         link_form_labels(form_layout)
         self.reset_button = QPushButton()
         self.reset_button.clicked.connect(lambda: self.layout_chosen.emit(NavigationLayout()))
-        close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close_buttons = build_close_buttons(self)
         close_buttons.addButton(self.reset_button, QDialogButtonBox.ButtonRole.ResetRole)
-        close_buttons.rejected.connect(self.close)
         spacing.apply_form_spacing(form_layout)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
@@ -70,9 +70,8 @@ class NavigationLayoutDialog(QDialog):
         """Show the current choices (without emitting)."""
         self._layout = layout
         for element_key, placement_combo in self.placement_combos.items():
-            placement_combo.blockSignals(True)
-            placement_combo.setCurrentIndex(placement_combo.findData(layout.get_placement(element_key).value))
-            placement_combo.blockSignals(False)
+            with QSignalBlocker(placement_combo):
+                placement_combo.setCurrentIndex(placement_combo.findData(layout.get_placement(element_key).value))
 
     def retranslate(self) -> None:
         self.setWindowTitle(self.tr("Customize tree"))

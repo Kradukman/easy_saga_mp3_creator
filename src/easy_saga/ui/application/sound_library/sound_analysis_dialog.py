@@ -8,7 +8,6 @@ Reaper's Media Explorer ("Easy Saga sound library"), written but waiting for Rea
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QDialog,
-    QDialogButtonBox,
     QGroupBox,
     QPushButton,
     QScrollArea,
@@ -20,6 +19,7 @@ from easy_saga.ui.application.sound_library.reaper_export import ReaperExportSta
 from easy_saga.ui.application.sound_library.sound_models_box import SoundModelsBox
 from easy_saga.ui.application.sound_library.tag_settings_box import TagSettingsBox
 from easy_saga.ui.application.sound_library.unknown_words_box import UnknownWordsBox
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
@@ -46,8 +46,7 @@ class SoundAnalysisDialog(QDialog):
         self.reaper_state_label = build_hint_label()
         self.write_reaper_button = QPushButton()
         self.write_reaper_button.clicked.connect(self.reaper_export_requested)
-        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
-        self.close_buttons.rejected.connect(self.close)
+        self.close_buttons = build_close_buttons(self)
         self._build_layout()
         self.setMinimumWidth(_MINIMUM_WIDTH)
         self.retranslate()

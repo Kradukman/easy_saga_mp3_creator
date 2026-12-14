@@ -9,12 +9,11 @@ the window applies them; the montage's clip margin and fades are only stored val
 when a montage is built).
 """
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
-    QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
@@ -44,6 +43,7 @@ from easy_saga.ui.common.audio_block import (
 )
 from easy_saga.ui.common.color_choice import ask_color
 from easy_saga.ui.common.color_theme import COLOR_THEMES
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.highlight_colors import build_color_swatch_icon
 from easy_saga.ui.common.montage_color_buttons import MontageColorButtons
 from easy_saga.ui.common.montage_places_choices import MontagePlacesChoices
@@ -108,8 +108,7 @@ class SettingsDialog(QDialog):
         self.dictation_page.ai_settings_requested.connect(self.ai_analysis_requested)
         self.dictation_page.speech_settings_requested.connect(self.speech_settings_requested)
         self.settings_tabs.addTab(self.dictation_page, "")
-        close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        close_buttons.rejected.connect(self.close)
+        close_buttons = build_close_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.settings_tabs)
@@ -140,11 +139,10 @@ class SettingsDialog(QDialog):
     def _show_jump_value(self) -> None:
         """The value of the chosen unit, its limits and suffix (without saving)."""
         unit = self.jump_unit_combo.currentData()
-        self.jump_value_spin_box.blockSignals(True)
-        self.jump_value_spin_box.setRange(*get_jump_limits(unit))
-        self.jump_value_spin_box.setValue(read_jump_value(unit))
-        self.jump_value_spin_box.setSuffix(self.tr(" %") if unit == JUMP_IN_PERCENT else self.tr(" s"))
-        self.jump_value_spin_box.blockSignals(False)
+        with QSignalBlocker(self.jump_value_spin_box):
+            self.jump_value_spin_box.setRange(*get_jump_limits(unit))
+            self.jump_value_spin_box.setValue(read_jump_value(unit))
+            self.jump_value_spin_box.setSuffix(self.tr(" %") if unit == JUMP_IN_PERCENT else self.tr(" s"))
 
     def _build_montage_controls(self) -> None:
         """The Edit and Mix tab: margin, fades, sound design, plugins re-use, colors, take colors, tidying."""

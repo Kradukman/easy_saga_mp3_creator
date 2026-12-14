@@ -10,8 +10,9 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtWidgets import QFileDialog, QMainWindow, QMenu, QMessageBox
 
-from easy_saga.core.common.file_writing import make_safe_file_stem, with_extension
+from easy_saga.core.common.file_writing import make_safe_file_stem
 from easy_saga.core.project.project_storage import PROJECT_FOLDER_SUFFIX, ProjectFileError, is_project_folder
+from easy_saga.ui.common.save_path_dialog import ask_save_path
 from easy_saga.ui.project_controller import LAST_PROJECT_FOLDER_SETTING, ProjectController
 from easy_saga.ui.recent_projects import clear_recent_projects, get_recent_project_label, list_recent_projects
 
@@ -106,15 +107,15 @@ class ProjectFileActions(QObject):
         """File ▸ Save project as…: a new project folder (name.esaga)."""
         default_stem = make_safe_file_stem(self._project_controller.get_project_name()) or self.tr("Project")
         default_path = Path(self._get_projects_folder()) / (default_stem + PROJECT_FOLDER_SUFFIX)
-        chosen_path, _selected_filter = QFileDialog.getSaveFileName(
+        project_folder = ask_save_path(
             self._window,
             self.tr("Save project"),
-            str(default_path),
+            default_path,
             self.tr("Easy Saga projects (*{0})").format(PROJECT_FOLDER_SUFFIX),
+            PROJECT_FOLDER_SUFFIX,
         )
-        if not chosen_path:
+        if project_folder is None:
             return False
-        project_folder = with_extension(Path(chosen_path), PROJECT_FOLDER_SUFFIX)
         if project_folder.is_file():
             self._warn(
                 self.tr("Cannot save project"),

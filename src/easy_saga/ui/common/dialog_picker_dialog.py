@@ -3,17 +3,17 @@
 It opens on the dialog closest to the clip's words, so the usual choice is just OK.
 """
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 
 from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.rushes.dialog_matching import measure_similarity
 from easy_saga.core.episode.rushes.script_dialogs import DialogLine
 from easy_saga.ui.common.ai_models import get_matching_settings
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.dialogs_table import build_dialogs_table
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
-from easy_saga.ui.common.theme.style_state import set_primary_buttons
 
 
 class DialogPickerDialog(QDialog):
@@ -26,10 +26,7 @@ class DialogPickerDialog(QDialog):
         self.search_field.textChanged.connect(self._filter_rows)
         self.dialogs_table = build_dialogs_table(dialog_lines)
         self.dialogs_table.row_activated.connect(lambda _dialog_line: self.accept())
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        set_primary_buttons(self.button_box)
-        self.button_box.accepted.connect(self.accept)
-        self.button_box.rejected.connect(self.reject)
+        self.button_box = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.search_field)
@@ -39,6 +36,15 @@ class DialogPickerDialog(QDialog):
         self._select_closest_dialog(clip_text)
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
+
+    @staticmethod
+    def ask(dialog_lines: tuple[DialogLine, ...], clip_text: str, parent: QWidget | None = None) -> DialogLine | None:
+        """Open the picker and wait: the dialog chosen, or None (cancelled, or no dialog chosen). The picker is
+        released after (else, parented to `parent`, one more hidden dialog would stay for each pick)."""
+        dialog_picker = DialogPickerDialog(dialog_lines, clip_text, parent)
+        chosen_dialog = dialog_picker.get_chosen_dialog() if dialog_picker.exec() else None
+        dialog_picker.deleteLater()
+        return chosen_dialog
 
     def get_chosen_dialog(self) -> DialogLine | None:
         """The selected dialog (after OK), or None."""

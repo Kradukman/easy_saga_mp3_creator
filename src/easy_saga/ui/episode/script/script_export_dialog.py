@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
     QDialog,
-    QDialogButtonBox,
     QGroupBox,
     QHBoxLayout,
     QListWidget,
@@ -26,8 +25,9 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.episode.script.editing.script_export import CharacterExportMode
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.retranslation import follow_changes
-from easy_saga.ui.common.theme import spacing, style_state
+from easy_saga.ui.common.theme import spacing
 
 WHOLE_SCRIPT, SCENES, CHARACTER = "whole_script", "scenes", "character"
 # The export formats: their key is the file extension (without the dot).
@@ -87,9 +87,7 @@ class ScriptExportDialog(QDialog):
         for export_format in EXPORT_FORMATS:
             self.format_combo.addItem("", export_format)
         self.format_combo.setCurrentIndex(max(self.format_combo.findData(default_format), 0))
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        self.button_box.accepted.connect(self.accept)
-        self.button_box.rejected.connect(self.reject)
+        self.button_box = build_ok_cancel_buttons(self)
         self._build_layout(has_scenes=bool(scene_titles), has_characters=bool(character_names))
         self.retranslate()
         follow_changes(self, on_language_change=self.retranslate)
@@ -181,7 +179,6 @@ class ScriptExportDialog(QDialog):
         what_layout.setSpacing(spacing.SPACING_S)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
-        style_state.set_primary_buttons(self.button_box)
         dialog_layout.addWidget(self.what_group, stretch=1)
         dialog_layout.addWidget(self.format_group)
         dialog_layout.addWidget(self.button_box)

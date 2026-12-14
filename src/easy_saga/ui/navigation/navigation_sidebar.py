@@ -20,7 +20,7 @@ The sidebar only emits requests: the main window and the episode pages apply the
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QModelIndex, QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QModelIndex, QPoint, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QDragEnterEvent,
     QDragLeaveEvent,
@@ -129,9 +129,8 @@ class NavigationSidebar(QTreeView):
         item = self.find_item(page_key)
         if item is None:
             return
-        self.selectionModel().blockSignals(True)
-        self.setCurrentIndex(item.index())
-        self.selectionModel().blockSignals(False)
+        with QSignalBlocker(self.selectionModel()):
+            self.setCurrentIndex(item.index())
         self.viewport().update()
 
     # ----- Tree -------------------------------------------------------------

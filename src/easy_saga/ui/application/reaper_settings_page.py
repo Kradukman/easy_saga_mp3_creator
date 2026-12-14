@@ -10,6 +10,7 @@
   first); without it, the app the system gives `.rpp` files.
 """
 
+from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -89,9 +90,8 @@ class ReaperSettingsPage(QWidget):
 
     def show_choices(self) -> None:
         """The settings as saved (they may have changed elsewhere), and the listener's status."""
-        self.follow_check_box.blockSignals(True)
-        self.follow_check_box.setChecked(read_is_playhead_followed())
-        self.follow_check_box.blockSignals(False)
+        with QSignalBlocker(self.follow_check_box):
+            self.follow_check_box.setChecked(read_is_playhead_followed())
         self.color_swatch.show_saved_color()
         self.folder_label.setText(str(read_reaper_resource_folder()))
         self.program_label.setText(str(read_reaper_program()))

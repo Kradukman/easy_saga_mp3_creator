@@ -182,6 +182,13 @@ class DataTable(QWidget):
         """The row of a shown index, or None."""
         return proxy_index.siblingAtColumn(0).data(_ROW_ROLE) if proxy_index.isValid() else None
 
+    def edit_cell(self, row_number: int, column_number: int) -> None:
+        """Open a cell for typing (the row's number in the model: a new hand-made line, Edit text…), shown first."""
+        cell_index = self.proxy_model.mapFromSource(self.model.index(row_number, column_number))
+        self.view.setCurrentIndex(cell_index)
+        self.view.scrollTo(cell_index, QAbstractItemView.ScrollHint.EnsureVisible)
+        self.view.edit(cell_index)
+
     # ----- Columns ----------------------------------------------------------------------
 
     def retranslate(self) -> None:
@@ -236,6 +243,17 @@ class DataTable(QWidget):
             if column.is_multiline:
                 view.setItemDelegateForColumn(column_number, MultilineTextDelegate(view))
 
+    def _edit_current_cell(self) -> None:
+        """F2: the current cell when it is typed in, else the first cell of its row that is."""
+        current_index = self.view.currentIndex()
+        if not current_index.isValid():
+            return
+        editable_columns = [number for number, column in enumerate(self.columns) if column.edit_text is not None]
+        if not editable_columns:
+            return
+        column_number = current_index.column() if current_index.column() in editable_columns else editable_columns[0]
+        self.edit_cell(self.proxy_model.mapToSource(current_index).row(), column_number)
+
     # ----- Drag and drop of rows (`row_drag.py`) ----------------------------------------------
 
     def enable_row_drag(self, mime_type: str, encode_rows: Callable[[list[Row]], bytes]) -> RowDragSource:
@@ -281,9 +299,14 @@ class DataTable(QWidget):
         return self.behavior.build_row_menu(row)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """Cmd/Ctrl+C on the table itself copies the current cell too (its view has the shortcut)."""
+        """Cmd/Ctrl+C on the table itself copies the current cell too (its view has the shortcut). F2 edits on every
+        platform: Qt's own edit key is Return on macOS (which activates the row here), and an F2 the view did not use
+        (its cell is not typed in) reaches the table."""
         if event.matches(QKeySequence.StandardKey.Copy):
             self.behavior.copy_current_cell()
+            return
+        if event.key() == Qt.Key.Key_F2:
+            self._edit_current_cell()
             return
         super().keyPressEvent(event)
 

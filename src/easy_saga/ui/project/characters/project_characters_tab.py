@@ -9,7 +9,7 @@ Below the tree, "Similar names" proposes the characters that may be one written
 differently across episodes (arrows + Return, or a click, to answer).
 """
 
-from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, Qt, Signal
+from PySide6.QtCore import QItemSelection, QModelIndex, QPoint, QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QMenu,
@@ -221,9 +221,8 @@ class ProjectCharactersTab(DockableArea):
         if character_row is None:
             return
         proxy_index = self.filter_model.mapFromSource(self.characters_model.index(character_row, 0))
-        self.characters_tree.selectionModel().blockSignals(True)
-        self.characters_tree.setCurrentIndex(proxy_index)
-        self.characters_tree.selectionModel().blockSignals(False)
+        with QSignalBlocker(self.characters_tree.selectionModel()):
+            self.characters_tree.setCurrentIndex(proxy_index)
 
     def _on_cell_double_clicked(self, proxy_index: QModelIndex) -> None:
         """Episodes or Lines column: open the episode (a menu when the character is in several)."""

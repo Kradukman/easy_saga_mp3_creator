@@ -4,7 +4,7 @@ Shown in Finish ▸ SRT Analysis and in Settings ▸ Finish (one value, shown in
 `montage_places_choices.py`: each change is saved at once; each place shows the saved choices again when shown.
 """
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QDoubleSpinBox, QFormLayout, QLabel, QSpinBox, QWidget
 
 from easy_saga.ui.common.accessible_names import link_form_labels
@@ -58,12 +58,11 @@ class SubtitleGroupingChoices(QWidget):
             (self.lines_spin_box, read_group_largest_lines()),
             (self.seconds_spin_box, read_group_largest_seconds()),
         ):
-            control.blockSignals(True)
-            if isinstance(control, QCheckBox):
-                control.setChecked(value)
-            else:
-                control.setValue(value)
-            control.blockSignals(False)
+            with QSignalBlocker(control):
+                if isinstance(control, QCheckBox):
+                    control.setChecked(value)
+                else:
+                    control.setValue(value)
         self._enable_thresholds()
 
     def retranslate(self) -> None:

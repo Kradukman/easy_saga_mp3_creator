@@ -6,7 +6,7 @@ Each row has its Reset. The values live in `ui/common/take_colors.py`; a change 
 swatches) is shown at once.
 """
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QGridLayout,
@@ -58,9 +58,8 @@ class TakeColorSettings(QWidget):
     def show_saved_colors(self) -> None:
         """Sharing and the colors as saved; the shared row, or the features' rows."""
         is_shared = read_are_take_colors_shared()
-        self.shared_check_box.blockSignals(True)
-        self.shared_check_box.setChecked(is_shared)
-        self.shared_check_box.blockSignals(False)
+        with QSignalBlocker(self.shared_check_box):
+            self.shared_check_box.setChecked(is_shared)
         for feature, row in self.rows.items():
             row.setVisible((feature is None) == is_shared)
             row.show_saved_colors()

@@ -17,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -463,9 +463,8 @@ class OngoingMontageTab(DockableArea):
     def showEvent(self, event: QShowEvent) -> None:
         """The result choice as saved: it may have been changed in the settings meanwhile."""
         super().showEvent(event)
-        self.new_project_radio.blockSignals(True)
-        self._show_saved_result_choice()
-        self.new_project_radio.blockSignals(False)
+        with QSignalBlocker(self.new_project_radio):
+            self._show_saved_result_choice()
 
 
 def _build_track_rows(project_tracks: tuple[ProjectTrack, ...]) -> list[_TrackRow]:

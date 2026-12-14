@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
-    QDialogButtonBox,
     QGridLayout,
     QLabel,
     QVBoxLayout,
@@ -30,8 +29,9 @@ from easy_saga.core.episode.script.editing.page_layouts import ScriptPageLayout,
 from easy_saga.core.episode.script.editing.script_elements import ScriptElement
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import EpisodeFormatting, FormatRun, TextFormat
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.line_type_presentation import get_type_name
-from easy_saga.ui.common.theme import spacing, style_state
+from easy_saga.ui.common.theme import spacing
 
 
 @dataclass(frozen=True)
@@ -103,10 +103,7 @@ class LayoutSaveChoicesDialog(QDialog):
             rows_layout.addWidget(take_layout_format_box, row_index, 2)
             self.format_combos[element_type] = format_combo
             self.take_layout_format_boxes[element_type] = take_layout_format_box
-        dialog_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        dialog_buttons.accepted.connect(self.accept)
-        dialog_buttons.rejected.connect(self.reject)
-        style_state.set_primary_buttons(dialog_buttons)
+        dialog_buttons = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(QLabel(self.tr("These line types are formatted in several ways. The layout keeps:")))

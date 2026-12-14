@@ -4,7 +4,7 @@ the sounds to use (later)."""
 
 from pathlib import Path
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QStyle, QToolButton, QWidget
 
 from easy_saga.core.episode.sound_design.sound_recommendations import RecommendedSound
@@ -36,9 +36,8 @@ class RecommendationBlock(AudioPlayerBlock):
     def show_sound(self, recommended_sound: RecommendedSound) -> None:
         """The sound as it is now (its "To use" may have been changed elsewhere)."""
         self.recommended_sound = recommended_sound
-        self.to_use_check_box.blockSignals(True)  # shown, not a choice of the user
-        self.to_use_check_box.setChecked(recommended_sound.to_use)
-        self.to_use_check_box.blockSignals(False)
+        with QSignalBlocker(self.to_use_check_box):  # shown, not a choice of the user
+            self.to_use_check_box.setChecked(recommended_sound.to_use)
         self.retranslate()
 
     def retranslate(self) -> None:

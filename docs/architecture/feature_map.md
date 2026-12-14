@@ -42,7 +42,8 @@ Every area inherits `DockableArea` (`dockable_area.py`: title bar `area_title_ba
 away); names in `area_titles.py`. `dock_layout.py` (data: trees of areas per home or window, JSON) is changed by the
 controller (`undock`, `dock`, `put_back`, `put_everything_back`), then drawn by the hosts (`dock_host.py`: `AreaHome`,
 `DockWindow`). Dragging a bar: `area_drag.py`. Pages: `area_stack.py` (speaks in areas, `page_needed`) and
-`page_buttons.py`. Saved in QSettings `docking/layout` at each change and at quit (with the main and library geometry).
+`page_buttons.py`; `view_section.py` (`ViewSection`: a feature as view buttons over its pages — Rushes, Edit and
+Mix, Finish). Saved in QSettings `docking/layout` at each change and at quit (with the main and library geometry).
 - Episode: `EpisodePages.current_episode_changed` → the previous page's areas go home, the new page's take their place;
   `page_removal_started` before a page is deleted. Quit: `MainWindow.closeEvent` → `begin_closing` / `close` /
   `cancel_closing`.
@@ -70,6 +71,10 @@ characters. Flow: `ScriptTab.episode_changed` → `EpisodePages.episode_changed`
 - `navigation_layout_dialog.py`: View ▸ Customize tree…
 - `ui/common/navigation_element_drag.py`: drag data shared with the episode pages (tabs, list buttons).
 - `ui/common/text_scrolling.py`: `scroll_cursor_to_top_third` (text views).
+- `ui/common/dialog_buttons.py` (`build_ok_cancel_buttons`, `build_close_buttons`: every dialog's bottom buttons),
+  `save_path_dialog.py` (`ask_save_path`: a file of one type, its extension added), `dialog_picker_dialog.py`
+  (`DialogPickerDialog.ask`: a script dialog chosen for a clip or a subtitle). Tables: `DataTable.edit_cell` and F2
+  (the current cell, else its row's first typed-in cell) on every platform.
 - `ui/common/retranslation.py`: `follow_changes` (language and light/dark changes of every widget, instead of `changeEvent`).
 - `ui/common/color_choice.py` (`ask_color`), `text_view_selections.py` (`SelectionLayers`: highlight under the find
   matches), `two_level_tree_model.py` (`TwoLevelTreeModel`: the Characters models' tree plumbing).

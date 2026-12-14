@@ -8,10 +8,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
-from PySide6.QtWidgets import QButtonGroup, QDialog, QDialogButtonBox, QRadioButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QButtonGroup, QDialog, QRadioButton, QVBoxLayout, QWidget
 
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
-from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 
 ChoiceValue = TypeVar("ChoiceValue")
@@ -52,10 +52,7 @@ class ExplainedChoiceDialog(QDialog):
         for button in self.choice_buttons:
             self._button_group.addButton(button)
         self.choice_buttons[0].setChecked(True)
-        dialog_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        dialog_buttons.accepted.connect(self.accept)
-        dialog_buttons.rejected.connect(self.reject)
-        style_state.set_primary_buttons(dialog_buttons)
+        dialog_buttons = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(question_label)

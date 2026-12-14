@@ -6,7 +6,7 @@ a folder per kind, colored clips on plain tracks, or a track per rush. Everythin
 (`montage_settings.py`); the tab builds the montage from `is_kind_included` and `get_takes_layout`.
 """
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtWidgets import QButtonGroup, QCheckBox, QHBoxLayout, QLabel, QRadioButton, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.montage.montage_model import TakesLayout
@@ -68,12 +68,10 @@ class MontageTakesChoices(QWidget):
     def show_saved_choices(self) -> None:
         """The kinds and the layout as saved (another episode's tab may have changed them), without announcing it."""
         for take_kind, check_box in self.kind_check_boxes.items():
-            check_box.blockSignals(True)
-            check_box.setChecked(read_is_take_kind_included(take_kind))
-            check_box.blockSignals(False)
-        self.takes_layout_group.blockSignals(True)
-        self.layout_radios[read_takes_layout()].setChecked(True)
-        self.takes_layout_group.blockSignals(False)
+            with QSignalBlocker(check_box):
+                check_box.setChecked(read_is_take_kind_included(take_kind))
+        with QSignalBlocker(self.takes_layout_group):
+            self.layout_radios[read_takes_layout()].setChecked(True)
         self._enable_other_kinds()
 
     def retranslate(self) -> None:

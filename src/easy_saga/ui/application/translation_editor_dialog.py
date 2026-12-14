@@ -15,12 +15,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QMenu, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QMenu, QVBoxLayout, QWidget
 
 from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
 from easy_saga.i18n import TRANSLATION_SOURCE_PATH, LanguageManager
 from easy_saga.i18n.translation_catalog import TranslationEntry, is_translation_safe, read_ts_entries
 from easy_saga.ui.application.translation_places import describe_code_places, describe_place, describe_text
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.search_field import SearchField
@@ -71,8 +72,7 @@ class TranslationEditorDialog(QDialog):
         self.text_table = DataTable(self._build_columns(), lambda row: row.entry.key, is_always_wrapped=True)
         self.text_table.add_row_actions = self._add_row_actions
         self.status_label = build_hint_label()
-        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
-        self.close_buttons.rejected.connect(self.close)
+        self.close_buttons = build_close_buttons(self)
         self._lay_out()
         self.resize(
             self.fontMetrics().averageCharWidth() * _WIDTH_IN_CHARACTERS, self.fontMetrics().height() * _HEIGHT_IN_LINES

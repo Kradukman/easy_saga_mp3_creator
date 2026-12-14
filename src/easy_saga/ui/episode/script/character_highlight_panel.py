@@ -9,7 +9,7 @@ always shows its square, selected or not. A click on a name also jumps to the ch
 in the script (right-click ▸ Jump to the next line on click turns it off; an app setting).
 """
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QSettings, QSignalBlocker, QSize, Qt, Signal
 from PySide6.QtGui import QAction, QMouseEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -85,15 +85,14 @@ class CharacterHighlightPanel(DockableArea):
         if character_names == self._list_shown_names():
             return
         self._selection_order = [name for name in self._selection_order if name in character_names]
-        self.character_list.blockSignals(True)
-        self.character_list.clear()
-        for character_name in character_names:
-            character_item = QListWidgetItem(character_name)
-            character_item.setData(_CHARACTER_NAME_ROLE, character_name)
-            character_item.setToolTip(character_name)
-            self.character_list.addItem(character_item)
-            character_item.setSelected(character_name in self._selection_order)
-        self.character_list.blockSignals(False)
+        with QSignalBlocker(self.character_list):
+            self.character_list.clear()
+            for character_name in character_names:
+                character_item = QListWidgetItem(character_name)
+                character_item.setData(_CHARACTER_NAME_ROLE, character_name)
+                character_item.setToolTip(character_name)
+                self.character_list.addItem(character_item)
+                character_item.setSelected(character_name in self._selection_order)
         self._filter_characters(self.character_search_field.text())
         self._update_colors()
 

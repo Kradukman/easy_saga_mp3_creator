@@ -6,7 +6,7 @@ one added); the window keeps it as the sounds' corrections, which sounds alike l
 the same editor and compares the tags before and after (`get_tags`).
 """
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -55,11 +55,10 @@ class SoundTagsEditor(QWidget):
 
     def show_tags(self, tags: list[str], is_enabled: bool = True) -> None:
         """The tags to edit (`is_enabled` False: no sound selected)."""
-        self.tag_list.blockSignals(True)
-        self.tag_list.clear()
-        for tag in tags:
-            self.tag_list.addItem(self._build_item(tag))
-        self.tag_list.blockSignals(False)
+        with QSignalBlocker(self.tag_list):
+            self.tag_list.clear()
+            for tag in tags:
+                self.tag_list.addItem(self._build_item(tag))
         self.setEnabled(is_enabled)
         self._show_buttons_state()
 
@@ -104,10 +103,9 @@ class SoundTagsEditor(QWidget):
         text_before, text_now = tag_item.data(_TEXT_BEFORE_ROLE), tag_item.text().strip()
         if text_now == text_before or not text_now:
             return
-        self.tag_list.blockSignals(True)
-        tag_item.setText(text_now)
-        tag_item.setData(_TEXT_BEFORE_ROLE, text_now)
-        self.tag_list.blockSignals(False)
+        with QSignalBlocker(self.tag_list):
+            tag_item.setText(text_now)
+            tag_item.setData(_TEXT_BEFORE_ROLE, text_now)
         self.tags_edited.emit([text_before] if text_before else [], [text_now])
 
     def _drop_empty_new_tags(self) -> None:

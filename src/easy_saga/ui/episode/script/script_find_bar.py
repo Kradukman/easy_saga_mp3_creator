@@ -14,7 +14,7 @@ format of the letters it replaces. Only in the editor: the original text cannot 
 import sys
 from collections.abc import Callable
 
-from PySide6.QtCore import QEvent, QObject, Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QAction, QKeyEvent, QKeySequence, QShowEvent, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (
     QComboBox,
@@ -290,13 +290,14 @@ class ScriptFindBar(QFrame):
         """All types, then one item per type with its color (the choice is kept)."""
         chosen_type = self.type_combo.currentData()
         is_dark = is_dark_palette(self.palette())
-        self.type_combo.blockSignals(True)
-        self.type_combo.clear()
-        self.type_combo.addItem(self.tr("All types"), None)
-        for element_type in list_editable_types():
-            self.type_combo.addItem(build_type_icon(element_type, is_dark), get_type_name(element_type), element_type)
-        self.type_combo.setCurrentIndex(max(self.type_combo.findData(chosen_type), 0))
-        self.type_combo.blockSignals(False)
+        with QSignalBlocker(self.type_combo):
+            self.type_combo.clear()
+            self.type_combo.addItem(self.tr("All types"), None)
+            for element_type in list_editable_types():
+                self.type_combo.addItem(
+                    build_type_icon(element_type, is_dark), get_type_name(element_type), element_type
+                )
+            self.type_combo.setCurrentIndex(max(self.type_combo.findData(chosen_type), 0))
 
     def _on_search_changed(self) -> None:
         """New search or filter: go to the first match from the cursor, as you type."""

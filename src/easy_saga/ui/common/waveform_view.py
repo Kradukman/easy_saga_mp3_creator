@@ -16,7 +16,7 @@ and no outline, so only they show; the peak downsampling keeps them visible at a
 import numpy
 import pyqtgraph
 from pyqtgraph.GraphicsScene.mouseEvents import HoverEvent, MouseDragEvent
-from PySide6.QtCore import QPoint, QPointF, Qt, Signal
+from PySide6.QtCore import QPoint, QPointF, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QContextMenuEvent, QFocusEvent, QKeyEvent
 
 from easy_saga.audio.time_code import format_time_code
@@ -185,9 +185,8 @@ class WaveformView(pyqtgraph.PlotWidget):
             self._clip_band.sigRegionChanged.connect(self._keep_clip_edges_in_view)
             self._clip_band.sigRegionChangeFinished.connect(self._on_clip_edges_dropped)
             self.apply_theme_colors()
-        self._clip_band.blockSignals(True)
-        self._clip_band.setRegion((start_seconds, end_seconds))
-        self._clip_band.blockSignals(False)
+        with QSignalBlocker(self._clip_band):
+            self._clip_band.setRegion((start_seconds, end_seconds))
         self.view_box.setXRange(
             max(0.0, start_seconds - CLIP_MARGIN_SECONDS),
             min(self._duration_seconds, end_seconds + CLIP_MARGIN_SECONDS),

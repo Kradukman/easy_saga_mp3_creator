@@ -14,7 +14,7 @@ it asks (`ask_places_choices`, one question at a time) and remembers the answer,
 from collections.abc import Callable
 from enum import Enum
 
-from PySide6.QtCore import QCoreApplication, Signal
+from PySide6.QtCore import QCoreApplication, QSignalBlocker, Signal
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QInputDialog, QLabel, QWidget
 
 from easy_saga.core.episode.montage.montage_model import (
@@ -71,9 +71,8 @@ class MontagePlacesChoices(QWidget):
 
     def show_saved_choices(self) -> None:
         """The choices as saved (they may have changed in the other place or when Generate asked them)."""
-        self.add_check_box.blockSignals(True)
-        self.add_check_box.setChecked(read_is_places_added())
-        self.add_check_box.blockSignals(False)
+        with QSignalBlocker(self.add_check_box):
+            self.add_check_box.setChecked(read_is_places_added())
         saved_choices = {
             self.layout_combo: read_places_layout(),
             self.one_track_combo: read_one_track_routing(),

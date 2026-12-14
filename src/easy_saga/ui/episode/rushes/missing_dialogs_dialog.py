@@ -4,9 +4,10 @@ Not modal: the user can keep it open while working. A double-click on a dialog s
 """
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 
 from easy_saga.core.episode.rushes.character_completeness import CharacterCompleteness
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.dialogs_table import build_dialogs_table
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.retranslation import follow_changes
@@ -27,8 +28,7 @@ class MissingDialogsDialog(QDialog):
         self.dialogs_table.row_activated.connect(
             lambda dialog_line: self.script_line_requested.emit(dialog_line.line_index)
         )
-        button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        button_box.rejected.connect(self.close)
+        button_box = build_close_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.summary_label)

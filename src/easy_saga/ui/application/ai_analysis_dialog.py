@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
     QDialog,
-    QDialogButtonBox,
     QLabel,
     QRadioButton,
     QVBoxLayout,
@@ -31,6 +30,7 @@ from easy_saga.ui.common.ai_models import (
     set_ai_analysis_enabled,
     set_chosen_language_model,
 )
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.model_download_box import BYTES_PER_MEGABYTE, ModelDownloadBox
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
@@ -62,8 +62,7 @@ class AiAnalysisDialog(QDialog):
         self.ai_analysis_checkbox = QCheckBox()
         self.ai_analysis_checkbox.setChecked(is_ai_analysis_enabled())
         self.ai_analysis_checkbox.toggled.connect(self._on_ai_analysis_toggled)
-        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
-        self.close_buttons.rejected.connect(self.close)
+        self.close_buttons = build_close_buttons(self)
         self._lay_out()
         self.setMinimumWidth(480)
         self.retranslate()

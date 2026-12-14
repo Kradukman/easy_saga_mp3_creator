@@ -6,12 +6,13 @@ The window turns the answer into each sound's correction (`sound_tagging.make_co
 from too (`tag_corrections.py`).
 """
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
 
 from easy_saga.core.application.sound_library.sound_tagging import make_correction
 from easy_saga.ui.application.sound_library.sound_tags_editor import SoundTagsEditor
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
-from easy_saga.ui.common.theme.style_state import set_primary_buttons, set_text_role
+from easy_saga.ui.common.theme.style_state import set_text_role
 
 _MINIMUM_SIZE = (420, 360)
 
@@ -34,10 +35,7 @@ class TagEditDialog(QDialog):
         set_text_role(self.explanation_label, "muted")
         self.tags_editor = SoundTagsEditor()
         self.tags_editor.show_tags(shown_tags)
-        button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        set_primary_buttons(button_box)
-        button_box.accepted.connect(self.accept)
-        button_box.rejected.connect(self.reject)
+        button_box = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         for widget in (self.explanation_label, self.tags_editor, button_box):

@@ -32,8 +32,9 @@ from easy_saga.core.episode.script.editing.page_layouts import (
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 from easy_saga.core.episode.script.text_format import TextFormat
 from easy_saga.ui.common.accessible_names import link_form_labels
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.line_type_presentation import get_type_name
-from easy_saga.ui.common.theme import spacing, style_state
+from easy_saga.ui.common.theme import spacing
 from easy_saga.ui.episode.script.editor.editor_block_properties import read_line_state
 from easy_saga.ui.episode.script.editor.script_editor import ScriptEditor
 from easy_saga.ui.episode.script.editor.text_format_toolbar import TextFormatToolbar
@@ -68,9 +69,7 @@ class PageLayoutDialog(QDialog):
         self.format_toolbar.text_format_chosen.connect(self._on_sample_format_chosen)
         self.format_toolbar.clear_requested.connect(self._on_sample_format_cleared)
         self.format_hint_label = QLabel()
-        self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        self.button_box.accepted.connect(self.accept)
-        self.button_box.rejected.connect(self.reject)
+        self.button_box = build_ok_cancel_buttons(self)
         self.delete_button = QPushButton()
         self.delete_button.clicked.connect(self._on_delete_clicked)
         self.button_box.addButton(self.delete_button, QDialogButtonBox.ButtonRole.DestructiveRole)
@@ -135,7 +134,6 @@ class PageLayoutDialog(QDialog):
             self._add_format_row(formats_grid, row_index, row_key)
         self.text_width_spin_box.valueChanged.connect(self._update_preview)
         spacing.apply_form_spacing(settings_layout)
-        style_state.set_primary_buttons(self.button_box)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addLayout(settings_layout)

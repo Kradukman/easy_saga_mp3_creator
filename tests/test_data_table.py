@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QHeaderView, QPlainTextEdit
+from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QPlainTextEdit
 
 from easy_saga.ui.common.tables.data_table import DataTable, DataTree
 from easy_saga.ui.common.tables.table_column import SEPARATOR, Choice, ColumnChoices, TableColumn
@@ -266,3 +266,13 @@ def test_a_multiline_cell_is_typed_with_its_line_breaks(qtbot):
     QTest.keyClick(editor, Qt.Key.Key_Return, Qt.KeyboardModifier.ControlModifier)
 
     assert typed_notes == [("pear", "First line\nSecond line")]
+
+
+def test_f2_on_a_cell_not_typed_in_edits_the_first_cell_of_its_row_that_is(qtbot):
+    table = _build(qtbot, renamed=[])
+    table.view.setCurrentIndex(table.proxy_model.index(1, 2))  # apple's weight: not typed in
+
+    QTest.keyClick(table, Qt.Key.Key_F2)
+
+    assert table.view.state() == QAbstractItemView.State.EditingState
+    assert (table.view.currentIndex().row(), table.view.currentIndex().column()) == (1, 0)  # apple's name

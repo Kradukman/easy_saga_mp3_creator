@@ -7,7 +7,7 @@ menu stays open (Select all and Deselect all too), so several kinds are chosen i
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QCheckBox, QMenu, QPushButton, QWidget, QWidgetAction
 
@@ -63,9 +63,8 @@ class KindFilterButton(QPushButton):
     def set_shown_kinds(self, shown_kinds: set[TakeKind | None], is_users_choice: bool = True) -> None:
         """Tick these kinds only; `shown_kinds_changed` once (not when `is_users_choice` is False: set up)."""
         for take_kind, kind_check_box in self.kind_check_boxes.items():
-            kind_check_box.blockSignals(True)
-            kind_check_box.setChecked(take_kind in shown_kinds)
-            kind_check_box.blockSignals(False)
+            with QSignalBlocker(kind_check_box):
+                kind_check_box.setChecked(take_kind in shown_kinds)
         self._show_summary()
         if is_users_choice:
             self.shown_kinds_changed.emit(self.get_shown_kinds())

@@ -17,11 +17,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Signal
+from PySide6.QtCore import QSettings, QSignalBlocker, Signal
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
@@ -32,7 +31,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.audio.audio_file_info import read_audio_file_info
-from easy_saga.core.common.file_writing import find_free_path, make_safe_file_stem, with_extension
+from easy_saga.core.common.file_writing import find_free_path, make_safe_file_stem
 from easy_saga.core.episode.montage.montage_model import MontageOptions, MontagePlace, MontagePlan
 from easy_saga.core.episode.montage.montage_plan import build_montage_plan
 from easy_saga.core.episode.montage.montage_sound_cues import MontageSoundCue
@@ -62,6 +61,7 @@ from easy_saga.ui.common.montage_settings import (
 from easy_saga.ui.common.reaper.reaper_file_filter import get_reaper_project_filter
 from easy_saga.ui.common.reaper.reaper_settings import read_reaper_resource_folder
 from easy_saga.ui.common.retranslation import follow_changes
+from easy_saga.ui.common.save_path_dialog import ask_save_path
 from easy_saga.ui.common.theme.spacing import SPACING_M, apply_page_margins
 from easy_saga.ui.common.theme.style_state import set_style_role, set_text_role
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
@@ -260,14 +260,15 @@ class MontageTab(DockableArea):
         if build_places_options(inputs.places, inputs.place_lines) is not None and not ask_places_choices(self):
             return
         self.places_choices.show_saved_choices()
-        chosen_path, _selected_filter = QFileDialog.getSaveFileName(
+        project_path = ask_save_path(
             self,
             self.tr("Generate Reaper project"),
-            str(self._get_default_project_path()),
+            self._get_default_project_path(),
             get_reaper_project_filter(),
+            f".{REAPER_PROJECT_EXTENSION}",
         )
-        if chosen_path:
-            self.generate_reaper_project(with_extension(Path(chosen_path), f".{REAPER_PROJECT_EXTENSION}"))
+        if project_path is not None:
+            self.generate_reaper_project(project_path)
 
     def _build_rushes_section(self) -> QVBoxLayout:
         """Rushes: its title, what it places, the kinds of clip to include (each with its color) and the takes' layout,
@@ -360,13 +361,11 @@ class MontageTab(DockableArea):
     def _show_saved_choices(self) -> None:
         """Add, the kinds, the takes' layout and the colors as saved: they may have been changed in the settings or in
         another episode's tab."""
-        self.sound_design_check_box.blockSignals(True)
-        self.sound_design_check_box.setChecked(read_is_sound_design_added())
-        self.sound_design_check_box.blockSignals(False)
+        with QSignalBlocker(self.sound_design_check_box):
+            self.sound_design_check_box.setChecked(read_is_sound_design_added())
         self.takes_choices.show_saved_choices()
-        self.plugins_check_box.blockSignals(True)
-        self.plugins_check_box.setChecked(read_is_plugins_on_folders())
-        self.plugins_check_box.blockSignals(False)
+        with QSignalBlocker(self.plugins_check_box):
+            self.plugins_check_box.setChecked(read_is_plugins_on_folders())
         self.character_colors.show_saved_colors()
         self.sound_design_colors.show_saved_colors()
         self.places_choices.show_saved_choices()

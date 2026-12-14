@@ -8,7 +8,7 @@ the letters at the cursor look (`show_format`).
 from collections.abc import Callable
 from dataclasses import replace
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import QSignalBlocker, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QFontComboBox, QToolButton, QWidget
 
@@ -82,13 +82,11 @@ class TextFormatToolbar(QWidget):
                 font_size=shown_format.font_size or display_font.pointSizeF(),
             )
         for style_button, attribute_name in self._list_style_buttons():
-            style_button.blockSignals(True)
-            style_button.setChecked(bool(getattr(shown_format, attribute_name)))
-            style_button.blockSignals(False)
+            with QSignalBlocker(style_button):
+                style_button.setChecked(bool(getattr(shown_format, attribute_name)))
         if shown_format.font_family:
-            self.font_combo.blockSignals(True)
-            self.font_combo.setCurrentFont(QFont(shown_format.font_family))
-            self.font_combo.blockSignals(False)
+            with QSignalBlocker(self.font_combo):
+                self.font_combo.setCurrentFont(QFont(shown_format.font_family))
         if shown_format.font_size > 0:
             self.size_combo.setEditText(f"{shown_format.font_size:g}")
 

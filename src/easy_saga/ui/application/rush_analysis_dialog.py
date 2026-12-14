@@ -12,7 +12,6 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
-    QDialogButtonBox,
     QGridLayout,
     QGroupBox,
     QLabel,
@@ -45,6 +44,7 @@ from easy_saga.ui.common.ai_models import (
     set_chosen_speech_model,
     set_chosen_voice_model,
 )
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.model_download import ModelDownload, get_model_download
 from easy_saga.ui.common.model_download_box import (
     BYTES_PER_MEGABYTE,
@@ -79,8 +79,7 @@ class RushAnalysisDialog(QDialog):
         self.resources_box = AnalysisResourcesBox()
         self.matching_box = DialogMatchingBox()
         self.matching_box.matching_settings_changed.connect(self.matching_settings_changed)
-        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
-        self.close_buttons.rejected.connect(self.close)
+        self.close_buttons = build_close_buttons(self)
         self._build_layout()
         self._connect_download()
         self.retranslate()

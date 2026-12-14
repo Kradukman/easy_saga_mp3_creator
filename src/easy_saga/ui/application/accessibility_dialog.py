@@ -4,9 +4,10 @@ accessibility features), in the app's language. Its text is `easy_saga/help/acce
 from collections.abc import Callable
 
 from PySide6.QtGui import QShowEvent
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QTextBrowser, QVBoxLayout, QWidget
 
 from easy_saga.help import read_help_text
+from easy_saga.ui.common.dialog_buttons import build_close_buttons
 from easy_saga.ui.common.retranslation import follow_changes
 from easy_saga.ui.common.theme import spacing
 
@@ -25,8 +26,7 @@ class AccessibilityDialog(QDialog):
         self._get_language = get_language
         self.statement_view = QTextBrowser()
         self.statement_view.setOpenExternalLinks(True)
-        self.close_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)  # as every dialog
-        self.close_buttons.rejected.connect(self.close)
+        self.close_buttons = build_close_buttons(self)
         dialog_layout = QVBoxLayout(self)
         spacing.apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(self.statement_view)

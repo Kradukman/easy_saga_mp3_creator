@@ -57,13 +57,9 @@ class SubtitleTable(DataTable):
         super().__init__(self._build_columns(), lambda shown_row: shown_row.index, is_multi_select=True)
         self.add_row_actions = self._add_row_actions
         self.view.clicked.connect(self._on_cell_clicked)
-        self.view.setEditTriggers(
-            QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
-        )
-        for key, slot in ((Qt.Key.Key_F2, self._edit_current_text), (Qt.Key.Key_Space, self._toggle_selected_checks)):
-            shortcut = QShortcut(QKeySequence(key), self.view)
-            shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
-            shortcut.activated.connect(slot)
+        check_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self.view)
+        check_shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
+        check_shortcut.activated.connect(self._toggle_selected_checks)
 
     def set_rows_of(self, rows: tuple[SubtitleRow, ...]) -> None:
         """Show these rows (the chosen one stays chosen when it is still there)."""
@@ -102,9 +98,7 @@ class SubtitleTable(DataTable):
 
     def edit_text(self, row_index: int) -> None:
         """Start editing the text of that subtitle."""
-        text_index = self.proxy_model.mapFromSource(self.model.index(row_index, TEXT_COLUMN))
-        self.view.setCurrentIndex(text_index)
-        self.view.edit(text_index)
+        self.edit_cell(row_index, TEXT_COLUMN)
 
     # ----- Columns ----------------------------------------------------------------------
 
@@ -239,11 +233,6 @@ class SubtitleTable(DataTable):
         start_seconds = seconds if is_start else shown.row.start_seconds
         end_seconds = shown.row.end_seconds if is_start else seconds
         self.times_edited.emit(shown.index, start_seconds, end_seconds)
-
-    def _edit_current_text(self) -> None:
-        current_row = self.get_row_at(self.view.currentIndex())
-        if current_row is not None:
-            self.edit_text(current_row.index)
 
     def _toggle_selected_checks(self) -> None:
         selected_rows = self.behavior.list_selected_rows()

@@ -12,7 +12,7 @@ folder…" (remembered).
 
 import json
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QFont, QShowEvent
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -124,25 +124,24 @@ class PluginCatalogPanel(QWidget):
 
     def _show_categories(self) -> None:
         chosen_category = self._get_chosen_category()
-        self.categories_list.blockSignals(True)
-        self.categories_list.clear()
-        group_titles = {
-            CategoryGroup.DEVELOPER: self.tr("Developers"),
-            CategoryGroup.CATEGORY: self.tr("Categories"),
-        }
-        shown_group = None
-        for category in self._catalog.list_categories() if self._catalog else [ALL_PLUGINS]:
-            if category.group in group_titles and category.group != shown_group:
-                self.categories_list.addItem(_build_group_title(group_titles[category.group]))
-                shown_group = category.group
-            category_item = QListWidgetItem(self._get_category_label(category))
-            category_item.setData(_CATEGORY_ROLE, category)
-            self.categories_list.addItem(category_item)
-            if category == chosen_category:
-                self.categories_list.setCurrentItem(category_item)
-        if self.categories_list.currentItem() is None:
-            self.categories_list.setCurrentRow(0)
-        self.categories_list.blockSignals(False)
+        with QSignalBlocker(self.categories_list):
+            self.categories_list.clear()
+            group_titles = {
+                CategoryGroup.DEVELOPER: self.tr("Developers"),
+                CategoryGroup.CATEGORY: self.tr("Categories"),
+            }
+            shown_group = None
+            for category in self._catalog.list_categories() if self._catalog else [ALL_PLUGINS]:
+                if category.group in group_titles and category.group != shown_group:
+                    self.categories_list.addItem(_build_group_title(group_titles[category.group]))
+                    shown_group = category.group
+                category_item = QListWidgetItem(self._get_category_label(category))
+                category_item.setData(_CATEGORY_ROLE, category)
+                self.categories_list.addItem(category_item)
+                if category == chosen_category:
+                    self.categories_list.setCurrentItem(category_item)
+            if self.categories_list.currentItem() is None:
+                self.categories_list.setCurrentRow(0)
         self._show_plugins()
 
     def _get_category_label(self, category: PluginCategory) -> str:

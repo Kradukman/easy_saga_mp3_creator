@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QFileSystemWatcher, QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QFileSystemWatcher, QObject, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QMenu, QPushButton, QWidget
 
 from easy_saga.core.episode.rushes.rush_transcript import RushTranscript
@@ -220,16 +220,17 @@ class PlayheadFollow(QObject):
         project_paths = list(self._read_project_paths())
         if self.followed_path and self.followed_path not in project_paths:
             project_paths.insert(0, self.followed_path)
-        self.project_combo.blockSignals(True)
-        self.project_combo.clear()
-        if not self.followed_path:
-            self.project_combo.addItem(self.tr("Choose the project…"), "")
-        for project_path in project_paths:
-            self.project_combo.addItem(Path(project_path).name, project_path)
-            self.project_combo.setItemData(self.project_combo.count() - 1, project_path, Qt.ItemDataRole.ToolTipRole)
-        self.project_combo.addItem(self.tr("Browse…"), _BROWSE)
-        self.project_combo.setCurrentIndex(max(0, self.project_combo.findData(self.followed_path)))
-        self.project_combo.blockSignals(False)
+        with QSignalBlocker(self.project_combo):
+            self.project_combo.clear()
+            if not self.followed_path:
+                self.project_combo.addItem(self.tr("Choose the project…"), "")
+            for project_path in project_paths:
+                self.project_combo.addItem(Path(project_path).name, project_path)
+                self.project_combo.setItemData(
+                    self.project_combo.count() - 1, project_path, Qt.ItemDataRole.ToolTipRole
+                )
+            self.project_combo.addItem(self.tr("Browse…"), _BROWSE)
+            self.project_combo.setCurrentIndex(max(0, self.project_combo.findData(self.followed_path)))
 
     def _on_project_chosen(self, item_index: int) -> None:
         chosen = self.project_combo.itemData(item_index)

@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QMessageBox, QVBoxLayout, QWidget
 
 from easy_saga.audio.time_code import format_time_code
 from easy_saga.core.episode.montage.montage_model import (
@@ -43,6 +43,7 @@ from easy_saga.core.episode.montage.place_automation import AutomationMove, Plac
 from easy_saga.core.episode.montage.reaper_project_tidying import AskedTrack, find_characters_folder
 from easy_saga.core.episode.montage.script_places import PlaceLines, ScriptPlace
 from easy_saga.core.reaper.reaper_project_reading import ReaperProject
+from easy_saga.ui.common.dialog_buttons import build_ok_cancel_buttons
 from easy_saga.ui.common.hint_label import build_hint_label
 from easy_saga.ui.common.montage_places_choices import ask_places_choices
 from easy_saga.ui.common.montage_settings import (
@@ -52,7 +53,6 @@ from easy_saga.ui.common.montage_settings import (
 )
 from easy_saga.ui.common.tables.data_table import DataTable
 from easy_saga.ui.common.tables.table_column import Choice, ColumnChoices, TableColumn
-from easy_saga.ui.common.theme import style_state
 from easy_saga.ui.common.theme.spacing import apply_dialog_margins
 from easy_saga.ui.episode.montage.explained_choice_dialog import ExplainedChoice, ask_explained_choice
 from easy_saga.ui.episode.montage.montage_names import build_montage_names
@@ -242,10 +242,7 @@ class PlaceMappingDialog(QDialog):
         explanation_label.setText(self.tr("Which of these tracks are a place's? The others are left as they are."))
         self.tracks_table = DataTable(self._build_columns(), row_key=lambda row: row.track_index, is_sortable=False)
         self.tracks_table.set_rows(list(self._rows.values()))
-        dialog_buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        dialog_buttons.accepted.connect(self.accept)
-        dialog_buttons.rejected.connect(self.reject)
-        style_state.set_primary_buttons(dialog_buttons)
+        dialog_buttons = build_ok_cancel_buttons(self)
         dialog_layout = QVBoxLayout(self)
         apply_dialog_margins(dialog_layout)
         dialog_layout.addWidget(explanation_label)
