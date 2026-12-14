@@ -28,6 +28,10 @@ dependencies = [
     "pyqtgraph>=0.13",
     # Rushes: speech to text, Whisper on the CPU (CTranslate2); the model is downloaded on demand
     "faster-whisper>=1.1",
+    # Used directly too, not only through faster-whisper: the Whisper engine's device probe (MIT) and the audio
+    # decoder of the speech (PyAV, BSD-3-Clause); minimums are faster-whisper's own
+    "ctranslate2>=4.0",
+    "av>=11",
     # Rushes: voice signatures to tell the voices of a rush apart (Apache-2.0; onnxruntime inside, CPU wheels for
     # Windows, Linux and macOS, Python 3.11 to 3.14); the voice model is downloaded on demand
     "sherpa-onnx>=2.0",
@@ -36,7 +40,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-qt>=4.4", "pytest-cov>=5", "ruff>=0.6"]
+# pip-tools: requirements.lock, the exact versions tested (pip-compile --extra dev, see README)
+dev = ["pytest>=8", "pytest-qt>=4.4", "pytest-cov>=5", "ruff>=0.6", "pip-tools>=7.4"]
 
 [project.gui-scripts]
 easy-saga = "easy_saga.app:main"
