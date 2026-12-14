@@ -1,6 +1,6 @@
 """Tests of the Livetyping phrases read as script lines, with the default cues and the user's."""
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_commands import (
     DictatedLine,
     build_dictation_prompt,

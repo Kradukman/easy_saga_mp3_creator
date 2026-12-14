@@ -2,7 +2,7 @@
 
 Each language (English, French) has its own cues: Livetyping uses those of the language spoken, both when it is not
 known yet. Each line type has its cues, several of them ("type character", "perso"); by default "type" and each of
-its spoken names in that language (`LineTypeSpec.english_dictation_names`, `french_dictation_names`). A **speaker cue**
+its spoken names in that language (`LineTypeSpec.get_dictation_names`). A **speaker cue**
 is said after a character's name and starts that character's dialog: "Joe says hello bastards" → Character "Joe",
 Dialog "hello bastards". The name before it is a known character of the script, or (the user's choice) any word.
 Kept as JSON in the app's settings (`ui/common/dictation_settings.py`); a broken or missing part gets its defaults.
@@ -13,13 +13,13 @@ import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH, SCRIPT_LANGUAGES
 from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.script.line_types import LineTypeSpec, get_line_type, list_line_types
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 DICTATION_KEYWORD = "type"
-DICTATION_LANGUAGES = (ENGLISH, FRENCH)
+DICTATION_LANGUAGES = SCRIPT_LANGUAGES
 DEFAULT_SPEAKER_CUES = {ENGLISH: ("says",), FRENCH: ("dit",)}
 _CUE_SEPARATOR = ","
 _LANGUAGES_KEY, _CUES_KEY, _SPEAKER_CUES_KEY, _ANY_NAME_KEY = "languages", "cues", "speaker_cues", "is_any_name_speaker"
@@ -71,9 +71,7 @@ class DictationCues:
 
 def list_dictated_types() -> tuple[ScriptElementType, ...]:
     """The line types that can be started by voice: those with spoken names, in the catalog's order."""
-    return list_line_types(
-        lambda line_type: bool(line_type.english_dictation_names or line_type.french_dictation_names)
-    )
+    return list_line_types(lambda line_type: bool(line_type.dictation_names))
 
 
 def build_default_cues(element_type: ScriptElementType, language: str) -> tuple[str, ...]:
@@ -219,7 +217,7 @@ def _is_cue_list(saved_value: object) -> bool:
 
 
 def _list_spoken_names(line_type: LineTypeSpec, language: str) -> tuple[str, ...]:
-    return line_type.french_dictation_names if language == FRENCH else line_type.english_dictation_names
+    return line_type.get_dictation_names(language)
 
 
 def _merge(cue_lists: Iterable[tuple[str, ...]]) -> tuple[str, ...]:

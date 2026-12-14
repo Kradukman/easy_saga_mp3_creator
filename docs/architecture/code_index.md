@@ -99,7 +99,7 @@ The sound library: the folders of sounds given by the user, scanned with their s
 
 ## src/easy_saga/core/application/sound_library/file_name_words.py
 What a sound's file name says, in English: "pas_neige_01.aif" in folder "neige" → footsteps, snow.
-- uses: core.application.sound_library.sound_glossary, core.common.spelling_dictionaries, core.common.text_folding
+- uses: core.application.sound_library.sound_glossary, core.common.languages, core.common.spelling_dictionaries, core.common.text_folding
 - used by: core.application.sound_library.unknown_words, core.episode.finish.sound_listening, core.episode.script.analysis.direction_classification, core.episode.sound_design.sound_cues, ui.application.sound_library.library_content, ui.application.sound_library.sound_analysis_queue, ui.application.sound_library.sound_library_window, ui.common.sound_models
 - class `NameWords`: The English words of a sound's name.
   - methods: is_meaningful
@@ -249,6 +249,11 @@ Files written whole or not at all, and JSON files read with a fallback, one way.
 - functions: `write_file_atomically()`: `write_content` writes into the temporary file; it then replaces `file_path` (its folder is made if needed).; `write_text_atomically()`: Write `text` whole or not at all (see `write_file_atomically`). `errors` is `str.encode`'s: "surrogateescape"; `write_json_atomically()`: Write `json_content` as JSON, whole or not at all (see `write_file_atomically`).; `read_json_or_none()`: The file's JSON content, or None when it is missing or unreadable (logged with `description`: "AI cache").; `format_file_date()`: The moment as written in a file name (`FILE_DATE_FORMAT`).; `list_dated_copies()`: The files of `folder` named `<name_start><date><suffix>` (the date in `date_format`), each with its date, in no; `make_safe_file_stem()`: `text` as a file name valid on every system: the characters Windows refuses become "-", the dots and spaces; `with_extension()`: `path` ending with `extension` (".rpp"): kept when it already does (any case), else the extension is added; `find_free_path()`: `wished_path` when nothing is there, else the first free "<stem> 2<suffix>", "<stem> 3<suffix>"…
 - constants: TEMPORARY_SUFFIX, FILE_DATE_FORMAT
 
+## src/easy_saga/core/common/languages.py
+The languages a script is written and dictated in, one list for the app: the spelling dictionaries, the dictation's
+- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.line_types, i18n, ui.application.dictation_settings_page, ui.application.translation_editor_dialog, ui.common.dictation_settings, ui.episode.script.script_dictation
+- constants: ENGLISH, FRENCH, SCRIPT_LANGUAGES
+
 ## src/easy_saga/core/common/model_protocols.py
 What the app asks of its AI models, one way for every feature: the core and `ml/` are written against these, the
 - used by: core.episode.finish.final_analysis, core.episode.finish.gap_filling, core.episode.finish.sound_listening, core.episode.finish.transcript_alignment, core.episode.rushes.improvisation_detection, core.episode.script.analysis.ai_type_refinement, core.episode.sound_design.library_sound_ranking, ml.model_result_cache, ml.sound_analysis, ui.episode.rushes.dialog_linking
@@ -271,9 +276,8 @@ Whether a word ends a sentence, one way for every feature.
 
 ## src/easy_saga/core/common/spelling_dictionaries.py
 The French and English dictionaries of `pyspellchecker`, loaded once for the whole app.
-- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, ui.application.dictation_settings_page, ui.application.translation_editor_dialog, ui.common.dictation_settings, ui.episode.script.script_dictation
+- used by: core.application.sound_library.file_name_words, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_correction
 - functions: `load_dictionary()`: `language`: FRENCH or ENGLISH. Distance 1: the suggestions stay instant.
-- constants: FRENCH, ENGLISH
 
 ## src/easy_saga/core/common/text_folding.py
 Text compared without its accents, ligatures or case: the one place that folds text in the core.
@@ -830,7 +834,7 @@ Results of the script classification: typed segments of each line.
 
 ## src/easy_saga/core/episode/script/dialog_spelling.py
 Spelling and spacing of the dialogs: what is probably a typo, and how to fix it. Offline, from a dictionary.
-- uses: core.common.spelling_dictionaries, core.episode.script.name_matching
+- uses: core.common.languages, core.common.spelling_dictionaries, core.episode.script.name_matching
 - used by: core.episode.script.editing.dictation_correction, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.script_dictation, ui.episode.script.script_spelling
 - class `SpellingIssue`: A possible mistake in a dialog line: `start`–`end` in the line's text.
 - class `DialogSpellChecker`: Finds the issues of dialog lines in one language, accepting the names and the user's words.
@@ -853,7 +857,7 @@ Livetyping: a dictated phrase read as script lines, with the user's cues (`dicta
 
 ## src/easy_saga/core/episode/script/editing/dictation_correction.py
 Correct a dictated sentence: misheard words into the script's names and words, without ever rewriting it.
-- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.name_matching
+- uses: core.common.configuration.sections, core.common.languages, core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.name_matching
 - used by: ui.episode.script.script_dictation
 - class `WordCorrection`: A word (or two) of the sentence replaced: what was heard, what is written.
 - class `DictationVocabulary`: What a dictated word may be corrected into.
@@ -862,7 +866,7 @@ Correct a dictated sentence: misheard words into the script's names and words, w
 
 ## src/easy_saga/core/episode/script/editing/dictation_cues.py
 The spoken cues that start a line in Livetyping, as the user set them in Settings ▸ Dictate.
-- uses: core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.line_types, core.episode.script.script_element_type
+- uses: core.common.languages, core.common.text_folding, core.episode.script.line_types, core.episode.script.script_element_type
 - used by: core.episode.script.editing.dictation_commands, ui.application.dictation_settings_page, ui.common.dictation_settings, ui.episode.script.script_dictation
 - class `LanguageCues`: The cues of one language: those of every dictated line type, and the speaker cues.
   - methods: list_cues
@@ -971,11 +975,11 @@ What the user decided about a script line is saved with the line's index and tex
 
 ## src/easy_saga/core/episode/script/line_types.py
 The line types of a script and what each one is and does: the one place for logic that depends on the type.
-- uses: core.episode.script.script_element_type
+- uses: core.common.languages, core.episode.script.script_element_type
 - used by: core.episode.finish.finish_script_items, core.episode.montage.script_places, core.episode.rushes.script_dialogs, core.episode.script.analysis.ai_type_refinement, core.episode.script.character_rename, core.episode.script.character_suggestions, core.episode.script.classified_script, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_cues, core.episode.script.editing.element_type_navigation, core.episode.script.editing.fdx_writer, core.episode.script.editing.fountain_writer, core.episode.script.editing.page_layouts, core.episode.script.editing.plain_text_writer, core.episode.script.editing.script_elements, core.episode.script.editing.script_export, core.episode.script.editing.script_page_look, core.episode.script.playhead_lines, core.episode.script.script_line_lookup, core.episode.script.script_overview, core.episode.script.script_structure, core.episode.sound_design.sound_cues, core.project.recording_setups, ui.application.dictation_settings_page, ui.episode.script.change_type_menu, ui.episode.script.character_review.character_overview, ui.episode.script.editor.editor_block_properties, ui.episode.script.editor.editor_document, ui.episode.script.editor.editor_line_types, ui.episode.script.editor.element_type_gutter, ui.episode.script.editor.line_name_completer, ui.episode.script.editor.script_editor, ui.episode.script.editor.script_editor_highlighter, ui.episode.script.editor.script_editor_toolbar, ui.episode.script.script_dictation, ui.episode.script.script_find_bar, ui.episode.script.script_formatting, ui.episode.script.script_spelling, ui.episode.script.script_structure_menu, ui.episode.script.script_view_selector
 - class `LineSounds`: The sounds a line of the script has.
 - class `LineTypeSpec`: What a line type is and how it behaves.
-  - methods: is_spoken, shown_as
+  - methods: get_dictation_names, is_spoken, shown_as
 - functions: `get_line_type()`: What this type is and does.; `list_line_types()`: The types whose spec passes `is_kept`, ordered by an order field (types without that order last, as declared).; `list_editable_types()`: The types the user chooses from (Change type menu, layouts, list tabs), in their usual order.; `list_sound_design_types()`: The sound effects and ambiences of a script (what the sound library is asked for).; `list_types_with()`: The line types that have these sounds.; `list_place_types()`: The places and their ambiences of a script.; `list_direction_types()`: Indication, sound design, music, place: what can be inside a speech or between speeches.; `is_cue_type()`: True for a type naming a character (a cue).; `is_place_type()`: True for a type naming a place.; `is_dialog_type()`: True for a type of spoken line.; `is_scene_heading_type()`: True for a scene heading's type.; `is_direction_type()`: True for a direction's type (None: not a direction).; `is_indication_type()`: True for an indication's type.; `is_dictated_alone_type()`: True when the line's words can be dictated alone (a dialog, an indication).; `is_note_type()`: True for a note's type.
 - constants: SPEECH_TYPE, BETWEEN_SPEECHES_TYPE, PLAIN_TEXT_TYPE, DEFAULT_LINE_TYPE, FIRST_LINE_TYPE
 
@@ -1336,7 +1340,7 @@ Texts shipped with the app for the user to read in it, one Markdown file per lan
 
 ## src/easy_saga/i18n/__init__.py
 UI translations (Qt Linguist .ts sources compiled to .qm).
-- uses: i18n.translation_catalog
+- uses: core.common.languages, i18n.translation_catalog
 - used by: app, ui.application.settings_dialog, ui.application.translation_editor_dialog, ui.main_menus, ui.main_window
 - class `LanguageManager`: Installs the translators for the chosen language on the running app.
   - methods: __init__, set_language, apply_overrides (+2 private)
@@ -1528,7 +1532,7 @@ How the rushes' clips are linked to the script's dialogs, in Tools > Rush analys
 
 ## src/easy_saga/ui/application/dictation_settings_page.py
 Settings ▸ Dictate: how the user dictates the script (Livetyping, and one line by Cmd+D).
-- uses: core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.fixed_shortcuts, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
+- uses: core.common.configuration.sections, core.common.languages, core.episode.script.editing.dictation_cues, core.episode.script.line_types, core.episode.script.script_element_type, ui.common.accessible_names, ui.common.ai_models, ui.common.color_theme, ui.common.dictation_settings, ui.common.fixed_shortcuts, ui.common.hint_label, ui.common.line_type_presentation, ui.common.phrase_listener, ui.common.retranslation, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme.spacing
 - used by: ui.application.settings_dialog
 - class `_CueRow`: A row of the table: a line type and its cues in each language, or (element_type None) the cues said after a
   - methods: list_cues
@@ -1826,7 +1830,7 @@ Settings ▸ General ▸ Take colors: the colors of the kinds of take, the same 
 
 ## src/easy_saga/ui/application/translation_editor_dialog.py
 Language ▸ Edit translations…: every text of the app, where it is shown, its English original and its French
-- uses: core.common.spelling_dictionaries, i18n, i18n.translation_catalog, ui.application.translation_places, ui.common.dialog_buttons, ui.common.hint_label, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme
+- uses: core.common.languages, i18n, i18n.translation_catalog, ui.application.translation_places, ui.common.dialog_buttons, ui.common.hint_label, ui.common.retranslation, ui.common.search_field, ui.common.tables.data_table, ui.common.tables.table_column, ui.common.theme
 - used by: ui.main_window
 - class `_TextRow`: A text of the app and what the user rewrote of it, per language (a missing language: not rewritten).
   - methods: get_users_text, get_original, get_shown_text
@@ -2073,10 +2077,10 @@ A read-only table of script dialogs, one per row (character, scene, text): the d
 
 ## src/easy_saga/ui/common/dictation_settings.py
 The dictation's settings of this computer (Settings ▸ Dictate), read by the Script tab's dictation at each start.
-- uses: core.common.configuration.active, core.common.configuration.sections, core.common.spelling_dictionaries, core.episode.script.editing.dictation_cues
+- uses: core.common.configuration.active, core.common.configuration.sections, core.common.languages, core.episode.script.editing.dictation_cues
 - used by: ui.application.dictation_settings_page, ui.episode.script.script_dictation
 - functions: `read_dictation_cues()`: The user's cues (the defaults until they change some).; `save_dictation_cues()`: Save the cues.; `read_dictation_language()`: AUTOMATIC_LANGUAGE, FRENCH or ENGLISH.; `save_dictation_language()`: Save the language spoken.; `read_piece_seconds()`: How often a sentence said without a pause is written (seconds; the configuration's until the user sets it).; `save_piece_seconds()`: Save how often a long sentence is written.; `is_ai_check_enabled()`: Whether each dictated sentence is checked by the local AI model.; `set_ai_check_enabled()`: Save whether the sentences are checked by the local AI model.
-- constants: DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, DICTATION_LANGUAGES
+- constants: DICTATION_CUES_SETTING, DICTATION_LANGUAGE_SETTING, PIECE_SECONDS_SETTING, AI_CHECK_SETTING, AUTOMATIC_LANGUAGE, SPOKEN_LANGUAGE_CHOICES
 
 ## src/easy_saga/ui/common/docking/__init__.py
 Dockable areas: the parent class of every area of the app, where areas can be put, and dragging them there.
@@ -3978,7 +3982,7 @@ The cursor and the selection in the script's text choose the episode's dialogs a
 
 ## src/easy_saga/ui/episode/script/script_dictation.py
 Dictation into the Script tab's editor: whole lines with their cues (Livetyping), or one line's words (Cmd+D).
-- uses: core.application.sound_library.sound_glossary, core.common.configuration.active, core.common.spelling_dictionaries, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.line_types, ui.common.ai_models, ui.common.background_task, ui.common.dictation_settings, ui.common.phrase_listener, ui.common.sound_analysis_settings, ui.episode.script.editor.editor_dictation, ui.episode.script.editor.script_editor
+- uses: core.application.sound_library.sound_glossary, core.common.configuration.active, core.common.languages, core.common.text_folding, core.episode.script.dialog_spelling, core.episode.script.editing.dictation_commands, core.episode.script.editing.dictation_correction, core.episode.script.editing.dictation_cues, core.episode.script.line_types, ui.common.ai_models, ui.common.background_task, ui.common.dictation_settings, ui.common.phrase_listener, ui.common.sound_analysis_settings, ui.episode.script.editor.editor_dictation, ui.episode.script.editor.script_editor
 - used by: ui.episode.script.line_dictation, ui.episode.script.live_typing, ui.episode.script.script_tab_widgets
 - class `_DictationStart`: What a start of the dictation applies to the phrases said from `first_phrase_number` on.
 - class `ScriptDictation`: Livetyping and the dictation of one line, into `script_editor`.

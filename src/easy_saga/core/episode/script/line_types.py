@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
+from easy_saga.core.common.languages import ENGLISH, FRENCH
 from easy_saga.core.episode.script.script_element_type import ScriptElementType
 
 
@@ -52,8 +53,9 @@ class LineTypeSpec:
             The other text exports (Final Draft between speeches, Word, plain text) write the same words.
         fdx_paragraph_type: Final Draft's paragraph type ("Action": a paragraph whose type is read from its text).
         fdx_speech_paragraph_type: Final Draft's type inside a speech, when it differs ("Parenthetical"…).
-        english_dictation_names, french_dictation_names: What the user says after "type" to dictate a line of this
-            type (Livetyping), in each language, accents and case ignored; none for the types the user never chooses.
+        dictation_names: What the user says after "type" to dictate a line of this type (Livetyping), per language
+            (`(language, names)` pairs, `get_dictation_names`), accents and case ignored; none for the types the user
+            never chooses.
         is_dictated_alone: Its words can be dictated alone, line by line (Cmd+D): the long lines, typed slowly.
     """
 
@@ -79,9 +81,13 @@ class LineTypeSpec:
     fountain_prefix: str = ""
     fdx_paragraph_type: str = "Action"
     fdx_speech_paragraph_type: str = ""
-    english_dictation_names: tuple[str, ...] = ()
-    french_dictation_names: tuple[str, ...] = ()
+    dictation_names: tuple[tuple[str, tuple[str, ...]], ...] = ()  # pairs, not a dict: the spec stays hashable
     is_dictated_alone: bool = False
+
+    def get_dictation_names(self, language: str) -> tuple[str, ...]:
+        """The names said in `language` to dictate this type; another language gets the English ones."""
+        names_by_language = dict(self.dictation_names)
+        return names_by_language.get(language, names_by_language.get(ENGLISH, ()))
 
     @property
     def is_spoken(self) -> bool:
@@ -106,8 +112,7 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix=".",
         fdx_paragraph_type="Scene Heading",
-        english_dictation_names=("scene", "sequence"),
-        french_dictation_names=("scène", "séquence"),
+        dictation_names=((ENGLISH, ("scene", "sequence")), (FRENCH, ("scène", "séquence"))),
     ),
     LineTypeSpec(
         ScriptElementType.CHARACTER,
@@ -119,8 +124,7 @@ _LINE_TYPES = (
         starts_fountain_paragraph=True,
         fountain_prefix="@",
         fdx_paragraph_type="Character",
-        english_dictation_names=("character",),
-        french_dictation_names=("personnage",),
+        dictation_names=((ENGLISH, ("character",)), (FRENCH, ("personnage",))),
     ),
     LineTypeSpec(
         ScriptElementType.DIALOG,
@@ -132,8 +136,7 @@ _LINE_TYPES = (
         type_after_return=ScriptElementType.CHARACTER,
         default_tag="DIAL",
         fdx_paragraph_type="Dialogue",
-        english_dictation_names=("dialog",),
-        french_dictation_names=("dialogue",),
+        dictation_names=((ENGLISH, ("dialog",)), (FRENCH, ("dialogue",))),
         is_dictated_alone=True,
     ),
     LineTypeSpec(
@@ -145,8 +148,7 @@ _LINE_TYPES = (
         selection_cycle_order=0,
         default_tag="IND",
         fdx_speech_paragraph_type="Parenthetical",
-        english_dictation_names=("indication", "direction"),
-        french_dictation_names=("indication", "didascalie", "direction"),
+        dictation_names=((ENGLISH, ("indication", "direction")), (FRENCH, ("indication", "didascalie", "direction"))),
         is_dictated_alone=True,
     ),
     LineTypeSpec(
@@ -161,8 +163,7 @@ _LINE_TYPES = (
         default_tag="SFX",
         fountain_prefix="SFX: ",
         fdx_speech_paragraph_type="Sound Design",
-        english_dictation_names=("sound design", "sound effect"),
-        french_dictation_names=("bruitage", "effet sonore"),
+        dictation_names=((ENGLISH, ("sound design", "sound effect")), (FRENCH, ("bruitage", "effet sonore"))),
     ),
     LineTypeSpec(
         ScriptElementType.MUSIC,
@@ -174,8 +175,7 @@ _LINE_TYPES = (
         default_tag="MUS",
         fountain_prefix="MUSIC: ",
         fdx_speech_paragraph_type="Music",
-        english_dictation_names=("music",),
-        french_dictation_names=("musique",),
+        dictation_names=((ENGLISH, ("music",)), (FRENCH, ("musique",))),
     ),
     LineTypeSpec(
         ScriptElementType.PLACE,
@@ -188,8 +188,10 @@ _LINE_TYPES = (
         default_tag="AMB",
         fountain_prefix="AMB: ",
         fdx_speech_paragraph_type="Place",
-        english_dictation_names=("place and ambience", "place", "ambience"),
-        french_dictation_names=("lieu et ambiance", "ambiance", "lieu"),
+        dictation_names=(
+            (ENGLISH, ("place and ambience", "place", "ambience")),
+            (FRENCH, ("lieu et ambiance", "ambiance", "lieu")),
+        ),
     ),
     LineTypeSpec(
         ScriptElementType.NOTE,
@@ -200,8 +202,7 @@ _LINE_TYPES = (
         default_tag="NOTE",
         starts_fountain_paragraph=True,
         fdx_paragraph_type="Note",
-        english_dictation_names=("note",),
-        french_dictation_names=("note",),
+        dictation_names=((ENGLISH, ("note",)), (FRENCH, ("note",))),
     ),
     LineTypeSpec(
         ScriptElementType.FRONT_MATTER, is_note=True, editor_type=ScriptElementType.NOTE, fdx_paragraph_type="General"

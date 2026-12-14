@@ -29,7 +29,8 @@ from easy_saga.core.application.sound_library.sound_glossary import (
     load_built_in_glossary,
     load_glossary_kinds,
 )
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
+from easy_saga.core.common.languages import ENGLISH, FRENCH
+from easy_saga.core.common.spelling_dictionaries import load_dictionary
 from easy_saga.core.common.text_folding import fold_accents
 
 _SHORTEST_ENGLISH_WORD = 3

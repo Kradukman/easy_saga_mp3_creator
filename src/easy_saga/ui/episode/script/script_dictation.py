@@ -20,7 +20,7 @@ from PySide6.QtGui import QTextCursor
 
 from easy_saga.core.application.sound_library.sound_glossary import load_built_in_glossary
 from easy_saga.core.common.configuration.active import get_configuration
-from easy_saga.core.common.spelling_dictionaries import FRENCH
+from easy_saga.core.common.languages import FRENCH
 from easy_saga.core.common.text_folding import split_words
 from easy_saga.core.episode.script.dialog_spelling import detect_dialog_language
 from easy_saga.core.episode.script.editing.dictation_commands import (

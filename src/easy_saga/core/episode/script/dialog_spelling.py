@@ -14,7 +14,8 @@ issue). The dictionaries come with `pyspellchecker` (French and English word fre
 import re
 from dataclasses import dataclass
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
+from easy_saga.core.common.languages import ENGLISH, FRENCH
+from easy_saga.core.common.spelling_dictionaries import load_dictionary
 from easy_saga.core.episode.script.name_matching import name_key
 
 SPELLING, DOUBLE_SPACE, MISSING_SPACE = "spelling", "double_space", "missing_space"

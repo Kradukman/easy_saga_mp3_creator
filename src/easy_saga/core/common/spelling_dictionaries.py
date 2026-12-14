@@ -8,8 +8,6 @@ from functools import lru_cache
 
 from spellchecker import SpellChecker
 
-FRENCH, ENGLISH = "fr", "en"
-
 
 @lru_cache(maxsize=2)
 def load_dictionary(language: str) -> SpellChecker:

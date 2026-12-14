@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from easy_saga.core.common.configuration.sections import PhraseRules, get_field_limits
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DEFAULT_SPEAKER_CUES,
     DICTATION_LANGUAGES,
@@ -48,7 +48,7 @@ from easy_saga.ui.common.accessible_names import link_form_labels
 from easy_saga.ui.common.ai_models import is_language_model_downloaded, is_speech_model_downloaded
 from easy_saga.ui.common.color_theme import is_dark_palette
 from easy_saga.ui.common.dictation_settings import (
-    AUTOMATIC_LANGUAGE,
+    SPOKEN_LANGUAGE_CHOICES,
     is_ai_check_enabled,
     read_dictation_cues,
     read_dictation_language,
@@ -143,7 +143,7 @@ class DictationSettingsPage(QWidget):
         self.explanation_label = build_hint_label()
         self.language_label = QLabel()
         self.language_combo = QComboBox()
-        for language in (AUTOMATIC_LANGUAGE, FRENCH, ENGLISH):
+        for language in SPOKEN_LANGUAGE_CHOICES:
             self.language_combo.addItem("", language)
         self.language_combo.setCurrentIndex(max(self.language_combo.findData(read_dictation_language()), 0))
         self.language_combo.activated.connect(lambda _index: save_dictation_language(self.language_combo.currentData()))

@@ -11,7 +11,7 @@ from PySide6.QtCore import QSettings
 
 from easy_saga.core.common.configuration.active import get_configuration
 from easy_saga.core.common.configuration.sections import PhraseRules, clamp_to_field_limits
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DictationCues,
     dictation_cues_from_json,
@@ -23,7 +23,7 @@ DICTATION_LANGUAGE_SETTING = "dictation/language"
 PIECE_SECONDS_SETTING = "dictation/piece_seconds"
 AI_CHECK_SETTING = "dictation/ai_check"
 AUTOMATIC_LANGUAGE = "auto"
-DICTATION_LANGUAGES = (AUTOMATIC_LANGUAGE, FRENCH, ENGLISH)
+SPOKEN_LANGUAGE_CHOICES = (AUTOMATIC_LANGUAGE, FRENCH, ENGLISH)  # Settings ▸ Dictate's list, in this order
 
 
 def read_dictation_cues() -> DictationCues:
@@ -39,7 +39,7 @@ def save_dictation_cues(dictation_cues: DictationCues) -> None:
 def read_dictation_language() -> str:
     """AUTOMATIC_LANGUAGE, FRENCH or ENGLISH."""
     saved_language = QSettings().value(DICTATION_LANGUAGE_SETTING, AUTOMATIC_LANGUAGE)
-    return saved_language if saved_language in DICTATION_LANGUAGES else AUTOMATIC_LANGUAGE
+    return saved_language if saved_language in SPOKEN_LANGUAGE_CHOICES else AUTOMATIC_LANGUAGE
 
 
 def save_dictation_language(language: str) -> None:

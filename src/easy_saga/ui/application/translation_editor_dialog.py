@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QMenu, QVBoxLayout, QWidget
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH, SCRIPT_LANGUAGES
 from easy_saga.i18n import TRANSLATION_SOURCE_PATH, LanguageManager
 from easy_saga.i18n.translation_catalog import TranslationEntry, is_translation_safe, read_ts_entries
 from easy_saga.ui.application.translation_places import describe_code_places, describe_place, describe_text
@@ -32,7 +32,7 @@ from easy_saga.ui.common.theme import spacing
 # Its first size, in characters and lines of the app's font (a wide table to read; the user may resize it).
 _WIDTH_IN_CHARACTERS = 160
 _HEIGHT_IN_LINES = 45
-_TEXT_LANGUAGES = (ENGLISH, FRENCH)
+_TEXT_LANGUAGES = SCRIPT_LANGUAGES  # the interface's languages
 
 
 @dataclass(frozen=True)

@@ -18,7 +18,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from easy_saga.core.common.configuration.sections import DictationCorrectionRules
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH, load_dictionary
+from easy_saga.core.common.languages import ENGLISH, FRENCH
+from easy_saga.core.common.spelling_dictionaries import load_dictionary
 from easy_saga.core.common.text_folding import fold_text
 from easy_saga.core.episode.script.dialog_spelling import DialogSpellChecker
 from easy_saga.core.episode.script.name_matching import build_whole_word_pattern, name_key

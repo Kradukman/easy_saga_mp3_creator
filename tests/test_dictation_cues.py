@@ -3,7 +3,7 @@ they had a language."""
 
 import json
 
-from easy_saga.core.common.spelling_dictionaries import ENGLISH, FRENCH
+from easy_saga.core.common.languages import ENGLISH, FRENCH
 from easy_saga.core.episode.script.editing.dictation_cues import (
     DictationCues,
     LanguageCues,
