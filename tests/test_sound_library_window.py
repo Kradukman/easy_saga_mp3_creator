@@ -1,5 +1,7 @@
 """View ▸ Sound library…: folders added (button or drop), scanned, remembered, listed with their sounds."""
 
+from pathlib import Path
+
 import numpy
 import pytest
 import soundfile
@@ -109,9 +111,9 @@ def test_selected_sounds_are_dragged_out_as_copies_and_refused_by_the_library_it
 
     items = [sound_list.topLevelItem(row) for row in (1, 0)]
     sound_data = sound_list.mimeData(items)
-    assert [url.toLocalFile() for url in sound_data.urls()] == [
-        str(tmp_path / "Sons" / "a.wav"),
-        str(tmp_path / "Sons" / "b.wav"),
+    assert [Path(url.toLocalFile()) for url in sound_data.urls()] == [
+        tmp_path / "Sons" / "a.wav",
+        tmp_path / "Sons" / "b.wav",
     ]
     for drop_place in (window, sound_list.viewport()):
         drag_enter = QDragEnterEvent(*_event_arguments(sound_data))

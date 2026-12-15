@@ -151,11 +151,10 @@ def test_qt_boilerplate_goes_through_the_shared_helpers():
     """No widget writes its own changeEvent, color dialog, extra-selection layering, tree index plumbing or keyboard
     context menu."""
     scattered_uses = [
-        f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {helper_home})"
+        f"{_relative_path(module_path)} uses {written_text} (use {helper_home})"
         for module_path in SOURCE_ROOT.rglob("*.py")
         for written_text, helper_home in QT_HELPER_HOMES.items()
-        if str(module_path.relative_to(SOURCE_ROOT)) != helper_home
-        and written_text in module_path.read_text(encoding="utf-8")
+        if _relative_path(module_path) != helper_home and written_text in module_path.read_text(encoding="utf-8")
     ]
 
     assert not scattered_uses, "\n".join(scattered_uses)
@@ -163,10 +162,12 @@ def test_qt_boilerplate_goes_through_the_shared_helpers():
 
 def test_ruff_finds_nothing():
     """Lint and format rules of pyproject.toml ([tool.ruff]: line length 120)."""
-    ruff_path = Path(sys.executable).parent / "ruff"
     for ruff_arguments in (["check"], ["format", "--check"]):
-        ruff_run = subprocess.run(
-            [str(ruff_path), *ruff_arguments, "src", "tests"], capture_output=True, text=True, cwd=REPOSITORY_ROOT
+        ruff_run = subprocess.run(  # through Python: ruff's program is in Scripts\ on Windows, not next to python
+            [sys.executable, "-m", "ruff", *ruff_arguments, "src", "tests"],
+            capture_output=True,
+            text=True,
+            cwd=REPOSITORY_ROOT,
         )
         assert ruff_run.returncode == 0, ruff_run.stdout + ruff_run.stderr
 
@@ -188,9 +189,9 @@ _HEX_COLOR_PATTERN = re.compile(r'#[0-9a-fA-F]{6}\b|QColor\("[a-z]+"\)')
 def test_ui_colors_come_from_the_theme():
     """No hex color or named color in a UI file: chrome colors are theme tokens (current_tokens())."""
     scattered_colors = [
-        f"{module_path.relative_to(SOURCE_ROOT)}: {color_match.group()} (use current_tokens())"
+        f"{_relative_path(module_path)}: {color_match.group()} (use current_tokens())"
         for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
-        if not str(module_path.relative_to(SOURCE_ROOT)).startswith(CONTENT_COLOR_HOMES)
+        if not _relative_path(module_path).startswith(CONTENT_COLOR_HOMES)
         for color_match in _HEX_COLOR_PATTERN.finditer(module_path.read_text(encoding="utf-8"))
     ]
 
@@ -200,9 +201,9 @@ def test_ui_colors_come_from_the_theme():
 def test_only_the_theme_writes_stylesheets():
     """Widgets ask for a look with set_style_state / set_style_role / set_text_role, styled in the theme's QSS."""
     styled_modules = [
-        str(module_path.relative_to(SOURCE_ROOT))
+        _relative_path(module_path)
         for module_path in SOURCE_ROOT.rglob("*.py")
-        if not str(module_path.relative_to(SOURCE_ROOT)).startswith("ui/common/theme/")
+        if not _relative_path(module_path).startswith("ui/common/theme/")
         and "setStyleSheet(" in module_path.read_text(encoding="utf-8")
     ]
 
@@ -224,16 +225,16 @@ def test_every_table_is_built_on_the_shared_table():
     table_modules = [
         module_path
         for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
-        if not str(module_path.relative_to(SOURCE_ROOT)).startswith(("ui/common/tables/", *_TABLE_EXCEPTIONS))
+        if not _relative_path(module_path).startswith(("ui/common/tables/", *_TABLE_EXCEPTIONS))
     ]
     hand_made_tables = [
-        str(module_path.relative_to(SOURCE_ROOT))
+        _relative_path(module_path)
         for module_path in table_modules
         if any(name in (text := module_path.read_text(encoding="utf-8")) for name in _TABLE_WIDGET_NAMES)
         and not any(name in text for name in _SHARED_TABLE_NAMES)
     ]
     home_only_uses = [
-        f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text}"
+        f"{_relative_path(module_path)} uses {written_text}"
         for module_path in table_modules
         for written_text in _TABLE_HOME_ONLY
         if written_text in module_path.read_text(encoding="utf-8")
@@ -250,9 +251,9 @@ _AUDIO_BLOCK_PARTS = ("AudioPlayback", "WaveformView", "TransportBar", "AudioVol
 def test_every_audio_block_inherits_the_shared_audio_block():
     """A new audio block inherits AudioBlock; a feature every block wants goes to AudioBlock, not to one block."""
     hand_made_parts = [
-        f"{module_path.relative_to(SOURCE_ROOT)} creates {part}"
+        f"{_relative_path(module_path)} creates {part}"
         for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
-        if str(module_path.relative_to(SOURCE_ROOT)) != "ui/common/audio_block.py"
+        if _relative_path(module_path) != "ui/common/audio_block.py"
         for part in _AUDIO_BLOCK_PARTS
         if re.search(rf"(?<!class )\b{part}\(", module_path.read_text(encoding="utf-8"))
     ]
@@ -275,10 +276,10 @@ _CORE_SHARED_HOMES = {
 def test_the_core_shared_pieces_live_in_one_place():
     """Text folding, file writing, vectors, ONNX sessions (the shared pieces): written once, used everywhere."""
     scattered_uses = [
-        f"{module_path.relative_to(SOURCE_ROOT)} uses {written_text} (use {home})"
+        f"{_relative_path(module_path)} uses {written_text} (use {home})"
         for module_path in SOURCE_ROOT.rglob("*.py")
         for written_text, home in _CORE_SHARED_HOMES.items()
-        if str(module_path.relative_to(SOURCE_ROOT)) != home and written_text in module_path.read_text(encoding="utf-8")
+        if _relative_path(module_path) != home and written_text in module_path.read_text(encoding="utf-8")
     ]
 
     assert not scattered_uses, "\n".join(scattered_uses)
@@ -287,7 +288,7 @@ def test_the_core_shared_pieces_live_in_one_place():
 def test_every_search_is_a_search_field():
     """Esc empties every search: a QLineEdit used as a search is a SearchField (ui/common/search_field.py)."""
     plain_searches = [
-        str(module_path.relative_to(SOURCE_ROOT))
+        _relative_path(module_path)
         for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
         if re.search(r"search_field = QLineEdit\(|setFilterFixedString\(", module_path.read_text(encoding="utf-8"))
     ]
@@ -298,9 +299,9 @@ def test_every_search_is_a_search_field():
 def test_file_drops_are_watched_one_way():
     """A drop of files is a FileDrop (ui/common/file_drop.py): no other drag-enter / drop event filter for files."""
     hand_made_drops = [
-        str(module_path.relative_to(SOURCE_ROOT))
+        _relative_path(module_path)
         for module_path in (SOURCE_ROOT / "ui").rglob("*.py")
-        if str(module_path.relative_to(SOURCE_ROOT)) != "ui/common/file_drop.py"
+        if _relative_path(module_path) != "ui/common/file_drop.py"
         and "QEvent.Type.Drop" in (text := module_path.read_text(encoding="utf-8"))
         and ".urls()" in text
     ]
@@ -326,3 +327,8 @@ def test_every_splitter_holds_dockable_areas():
         if ".home)" not in source or "remember_splitter_sizes(" not in source:
             problems.append(relative_path)
     assert not problems, "Use area.home and remember_splitter_sizes: " + ", ".join(problems)
+
+
+def _relative_path(module_path: Path) -> str:
+    """The module's path in the package, with "/" on every system (the lists above are written so)."""
+    return module_path.relative_to(SOURCE_ROOT).as_posix()

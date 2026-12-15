@@ -156,7 +156,12 @@ def test_a_removed_sound_is_not_proposed_again_and_a_dropped_file_is_added(qtbot
     with qtbot.waitSignal(tab.recommendations_changed):
         _top(tab).suggest_button.click()
 
-    assert _shown_paths(tab) == ["/my/own_hammer.wav", "/sfx/hammer_2.wav", "/sfx/hammer_3.wav", "/sfx/hammer_4.wav"]
+    assert _shown_paths(tab) == [
+        str(Path("/my/own_hammer.wav")),
+        "/sfx/hammer_2.wav",
+        "/sfx/hammer_3.wav",
+        "/sfx/hammer_4.wav",
+    ]
     assert tab.proposals_area.panel.players[0].match_label.text() == "Added by you"
 
 
@@ -251,4 +256,4 @@ def test_add_sound_files_is_the_keyboard_way_of_a_drop(qtbot, tmp_path, monkeypa
     with qtbot.waitSignal(tab.recommendations_changed):
         tab.proposals_area.panel.sections[0].bottom.add_files_button.click()
 
-    assert "/my/own_hammer.wav" in _shown_paths(tab)
+    assert str(Path("/my/own_hammer.wav")) in _shown_paths(tab)

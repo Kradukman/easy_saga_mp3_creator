@@ -336,7 +336,7 @@ def test_open_in_reaper_appears_once_the_project_is_written_and_opens_it(qtbot, 
     assert not montage_tab.open_in_reaper_button.isHidden()
     montage_tab.open_in_reaper_button.click()
 
-    assert [url.toLocalFile() for url in opened_urls] == [str(tmp_path / "montage.rpp")]
+    assert [Path(url.toLocalFile()) for url in opened_urls] == [tmp_path / "montage.rpp"]
 
 
 def test_open_in_reaper_warns_when_the_file_is_gone_or_nothing_opens_it(qtbot, tmp_path, monkeypatch):

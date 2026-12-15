@@ -1,5 +1,7 @@
 """The heard clips of a Reaper project: place, length, audio file, offset; muted tracks, folders, clips left out."""
 
+from pathlib import Path
+
 from easy_saga.core.reaper.reaper_project_clips import ProjectClip, list_heard_clips
 from easy_saga.core.reaper.reaper_project_reading import read_reaper_project
 
@@ -67,11 +69,12 @@ def test_a_file_named_alone_is_resolved_from_the_projects_folder(tmp_path):
     project_text = "\n".join(
         ['<REAPER_PROJECT 0.1 "7.0" 0', *_track("Joe", "0 0", [_item(1, 2, 0, "C3PO.aiff", "Good: Hi.")]), ">"]
     )
-    absolute_text = project_text.replace('"C3PO.aiff"', '"/rushes/C3PO.aiff"')
+    absolute_rush_path = str(Path(tmp_path.anchor, "rushes", "C3PO.aiff"))  # "C:\\rushes\\…" on Windows
+    absolute_text = project_text.replace('"C3PO.aiff"', f'"{absolute_rush_path}"')
 
     (clip,) = list_heard_clips(read_reaper_project(project_text), tmp_path)
     (absolute_clip,) = list_heard_clips(read_reaper_project(absolute_text), tmp_path)
     (as_written,) = list_heard_clips(read_reaper_project(project_text))
 
     assert clip.source_path == str(tmp_path / "C3PO.aiff")  # the rush's full path: its transcript is found
-    assert absolute_clip.source_path == "/rushes/C3PO.aiff" and as_written.source_path == "C3PO.aiff"
+    assert absolute_clip.source_path == absolute_rush_path and as_written.source_path == "C3PO.aiff"

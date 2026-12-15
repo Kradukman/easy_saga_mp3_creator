@@ -1,5 +1,7 @@
 """Showing a file in the computer's file manager: Finder, File Explorer, or the folder on Linux."""
 
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QProcess
 from PySide6.QtGui import QDesktopServices
@@ -40,7 +42,7 @@ def test_on_linux_and_for_a_folder_the_folder_is_opened(monkeypatch, tmp_path):
     file_path.write_text("", encoding="utf-8")
     opened = []
     monkeypatch.setattr(file_reveal.sys, "platform", "linux")
-    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()) or True)
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(Path(url.toLocalFile())) or True)
 
     assert reveal_in_file_manager(file_path) and reveal_in_file_manager(tmp_path)
-    assert opened == [str(tmp_path), str(tmp_path)]
+    assert opened == [tmp_path, tmp_path]

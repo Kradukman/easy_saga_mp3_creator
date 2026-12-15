@@ -1,5 +1,7 @@
 """The window's appearance: choosing a theme or light / dark in the settings and the View menu, the themes folder."""
 
+from pathlib import Path
+
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
@@ -44,7 +46,7 @@ def test_opening_the_themes_folder_adds_an_example_theme(qtbot, monkeypatch):
 
     assert (user_themes_folder() / "my_theme.json").exists()
     assert "my_theme" in window.menus.theme_actions
-    assert opened_urls[0].toLocalFile() == str(user_themes_folder())
+    assert Path(opened_urls[0].toLocalFile()) == user_themes_folder()
 
 
 def test_dark_menu_action_applies_and_saves_the_theme(qtbot, recording_style_hints):

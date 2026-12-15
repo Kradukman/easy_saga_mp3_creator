@@ -59,7 +59,7 @@ def main() -> int:
 
 def list_module_summaries() -> list[ModuleSummary]:
     """One summary per Python module of the package, in path order."""
-    module_paths = sorted((SOURCE_ROOT / PACKAGE_NAME).rglob("*.py"))
+    module_paths = sorted((SOURCE_ROOT / PACKAGE_NAME).rglob("*.py"), key=Path.as_posix)  # the same order on Windows
     return [_summarize_module(module_path) for module_path in module_paths]
 
 
@@ -98,7 +98,7 @@ def _summarize_module(module_path: Path) -> ModuleSummary:
             constants.extend(name for name in _list_assigned_names(node) if name.isupper() and not name.startswith("_"))
     return ModuleSummary(
         module_name=module_name,
-        relative_path=str(Path("src") / relative_path),
+        relative_path=(Path("src") / relative_path).as_posix(),
         role=_get_first_docstring_line(module_tree),
         used_modules=_list_used_modules(module_tree),
         classes=classes,

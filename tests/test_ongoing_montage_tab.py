@@ -339,4 +339,4 @@ def test_open_in_reaper_opens_the_project_open_in_the_tab(qtbot, tmp_path, monke
     assert not ongoing_tab.open_in_reaper_button.isHidden()
     ongoing_tab.open_in_reaper_button.click()
 
-    assert [url.toLocalFile() for url in opened_urls] == [str(tmp_path / "Episode 1.rpp")]
+    assert [Path(url.toLocalFile()) for url in opened_urls] == [tmp_path / "Episode 1.rpp"]

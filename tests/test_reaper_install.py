@@ -28,7 +28,7 @@ def test_a_macos_app_is_opened_by_open_and_a_program_directly(tmp_path):
 
     assert build_open_command(Path("/Applications/REAPER.app"), project_path, "darwin") == (
         "open",
-        ["-a", "/Applications/REAPER.app", str(project_path)],
+        ["-a", str(Path("/Applications/REAPER.app")), str(project_path)],
     )
     assert build_open_command(Path("/opt/REAPER/reaper"), project_path, "linux") == (
         "/opt/REAPER/reaper",
