@@ -7,7 +7,7 @@ app from opening.
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from easy_saga.core.common.file_writing import FILE_DATE_FORMAT, format_file_dat
 
 HISTORY_FOLDER_NAME = "history"
 _DATE_FORMAT = FILE_DATE_FORMAT
+_TICK = timedelta(microseconds=1)  # the smallest step of a version's date
 _logger = logging.getLogger(__name__)
 
 
@@ -73,7 +74,9 @@ def keep_version(folder: Path, file_name: str, reason: VersionReason) -> None:
         return
     history_folder = _get_history_folder(folder, file_name)
     history_folder.mkdir(parents=True, exist_ok=True)
-    version_path = history_folder / f"{format_file_date(datetime.now())}_{reason.value}.toml"
+    # Windows' clock may not move between two quick saves: a version is always dated after the last one
+    kept_at = max(datetime.now(), versions[0].kept_at + _TICK) if versions else datetime.now()
+    version_path = history_folder / f"{format_file_date(kept_at)}_{reason.value}.toml"
     write_file_atomically(version_path, lambda version_file: version_file.write(content))
 
 

@@ -1,12 +1,13 @@
 """The configuration files: the shipped values, what the personal and project files change, the versions kept."""
 
 from dataclasses import asdict, replace
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
 import pytest
 
-from easy_saga.core.common.configuration import active
+from easy_saga.core.common.configuration import active, history
 from easy_saga.core.common.configuration.active import forget_on_change, get_configuration, set_configuration
 from easy_saga.core.common.configuration.history import VersionReason, keep_loaded_versions, keep_version, list_versions
 from easy_saga.core.common.configuration.loading import (
@@ -182,6 +183,20 @@ def test_what_is_remembered_is_forgotten_when_the_configuration_changes(monkeypa
     assert calls == [1, 1] and get_configuration().rushes.volume.highest_gain_db == 3.0
     set_configuration(None)
     assert get_configuration() == configuration
+
+
+def test_versions_kept_in_the_same_tick_of_the_clock_are_all_kept_in_order(tmp_path, monkeypatch):
+    class _StoppedClock(datetime):  # Windows' clock may give the same moment to two quick saves
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 15, 9, 0, 0)
+
+    monkeypatch.setattr(history, "datetime", _StoppedClock)
+    for text in ("first = 1\n", "second = 1\n", "third = 1\n"):
+        _write(tmp_path, text)
+        keep_version(tmp_path, "rushes", VersionReason.LOADED)
+    contents = [version.file_path.read_text(encoding="utf-8") for version in list_versions(tmp_path, "rushes")]
+    assert contents == ["third = 1\n", "second = 1\n", "first = 1\n"]
 
 
 def test_every_content_is_kept_once_in_a_row(tmp_path):
