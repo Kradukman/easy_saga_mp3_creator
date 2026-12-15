@@ -2,6 +2,7 @@
 
 import gc
 import os
+import sys
 
 import pytest
 from PySide6.QtCore import QSettings, QStandardPaths, Qt, QThreadPool
@@ -26,6 +27,10 @@ from easy_saga.ui.common.theme import active_theme
 # Run Qt without opening real windows (works on CI and over SSH too).
 # Set before pytest-qt creates the QApplication, which is all that matters.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if sys.platform == "win32" and "WINDIR" in os.environ:
+    # Offscreen Qt on Windows looks for fonts in its own empty folder: without the system's, every letter is a box
+    # (PDFs without text, widgets twice as wide).
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ["WINDIR"], "Fonts"))
 
 
 @pytest.fixture(autouse=True, scope="session")
