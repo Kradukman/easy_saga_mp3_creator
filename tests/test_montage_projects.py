@@ -24,3 +24,11 @@ def test_a_project_found_again_keeps_its_place():
     paths = ("/a.rpp", "/b.rpp", "/c.rpp")
     assert replace_montage_project(paths, "/b.rpp", "/moved/b.rpp") == ("/a.rpp", "/moved/b.rpp", "/c.rpp")
     assert replace_montage_project(paths, "/b.rpp", "/c.rpp") == ("/a.rpp", "/c.rpp")  # no repeat
+
+
+def test_a_project_is_found_however_its_path_is_written():
+    """A file dialog and Python may write one path two ways ("C:/a.rpp", "C:\\a.rpp" on Windows)."""
+    paths = ("/a.rpp", "/old//b.rpp")
+    assert forget_montage_project(paths, "/old/./b.rpp") == ("/a.rpp",)
+    assert remember_montage_project(paths, "/old/b.rpp") == ("/old/b.rpp", "/a.rpp")
+    assert replace_montage_project(paths, "/old/b.rpp", "/new/b.rpp") == ("/a.rpp", "/new/b.rpp")
