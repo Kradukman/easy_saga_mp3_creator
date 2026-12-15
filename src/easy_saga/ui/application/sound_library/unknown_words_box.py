@@ -143,8 +143,9 @@ class UnknownWordsBox(QGroupBox):
         proposal_task = BackgroundTask(
             propose_english_words, words, answerer, self._proposal_signals.word_proposed.emit
         )
-        proposal_task.signals.succeeded.connect(lambda _proposals: self.status_label.setText(""))
-        proposal_task.signals.failed.connect(lambda _error: self.status_label.setText(""))
+        proposal_task.deliver_to(
+            self, lambda _proposals: self.status_label.setText(""), lambda _error: self.status_label.setText("")
+        )
         proposal_task.start()
 
     def _show_proposal(self, word: str, english: str) -> None:

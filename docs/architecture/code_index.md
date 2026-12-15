@@ -1810,8 +1810,6 @@ Words to check, in Tools ▸ Sound analysis…: the words of the library's file 
 - class `UnknownWordsBox`: Words to check: the words of file names and sound lines the glossary does not know, with proposals.
   - signals: words_added(list)
   - methods: __init__, set_texts_getter, find_words, add_checked_words, retranslate (+4 private)
-- connects: proposal_task.signals.failed → lambda _error: self.status_label.setText('')
-- connects: proposal_task.signals.succeeded → lambda _proposals: self.status_label.setText('')
 - connects: self._proposal_signals.word_proposed → self._show_proposal
 - connects: self.add_button.clicked → self.add_checked_words
 - connects: self.find_button.clicked → self.find_words
@@ -1958,8 +1956,6 @@ A queue of background jobs, one at a time for the whole app, the others waiting 
   - signals: waiting(object), failed(object, str), cancelled(object)
   - methods: __init__, is_busy_with, request, cancel, cancel_all, build_task, on_started, on_succeeded (+4 private)
 - connects: QApplication.instance().aboutToQuit → self.cancel_all
-- connects: task.signals.failed → lambda error_message: self._on_task_failed(key, error_message)
-- connects: task.signals.succeeded → lambda result: self._on_task_succeeded(key, payload, result)
 
 ## src/easy_saga/ui/common/background_task.py
 Run a slow function off the GUI thread and get its result back through Qt signals.
@@ -1969,8 +1965,10 @@ Run a slow function off the GUI thread and get its result back through Qt signal
 - class `ProgressSignals`: Progress of a background task: pass `progress_changed.emit` to the task as its progress callback.
   - signals: progress_changed(int, int)
 - class `BackgroundTask`: Call `task_function(*task_arguments)` on Qt's global thread pool.
-  - methods: __init__, start, run (+1 private)
+  - methods: __init__, deliver_to, start, run (+1 private)
+- connects: self.signals.failed → _call_while_alive(receiver, on_failed)
 - connects: self.signals.failed → self._forget_finished_task
+- connects: self.signals.succeeded → _call_while_alive(receiver, on_succeeded)
 - connects: self.signals.succeeded → self._forget_finished_task
 
 ## src/easy_saga/ui/common/character_menu.py
@@ -2891,10 +2889,6 @@ Runs the finished episode's analysis in the background: its speech to text, then
   - methods: __init__, start, stop, is_running (+13 private)
 - connects: self._progress_signals.progress_changed → self._on_sounds_progressed
 - connects: self._voice_progress_signals.progress_changed → self._on_voices_progressed
-- connects: task.signals.failed → lambda _error: self._on_voices_found(run_number, transcript, None)
-- connects: task.signals.failed → lambda error_message: self._on_analysis_failed(run_number, error_mess…
-- connects: task.signals.succeeded → lambda subtitles: self._on_analysed(run_number, subtitles)
-- connects: task.signals.succeeded → lambda voices: self._on_voices_found(run_number, transcript, voices)
 - connects: transcription.failed → self._on_transcription_failed
 - connects: transcription.finished → self._on_transcribed
 - connects: transcription.progressed → self._on_transcription_progressed
@@ -3344,8 +3338,6 @@ Keep the rushes' clips linked to the script's dialogs: the automatic linking, ru
   - signals: linking_finished(), signature_changed()
   - methods: __init__, set_script, set_project_characters, get_casting, schedule, link_now, is_running (+5 private)
 - functions: `link_and_mark_clips()`: Background task: link the clips to the dialogs (in the app's Python process), then find the improvisations
-- connects: linking_task.signals.failed → self._on_failed
-- connects: linking_task.signals.succeeded → lambda linked: self._on_linked(transcripts, linked)
 - connects: self._delay_timer.timeout → self._start_linking
 
 ## src/easy_saga/ui/episode/rushes/missing_dialogs_dialog.py
@@ -4299,8 +4291,6 @@ Search the sound library for a sound cue, in the background (the window never wa
   - methods: __init__, is_searching, search (+4 private)
 - functions: `search_user_library()`: Background task: the user's library, with the tag settings and the CLAP model of this computer.
 - constants: SUGGEST, SUGGEST_OTHERS
-- connects: search_task.signals.failed → lambda error_message: self._on_failed(sound_cue, error_message)
-- connects: search_task.signals.succeeded → lambda found: self._on_found(sound_cue, mode, found)
 
 ## src/easy_saga/ui/episode/sound_design/proposals_source.py
 The library's sounds proposed for the script's sound lines, for the area of the chosen lines: one block per sound,

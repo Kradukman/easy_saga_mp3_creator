@@ -70,8 +70,11 @@ class LibraryRecommender(QObject):
     def _start_next(self) -> None:
         sound_cue, mode, excluded_paths = self._waiting[0]
         search_task = BackgroundTask(self._search, sound_cue.english_words, excluded_paths)
-        search_task.signals.succeeded.connect(lambda found: self._on_found(sound_cue, mode, found))
-        search_task.signals.failed.connect(lambda error_message: self._on_failed(sound_cue, error_message))
+        search_task.deliver_to(
+            self,
+            lambda found: self._on_found(sound_cue, mode, found),
+            lambda error_message: self._on_failed(sound_cue, error_message),
+        )
         search_task.start()
 
     def _on_found(self, sound_cue: SoundCue, mode: str, library_search: LibrarySearch) -> None:

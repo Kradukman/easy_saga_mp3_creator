@@ -85,8 +85,11 @@ class CancellableTaskQueue(QObject):
         self.running_key = key
         self._cancel_event = threading.Event()
         task = self.build_task(key, payload, self._cancel_event.is_set)
-        task.signals.succeeded.connect(lambda result: self._on_task_succeeded(key, payload, result))
-        task.signals.failed.connect(lambda error_message: self._on_task_failed(key, error_message))
+        task.deliver_to(
+            self,
+            lambda result: self._on_task_succeeded(key, payload, result),
+            lambda error_message: self._on_task_failed(key, error_message),
+        )
         self.on_started(key)
         task.start()
 

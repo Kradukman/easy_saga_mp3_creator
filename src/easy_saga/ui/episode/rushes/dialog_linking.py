@@ -143,8 +143,7 @@ class DialogLinking(QObject):
             text_embedder,
             matching_settings,
         )
-        linking_task.signals.succeeded.connect(lambda linked: self._on_linked(transcripts, linked))
-        linking_task.signals.failed.connect(self._on_failed)
+        linking_task.deliver_to(self, lambda linked: self._on_linked(transcripts, linked), self._on_failed)
         linking_task.start()
 
     def _on_linked(

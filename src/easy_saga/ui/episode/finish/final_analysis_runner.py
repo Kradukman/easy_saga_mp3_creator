@@ -152,8 +152,11 @@ class FinalAnalysisRunner(QObject):
             self._voice_progress_signals,
             lambda: run_number != self._run_number,
         )
-        task.signals.succeeded.connect(lambda voices: self._on_voices_found(run_number, transcript, voices))
-        task.signals.failed.connect(lambda _error: self._on_voices_found(run_number, transcript, None))
+        task.deliver_to(
+            self,
+            lambda voices: self._on_voices_found(run_number, transcript, voices),
+            lambda _error: self._on_voices_found(run_number, transcript, None),
+        )
         task.start()
 
     def _on_voices_found(self, run_number: int, transcript: RushTranscript, voices: HeardVoices | None) -> None:
@@ -185,8 +188,11 @@ class FinalAnalysisRunner(QObject):
             get_text_embedder_maker(),
         )
         run_number = self._run_number
-        task.signals.succeeded.connect(lambda subtitles: self._on_analysed(run_number, subtitles))
-        task.signals.failed.connect(lambda error_message: self._on_analysis_failed(run_number, error_message))
+        task.deliver_to(
+            self,
+            lambda subtitles: self._on_analysed(run_number, subtitles),
+            lambda error_message: self._on_analysis_failed(run_number, error_message),
+        )
         task.start()
 
     def _on_analysed(self, run_number: int, subtitles: FinalSubtitles) -> None:
