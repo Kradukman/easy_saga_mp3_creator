@@ -21,5 +21,8 @@ def test_an_unreadable_saved_speed_is_forgotten_instead_of_crashing(qapp):
     setting_key = MODEL_SPEED_SETTING.format(LIGHT_SPEECH.key)
     QSettings().setValue(setting_key, [numpy.float64(600.0), numpy.float64(40.0)])  # what an older version saved
 
-    assert get_model_speed(LIGHT_SPEECH.key) is None
-    assert not QSettings().contains(setting_key)
+    # macOS cannot read these Python objects back: the value is forgotten; Linux and Windows read them as numbers
+    read_speed = get_model_speed(LIGHT_SPEECH.key)
+    assert read_speed in (None, MeasuredSpeed(600.0, 40.0))
+    if read_speed is None:
+        assert not QSettings().contains(setting_key)
