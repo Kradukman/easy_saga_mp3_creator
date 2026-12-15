@@ -137,7 +137,7 @@ def test_a_long_episode_links_quickly():
     started = time.perf_counter()
     (linked,) = link_clips_to_dialogs((_transcript(*clip_texts),), dialog_lines)
 
-    assert time.perf_counter() - started < 5.0  # about 1.5 s here: far less than a background linking should take
+    assert time.perf_counter() - started < 20.0  # 1.5 s on a recent Mac, up to 11 s on GitHub's: 10× slower would fail
     assert linked.clip_marks[999].link.line_index == dialog_lines[499].line_index
 
 
