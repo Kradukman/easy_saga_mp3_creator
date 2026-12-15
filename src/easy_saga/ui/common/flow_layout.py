@@ -5,7 +5,7 @@ area gives taller rows instead of blocking the splitters. Its minimum width is t
 """
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLayout, QLayoutItem, QWidget, QWidgetItem
+from PySide6.QtWidgets import QComboBox, QFontComboBox, QHBoxLayout, QLabel, QLayout, QLayoutItem, QWidget, QWidgetItem
 
 
 class FlowLayout(QLayout):
@@ -88,7 +88,13 @@ class FlowLayout(QLayout):
 
 
 def build_control_group(*widgets: QWidget, spacing: int = 4) -> QWidget:
-    """Widgets kept together on one line of a FlowLayout (a label and its field, the B I U S buttons…)."""
+    """Widgets kept together on one line of a FlowLayout (a label and its field, the B I U S buttons…).
+
+    A label first becomes the buddy of the field after it: a screen reader says it as the field's name (Windows says
+    nothing else for a list, see the expert-accessibility skill).
+    """
+    if len(widgets) > 1 and isinstance(widgets[0], QLabel):
+        widgets[0].setBuddy(widgets[1])
     group = QWidget()
     group_layout = QHBoxLayout(group)
     group_layout.setContentsMargins(0, 0, 0, 0)

@@ -225,6 +225,7 @@ class ScriptFindBar(QFrame):
             )
         )
         self.type_combo.setToolTip(self.tr("Search in every line type, or only in one"))
+        self.type_combo.setAccessibleName(self.tr("Line types searched"))
         self.replace_toggle_button.setToolTip(
             self.tr("Replace ({0})").format(_REPLACE_SHORTCUT.toString(QKeySequence.SequenceFormat.NativeText))
         )

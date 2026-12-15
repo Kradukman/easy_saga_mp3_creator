@@ -6,18 +6,30 @@ A control is named by its own text, by the label it is the buddy of (a form row)
 `tests/test_accessible_names.py` finds any control left without a name.
 """
 
-from PySide6.QtWidgets import QAbstractButton, QFormLayout, QLabel
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QAbstractButton, QFormLayout, QLabel, QWidget
 
 
 def link_form_labels(form_layout: QFormLayout) -> None:
-    """Each row's label becomes its field's buddy: said when the field gets the focus. Call it once the rows are in."""
+    """Each row's label becomes its field's buddy: said when the field gets the focus. Call it once the rows are in.
+
+    A field made of several controls (a list and its buttons) gives the label to its first control.
+    """
     for row in range(form_layout.rowCount()):
         label_item = form_layout.itemAt(row, QFormLayout.ItemRole.LabelRole)
         field_item = form_layout.itemAt(row, QFormLayout.ItemRole.FieldRole)
         if label_item is None or field_item is None or field_item.widget() is None:
             continue
         if isinstance(label_item.widget(), QLabel):
-            label_item.widget().setBuddy(field_item.widget())
+            label_item.widget().setBuddy(_find_first_control(field_item.widget()))
+
+
+def _find_first_control(field: QWidget) -> QWidget:
+    """The field itself when the keyboard reaches it, else the first control inside it that it reaches."""
+    if field.focusPolicy() & Qt.FocusPolicy.TabFocus:
+        return field
+    controls = (child for child in field.findChildren(QWidget) if child.focusPolicy() & Qt.FocusPolicy.TabFocus)
+    return next(controls, field)
 
 
 def name_icon_button(button: QAbstractButton, text: str) -> None:

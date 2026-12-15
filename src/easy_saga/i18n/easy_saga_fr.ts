@@ -3577,27 +3577,27 @@ Sauvegarde : {2}</translation>
         <translation>Ouvrir Réglages ▸ Reaper</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="226"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="227"/>
         <source>Choose the project…</source>
         <translation>Choisir le projet…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="232"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="233"/>
         <source>Browse…</source>
         <translation>Parcourir…</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="239"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="240"/>
         <source>Reaper project to follow</source>
         <translation>Projet Reaper à suivre</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="255"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="256"/>
         <source>Nothing comes from Reaper yet: set up its OSC (click)</source>
         <translation>Rien ne vient encore de Reaper : configurez son OSC (cliquez)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/playhead_follow.py" line="257"/>
+        <location filename="../ui/episode/script/playhead_follow.py" line="258"/>
         <source>Choose the Reaper project to follow</source>
         <translation>Choisissez le projet Reaper à suivre</translation>
     </message>
@@ -5206,48 +5206,53 @@ Joignez-les : clic droit ▸ Joindre à la ligne suivante, puis liez la nouvelle
         <translation>Rechercher dans tous les types de ligne, ou dans un seul</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="229"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="228"/>
+        <source>Line types searched</source>
+        <translation>Types de ligne cherchés</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/script_find_bar.py" line="230"/>
         <source>Replace ({0})</source>
         <translation>Remplacer ({0})</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="231"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="232"/>
         <source>Close (Esc)</source>
         <translation>Fermer (Échap)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="232"/>
         <location filename="../ui/episode/script/script_find_bar.py" line="233"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="234"/>
         <source>Replace with</source>
         <translation>Remplacer par</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="234"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="235"/>
         <source>Replace</source>
         <translation>Remplacer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="235"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="236"/>
         <source>Replace all</source>
         <translation>Tout remplacer</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="287"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="288"/>
         <source>Click the script to edit it, then replace</source>
         <translation>Cliquez sur le script pour l&apos;éditer, puis remplacez</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="295"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="296"/>
         <source>All types</source>
         <translation>Tous les types</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="376"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="377"/>
         <source>No results</source>
         <translation>Aucun résultat</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/script_find_bar.py" line="379"/>
+        <location filename="../ui/episode/script/script_find_bar.py" line="380"/>
         <source>{0} of {1}</source>
         <translation>{0} sur {1}</translation>
     </message>
@@ -7318,31 +7323,41 @@ grincement = creak</translation>
     </message>
     <message>
         <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="100"/>
+        <source>Font</source>
+        <translation>Police</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="101"/>
         <source>Size of the selected letters</source>
         <translation>Taille des lettres sélectionnées</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="101"/>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="102"/>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="103"/>
         <source>Text color (the arrow: other colors)</source>
         <translation>Couleur du texte (la flèche : autres couleurs)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="102"/>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="104"/>
         <source>Background color (the arrow: other colors)</source>
         <translation>Couleur de fond (la flèche : autres couleurs)</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="103"/>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="105"/>
         <source>Text color</source>
         <translation>Couleur du texte</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="104"/>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="106"/>
         <source>Background color</source>
         <translation>Couleur de fond</translation>
     </message>
     <message>
-        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="105"/>
+        <location filename="../ui/episode/script/editor/text_format_toolbar.py" line="107"/>
         <source>Clear the formatting of the selected letters</source>
         <translation>Effacer la mise en forme des lettres sélectionnées</translation>
     </message>

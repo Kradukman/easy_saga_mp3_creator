@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QComboBox,
     QKeySequenceEdit,
+    QLabel,
     QScrollArea,
     QTabWidget,
     QWidget,
@@ -46,9 +47,21 @@ def _is_part_of_a_field(widget: QWidget) -> bool:
     return False
 
 
-def _has_name(interface) -> bool:
-    """Its own name, or a label it is labelled by (a form row's label: screen readers say it)."""
-    return bool(interface.text(QAccessible.Text.Name).strip() or interface.relations(QAccessible.Relation.Labelled))
+def _has_name(widget: QWidget, interface) -> bool:
+    """Its own name, or a label it is labelled by (a form row's label: screen readers say it).
+
+    A combo box's current text is not its name: Qt says it as the name on macOS and Linux only. Windows says its
+    accessible name, else the text of the label it is the buddy of.
+    """
+    if isinstance(widget, QComboBox):
+        own_name = widget.accessibleName() or _find_buddy_label_text(widget)
+    else:
+        own_name = interface.text(QAccessible.Text.Name)
+    return bool(own_name.strip() or interface.relations(QAccessible.Relation.Labelled))
+
+
+def _find_buddy_label_text(widget: QWidget) -> str:
+    return next((label.text() for label in widget.window().findChildren(QLabel) if label.buddy() is widget), "")
 
 
 def _list_unnamed_controls(root: QWidget) -> list[str]:
@@ -63,7 +76,7 @@ def _list_unnamed_controls(root: QWidget) -> list[str]:
         if _is_part_of_a_field(widget):
             continue  # a combo box's list, a spin box's or shortcut field's text: said with that field
         interface = QAccessible.queryAccessibleInterface(widget)
-        if interface is not None and not _has_name(interface):
+        if interface is not None and not _has_name(widget, interface):
             unnamed.append(_describe(widget))
     return sorted(set(unnamed))
 

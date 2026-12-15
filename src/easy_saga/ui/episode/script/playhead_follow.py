@@ -203,6 +203,7 @@ class PlayheadFollow(QObject):
         self.bar = QWidget()
         self.title_label = QLabel()
         self.project_combo = QComboBox()
+        self.title_label.setBuddy(self.project_combo)  # "Follow Reaper:" is said as the list's name
         self.project_combo.activated.connect(self._on_project_chosen)
         self.message_button = QPushButton()
         self.message_button.setFlat(True)
