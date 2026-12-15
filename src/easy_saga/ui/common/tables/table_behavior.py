@@ -112,6 +112,8 @@ class TableBehavior(QObject):
         for column_number in range(header.count()):
             if column_number in self._user_sized_columns or self.view.isColumnHidden(column_number):
                 continue
+            if self._is_wrapped_last_column(column_number):
+                continue  # it takes the room left (stretched) and its text wraps there, never a horizontal scroll
             self.view.resizeColumnToContents(column_number)
             width_cap = self._width_caps.get(column_number, DEFAULT_WIDTH_CAP)
             header.resizeSection(column_number, min(header.sectionSize(column_number), width_cap))
@@ -256,6 +258,11 @@ class TableBehavior(QObject):
             self._user_sized_columns.add(column_number)
         if not self._is_fitting and self._can_wrap() and self.view.wordWrap():
             self._fit_timer.start()  # a narrower column, higher rows: fitted once the drag pauses
+
+    def _is_wrapped_last_column(self, column_number: int) -> bool:
+        header = self.get_header()
+        is_last = column_number == header.logicalIndex(header.count() - 1)
+        return is_last and header.stretchLastSection() and self._can_wrap() and self.view.wordWrap()
 
     def _can_wrap(self) -> bool:
         return self.has_long_texts or self.is_always_wrapped

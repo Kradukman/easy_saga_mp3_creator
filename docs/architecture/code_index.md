@@ -266,7 +266,7 @@ What the app asks of its AI models, one way for every feature: the core and `ml/
 
 ## src/easy_saga/core/common/path_keys.py
 One file path written two ways found equal: the key to compare paths that come from different programs.
-- used by: core.episode.script.playhead_lines
+- used by: core.episode.montage.montage_projects, core.episode.script.playhead_lines
 - functions: `make_path_key()`: The path as compared: normalized, and lower case where the system ignores the case (Windows).
 
 ## src/easy_saga/core/common/sentence_ends.py
@@ -469,8 +469,9 @@ The rough montage of an episode: its rushes' clips laid out as folders and track
 
 ## src/easy_saga/core/episode/montage/montage_projects.py
 The Reaper projects the app wrote for an episode, remembered so that Edit and Mix ▸ Ongoing can open them again.
+- uses: core.common.path_keys
 - used by: ui.episode.montage.montage_section
-- functions: `remember_montage_project()`: The paths with `project_path` first (moved there if it was already in), the oldest dropped past 20.; `forget_montage_project()`: The paths without `project_path`.; `replace_montage_project()`: The paths with `new_path` in `old_path`'s place (and nowhere else).
+- functions: `remember_montage_project()`: The paths with `project_path` first (moved there if it was already in), the oldest dropped past 20.; `forget_montage_project()`: The paths without `project_path`, however it is written.; `replace_montage_project()`: The paths with `new_path` in `old_path`'s place (and nowhere else).
 
 ## src/easy_saga/core/episode/montage/montage_sound_cues.py
 The sound cues of an episode as the montage places them: each sound-design line of the script with its sounds to use.
@@ -2595,7 +2596,7 @@ How every table of the app behaves, whatever builds its rows: given to its view 
 - uses: ui.common.tables.table_column, ui.common.tables.text_wrap
 - used by: ui.application.shortcuts_page, ui.application.sound_library.library_folder_tree, ui.application.sound_library.library_sound_list, ui.application.sound_library.unknown_words_box, ui.common.character_setup_list, ui.common.tables.data_table, ui.episode.script.script_occurrence_table, ui.episode.sound_design.sound_cue_tree, ui.project.actors.actors_page, ui.project.characters.character_detail_panel, ui.project.characters.project_characters_tab
 - class `TableBehavior`: How every table of the app behaves (fitted widths, menus, copy, wrap), given to its view once.
-  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+9 private)
+  - methods: __init__, follow_model, schedule_fit, fit_columns, get_header, build_choice_menu, list_selected_rows, list_rows_to_change, build_row_menu, add_wrap_action, build_header_menu, copy_current_cell (+10 private)
 - functions: `configure_table_view()`: The common look of a table's view: whole rows, alternating colors, sortable by its headers.; `attach_table_behavior()`: The look and behavior of every table, for a view with its own model (set before): whole rows, alternating
 - constants: DEFAULT_WIDTH_CAP
 - connects: choice_action.triggered → lambda _checked, value=choice.value: self._choose(choices, row, value)

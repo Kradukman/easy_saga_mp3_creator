@@ -245,10 +245,11 @@ def _build_always_wrapped_table(qtbot, typed_notes) -> DataTable:
 
 def test_an_always_wrapped_table_wraps_without_the_choice(qtbot):
     table = _build_always_wrapped_table(qtbot, [])
-    one_line_table = _build_note_table(qtbot)
 
     assert table.view.wordWrap()
-    assert table.view.rowHeight(0) > one_line_table.view.rowHeight(0)
+    table.resize(250, 300)  # the note needs 3 lines or more: taller than a table's usual row, whatever the font
+    line_height = table.view.fontMetrics().height()
+    qtbot.waitUntil(lambda: table.view.rowHeight(0) >= 3 * line_height)
     assert _find_wrap_action(table.build_row_menu(FRUITS[0])) is None
 
 
